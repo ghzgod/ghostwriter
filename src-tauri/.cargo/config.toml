@@ -1,0 +1,9 @@
+# `tauri dev` runs the debug binary through `cargo run`. On macOS the runner
+# wraps it in a real Ghostwriter.app bundle so the Dock, app menu and Activity
+# Monitor show the proper name and icon. A runner path containing a slash is
+# resolved relative to the directory that holds `.cargo` (src-tauri).
+[target.aarch64-apple-darwin]
+runner = "scripts/dev-app-runner.sh"
+
+[target.x86_64-apple-darwin]
+runner = "scripts/dev-app-runner.sh"

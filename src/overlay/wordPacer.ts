@@ -1,0 +1,643 @@
+// Paces the Live panel's text. The backend sends the whole text of each
+// preview, in bursts: a slow decode, then a flood of words. The pacer lets a
+// word into the text once it has settled (the model has heard a later word, or
+// two previews agree on it), then flows it in letter by letter. A reveal head
+// chases the end of the text; its speed follows the backlog through a low-pass
+// filter, so it speeds up and slows down gradually and never ticks. Letters
+// near the head are part way faded in, so the text reads as flowing ink.
+//
+// One frame callback runs while characters or settle timers wait, and none
+// otherwise. The logic holds no DOM and reads time only through `PacerClock`,
+// so tests drive it with a simulated clock.
+
+/** What the pacer does to the screen. */
+export interface PacerHost {
+  /** Add one more word after the last, hidden until the head reaches it. */
+  append(word: string): void;
+  /** Replace the word at `index` in place. */
+  swap(index: number, word: string): void;
+  /** Drop every word from `length` on. */
+  truncate(length: number): void;
+  /** Replace everything with `words`, fully visible, with no animation. */
+  set(words: string[]): void;
+  /**
+   * The head is at character `head` of the text (words joined by one space).
+   * Letters within `edge` characters behind it are part way faded in; a head
+   * at the end of the text leaves everything visible.
+   */
+  reveal(head: number, edge: number): void;
+  clear(): void;
+}
+
+export interface PacerClock {
+  /** Milliseconds, monotonic. */
+  now(): number;
+  /** Calls `cb` before the next paint; returns an id for `cancel`. */
+  frame(cb: () => void): number;
+  cancel(id: number): void;
+}
+
+/** A word must hold steady this long before it enters the text. */
+export const SETTLE_MS = 100;
+/** Slowest speed of the reveal head while any text waits, in characters/s. */
+export const MIN_CPS = 22;
+/** The backlog is worked off in about this long, in seconds. */
+export const CATCH_UP_S = 0.3;
+/** How quickly the head's speed follows the wanted speed, in seconds. */
+export const VEL_TAU_S = 0.18;
+/** Width of the soft edge, in characters. */
+export const EDGE = 7;
+/** A throttled frame is treated as this long at most, so it does not burst. */
+export const MAX_DT_S = 0.05;
+/** The end of a dictation shows what is left within this long. */
+export const FLUSH_MS = 150;
+/** Leaves room for the frame that notices the flush is due. */
+const FLUSH_FRAME_MS = 20;
+
+export function clamp(value: number, low: number, high: number) {
+  return Math.min(high, Math.max(low, value));
+}
+
+/** Splits text into the words the pacer works with. */
+export function wordsOf(text: string): string[] {
+  return text.split(/\s+/).filter(Boolean);
+}
+
+/** Opacity of the letter at `index` when the head is at `head`. */
+export function inkOpacity(head: number, index: number, edge = EDGE) {
+  const t = clamp((head - index) / edge, 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+interface Waiting {
+  text: string;
+  /** When the word has settled and may enter the text. */
+  due: number;
+}
+
+export class WordPacer {
+  private host: PacerHost | null = null;
+  /** The words in the text. */
+  private shown: string[] = [];
+  /** Settled words that wait out their settle delay. */
+  private queue: Waiting[] = [];
+  /** The newest preview's words, and the one before it. */
+  private latest: string[] = [];
+  private previous: string[] | null = null;
+  /** Characters in the text, words joined by one space. */
+  private chars = 0;
+  private headPos = 0;
+  private vel = 0;
+  private lastT = 0;
+  private flushDeadline: number | null = null;
+  private frameId = 0;
+  private looping = false;
+  private wantsFrame = false;
+
+  constructor(
+    private readonly clock: PacerClock,
+    /**
+     * Called after the text changed and on every frame of the loop, with the
+     * seconds since the last one (0 outside a frame). Returns true while it
+     * still needs frames, such as an eased scroll that has not arrived.
+     */
+    private readonly onChange: (dt: number) => boolean | void = () => {},
+    private readonly reducedMotion: () => boolean = () => false,
+  ) {}
+
+  /** Words waiting to enter the text. */
+  get pending() {
+    return this.queue.length;
+  }
+
+  /** The words in the text, for tests. */
+  get visible(): readonly string[] {
+    return this.shown;
+  }
+
+  /** Characters in the text. */
+  get length() {
+    return this.chars;
+  }
+
+  /** How far the reveal has flowed, in characters. */
+  get head() {
+    return this.headPos;
+  }
+
+  /** The head's speed, in characters per second. */
+  get velocity() {
+    return this.vel;
+  }
+
+  /** Where the words are drawn; `null` while nothing draws them. */
+  attach(host: PacerHost | null) {
+    this.host = host;
+    if (!host) {
+      // Nothing to pace for: catch the state up.
+      this.flushNow();
+      return;
+    }
+    host.set(this.shown);
+    this.headPos = this.chars;
+    this.vel = 0;
+    this.schedule();
+  }
+
+  /**
+   * The newest preview's whole text, as words. The first `committedCount`
+   * are final. A word is settled when it is committed, when a later word has
+   * been heard, or when the previous preview spelled it the same; only settled
+   * words enter the text.
+   */
+  update(target: string[], committedCount: number) {
+    const now = this.clock.now();
+    const previous = this.previous;
+    this.previous = target.slice();
+    this.latest = target.slice();
+
+    if (!this.host) {
+      this.shown = target.slice();
+      this.queue = [];
+      this.recount();
+      this.headPos = this.chars;
+      return;
+    }
+    let changed = false;
+    // A word already on screen that the preview now spells differently is
+    // swapped where it stands; the words before it are not touched.
+    const common = Math.min(this.shown.length, target.length);
+    for (let i = 0; i < common; i++) {
+      if (this.shown[i] !== target[i]) {
+        this.shown[i] = target[i];
+        this.host.swap(i, target[i]);
+        changed = true;
+      }
+    }
+    if (target.length < this.shown.length) {
+      this.shown.length = target.length;
+      this.host.truncate(target.length);
+      this.queue = [];
+      changed = true;
+    } else {
+      // A queued word that changed is replaced before it ever shows.
+      for (let j = 0; j < this.queue.length; j++) {
+        const index = this.shown.length + j;
+        if (index >= target.length) {
+          this.queue.length = j;
+          break;
+        }
+        this.queue[j].text = target[index];
+      }
+      const settled = (i: number) =>
+        i < committedCount ||
+        i < target.length - 1 ||
+        (previous !== null && previous[i] === target[i]);
+      for (
+        let i = this.shown.length + this.queue.length;
+        i < target.length && settled(i);
+        i++
+      ) {
+        this.queue.push({ text: target[i], due: now + SETTLE_MS });
+      }
+    }
+    if (changed) {
+      this.recount();
+      this.headPos = Math.min(this.headPos, this.chars);
+      this.host.reveal(this.headPos, EDGE);
+      this.notify(0);
+    }
+    this.schedule();
+  }
+
+  /** Shows everything, the unsettled last word too, within `ms`. */
+  flushWithin(ms: number = FLUSH_MS) {
+    if (!this.host) {
+      this.flushNow();
+      return;
+    }
+    this.settleAll();
+    if (this.headPos >= this.chars) {
+      this.flushDeadline = null;
+      this.host.reveal(this.headPos, EDGE);
+      return;
+    }
+    this.flushDeadline = this.clock.now() + ms;
+    this.schedule();
+  }
+
+  /** Shows everything, now. */
+  flushNow() {
+    this.settleAll();
+    this.stop();
+    this.headPos = this.chars;
+    this.host?.reveal(this.headPos, EDGE);
+    this.notify(0);
+    this.schedule();
+  }
+
+  /** Forgets every word: a new dictation. */
+  reset() {
+    this.stop();
+    this.queue = [];
+    this.shown = [];
+    this.latest = [];
+    this.previous = null;
+    this.chars = 0;
+    this.headPos = 0;
+    this.vel = 0;
+    this.host?.clear();
+  }
+
+  /** Brings the scroll callback a frame, e.g. after the layout changed. */
+  follow() {
+    this.notify(0);
+    this.schedule();
+  }
+
+  /** Moves every word of the latest preview into the text. */
+  private settleAll() {
+    for (let i = this.shown.length + this.queue.length; ; i++) {
+      if (i >= this.latest.length) break;
+      this.queue.push({ text: this.latest[i], due: 0 });
+    }
+    this.drain(Infinity);
+  }
+
+  /** Moves the queued words that are due into the text. */
+  private drain(now: number) {
+    let added = false;
+    while (this.queue.length && this.queue[0].due <= now) {
+      const { text } = this.queue.shift()!;
+      this.shown.push(text);
+      this.host?.append(text);
+      this.chars += text.length + (this.shown.length > 1 ? 1 : 0);
+      added = true;
+    }
+    return added;
+  }
+
+  private recount() {
+    let total = 0;
+    for (const word of this.shown) total += word.length;
+    this.chars = total + Math.max(0, this.shown.length - 1);
+  }
+
+  private notify(dt: number) {
+    this.wantsFrame = this.onChange(dt) === true;
+  }
+
+  private active() {
+    return (
+      this.queue.length > 0 || this.headPos < this.chars || this.wantsFrame
+    );
+  }
+
+  private stop() {
+    if (this.frameId) this.clock.cancel(this.frameId);
+    this.frameId = 0;
+    this.looping = false;
+    this.flushDeadline = null;
+    this.vel = 0;
+    this.wantsFrame = false;
+  }
+
+  private schedule() {
+    if (this.frameId || !this.active()) return;
+    if (!this.looping) {
+      this.looping = true;
+      this.lastT = this.clock.now();
+    }
+    this.frameId = this.clock.frame(() => {
+      this.frameId = 0;
+      this.step(this.clock.now());
+    });
+  }
+
+  private step(now: number) {
+    const elapsed = Math.max(0, now - this.lastT);
+    this.lastT = now;
+    // After a stall (a throttled frame, a long task) do not burst to catch up.
+    const dt = Math.min(elapsed / 1000, MAX_DT_S);
+    const added = this.drain(now);
+
+    const before = this.headPos;
+    if (this.reducedMotion()) {
+      this.headPos = this.chars;
+      this.vel = 0;
+    } else if (this.flushDeadline !== null) {
+      const left = this.flushDeadline - FLUSH_FRAME_MS - now;
+      this.headPos =
+        left <= 0
+          ? this.chars
+          : this.headPos +
+            (this.chars - this.headPos) * Math.min(1, elapsed / left);
+      this.vel = dt > 0 ? (this.headPos - before) / dt : 0;
+    } else if (this.headPos < this.chars) {
+      // The head chases the end of the text. Its speed follows the backlog
+      // through a low-pass filter instead of stepping.
+      const backlog = this.chars - this.headPos;
+      const want = backlog > 0.05 ? Math.max(MIN_CPS, backlog / CATCH_UP_S) : 0;
+      this.vel += (want - this.vel) * (1 - Math.exp(-dt / VEL_TAU_S));
+      this.headPos = Math.min(this.chars, this.headPos + this.vel * dt);
+    } else {
+      this.vel = 0;
+    }
+    if (this.chars - this.headPos < 0.01) this.headPos = this.chars;
+
+    if (added || this.headPos !== before) {
+      this.host?.reveal(this.headPos, EDGE);
+    }
+    this.notify(dt);
+    if (this.active()) {
+      this.schedule();
+    } else {
+      this.stop();
+    }
+  }
+}
+
+/**
+ * Draws the pacer's words into `el`: one `.w` span per word, holding a `.wt`
+ * span of one `.ch` span per letter, then the space. The text reads the same
+ * as the words joined by spaces.
+ */
+export function domHost(
+  el: HTMLElement,
+  reducedMotion: () => boolean,
+): PacerHost {
+  interface Entry {
+    el: HTMLElement;
+    wt: HTMLElement;
+    space: Text;
+    chars: HTMLElement[];
+    ops: number[];
+    /** Index of the first letter in the whole text. */
+    start: number;
+    len: number;
+  }
+  const entries: Entry[] = [];
+  let lastHead = 0;
+  // Words before this one are fully visible and are not touched again.
+  let done = 0;
+
+  const letters = (entry: Entry, text: string, head: number) => {
+    const wt = document.createElement("span");
+    wt.className = "wt";
+    entry.chars = [];
+    entry.ops = [];
+    for (let k = 0; k < text.length; k++) {
+      const ch = document.createElement("span");
+      ch.className = "ch";
+      ch.textContent = text[k];
+      const o = inkOpacity(head, entry.start + k);
+      if (o < 1) ch.style.opacity = String(o);
+      entry.chars.push(ch);
+      entry.ops.push(o);
+      wt.append(ch);
+    }
+    entry.len = text.length;
+    return wt;
+  };
+  const make = (text: string, start: number, head: number): Entry => {
+    const w = document.createElement("span");
+    w.className = "w";
+    const space = document.createTextNode(" ");
+    const entry: Entry = {
+      el: w,
+      wt: w,
+      space,
+      chars: [],
+      ops: [],
+      start,
+      len: 0,
+    };
+    entry.wt = letters(entry, text, head);
+    w.append(entry.wt, space);
+    return entry;
+  };
+  const startOf = (i: number) =>
+    i === 0 ? 0 : entries[i - 1].start + entries[i - 1].len + 1;
+  const total = () => {
+    const last = entries[entries.length - 1];
+    return last ? last.start + last.len : 0;
+  };
+  /** The letter at `index` in the whole text (the word's last one when
+      `index` is the space after it), and whether it ends its word. */
+  const charAt = (index: number) => {
+    for (let i = entries.length - 1; i >= 0; i--) {
+      const e = entries[i];
+      if (e.start > index) continue;
+      const k = Math.min(index - e.start, e.len - 1);
+      return { ch: e.chars[k], wordEnd: k === e.len - 1 };
+    }
+    return undefined;
+  };
+
+  // The end-of-line caret (the element after `el`) stands at the ink's edge.
+  // Left at the end of the text, it would sit past the letters that haven't
+  // faded in yet, with a gap before it that reads as words gone missing. A
+  // transform moves it there without moving any text.
+  let caretShift = { x: 0, y: 0 };
+  const placeCaret = () => {
+    const caret = el.nextElementSibling;
+    if (!(caret instanceof HTMLElement) || !caret.classList.contains("scaret"))
+      return;
+    const end = total();
+    // The caret leads the ink: it follows the last letter with any ink, so
+    // no letter ever shows past it. Once the head reaches the end every
+    // letter eases to full.
+    const shown = lastHead >= end ? end : Math.max(0, Math.ceil(lastHead));
+    const lastEntry = entries[entries.length - 1];
+    const last = lastEntry?.chars[lastEntry.len - 1];
+    if (shown >= end || !last) {
+      if (caretShift.x || caretShift.y) caret.style.transform = "";
+      caretShift = { x: 0, y: 0 };
+      return;
+    }
+    // Screen distances to the caret's own pixels, while the panel pops in
+    // at a scale.
+    const block = el.parentElement;
+    const scale =
+      block && block.offsetWidth > 0
+        ? block.getBoundingClientRect().width / block.offsetWidth
+        : 1;
+    const rtl = getComputedStyle(el).direction === "rtl";
+    const b = last.getBoundingClientRect();
+    const c = caret.getBoundingClientRect();
+    // Where the caret would stand untransformed: after the last word and its
+    // space. Inside a word it stands just after the letter.
+    const natural = (rtl ? c.right : c.left) - caretShift.x * scale;
+    const afterWord = rtl ? b.left - natural : natural - b.right;
+    const inWord =
+      parseFloat(getComputedStyle(caret).marginInlineStart) * scale;
+    const target =
+      shown > 0
+        ? charAt(shown - 1)
+        : { ch: entries[0].chars[0], wordEnd: false };
+    if (!target?.ch) return;
+    const r = target.ch.getBoundingClientRect();
+    let x: number;
+    if (shown > 0) {
+      const gap = target.wordEnd ? afterWord : inWord;
+      x = rtl ? r.left - gap : r.right + gap;
+    } else {
+      x = rtl ? r.right : r.left;
+    }
+    caretShift = { x: (x - natural) / scale, y: (r.top - b.top) / scale };
+    caret.style.transform = `translate(${caretShift.x}px, ${caretShift.y}px)`;
+  };
+  // The text also moves with no new ink, when the panel widens, wraps or
+  // opens. This runs after that layout and before the frame is painted.
+  const layout = new ResizeObserver(() => {
+    if (el.isConnected) placeCaret();
+    else layout.disconnect();
+  });
+  for (const box of [el.parentElement, el.closest(".scard")]) {
+    if (box) layout.observe(box);
+  }
+  /** After a word changed length, the later words start elsewhere. */
+  const restart = (from: number) => {
+    for (let i = from; i < entries.length; i++) {
+      const e = entries[i];
+      e.start = startOf(i);
+      e.chars.forEach((ch, k) => {
+        const o = inkOpacity(lastHead, e.start + k);
+        if (o !== e.ops[k]) {
+          ch.style.opacity = String(o);
+          e.ops[k] = o;
+        }
+      });
+    }
+  };
+
+  return {
+    append(text) {
+      const entry = make(text, startOf(entries.length), lastHead);
+      entries.push(entry);
+      el.append(entry.el);
+      placeCaret();
+    },
+    swap(index, text) {
+      const entry = entries[index];
+      if (!entry) return;
+      const old = entry.wt;
+      const next = letters(entry, text, lastHead);
+      next.classList.add("swap");
+      entry.wt = next;
+      // The old spelling stays over the new one while it fades out, so the
+      // two cross-fade where the word stands.
+      if (!reducedMotion()) {
+        old.className = "wold";
+        old.setAttribute("aria-hidden", "true");
+        old.addEventListener("animationend", () => old.remove(), {
+          once: true,
+        });
+        entry.el.querySelectorAll(".wold").forEach((stale) => {
+          if (stale !== old) stale.remove();
+        });
+      } else {
+        old.remove();
+      }
+      entry.el.insertBefore(next, entry.space);
+      restart(index + 1);
+      done = Math.min(done, index);
+      placeCaret();
+    },
+    truncate(length) {
+      while (entries.length > length) entries.pop()?.el.remove();
+      done = Math.min(done, entries.length);
+      placeCaret();
+    },
+    set(words) {
+      entries.length = 0;
+      const frag = document.createDocumentFragment();
+      for (const text of words) {
+        const entry = make(text, startOf(entries.length), Infinity);
+        entries.push(entry);
+        frag.append(entry.el);
+      }
+      el.replaceChildren(frag);
+      done = entries.length;
+      lastHead = total();
+      placeCaret();
+    },
+    reveal(head, edge) {
+      lastHead = head;
+      const rest = head >= total();
+      let contiguous = true;
+      for (let i = done; i < entries.length; i++) {
+        const e = entries[i];
+        if (!rest && e.start >= head) break;
+        let all = true;
+        for (let k = 0; k < e.chars.length; k++) {
+          const o = rest ? 1 : inkOpacity(head, e.start + k, edge);
+          if (o < 1) all = false;
+          if (o === e.ops[k]) continue;
+          const ch = e.chars[k];
+          // The last letters ease to full once the head has arrived.
+          if (rest && !reducedMotion()) {
+            ch.style.transition = "opacity 180ms ease-out";
+          }
+          ch.style.opacity = String(o);
+          e.ops[k] = o;
+        }
+        if (all && contiguous) done = i + 1;
+        else contiguous = false;
+      }
+      placeCaret();
+    },
+    clear() {
+      entries.length = 0;
+      done = 0;
+      lastHead = 0;
+      el.replaceChildren();
+      placeCaret();
+    },
+  };
+}
+
+/**
+ * How long a frame may be late before a timer runs the step instead. A
+ * WebView can stop painting frames for a window it thinks nobody looks at
+ * (the Ghost Bar never takes focus), and the text must not stop flowing.
+ * At the longest step a frame may take, the timer keeps the full speed.
+ */
+export const FRAME_FALLBACK_MS = MAX_DT_S * 1000;
+
+/**
+ * The browser's clock. Each frame request also sets a timer; whichever comes
+ * first runs the callback, once. `onLate` hears each time the timer won.
+ */
+export function makeRealClock(onLate?: () => void): PacerClock {
+  let nextId = 1;
+  const pending = new Map<number, { raf: number; timer: number }>();
+  const drop = (id: number) => {
+    const p = pending.get(id);
+    if (!p) return false;
+    pending.delete(id);
+    cancelAnimationFrame(p.raf);
+    clearTimeout(p.timer);
+    return true;
+  };
+  return {
+    now: () => performance.now(),
+    frame(cb) {
+      const id = nextId++;
+      pending.set(id, {
+        raf: requestAnimationFrame(() => {
+          if (drop(id)) cb();
+        }),
+        timer: window.setTimeout(() => {
+          if (!drop(id)) return;
+          onLate?.();
+          cb();
+        }, FRAME_FALLBACK_MS),
+      });
+      return id;
+    },
+    cancel: (id) => void drop(id),
+  };
+}
+
+export const realClock: PacerClock = makeRealClock();

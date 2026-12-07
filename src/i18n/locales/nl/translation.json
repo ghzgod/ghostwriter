@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "Instellingen…",
+    "checkUpdates": "Controleren op updates…",
+    "copyLastTranscript": "Laatste dictaat kopiëren",
+    "unloadModel": "Model ontladen",
+    "model": "Model",
+    "quit": "Ghostwriter afsluiten",
+    "cancel": "Annuleren",
+    "secureInputWarning": "⚠ Sneltoetsen geblokkeerd door Secure Input",
+    "language": "Taal",
+    "autoLanguage": "Automatisch",
+    "otherLanguages": "Andere talen"
+  },
+  "splash": {
+    "wordsWritten": "Geschreven woorden",
+    "timeSaved": "Bespaarde typtijd",
+    "version": "Versie",
+    "timeHoursMinutes": "{{hours}} u {{minutes}} min",
+    "timeHours": "{{hours}} u",
+    "timeMinutes": "{{minutes}} min",
+    "underMinute": "minder dan een minuut"
+  },
+  "sidebar": {
+    "home": "Ghostwriter-startpagina",
+    "general": "Algemeen",
+    "models": "Modellen",
+    "advanced": "Geavanceerd",
+    "postProcessing": "Ghost Edit",
+    "history": "Geschiedenis",
+    "files": "Transcribe files",
+    "debug": "Probleemoplossing",
+    "about": "Over Ghostwriter",
+    "dictionary": "Dictionary",
+    "currentModel": "Huidig model"
+  },
+  "onboarding": {
+    "customModelDescription": "Niet officieel ondersteund",
+    "migration": {
+      "title": "Je modellen moeten worden bijgewerkt",
+      "description": "Ghostwriter gebruikt nu een nieuwer soort model. Download de nieuwe versie om te blijven transcriberen. Oude versies worden verwijderd.",
+      "replaces": "Vervangt {{name}}",
+      "oldFormat": "Oud formaat",
+      "failed": "Downloaden mislukt",
+      "retry": "Opnieuw proberen",
+      "chooseAnother": "Kies een ander model",
+      "download": "Modellen downloaden ({{size}})",
+      "continue": "Doorgaan"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "Snel en redelijk nauwkeurig."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "Goede nauwkeurigheid, gemiddelde snelheid."
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Balans tussen nauwkeurigheid en snelheid."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "Hoge nauwkeurigheid, maar traag."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "Geoptimaliseerd voor Taiwanees-Mandarijn. Ondersteunt codewisseling."
+      }
+    },
+    "errors": {
+      "selectModel": "Model selecteren mislukt"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Microfoon",
+        "why": "Zodat Ghostwriter je kan horen. Audio wordt op deze computer omgezet in tekst en nooit geüpload."
+      },
+      "accessibility": {
+        "name": "Toegankelijkheid",
+        "why": "Zodat je sneltoets in elke app werkt en Ghostwriter de tekst kan typen waar je cursor staat."
+      },
+      "errors": {
+        "checkFailed": "Machtigingen controleren mislukt. Probeer het opnieuw.",
+        "requestFailed": "Machtiging aanvragen mislukt. Probeer het opnieuw."
+      },
+      "titleMac": "Twee machtigingen, en klaar",
+      "titleWindows": "Eén machtiging, en klaar",
+      "subtitleMac": "macOS vraagt eerst toestemming voordat een app kan luisteren of typen.",
+      "subtitleWindows": "Windows vraagt eerst toestemming voordat een app kan luisteren.",
+      "allow": "Toestaan",
+      "openSettings": "Instellingen openen",
+      "allowed": "Toegestaan",
+      "waiting": "Wachten",
+      "turnOnMac": "Zet Ghostwriter aan in Systeeminstellingen en kom dan hier terug.",
+      "turnOnWindows": "Zet toegang tot de microfoon aan in Windows-instellingen en kom dan hier terug.",
+      "hintBoth": "Sta beide toe om door te gaan",
+      "hintMicrophone": "Sta de microfoon toe om door te gaan",
+      "welcomeBack": "Welkom terug. We gaan verder waar je was gebleven.",
+      "relaunch": "Reageert de sneltoets hierna niet? <relaunch>Start Ghostwriter opnieuw</relaunch> en je komt direct weer hier uit."
+    },
+    "shell": {
+      "back": "Terug",
+      "continue": "Doorgaan",
+      "progress": "Stap {{step}} van {{count}}"
+    },
+    "welcome": {
+      "title": "Praat in plaats van typen, in elke app",
+      "subtitle": "Kies de talen waarin je gaat dicteren",
+      "languagesLabel": "Talen",
+      "noMatch": "Geen taal gevonden voor „{{query}}”. De modellen van Ghostwriter dekken ongeveer 100 talen; meer vind je in de instellingen.",
+      "appLanguage": "App-taal",
+      "menusIn": "Menu’s in het <b>{{language}}</b>",
+      "chinese": {
+        "question": "Je spreekt {{languages}}. Welke tekens moet Ghostwriter schrijven?",
+        "label": "Chinese tekens",
+        "zh-Hans": "Vereenvoudigd",
+        "zh-Hant": "Taiwan",
+        "zh-HK": "Hongkong"
+      },
+      "hint": {
+        "pickOne": "Kies minstens één taal",
+        "weak_one": "{{languages}}: geen enkel model verstaat die taal al goed",
+        "weak_other": "{{languages}}: geen enkel model verstaat deze talen al goed"
+      }
+    },
+    "download": {
+      "checking": "Download controleren…",
+      "ready": "{{name}} is klaar",
+      "failed": "Download gestopt",
+      "downloading": "{{name}} downloaden",
+      "progress": "{{done}} van {{total}}",
+      "progressLeft": "{{done}} van {{total}}, nog {{time}}",
+      "checkingName": "{{name}} controleren",
+      "checkingDetail": "Controleren of de download compleet is",
+      "stopped": "Downloaden van {{name}} is gestopt",
+      "retryDetail": "Opnieuw proberen gaat verder waar het stopte",
+      "retryDownload": "Download opnieuw proberen",
+      "cardProgress": "{{percent}}% gedownload, {{done}} van {{total}}",
+      "timeLeft": "nog {{time}}",
+      "speedLeft": "{{speed}}, nog {{time}}"
+    },
+    "model": {
+      "title": "Kies een spraakmodel",
+      "subtitle": "Het spraakmodel zet je spraak om in tekst, rechtstreeks op deze computer",
+      "label": "Spraakmodel",
+      "lines": {
+        "recommended": "De beste balans tussen snelheid en nauwkeurigheid voor jouw talen",
+        "faster": "Sneller, met iets meer fouten",
+        "accurate": "Minste fouten, maar langzamer"
+      },
+      "shorts": {
+        "recommended": "Beste balans voor jou",
+        "faster": "Sneller, iets meer fouten",
+        "accurate": "Minste fouten, maar langzamer"
+      },
+      "model": "Model",
+      "showAll": "Alle {{count}} modellen tonen",
+      "download": "{{size}} downloaden",
+      "downloadInstead": "In plaats daarvan {{size}} downloaden",
+      "pauses": "{{name}} pauzeert bij {{percent}}%",
+      "resumeLater": "Kies het opnieuw om verder te gaan waar je was gebleven",
+      "hint": "Wordt gedownload terwijl je de installatie afrondt"
+    },
+    "demo": {
+      "title": "Praat in elke app, met één sneltoets",
+      "hold": "<0>Klik waar je wilt typen.</0> <1>Houd je sneltoets ingedrukt en praat.</1> <2>Laat los en je woorden verschijnen.</2>",
+      "tap": "<0>Klik waar je wilt typen.</0> <1>Tik op je sneltoets en praat.</1> <2>Tik nogmaals en je woorden verschijnen.</2>",
+      "apps": {
+        "messages": "Berichten",
+        "notes": "Notities"
+      },
+      "chat": "Kom je vanavond nog?",
+      "noteTitle": "Plannen voor het weekend",
+      "screenLabel": "Een laptop: iemand klikt in een app, drukt op de sneltoets en praat, en de woorden verschijnen waar is geklikt.",
+      "change": "Wijzigen",
+      "yourShortcut": "Je sneltoets is",
+      "pressKeys": "Druk op de nieuwe toetsen",
+      "addKey": "Voeg nu een toets toe",
+      "cancel": "Annuleren",
+      "tryIt": "Probeer het zelf"
+    },
+    "try": {
+      "title": "Probeer het maar!",
+      "subtitle": "Ghostwriter staat in de hoek om je er doorheen te helpen",
+      "noteLabel": "Notitie",
+      "placeholder": "Nieuwe notitie",
+      "hold": "Houd <keys/> ingedrukt en praat.",
+      "tapNext": "Tik nu één keer op <keys/> en praat dan.",
+      "letGo": "Laat <keys/> los als je klaar bent.",
+      "tapAgain": "Tik nogmaals op <keys/> als je klaar bent.",
+      "watch": "Kijk naar de notitie.",
+      "changeKeys": "Wijzig je sneltoets, {{keys}}",
+      "doneHold": "High five! Dat was ingedrukt houden.",
+      "doneHoldNext": "Nu de handsfree manier.",
+      "doneTap": "Top! Dat was tikken.",
+      "doneTapNext": "Probeer ze nu ingedrukt te houden terwijl je praat.",
+      "giveFive": "Gelukt! Geef me een high five",
+      "highFive": "High five",
+      "slowLine": "{{name}} deed er {{wait}} over op deze computer. <faster>Probeer een sneller model</faster>",
+      "nothingTyped": "Hm, er is niets aangekomen.",
+      "nothingTypedSub": "Klik eerst in de notitie en probeer het dan opnieuw.",
+      "silent": "Ik hoorde niets.",
+      "silentSub": "Deze microfoon gaf geen geluid. Probeer een andere:",
+      "noWords": "Ik verstond geen woorden.",
+      "noWordsSub": "Probeer het opnieuw en zeg een hele zin.",
+      "finish": "Afronden",
+      "skip": "Overslaan",
+      "seconds": "{{value}} s"
+    },
+    "done": {
+      "title": "Alles is klaar",
+      "subMac": "Ghostwriter staat nu in je menubalk. Houd <keys/> ingedrukt of tik erop in elke app om te praten.",
+      "subTray": "Ghostwriter staat nu in je systeemvak. Houd <keys/> ingedrukt of tik erop in elke app om te praten.",
+      "hint": "Je kunt dit later wijzigen in de instellingen",
+      "highFiveLabel": "High five",
+      "finish": "Klaar",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "Klaar",
+        "languages": "Talen",
+        "model": "Spraakmodel",
+        "shortcut": "Sneltoets",
+        "changeLanguages": "Talen wijzigen, {{languages}}",
+        "changeModel": "Spraakmodel wijzigen, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Live voorvertoning",
+      "previewTitle": "Toont je woorden in Ghost Bar terwijl je praat en typt ze zodra je stopt",
+      "translate": "Vertaalt",
+      "translateTitle": "Kan wat je zegt omzetten in Engelse tekst. Zet dit aan in de instellingen"
+    },
+    "rubric": {
+      "gradeTitle": "Nauwkeurigheid {{language}}: {{grade}}",
+      "accuracyTitle": "Nauwkeurigheid {{language}}",
+      "overallTitle": "Nauwkeurigheid in jouw talen: {{grade}}",
+      "overall": "Nauwkeurigheid in jouw talen",
+      "meaning": {
+        "A": "Zeer weinig fouten: je woorden komen meestal precies zo uit als je ze zei",
+        "B": "Enkele fouten: af en toe moet je een woord verbeteren",
+        "C": "Regelmatig fouten: sommige details kunnen verloren gaan",
+        "D": "Veel fouten: controleer en corrigeer wat het typt",
+        "F": "Vaak onduidelijk: veel van wat je zegt kan fout uitkomen"
+      },
+      "unsupported": "Dit model verstaat geen {{language}} en kan het dus niet typen",
+      "unrated": "Dit model verstaat {{language}}, maar we hebben nog niet gemeten hoe goed",
+      "speedTitle": "Snelheid: {{speed}}",
+      "speedName": {
+        "0": "Zeer langzaam",
+        "1": "Langzaam",
+        "2": "Gemiddeld",
+        "3": "Snel",
+        "4": "Zeer snel"
+      },
+      "speedMeaning": {
+        "0": "Je woorden verschijnen na lang wachten",
+        "1": "Je woorden verschijnen na een tijdje wachten",
+        "2": "Je woorden verschijnen na even wachten",
+        "3": "Je woorden verschijnen bijna meteen",
+        "4": "Je woorden verschijnen meteen"
+      },
+      "speedPreview": "{{meaning}}, met een live voorvertoning terwijl je praat",
+      "untimed": "We hebben nog niet gemeten hoe snel het is"
+    },
+    "roles": {
+      "recommended": "Aanbevolen",
+      "faster": "Sneller",
+      "accurate": "Nauwkeuriger",
+      "fromAll": "Uit alle modellen"
+    },
+    "speed": "Snelheid",
+    "size": "Grootte",
+    "accuracy": "Nauwkeurigheid",
+    "search": "Modellen zoeken",
+    "allLabel": "Spraakmodellen",
+    "noMatch": "Niets gevonden voor „{{query}}”. Probeer een taal of een familie zoals Whisper of Parakeet",
+    "noFilterMatch": "Geen modellen die bij deze filters passen",
+    "missingLanguage": "Een taal ontbreekt",
+    "allLanguages": "Alle",
+    "downloadingLine": "{{percent}}% van {{total}} gedownload",
+    "customLine": "Toegevoegd vanuit je modelmap",
+    "legacyLine": "Een oudere download"
+  },
+  "languagePicker": {
+    "search": "Talen zoeken",
+    "addAnother": "Nog een toevoegen",
+    "remove": "{{language}} verwijderen",
+    "alreadyAdded_one": "{{languages}} is al toegevoegd.",
+    "alreadyAdded_other": "{{languages}} zijn al toegevoegd.",
+    "addLanguage": "Een taal toevoegen"
+  },
+  "modelSelector": {
+    "custom": "Aangepast",
+    "streaming": "Streaming",
+    "active": "Actief",
+    "noModelsAvailable": "Geen modellen beschikbaar",
+    "verifying": "Verifiëren van {{modelName}}…",
+    "verifyingGeneric": "Verifiëren…",
+    "downloading": "Downloaden {{percentage}}%",
+    "downloadingMultiple": "Downloaden van {{count}} modellen…",
+    "modelReady": "Model gereed",
+    "loading": "Laden van {{modelName}}…",
+    "loadingGeneric": "Laden…",
+    "modelError": "Modelfout",
+    "modelUnloaded": "Model ontladen",
+    "noModelDownloadRequired": "Geen model - Download vereist",
+    "noModel": "Geen model",
+    "statusTitle": "Modelstatus: {{status}}",
+    "status": {
+      "ready": "Klaar",
+      "loading": "Laden",
+      "downloading": "Downloaden",
+      "verifying": "Controleren",
+      "error": "Fout",
+      "unloaded": "Niet geladen",
+      "none": "Geen model"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "Je kunt van model wisselen zodra het transcriberen in Geschiedenis klaar is."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "Instellingen voor {{model}}"
+    },
+    "general": {
+      "title": "Algemeen",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Sneltoetsen",
+        "description": "Configureer sneltoetsen om spraak-naar-tekst-opnames te starten",
+        "loading": "Sneltoetsen laden…",
+        "none": "Geen sneltoetsen geconfigureerd",
+        "notFound": "Sneltoets niet gevonden",
+        "pressKeys": "Druk op toetsen…",
+        "notSet": "Niet ingesteld",
+        "bindings": {
+          "transcribe": {
+            "name": "Dicteersnelkoppeling",
+            "description": "Houd ingedrukt om te praten, of tik één keer om te blijven luisteren"
+          },
+          "cancel": {
+            "name": "Annuleersnelkoppeling",
+            "description": "De sneltoets om de huidige opname te annuleren."
+          }
+        },
+        "errors": {
+          "set": "Instellen van sneltoets mislukt: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Dicteertaal",
+        "description": "Selecteer de taal voor spraakherkenning. 'Automatisch' detecteert de taal vanzelf, terwijl het kiezen van een specifieke taal de nauwkeurigheid voor die taal kan verbeteren.",
+        "searchPlaceholder": "Talen zoeken…",
+        "noResults": "Geen talen gevonden",
+        "auto": "Automatisch",
+        "autoUnavailable": {
+          "title": "Automatisch is uitgeschakeld",
+          "oneLanguage": "Maar één van je talen werkt met dit model",
+          "undetectable": "Niet beschikbaar met {{languages}}",
+          "noMatch": "Geen van je talen werkt met dit model"
+        },
+        "detectorMissingTitle": "Automatisch heeft een aparte download nodig",
+        "detectorMissing": "Dit model kan niet bepalen welke taal je spreekt. Automatisch heeft een kleine taaldetector nodig om dat uit te zoeken",
+        "stopDetectorDownload": "Downloaden van de taaldetector stoppen"
+      },
+      "preferredLanguages": {
+        "title": "Talen die je spreekt",
+        "description": "De talen die je spreekt. Ghostwriter gebruikt ze om modellen aan te bevelen.",
+        "noMatch": "Geen taal gevonden voor „{{query}}”",
+        "weak": "Geen enkel model herkent {{languages}} al goed."
+      },
+      "shortcutActivation": {
+        "title": "Hoe de snelkoppeling werkt",
+        "description": "Kies hoe de sneltoets voor dicteren de opname start en stopt.",
+        "options": {
+          "holdOrToggle": "Ingedrukt houden of tikken",
+          "pushToTalk": "Vasthouden",
+          "toggle": "Schakelen"
+        },
+        "descriptions": {
+          "hold_or_toggle": "Houd ingedrukt om op te nemen of tik om te schakelen",
+          "push_to_talk": "Neemt op zolang je de sneltoets ingedrukt houdt",
+          "toggle": "Tik op de sneltoets om de opname te starten, tik opnieuw om te stoppen"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "Bewaar een kopie op het klembord",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "Spraak",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "Energie",
+        "title": "Energie besparen",
+        "description": "Doet minder achtergrondwerk, zodat dicteren minder stroom verbruikt zonder het plakken te vertragen. Op de accu wordt de live voorvertoning minder vaak bijgewerkt en blijft de microfoon tussen dictaten niet open staan. Bij 20% lading of minder, of als {{saver}} aan staat, stopt de live voorvertoning, wordt Ghost Edit niet vooraf opgewarmd en slaan dictaten van minder dan 15 woorden Ghost Edit over. Altijd bespaart energie, ook als de laptop aan het lichtnet hangt.",
+        "options": {
+          "auto": "Automatisch",
+          "always": "Altijd",
+          "off": "Uit"
+        },
+        "status": {
+          "pluggedIn": "Aangesloten",
+          "onBattery": "Op accu",
+          "saving": "Op accu, bespaart energie",
+          "low": "Accu bijna leeg, bespaart extra"
+        },
+        "saver": {
+          "macos": "Lageenergiemodus",
+          "windows": "Energiebesparing",
+          "linux": "Energiebesparing"
+        }
+      }
+    },
+    "models": {
+      "title": "Modellen",
+      "changeLanguages": "Talen wijzigen",
+      "sections": {
+        "yours": "Op deze computer",
+        "fits": "Voor jouw talen",
+        "untested": "Niet getest"
+      },
+      "untestedNote": "Niet getest met Ghostwriter. Ze kunnen langzamer zijn of meer fouten maken.",
+      "listNote": "Scores zijn op 10, uit testopnames in de taal onder Scores voor. Groen is 8 of meer, oranje 4 tot 7,9, rood onder 4.",
+      "untestedHidden_one": "{{count}} ander model is niet afgestemd op dicteren. Zoek om het te vinden.",
+      "untestedHidden_other": "{{count}} andere modellen zijn niet afgestemd op dicteren. Zoek om er een te vinden.",
+      "emptyYours": "Nog geen modellen gedownload.",
+      "showMore": "{{count}} meer tonen",
+      "showFewer": "Minder tonen",
+      "download": "Downloaden en gebruiken",
+      "downloadingThenUse": "{{percent}}% van {{total}}, daarna wordt overgeschakeld",
+      "loading": "Laden…",
+      "deleteAsk": "{{name}} verwijderen? Dit maakt {{size}} vrij.",
+      "deleteAskActive": "{{name}} verwijderen? Ghostwriter kan niet transcriberen totdat je een ander model kiest.",
+      "cancel": "Annuleren",
+      "deleteModel": "{{name}} verwijderen",
+      "cancelDownload": "Downloaden van {{name}} stoppen",
+      "retiredNotice": {
+        "title": "Oude modellen werken niet meer met Ghostwriter",
+        "description": "Ze nemen {{size}} in beslag op je computer.",
+        "delete": "Modellen verwijderen",
+        "deleteFailed": "Sommige oude modellen konden niet worden verwijderd. Bekijk het logboek voor details."
+      },
+      "rescan": {
+        "label": "Opnieuw scannen",
+        "tooltip": "Scannen naar modellen die buiten Ghostwriter om zijn toegevoegd aan de modellenmap of Hugging Face-cache"
+      },
+      "inUse": "In gebruik",
+      "use": "Gebruik",
+      "downloadAction": "Downloaden",
+      "downloadFailed": "Download gestopt. Controleer je verbinding en probeer het opnieuw.",
+      "retry": "Opnieuw proberen",
+      "notRated": "Niet beoordeeld",
+      "deleteAction": "Verwijder…",
+      "moreActions": "Meer acties voor {{name}}",
+      "scoresFor": "Scores voor",
+      "scoresForDescription": "Nauwkeurigheid en snelheid komen uit testopnames in deze regio, dus andere accenten kunnen anders scoren.",
+      "addScoreLanguage": "Taal toevoegen…",
+      "onThisComputer": "Op deze computer",
+      "recommended": "Aanbevolen voor jou",
+      "allModels": "Alle modellen",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "Terug",
+      "descriptor": {
+        "pick": "Beste voor {{language}}",
+        "faster": "Klein en snel",
+        "accurate": "Meest nauwkeurig",
+        "live": "Live woorden terwijl je praat",
+        "languages": "{{n}} talen"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "Talen"
+    },
+    "sound": {
+      "title": "Geluid",
+      "microphone": {
+        "title": "Microfoon",
+        "description": "Selecteer de gewenste microfoon",
+        "placeholder": "Microfoon selecteren…",
+        "loading": "Laden…",
+        "input": "Invoer"
+      },
+      "channel": {
+        "title": "Ingangskanaal",
+        "description": "Selecteer het ingangskanaal waarvan moet worden opgenomen. Gebruik dit als je audio-interface meerdere ingangen heeft.",
+        "average": "Gemiddelde van alle kanalen",
+        "channel": "Kanaal {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Start- en stopgeluiden",
+        "description": "Geluid afspelen wanneer de opname start en stopt"
+      },
+      "outputDevice": {
+        "title": "Afspeelapparaat",
+        "description": "Selecteer het gewenste audioapparaat voor feedbackgeluiden",
+        "placeholder": "Afspeelapparaat selecteren…",
+        "loading": "Laden…"
+      },
+      "volume": {
+        "title": "Volume",
+        "description": "Pas het volume van de geluidsfeedback aan"
+      },
+      "packs": {
+        "marimba": "Marimba",
+        "pop": "Pop",
+        "chime": "Klokje",
+        "ghost": "Geest",
+        "wood": "Hout",
+        "glass": "Glas",
+        "tick": "Tik",
+        "custom": "Aangepast",
+        "off": "Uit"
+      },
+      "play": "Afspelen",
+      "soundsTitle": "Geluiden"
+    },
+    "advanced": {
+      "groups": {
+        "app": "App",
+        "typing": "Typen",
+        "recording": "Opnemen",
+        "whileDictating": "Op het scherm",
+        "beta": "Beta"
+      },
+      "lazyStreamClose": {
+        "label": "Houd de microfoon open tussen dictaten",
+        "description": "Start sneller, houdt het microfoonlampje 30 seconden langer aan"
+      },
+      "airpodsMode": {
+        "label": "AirPods-modus",
+        "description": "Verplaatst AirPods naar deze Mac als je dicteert, ook als je iPhone audio afspeelt"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Versnelling",
+          "description": "Welke chip het spraakmodel draait"
+        },
+        "gpuDevice": {
+          "auto": "Automatisch"
+        }
+      },
+      "autostart": {
+        "label": "Openen bij inloggen",
+        "description": "Ghostwriter automatisch starten zodra je inlogt op je computer."
+      },
+      "showTrayIcon": {
+        "label": "Tonen in de menubalk",
+        "description": "Toon het Ghostwriter-pictogram in het systeemvak."
+      },
+      "closeWindowAction": {
+        "label": "Als je het venster sluit",
+        "description": "Ghostwriter hoort je sneltoets alleen terwijl het draait.",
+        "options": {
+          "keepRunningMenuBar": "Blijf draaien in de menubalk",
+          "keepRunningTray": "Blijf draaien in het systeemvak",
+          "quit": "Ghostwriter afsluiten"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "Kies hoe Ghost Bar eruitziet terwijl je praat: \"Geen\" verbergt de balk, \"Minimaal\" toont een compacte balk en \"Live\" toont de transcriptie in realtime (alleen modellen met streaming). Op Linux wordt \"{none}\" aanbevolen.",
+          "options": {
+            "none": "Geen",
+            "minimal": "Minimaal",
+            "live": "Live"
+          }
+        },
+        "position": {
+          "title": "Positie van Ghost Bar",
+          "description": "Waar Ghost Bar op het scherm verschijnt tijdens opnemen en transcriberen.",
+          "options": {
+            "bottom": "Onderkant",
+            "top": "Bovenkant",
+            "notch": "Notch"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "Hoe tekst wordt ingevoerd",
+        "description": "Plakken is het snelst. Typen werkt in apps die plakken blokkeren.",
+        "options": {
+          "clipboard": "Plakken",
+          "clipboardCtrlShiftV": "Klembord (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Klembord (Shift+Insert)",
+          "direct": "Direct",
+          "none": "Geen",
+          "externalScript": "Extern script"
+        },
+        "externalScriptPlaceholder": "/pad/naar/je/script.sh"
+      },
+      "typingTool": {
+        "title": "Typgereedschap",
+        "description": "Kies welke Linux-typtool gebruikt moet worden voor de 'Directe' plakmethode. 'Automatisch' detecteert zelf de beste optie voor jouw systeem.",
+        "options": {
+          "auto": "Automatisch (Aanbevolen)"
+        }
+      },
+      "autoSubmit": {
+        "title": "Verzenden na dicteren",
+        "description": "Drukt na het plakken op een toets, om een chatbericht te versturen",
+        "options": {
+          "off": "Uit",
+          "enter": "Enter",
+          "cmdEnter": "⌘ Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Enter",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Vertalen naar het Engels",
+        "description": "Vertaal spraak uit andere talen tijdens het transcriberen automatisch naar het Engels."
+      },
+      "modelUnload": {
+        "title": "Model geladen houden",
+        "description": "Start direct, gebruikt meer geheugen",
+        "options": {
+          "never": "Altijd",
+          "immediately": "Alleen tijdens dicteren",
+          "sec15": "Gedurende 15 seconden (Debug)",
+          "forMinutes_one": "Gedurende {{count}} minuut",
+          "forMinutes_other": "Gedurende {{count}} minuten",
+          "forHours_one": "Gedurende {{count}} uur",
+          "forHours_other": "Gedurende {{count}} uur"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "Stilte overslaan",
+        "description": "Laat pauzes weg voor het transcriberen"
+      },
+      "longFormChunking": {
+        "title": "Lange opnames splitsen",
+        "description": "Knipt lange opnames bij pauzes, wat de nauwkeurigheid hoog houdt"
+      },
+      "languageDetection": {
+        "title": "Automatisch beperken tot mijn talen",
+        "description": "Voorkomt dat een korte zin of een zin met accent in de verkeerde taal wordt geschreven",
+        "downloadHint": "Aanzetten downloadt een kleine taaldetector",
+        "downloadingHint": "De taaldetector wordt gedownload. Zet dit uit om te annuleren"
+      },
+      "vadBackend": {
+        "title": "VAD-backend",
+        "description": "Ga terug naar Silero als woorden worden afgekapt",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Opvulwoorden verwijderen",
+        "description": "Haalt eh, uh en herhaalde woorden weg, ook als Ghost Edit uit staat"
+      },
+      "chineseScript": {
+        "title": "Chinees schrift",
+        "description": "Schrijft Mandarijnse en Kantonese transcripties in vereenvoudigde tekens, of in traditionele tekens zoals gebruikt in Taiwan of Hongkong. Andere talen blijven ongewijzigd.",
+        "options": {
+          "asTranscribed": "Zoals getranscribeerd",
+          "simplified": "Vereenvoudigd",
+          "traditionalTw": "Traditioneel (Taiwan)",
+          "traditionalHk": "Traditioneel (Hongkong)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Sneltoets"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "Provider",
+          "description": "Selecteer een OpenAI- of Anthropic-compatibele provider."
+        },
+        "apiFormat": {
+          "title": "API-indeling",
+          "description": "Verzoekindeling die door je aangepaste eindpunt wordt verwacht.",
+          "options": {
+            "openai": "OpenAI-compatibel (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence is niet beschikbaar op dit apparaat. Vereist een Apple Silicon Mac met macOS Tahoe (26.0) of nieuwer waarop Apple Intelligence is ingeschakeld via de Systeeminstellingen."
+        },
+        "baseUrl": {
+          "title": "Basis-URL",
+          "description": "API-basis-URL voor de geselecteerde provider. Alleen de aangepaste provider kan worden bewerkt.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API-sleutel",
+          "description": "API-sleutel voor de geselecteerde provider.",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Model",
+          "descriptionCustom": "Geef de model-ID op die door je aangepaste eindpunt wordt verwacht.",
+          "descriptionDefault": "Kies een model dat door de geselecteerde provider wordt aangeboden.",
+          "placeholderWithOptions": "Zoek of selecteer een model",
+          "placeholderNoOptions": "Typ een modelnaam",
+          "refreshModels": "Modellen verversen"
+        }
+      },
+      "prompts": {
+        "title": "Prompt",
+        "selectedPrompt": {
+          "title": "Geselecteerde prompt",
+          "description": "Selecteer een sjabloon voor het verfijnen van transcripties of maak een nieuwe aan. Gebruik ${output} in de prompttekst om naar de gemaakte transcriptie te verwijzen."
+        },
+        "noPrompts": "Geen prompts beschikbaar",
+        "selectPrompt": "Selecteer een prompt",
+        "createNew": "Nieuwe prompt maken",
+        "promptLabel": "Promptnaam",
+        "promptLabelPlaceholder": "Voer promptnaam in",
+        "promptInstructions": "Prompt-instructies",
+        "promptInstructionsPlaceholder": "Schrijf de instructies die na de transcriptie moeten worden uitgevoerd. Voorbeeld: Verbeter de grammatica en helderheid van de volgende tekst: ${output}",
+        "promptTip": "Tip: Gebruik <code>${output}</code> om de getranscribeerde tekst in je prompt in te voegen.",
+        "updatePrompt": "Prompt bijwerken",
+        "deletePrompt": "Prompt verwijderen",
+        "createPrompt": "Prompt maken",
+        "cancel": "Annuleren",
+        "selectToEdit": "Selecteer hierboven een prompt om de details te bekijken en te bewerken.",
+        "createFirst": "Klik hierboven op 'Nieuwe prompt maken' om je eerste naverwerkingsprompt aan te maken."
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Ghost Edit gebruiken",
+        "description": "Verwijdert stopwoorden, past correcties toe zoals “vrijdag, nee, maandag” en verbetert interpunctie en cijfers"
+      },
+      "runsOn": {
+        "label": "Ghost Edit uitvoeren op",
+        "built_in": "Deze computer",
+        "own_server": "Je eigen server",
+        "provider": "Onlinedienst"
+      },
+      "power": {
+        "label": "Stroombron",
+        "description": "Ghost Edit wordt overgeslagen op de andere stroombron en je dictaat wordt geplakt zoals je het sprak",
+        "any": "Elke stroombron",
+        "plugged_in": "Alleen aangesloten op stroom",
+        "battery": "Alleen op accu"
+      },
+      "test": {
+        "label": "Ghost Edit testen",
+        "description": "Voert Ghost Edit met deze instellingen uit op de tekst hieronder",
+        "run": "Testen",
+        "running": "Bezig met testen",
+        "passed": "Geslaagd",
+        "failed": "Mislukt",
+        "got": "Resultaat: “{{text}}” in {{seconds}} s",
+        "sent": "Verzonden: “{{text}}”",
+        "inputLabel": "Te verzenden tekst",
+        "reset": "Herstel",
+        "sample": "eh dus de vergadering is is op vrijdag nee wacht maandag om drie uur",
+        "reason": {
+          "noModel": "Er is geen Ghost Edit-model gedownload",
+          "downloading": "Het model wordt nog gedownload, {{percent}}% klaar",
+          "engineFailed": "De Ghost Edit-engine is niet gestart",
+          "noText": "Het model gaf geen tekst terug",
+          "timedOut": "Ghost Edit had te weinig tijd",
+          "requestFailed": "De server gaf een fout terug"
+        }
+      },
+      "models": {
+        "title": "Ghost Edit-modellen",
+        "note": "Nauwkeurigheid vergelijkt de uitvoer van elk model met een zorgvuldige handmatige bewerking, en snelheid is hoe snel het een gemiddeld dictaat bewerkt. De scores lopen tot 10. Groen is 8 of hoger, oranje 4 tot 7,9, rood onder 4.",
+        "downloadFailed": "Het downloaden is gestopt. Controleer je verbinding en probeer het opnieuw.",
+        "partial": "{{size}}, {{percent}}% gedownload",
+        "accuracyTip": "{{percent}}% van de woorden wijkt af van een zorgvuldige handmatige bewerking",
+        "speedTip": "{{seconds}} s voor 30 woorden"
+      },
+      "service": {
+        "title": "Dienst",
+        "provider": "Dienst",
+        "sent": "Alles wat je dicteert wordt voor Ghost Edit naar {{name}} gestuurd.",
+        "sentCustom": "Alles wat je dicteert wordt voor Ghost Edit naar het adres hierboven gestuurd.",
+        "keyPlaceholder": "Plak je sleutel"
+      },
+      "server": {
+        "title": "Server",
+        "keyPlaceholder": "Optioneel",
+        "sent": "Alles wat je dicteert wordt voor Ghost Edit naar deze server gestuurd."
+      },
+      "address": "Adres",
+      "speaks": "API-formaat",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "API-sleutel",
+      "showKey": "Sleutel tonen",
+      "hideKey": "Sleutel verbergen",
+      "model": "Model",
+      "modelPlaceholder": "Typ een modelnaam",
+      "refresh": "Modellen vernieuwen",
+      "prompt": {
+        "title": "Instructies",
+        "saved": "Opgeslagen instructies",
+        "new": "Nieuw",
+        "newPlaceholder": "Nieuwe instructies",
+        "name": "Naam",
+        "text": "Instructies",
+        "textPlaceholder": "Vertel Ghost Edit hoe je dictaat bewerkt moet worden",
+        "tip": "Zet ${output} waar je dictaat moet komen.",
+        "builtInPlaceholder": "De ingebouwde instructies worden gebruikt tot je je eigen schrijft",
+        "useBuiltIn": "Ingebouwde gebruiken",
+        "save": "Bewaren",
+        "deleteAsk": "{{name}} verwijderen?"
+      },
+      "fail": {
+        "title": "Als Ghost Edit traag is of mislukt",
+        "waitUpTo": "Wacht maximaal",
+        "seconds_one": "{{count}} seconde",
+        "seconds_other": "{{count}} seconden",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "Bij time-out",
+        "type_uncleaned": "De originele tekst typen",
+        "type_nothing": "Niets typen"
+      },
+      "download": {
+        "title": "Een Ghost Edit-model downloaden?",
+        "body": "Ghost Edit draait op deze computer en heeft een model nodig. {{name}} is {{size}}."
+      }
+    },
+    "history": {
+      "title": "Geschiedenis",
+      "recordings": "Opnames",
+      "loading": "Geschiedenis laden…",
+      "empty": "Nog geen dictaten.",
+      "copyToClipboard": "Transcriptie naar klembord kopiëren",
+      "copyError": "Transcriptie naar het klembord kopiëren mislukt.",
+      "save": "Geef een ster om het te bewaren tot je het verwijdert",
+      "unsave": "Met een ster, dus het blijft staan tot je het verwijdert. Klik om de ster te verwijderen.",
+      "delete": "Item verwijderen",
+      "deleteError": "Item verwijderen mislukt. Probeer het opnieuw.",
+      "retranscribe": "Opnieuw transcriberen",
+      "cancelTranscription": "Transcriptie annuleren",
+      "transcribing": "Transcriberen…",
+      "transcriptionFailed": "Transcriberen mislukt. Kies Opnieuw transcriberen om het nog eens te proberen.",
+      "transcriptionFailedNoAudio": "Transcriptie mislukt en er is geen opname bewaard.",
+      "mediaFiles": "Audio en video",
+      "fileUnsupported": "Kon geen audio lezen uit {{name}}.",
+      "transcribeFailed": "Transcriptie mislukt. Probeer het opnieuw.",
+      "waiting": "Wacht op transcriptie",
+      "transcribingPercent": "Transcriberen, {{percent}}%",
+      "readingFile": "Bestand lezen…",
+      "showMore": "Meer tonen",
+      "showLess": "Minder tonen",
+      "dropTitle": "Loslaten om te transcriberen",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "Afspelen",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "Opnamen bewaren",
+        "description": "Opnamen worden versleuteld op schijf opgeslagen en definitief gewist als ze worden verwijderd. Uit wist ze (met een ster gemarkeerde blijven) en houdt audio alleen in het geheugen.",
+        "off": "Uit (audio wordt nooit opgeslagen)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "Dictaten zoeken",
+      "noMatches": "Geen dictaten komen overeen met “{{query}}”",
+      "recordingsDescription": "De map waarin de opnames van je dictaten worden bewaard",
+      "showRecordingsLabel": "Opnames tonen in Finder"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "Probleemoplossing",
+      "logDirectory": {
+        "title": "Logboeken",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "Logboekniveau",
+        "description": "Stel de gedetailleerdheid van de logboeken in"
+      },
+      "liveLogs": {
+        "title": "Live logboeken",
+        "description": "Streamt applicatielogs in realtime om problemen te diagnosticeren zonder het logbestand te openen. Alleen logs die worden gegenereerd terwijl dit paneel open is worden getoond; dit respecteert het bovenstaande logboekniveau.",
+        "live": "Live",
+        "paused": "Gepauzeerd",
+        "pause": "Pauzeren",
+        "resume": "Hervatten",
+        "copied": "Gekopieerd",
+        "lineCount_one": "{{count}} regel",
+        "lineCount_other": "{{count}} regels",
+        "empty": "Nog geen logregels."
+      },
+      "updateChecks": {
+        "label": "Automatisch op updates controleren",
+        "description": "Automatisch controleren op nieuwe versies van Ghostwriter",
+        "lockedDescription": "Uitgeschakeld door systeemconfiguratie (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Voorbeeld van release-notes",
+        "description": "Open de nieuwste meegeleverde release-notes zonder deze als gelezen te markeren",
+        "button": "Tonen"
+      },
+      "onboardingPreview": {
+        "title": "Voorbeeld van onboarding",
+        "description": "Bekijk de onboardingschermen zonder machtigingen, modellen of de voltooiingsstatus te wijzigen",
+        "exitButton": "Voorbeeld sluiten",
+        "choose": "Kies",
+        "screens": {
+          "welcome": "Welkom",
+          "permissions": "Machtigingen",
+          "model": "Model",
+          "demo": "Demo",
+          "try": "Proberen",
+          "done": "Klaar"
+        }
+      },
+      "onboardingRun": {
+        "title": "Onboarding uitvoeren",
+        "description": "Doorloop de onboarding echt vanaf het begin: er wordt om machtigingen gevraagd, modellen worden gedownload en je keuzes worden opgeslagen",
+        "button": "Uitvoeren"
+      },
+      "modelMigration": {
+        "title": "Oude modellen bijwerken",
+        "description": "Vervangt modellen in het oude formaat door hun huidige versies",
+        "button": "Bijwerken"
+      },
+      "soundTheme": {
+        "label": "Geluidsthema",
+        "description": "Kies een geluidsthema voor feedback bij het starten en stoppen van opnames"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Drempelwaarde woordcorrectie",
+        "description": "Hoe sterk een gehoord woord op een van jouw woorden moet lijken voordat het wordt vervangen. Lager is strenger."
+      },
+      "historyRetention": {
+        "title": "Dictaten bewaren",
+        "placeholder": "Kies hoe lang…",
+        "off": "Uit (dictaten niet opslaan)",
+        "forever": "Voor altijd",
+        "last": "Laatste {{count}}",
+        "day1": "1 dag",
+        "week1": "1 week",
+        "weeks2": "2 weken",
+        "month1": "1 maand",
+        "months3": "3 maanden",
+        "year1": "1 jaar"
+      },
+      "alwaysOnMicrophone": {
+        "label": "Microfoon altijd aan",
+        "description": "Houdt de microfoon open zodat dicteren meteen begint. macOS toont de hele tijd de microfoonindicator."
+      },
+      "clamshellMicrophone": {
+        "title": "Clamshell-microfoon",
+        "description": "Microfoon die gebruikt moet worden wanneer het laptopscherm gesloten is"
+      },
+      "muteWhileRecording": {
+        "label": "Ander geluid dempen tijdens opname",
+        "description": "Systeemgeluid dempen tijdens het opnemen"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "Media pauzeren tijdens opnemen",
+        "description": "Pauzeert muziek en video's wanneer je begint met dicteren en speelt ze weer af wanneer je stopt"
+      },
+      "appendTrailingSpace": {
+        "label": "Een spatie toevoegen na elk dictaat",
+        "description": "Voeg een spatie toe na de geplakte transcriptie"
+      },
+      "keyboardImplementation": {
+        "title": "Toetsenbordafhandeling",
+        "description": "Hoe Ghostwriter naar je sneltoets luistert",
+        "bindingsReset": "Sneltoetsen waren incompatibel en zijn teruggezet naar de standaardwaarden",
+        "options": {
+          "tauri": "Systeemsnelkoppeling",
+          "native_keys": "Ingebouwd",
+          "none": "Uit"
+        }
+      },
+      "pasteDelay": {
+        "title": "Plakvertraging (voor)",
+        "description": "Wachttijd voor het plakken, voor apps die traag de focus pakken"
+      },
+      "pasteDelayAfter": {
+        "title": "Plakvertraging (na)",
+        "description": "Wachttijd voordat je klembord wordt hersteld"
+      },
+      "holdThreshold": {
+        "title": "Vasthouddrempel",
+        "description": "Hoe lang een druk op een toets telt als vasthouden in plaats van tikken"
+      },
+      "reliablePaste": {
+        "title": "Betrouwbaar plakken (Beta)",
+        "description": "Controleert of de tekst is aangekomen voordat het verdergaat"
+      },
+      "recordingBuffer": {
+        "title": "Extra opnamebuffer",
+        "description": "Blijft na het loslaten even doorgaan met opnemen, zodat het laatste woord niet wordt afgekapt"
+      },
+      "languageDetectionWindow": {
+        "title": "Audio voor taaldetectie",
+        "description": "Hoeveel spraak wordt gebruikt om de taal vast te stellen"
+      },
+      "keyboardDiagnostic": {
+        "title": "Toetsenborddiagnose",
+        "description": "Controleert 10 seconden of toetsenbordgebeurtenissen Ghostwriter bereiken. Alleen het aantal gebeurtenissen wordt vastgelegd, nooit welke toetsen je indrukt.",
+        "run": "Test uitvoeren",
+        "running": "Luisteren… druk je sneltoets een paar keer in (bijv. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "ingeschakeld",
+        "disabled": "uitgeschakeld",
+        "holder": "vastgehouden door {{name}} (pid {{pid}})",
+        "holderUnknown": "geen zichtbare veroorzaker",
+        "keyDown": "Toets ingedrukt",
+        "keyUp": "Toets losgelaten",
+        "flagsChanged": "Modificatietoetsen",
+        "mouse": "Muis",
+        "verdictBlocked": "Secure Input blokkeert toetsgebeurtenissen, sneltoetsen met een gewone toets kunnen pas weer werken als dit is opgelost.",
+        "verdictSuspicious": "Er kwamen wel modificatiegebeurtenissen binnen, maar geen toetsgebeurtenissen, iets onderdrukt toetsen terwijl Secure Input als uitgeschakeld wordt gemeld. Meld dit op GitHub.",
+        "verdictOk": "Toetsgebeurtenissen bereiken Ghostwriter normaal.",
+        "verdictNoEvents": "Geen gebeurtenissen vastgelegd, heb je tijdens de test toetsen ingedrukt?",
+        "failed": "Diagnose mislukt: {{error}}"
+      },
+      "groups": {
+        "onboarding": "Introductie en updates",
+        "sounds": "Geluiden",
+        "timing": "Typen en timing",
+        "recording": "Opnemen",
+        "keyboard": "Toetsenbord",
+        "logs": "Logboeken"
+      }
+    },
+    "about": {
+      "title": "Over Ghostwriter",
+      "version": {
+        "title": "Versie",
+        "description": "Huidige versie van Ghostwriter"
+      },
+      "whatsNewUpdates": {
+        "label": "Nieuwigheden tonen na een update",
+        "description": "Release-notes tonen nadat Ghostwriter is bijgewerkt"
+      },
+      "appDataDirectory": {
+        "title": "Map met appgegevens",
+        "description": "Modellen, geschiedenis en instellingen",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "Dankbetuigingen",
+        "ggml": {
+          "title": "Opensourcesoftware",
+          "description": "Krachtige tensorbibliotheek voor lokale AI-verwerking",
+          "details": "Spraakherkenning is gebouwd op ggml van Georgi Gerganov en bijdragers",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "Een probleem gevonden?",
+        "description": "Opent een vooraf ingevuld issue op GitHub"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "Nieuwe map",
+      "folderNameLabel": "Mapnaam",
+      "expandFolder": "{{name}} uitklappen",
+      "collapseFolder": "{{name}} samenvouwen",
+      "deleteFolder": "Map {{name}} verwijderen",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "Verplaats naar",
+      "moveWord": "{{word}} naar een map verplaatsen",
+      "notInFolder": "Niet in een map",
+      "select": "Selecteren",
+      "done": "Klaar",
+      "selectWord": "{{word}} selecteren",
+      "selectAll": "Alles selecteren",
+      "selectedCount_one": "1 geselecteerd",
+      "selectedCount_other": "{{count}} geselecteerd",
+      "setReplace": "Vervanging instellen",
+      "deleteSelected": "Verwijderen",
+      "deleteSelectedTitle_one": "1 woord verwijderen?",
+      "deleteSelectedTitle_other": "{{count}} woorden verwijderen?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "Altijd",
+      "replaceWhenUnsure": "Als het onzeker is",
+      "replaceLabel": "Wanneer vervangen",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "Als het onzeker is",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "Leren van mijn aanpassingen",
+      "learnEditsHint": "Als je een woord in Ghost Bar verbetert, onthoudt Ghostwriter dat. Verbeter het twee keer op dezelfde manier en het wordt daarna vanzelf verbeterd.",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "Getallen",
+        "enabled": "Getallen als cijfers schrijven",
+        "enabledHint": "twenty five wordt 25",
+        "smallAsWords": "Eén tot negen als woorden houden",
+        "smallAsWordsHint": "two things, maar 25 people",
+        "ordinals": "Rangtelwoorden",
+        "ordinalsHint": "twenty first wordt 21st",
+        "money": "Geld",
+        "moneyHint": "twenty dollars fifty wordt $20.50",
+        "percent": "Procenten",
+        "percentHint": "fifty percent wordt 50%",
+        "times": "Tijden",
+        "timesHint": "three thirty pm wordt 3:30 PM",
+        "years": "Jaartallen",
+        "yearsHint": "nineteen eighty four wordt 1984",
+        "phoneNumbers": "Telefoonnummers",
+        "phoneNumbersHint": "five five five one two three four wordt 555-1234",
+        "thousandsSeparator": "Duizendtalscheiding",
+        "thousandsSeparatorHint": "12,500 in plaats van 12500",
+        "roundLarge": "Miljoenen als woorden",
+        "roundLargeHint": "2 million in plaats van 2,000,000"
+      },
+      "marks": {
+        "title": "Gesproken leestekens",
+        "say": "Leestekens uitspreken",
+        "sayHint": "Zeg “comma”, “period”, “question mark” of “new line”, of zet “quote” en “unquote” rond woorden, en het teken wordt getypt. Na een woord als “a” of “the” blijft het een woord, dus “add a comma” blijft ongemoeid.",
+        "remove": "Verwijderen",
+        "lineBreak": "Regeleinde",
+        "spacingBefore": "Plakt aan het woord ervoor",
+        "spacingAfter": "Plakt aan het woord erna",
+        "spacingSpaced": "Staat los",
+        "add": "Eigen toevoegen",
+        "dialogTitle": "Gesproken leesteken toevoegen",
+        "saidLabel": "Als ik zeg",
+        "saidPlaceholder": "smiley",
+        "typedLabel": "Typ",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "Spatiëring",
+        "note": "De ingebouwde tekens zijn Engels. Je eigen tekens werken in elke taal."
+      },
+      "askTitle": "Vragen bij Twijfel",
+      "askToggle": "Vragen bij Twijfel",
+      "askToggleHint": "Als Ghostwriter twijfelt over een woord en een tweede controle het daarmee eens is, houdt het het plakken tegen en vraagt het jou. Je antwoorden leren het iets, en zodra het een woord kent, vraagt het niet meer.",
+      "askHowOften": "Hoe Vaak",
+      "askHowOftenHint": "Meer vraagt over meer woorden. Minder vraagt alleen bij flinke twijfel. Bij nieuwe of gewijzigde microfoons vraagt het vaker, tot Ghostwriter ze kent.",
+      "askLess": "Minder",
+      "askBalanced": "Gebalanceerd",
+      "askMore": "Meer",
+      "askAnswerTime": "Antwoordtijd",
+      "askAnswerTimeHint": "Hoe lang de kaart op je wacht voordat het gehoorde blijft staan",
+      "askCardPosition": "Kaartpositie",
+      "askCardPositionHint": "Sleep de kaart om hem te verplaatsen. Hij blijft staan waar je hem loslaat.",
+      "askPositionMiddle": "Gecentreerd",
+      "askPositionPill": "Naast Ghost Bar",
+      "askPositionLeft": "Laatste positie",
+      "askPositionInPill": "Vervangt Ghost Bar",
+      "askShowSample": "Voorbeeld tonen",
+      "askCardLimit": "Laadlimiet van de kaart",
+      "askCardLimitHint": "Als de kaart er dan nog niet is, typt Ghostwriter wat hij hoorde",
+      "askSeconds": "{{count}} s",
+      "askMinute": "1 min",
+      "learnedStageAsk": "Vraagt er nog naar",
+      "learnedStageSuggest": "Stelt het eerst voor",
+      "learnedStageAuto": "Past het voor je aan",
+      "learnedChosen": "Gekozen: {{count}}",
+      "learnedRejected": "Afgewezen: {{count}}",
+      "learnedMics": "Gehoord op: {{list}}",
+      "learnedApps": "In: {{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Controleren op updates…",
+    "updateAvailableShort": "Update beschikbaar",
+    "upToDate": "Up-to-date",
+    "updateCheckingDisabled": "Updatecontrole uitgeschakeld",
+    "downloading": "Downloaden… {{progress}}%",
+    "installing": "Installeren…",
+    "preparing": "Voorbereiden…",
+    "checkForUpdates": "Controleren op updates",
+    "portableUpdateTitle": "Handmatige update vereist",
+    "portableUpdateMessage": "Draagbare (portable) installaties kunnen niet automatisch worden bijgewerkt. Download hieronder het installatiebestand voor je systeem, voer het uit en installeer in dezelfde map, je Data/-map (instellingen, modellen, opnames) blijft behouden.",
+    "portableUpdateButton": "Installatiebestand downloaden",
+    "portableUpdateBrowseMessage": "Draagbare (portable) installaties kunnen niet automatisch worden bijgewerkt. Download de nieuwste versie voor je systeem van GitHub Releases en installeer die in dezelfde map, je Data/-map (instellingen, modellen, opnames) blijft behouden.",
+    "portableUpdateBrowseButton": "GitHub Releases openen"
+  },
+  "whatsNew": {
+    "title": "Nieuw in Ghostwriter v{{version}}"
+  },
+  "common": {
+    "choose": "Kiezen",
+    "playbackPosition": "Afspeelpositie",
+    "resetSetting": "{{setting}} terugzetten naar de standaardwaarde",
+    "loading": "Laden…",
+    "delete": "Verwijderen",
+    "close": "Sluiten",
+    "showInFinder": "Toon in Finder",
+    "copy": "Kopiëren",
+    "clear": "Wissen",
+    "noOptionsFound": "Geen opties gevonden"
+  },
+  "errors": {
+    "loadDirectory": "Fout bij laden van map: {{error}}",
+    "micPermissionDeniedTitle": "Microfoontoegang geweigerd",
+    "micPermissionDenied": {
+      "generic": "Microfoontoegang is geweigerd door het besturingssysteem. Verleen microfoonmachtiging in je systeeminstellingen.",
+      "windows": "Schakel microfoontoegang in via Instellingen → Privacy & beveiliging → Microfoon (inclusief toegang voor desktop-apps).",
+      "macos": "Verleen microfoontoegang via Systeeminstellingen → Privacy & Beveiliging → Microfoon.",
+      "linux": "Verleen microfoontoegang in de geluids- of privacyinstellingen van je systeem."
+    },
+    "noInputDeviceTitle": "Geen microfoon gevonden",
+    "noInputDevice": "Er is geen audio-invoerapparaat gedetecteerd. Sluit een microfoon of headset aan en probeer het opnieuw.",
+    "microphoneSilentTitle": "Microfoon is stil",
+    "microphoneSilent": "Je microfoon stuurde alleen stilte. Controleer of hij niet gedempt is, of kies een andere microfoon via Instellingen.",
+    "recordingFailedTitle": "Opname starten mislukt",
+    "modelLoadFailed": "Ghostwriter kon dit model niet laden. Probeer het opnieuw of kies een ander model.",
+    "modelLoadFailedTitle": "Model laden mislukt",
+    "noModelSelected": "Download of kies een model via Instellingen > Modellen.",
+    "noModelSelectedTitle": "Geen model geselecteerd",
+    "modelDownloadFailed": "Downloaden mislukt",
+    "pasteFailedTitle": "Tekst plakken mislukt",
+    "pasteFailed": "Tekst kon niet worden geplakt in de actieve applicatie.",
+    "pasteBlockedElevatedTitle": "Kan niet plakken in admin-apps",
+    "pasteBlockedElevated": "De actieve applicatie draait als administrator, dus Ghostwriter kan er niet in plakken. Je kunt de transcriptie kopiëren vanuit Geschiedenis.",
+    "postProcessFailedTitle": "Geplakt zonder Ghost Edit",
+    "postProcessFailed": "Ghost Edit was niet op tijd klaar of mislukte, dus het transcript is geplakt zoals het klonk.",
+    "filePostProcessFailedTitle": "Getranscribeerd zonder Ghost Edit",
+    "filePostProcessFailed": "Ghost Edit was niet op tijd klaar of mislukte, dus het transcript is opgeslagen zoals het klonk.",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit mislukt, niets getypt",
+    "cleanupEngineFailedTitle": "Ghost Edit-engine mislukt",
+    "cleanupSkippedDownloadingTitle": "Ghost Edit overgeslagen, laadt",
+    "micTooQuietTitle": "Microfoon te zacht",
+    "micClippingTitle": "Microfoon vervormt",
+    "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
+    "transcriptionFailedTitle": "Transcriptie mislukt",
+    "cleanupSkippedPercent": "Ghost Edit overgeslagen, {{percent}}%"
+  },
+  "notices": {
+    "errorOne": "{{n}} fout",
+    "errorMany": "{{n}} fouten",
+    "warningOne": "{{n}} waarschuwing",
+    "warningMany": "{{n}} waarschuwingen",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "Taal van de app",
+    "description": "Wijzig de taal van de Ghostwriter-interface"
+  },
+  "theme": {
+    "title": "Weergave",
+    "description": "Kies of Ghostwriter het systeemthema volgt of licht of donker blijft",
+    "options": {
+      "system": "Systeem",
+      "light": "Licht",
+      "dark": "Donker"
+    }
+  },
+  "overlay": {
+    "transcribing": "Transcriberen…",
+    "listening": "Luistert",
+    "processing": "Ghost Edit bezig…",
+    "loadingModel": "Model laden…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} blokkeert mogelijk 1 sneltoets",
+    "blockedWithCulprit_other": "{{name}} blokkeert mogelijk {{count}} sneltoetsen",
+    "blockedNoCulprit_one": "macOS blokkeert tijdelijk 1 sneltoets",
+    "blockedNoCulprit_other": "macOS blokkeert tijdelijk {{count}} sneltoetsen",
+    "recorderBlockedWithCulprit": "{{name}} blokkeert mogelijk wijzigingen aan sneltoetsen",
+    "recorderBlockedNoCulprit": "macOS blokkeert tijdelijk wijzigingen aan sneltoetsen",
+    "recorderBlocked": "Sneltoetsen kunnen nu niet worden opgenomen, Secure Input van macOS blokkeert toetsgebeurtenissen. Los eerst de Secure Input-waarschuwing op.",
+    "dismiss": "Sluiten"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Hugging Face-token",
+    "intro": "Spraakmodellen worden gedownload van Hugging Face. Plak een token met leestoegang; Ghostwriter gebruikt het alleen om modellen te downloaden.",
+    "description": "Nodig om spraakmodellen te downloaden. Alleen op deze computer opgeslagen.",
+    "test": "Testen",
+    "testing": "Bezig met testen…",
+    "show": "Token tonen",
+    "hide": "Token verbergen",
+    "valid": "Verbonden als {{name}}",
+    "failed": "Token niet geaccepteerd: {{reason}}",
+    "required": "Voer je Hugging Face-token in en test hem om een model te downloaden",
+    "connect": "Hugging Face koppelen",
+    "getFull": "Haal een token op huggingface.co",
+    "connectedAs": "Hugging Face verbonden als {{name}}",
+    "change": "Wijzigen",
+    "rowLabel": "Toegangstoken"
+  },
+  "bugReport": {
+    "title": "Een bug melden",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Een korte samenvatting",
+    "descriptionLabel": "Wat is er gebeurd?",
+    "descriptionPlaceholder": "Wat deed je en wat ging er mis?",
+    "includeDiagnostics": "Anonieme diagnostiek toevoegen",
+    "seeIncluded": "Bekijk wat er wordt toegevoegd",
+    "privacy": "Er wordt niets verzonden totdat je het indient op GitHub. Diagnostiek bevat nooit wat je hebt gedicteerd.",
+    "continue": "Doorgaan op GitHub",
+    "loading": "Laden",
+    "unavailable": "Diagnostiek is niet beschikbaar."
+  },
+  "unsure": {
+    "dialogLabel": "Welk woord bedoelde je?",
+    "youSaid": "Je zei",
+    "didYouMean": "Bedoelde je",
+    "replay": "Opnieuw beluisteren",
+    "playing": "Afspelen",
+    "close": "Sluiten",
+    "usual": "Gebruikelijk",
+    "placeholder": "Of typ wat je zei",
+    "keep": "“{{heard}}” behouden",
+    "hearIt": "Beluisteren",
+    "use": "Gebruiken",
+    "keyEsc": "esc",
+    "keySpace": "spatie",
+    "keyReturn": "return",
+    "guessesLabel": "Mogelijke woorden"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Spraakmodel toevoegen vanaf Hugging Face",
+      "cleanup": "Ghost Edit-model toevoegen vanaf Hugging Face"
+    },
+    "description": "Plak de link naar een model op Hugging Face. Ghostwriter controleert hem voordat er iets wordt gedownload.",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Hugging Face-link",
+    "check": "Controleren",
+    "checking": "Link wordt gecontroleerd…",
+    "addAction": "Toevoegen vanaf Hugging Face…",
+    "files": "Bestanden in deze repository",
+    "recommended": "Aanbevolen",
+    "supported": "Ondersteund",
+    "notSupported": "Niet ondersteund: {{reason}}",
+    "reason": {
+      "not_gguf": "geen modelbestand",
+      "unknown_architecture": "dit modeltype kan hier niet draaien",
+      "no_chat_template": "het heeft geen chatsjabloon",
+      "sharded": "het is één deel van een opgesplitst model",
+      "legacy_format": "een ouder bestandsformaat",
+      "unreadable": "de header kon niet worden gelezen"
+    },
+    "fit": {
+      "fits": "Past op deze computer",
+      "tight": "Krap voor deze computer",
+      "too_big": "Te groot voor deze computer"
+    },
+    "diskOk": "Genoeg schijfruimte",
+    "diskShort": "Vereist {{needed}}, {{free}} vrij",
+    "tightWarning": "Dit model gebruikt het grootste deel van het geheugen van deze computer en kan traag zijn.",
+    "blocked": {
+      "unsupported": "Dit bestand wordt niet ondersteund en kan niet worden gedownload.",
+      "tooBig": "Dit model is te groot voor het geheugen van deze computer.",
+      "disk": "Er is niet genoeg vrije schijfruimte voor dit bestand."
+    },
+    "ready": "Klaar om te downloaden",
+    "acceptTerms": "Voorwaarden accepteren op Hugging Face",
+    "checkAgain": "Opnieuw controleren",
+    "status": {
+      "not_found": "Hugging Face kan dit model niet vinden, of je token kan het niet zien.",
+      "needs_token": "Dit model heeft een Hugging Face-token nodig. Voer er hieronder een in.",
+      "needs_terms_accepted": "Dit model vraagt eerst om acceptatie van de voorwaarden. Accepteer ze op Hugging Face met het account van je token en controleer dan opnieuw.",
+      "access_pending": "Toegang tot dit model wordt goedgekeurd door de eigenaar. Vraag toegang aan op Hugging Face en controleer opnieuw zodra die is verleend.",
+      "no_models": "Deze repository bevat geen modelbestanden die Ghostwriter kan gebruiken."
+    },
+    "error": {
+      "invalid_link": "Dat is geen Hugging Face-link. Plak een repository- of bestandslink, of eigenaar/naam.",
+      "unsupported_host": "Alleen links naar huggingface.co werken.",
+      "network": "Hugging Face is niet bereikbaar. Controleer je verbinding.",
+      "timeout": "Hugging Face reageerde niet op tijd.",
+      "bad_response": "Hugging Face stuurde een onverwacht antwoord.",
+      "not_accessible": "Dit model kan nog niet worden gedownload. Er is een token of geaccepteerde voorwaarden nodig.",
+      "no_such_file": "Dat bestand staat niet meer in de repository.",
+      "unsupported": "Ghostwriter kan dit bestand niet uitvoeren.",
+      "too_big_for_memory": "Dit model is te groot voor het geheugen van deze computer.",
+      "not_enough_disk": "Er is niet genoeg vrije schijfruimte.",
+      "save_failed": "Het model kon niet worden opgeslagen. Probeer het opnieuw."
+    },
+    "noScores": "Niet beoordeeld: toegevoegd via een link"
+  }
+}

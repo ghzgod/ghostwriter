@@ -1,0 +1,194 @@
+/* The home page: a riding ghost, the name typed out, three facts. */
+.splash {
+  display: grid;
+  flex: 1 1 auto;
+  align-self: stretch;
+  place-items: center;
+  color: var(--text);
+  background: var(--canvas);
+}
+.splash-stage {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+
+.splash-word {
+  display: flex;
+  font-size: 44px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 44px;
+}
+.splash-word span {
+  opacity: 0;
+  animation: splash-fadein 0.01s linear forwards;
+}
+.splash-word .splash-caret {
+  width: 3px;
+  height: 44px;
+  margin-inline-start: 4px;
+  background: var(--accent);
+  opacity: 1;
+  animation: splash-blink 1s steps(1) infinite;
+}
+
+.splash-facts {
+  display: flex;
+  gap: 40px;
+  margin-top: 6px;
+}
+.splash-fact {
+  display: grid;
+  gap: 2px;
+  text-align: center;
+}
+.splash-fact small {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--text2);
+}
+.splash-fact strong {
+  min-height: 22px;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 0.2s ease;
+}
+.splash-fact strong[data-loading="true"] {
+  opacity: 0;
+}
+
+.splash-rider {
+  position: relative;
+  width: 170px;
+  height: 165px;
+  animation:
+    splash-float 3.2s ease-in-out infinite,
+    splash-in 0.7s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+.splash-rider svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.25s ease;
+}
+.splash-rider .echo {
+  opacity: 0;
+  color: var(--accent);
+  filter: blur(1.5px);
+}
+.splash-rider .face {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: splash-talk 1.1s ease-in-out 1s infinite;
+}
+.splash-rider:hover {
+  animation-play-state: paused;
+}
+.splash-rider:hover .main {
+  transform: rotate(-9deg) translateX(10px);
+  animation: splash-rev 0.12s linear infinite;
+}
+.splash-rider:hover .face {
+  animation: splash-chatter 0.32s ease-in-out infinite;
+}
+.splash-rider:hover .e1 {
+  opacity: 0.45;
+  transform: rotate(-9deg) translateX(-26px);
+}
+.splash-rider:hover .e2 {
+  opacity: 0.2;
+  transform: rotate(-9deg) translateX(-58px);
+}
+.splash-shadow {
+  width: 96px;
+  height: 10px;
+  margin-top: -14px;
+  border-radius: 50%;
+  background: color-mix(in oklab, currentColor 18%, transparent);
+  filter: blur(4px);
+  animation: splash-shadow 3.2s ease-in-out infinite;
+}
+.splash:has(.splash-rider:hover) .splash-shadow {
+  width: 150px;
+  background: color-mix(in oklab, var(--accent) 55%, transparent);
+}
+
+@keyframes splash-fadein {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes splash-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes splash-talk {
+  50% {
+    transform: scaleY(0.55);
+  }
+}
+@keyframes splash-float {
+  50% {
+    translate: 0 -8px;
+  }
+}
+@keyframes splash-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.92);
+  }
+}
+@keyframes splash-shadow {
+  50% {
+    transform: scaleX(0.85);
+    opacity: 0.7;
+  }
+}
+@keyframes splash-chatter {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  25% {
+    transform: scaleY(0.45);
+  }
+  50% {
+    transform: scaleY(1.15);
+  }
+  75% {
+    transform: scaleY(0.6);
+  }
+}
+@keyframes splash-rev {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  25% {
+    translate: -1px 0.5px;
+  }
+  75% {
+    translate: 1px -0.5px;
+  }
+}
+
+/* No motion: everything is shown as it ends up. */
+@media (prefers-reduced-motion: reduce) {
+  .splash *,
+  .splash *::before,
+  .splash *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .splash-word span {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "bundle": {
+    "resources": {
+      "resources": "resources",
+      "transcribe-libs": "."
+    },
+    "windows": {
+      "wix": {
+        "version": "2.0.0.1"
+      }
+    }
+  }
+}

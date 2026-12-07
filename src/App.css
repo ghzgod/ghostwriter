@@ -1,0 +1,404 @@
+/* Scope class detection to src/: scanning the project root walks Rust build
+   output and made the first dev CSS compile take ~16s. */
+@import "tailwindcss" source(".");
+@import "./styles/theme.css";
+
+/* Register the shared color tokens (src/styles/theme.css) as Tailwind
+   utilities */
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-sidebar: var(--sidebar);
+  --color-group: var(--group);
+  --color-sep: var(--sep);
+  --color-edge: var(--edge);
+  --color-text2: var(--text2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-fill: var(--accent-fill);
+  --color-on-accent: var(--on-accent);
+  --color-rec: var(--rec);
+  --color-pos: var(--pos);
+  --color-warn: var(--warn);
+  --color-neg: var(--neg);
+  --color-score-good: var(--score-good);
+  --color-score-fair: var(--score-fair);
+  --color-score-weak: var(--score-weak);
+  --color-score-poor: var(--score-poor);
+  --color-score-empty: var(--score-empty);
+  --color-hover: var(--hover);
+  --color-text: var(--color-text);
+  --color-background: var(--color-background);
+  --color-background-ui: var(--color-background-ui);
+  --color-logo-primary: var(--color-logo-primary);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-moss: var(--color-moss);
+  --color-star: var(--color-star);
+  --color-plum: var(--color-plum);
+  --color-plum-pick: var(--color-plum-pick);
+  --color-demo-window: var(--color-demo-window);
+  --color-wash: var(--color-wash);
+  --color-moss-wash: var(--color-moss-wash);
+  --color-warning-wash: var(--color-warning-wash);
+  --color-error-wash: var(--color-error-wash);
+  --color-ink-2: var(--color-ink-2);
+  --color-ink-3: var(--color-ink-3);
+  --color-line: var(--color-line);
+  --color-line-strong: var(--color-line-strong);
+}
+
+/* Noto Emoji (flat), cut to the folder icon picker's choices: one 14 KB file
+   instead of the full fontsource set. Regenerate it if FOLDER_ICONS changes. */
+@font-face {
+  font-family: "Noto Emoji";
+  src: url("./assets/fonts/noto-emoji-folder-icons.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+  unicode-range:
+    U+2615, U+2696, U+2699, U+26BD, U+2708, U+270F, U+2764, U+2B50, U+1F30D,
+    U+1F331, U+1F373, U+1F393, U+1F3AC, U+1F3AE, U+1F3B5, U+1F3CB, U+1F3E0,
+    U+1F3E6, U+1F436, U+1F465, U+1F4A1, U+1F4B0, U+1F4BB, U+1F4BC, U+1F4C8,
+    U+1F4CA, U+1F4DA, U+1F4DD, U+1F4F7, U+1F512, U+1F525, U+1F527, U+1F642,
+    U+1F680, U+1F697, U+1F6E0, U+1F9EA, U+1F9FE, U+1FA7A;
+}
+
+/* Noto Sans CJK subset (see src/lib/utils/cjkFont.ts): Windows' CJK fonts
+   have no semibold to match Segoe UI. */
+@font-face {
+  font-family: "Ghostwriter CJK Subset";
+  src: url("./assets/fonts/cjk-subset.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+/* One type scale for the whole app: page title 15 semibold in the macOS
+   toolbar band, 20/24 on Linux, 28/36 on Windows; body 13/18, captions
+   11/14. The platform UI face; no web fonts. */
+@theme {
+  --font-display:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+  --font-ui:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+  --font-flat-emoji: "Noto Emoji", sans-serif;
+  --font-cjk-subset:
+    "Ghostwriter CJK Subset", -apple-system, "Segoe UI Variable Text",
+    "Segoe UI", system-ui, sans-serif;
+
+  --text-xl: 20px;
+  --text-xl--line-height: 24px;
+  --text-sm: 13px;
+  --text-sm--line-height: 18px;
+  --text-xs: 11px;
+  --text-xs--line-height: 14px;
+
+  --text-title: 20px; /* screen titles */
+  --text-name: 13px; /* the model name on Model's Full card */
+  --text-row: 13px; /* row titles */
+  --text-body: 13px; /* body, subtitles */
+  --text-small: 13px; /* buttons, secondary text, hints */
+  --text-label: 11px; /* labels */
+  --text-tag: 11px; /* tags, column codes, small grade chips */
+
+  --radius-panel: 10px; /* groups and panels */
+  --radius-card: 10px;
+  --radius-control: 5px; /* buttons, fields, selects */
+  --radius-chip: 5px; /* grade chips */
+
+  /* Onboarding's side gutter. */
+  --spacing-gutter: 64px;
+  /* Gap under a screen's title; grows to the max when there's room. */
+  --spacing-lead: 20px;
+  --spacing-lead-max: 32px;
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* The mascot waves once on arrival (it rests tilted -8deg) */
+  --animate-wave: wave 1100ms var(--ease-glide) 250ms both;
+  /* A high five: lunge, squash, settle; the burst over it */
+  --animate-slap: slap 420ms var(--ease-glide);
+  --animate-burst: burst 420ms var(--ease-glide);
+  /* Something new rises into place */
+  --animate-rise: rise 260ms var(--ease-glide);
+  /* A menu drops open from its button */
+  --animate-drop: drop 160ms var(--ease-glide);
+  /* A word swapped in place (the Models page's pinned section name) */
+  --animate-fade: fade 180ms ease-out;
+  /* A shortcut being captured: the empty slot's dashed edge breathes */
+  --animate-key-slot: key-slot 1.2s ease-in-out infinite;
+
+  @keyframes wave {
+    0% {
+      rotate: -8deg;
+    }
+    20% {
+      rotate: 10deg;
+    }
+    40% {
+      rotate: -14deg;
+    }
+    60% {
+      rotate: 8deg;
+    }
+    80% {
+      rotate: -10deg;
+    }
+    100% {
+      rotate: -8deg;
+    }
+  }
+  @keyframes slap {
+    0% {
+      rotate: -8deg;
+      scale: 1;
+    }
+    30% {
+      rotate: 4deg;
+      scale: 1.16 1.08;
+    }
+    45% {
+      rotate: 2deg;
+      scale: 0.94 1.02;
+    }
+    100% {
+      rotate: -8deg;
+      scale: 1;
+    }
+  }
+  @keyframes burst {
+    0% {
+      opacity: 0;
+      scale: 0.6;
+    }
+    25% {
+      opacity: 1;
+      scale: 1.1;
+    }
+    100% {
+      opacity: 0;
+      scale: 1.3;
+      translate: 0 -6px;
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+      scale: 0.97;
+    }
+  }
+  /* Via a variable: Tailwind can't polyfill color-mix inside a keyframe. */
+  @keyframes key-slot {
+    50% {
+      border-color: var(--color-plum-faint);
+    }
+  }
+}
+
+/* Onboarding honours reduced motion everywhere inside it. */
+@media (prefers-reduced-motion: reduce) {
+  [data-onboarding] *,
+  [data-onboarding] *::before,
+  [data-onboarding] *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+:root {
+  /* Typography: rem stays 16px so Tailwind's spacing lands on the 4px grid;
+     the body copy is 13/18 (set on body below). */
+  font-size: 16px;
+  line-height: 18px;
+  font-weight: 400;
+  font-family: var(--font-ui);
+
+  /* Typography settings */
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%;
+
+  --scrollbar-thumb: color-mix(in srgb, var(--color-text), transparent 85%);
+  --scrollbar-thumb-hover: color-mix(
+    in srgb,
+    var(--color-text),
+    transparent 70%
+  );
+
+  /* Log console surface, a subtle shade off the app background so the live log
+     viewer reads as a distinct console. In light mode this is a faint gray code
+     block (matching other surfaces); the dark theme overrides it below. */
+  --color-log-surface: color-mix(in srgb, var(--canvas), black 6%);
+
+  /* Apply colors */
+  color: var(--color-text);
+  background-color: var(--canvas);
+
+  /* Without this, Windows draws a <select> popup white under light text. */
+  color-scheme: light dark;
+}
+
+body {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+.container {
+  margin: 0;
+  padding-top: 10vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    /* Just a bit darker than the (already dark) background, keeping its warm tint */
+    --color-log-surface: color-mix(in srgb, var(--canvas), black 15%);
+  }
+}
+
+/* macOS's own CJK fonts already share their weights. */
+:root[data-platform="macos"] {
+  --font-cjk-subset: var(--font-ui);
+}
+
+/* The 52px band at the top of the window where macOS draws the traffic lights
+   (the title bar is an overlay). Hidden on every other platform. */
+.titlebar-band {
+  display: none;
+  height: 52px;
+  flex: none;
+}
+:root[data-platform="macos"] .titlebar-band {
+  display: block;
+}
+:root[data-platform="macos"] .sidebar {
+  padding-top: 0;
+}
+/* Onboarding's top row: as tall as the band, progress clear of the lights. */
+:root[data-platform="macos"] {
+  --onboard-top: 52px;
+}
+:root[data-platform="macos"] .onboard-top {
+  padding-inline-start: 84px;
+}
+
+/* One settings page, one class: macOS and Linux clamp the content to 600px and
+   centre it; Windows lets it run to 1000px from the left with a 28px title. */
+.settings-page {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 600px;
+}
+.settings-page-title {
+  font-size: 20px;
+}
+/* The side gutter shared by the page, the toolbar band and the footer. The
+   scroller's classic scrollbar takes --scrollbar-w (set in App.tsx) from the
+   page only, so the band and footer give up the same width at their end. */
+.content-gutter {
+  padding-inline: 24px;
+  padding-inline-end: calc(24px + var(--scrollbar-w, 0px));
+}
+/* Body copy: no single-word last lines. */
+@layer base {
+  p {
+    text-wrap: pretty;
+  }
+}
+:root[data-platform="windows"] .settings-page {
+  max-width: 1000px;
+  margin-inline-start: 0;
+}
+:root[data-platform="windows"] .settings-page-title {
+  font-size: 28px;
+  line-height: 36px;
+}
+
+/* macOS - tint native overlay scrollbar thumb */
+:root[data-platform="macos"] {
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background-color: var(--scrollbar-thumb);
+  border-radius: 20px;
+  border: 3px solid transparent;
+  border-right-width: 4px;
+  border-left-width: 3px;
+  background-clip: content-box;
+  min-height: 32px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+/* Rows in a group: dividers start at the row text, as in System Settings. */
+.inset-rows > * + * {
+  position: relative;
+}
+.inset-rows > * + *::before {
+  content: "";
+  position: absolute;
+  inset-inline: 16px;
+  top: 0;
+  height: 1px;
+  background: var(--color-sep);
+  pointer-events: none;
+}
+
+/* Range thumbs: a small white knob, as in System Settings. */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.38);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.28),
+    0 1px 3px rgba(0, 0, 0, 0.38);
+}

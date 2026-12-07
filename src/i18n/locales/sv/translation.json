@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "Inställningar…",
+    "checkUpdates": "Sök efter uppdateringar…",
+    "copyLastTranscript": "Kopiera senaste dikteringen",
+    "unloadModel": "Avlasta modell",
+    "model": "Modell",
+    "quit": "Avsluta Ghostwriter",
+    "cancel": "Avbryt",
+    "secureInputWarning": "⚠ Kortkommandon blockeras av Secure Input",
+    "language": "Språk",
+    "autoLanguage": "Automatiskt",
+    "otherLanguages": "Andra språk"
+  },
+  "splash": {
+    "wordsWritten": "Skrivna ord",
+    "timeSaved": "Sparad skrivtid",
+    "version": "Version",
+    "timeHoursMinutes": "{{hours}} h {{minutes}} min",
+    "timeHours": "{{hours}} h",
+    "timeMinutes": "{{minutes}} min",
+    "underMinute": "under en minut"
+  },
+  "sidebar": {
+    "home": "Ghostwriter startsida",
+    "general": "Allmänt",
+    "models": "Modeller",
+    "advanced": "Avancerat",
+    "postProcessing": "Ghost Edit",
+    "history": "Historik",
+    "files": "Transcribe files",
+    "debug": "Felsökning",
+    "about": "Om",
+    "dictionary": "Dictionary",
+    "currentModel": "Aktuell modell"
+  },
+  "onboarding": {
+    "customModelDescription": "Stöds inte officiellt",
+    "migration": {
+      "title": "Dina modeller behöver uppdateras",
+      "description": "Ghostwriter använder nu en nyare typ av modell. Ladda ner den nya versionen för att fortsätta transkribera. Gamla versioner kommer att tas bort.",
+      "replaces": "Ersätter {{name}}",
+      "oldFormat": "Gammalt format",
+      "failed": "Nedladdningen misslyckades",
+      "retry": "Försök igen",
+      "chooseAnother": "Välj en annan modell",
+      "download": "Ladda ner modeller ({{size}})",
+      "continue": "Fortsätt"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "Snabb och ganska noggrann."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "Bra noggrannhet, medelhög hastighet"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Balanserad noggrannhet och hastighet."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "Bra noggrannhet, men långsam."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "Optimerad för taiwanesisk mandarin. Stöd för kodväxling."
+      }
+    },
+    "errors": {
+      "selectModel": "Det gick inte att välja modell"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Mikrofon",
+        "why": "Så att Ghostwriter kan höra dig. Ljudet omvandlas till text på den här datorn och laddas aldrig upp."
+      },
+      "accessibility": {
+        "name": "Hjälpmedel",
+        "why": "Så att din genväg fungerar i alla appar och Ghostwriter kan skriva texten där markören står."
+      },
+      "errors": {
+        "checkFailed": "Misslyckades med att kontrollera behörigheter. Försök igen.",
+        "requestFailed": "Misslyckades med att begära behörighet. Försök igen."
+      },
+      "titleMac": "Två behörigheter, sedan är du klar",
+      "titleWindows": "En behörighet, sedan är du klar",
+      "subtitleMac": "macOS frågar innan en app får lyssna eller skriva.",
+      "subtitleWindows": "Windows frågar innan en app får lyssna.",
+      "allow": "Tillåt",
+      "openSettings": "Öppna inställningar",
+      "allowed": "Tillåten",
+      "waiting": "Väntar",
+      "turnOnMac": "Slå på Ghostwriter i Systeminställningar och kom sedan tillbaka hit.",
+      "turnOnWindows": "Slå på mikrofonåtkomst i Inställningar i Windows och kom sedan tillbaka hit.",
+      "hintBoth": "Tillåt båda för att fortsätta",
+      "hintMicrophone": "Tillåt mikrofonen för att fortsätta",
+      "welcomeBack": "Välkommen tillbaka. Vi fortsätter där du slutade.",
+      "relaunch": "Svarar inte genvägen efter detta? <relaunch>Starta om Ghostwriter</relaunch> så hamnar du direkt här igen."
+    },
+    "shell": {
+      "back": "Tillbaka",
+      "continue": "Fortsätt",
+      "progress": "Steg {{step}} av {{count}}"
+    },
+    "welcome": {
+      "title": "Tala i stället för att skriva, i vilken app som helst",
+      "subtitle": "Välj språken du kommer att diktera på",
+      "languagesLabel": "Språk",
+      "noMatch": "Inget språk matchar ”{{query}}”. Ghostwriters modeller täcker cirka 100 språk, fler finns i inställningarna.",
+      "appLanguage": "Appspråk",
+      "menusIn": "Menyer på <b>{{language}}</b>",
+      "chinese": {
+        "question": "Du talar {{languages}}. Vilka tecken ska Ghostwriter skriva?",
+        "label": "Kinesiska tecken",
+        "zh-Hans": "Förenklad",
+        "zh-Hant": "Taiwan",
+        "zh-HK": "Hongkong"
+      },
+      "hint": {
+        "pickOne": "Välj minst ett språk",
+        "weak_one": "{{languages}}: ingen modell hör det bra ännu",
+        "weak_other": "{{languages}}: ingen modell hör dem bra ännu"
+      }
+    },
+    "download": {
+      "checking": "Kontrollerar nedladdningen…",
+      "ready": "{{name}} är klar",
+      "failed": "Nedladdningen stoppades",
+      "downloading": "Laddar ner {{name}}",
+      "progress": "{{done}} av {{total}}",
+      "progressLeft": "{{done}} av {{total}}, {{time}} kvar",
+      "checkingName": "Kontrollerar {{name}}",
+      "checkingDetail": "Säkerställer att nedladdningen är komplett",
+      "stopped": "Nedladdningen av {{name}} stoppades",
+      "retryDetail": "Ett nytt försök fortsätter där det stannade",
+      "retryDownload": "Försök ladda ner igen",
+      "cardProgress": "Laddar ner {{percent}} %, {{done}} av {{total}}",
+      "timeLeft": "{{time}} kvar",
+      "speedLeft": "{{speed}}, {{time}} kvar"
+    },
+    "model": {
+      "title": "Välj en talmodell",
+      "subtitle": "Talmodellen omvandlar ditt tal till text, direkt på den här datorn",
+      "label": "Talmodell",
+      "lines": {
+        "recommended": "Bästa balansen mellan hastighet och noggrannhet för dina språk",
+        "faster": "Snabbare, med några fler fel",
+        "accurate": "Minst fel, men långsammare"
+      },
+      "shorts": {
+        "recommended": "Bäst balans för dig",
+        "faster": "Snabbare, några fler fel",
+        "accurate": "Minst fel, men långsammare"
+      },
+      "model": "Modell",
+      "showAll": "Visa alla {{count}} modeller",
+      "download": "Ladda ner {{size}}",
+      "downloadInstead": "Ladda ner {{size}} i stället",
+      "pauses": "{{name}} pausas vid {{percent}} %",
+      "resumeLater": "Välj den igen för att fortsätta där den slutade",
+      "hint": "Laddas ner medan du slutför installationen"
+    },
+    "demo": {
+      "title": "Tala i vilken app som helst, med en enda genväg",
+      "hold": "<0>Klicka där du vill skriva.</0> <1>Håll in genvägen och tala.</1> <2>Släpp, så dyker orden upp.</2>",
+      "tap": "<0>Klicka där du vill skriva.</0> <1>Tryck på genvägen och tala.</1> <2>Tryck igen, så dyker orden upp.</2>",
+      "apps": {
+        "messages": "Meddelanden",
+        "notes": "Anteckningar"
+      },
+      "chat": "Kommer du fortfarande i kväll?",
+      "noteTitle": "Helgplaner",
+      "screenLabel": "En bärbar dator: någon klickar i en app, trycker på genvägen och talar, och orden dyker upp där hen klickade.",
+      "change": "Ändra",
+      "yourShortcut": "Din genväg är",
+      "pressKeys": "Tryck de nya tangenterna",
+      "addKey": "Lägg nu till en tangent",
+      "cancel": "Avbryt",
+      "tryIt": "Prova själv"
+    },
+    "try": {
+      "title": "Testa nu!",
+      "subtitle": "Ghostwriter finns i hörnet och guidar dig",
+      "noteLabel": "Anteckning",
+      "placeholder": "Ny anteckning",
+      "hold": "Håll in <keys/> och tala.",
+      "tapNext": "Tryck nu på <keys/> en gång och tala sedan.",
+      "letGo": "Släpp <keys/> när du är klar.",
+      "tapAgain": "Tryck på <keys/> igen när du är klar.",
+      "watch": "Titta på anteckningen.",
+      "changeKeys": "Ändra din genväg, {{keys}}",
+      "doneHold": "Femman! Så fungerar det att hålla in.",
+      "doneHoldNext": "Nu till det handsfree-sättet.",
+      "doneTap": "Klappa till! Så fungerar det att trycka.",
+      "doneTapNext": "Prova nu att hålla in dem medan du talar.",
+      "giveFive": "Du klarade det! Ge mig en femma",
+      "highFive": "Femman",
+      "slowLine": "{{name}} tog {{wait}} på den här datorn. <faster>Prova en snabbare modell</faster>",
+      "nothingTyped": "Hmm, ingenting dök upp.",
+      "nothingTypedSub": "Klicka i anteckningen först och försök sedan igen.",
+      "silent": "Jag hörde ingenting.",
+      "silentSub": "Inget ljud kom från den här mikrofonen. Prova en annan:",
+      "noWords": "Jag uppfattade inga ord.",
+      "noWordsSub": "Försök igen och säg en hel mening.",
+      "finish": "Slutför",
+      "skip": "Hoppa över",
+      "seconds": "{{value}} s"
+    },
+    "done": {
+      "title": "Nu är allt klart",
+      "subMac": "Ghostwriter finns nu i menyraden. Håll in eller tryck på <keys/> i valfri app för att tala.",
+      "subTray": "Ghostwriter finns nu i systemfältet. Håll in eller tryck på <keys/> i valfri app för att tala.",
+      "hint": "Du kan ändra detta senare i Inställningar",
+      "highFiveLabel": "Femman",
+      "finish": "Klar",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "Redo",
+        "languages": "Språk",
+        "model": "Talmodell",
+        "shortcut": "Genväg",
+        "changeLanguages": "Ändra språk, {{languages}}",
+        "changeModel": "Ändra talmodell, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Liveförhandsvisning",
+      "previewTitle": "Visar dina ord i Ghost Bar medan du talar och skriver dem när du slutar",
+      "translate": "Översätter",
+      "translateTitle": "Kan göra om det du säger till engelsk text. Slå på det i inställningarna"
+    },
+    "rubric": {
+      "gradeTitle": "Noggrannhet för {{language}}: {{grade}}",
+      "accuracyTitle": "Noggrannhet för {{language}}",
+      "overallTitle": "Noggrannhet för dina språk: {{grade}}",
+      "overall": "Noggrannhet för dina språk",
+      "meaning": {
+        "A": "Mycket få fel: dina ord blir oftast som du sa dem",
+        "B": "Vissa fel: räkna med att rätta ett ord här och där",
+        "C": "Ofta fel: vissa detaljer kan gå förlorade",
+        "D": "Många fel: räkna med att kontrollera och rätta det som skrivs",
+        "F": "Ofta oklart: mycket av det du säger kan bli fel"
+      },
+      "unsupported": "Den här modellen förstår inte {{language}}, så den kan inte skriva det",
+      "unrated": "Den här modellen förstår {{language}}, men vi har inte mätt hur bra ännu",
+      "speedTitle": "Hastighet: {{speed}}",
+      "speedName": {
+        "0": "Mycket långsam",
+        "1": "Långsam",
+        "2": "Måttlig",
+        "3": "Snabb",
+        "4": "Mycket snabb"
+      },
+      "speedMeaning": {
+        "0": "Dina ord dyker upp efter lång väntan",
+        "1": "Dina ord dyker upp efter en väntan",
+        "2": "Dina ord dyker upp efter en kort väntan",
+        "3": "Dina ord dyker upp nästan direkt",
+        "4": "Dina ord dyker upp direkt"
+      },
+      "speedPreview": "{{meaning}}, med liveförhandsvisning medan du talar",
+      "untimed": "Vi har inte mätt hur snabb den är ännu"
+    },
+    "roles": {
+      "recommended": "Rekommenderad",
+      "faster": "Snabbare",
+      "accurate": "Mer noggrann",
+      "fromAll": "Bland alla modeller"
+    },
+    "speed": "Hastighet",
+    "size": "Storlek",
+    "accuracy": "Noggrannhet",
+    "search": "Sök modeller",
+    "allLabel": "Talmodeller",
+    "noMatch": "Inget matchar ”{{query}}”. Prova ett språk eller en familj som Whisper eller Parakeet",
+    "noFilterMatch": "Inga modeller matchar de här filtren",
+    "missingLanguage": "Saknar ett språk",
+    "allLanguages": "Alla",
+    "downloadingLine": "Laddar ner {{percent}} % av {{total}}",
+    "customLine": "Tillagd från din modellmapp",
+    "legacyLine": "En äldre nedladdning"
+  },
+  "languagePicker": {
+    "search": "Sök språk",
+    "addAnother": "Lägg till ett till",
+    "remove": "Ta bort {{language}}",
+    "alreadyAdded_one": "{{languages}} är redan tillagt.",
+    "alreadyAdded_other": "{{languages}} är redan tillagda.",
+    "addLanguage": "Lägg till ett språk"
+  },
+  "modelSelector": {
+    "custom": "Anpassad",
+    "streaming": "Streaming",
+    "active": "Aktiv",
+    "noModelsAvailable": "Inga modeller tillgängliga",
+    "verifying": "Verifierar {{modelName}}…",
+    "verifyingGeneric": "Verifierar…",
+    "downloading": "Laddar ner {{percentage}}%",
+    "downloadingMultiple": "Laddar ner {{count}} modeller…",
+    "modelReady": "Modell klar",
+    "loading": "Laddar {{modelName}}…",
+    "loadingGeneric": "Laddar…",
+    "modelError": "Modellfel",
+    "modelUnloaded": "Modell avlastad",
+    "noModelDownloadRequired": "Ingen modell - Nedladdning krävs",
+    "noModel": "Ingen modell",
+    "statusTitle": "Modellstatus: {{status}}",
+    "status": {
+      "ready": "Redo",
+      "loading": "Laddar",
+      "downloading": "Laddar ned",
+      "verifying": "Verifierar",
+      "error": "Fel",
+      "unloaded": "Inte laddad",
+      "none": "Ingen modell"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "Du kan byta modell när transkriberingen i Historik är klar."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "{{model}}-inställningar"
+    },
+    "general": {
+      "title": "Allmänt",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Ghostwriter-kortkommandon",
+        "description": "Konfigurera kortkommandon för att starta tal-till-text-inspelning",
+        "loading": "Laddar kortkommandon…",
+        "none": "Inga kortkommandon konfigurerade",
+        "notFound": "Kortkommando hittades inte",
+        "pressKeys": "Tryck på tangenter…",
+        "notSet": "Inte angiven",
+        "bindings": {
+          "transcribe": {
+            "name": "Genväg för diktering",
+            "description": "Håll för att tala, eller tryck en gång för att fortsätta lyssna"
+          },
+          "cancel": {
+            "name": "Genväg för att avbryta",
+            "description": "Kortkommandot för att avbryta den aktuella inspelningen."
+          }
+        },
+        "errors": {
+          "set": "Misslyckades med att ställa in kortkommando: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Diktamenspråk",
+        "description": "Välj språk för taligenkänning. Auto kommer automatiskt att bestämma språket, medan val av ett specifikt språk kan förbättra noggrannheten för det språket.",
+        "searchPlaceholder": "Sök språk…",
+        "noResults": "Inga språk hittades",
+        "auto": "Automatiskt",
+        "autoUnavailable": {
+          "title": "Automatiskt är avstängt",
+          "oneLanguage": "Bara ett av dina språk fungerar med den här modellen",
+          "undetectable": "Inte tillgängligt med {{languages}}",
+          "noMatch": "Inget av dina språk fungerar med den här modellen"
+        },
+        "detectorMissingTitle": "Automatiskt kräver en separat nedladdning",
+        "detectorMissing": "Den här modellen kan inte avgöra vilket språk du talar. Automatiskt behöver en liten språkidentifiering som tar reda på det",
+        "stopDetectorDownload": "Stoppa nedladdningen av språkidentifieringen"
+      },
+      "preferredLanguages": {
+        "title": "Språk du talar",
+        "description": "Språken du talar. Ghostwriter använder dem för att rekommendera modeller.",
+        "noMatch": "Inget språk matchar ”{{query}}”",
+        "weak": "Ingen modell känner igen {{languages}} bra ännu."
+      },
+      "shortcutActivation": {
+        "title": "Så fungerar genvägen",
+        "description": "Välj hur kortkommandot för transkribering startar och stoppar inspelningen.",
+        "options": {
+          "holdOrToggle": "Håll eller tryck",
+          "pushToTalk": "Håll",
+          "toggle": "Växla"
+        },
+        "descriptions": {
+          "hold_or_toggle": "Håll nere för att spela in eller tryck kort för att växla",
+          "push_to_talk": "Spelar in så länge du håller genvägen nedtryckt",
+          "toggle": "Tryck på genvägen för att starta inspelningen, tryck igen för att stoppa"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "Behåll en kopia i urklipp",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "Tal",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "Ström",
+        "title": "Strömsparande",
+        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström, utan att göra inklistringen långsammare. På batteri uppdateras liveförhandsgranskningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, stoppas liveförhandsgranskningen, Ghost Edit värms inte upp i förväg och dikteringar under 15 ord hoppar över Ghost Edit. Alltid sparar ström även när datorn är ansluten till elnätet.",
+        "options": {
+          "auto": "Automatiskt",
+          "always": "Alltid",
+          "off": "Av"
+        },
+        "status": {
+          "pluggedIn": "Ansluten till eluttag",
+          "onBattery": "På batteri",
+          "saving": "På batteri, sparar ström",
+          "low": "Lågt batteri, sparar mer"
+        },
+        "saver": {
+          "macos": "Lågenergiläge",
+          "windows": "Energisparläge",
+          "linux": "Strömsparläge"
+        }
+      }
+    },
+    "models": {
+      "title": "Modeller",
+      "changeLanguages": "Ändra språk",
+      "sections": {
+        "yours": "På den här datorn",
+        "fits": "För dina språk",
+        "untested": "Ej testade"
+      },
+      "untestedNote": "Inte testade med Ghostwriter. De kan vara långsammare eller göra fler fel.",
+      "listNote": "Poängen är av 10, från testinspelningar på språket under Poäng för. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
+      "untestedHidden_one": "{{count}} modell till är inte anpassad för diktering. Sök för att hitta den.",
+      "untestedHidden_other": "{{count}} modeller till är inte anpassade för diktering. Sök för att hitta en.",
+      "emptyYours": "Inga modeller nedladdade än.",
+      "showMore": "Visa {{count}} till",
+      "showFewer": "Visa färre",
+      "download": "Ladda ner och använd",
+      "downloadingThenUse": "{{percent}} % av {{total}}, sedan byts modell",
+      "loading": "Laddar…",
+      "deleteAsk": "Ta bort {{name}}? Det frigör {{size}}.",
+      "deleteAskActive": "Ta bort {{name}}? Ghostwriter kan inte transkribera förrän du väljer en annan.",
+      "cancel": "Avbryt",
+      "deleteModel": "Ta bort {{name}}",
+      "cancelDownload": "Stoppa nedladdningen av {{name}}",
+      "retiredNotice": {
+        "title": "Gamla modeller fungerar inte längre med Ghostwriter",
+        "description": "De tar upp {{size}} på din dator.",
+        "delete": "Ta bort modeller",
+        "deleteFailed": "Vissa gamla modeller kunde inte tas bort. Se loggen för mer information."
+      },
+      "rescan": {
+        "label": "Skanna om",
+        "tooltip": "Skanna om efter modeller som lagts till i modellmappen eller Hugging Face-cachen utanför Ghostwriter"
+      },
+      "inUse": "Används",
+      "use": "Använd",
+      "downloadAction": "Ladda ner",
+      "downloadFailed": "Nedladdningen avbröts. Kontrollera anslutningen och försök igen.",
+      "retry": "Försök igen",
+      "notRated": "Inte betygsatt",
+      "deleteAction": "Ta bort…",
+      "moreActions": "Fler åtgärder för {{name}}",
+      "scoresFor": "Poäng för",
+      "scoresForDescription": "Noggrannhet och hastighet kommer från testinspelningar gjorda i den här regionen, så andra accenter kan få andra poäng.",
+      "addScoreLanguage": "Lägg till språk…",
+      "onThisComputer": "På den här datorn",
+      "recommended": "Rekommenderas för dig",
+      "allModels": "Alla modeller",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "Tillbaka",
+      "descriptor": {
+        "pick": "Bäst för {{language}}",
+        "faster": "Liten och snabb",
+        "accurate": "Mest exakt",
+        "live": "Live-ord medan du talar",
+        "languages": "{{n}} språk"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "Språk"
+    },
+    "sound": {
+      "title": "Ljud",
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "Välj din föredragna mikrofonenhet",
+        "placeholder": "Välj mikrofon…",
+        "loading": "Laddar…",
+        "input": "Ingång"
+      },
+      "channel": {
+        "title": "Ingångskanal",
+        "description": "Välj vilken ingångskanal du vill spela in från. Använd detta om ditt ljudgränssnitt har flera ingångar.",
+        "average": "Medelvärde av alla kanaler",
+        "channel": "Kanal {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Start- och stoppljud",
+        "description": "Spela upp ljud när inspelningen startar och stoppar"
+      },
+      "outputDevice": {
+        "title": "Utmatningsenhet",
+        "description": "Välj din föredragna ljudutmatningsenhet för återkopplingsljud",
+        "placeholder": "Välj utmatningsenhet…",
+        "loading": "Laddar…"
+      },
+      "volume": {
+        "title": "Volym",
+        "description": "Justera volymen för ljudåterkopplingsljud"
+      },
+      "packs": {
+        "marimba": "Marimba",
+        "pop": "Pop",
+        "chime": "Klocka",
+        "ghost": "Spöke",
+        "wood": "Trä",
+        "glass": "Glas",
+        "tick": "Tick",
+        "custom": "Egen",
+        "off": "Av"
+      },
+      "play": "Spela upp",
+      "soundsTitle": "Ljud"
+    },
+    "advanced": {
+      "groups": {
+        "app": "App",
+        "typing": "Skrivning",
+        "recording": "Inspelning",
+        "whileDictating": "På skärmen",
+        "beta": "Beta"
+      },
+      "lazyStreamClose": {
+        "label": "Håll mikrofonen öppen mellan diktat",
+        "description": "Startar snabbare, håller mikrofonlampan tänd 30 sekunder längre"
+      },
+      "airpodsMode": {
+        "label": "AirPods-läge",
+        "description": "Flyttar AirPods till den här Macen när du dikterar, även om din iPhone spelar ljud"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Acceleration",
+          "description": "Vilket chip som kör talmodellen"
+        },
+        "gpuDevice": {
+          "auto": "Automatisk"
+        }
+      },
+      "autostart": {
+        "label": "Öppna vid inloggning",
+        "description": "Starta Ghostwriter automatiskt när du loggar in på din dator."
+      },
+      "showTrayIcon": {
+        "label": "Visa i menyraden",
+        "description": "Visa Ghostwriter-ikonen i systemfältet."
+      },
+      "closeWindowAction": {
+        "label": "När du stänger fönstret",
+        "description": "Ghostwriter hör bara din genväg medan det körs.",
+        "options": {
+          "keepRunningMenuBar": "Fortsätt köra i menyraden",
+          "keepRunningTray": "Fortsätt köra i systemfältet",
+          "quit": "Avsluta Ghostwriter"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "Välj hur Ghost Bar ser ut medan du talar: \"Ingen\" döljer den, \"Minimal\" visar ett kompakt fält och \"Live\" visar transkriberingen i realtid (endast modeller med streaming). På Linux rekommenderas \"{none}\".",
+          "options": {
+            "none": "Ingen",
+            "minimal": "Minimal",
+            "live": "Live"
+          }
+        },
+        "position": {
+          "title": "Ghost Bars position",
+          "description": "Var Ghost Bar visas på skärmen under inspelning och transkribering.",
+          "options": {
+            "bottom": "Nederst",
+            "top": "Överst",
+            "notch": "Notch"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "Hur text matas in",
+        "description": "Klistra in är snabbast. Att skriva fungerar i appar som blockerar inklistring.",
+        "options": {
+          "clipboard": "Klistra in",
+          "clipboardCtrlShiftV": "Urklipp (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Urklipp (Shift+Insert)",
+          "direct": "Direkt",
+          "none": "Ingen",
+          "externalScript": "Externt skript"
+        },
+        "externalScriptPlaceholder": "/sökväg/till/ditt/skript.sh"
+      },
+      "typingTool": {
+        "title": "Skrivverktyg",
+        "description": "Välj vilket Linux-skrivverktyg som ska användas för metoden Direkt klistra in. Auto kommer automatiskt att upptäcka och använda det bästa tillgängliga verktyget för ditt system.",
+        "options": {
+          "auto": "Auto (Rekommenderas)"
+        }
+      },
+      "autoSubmit": {
+        "title": "Skicka efter diktering",
+        "description": "Trycker på en tangent efter inklistring, för att skicka ett chattmeddelande",
+        "options": {
+          "off": "Av",
+          "enter": "Enter",
+          "cmdEnter": "⌘ Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Enter",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Översätt till engelska",
+        "description": "Översätt automatiskt tal från andra språk till engelska under transkription."
+      },
+      "modelUnload": {
+        "title": "Behåll modellen laddad",
+        "description": "Startar direkt, använder mer minne",
+        "options": {
+          "never": "Alltid",
+          "immediately": "Bara under diktering",
+          "sec15": "I 15 sekunder (Debug)",
+          "forMinutes_one": "I {{count}} minut",
+          "forMinutes_other": "I {{count}} minuter",
+          "forHours_one": "I {{count}} timme",
+          "forHours_other": "I {{count}} timmar"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "Hoppa över tystnad",
+        "description": "Utelämnar pauser före transkribering"
+      },
+      "longFormChunking": {
+        "title": "Dela långa inspelningar",
+        "description": "Delar långa inspelningar vid pauser, vilket håller noggrannheten uppe"
+      },
+      "languageDetection": {
+        "title": "Begränsa Automatiskt till mina språk",
+        "description": "Förhindrar att en kort mening eller en med brytning skrivs på fel språk",
+        "downloadHint": "När du slår på det laddas en liten språkidentifiering ned",
+        "downloadingHint": "Språkidentifieringen laddas ned. Stäng av för att avbryta"
+      },
+      "vadBackend": {
+        "title": "Backend för röstdetektering",
+        "description": "Byt tillbaka till Silero om ord klipps bort",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Ta bort utfyllnadsord",
+        "description": "Tar bort öh, eh och upprepade ord, även när Ghost Edit är av"
+      },
+      "chineseScript": {
+        "title": "Kinesisk skrift",
+        "description": "Skriver mandarin- och kantonesiska transkriptioner med förenklade tecken, eller med traditionella tecken som de skrivs i Taiwan eller Hongkong. Andra språk lämnas oförändrade.",
+        "options": {
+          "asTranscribed": "Som transkriberat",
+          "simplified": "Förenklad",
+          "traditionalTw": "Traditionell (Taiwan)",
+          "traditionalHk": "Traditionell (Hongkong)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Snabbkommando"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "Leverantör",
+          "description": "Välj en OpenAI- eller Anthropic-kompatibel leverantör."
+        },
+        "apiFormat": {
+          "title": "API-format",
+          "description": "Det förfrågningsformat som din anpassade slutpunkt förväntar sig.",
+          "options": {
+            "openai": "OpenAI-kompatibelt (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence är inte tillgängligt på den här enheten. Kräver en Apple Silicon Mac som kör macOS Tahoe (26.0) eller senare med Apple Intelligence aktiverat i systeminställningarna."
+        },
+        "baseUrl": {
+          "title": "Bas-URL",
+          "description": "API-bas-URL för den valda leverantören. Endast den anpassade leverantören kan redigeras.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API-nyckel",
+          "description": "API-nyckel för den valda leverantören.",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Modell",
+          "descriptionCustom": "Ange den modellidentifierare som förväntas av din anpassade slutpunkt.",
+          "descriptionDefault": "Välj en modell som exponeras av den valda leverantören.",
+          "placeholderWithOptions": "Sök eller välj en modell",
+          "placeholderNoOptions": "Ange ett modellnamn",
+          "refreshModels": "Uppdatera modeller"
+        }
+      },
+      "prompts": {
+        "title": "Prompt",
+        "selectedPrompt": {
+          "title": "Vald prompt",
+          "description": "Välj en mall för att förfina transkriptioner eller skapa en ny. Använd ${output} inuti prompttexten för att referera till den fångade transkriptionen."
+        },
+        "noPrompts": "Inga prompter tillgängliga",
+        "selectPrompt": "Välj en prompt",
+        "createNew": "Skapa ny prompt",
+        "promptLabel": "Prompt-etikett",
+        "promptLabelPlaceholder": "Ange namn på prompt",
+        "promptInstructions": "Prompt-instruktioner",
+        "promptInstructionsPlaceholder": "Skriv instruktionerna som ska köras efter transkription. Exempel: Förbättra grammatik och tydlighet för följande text: ${output}",
+        "promptTip": "Tips: Använd <code>${output}</code> för att infoga den transkriberade texten i din prompt.",
+        "updatePrompt": "Uppdatera prompt",
+        "deletePrompt": "Ta bort prompt",
+        "createPrompt": "Skapa prompt",
+        "cancel": "Avbryt",
+        "selectToEdit": "Välj en prompt ovan för att visa och redigera dess detaljer.",
+        "createFirst": "Klicka på 'Skapa ny prompt' ovan för att skapa din första prompt för efterbearbetning."
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Använd Ghost Edit",
+        "description": "Tar bort utfyllnadsord, tillämpar rättelser som ”fredag, nej, måndag” och rättar skiljetecken och siffror"
+      },
+      "runsOn": {
+        "label": "Kör Ghost Edit på",
+        "built_in": "Den här datorn",
+        "own_server": "Din egen server",
+        "provider": "Onlinetjänst"
+      },
+      "power": {
+        "label": "Strömkälla",
+        "description": "Ghost Edit hoppas över på den andra strömkällan, och ditt tal klistras in som det sades",
+        "any": "Valfri strömkälla",
+        "plugged_in": "Bara ansluten till nätet",
+        "battery": "Bara på batteri"
+      },
+      "test": {
+        "label": "Testa Ghost Edit",
+        "description": "Kör Ghost Edit på texten nedan med de här inställningarna",
+        "run": "Testa",
+        "running": "Testar",
+        "passed": "Godkänt",
+        "failed": "Misslyckades",
+        "got": "Fick: ”{{text}}” på {{seconds}} s",
+        "sent": "Skickat: ”{{text}}”",
+        "inputLabel": "Text att skicka",
+        "reset": "Återställ",
+        "sample": "öh så mötet är är på fredag nej vänta måndag klockan tre",
+        "reason": {
+          "noModel": "Ingen Ghost Edit-modell är nedladdad",
+          "downloading": "Modellen laddas fortfarande ned, {{percent}} % klart",
+          "engineFailed": "Ghost Edit-motorn startade inte",
+          "noText": "Modellen skickade tillbaka ingen text",
+          "timedOut": "Ghost Edit fick slut på tid",
+          "requestFailed": "Servern returnerade ett fel"
+        }
+      },
+      "models": {
+        "title": "Ghost Edit-modeller",
+        "note": "Noggrannhet jämför varje modells resultat med en noggrann handredigering, och hastighet är hur snabbt den redigerar ett typiskt diktat. Poängen är av 10. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
+        "downloadFailed": "Nedladdningen stoppades. Kontrollera anslutningen och försök igen.",
+        "partial": "{{size}}, {{percent}} % nedladdat",
+        "accuracyTip": "{{percent}} % av orden skiljer sig från en noggrann manuell redigering",
+        "speedTip": "{{seconds}} s för 30 ord"
+      },
+      "service": {
+        "title": "Tjänst",
+        "provider": "Tjänst",
+        "sent": "Allt du dikterar skickas till {{name}} för Ghost Edit.",
+        "sentCustom": "Allt du dikterar skickas till adressen ovan för Ghost Edit.",
+        "keyPlaceholder": "Klistra in din nyckel"
+      },
+      "server": {
+        "title": "Server",
+        "keyPlaceholder": "Valfritt",
+        "sent": "Allt du dikterar skickas till den här servern för Ghost Edit."
+      },
+      "address": "Adress",
+      "speaks": "API-format",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "API-nyckel",
+      "showKey": "Visa nyckel",
+      "hideKey": "Dölj nyckel",
+      "model": "Modell",
+      "modelPlaceholder": "Skriv ett modellnamn",
+      "refresh": "Uppdatera modeller",
+      "prompt": {
+        "title": "Instruktioner",
+        "saved": "Sparade instruktioner",
+        "new": "Ny",
+        "newPlaceholder": "Nya instruktioner",
+        "name": "Namn",
+        "text": "Instruktioner",
+        "textPlaceholder": "Berätta för Ghost Edit hur ditt diktat ska redigeras",
+        "tip": "Skriv ${output} där din diktering ska hamna.",
+        "builtInPlaceholder": "De inbyggda instruktionerna används tills du skriver egna",
+        "useBuiltIn": "Använd inbyggda",
+        "save": "Spara",
+        "deleteAsk": "Ta bort {{name}}?"
+      },
+      "fail": {
+        "title": "Om Ghost Edit är långsam eller misslyckas",
+        "waitUpTo": "Vänta upp till",
+        "seconds_one": "{{count}} sekund",
+        "seconds_other": "{{count}} sekunder",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "Vid tidsgräns",
+        "type_uncleaned": "Skriv den ursprungliga texten",
+        "type_nothing": "Skriv ingenting"
+      },
+      "download": {
+        "title": "Ladda ned en Ghost Edit-modell?",
+        "body": "Ghost Edit körs på den här datorn och behöver en modell. {{name}} är {{size}}."
+      }
+    },
+    "history": {
+      "title": "Historik",
+      "recordings": "Inspelningar",
+      "loading": "Laddar historik…",
+      "empty": "Inga dikteringar än.",
+      "copyToClipboard": "Kopiera transkription till urklipp",
+      "copyError": "Det gick inte att kopiera transkriptionen till urklipp.",
+      "save": "Stjärnmarkera för att behålla den tills du tar bort den",
+      "unsave": "Stjärnmarkerad, så den finns kvar tills du tar bort den. Klicka för att ta bort stjärnan.",
+      "delete": "Ta bort post",
+      "deleteError": "Misslyckades med att ta bort post. Försök igen.",
+      "retranscribe": "Transkribera igen",
+      "cancelTranscription": "Avbryt transkribering",
+      "transcribing": "Transkriberar…",
+      "transcriptionFailed": "Transkriberingen misslyckades. Välj Transkribera igen för att försöka på nytt.",
+      "transcriptionFailedNoAudio": "Transkriberingen misslyckades och ingen inspelning sparades.",
+      "mediaFiles": "Ljud och video",
+      "fileUnsupported": "Kunde inte läsa ljud från {{name}}.",
+      "transcribeFailed": "Transkriberingen misslyckades. Försök igen.",
+      "waiting": "Väntar på transkribering",
+      "transcribingPercent": "Transkriberar, {{percent}} %",
+      "readingFile": "Läser fil…",
+      "showMore": "Visa mer",
+      "showLess": "Visa mindre",
+      "dropTitle": "Släpp för att transkribera",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "Spela upp",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "Behåll inspelningar",
+        "description": "Inspelningar krypteras på disken och raderas för gott när de tas bort. Av raderar dem (stjärnmärkta finns kvar) och håller ljudet endast i minnet.",
+        "off": "Av (ljud sparas aldrig)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "Sök dikteringar",
+      "noMatches": "Inga dikteringar matchar ”{{query}}”",
+      "recordingsDescription": "Mappen där inspelningarna av dina dikteringar sparas",
+      "showRecordingsLabel": "Visa inspelningar i Finder"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "Felsökning",
+      "logDirectory": {
+        "title": "Loggar",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "Loggnivå",
+        "description": "Ställ in loggningens detaljrikedom"
+      },
+      "liveLogs": {
+        "title": "Liveloggar",
+        "description": "Strömma programmets loggar i realtid för att diagnostisera problem utan att öppna loggfilen. Endast loggar som skapas medan den här panelen är öppen visas; följer inställningen Loggnivå ovan.",
+        "live": "Live",
+        "paused": "Pausad",
+        "pause": "Pausa",
+        "resume": "Återuppta",
+        "copied": "Kopierad",
+        "lineCount_one": "{{count}} rad",
+        "lineCount_other": "{{count}} rader",
+        "empty": "Inga loggrader än."
+      },
+      "updateChecks": {
+        "label": "Sök efter uppdateringar automatiskt",
+        "description": "Sök automatiskt efter nya versioner av Ghostwriter",
+        "lockedDescription": "Inaktiverad av systemkonfiguration (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Förhandsvisa nyheter",
+        "description": "Öppna den senaste medföljande versionsinformationen utan att markera den som visad",
+        "button": "Visa"
+      },
+      "onboardingPreview": {
+        "title": "Förhandsvisa introduktionen",
+        "description": "Förhandsvisa introduktionsskärmarna utan att ändra behörigheter, modeller eller slutförandestatus",
+        "exitButton": "Avsluta förhandsvisning",
+        "choose": "Välj",
+        "screens": {
+          "welcome": "Välkommen",
+          "permissions": "Behörigheter",
+          "model": "Modell",
+          "demo": "Demo",
+          "try": "Testa",
+          "done": "Klart"
+        }
+      },
+      "onboardingRun": {
+        "title": "Kör introduktionen",
+        "description": "Gå igenom introduktionen på riktigt från början: den ber om behörigheter, laddar ner modeller och sparar dina val",
+        "button": "Kör"
+      },
+      "modelMigration": {
+        "title": "Uppdatera gamla modeller",
+        "description": "Ersätter modeller i det gamla formatet med deras nuvarande versioner",
+        "button": "Uppdatera"
+      },
+      "soundTheme": {
+        "label": "Ljudtema",
+        "description": "Välj ett ljudtema för återkoppling vid start och stopp av inspelning"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Tröskelvärde för ordkorrigering",
+        "description": "Hur lik ett hört ord måste vara ett av dina ord innan det ersätts. Lägre är strängare."
+      },
+      "historyRetention": {
+        "title": "Behåll diktering",
+        "placeholder": "Välj hur länge…",
+        "off": "Av (spara inte dikteringar)",
+        "forever": "För alltid",
+        "last": "Senaste {{count}}",
+        "day1": "1 dag",
+        "week1": "1 vecka",
+        "weeks2": "2 veckor",
+        "month1": "1 månad",
+        "months3": "3 månader",
+        "year1": "1 år"
+      },
+      "alwaysOnMicrophone": {
+        "label": "Alltid påslagen mikrofon",
+        "description": "Håller mikrofonen öppen så att dikteringen startar direkt. macOS visar mikrofonindikatorn hela tiden."
+      },
+      "clamshellMicrophone": {
+        "title": "Clamshell-mikrofon",
+        "description": "Mikrofon som ska användas när bärbara datorns lock är stängt"
+      },
+      "muteWhileRecording": {
+        "label": "Stäng av annat ljud under inspelning",
+        "description": "Stäng av systemljudet under inspelning"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "Pausa media under inspelning",
+        "description": "Pausar musik och videor när du börjar diktera och spelar upp dem igen när du slutar"
+      },
+      "appendTrailingSpace": {
+        "label": "Lägg till ett mellanslag efter varje diktering",
+        "description": "Lägg till ett mellanslag efter klistrad transkription"
+      },
+      "keyboardImplementation": {
+        "title": "Tangentbordshantering",
+        "description": "Hur Ghostwriter lyssnar efter din genväg",
+        "bindingsReset": "Kortkommandona var inkompatibla och återställdes till standardvärden",
+        "options": {
+          "tauri": "Systemgenväg",
+          "native_keys": "Inbyggd",
+          "none": "Av"
+        }
+      },
+      "pasteDelay": {
+        "title": "Fördröjning vid klistra in (före)",
+        "description": "Väntetid före inklistring, för appar som är långsamma att ta fokus"
+      },
+      "pasteDelayAfter": {
+        "title": "Fördröjning vid klistra in (efter)",
+        "description": "Väntetid innan urklippet återställs"
+      },
+      "holdThreshold": {
+        "title": "Tröskel för hållning",
+        "description": "Hur länge ett tryck räknas som en hållning i stället för ett tryck"
+      },
+      "reliablePaste": {
+        "title": "Tillförlitlig inklistring (Beta)",
+        "description": "Kontrollerar att texten har kommit fram innan det går vidare"
+      },
+      "recordingBuffer": {
+        "title": "Extra inspelningsbuffert",
+        "description": "Fortsätter spela in en kort stund efter att du släppt, så att sista ordet inte klipps"
+      },
+      "languageDetectionWindow": {
+        "title": "Ljud för språkidentifiering",
+        "description": "Hur mycket tal som används för att avgöra språket"
+      },
+      "keyboardDiagnostic": {
+        "title": "Tangentbordsdiagnostik",
+        "description": "Kontrollerar i 10 sekunder om tangentbordshändelser når Ghostwriter. Bara antalet händelser sparas, aldrig vilka tangenter du trycker på.",
+        "run": "Kör test",
+        "running": "Lyssnar… tryck på ditt kortkommando några gånger (t.ex. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "aktiverat",
+        "disabled": "inaktiverat",
+        "holder": "hålls av {{name}} (pid {{pid}})",
+        "holderUnknown": "ingen synlig innehavare",
+        "keyDown": "Tangent ned",
+        "keyUp": "Tangent upp",
+        "flagsChanged": "Modifierare",
+        "mouse": "Mus",
+        "verdictBlocked": "Secure Input blockerar tangenthändelser, kortkommandon med en vanlig tangent kan inte fungera förrän det är löst.",
+        "verdictSuspicious": "Modifierarhändelser kom fram men inga tangenthändelser, något undertrycker tangenter trots att Secure Input rapporteras som inaktiverat. Rapportera gärna detta på GitHub.",
+        "verdictOk": "Tangenthändelser når Ghostwriter som vanligt.",
+        "verdictNoEvents": "Inga händelser fångades, tryckte du på några tangenter under testet?",
+        "failed": "Diagnostiken misslyckades: {{error}}"
+      },
+      "groups": {
+        "onboarding": "Introduktion och uppdateringar",
+        "sounds": "Ljud",
+        "timing": "Skrivning och timing",
+        "recording": "Inspelning",
+        "keyboard": "Tangentbord",
+        "logs": "Loggar"
+      }
+    },
+    "about": {
+      "title": "Om",
+      "version": {
+        "title": "Version",
+        "description": "Nuvarande version av Ghostwriter"
+      },
+      "whatsNewUpdates": {
+        "label": "Visa nyheter efter en uppdatering",
+        "description": "Visa versionsinformation efter Ghostwriter-uppdateringar"
+      },
+      "appDataDirectory": {
+        "title": "Mapp för appdata",
+        "description": "Modeller, historik och inställningar",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "Tack till",
+        "ggml": {
+          "title": "Programvara med öppen källkod",
+          "description": "Högpresterande inferens av OpenAI:s Whisper-modell för automatisk taligenkänning",
+          "details": "Taligenkänningen bygger på ggml av Georgi Gerganov och bidragsgivare",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "Hittat ett problem?",
+        "description": "Öppnar ett förifyllt ärende på GitHub"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "Ny mapp",
+      "folderNameLabel": "Mappnamn",
+      "expandFolder": "Visa {{name}}",
+      "collapseFolder": "Dölj {{name}}",
+      "deleteFolder": "Ta bort mappen {{name}}",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "Flytta till",
+      "moveWord": "Flytta {{word}} till en mapp",
+      "notInFolder": "Inte i en mapp",
+      "select": "Markera",
+      "done": "Klar",
+      "selectWord": "Markera {{word}}",
+      "selectAll": "Markera alla",
+      "selectedCount_one": "1 markerad",
+      "selectedCount_other": "{{count}} markerade",
+      "setReplace": "Ange ersättning",
+      "deleteSelected": "Ta bort",
+      "deleteSelectedTitle_one": "Ta bort 1 ord?",
+      "deleteSelectedTitle_other": "Ta bort {{count}} ord?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "Alltid",
+      "replaceWhenUnsure": "När den är osäker",
+      "replaceLabel": "När ska den ersätta",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "När den är osäker",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "Lär av mina ändringar",
+      "learnEditsHint": "När du rättar ett ord i Ghost Bar kommer Ghostwriter ihåg det. Rätta det på samma sätt två gånger, så rättas det åt dig därefter.",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "Siffror",
+        "enabled": "Skriv tal som siffror",
+        "enabledHint": "twenty five blir 25",
+        "smallAsWords": "Behåll ett till nio som ord",
+        "smallAsWordsHint": "two things, men 25 people",
+        "ordinals": "Ordningstal",
+        "ordinalsHint": "twenty first blir 21st",
+        "money": "Pengar",
+        "moneyHint": "twenty dollars fifty blir $20.50",
+        "percent": "Procent",
+        "percentHint": "fifty percent blir 50%",
+        "times": "Klockslag",
+        "timesHint": "three thirty pm blir 3:30 PM",
+        "years": "Årtal",
+        "yearsHint": "nineteen eighty four blir 1984",
+        "phoneNumbers": "Telefonnummer",
+        "phoneNumbersHint": "five five five one two three four blir 555-1234",
+        "thousandsSeparator": "Tusentalsavgränsare",
+        "thousandsSeparatorHint": "12,500 i stället för 12500",
+        "roundLarge": "Miljoner som ord",
+        "roundLargeHint": "2 million i stället för 2,000,000"
+      },
+      "marks": {
+        "title": "Talade skiljetecken",
+        "say": "Säg skiljetecken",
+        "sayHint": "Säg “comma”, “period”, “question mark” eller “new line”, eller sätt “quote” och “unquote” runt ord, så skrivs tecknet. Efter ett ord som “a” eller “the” förblir det ett ord, så “add a comma” lämnas orört.",
+        "remove": "Ta bort",
+        "lineBreak": "Radbrytning",
+        "spacingBefore": "Fäster vid ordet före",
+        "spacingAfter": "Fäster vid ordet efter",
+        "spacingSpaced": "Står för sig",
+        "add": "Lägg till eget",
+        "dialogTitle": "Lägg till talat skiljetecken",
+        "saidLabel": "När jag säger",
+        "saidPlaceholder": "smiley",
+        "typedLabel": "Skriv",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "Avstånd",
+        "note": "De inbyggda tecknen är engelska. Dina egna fungerar på alla språk."
+      },
+      "askTitle": "Fråga Vid Osäkerhet",
+      "askToggle": "Fråga Vid Osäkerhet",
+      "askToggleHint": "När Ghostwriter är osäker på ett ord och en andra kontroll håller med, håller det inne inklistringen och frågar dig. Dina svar lär det, och när det kan ett ord slutar det fråga.",
+      "askHowOften": "Hur Ofta",
+      "askHowOftenHint": "Mer frågar om fler ord. Mindre frågar bara när det är ganska osäkert. Nya eller ändrade mikrofoner ger fler frågor tills Ghostwriter känner igen dem.",
+      "askLess": "Mindre",
+      "askBalanced": "Balanserat",
+      "askMore": "Mer",
+      "askAnswerTime": "Svarstid",
+      "askAnswerTimeHint": "Hur länge kortet väntar på dig innan det behåller det som hördes",
+      "askCardPosition": "Kortets plats",
+      "askCardPositionHint": "Dra i kortet för att flytta det. Det stannar där du släpper det.",
+      "askPositionMiddle": "Centrerad",
+      "askPositionPill": "Bredvid Ghost Bar",
+      "askPositionLeft": "Senaste position",
+      "askPositionInPill": "Ersätter Ghost Bar",
+      "askShowSample": "Visa exempel",
+      "askCardLimit": "Gräns för kortets visning",
+      "askCardLimitHint": "Om kortet inte har dykt upp till dess skriver Ghostwriter det som hördes",
+      "askSeconds": "{{count}} s",
+      "askMinute": "1 min",
+      "learnedStageAsk": "Frågar fortfarande om det",
+      "learnedStageSuggest": "Föreslår det först",
+      "learnedStageAuto": "Rättar det åt dig",
+      "learnedChosen": "Valt: {{count}}",
+      "learnedRejected": "Avvisat: {{count}}",
+      "learnedMics": "Hört på: {{list}}",
+      "learnedApps": "I: {{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Söker efter uppdateringar…",
+    "updateAvailableShort": "Uppdatering tillgänglig",
+    "upToDate": "Uppdaterad",
+    "updateCheckingDisabled": "Uppdateringskontroll inaktiverad",
+    "downloading": "Laddar ner… {{progress}}%",
+    "installing": "Installerar…",
+    "preparing": "Förbereder…",
+    "checkForUpdates": "Sök efter uppdateringar",
+    "portableUpdateTitle": "Manuell uppdatering krävs",
+    "portableUpdateMessage": "Portabla installationer kan inte uppdateras automatiskt. Ladda ner installeraren för ditt system nedan, kör den och installera i samma mapp, din Data/-mapp (inställningar, modeller, inspelningar) behålls.",
+    "portableUpdateButton": "Ladda ner installeraren",
+    "portableUpdateBrowseMessage": "Portabla installationer kan inte uppdateras automatiskt. Ladda ner den senaste versionen för ditt system från GitHub Releases och installera den i samma mapp, din Data/-mapp (inställningar, modeller, inspelningar) behålls.",
+    "portableUpdateBrowseButton": "Öppna GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "Nytt i Ghostwriter v{{version}}"
+  },
+  "common": {
+    "choose": "Välj",
+    "playbackPosition": "Uppspelningsposition",
+    "resetSetting": "Återställ {{setting}} till standardvärdet",
+    "loading": "Laddar…",
+    "delete": "Ta bort",
+    "close": "Stäng",
+    "showInFinder": "Visa i Finder",
+    "copy": "Kopiera",
+    "clear": "Rensa",
+    "noOptionsFound": "Inga alternativ hittades"
+  },
+  "errors": {
+    "loadDirectory": "Fel vid laddning av mapp: {{error}}",
+    "micPermissionDeniedTitle": "Mikrofonåtkomst nekad",
+    "micPermissionDenied": {
+      "generic": "Mikrofonåtkomst nekades av operativsystemet. Bevilja mikrofonbehörighet i dina systeminställningar.",
+      "windows": "Aktivera mikrofonåtkomst i Inställningar → Integritet och säkerhet → Mikrofon (inklusive åtkomst till skrivbordsappar).",
+      "macos": "Bevilja mikrofonåtkomst i Systeminställningar → Integritet och säkerhet → Mikrofon.",
+      "linux": "Bevilja mikrofonåtkomst i systemets ljud- eller integritetsinställningar."
+    },
+    "noInputDeviceTitle": "Ingen mikrofon hittades",
+    "noInputDevice": "Ingen ljudenhet hittades. Anslut en mikrofon eller ett headset och försök igen.",
+    "microphoneSilentTitle": "Mikrofonen är tyst",
+    "microphoneSilent": "Mikrofonen skickade bara tystnad. Kontrollera att den inte är avstängd, eller välj en annan mikrofon under Inställningar.",
+    "recordingFailedTitle": "Inspelningen kunde inte starta",
+    "modelLoadFailed": "Ghostwriter kunde inte läsa in den här modellen. Försök igen eller välj en annan.",
+    "modelLoadFailedTitle": "Misslyckades med att ladda modell",
+    "noModelSelected": "Ladda ned eller välj en modell under Inställningar > Modeller.",
+    "noModelSelectedTitle": "Ingen modell vald",
+    "modelDownloadFailed": "Nedladdningen misslyckades",
+    "pasteFailedTitle": "Det gick inte att klistra in texten",
+    "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
+    "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
+    "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Du kan kopiera transkriptionen från Historik.",
+    "postProcessFailedTitle": "Inklistrat utan Ghost Edit",
+    "postProcessFailed": "Ghost Edit blev inte klar i tid eller misslyckades, så utskriften klistrades in som den lät.",
+    "filePostProcessFailedTitle": "Transkriberat utan Ghost Edit",
+    "filePostProcessFailed": "Ghost Edit blev inte klar i tid eller misslyckades, så utskriften sparades som den lät.",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit misslyckades, ingen text",
+    "cleanupEngineFailedTitle": "Ghost Edit-motorn misslyckades",
+    "cleanupSkippedDownloadingTitle": "Ghost Edit hoppades över, laddar",
+    "micTooQuietTitle": "Mikrofonen är för svag",
+    "micClippingTitle": "Mikrofonen förvränger",
+    "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
+    "transcriptionFailedTitle": "Transkriptionen misslyckades",
+    "cleanupSkippedPercent": "Ghost Edit hoppades över, {{percent}} %"
+  },
+  "notices": {
+    "errorOne": "{{n}} fel",
+    "errorMany": "{{n}} fel",
+    "warningOne": "{{n}} varning",
+    "warningMany": "{{n}} varningar",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "Appspråk",
+    "description": "Ändra språket i Ghostwriter-gränssnittet"
+  },
+  "theme": {
+    "title": "Utseende",
+    "description": "Välj om Ghostwriter ska följa systemets tema eller förbli ljust eller mörkt",
+    "options": {
+      "system": "System",
+      "light": "Ljust",
+      "dark": "Mörkt"
+    }
+  },
+  "overlay": {
+    "transcribing": "Transkriberar…",
+    "listening": "Lyssnar",
+    "processing": "Ghost Edit pågår…",
+    "loadingModel": "Laddar modell…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} kanske blockerar 1 kortkommando",
+    "blockedWithCulprit_other": "{{name}} kanske blockerar {{count}} kortkommandon",
+    "blockedNoCulprit_one": "macOS blockerar tillfälligt 1 kortkommando",
+    "blockedNoCulprit_other": "macOS blockerar tillfälligt {{count}} kortkommandon",
+    "recorderBlockedWithCulprit": "{{name}} kanske blockerar ändringar av kortkommandon",
+    "recorderBlockedNoCulprit": "macOS blockerar tillfälligt ändringar av kortkommandon",
+    "recorderBlocked": "Det går inte att spela in kortkommandon just nu, macOS Secure Input blockerar tangenthändelser. Lös varningen om Secure Input först.",
+    "dismiss": "Avfärda"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Hugging Face-token",
+    "intro": "Talmodeller laddas ned från Hugging Face. Klistra in en token med läsbehörighet; Ghostwriter använder den bara för att ladda ned modeller.",
+    "description": "Krävs för att ladda ner talmodeller. Sparas bara på den här datorn.",
+    "test": "Testa",
+    "testing": "Testar…",
+    "show": "Visa token",
+    "hide": "Dölj token",
+    "valid": "Ansluten som {{name}}",
+    "failed": "Token godkändes inte: {{reason}}",
+    "required": "Ange och testa din Hugging Face-token för att ladda ner en modell",
+    "connect": "Anslut Hugging Face",
+    "getFull": "Hämta en token på huggingface.co",
+    "connectedAs": "Hugging Face anslutet som {{name}}",
+    "change": "Ändra",
+    "rowLabel": "Åtkomsttoken"
+  },
+  "bugReport": {
+    "title": "Rapportera en bugg",
+    "titleLabel": "Rubrik",
+    "titlePlaceholder": "En kort sammanfattning",
+    "descriptionLabel": "Vad hände?",
+    "descriptionPlaceholder": "Vad gjorde du, och vad gick fel?",
+    "includeDiagnostics": "Inkludera anonym diagnostik",
+    "seeIncluded": "Se vad som ingår",
+    "privacy": "Inget skickas förrän du skickar in det på GitHub. Diagnostiken innehåller aldrig det du har dikterat.",
+    "continue": "Fortsätt på GitHub",
+    "loading": "Läser in",
+    "unavailable": "Diagnostik är inte tillgänglig."
+  },
+  "unsure": {
+    "dialogLabel": "Vilket ord menade du?",
+    "youSaid": "Du sa",
+    "didYouMean": "Menade du",
+    "replay": "Lyssna igen",
+    "playing": "Spelar upp",
+    "close": "Stäng",
+    "usual": "Vanligt",
+    "placeholder": "Eller skriv vad du sa",
+    "keep": "Behåll ”{{heard}}”",
+    "hearIt": "Lyssna",
+    "use": "Använd",
+    "keyEsc": "esc",
+    "keySpace": "mellanslag",
+    "keyReturn": "retur",
+    "guessesLabel": "Möjliga ord"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Lägg till talmodell från Hugging Face",
+      "cleanup": "Lägg till Ghost Edit-modell från Hugging Face"
+    },
+    "description": "Klistra in en länk till en modell på Hugging Face. Ghostwriter kontrollerar den innan något laddas ned.",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Hugging Face-länk",
+    "check": "Kontrollera",
+    "checking": "Kontrollerar länken…",
+    "addAction": "Lägg till från Hugging Face…",
+    "files": "Filer i det här arkivet",
+    "recommended": "Rekommenderas",
+    "supported": "Stöds",
+    "notSupported": "Stöds inte: {{reason}}",
+    "reason": {
+      "not_gguf": "inte en modellfil",
+      "unknown_architecture": "den här modelltypen kan inte köras här",
+      "no_chat_template": "den saknar chattmall",
+      "sharded": "den är en del av en delad modell",
+      "legacy_format": "ett äldre filformat",
+      "unreadable": "rubriken gick inte att läsa"
+    },
+    "fit": {
+      "fits": "Ryms på den här datorn",
+      "tight": "Knappt för den här datorn",
+      "too_big": "För stor för den här datorn"
+    },
+    "diskOk": "Tillräckligt med diskutrymme",
+    "diskShort": "Kräver {{needed}}, {{free}} ledigt",
+    "tightWarning": "Modellen använder det mesta av datorns minne och kan gå långsamt.",
+    "blocked": {
+      "unsupported": "Filen stöds inte och kan inte laddas ned.",
+      "tooBig": "Modellen är för stor för den här datorns minne.",
+      "disk": "Det finns inte tillräckligt med ledigt diskutrymme för filen."
+    },
+    "ready": "Redo att ladda ned",
+    "acceptTerms": "Godkänn villkoren på Hugging Face",
+    "checkAgain": "Kontrollera igen",
+    "status": {
+      "not_found": "Hugging Face hittar inte modellen, eller så kan din token inte se den.",
+      "needs_token": "Modellen kräver en Hugging Face-token. Ange en nedan.",
+      "needs_terms_accepted": "Modellen kräver att du först godkänner dess villkor. Godkänn dem på Hugging Face med kontot som din token hör till och kontrollera igen.",
+      "access_pending": "Åtkomst till modellen godkänns av ägaren. Be om åtkomst på Hugging Face och kontrollera igen när den har beviljats.",
+      "no_models": "Arkivet har inga modellfiler som Ghostwriter kan använda."
+    },
+    "error": {
+      "invalid_link": "Det är inte en Hugging Face-länk. Klistra in en länk till ett arkiv eller en fil, eller ägare/namn.",
+      "unsupported_host": "Bara länkar till huggingface.co fungerar.",
+      "network": "Kunde inte nå Hugging Face. Kontrollera anslutningen.",
+      "timeout": "Hugging Face svarade inte i tid.",
+      "bad_response": "Hugging Face skickade ett oväntat svar.",
+      "not_accessible": "Modellen kan inte laddas ned än. Den kräver en token eller godkända villkor.",
+      "no_such_file": "Filen finns inte längre i arkivet.",
+      "unsupported": "Ghostwriter kan inte köra den här filen.",
+      "too_big_for_memory": "Modellen är för stor för den här datorns minne.",
+      "not_enough_disk": "Det finns inte tillräckligt med ledigt diskutrymme.",
+      "save_failed": "Kunde inte spara modellen. Försök igen."
+    },
+    "noScores": "Ej betygsatt: tillagd via länk"
+  }
+}

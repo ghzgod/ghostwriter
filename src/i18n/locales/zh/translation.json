@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "设置…",
+    "checkUpdates": "检查更新…",
+    "copyLastTranscript": "复制最新听写",
+    "unloadModel": "卸载模型",
+    "model": "模型",
+    "quit": "退出 Ghostwriter",
+    "cancel": "取消",
+    "secureInputWarning": "⚠ 快捷键被 Secure Input 阻止",
+    "language": "语言",
+    "autoLanguage": "自动",
+    "otherLanguages": "其他语言"
+  },
+  "splash": {
+    "wordsWritten": "已写字数",
+    "timeSaved": "节省的打字时间",
+    "version": "版本",
+    "timeHoursMinutes": "{{hours}}小时{{minutes}}分钟",
+    "timeHours": "{{hours}}小时",
+    "timeMinutes": "{{minutes}}分钟",
+    "underMinute": "不到一分钟"
+  },
+  "sidebar": {
+    "home": "Ghostwriter 主页",
+    "general": "通用",
+    "models": "模型",
+    "advanced": "高级",
+    "postProcessing": "Ghost Edit",
+    "history": "历史记录",
+    "files": "Transcribe files",
+    "debug": "调试",
+    "about": "关于",
+    "dictionary": "Dictionary",
+    "currentModel": "当前模型"
+  },
+  "onboarding": {
+    "customModelDescription": "非官方支持",
+    "migration": {
+      "title": "您的模型需要更新",
+      "description": "Ghostwriter 现在使用一种更新的模型类型。请下载新版本以继续转录。旧版本将被移除。",
+      "replaces": "替代 {{name}}",
+      "oldFormat": "旧格式",
+      "failed": "下载失败",
+      "retry": "重试",
+      "chooseAnother": "选择其他模型",
+      "download": "下载模型（{{size}}）",
+      "continue": "继续"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "快速且相当准确。"
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "准确度高，速度适中"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "准确度和速度均衡。"
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "准确度高，但速度较慢。"
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "针对台湾国语优化。支持语码转换。"
+      }
+    },
+    "errors": {
+      "selectModel": "选择模型失败"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "麦克风",
+        "why": "这样 Ghostwriter 才能听到您说话。音频只在这台电脑上转成文字，绝不会上传。"
+      },
+      "accessibility": {
+        "name": "辅助功能",
+        "why": "这样快捷键在每个应用中都能使用，Ghostwriter 也能把文字输入到光标所在的位置。"
+      },
+      "errors": {
+        "checkFailed": "检查权限失败。请重试。",
+        "requestFailed": "请求权限失败。请重试。"
+      },
+      "titleMac": "两项权限，马上就好",
+      "titleWindows": "一项权限，马上就好",
+      "subtitleMac": "在任何应用收听或输入之前，macOS 都会先征求您的同意。",
+      "subtitleWindows": "在任何应用收听之前，Windows 都会先征求您的同意。",
+      "allow": "允许",
+      "openSettings": "打开设置",
+      "allowed": "已允许",
+      "waiting": "等待中",
+      "turnOnMac": "请在“系统设置”中打开 Ghostwriter，然后回到这里。",
+      "turnOnWindows": "请在“Windows 设置”中打开麦克风访问权限，然后回到这里。",
+      "hintBoth": "请允许两项权限后继续",
+      "hintMicrophone": "请允许使用麦克风后继续",
+      "welcomeBack": "欢迎回来，我们接着刚才的步骤继续。",
+      "relaunch": "之后快捷键没有反应？<relaunch>重新启动 Ghostwriter</relaunch>，您会直接回到这里。"
+    },
+    "shell": {
+      "back": "返回",
+      "continue": "继续",
+      "progress": "第 {{step}} 步，共 {{count}} 步"
+    },
+    "welcome": {
+      "title": "在任何应用中，动口不动手",
+      "subtitle": "选择您要用来听写的语言",
+      "languagesLabel": "语言",
+      "noMatch": "没有与“{{query}}”匹配的语言。Ghostwriter 的模型涵盖约 100 种语言，更多语言可在设置中找到。",
+      "appLanguage": "应用语言",
+      "menusIn": "菜单语言：<b>{{language}}</b>",
+      "chinese": {
+        "question": "您说{{languages}}。Ghostwriter 应该写哪种汉字？",
+        "label": "汉字",
+        "zh-Hans": "简体",
+        "zh-Hant": "台湾繁体",
+        "zh-HK": "香港繁体"
+      },
+      "hint": {
+        "pickOne": "请至少选择一种语言",
+        "weak_one": "{{languages}}：目前还没有模型能很好地听懂",
+        "weak_other": "{{languages}}：目前还没有模型能很好地听懂"
+      }
+    },
+    "download": {
+      "checking": "正在检查下载内容…",
+      "ready": "{{name}}已就绪",
+      "failed": "下载已中断",
+      "downloading": "正在下载 {{name}}",
+      "progress": "{{done}} / {{total}}",
+      "progressLeft": "{{done}} / {{total}}，还剩 {{time}}",
+      "checkingName": "正在检查 {{name}}",
+      "checkingDetail": "正在确认下载是否完整",
+      "stopped": "{{name}}已停止下载",
+      "retryDetail": "重试会从中断的地方继续",
+      "retryDownload": "重试下载",
+      "cardProgress": "正在下载 {{percent}}%，{{done}} / {{total}}",
+      "timeLeft": "还剩 {{time}}",
+      "speedLeft": "{{speed}}，还剩 {{time}}"
+    },
+    "model": {
+      "title": "选择语音模型",
+      "subtitle": "语音模型直接在这台电脑上把您的语音转成文字",
+      "label": "语音模型",
+      "lines": {
+        "recommended": "针对您的语言，速度与准确度的最佳平衡",
+        "faster": "更快，但错误稍多",
+        "accurate": "错误最少，但更慢"
+      },
+      "shorts": {
+        "recommended": "最适合您的平衡之选",
+        "faster": "更快，错误稍多",
+        "accurate": "错误最少，但更慢"
+      },
+      "model": "模型",
+      "showAll": "显示全部 {{count}} 个模型",
+      "download": "下载（{{size}}）",
+      "downloadInstead": "改为下载（{{size}}）",
+      "pauses": "{{name}}将在 {{percent}}% 时暂停",
+      "resumeLater": "再次选择它，即可从中断处继续",
+      "hint": "在您完成设置的同时下载"
+    },
+    "demo": {
+      "title": "一个快捷键，在任何应用中开口就写",
+      "hold": "<0>点一下要输入的位置。</0><1>按住快捷键并说话。</1><2>松开，文字就出现了。</2>",
+      "tap": "<0>点一下要输入的位置。</0><1>轻按快捷键并说话。</1><2>再按一次，文字就出现了。</2>",
+      "apps": {
+        "messages": "信息",
+        "notes": "备忘录"
+      },
+      "chat": "你今晚还来吗？",
+      "noteTitle": "周末计划",
+      "screenLabel": "一台笔记本电脑：有人点进一个应用，按下快捷键并开口说话，文字就出现在点击的位置。",
+      "change": "更改",
+      "yourShortcut": "您的快捷键是",
+      "pressKeys": "请按下新的按键",
+      "addKey": "再加一个按键",
+      "cancel": "取消",
+      "tryIt": "亲自试试"
+    },
+    "try": {
+      "title": "来试一试吧！",
+      "subtitle": "Ghostwriter 就在角落里，带您一步步体验",
+      "noteLabel": "备忘录",
+      "placeholder": "新备忘录",
+      "hold": "按住 <keys/> 并说话。",
+      "tapNext": "现在轻按一下 <keys/>，然后说话。",
+      "letGo": "说完后松开 <keys/>。",
+      "tapAgain": "说完后再按一下 <keys/>。",
+      "watch": "看看备忘录吧。",
+      "changeKeys": "更改快捷键，当前为 {{keys}}",
+      "doneHold": "击掌！这就是按住的用法。",
+      "doneHoldNext": "接下来试试免按住的方式。",
+      "doneTap": "击掌！这就是轻按的用法。",
+      "doneTapNext": "现在试试说话时按住它们。",
+      "giveFive": "成功啦！击个掌",
+      "highFive": "击掌",
+      "slowLine": "{{name}}在这台电脑上用了 {{wait}}。<faster>试试更快的模型</faster>",
+      "nothingTyped": "嗯，什么都没输入进去。",
+      "nothingTypedSub": "请先点进备忘录，再试一次。",
+      "silent": "我什么都没听到。",
+      "silentSub": "这个麦克风没有任何声音。换一个试试：",
+      "noWords": "我没听清说了什么。",
+      "noWordsSub": "再试一次，说一整句话。",
+      "finish": "完成",
+      "skip": "跳过",
+      "seconds": "{{value}} 秒"
+    },
+    "done": {
+      "title": "一切就绪",
+      "subMac": "Ghostwriter 现在位于菜单栏中。在任何应用里按住或轻按 <keys/> 即可说话。",
+      "subTray": "Ghostwriter 现在位于系统托盘中。在任何应用里按住或轻按 <keys/> 即可说话。",
+      "hint": "这些内容以后可以在“设置”中更改",
+      "highFiveLabel": "击掌",
+      "finish": "完成",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "已就绪",
+        "languages": "语言",
+        "model": "语音模型",
+        "shortcut": "快捷键",
+        "changeLanguages": "更改语言，当前为{{languages}}",
+        "changeModel": "更改语音模型，当前为{{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "实时预览",
+      "previewTitle": "说话时在 Ghost Bar 中显示你的文字,停下后再输入",
+      "translate": "可翻译",
+      "translateTitle": "可以把您说的话转成英文文本，需在设置中开启"
+    },
+    "rubric": {
+      "gradeTitle": "{{language}}准确度：{{grade}}",
+      "accuracyTitle": "{{language}}准确度",
+      "overallTitle": "您所选语言的准确度：{{grade}}",
+      "overall": "您所选语言的准确度",
+      "meaning": {
+        "A": "错误很少：您说的话通常都能原样输出",
+        "B": "有些错误：偶尔需要改一两个字词",
+        "C": "错误较多：部分细节可能会丢失",
+        "D": "错误很多：输入的内容需要检查并修改",
+        "F": "常常不清楚：您说的话可能大部分都会出错"
+      },
+      "unsupported": "此模型听不懂{{language}}，因此无法输入该语言",
+      "unrated": "此模型能听懂{{language}}，但我们还没有测过效果如何",
+      "speedTitle": "速度：{{speed}}",
+      "speedName": {
+        "0": "很慢",
+        "1": "较慢",
+        "2": "中等",
+        "3": "较快",
+        "4": "很快"
+      },
+      "speedMeaning": {
+        "0": "要等很久才会出字",
+        "1": "要等一会儿才会出字",
+        "2": "稍等片刻就会出字",
+        "3": "几乎立刻出字",
+        "4": "立刻出字"
+      },
+      "speedPreview": "{{meaning}}，说话时可实时预览",
+      "untimed": "我们还没有测过它的速度"
+    },
+    "roles": {
+      "recommended": "推荐",
+      "faster": "更快",
+      "accurate": "更准确",
+      "fromAll": "全部模型"
+    },
+    "speed": "速度",
+    "size": "大小",
+    "accuracy": "准确度",
+    "search": "搜索模型",
+    "allLabel": "语音模型",
+    "noMatch": "没有与“{{query}}”匹配的内容。试试语言名称，或 Whisper、Parakeet 这样的模型系列",
+    "noFilterMatch": "没有符合这些筛选条件的模型",
+    "missingLanguage": "缺少某种语言",
+    "allLanguages": "全部",
+    "downloadingLine": "正在下载 {{percent}}%（共 {{total}}）",
+    "customLine": "已从你的模型文件夹添加",
+    "legacyLine": "较早的下载"
+  },
+  "languagePicker": {
+    "search": "搜索语言",
+    "addAnother": "再添加一种",
+    "remove": "移除{{language}}",
+    "alreadyAdded_one": "已添加{{languages}}。",
+    "alreadyAdded_other": "已添加{{languages}}。",
+    "addLanguage": "添加语言"
+  },
+  "modelSelector": {
+    "custom": "自定义",
+    "streaming": "流式",
+    "active": "活跃",
+    "noModelsAvailable": "没有可用的模型",
+    "verifying": "正在验证 {{modelName}}…",
+    "verifyingGeneric": "正在验证…",
+    "downloading": "下载中 {{percentage}}%",
+    "downloadingMultiple": "正在下载 {{count}} 个模型…",
+    "modelReady": "模型已就绪",
+    "loading": "正在加载 {{modelName}}…",
+    "loadingGeneric": "加载中…",
+    "modelError": "模型错误",
+    "modelUnloaded": "模型已卸载",
+    "noModelDownloadRequired": "无模型 - 需要下载",
+    "noModel": "无模型",
+    "statusTitle": "模型状态：{{status}}",
+    "status": {
+      "ready": "就绪",
+      "loading": "正在加载",
+      "downloading": "正在下载",
+      "verifying": "正在验证",
+      "error": "错误",
+      "unloaded": "未加载",
+      "none": "无模型"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "历史记录中的转录完成后才能更换模型。"
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "{{model}} 设置"
+    },
+    "general": {
+      "title": "通用",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Ghostwriter 快捷键",
+        "description": "配置启动语音转文字录制的键盘快捷键",
+        "loading": "加载快捷键中…",
+        "none": "未配置快捷键",
+        "notFound": "未找到快捷键",
+        "pressKeys": "请按键…",
+        "notSet": "未设置",
+        "bindings": {
+          "transcribe": {
+            "name": "听写快捷键",
+            "description": "按住说话，或轻点一次持续聆听"
+          },
+          "cancel": {
+            "name": "取消快捷键",
+            "description": "用于取消当前录制的键盘快捷键。"
+          }
+        },
+        "errors": {
+          "set": "无法设置快捷键: {{error}}"
+        }
+      },
+      "language": {
+        "title": "听写语言",
+        "description": "选择语音识别的语言。自动将自动确定语言，选择特定语言可以提高该语言的准确度。",
+        "searchPlaceholder": "搜索语言…",
+        "noResults": "未找到语言",
+        "auto": "自动",
+        "autoUnavailable": {
+          "title": "自动已停用",
+          "oneLanguage": "你的语言中只有一种适用于此模型",
+          "undetectable": "不支持{{languages}}",
+          "noMatch": "你的语言都不适用于此模型"
+        },
+        "detectorMissingTitle": "自动模式需要单独下载",
+        "detectorMissing": "此模型无法分辨你说的是哪种语言。自动模式需要一个小型语言检测器来判断",
+        "stopDetectorDownload": "停止下载语言检测器"
+      },
+      "preferredLanguages": {
+        "title": "你使用的语言",
+        "description": "您会说的语言。Ghostwriter 会据此推荐模型。",
+        "noMatch": "没有与“{{query}}”匹配的语言",
+        "weak": "目前还没有模型能很好地识别{{languages}}。"
+      },
+      "shortcutActivation": {
+        "title": "快捷键的工作方式",
+        "description": "选择转录快捷键开始和停止录音的方式。",
+        "options": {
+          "holdOrToggle": "按住或轻点",
+          "pushToTalk": "按住",
+          "toggle": "切换"
+        },
+        "descriptions": {
+          "hold_or_toggle": "按住录音，或轻按切换",
+          "push_to_talk": "按住快捷键期间录音",
+          "toggle": "轻按快捷键开始录音，再次轻按停止"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "在剪贴板中保留一份副本",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "语音",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "电源",
+        "title": "省电",
+        "description": "减少后台工作，让听写更省电，也不会拖慢粘贴。使用电池时，实时预览的更新频率较低，听写之间也不会一直开着麦克风。电量在 20% 及以下，或“{{saver}}”开启时，实时预览会停止，Ghost Edit 不会提前预热，不足 15 个词的听写也会跳过 Ghost Edit。选择“始终”时，即使接通电源也会节省电量。",
+        "options": {
+          "auto": "自动",
+          "always": "始终",
+          "off": "关闭"
+        },
+        "status": {
+          "pluggedIn": "已接通电源",
+          "onBattery": "使用电池中",
+          "saving": "使用电池中，正在省电",
+          "low": "电量偏低，正在加强省电"
+        },
+        "saver": {
+          "macos": "低电量模式",
+          "windows": "节能模式",
+          "linux": "节能"
+        }
+      }
+    },
+    "models": {
+      "title": "模型",
+      "changeLanguages": "更改语言",
+      "sections": {
+        "yours": "在这台电脑上",
+        "fits": "适合您的语言",
+        "untested": "未测试"
+      },
+      "untestedNote": "尚未经过 Ghostwriter 测试，可能更慢或错误更多。",
+      "listNote": "分数满分 10 分，来自「得分适用于」下所选的语言的测试录音。绿色为 8 分及以上，橙色为 4 到 7.9 分，红色为 4 分以下。",
+      "untestedHidden_one": "另有 {{count}} 个模型未针对听写优化，可通过搜索找到。",
+      "untestedHidden_other": "另有 {{count}} 个模型未针对听写优化，可通过搜索找到。",
+      "emptyYours": "尚未下载任何模型。",
+      "showMore": "再显示 {{count}} 个",
+      "showFewer": "收起",
+      "download": "下载并使用",
+      "downloadingThenUse": "{{percent}}%（共 {{total}}），完成后自动切换",
+      "loading": "加载中…",
+      "deleteAsk": "删除{{name}}？这将释放 {{size}}。",
+      "deleteAskActive": "删除{{name}}？在您选择其他模型之前，Ghostwriter 无法转录。",
+      "cancel": "取消",
+      "deleteModel": "删除{{name}}",
+      "cancelDownload": "停止下载{{name}}",
+      "retiredNotice": {
+        "title": "旧模型已无法在 Ghostwriter 中使用",
+        "description": "它们占用了您电脑上 {{size}} 的空间。",
+        "delete": "删除模型",
+        "deleteFailed": "部分旧模型无法删除。请查看日志了解详情。"
+      },
+      "rescan": {
+        "label": "重新扫描",
+        "tooltip": "重新扫描在 Ghostwriter 之外添加到模型文件夹或 Hugging Face 缓存中的模型"
+      },
+      "inUse": "使用中",
+      "use": "使用",
+      "downloadAction": "下载",
+      "downloadFailed": "下载已停止。请检查网络连接后重试。",
+      "retry": "重试",
+      "notRated": "未评级",
+      "deleteAction": "删除…",
+      "moreActions": "{{name}} 的更多操作",
+      "scoresFor": "得分适用于",
+      "scoresForDescription": "准确度和速度来自在此地区录制的测试录音，因此其他口音的得分可能不同。",
+      "addScoreLanguage": "添加语言…",
+      "onThisComputer": "在此电脑上",
+      "recommended": "为你推荐",
+      "allModels": "所有模型",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "返回",
+      "descriptor": {
+        "pick": "最适合{{language}}",
+        "faster": "小巧快速",
+        "accurate": "最准确",
+        "live": "边说边显示文字",
+        "languages": "{{n}} 种语言"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "语言"
+    },
+    "sound": {
+      "title": "声音",
+      "microphone": {
+        "title": "麦克风",
+        "description": "选择您偏好的麦克风设备",
+        "placeholder": "选择麦克风…",
+        "loading": "加载中…",
+        "input": "输入"
+      },
+      "channel": {
+        "title": "输入通道",
+        "description": "选择要录制的输入通道。如果您的音频接口有多个输入，请使用此选项。",
+        "average": "所有通道的平均值",
+        "channel": "通道 {{n}}"
+      },
+      "audioFeedback": {
+        "label": "开始和停止提示音",
+        "description": "录制开始和停止时播放声音"
+      },
+      "outputDevice": {
+        "title": "输出设备",
+        "description": "选择用于反馈声音的音频输出设备",
+        "placeholder": "选择输出设备…",
+        "loading": "加载中…"
+      },
+      "volume": {
+        "title": "音量",
+        "description": "调整音频反馈的音量"
+      },
+      "packs": {
+        "marimba": "马林巴",
+        "pop": "啵",
+        "chime": "钟声",
+        "ghost": "幽灵",
+        "wood": "木头",
+        "glass": "玻璃",
+        "tick": "滴答",
+        "custom": "自定义",
+        "off": "关闭"
+      },
+      "play": "播放",
+      "soundsTitle": "声音"
+    },
+    "advanced": {
+      "groups": {
+        "app": "应用",
+        "typing": "输入",
+        "recording": "录音",
+        "whileDictating": "屏幕显示",
+        "beta": "测试版"
+      },
+      "lazyStreamClose": {
+        "label": "听写之间保持麦克风开启",
+        "description": "启动更快，麦克风指示灯多亮 30 秒"
+      },
+      "airpodsMode": {
+        "label": "AirPods 模式",
+        "description": "听写时把 AirPods 切换到这台 Mac，即使 iPhone 正在播放音频"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "加速",
+          "description": "由哪颗芯片运行语音模型"
+        },
+        "gpuDevice": {
+          "auto": "自动"
+        }
+      },
+      "autostart": {
+        "label": "登录时打开",
+        "description": "登录计算机时自动启动 Ghostwriter。"
+      },
+      "showTrayIcon": {
+        "label": "在菜单栏中显示",
+        "description": "在系统托盘中显示 Ghostwriter 图标。"
+      },
+      "closeWindowAction": {
+        "label": "关闭窗口时",
+        "description": "Ghostwriter 只有在运行时才能听到你的快捷键。",
+        "options": {
+          "keepRunningMenuBar": "在菜单栏中继续运行",
+          "keepRunningTray": "在系统托盘中继续运行",
+          "quit": "退出 Ghostwriter"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "选择说话时 Ghost Bar 的样子:“无”会隐藏它,“精简”显示精简条,“实时”实时显示转写文字(仅支持流式的模型)。在 Linux 上建议选“{none}”。",
+          "options": {
+            "none": "无",
+            "minimal": "精简",
+            "live": "实时"
+          }
+        },
+        "position": {
+          "title": "Ghost Bar 位置",
+          "description": "录音和转写期间 Ghost Bar 在屏幕上出现的位置。",
+          "options": {
+            "bottom": "底部",
+            "top": "顶部",
+            "notch": "刘海"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "文本的输入方式",
+        "description": "粘贴最快。在禁止粘贴的应用中可以改用键入。",
+        "options": {
+          "clipboard": "粘贴",
+          "clipboardCtrlShiftV": "剪贴板 (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "剪贴板 (Shift+Insert)",
+          "direct": "直接",
+          "none": "无",
+          "externalScript": "外部脚本"
+        },
+        "externalScriptPlaceholder": "/path/to/your/script.sh"
+      },
+      "typingTool": {
+        "title": "输入工具",
+        "description": "选择在直接粘贴方式下使用的 Linux 输入工具。Auto 会自动检测并使用系统中可用的最佳工具。",
+        "options": {
+          "auto": "Auto（推荐）"
+        }
+      },
+      "autoSubmit": {
+        "title": "听写后发送",
+        "description": "粘贴后按下一个键，用来发送聊天消息",
+        "options": {
+          "off": "关闭",
+          "enter": "回车",
+          "cmdEnter": "⌘ 回车",
+          "superEnter": "Super+回车",
+          "ctrlEnter": "⌃ 回车",
+          "enterOther": "回车",
+          "ctrlEnterOther": "Ctrl+回车"
+        }
+      },
+      "translateToEnglish": {
+        "label": "翻译为英语",
+        "description": "在转录过程中自动将其他语言的语音翻译为英语。"
+      },
+      "modelUnload": {
+        "title": "保持模型已加载",
+        "description": "立即启动，占用更多内存",
+        "options": {
+          "never": "始终",
+          "immediately": "仅在听写时",
+          "sec15": "15 秒 (Debug)",
+          "forMinutes_one": "{{count}} 分钟",
+          "forMinutes_other": "{{count}} 分钟",
+          "forHours_one": "{{count}} 小时",
+          "forHours_other": "{{count}} 小时"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "跳过静音",
+        "description": "转写前去掉静音部分"
+      },
+      "longFormChunking": {
+        "title": "拆分长录音",
+        "description": "在停顿处切分长录音，有助于保持准确度"
+      },
+      "languageDetection": {
+        "title": "将自动模式限制为我的语言",
+        "description": "防止简短或带口音的句子被写成错误的语言",
+        "downloadHint": "打开后会下载一个小型语言检测器",
+        "downloadingHint": "正在下载语言检测器。关闭此项即可取消"
+      },
+      "vadBackend": {
+        "title": "语音活动检测后端",
+        "description": "如果字词被截断，请切回 Silero",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "移除语气词",
+        "description": "即使 Ghost Edit 已关闭，也会去掉嗯、呃和重复的词"
+      },
+      "chineseScript": {
+        "title": "简繁转换",
+        "description": "将普通话和粤语的转录结果输出为简体字，或台湾、香港通行的繁体字。其他语言保持不变。",
+        "options": {
+          "asTranscribed": "保持原样",
+          "simplified": "简体",
+          "traditionalTw": "繁体（台湾）",
+          "traditionalHk": "繁体（香港）"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "快捷键"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "提供商",
+          "description": "选择一个兼容 OpenAI 或 Anthropic 的提供商。"
+        },
+        "apiFormat": {
+          "title": "API 格式",
+          "description": "自定义端点期望的请求格式。",
+          "options": {
+            "openai": "兼容 OpenAI (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence 在此设备上不可用。需要运行 macOS Tahoe（26.0）或更高版本的 Apple Silicon Mac，并在系统设置中启用 Apple Intelligence。"
+        },
+        "baseUrl": {
+          "title": "基础 URL",
+          "description": "所选提供商的 API 基础 URL。仅自定义提供商可编辑。",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API 密钥",
+          "description": "所选提供商的 API 密钥。",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "模型",
+          "descriptionCustom": "提供自定义端点期望的模型标识符。",
+          "descriptionDefault": "选择所选提供商提供的模型。",
+          "placeholderWithOptions": "搜索或选择模型",
+          "placeholderNoOptions": "输入模型名称",
+          "refreshModels": "刷新模型"
+        }
+      },
+      "prompts": {
+        "title": "提示词",
+        "selectedPrompt": {
+          "title": "已选提示词",
+          "description": "选择用于优化转录的模板或创建新模板。在提示词文本中使用 ${output} 来引用捕获的转录。"
+        },
+        "noPrompts": "没有可用的提示词",
+        "selectPrompt": "选择提示词",
+        "createNew": "创建新提示词",
+        "promptLabel": "提示词名称",
+        "promptLabelPlaceholder": "输入提示词名称",
+        "promptInstructions": "提示词指令",
+        "promptInstructionsPlaceholder": "编写转录后要执行的指令。示例：改进以下文本的语法和清晰度: ${output}",
+        "promptTip": "提示：使用 <code>${output}</code> 将转录文本插入到您的提示词中。",
+        "updatePrompt": "更新提示词",
+        "deletePrompt": "删除提示词",
+        "createPrompt": "创建提示词",
+        "cancel": "取消",
+        "selectToEdit": "选择上方的提示词以查看和编辑其详细信息。",
+        "createFirst": "点击上方的「创建新提示词」来创建您的第一个后处理提示词。"
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "使用 Ghost Edit",
+        "description": "去掉口头语，应用“周五，不，周一”这类更正，并修正标点和数字"
+      },
+      "runsOn": {
+        "label": "Ghost Edit 运行位置",
+        "built_in": "这台电脑",
+        "own_server": "你自己的服务器",
+        "provider": "在线服务"
+      },
+      "power": {
+        "label": "电源",
+        "description": "使用另一种电源时会跳过 Ghost Edit，听写内容将按原话粘贴",
+        "any": "任意电源",
+        "plugged_in": "仅接通电源时",
+        "battery": "仅使用电池时"
+      },
+      "test": {
+        "label": "测试 Ghost Edit",
+        "description": "用这些设置对下方文字运行 Ghost Edit",
+        "run": "测试",
+        "running": "正在测试",
+        "passed": "通过",
+        "failed": "失败",
+        "got": "结果：“{{text}}” ({{seconds}} 秒)",
+        "sent": "已发送：“{{text}}”",
+        "inputLabel": "要发送的文字",
+        "reset": "重置",
+        "sample": "呃 那个会议是星期五 不对 等一下 星期一 三点 三点",
+        "reason": {
+          "noModel": "尚未下载 Ghost Edit 模型",
+          "downloading": "模型仍在下载，已完成 {{percent}}%",
+          "engineFailed": "Ghost Edit 引擎未能启动",
+          "noText": "模型没有返回文本",
+          "timedOut": "Ghost Edit 已超时",
+          "requestFailed": "服务器返回了错误"
+        }
+      },
+      "models": {
+        "title": "Ghost Edit 模型",
+        "note": "准确度将每个模型的输出与细致的人工编辑对比，速度则是编辑一段典型听写的快慢。分数满分为 10。绿色为 8 分及以上，橙色为 4 到 7.9，红色低于 4。",
+        "downloadFailed": "下载已中断。请检查网络连接后重试。",
+        "partial": "{{size}}，已下载 {{percent}}%",
+        "accuracyTip": "有 {{percent}}% 的词与细致的人工编辑不同",
+        "speedTip": "编辑 30 个词需要 {{seconds}} 秒"
+      },
+      "service": {
+        "title": "服务",
+        "provider": "服务",
+        "sent": "你听写的所有内容都会发送到 {{name}} 供 Ghost Edit 使用。",
+        "sentCustom": "你听写的所有内容都会发送到上方地址供 Ghost Edit 使用。",
+        "keyPlaceholder": "粘贴你的密钥"
+      },
+      "server": {
+        "title": "服务器",
+        "keyPlaceholder": "可选",
+        "sent": "你听写的所有内容都会发送到此服务器供 Ghost Edit 使用。"
+      },
+      "address": "地址",
+      "speaks": "接口格式",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "API 密钥",
+      "showKey": "显示密钥",
+      "hideKey": "隐藏密钥",
+      "model": "模型",
+      "modelPlaceholder": "输入模型名称",
+      "refresh": "刷新模型",
+      "prompt": {
+        "title": "指令",
+        "saved": "已保存的指令",
+        "new": "新建",
+        "newPlaceholder": "新指令",
+        "name": "名称",
+        "text": "指令",
+        "textPlaceholder": "告诉 Ghost Edit 如何编辑你的听写内容",
+        "tip": "在听写文本应出现的位置写上 ${output}。",
+        "builtInPlaceholder": "在你写出自己的指令之前，将使用内置指令",
+        "useBuiltIn": "使用内置",
+        "save": "保存",
+        "deleteAsk": "要删除 {{name}} 吗？"
+      },
+      "fail": {
+        "title": "如果 Ghost Edit 很慢或失败",
+        "waitUpTo": "最长等待",
+        "seconds_one": "{{count}} 秒",
+        "seconds_other": "{{count}} 秒",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "超时时",
+        "type_uncleaned": "输入原始文本",
+        "type_nothing": "什么都不输入"
+      },
+      "download": {
+        "title": "下载 Ghost Edit 模型？",
+        "body": "Ghost Edit 在这台电脑上运行，需要一个模型。{{name}} 大小为 {{size}}。"
+      }
+    },
+    "history": {
+      "title": "历史记录",
+      "recordings": "录音",
+      "loading": "正在加载历史记录…",
+      "empty": "还没有听写内容。",
+      "copyToClipboard": "复制转录到剪贴板",
+      "copyError": "无法将转录复制到剪贴板。",
+      "save": "加星标，保留到你删除为止",
+      "unsave": "已加星标，所以会保留到你删除为止。点击可取消星标。",
+      "delete": "删除条目",
+      "deleteError": "删除条目失败，请重试。",
+      "retranscribe": "重新转录",
+      "cancelTranscription": "取消转录",
+      "transcribing": "转录中…",
+      "transcriptionFailed": "转录失败。选择“重新转录”即可重试。",
+      "transcriptionFailedNoAudio": "转写失败,且没有保留录音。",
+      "mediaFiles": "音频和视频",
+      "fileUnsupported": "无法读取 {{name}} 中的音频。",
+      "transcribeFailed": "转录失败，请重试。",
+      "waiting": "等待转录",
+      "transcribingPercent": "正在转录，{{percent}}%",
+      "readingFile": "正在读取文件…",
+      "showMore": "显示更多",
+      "showLess": "收起",
+      "dropTitle": "拖放到此处进行转录",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "播放",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "保留录音",
+        "description": "录音在磁盘上经过加密,移除时会被永久抹除。关闭后会抹除录音(加星标的保留),音频只保留在内存中。",
+        "off": "关闭(从不保存音频)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "搜索听写",
+      "noMatches": "没有与“{{query}}”匹配的听写",
+      "recordingsDescription": "保存听写录音的文件夹",
+      "showRecordingsLabel": "在访达中显示录音"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "调试",
+      "logDirectory": {
+        "title": "日志",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "日志级别",
+        "description": "设置日志的详细程度"
+      },
+      "liveLogs": {
+        "title": "实时日志",
+        "description": "实时传输应用程序日志，无需打开日志文件即可诊断问题。仅显示此面板打开期间产生的日志；遵循上方的“日志级别”设置。",
+        "live": "实时",
+        "paused": "已暂停",
+        "pause": "暂停",
+        "resume": "继续",
+        "copied": "已复制",
+        "lineCount_one": "{{count}} 行",
+        "lineCount_other": "{{count}} 行",
+        "empty": "还没有日志行。"
+      },
+      "updateChecks": {
+        "label": "自动检查更新",
+        "description": "自动检查 Ghostwriter 的新版本",
+        "lockedDescription": "已被系统配置禁用 (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "预览新功能",
+        "description": "打开最新内置发行说明，且不标记为已查看",
+        "button": "显示"
+      },
+      "onboardingPreview": {
+        "title": "预览新手引导",
+        "description": "预览新手引导界面，而不更改权限、模型或完成状态",
+        "exitButton": "退出预览",
+        "choose": "选择",
+        "screens": {
+          "welcome": "欢迎",
+          "permissions": "权限",
+          "model": "模型",
+          "demo": "演示",
+          "try": "试一试",
+          "done": "完成"
+        }
+      },
+      "onboardingRun": {
+        "title": "运行引导流程",
+        "description": "从头真实走一遍引导流程：会请求权限、下载模型并保存您的选择",
+        "button": "运行"
+      },
+      "modelMigration": {
+        "title": "更新旧模型",
+        "description": "把旧格式的模型替换为当前版本",
+        "button": "更新"
+      },
+      "soundTheme": {
+        "label": "声音主题",
+        "description": "选择录制开始和停止反馈的声音主题"
+      },
+      "wordCorrectionThreshold": {
+        "title": "词汇修正阈值",
+        "description": "听到的词与你的词多接近时才会被替换。数值越低越严格。"
+      },
+      "historyRetention": {
+        "title": "保留听写记录",
+        "placeholder": "选择保留时长…",
+        "off": "关闭(不保存听写记录)",
+        "forever": "永久",
+        "last": "最近 {{count}} 条",
+        "day1": "1 天",
+        "week1": "1 周",
+        "weeks2": "2 周",
+        "month1": "1 个月",
+        "months3": "3 个月",
+        "year1": "1 年"
+      },
+      "alwaysOnMicrophone": {
+        "label": "麦克风常开",
+        "description": "保持麦克风开启，使听写立即开始。macOS 会始终显示麦克风指示灯。"
+      },
+      "clamshellMicrophone": {
+        "title": "合盖麦克风",
+        "description": "笔记本电脑盖子关闭时使用的麦克风"
+      },
+      "muteWhileRecording": {
+        "label": "录音时将其他声音静音",
+        "description": "录制期间静音系统音频"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "录音时暂停媒体",
+        "description": "开始听写时暂停音乐和视频，停止后继续播放"
+      },
+      "appendTrailingSpace": {
+        "label": "每次听写后添加空格",
+        "description": "在粘贴的转录后添加空格"
+      },
+      "keyboardImplementation": {
+        "title": "键盘处理方式",
+        "description": "Ghostwriter 如何监听你的快捷键",
+        "bindingsReset": "键盘快捷键不兼容，已重置为默认值",
+        "options": {
+          "tauri": "系统快捷键",
+          "native_keys": "内置",
+          "none": "关闭"
+        }
+      },
+      "pasteDelay": {
+        "title": "粘贴延迟（前）",
+        "description": "粘贴前的等待时间，适用于获取焦点较慢的应用"
+      },
+      "pasteDelayAfter": {
+        "title": "粘贴延迟（后）",
+        "description": "恢复剪贴板前的等待时间"
+      },
+      "holdThreshold": {
+        "title": "长按判定时长",
+        "description": "按住多久算长按而不是轻点"
+      },
+      "reliablePaste": {
+        "title": "可靠粘贴（Beta）",
+        "description": "确认文本已送达后再继续"
+      },
+      "recordingBuffer": {
+        "title": "额外录音缓冲",
+        "description": "松开后继续录音片刻，避免最后一个词被截断"
+      },
+      "languageDetectionWindow": {
+        "title": "语言检测音频",
+        "description": "用多少语音来判断语言"
+      },
+      "keyboardDiagnostic": {
+        "title": "键盘诊断",
+        "description": "检查键盘事件在 10 秒内是否到达 Ghostwriter。只记录事件数量，绝不记录你按了哪些键。",
+        "run": "运行测试",
+        "running": "正在监听… 请按几次您的快捷键（例如 Option+Space）",
+        "secureInputLabel": "Secure Input",
+        "enabled": "已启用",
+        "disabled": "已禁用",
+        "holder": "被 {{name}}（pid {{pid}}）占用",
+        "holderUnknown": "未发现占用方",
+        "keyDown": "按键按下",
+        "keyUp": "按键释放",
+        "flagsChanged": "修饰键",
+        "mouse": "鼠标",
+        "verdictBlocked": "Secure Input 正在阻止按键事件--在问题解决前，包含普通按键的快捷键无法工作。",
+        "verdictSuspicious": "收到了修饰键事件，但没有按键事件--尽管 Secure Input 报告为已禁用，仍有程序在抑制按键。请在 GitHub 上反馈此问题。",
+        "verdictOk": "按键事件正常到达 Ghostwriter。",
+        "verdictNoEvents": "未捕获到任何事件--测试期间您按过键吗？",
+        "failed": "诊断失败：{{error}}"
+      },
+      "groups": {
+        "onboarding": "引导和更新",
+        "sounds": "声音",
+        "timing": "输入和时序",
+        "recording": "录音",
+        "keyboard": "键盘",
+        "logs": "日志"
+      }
+    },
+    "about": {
+      "title": "关于",
+      "version": {
+        "title": "版本",
+        "description": "Ghostwriter 的当前版本"
+      },
+      "whatsNewUpdates": {
+        "label": "更新后显示新功能",
+        "description": "Ghostwriter 更新后显示发行说明"
+      },
+      "appDataDirectory": {
+        "title": "应用数据文件夹",
+        "description": "模型、历史记录和设置",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "致谢",
+        "ggml": {
+          "title": "开源软件",
+          "description": "OpenAI Whisper 自动语音识别模型的高性能推理",
+          "details": "语音识别基于 Georgi Gerganov 及贡献者开发的 ggml",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "发现问题了?",
+        "description": "在 GitHub 上打开预填写的议题"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "新建文件夹",
+      "folderNameLabel": "文件夹名称",
+      "expandFolder": "展开{{name}}",
+      "collapseFolder": "折叠{{name}}",
+      "deleteFolder": "删除文件夹{{name}}",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "移到",
+      "moveWord": "将{{word}}移到文件夹",
+      "notInFolder": "不在文件夹中",
+      "select": "选择",
+      "done": "完成",
+      "selectWord": "选择 {{word}}",
+      "selectAll": "全选",
+      "selectedCount_one": "已选择 1 项",
+      "selectedCount_other": "已选择 {{count}} 项",
+      "setReplace": "设置替换方式",
+      "deleteSelected": "删除",
+      "deleteSelectedTitle_one": "要删除 1 个词语吗?",
+      "deleteSelectedTitle_other": "要删除 {{count}} 个词语吗?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "始终",
+      "replaceWhenUnsure": "不确定时",
+      "replaceLabel": "何时替换",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "不确定时",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "从我的修改中学习",
+      "learnEditsHint": "在 Ghost Bar 中更正一个词后,Ghostwriter 会记住。用同样的方式更正两次,之后就会自动为你更正。",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "数字",
+        "enabled": "将数字写成阿拉伯数字",
+        "enabledHint": "twenty five 变成 25",
+        "smallAsWords": "一到九保留为文字",
+        "smallAsWordsHint": "two things, 但 25 people",
+        "ordinals": "序数",
+        "ordinalsHint": "twenty first 变成 21st",
+        "money": "金额",
+        "moneyHint": "twenty dollars fifty 变成 $20.50",
+        "percent": "百分比",
+        "percentHint": "fifty percent 变成 50%",
+        "times": "时间",
+        "timesHint": "three thirty pm 变成 3:30 PM",
+        "years": "年份",
+        "yearsHint": "nineteen eighty four 变成 1984",
+        "phoneNumbers": "电话号码",
+        "phoneNumbersHint": "five five five one two three four 变成 555-1234",
+        "thousandsSeparator": "千位分隔符",
+        "thousandsSeparatorHint": "12,500 而不是 12500",
+        "roundLarge": "百万用文字表示",
+        "roundLargeHint": "2 million 而不是 2,000,000"
+      },
+      "marks": {
+        "title": "语音标点",
+        "say": "说出标点",
+        "sayHint": "说出“comma”“period”“question mark”或“new line”，或在词语前后说“quote”和“unquote”，对应的符号就会被输入。在“a”或“the”这样的词之后，它仍是普通词语，所以“add a comma”会保持原样。",
+        "remove": "移除",
+        "lineBreak": "换行",
+        "spacingBefore": "贴紧前一个词",
+        "spacingAfter": "贴紧后一个词",
+        "spacingSpaced": "单独成词",
+        "add": "添加自己的",
+        "dialogTitle": "添加语音标点",
+        "saidLabel": "当我说",
+        "saidPlaceholder": "笑脸",
+        "typedLabel": "输入",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "间距",
+        "note": "内置标点仅限英语。你自己添加的适用于任何语言。"
+      },
+      "askTitle": "不确定时询问",
+      "askToggle": "不确定时询问",
+      "askToggleHint": "当 Ghostwriter 对某个词不确定，且二次检查也认同时，它会暂缓粘贴并询问你。你的回答会让它学习，认识的词就不再询问。",
+      "askHowOften": "询问频率",
+      "askHowOftenHint": "“更多”会询问更多词。“更少”只在相当不确定时询问。新的或更换的麦克风会多问一些，直到 Ghostwriter 熟悉它们。",
+      "askLess": "更少",
+      "askBalanced": "均衡",
+      "askMore": "更多",
+      "askAnswerTime": "回答时间",
+      "askAnswerTimeHint": "卡片等你多久后保留听到的内容",
+      "askCardPosition": "卡片位置",
+      "askCardPositionHint": "拖动卡片即可移动。它会停在你放下的位置。",
+      "askPositionMiddle": "居中",
+      "askPositionPill": "在 Ghost Bar 旁边",
+      "askPositionLeft": "上次位置",
+      "askPositionInPill": "替换 Ghost Bar",
+      "askShowSample": "显示示例",
+      "askCardLimit": "卡片加载限时",
+      "askCardLimitHint": "如果到时卡片还没出现，Ghostwriter 会输入它听到的内容",
+      "askSeconds": "{{count}} 秒",
+      "askMinute": "1 分钟",
+      "learnedStageAsk": "仍会询问",
+      "learnedStageSuggest": "优先建议",
+      "learnedStageAuto": "自动为你修正",
+      "learnedChosen": "已选择：{{count}} 次",
+      "learnedRejected": "已拒绝：{{count}} 次",
+      "learnedMics": "听到于：{{list}}",
+      "learnedApps": "应用：{{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "检查更新中…",
+    "updateAvailableShort": "有可用更新",
+    "upToDate": "已是最新版本",
+    "updateCheckingDisabled": "更新检查已禁用",
+    "downloading": "下载中… {{progress}}%",
+    "installing": "安装中…",
+    "preparing": "准备中…",
+    "checkForUpdates": "检查更新",
+    "portableUpdateTitle": "需要手动更新",
+    "portableUpdateMessage": "便携版无法自动更新。请通过下方按钮下载适用于你的系统的安装程序，运行后安装到同一文件夹，你的 Data/ 文件夹（设置、模型、录音）会保留在原处。",
+    "portableUpdateButton": "下载安装程序",
+    "portableUpdateBrowseMessage": "便携版无法自动更新。请从 GitHub Releases 下载适用于你的系统的最新版本，并安装到同一文件夹，你的 Data/ 文件夹（设置、模型、录音）会保留在原处。",
+    "portableUpdateBrowseButton": "打开 GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "Ghostwriter v{{version}} 新功能"
+  },
+  "common": {
+    "choose": "选择",
+    "playbackPosition": "播放位置",
+    "resetSetting": "将{{setting}}重置为默认值",
+    "loading": "加载中…",
+    "delete": "删除",
+    "close": "关闭",
+    "showInFinder": "在访达中显示",
+    "copy": "复制",
+    "clear": "清除",
+    "noOptionsFound": "未找到选项"
+  },
+  "errors": {
+    "loadDirectory": "加载目录时出错: {{error}}",
+    "micPermissionDeniedTitle": "麦克风访问被拒绝",
+    "micPermissionDenied": {
+      "generic": "操作系统拒绝了麦克风访问。请在系统设置中授予麦克风权限。",
+      "windows": "在设置 → 隐私和安全性 → 麦克风（包括桌面应用访问）中启用麦克风访问。",
+      "macos": "在系统设置 → 隐私与安全性 → 麦克风中授予麦克风访问权限。",
+      "linux": "在系统的声音或隐私设置中授予麦克风访问权限。"
+    },
+    "noInputDeviceTitle": "未找到麦克风",
+    "noInputDevice": "未检测到音频输入设备。请连接麦克风或耳机后重试。",
+    "microphoneSilentTitle": "麦克风没有声音",
+    "microphoneSilent": "麦克风只传来了静音。请检查它是否已静音，或在 设置 中选择其他麦克风。",
+    "recordingFailedTitle": "录音启动失败",
+    "modelLoadFailed": "Ghostwriter 无法加载此模型。请重试或选择其他模型。",
+    "modelLoadFailedTitle": "加载模型失败",
+    "noModelSelected": "请在 设置 > 模型 中下载或选择一个模型。",
+    "noModelSelectedTitle": "未选择模型",
+    "modelDownloadFailed": "下载失败",
+    "pasteFailedTitle": "粘贴文本失败",
+    "pasteFailed": "无法将文本粘贴到当前活动的应用程序中。",
+    "pasteBlockedElevatedTitle": "无法粘贴到管理员应用",
+    "pasteBlockedElevated": "当前活动的应用程序以管理员身份运行，因此 Ghostwriter 无法粘贴到其中。可以从历史记录中复制转录内容。",
+    "postProcessFailedTitle": "未经 Ghost Edit 粘贴",
+    "postProcessFailed": "Ghost Edit 未及时完成或失败，因此转录文本已按原样粘贴。",
+    "filePostProcessFailedTitle": "未经 Ghost Edit 转录",
+    "filePostProcessFailed": "Ghost Edit 未及时完成或失败，因此转录文本已按原样保存。",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit 失败，未输入任何内容",
+    "cleanupEngineFailedTitle": "Ghost Edit 引擎失败",
+    "cleanupSkippedDownloadingTitle": "已跳过 Ghost Edit，模型下载中",
+    "micTooQuietTitle": "麦克风音量过低",
+    "micClippingTitle": "麦克风声音失真",
+    "fileTranscriptionFailedTitle": "文件转录失败",
+    "transcriptionFailedTitle": "转录失败",
+    "cleanupSkippedPercent": "已跳过 Ghost Edit：已下载 {{percent}}%"
+  },
+  "notices": {
+    "errorOne": "{{n}} 个错误",
+    "errorMany": "{{n}} 个错误",
+    "warningOne": "{{n}} 个警告",
+    "warningMany": "{{n}} 个警告",
+    "errorsAndWarnings": "{{errors}}，{{warnings}}"
+  },
+  "appLanguage": {
+    "title": "应用语言",
+    "description": "更改 Ghostwriter 界面的语言"
+  },
+  "theme": {
+    "title": "外观",
+    "description": "选择 Ghostwriter 跟随系统主题，还是保持浅色或深色",
+    "options": {
+      "system": "跟随系统",
+      "light": "浅色",
+      "dark": "深色"
+    }
+  },
+  "overlay": {
+    "transcribing": "正在转录…",
+    "listening": "正在聆听",
+    "processing": "Ghost Edit 进行中…",
+    "loadingModel": "正在加载模型…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} 可能正在阻止 1 个快捷键",
+    "blockedWithCulprit_other": "{{name}} 可能正在阻止 {{count}} 个快捷键",
+    "blockedNoCulprit_one": "macOS 正在暂时阻止 1 个快捷键",
+    "blockedNoCulprit_other": "macOS 正在暂时阻止 {{count}} 个快捷键",
+    "recorderBlockedWithCulprit": "{{name}} 可能正在阻止快捷键更改",
+    "recorderBlockedNoCulprit": "macOS 正在暂时阻止快捷键更改",
+    "recorderBlocked": "当前无法录制快捷键--macOS 的 Secure Input 正在阻止按键事件。请先解决 Secure Input 警告。",
+    "dismiss": "关闭"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Hugging Face 令牌",
+    "intro": "语音模型从 Hugging Face 下载。粘贴具有读取权限的令牌；Ghostwriter 仅用它来下载模型。",
+    "description": "下载语音模型所需。仅保存在此电脑上。",
+    "test": "测试",
+    "testing": "正在测试…",
+    "show": "显示令牌",
+    "hide": "隐藏令牌",
+    "valid": "已连接为 {{name}}",
+    "failed": "令牌未被接受：{{reason}}",
+    "required": "请输入并测试您的 Hugging Face 令牌以下载模型",
+    "connect": "连接 Hugging Face",
+    "getFull": "在 huggingface.co 获取令牌",
+    "connectedAs": "Hugging Face 已连接为 {{name}}",
+    "change": "更改",
+    "rowLabel": "访问令牌"
+  },
+  "bugReport": {
+    "title": "报告错误",
+    "titleLabel": "标题",
+    "titlePlaceholder": "简短摘要",
+    "descriptionLabel": "发生了什么?",
+    "descriptionPlaceholder": "你做了什么,哪里出了问题?",
+    "includeDiagnostics": "包含匿名诊断信息",
+    "seeIncluded": "查看包含的内容",
+    "privacy": "在你于 GitHub 上提交之前,不会发送任何内容。诊断信息绝不包含你口述的内容。",
+    "continue": "在 GitHub 上继续",
+    "loading": "正在加载",
+    "unavailable": "诊断信息不可用。"
+  },
+  "unsure": {
+    "dialogLabel": "你指的是哪个词？",
+    "youSaid": "你说的是",
+    "didYouMean": "你的意思是",
+    "replay": "再听一遍",
+    "playing": "播放中",
+    "close": "关闭",
+    "usual": "常用",
+    "placeholder": "或输入你说的话",
+    "keep": "保留“{{heard}}”",
+    "hearIt": "试听",
+    "use": "使用",
+    "keyEsc": "esc",
+    "keySpace": "空格",
+    "keyReturn": "回车",
+    "guessesLabel": "可能的词"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "从 Hugging Face 添加语音模型",
+      "cleanup": "从 Hugging Face 添加 Ghost Edit 模型"
+    },
+    "description": "粘贴 Hugging Face 上模型的链接。下载前，Ghostwriter 会先检查。",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Hugging Face 链接",
+    "check": "检查",
+    "checking": "正在检查链接…",
+    "addAction": "从 Hugging Face 添加…",
+    "files": "此仓库中的文件",
+    "recommended": "推荐",
+    "supported": "支持",
+    "notSupported": "不支持：{{reason}}",
+    "reason": {
+      "not_gguf": "不是模型文件",
+      "unknown_architecture": "此类模型无法在这里运行",
+      "no_chat_template": "没有聊天模板",
+      "sharded": "它是拆分模型的一部分",
+      "legacy_format": "较旧的文件格式",
+      "unreadable": "无法读取文件头"
+    },
+    "fit": {
+      "fits": "可在此电脑上运行",
+      "tight": "对此电脑来说比较吃紧",
+      "too_big": "对此电脑来说太大"
+    },
+    "diskOk": "磁盘空间充足",
+    "diskShort": "需要 {{needed}}，可用 {{free}}",
+    "tightWarning": "此模型将占用电脑大部分内存，运行可能较慢。",
+    "blocked": {
+      "unsupported": "不支持此文件，因此无法下载。",
+      "tooBig": "此模型对这台电脑的内存来说太大。",
+      "disk": "磁盘可用空间不足以存放此文件。"
+    },
+    "ready": "可以下载",
+    "acceptTerms": "在 Hugging Face 上接受条款",
+    "checkAgain": "再次检查",
+    "status": {
+      "not_found": "Hugging Face 找不到此模型，或你的令牌无权查看。",
+      "needs_token": "此模型需要 Hugging Face 令牌。请在下方输入。",
+      "needs_terms_accepted": "此模型要求先接受其条款。请用令牌所属的账户在 Hugging Face 上接受，然后再次检查。",
+      "access_pending": "此模型的访问由其所有者批准。请在 Hugging Face 上申请，获批后再次检查。",
+      "no_models": "此仓库中没有 Ghostwriter 可用的模型文件。"
+    },
+    "error": {
+      "invalid_link": "这不是 Hugging Face 链接。请粘贴仓库或文件链接，或“所有者/名称”。",
+      "unsupported_host": "只有指向 huggingface.co 的链接可用。",
+      "network": "无法连接 Hugging Face。请检查网络连接。",
+      "timeout": "Hugging Face 未能及时响应。",
+      "bad_response": "Hugging Face 返回了意外的响应。",
+      "not_accessible": "此模型暂时无法下载，需要令牌或已接受的条款。",
+      "no_such_file": "该文件已不在仓库中。",
+      "unsupported": "Ghostwriter 无法运行此文件。",
+      "too_big_for_memory": "此模型对这台电脑的内存来说太大。",
+      "not_enough_disk": "磁盘可用空间不足。",
+      "save_failed": "无法保存模型。请重试。"
+    },
+    "noScores": "未评分：通过链接添加"
+  }
+}

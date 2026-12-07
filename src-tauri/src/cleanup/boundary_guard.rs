@@ -1,0 +1,500 @@
+//! Deterministic guard for Ghost Edit: it may tidy words, but it may not
+//! invent sentence boundaries or quotation marks the speaker never produced.
+
+use crate::audio_toolkit::{build_match_key, word_spans};
+
+const TERMINATORS: &[char] = &[
+    '.', '?', '!', '\u{2026}', '\u{3002}', '\u{FF1F}', '\u{FF01}',
+];
+const DOUBLE_QUOTES: &[char] = &[
+    '"', '\u{201C}', '\u{201D}', '\u{201E}', '\u{00AB}', '\u{00BB}',
+];
+const SINGLE_QUOTES: &[char] = &['\'', '\u{2018}', '\u{2019}'];
+
+/// Longest word grid the aligner will fill; beyond it the text is left as is.
+const MAX_GRID: usize = 4_000_000;
+
+struct Token {
+    start: usize,
+    end: usize,
+    lead: String,
+    core: String,
+    trail: String,
+    norm: String,
+}
+
+fn tokenize(text: &str) -> Vec<Token> {
+    word_spans(text)
+        .into_iter()
+        .map(|(start, end)| {
+            let word = &text[start..end];
+            let first = word.char_indices().find(|(_, c)| c.is_alphanumeric());
+            let last = word.char_indices().rev().find(|(_, c)| c.is_alphanumeric());
+            let (lead, core, trail) = match (first, last) {
+                (Some((a, _)), Some((b, lc))) => {
+                    let b_end = b + lc.len_utf8();
+                    (&word[..a], &word[a..b_end], &word[b_end..])
+                }
+                _ => ("", word, ""),
+            };
+            let norm = build_match_key(core);
+            Token {
+                start,
+                end,
+                lead: lead.to_string(),
+                core: core.to_string(),
+                trail: trail.to_string(),
+                norm,
+            }
+        })
+        .collect()
+}
+
+/// Pairs (cleaned index, raw index) of equal normalised words, in order.
+fn align(cleaned: &[Token], raw: &[Token]) -> Vec<(usize, usize)> {
+    let (n, m) = (cleaned.len(), raw.len());
+    let mut table = vec![0u32; (n + 1) * (m + 1)];
+    let at = |i: usize, j: usize| i * (m + 1) + j;
+    for i in (0..n).rev() {
+        for j in (0..m).rev() {
+            table[at(i, j)] = if !cleaned[i].norm.is_empty() && cleaned[i].norm == raw[j].norm {
+                table[at(i + 1, j + 1)] + 1
+            } else {
+                table[at(i + 1, j)].max(table[at(i, j + 1)])
+            };
+        }
+    }
+    let (mut i, mut j) = (0, 0);
+    let mut pairs = Vec::new();
+    while i < n && j < m {
+        if !cleaned[i].norm.is_empty()
+            && cleaned[i].norm == raw[j].norm
+            && table[at(i, j)] == table[at(i + 1, j + 1)] + 1
+        {
+            pairs.push((i, j));
+            i += 1;
+            j += 1;
+        } else if table[at(i + 1, j)] >= table[at(i, j + 1)] {
+            i += 1;
+        } else {
+            j += 1;
+        }
+    }
+    pairs
+}
+
+fn has_terminator(s: &str) -> bool {
+    s.chars().any(|c| TERMINATORS.contains(&c))
+}
+
+fn has_quote(s: &str, set: &[char]) -> bool {
+    s.chars().any(|c| set.contains(&c))
+}
+
+fn strip_chars(s: &str, set: &[char]) -> String {
+    s.chars().filter(|c| !set.contains(c)).collect()
+}
+
+/// Gives `target` the case of `source`'s first letter.
+fn copy_first_case(target: &str, source: &str) -> String {
+    let (Some(s), Some(t)) = (source.chars().next(), target.chars().next()) else {
+        return target.to_string();
+    };
+    if !s.is_alphabetic() || !t.is_alphabetic() {
+        return target.to_string();
+    }
+    let mut out: String = if s.is_uppercase() {
+        t.to_uppercase().collect()
+    } else {
+        t.to_lowercase().collect()
+    };
+    out.push_str(&target[t.len_utf8()..]);
+    out
+}
+
+/// The most words a quoted mention may span.
+const MAX_MENTION_WORDS: usize = 3;
+
+/// For each aligned pair, whether its opening (lead) and closing (trail) double
+/// quote is part of a pair Ghost Edit added around 1 to 3 words the speaker
+/// said, that is not a whole sentence. The words must be consecutive in both
+/// texts, and neither word may have carried a quote in the speaker's text.
+fn kept_quote_pairs(
+    cleaned: &[Token],
+    raw: &[Token],
+    pairs: &[(usize, usize)],
+) -> Vec<(bool, bool)> {
+    let mut keep = vec![(false, false); pairs.len()];
+    for a in 0..pairs.len() {
+        if !has_quote(&cleaned[pairs[a].0].lead, DOUBLE_QUOTES) {
+            continue;
+        }
+        let last = (a + MAX_MENTION_WORDS).min(pairs.len());
+        for b in a..last {
+            let (ca, ra) = pairs[a];
+            let (cb, rb) = pairs[b];
+            // Consecutive in both texts.
+            if cb - ca != b - a || rb - ra != b - a {
+                break;
+            }
+            // A closing quote before the end of the span means another pair.
+            if (a..b).any(|k| has_quote(&cleaned[pairs[k].0].trail, DOUBLE_QUOTES)) {
+                break;
+            }
+            if !has_quote(&cleaned[cb].trail, DOUBLE_QUOTES) {
+                continue;
+            }
+            let said_quoted = (a..=b).any(|k| {
+                let r = &raw[pairs[k].1];
+                has_quote(&r.lead, DOUBLE_QUOTES) || has_quote(&r.trail, DOUBLE_QUOTES)
+            });
+            // Whole sentence: it starts one and ends one.
+            let starts = ca == 0 || has_terminator(&cleaned[ca - 1].trail);
+            let ends = cb + 1 == cleaned.len() || has_terminator(&cleaned[cb].trail);
+            if !said_quoted && !(starts && ends) {
+                keep[a].0 = true;
+                keep[b].1 = true;
+            }
+            break;
+        }
+    }
+    keep
+}
+
+/// Undoes what Ghost Edit added at sentence boundaries and in quotes, for
+/// words it kept. Words it changed, removed or added are left alone, as are
+/// merged sentences and added commas.
+pub fn keep_speaker_boundaries(raw: &str, cleaned: &str) -> String {
+    if cleaned.trim().is_empty() || raw.trim().is_empty() {
+        return cleaned.to_string();
+    }
+    let mut ct = tokenize(cleaned);
+    let rt = tokenize(raw);
+    if ct.len().saturating_mul(rt.len()) > MAX_GRID {
+        return cleaned.to_string();
+    }
+    let pairs = align(&ct, &rt);
+
+    // Quotes added around words the speaker said. A double-quote pair around
+    // 1 to 3 unchanged words, not a whole sentence, is a word being talked
+    // about and stays.
+    let keep = kept_quote_pairs(&ct, &rt, &pairs);
+    for (k, &(ci, ri)) in pairs.iter().enumerate() {
+        let r_edges = format!("{}{}", rt[ri].lead, rt[ri].trail);
+        let c = &mut ct[ci];
+        if !has_quote(&r_edges, DOUBLE_QUOTES) {
+            let (keep_open, keep_close) = keep[k];
+            if !keep_open {
+                c.lead = strip_chars(&c.lead, DOUBLE_QUOTES);
+            }
+            if !keep_close {
+                c.trail = strip_chars(&c.trail, DOUBLE_QUOTES);
+            }
+        }
+        if !has_quote(&r_edges, SINGLE_QUOTES) {
+            c.lead = strip_chars(&c.lead, SINGLE_QUOTES);
+            // A trailing ' after s is a possessive, not a closing quote.
+            if !c.core.ends_with(['s', 'S']) {
+                c.trail = strip_chars(&c.trail, SINGLE_QUOTES);
+            }
+        }
+    }
+
+    // Sentence breaks added between two words the speaker said back to back.
+    for w in pairs.windows(2) {
+        let ((pc, pr), (nc, nr)) = (w[0], w[1]);
+        if nc != pc + 1 || nr != pr + 1 {
+            continue;
+        }
+        if ct[pc].core.contains('.') {
+            continue;
+        }
+        if has_terminator(&ct[pc].trail) && !has_terminator(&rt[pr].trail) {
+            ct[pc].trail = rt[pr].trail.clone();
+            ct[nc].core = copy_first_case(&ct[nc].core, &rt[nr].core);
+        }
+    }
+
+    let mut out = String::with_capacity(cleaned.len());
+    let mut at = 0;
+    for t in &ct {
+        out.push_str(&cleaned[at..t.start]);
+        out.push_str(&t.lead);
+        out.push_str(&t.core);
+        out.push_str(&t.trail);
+        at = t.end;
+    }
+    out.push_str(&cleaned[at..]);
+    out
+}
+
+/// Names of marks. When a speaker talks about one ("an extra comma"), the
+/// word is content, not a dictated mark.
+const MARK_NAMES: &[&[&str]] = &[
+    &["comma"],
+    &["period"],
+    &["colon"],
+    &["semicolon"],
+    &["full", "stop"],
+    &["question", "mark"],
+];
+
+/// Words that mean a mark name after them is a noun being talked about.
+const MARK_MODIFIERS: &[&str] = &[
+    "a",
+    "an",
+    "the",
+    "this",
+    "that",
+    "another",
+    "extra",
+    "additional",
+    "one",
+    "no",
+    "every",
+    "each",
+    "any",
+    "some",
+];
+
+/// Puts back a mark name ("comma") that Ghost Edit turned into the mark when
+/// the speaker said it as a noun: "an extra comma when" must not become "an
+/// extra, when". A dictated "hello comma world" is left to become "hello,
+/// world". When the surroundings changed too much to patch cleanly, the
+/// speaker's own text is kept.
+pub fn keep_spoken_mark_names(raw: &str, cleaned: &str) -> String {
+    if cleaned.trim().is_empty() || raw.trim().is_empty() {
+        return cleaned.to_string();
+    }
+    let mut ct = tokenize(cleaned);
+    let rt = tokenize(raw);
+    if ct.len().saturating_mul(rt.len()) > MAX_GRID {
+        return cleaned.to_string();
+    }
+    let pairs = align(&ct, &rt);
+    let mut changed = false;
+    for r in 1..rt.len() {
+        if !MARK_MODIFIERS.contains(&rt[r - 1].norm.as_str()) {
+            continue;
+        }
+        let Some(name) = MARK_NAMES.iter().find(|n| {
+            r + n.len() <= rt.len() && n.iter().enumerate().all(|(k, w)| rt[r + k].norm == *w)
+        }) else {
+            continue;
+        };
+        let Some(&(ci, _)) = pairs.iter().find(|&&(_, ri)| ri == r - 1) else {
+            continue;
+        };
+        let last = r + name.len() - 1;
+        let present = ct.get(ci + 1).is_some_and(|t| t.norm == name[0]);
+        if present {
+            continue;
+        }
+        let tail_ok =
+            ci + 1 >= ct.len() || last + 1 >= rt.len() || pairs.contains(&(ci + 1, last + 1));
+        if !tail_ok {
+            return raw.to_string();
+        }
+        let words: Vec<&str> = (r..=last).map(|k| rt[k].core.as_str()).collect();
+        let trail = rt[last].trail.clone();
+        ct[ci].core = format!("{} {}", ct[ci].core, words.join(" "));
+        ct[ci].trail = trail.clone();
+        if has_terminator(&trail) && ci + 1 < ct.len() && last + 1 < rt.len() {
+            ct[ci + 1].core = copy_first_case(&ct[ci + 1].core, &rt[last + 1].core);
+        }
+        changed = true;
+    }
+    if !changed {
+        return cleaned.to_string();
+    }
+    let mut out = String::with_capacity(cleaned.len() + 16);
+    let mut at = 0;
+    for t in &ct {
+        out.push_str(&cleaned[at..t.start]);
+        out.push_str(&t.lead);
+        out.push_str(&t.core);
+        out.push_str(&t.trail);
+        at = t.end;
+    }
+    out.push_str(&cleaned[at..]);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::keep_speaker_boundaries as guard;
+    use super::keep_spoken_mark_names as names;
+
+    #[test]
+    fn a_spoken_mark_name_survives_ghost_edit() {
+        assert_eq!(
+            names(
+                "the grammar step added an additional comma. So",
+                "The grammar step added an additional, so"
+            ),
+            "The grammar step added an additional comma. So"
+        );
+        assert_eq!(
+            names(
+                "it added an extra comma when I spoke",
+                "It added an extra, when I spoke."
+            ),
+            "It added an extra comma when I spoke."
+        );
+    }
+
+    #[test]
+    fn a_dictated_comma_may_still_become_a_mark() {
+        assert_eq!(names("hello comma world", "Hello, world"), "Hello, world");
+        assert_eq!(
+            names("add a comma here", "Add a comma here."),
+            "Add a comma here."
+        );
+    }
+
+    #[test]
+    fn an_unpatchable_edit_falls_back_to_the_speakers_text() {
+        let raw = "it has an extra comma when we go";
+        assert_eq!(names(raw, "It has an extra; then we leave."), raw);
+    }
+
+    const RAW: &str = "in the middle of like the what do you mean I want you to flip it, flip what? That's all one sentence.";
+
+    #[test]
+    fn the_flip_case_gets_the_speakers_boundaries_back() {
+        let post = "in the middle of the \"what do you mean?\" I want you to flip it, flip what? That's all one sentence.";
+        assert_eq!(
+            guard(RAW, post),
+            "in the middle of the what do you mean I want you to flip it, flip what? That's all one sentence."
+        );
+    }
+
+    #[test]
+    fn a_removed_filler_is_kept() {
+        let raw = "so you know it works fine";
+        assert_eq!(guard(raw, "So it works fine"), "So it works fine");
+    }
+
+    #[test]
+    fn an_added_comma_is_kept() {
+        let raw = "well I think so";
+        assert_eq!(guard(raw, "Well, I think so"), "Well, I think so");
+    }
+
+    #[test]
+    fn a_break_the_speaker_made_stays() {
+        let raw = "it works. Then it broke";
+        assert_eq!(
+            guard(raw, "It works. Then it broke."),
+            "It works. Then it broke."
+        );
+    }
+
+    #[test]
+    fn a_merged_break_stays_merged() {
+        let raw = "it works. Then it broke";
+        assert_eq!(
+            guard(raw, "It works, then it broke"),
+            "It works, then it broke"
+        );
+    }
+
+    #[test]
+    fn an_invented_break_is_undone_with_casing() {
+        let raw = "we went home and then we slept";
+        assert_eq!(
+            guard(raw, "We went home. And then we slept."),
+            "We went home and then we slept."
+        );
+    }
+
+    #[test]
+    fn a_rewritten_region_is_untouched() {
+        let raw = "we should ship the thing soon";
+        let cleaned = "We must \"deliver\" it. Soon.";
+        assert_eq!(guard(raw, cleaned), cleaned);
+    }
+
+    #[test]
+    fn empty_or_blank_cleaned_comes_back_unchanged() {
+        assert_eq!(guard("hello there", ""), "");
+        assert_eq!(guard("hello there", "  \n "), "  \n ");
+    }
+
+    #[test]
+    fn japanese_text_is_not_corrupted() {
+        let raw = "今日は晴れです 明日は雨です";
+        let cleaned = "今日は晴れです。明日は雨です。";
+        assert_eq!(guard(raw, cleaned), cleaned);
+        let spaced_raw = "今日は 晴れです 明日は 雨です";
+        let spaced = "今日は 晴れです。 明日は 雨です。";
+        let out = guard(spaced_raw, spaced);
+        assert!(out.contains("晴れです"), "{out}");
+        assert!(out.contains("雨です"), "{out}");
+    }
+
+    #[test]
+    fn whitespace_and_newlines_of_cleaned_are_kept() {
+        let raw = "buy milk and eggs";
+        let cleaned = "- Buy milk\n- and eggs";
+        assert_eq!(guard(raw, cleaned), cleaned);
+    }
+
+    #[test]
+    fn a_quoted_mention_of_one_word_is_kept() {
+        let raw = "I hate the word unfortunately";
+        let cleaned = "I hate the word \"unfortunately\".";
+        assert_eq!(guard(raw, cleaned), cleaned);
+    }
+
+    #[test]
+    fn a_quoted_mention_of_two_or_three_words_is_kept() {
+        let raw = "he said you know what I mean a lot";
+        let two = "He said you know \"what I\" mean a lot";
+        assert_eq!(guard(raw, two), two);
+        let raw = "the phrase at the end of the day is tired";
+        let three = "The phrase \"at the end\" of the day is tired";
+        assert_eq!(guard(raw, three), three);
+        let three_ok = "The phrase at the \"end of the\" day is tired";
+        assert_eq!(guard(raw, three_ok), three_ok);
+    }
+
+    #[test]
+    fn a_quote_around_four_words_is_stripped() {
+        let raw = "he asked what do you mean now";
+        let cleaned = "He asked \"what do you mean\" now";
+        assert_eq!(guard(raw, cleaned), "He asked what do you mean now");
+    }
+
+    #[test]
+    fn a_quote_around_a_whole_sentence_is_stripped() {
+        assert_eq!(guard("hello there", "\"Hello there.\""), "Hello there.");
+        assert_eq!(
+            guard("it works. Then it broke", "It works. \"Then it broke.\""),
+            "It works. Then it broke."
+        );
+        assert_eq!(guard("hello", "\"Hello.\""), "Hello.");
+    }
+
+    #[test]
+    fn a_quote_over_a_changed_word_is_left_as_before() {
+        let raw = "we should ship the thing soon";
+        let cleaned = "We should \"deliver\" the thing soon";
+        assert_eq!(guard(raw, cleaned), cleaned);
+    }
+
+    #[test]
+    fn added_single_quotes_are_still_stripped() {
+        let raw = "I hate the word unfortunately";
+        assert_eq!(
+            guard(raw, "I hate the word 'unfortunately'"),
+            "I hate the word unfortunately"
+        );
+    }
+
+    #[test]
+    fn a_speaker_quote_stays_as_is() {
+        let raw = "I hate the word \"unfortunately\"";
+        assert_eq!(guard(raw, raw), raw);
+    }
+}

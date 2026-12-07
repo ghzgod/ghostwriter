@@ -1,0 +1,2787 @@
+use natural::phonetics::soundex;
+use once_cell::sync::Lazy;
+use regex::Regex;
+use serde::{Deserialize, Serialize};
+use specta::Type;
+use std::collections::HashSet;
+use std::sync::OnceLock;
+use strsim::levenshtein;
+use transcribe_cpp::{Token, Word};
+
+use crate::settings::{AliasReplace, BlockedSwap, WordAlias};
+
+/// Common English words (SCOWL size 50, see common_english_words.LICENSE).
+/// The fuzzy pass never replaces a run of these with a dictionary term.
+fn common_english_words() -> &'static HashSet<&'static str> {
+    static WORDS: OnceLock<HashSet<&'static str>> = OnceLock::new();
+    WORDS.get_or_init(|| {
+        include_str!("common_english_words.txt")
+            .lines()
+            .map(str::trim)
+            .filter(|w| !w.is_empty())
+            .collect()
+    })
+}
+
+/// Whether a lowercase, punctuation-free word is in the English list, either
+/// as is or after stripping one common suffix ("metrics" -> "metric").
+pub fn is_listed_english_word(word: &str) -> bool {
+    let common = common_english_words();
+    if common.contains(word) {
+        return true;
+    }
+    let has = |s: &str| common.contains(s);
+    if let Some(stem) = word.strip_suffix("'s") {
+        if has(stem) {
+            return true;
+        }
+    }
+    if let Some(stem) = word.strip_suffix("ies") {
+        if has(&format!("{stem}y")) {
+            return true;
+        }
+    }
+    for suffix in ["s", "es", "ed", "d", "ing", "ly", "er", "est"] {
+        if let Some(stem) = word.strip_suffix(suffix) {
+            if stem.chars().count() >= 2 && (has(stem) || has(&format!("{stem}e"))) {
+                return true;
+            }
+            // Doubled final consonant: "running" -> "run".
+            let mut chars: Vec<char> = stem.chars().collect();
+            if chars.len() >= 3 && chars[chars.len() - 1] == chars[chars.len() - 2] {
+                chars.pop();
+                if has(&chars.iter().collect::<String>()) {
+                    return true;
+                }
+            }
+        }
+    }
+    is_listed_compound(word)
+}
+
+/// A closed compound: a listed word followed by another English word, each
+/// part at least three letters ("backfill", "datasets"). Rejects "armetrics".
+fn is_listed_compound(word: &str) -> bool {
+    let common = common_english_words();
+    let chars: Vec<(usize, char)> = word.char_indices().collect();
+    if chars.len() < 6 || !chars.iter().all(|(_, c)| c.is_alphabetic()) {
+        return false;
+    }
+    (3..=chars.len() - 3).any(|i| {
+        let at = chars[i].0;
+        common.contains(&word[..at]) && is_listed_english_word(&word[at..])
+    })
+}
+
+/// Whether a phrase is made only of everyday words ("any one", "write"), so
+/// an alias that replaces it also rewrites ordinary speech. Single letters
+/// don't count as everyday, matching the fuzzy pass's guard. Three or more
+/// words in one exact order are specific enough that they almost never come up
+/// meaning something else, so they never count.
+pub fn is_everyday_phrase(phrase: &str) -> bool {
+    let keys: Vec<String> = phrase
+        .split(|c: char| c.is_whitespace() || c == '-')
+        .map(build_match_key)
+        .filter(|k| !k.is_empty())
+        .collect();
+    (1..=2).contains(&keys.len()) && keys.iter().all(|key| is_common_key(key))
+}
+
+/// Whether a phrase of several words starts or ends with an ordinary word the
+/// term doesn't contain there, like the "a" in "a crane" or the "in" in "in
+/// Charlestown". Swapping the whole phrase would swallow that word.
+fn edge_word_outside_term(ngram_words: &[&str], replacement: &str) -> bool {
+    let common = common_english_words();
+    let term = build_match_key(replacement);
+    let outside = |word: &str, at_start: bool| {
+        let key = build_match_key(word);
+        let part_of_term = if at_start {
+            term.starts_with(&key)
+        } else {
+            term.ends_with(&key)
+        };
+        // Single letters are spelled-out fragments ("Charge B"), except
+        // the words "a" and "I".
+        let ordinary = if key.chars().count() == 1 {
+            key == "a" || key == "i"
+        } else {
+            common.contains(key.as_str())
+        };
+        ordinary && !part_of_term
+    };
+    match (ngram_words.first(), ngram_words.last()) {
+        (Some(first), Some(last)) => outside(first, true) || outside(last, false),
+        _ => false,
+    }
+}
+
+/// Builds an n-gram string by cleaning and concatenating words
+///
+/// Strips punctuation from each word, lowercases, and joins without spaces.
+/// This allows matching "Charge B" against "ChargeBee".
+fn build_ngram(words: &[&str]) -> String {
+    words
+        .iter()
+        .map(|w| build_match_key(w))
+        .collect::<Vec<_>>()
+        .concat()
+}
+
+/// `word` without the punctuation around it: trimmed to its first and last
+/// letter or digit.
+pub(crate) fn core_word(word: &str) -> &str {
+    word.trim_matches(|c: char| !c.is_alphanumeric())
+}
+
+/// A word as compared: edge punctuation trimmed, curly apostrophes made
+/// straight, lowercased.
+pub(crate) fn lower_word(word: &str) -> String {
+    core_word(word).replace('\u{2019}', "'").to_lowercase()
+}
+
+pub(crate) fn build_match_key(word: &str) -> String {
+    word.chars()
+        .filter(|c| c.is_alphanumeric())
+        .flat_map(|c| c.to_lowercase())
+        .collect()
+}
+
+struct CustomWordMatchKey {
+    word_index: usize,
+    key: String,
+}
+
+fn build_custom_word_match_keys(word: &str, word_index: usize) -> Vec<CustomWordMatchKey> {
+    let primary_key = build_match_key(word);
+    let mut keys = Vec::with_capacity(2);
+
+    // The fallback matcher is intentionally limited to ASCII terms. Its
+    // whitespace tokenization and Soundex scoring are not suitable for CJK
+    // scripts. Unicode custom words remain available to models that accept
+    // them as native decode prompts; they are simply skipped by this fallback.
+    if is_supported_fuzzy_key(&primary_key) {
+        keys.push(CustomWordMatchKey {
+            word_index,
+            key: primary_key.clone(),
+        });
+    }
+
+    if word.contains('&') {
+        let expanded_key = build_match_key(&word.replace('&', " and "));
+        if is_supported_fuzzy_key(&expanded_key) && expanded_key != primary_key {
+            keys.push(CustomWordMatchKey {
+                word_index,
+                key: expanded_key,
+            });
+        }
+    }
+
+    keys
+}
+
+fn is_supported_fuzzy_key(key: &str) -> bool {
+    !key.is_empty() && key.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+fn supports_soundex(key: &str) -> bool {
+    !key.is_empty() && key.chars().all(|c| c.is_ascii_alphabetic())
+}
+
+/// Finds the best matching custom word for a candidate string
+///
+/// Uses Levenshtein distance and Soundex phonetic matching to find
+/// the best match above the given threshold.
+///
+/// # Arguments
+/// * `candidate` - The cleaned/lowercased candidate string to match
+/// * `custom_words` - Original custom words (for returning the replacement)
+/// * `custom_word_match_keys` - Normalized custom-word keys for comparison
+/// * `threshold` - Maximum similarity score to accept
+///
+/// # Returns
+/// The best matching custom word and its score, if any match was found
+fn find_best_match<'a>(
+    candidate: &str,
+    custom_words: &'a [String],
+    custom_word_match_keys: &[CustomWordMatchKey],
+    threshold: f64,
+) -> Option<(&'a String, f64)> {
+    if !is_supported_fuzzy_key(candidate) || candidate.chars().count() > 50 {
+        return None;
+    }
+
+    let mut best_match: Option<&String> = None;
+    let mut best_score = f64::MAX;
+
+    for custom_word_key in custom_word_match_keys {
+        // Skip if lengths are too different (optimization + prevents over-matching)
+        // Use percentage-based check: max 25% length difference (prevents n-grams from
+        // matching significantly shorter custom words, e.g., "githubapi" vs "github")
+        let candidate_len = candidate.chars().count();
+        let custom_word_len = custom_word_key.key.chars().count();
+        let len_diff = candidate_len.abs_diff(custom_word_len) as f64;
+        let max_len = candidate_len.max(custom_word_len) as f64;
+        let max_allowed_diff = (max_len * 0.25).max(2.0); // At least 2 chars difference allowed
+        if len_diff > max_allowed_diff {
+            continue;
+        }
+
+        // Calculate Levenshtein distance (normalized by length)
+        let levenshtein_dist = levenshtein(candidate, &custom_word_key.key);
+        let levenshtein_score = if max_len > 0.0 {
+            levenshtein_dist as f64 / max_len
+        } else {
+            1.0
+        };
+
+        // Soundex is an English/ASCII phonetic algorithm. Numeric terms can
+        // still use edit distance, but must not receive a phonetic boost.
+        let phonetic_match = supports_soundex(candidate)
+            && supports_soundex(&custom_word_key.key)
+            && soundex(candidate, &custom_word_key.key);
+
+        // Combine scores: favor phonetic matches, but also consider string similarity
+        let combined_score = if phonetic_match {
+            levenshtein_score * 0.3 // Give significant boost to phonetic matches
+        } else {
+            levenshtein_score
+        };
+
+        // Accept if the score is good enough (configurable threshold)
+        if combined_score < threshold && combined_score < best_score {
+            best_match = Some(&custom_words[custom_word_key.word_index]);
+            best_score = combined_score;
+        }
+    }
+
+    best_match.map(|m| (m, best_score))
+}
+
+/// Dictionary words that sound or look like `heard`, closest first, at most
+/// `limit`. The same edit-distance and Soundex scoring the close-match pass
+/// uses, without its everyday-word guard: these are offered as guesses for the
+/// person to pick from, never applied.
+pub fn close_dictionary_guesses(
+    heard: &str,
+    words: &[String],
+    threshold: f64,
+    limit: usize,
+) -> Vec<String> {
+    let candidate = build_match_key(heard);
+    let mut scored: Vec<(f64, &String)> = Vec::new();
+    for (index, word) in words.iter().enumerate() {
+        let keys = build_custom_word_match_keys(word, index);
+        if let Some((_, score)) = find_best_match(
+            &candidate,
+            std::slice::from_ref(word),
+            &keys_for_one(keys),
+            threshold,
+        ) {
+            scored.push((score, word));
+        }
+    }
+    scored.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    scored
+        .into_iter()
+        .take(limit)
+        .map(|(_, word)| word.clone())
+        .collect()
+}
+
+/// Match keys re-indexed for a one-word slice.
+fn keys_for_one(keys: Vec<CustomWordMatchKey>) -> Vec<CustomWordMatchKey> {
+    keys.into_iter()
+        .map(|k| CustomWordMatchKey {
+            word_index: 0,
+            key: k.key,
+        })
+        .collect()
+}
+
+/// Words below this model confidence (the minimum token probability of the
+/// word) count as "unsure" in `CloseMatchMode::WhenUnsure`. Calibrated with
+/// the `dictionary_eval` example (see `examples/dictionary_eval.rs`): raise it
+/// to catch more mishearings at the cost of more wrong swaps.
+///
+/// Measured on Parakeet TDT 0.6B v2 over synthetic speech (324 clips, three
+/// voices): a mishearing keeps a high probability, 0.8 to 0.97, so 0.5 never
+/// fires. 0.9 made every correct fix available with no wrong swap; 0.95 let in
+/// the first wrong swap (a homophone heard at 0.95). Other model families
+/// have not been calibrated.
+pub const UNSURE_P: f32 = 0.9;
+
+/// What kind of rewrite produced a [`WordChange`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeKind {
+    /// An exact "misheard as" phrase.
+    Alias,
+    /// A similar-sounding word swapped for a dictionary word.
+    CloseMatch,
+}
+
+/// One word or phrase the dictionary rewrote.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+pub struct WordChange {
+    /// What the model wrote, without surrounding punctuation.
+    pub from: String,
+    /// What it was rewritten to, without surrounding punctuation.
+    pub to: String,
+    pub kind: ChangeKind,
+}
+
+/// Whether `from` -> `to` is a swap the person undid. Case-insensitive.
+fn is_blocked(blocked: &[BlockedSwap], from: &str, to: &str) -> bool {
+    let from = from.trim().to_lowercase();
+    let to = to.trim().to_lowercase();
+    blocked
+        .iter()
+        .any(|b| b.heard.trim().to_lowercase() == from && b.word.trim().to_lowercase() == to)
+}
+
+/// Whether `key` (a match key) is an ordinary English word. Single letters
+/// are spelled-out fragments ("Charge B", "R and D"), so they never count.
+fn is_common_key(key: &str) -> bool {
+    key.chars().count() > 1 && common_english_words().contains(key)
+}
+
+/// Whether a candidate phrase has punctuation closing a word before its last,
+/// so a match would swallow across a clause boundary ("Charge B, che").
+fn crosses_punctuation(group: &[&str]) -> bool {
+    group[..group.len().saturating_sub(1)]
+        .iter()
+        .any(|word| !extract_punctuation(word).1.is_empty())
+}
+
+/// Writes `to` in place of `group`, keeping the punctuation around the phrase,
+/// and the change record when the words actually differ.
+fn splice(group: &[&str], to: &str, kind: ChangeKind) -> (String, Option<WordChange>) {
+    let (prefix, _) = extract_punctuation(group[0]);
+    let (_, suffix) = extract_punctuation(group[group.len() - 1]);
+    let from = phrase_text(group);
+    let change = (from != to).then(|| WordChange {
+        from,
+        to: to.to_string(),
+        kind,
+    });
+    (format!("{prefix}{to}{suffix}"), change)
+}
+
+/// The text of `words` (whitespace-split words of one string) from the first
+/// word's first letter to the last word's last letter.
+fn phrase_text(words: &[&str]) -> String {
+    let Some(first) = words.first() else {
+        return String::new();
+    };
+    let Some(last) = words.last() else {
+        return String::new();
+    };
+    let (prefix, _) = extract_punctuation(first);
+    let (_, suffix) = extract_punctuation(last);
+    let joined = words.join(" ");
+    joined[prefix.len()..joined.len() - suffix.len()].to_string()
+}
+
+/// Byte spans of the whitespace-separated words of `text`.
+pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
+    let mut spans = Vec::new();
+    let mut start: Option<usize> = None;
+    for (index, c) in text.char_indices() {
+        if c.is_whitespace() {
+            if let Some(s) = start.take() {
+                spans.push((s, index));
+            }
+        } else if start.is_none() {
+            start = Some(index);
+        }
+    }
+    if let Some(s) = start {
+        spans.push((s, text.len()));
+    }
+    spans
+}
+
+/// Rewrites exact "misheard as" phrases to their dictionary word.
+///
+/// Matching is case-insensitive and whole-word; a phrase of several words
+/// matches only when the words are adjacent with no punctuation between them.
+/// The longest phrase wins at each position. Punctuation around the match is
+/// kept, and so is all whitespace in the text. The alias's `word` spelling is
+/// authoritative: it is written as is when it has any capital letter,
+/// otherwise it takes the case of what was heard (sentence start, all caps).
+/// Pairs in `blocked` are skipped.
+///
+/// `unsure` has one flag per whitespace-separated word of `text`. An alias
+/// phrase whose `replace_for()` is `WhenUnsure` matches only when `unsure` is
+/// `Some` and every word of the matched group is flagged (a missing flag
+/// counts as false). `Always` aliases ignore the flags.
+pub fn apply_word_aliases(
+    text: &str,
+    aliases: &[WordAlias],
+    blocked: &[BlockedSwap],
+    unsure: Option<&[bool]>,
+) -> (String, Vec<WordChange>) {
+    // (heard keys, word, hyphenated), longest phrase first. A hyphen in the
+    // heard phrase counts as a space, and a phrase of several words also
+    // matches one hyphenated word ("post grass" matches "post-grass"), but
+    // never an unhyphenated one, so "any one" leaves "anyone" alone.
+    let mut entries: Vec<(Vec<String>, &str, bool, AliasReplace)> = Vec::new();
+    for alias in aliases {
+        let word = alias.word.trim();
+        if word.is_empty() {
+            continue;
+        }
+        for heard in &alias.heard {
+            let mode = alias.replace_for(heard);
+            let keys: Vec<String> = heard
+                .split(|c: char| c.is_whitespace() || c == '-')
+                .map(build_match_key)
+                .filter(|k| !k.is_empty())
+                .collect();
+            if keys.len() > 1 {
+                entries.push((vec![keys.concat()], word, true, mode));
+            }
+            if !keys.is_empty() {
+                entries.push((keys, word, false, mode));
+            }
+        }
+    }
+    if entries.is_empty() {
+        return (text.to_string(), Vec::new());
+    }
+    entries.sort_by(|a, b| {
+        let len = |e: &(Vec<String>, &str, bool, AliasReplace)| {
+            e.0.iter().map(String::len).sum::<usize>()
+        };
+        b.0.len().cmp(&a.0.len()).then(len(b).cmp(&len(a)))
+    });
+
+    let spans = word_spans(text);
+    let words: Vec<&str> = spans.iter().map(|&(s, e)| &text[s..e]).collect();
+    let keys: Vec<String> = words.iter().map(|w| build_match_key(w)).collect();
+
+    let mut out = String::with_capacity(text.len());
+    let mut changes = Vec::new();
+    let mut copied = 0;
+    let mut i = 0;
+    while i < words.len() {
+        let mut matched = None;
+        for (heard, word, hyphenated, mode) in &entries {
+            let n = heard.len();
+            if i + n > words.len() || keys[i..i + n] != heard[..] {
+                continue;
+            }
+            if *hyphenated && !words[i].contains('-') {
+                continue;
+            }
+            let group = &words[i..i + n];
+            // No punctuation inside the phrase.
+            let clean_inside = !crosses_punctuation(group)
+                && group[1..]
+                    .iter()
+                    .all(|w| extract_punctuation(w).0.is_empty());
+            if !clean_inside {
+                continue;
+            }
+            if *mode == AliasReplace::WhenUnsure {
+                let flagged = unsure.is_some_and(|flags| {
+                    (i..i + n).all(|k| flags.get(k).copied().unwrap_or(false))
+                });
+                if !flagged {
+                    continue;
+                }
+            }
+            let from = phrase_text(group);
+            if is_blocked(blocked, &from, word) {
+                continue;
+            }
+            matched = Some((n, *word));
+            break;
+        }
+        let Some((n, word)) = matched else {
+            i += 1;
+            continue;
+        };
+        let written = if word.chars().any(char::is_uppercase) {
+            word.to_string()
+        } else {
+            preserve_case_pattern(
+                words[i].trim_start_matches(|c: char| !c.is_alphanumeric()),
+                word,
+            )
+        };
+        let (spliced, change) = splice(&words[i..i + n], &written, ChangeKind::Alias);
+        changes.extend(change);
+        out.push_str(&text[copied..spans[i].0]);
+        out.push_str(&spliced);
+        copied = spans[i + n - 1].1;
+        i += n;
+    }
+    out.push_str(&text[copied..]);
+    (out, changes)
+}
+
+/// Applies custom word corrections to transcribed text using fuzzy matching
+///
+/// This function corrects words in the input text by finding the best matches
+/// from a list of custom words using a combination of:
+/// - Levenshtein distance for string similarity
+/// - Soundex phonetic matching for pronunciation similarity
+/// - N-gram matching for multi-word speech artifacts (e.g., "Charge B" -> "ChargeBee")
+///
+/// # Arguments
+/// * `text` - The input text to correct
+/// * `custom_words` - List of custom words to match against
+/// * `threshold` - Maximum similarity score to accept (0.0 = exact match, 1.0 = any match)
+/// * `eligible` - One flag per whitespace-separated word of `text`; only
+///   n-grams whose every word is flagged may be replaced. `None` allows all.
+///   A missing flag counts as not eligible.
+/// * `blocked` - Swaps the person undid; they are never made.
+///
+/// On a tie in score the earlier word in `custom_words` wins, so callers list
+/// higher-priority words first and leave Low ones out
+/// (`AppSettings::effective_dictionary`).
+///
+/// # Returns
+/// The corrected text with custom words applied, and each change made. Text
+/// with no change is returned untouched.
+pub fn apply_custom_words(
+    text: &str,
+    custom_words: &[String],
+    threshold: f64,
+    eligible: Option<&[bool]>,
+    blocked: &[BlockedSwap],
+) -> (String, Vec<WordChange>) {
+    if custom_words.is_empty() {
+        return (text.to_string(), Vec::new());
+    }
+
+    // Pre-compute normalized comparison keys to avoid repeated allocations.
+    let custom_word_match_keys: Vec<CustomWordMatchKey> = custom_words
+        .iter()
+        .enumerate()
+        .flat_map(|(index, word)| build_custom_word_match_keys(word, index))
+        .collect();
+
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let is_eligible =
+        |index: usize| eligible.is_none_or(|e| e.get(index).copied().unwrap_or(false));
+    let mut result = Vec::new();
+    let mut changes = Vec::new();
+    let mut i = 0;
+
+    while i < words.len() {
+        let mut best_match: Option<(usize, &String, f64)> = None;
+
+        // Consider n-grams up to three words and choose the closest match. A
+        // longest-first match can consume a following ordinary word when both
+        // candidates happen to share a Soundex code (for example,
+        // "Charge B, che" matching "ChargeBee").
+        for n in (1..=3).rev() {
+            if i + n > words.len() {
+                continue;
+            }
+            if !(i..i + n).all(is_eligible) {
+                continue;
+            }
+
+            let ngram_words = &words[i..i + n];
+            // Do not consume across a punctuation boundary. In
+            // "Charge B, che", the comma closes the candidate at "B,".
+            if crosses_punctuation(ngram_words) {
+                continue;
+            }
+            let ngram = build_ngram(ngram_words);
+
+            if let Some((replacement, score)) =
+                find_best_match(&ngram, custom_words, &custom_word_match_keys, threshold)
+            {
+                if n > 1 && edge_word_outside_term(ngram_words, replacement) {
+                    continue;
+                }
+                let is_better = best_match
+                    .as_ref()
+                    .is_none_or(|(_, _, best_score)| score < *best_score);
+                if is_better {
+                    best_match = Some((n, replacement, score));
+                }
+            }
+        }
+
+        if let Some((n, replacement, _)) = best_match {
+            let ngram_words = &words[i..i + n];
+
+            // Ordinary words ("grease", "stand", "cloud") are not misheard
+            // terms. Refuse to swap them unless they already spell the term.
+            let already_term = build_ngram(ngram_words) == build_match_key(replacement);
+            // Single letters are spelled-out fragments ("Charge B", "R and D"),
+            // not ordinary words, so they never count as common.
+            let all_common = ngram_words
+                .iter()
+                .all(|w| is_common_key(&build_match_key(w)));
+            let from = phrase_text(ngram_words);
+            if (!already_term && all_common) || is_blocked(blocked, &from, replacement) {
+                result.push(words[i].to_string());
+                i += 1;
+                continue;
+            }
+
+            // Preserve case from first word.
+            let corrected = preserve_case_pattern(ngram_words[0], replacement);
+            let (spliced, change) = splice(ngram_words, &corrected, ChangeKind::CloseMatch);
+            changes.extend(change);
+            result.push(spliced);
+            i += n;
+        } else {
+            result.push(words[i].to_string());
+            i += 1;
+        }
+    }
+
+    if changes.is_empty() {
+        return (text.to_string(), changes);
+    }
+    (result.join(" "), changes)
+}
+
+/// Writes each custom word in its own spelling wherever the text already
+/// holds its letters and digits, whatever the model was sure of: "night owl
+/// labs" and "nightowl labs" both become "Night Owl Labs". The match is exact
+/// (case, spaces and hyphens ignored), longest phrase first.
+///
+/// A single ordinary English word ("signal") is left alone unless the term
+/// itself has an internal capital or a later digit ("iPhone"). Swaps the
+/// person undid are skipped. Text with no change is returned untouched.
+pub fn apply_term_spelling(
+    text: &str,
+    custom_words: &[String],
+    blocked: &[BlockedSwap],
+) -> (String, Vec<WordChange>) {
+    let terms: Vec<(&str, String)> = custom_words
+        .iter()
+        .map(|w| (w.trim(), build_match_key(w)))
+        .filter(|(w, key)| !w.is_empty() && !key.is_empty())
+        .collect();
+    if terms.is_empty() {
+        return (text.to_string(), Vec::new());
+    }
+    let max_n = terms
+        .iter()
+        .map(|(w, _)| w.split_whitespace().count())
+        .max()
+        .unwrap_or(1)
+        .clamp(1, 4);
+
+    let words: Vec<&str> = text.split_whitespace().collect();
+    let mut result: Vec<String> = Vec::with_capacity(words.len());
+    let mut changes = Vec::new();
+    let mut i = 0;
+
+    while i < words.len() {
+        let mut matched = false;
+        for n in (1..=max_n).rev() {
+            if i + n > words.len() {
+                continue;
+            }
+            let ngram_words = &words[i..i + n];
+            // Never join words across a punctuation boundary.
+            if crosses_punctuation(ngram_words) {
+                continue;
+            }
+            let key = build_ngram(ngram_words);
+            if key.is_empty() {
+                continue;
+            }
+            let Some((term, _)) = terms.iter().find(|(_, k)| *k == key) else {
+                continue;
+            };
+            if n == 1 && is_common_key(&key) {
+                let distinctive = term
+                    .chars()
+                    .skip(1)
+                    .any(|c| c.is_uppercase() || c.is_ascii_digit());
+                if !distinctive {
+                    continue;
+                }
+            }
+            let from = phrase_text(ngram_words);
+            if is_blocked(blocked, &from, term) {
+                continue;
+            }
+            let (spliced, change) = splice(ngram_words, term, ChangeKind::CloseMatch);
+            changes.extend(change);
+            result.push(spliced);
+            i += n;
+            matched = true;
+            break;
+        }
+        if !matched {
+            result.push(words[i].to_string());
+            i += 1;
+        }
+    }
+
+    if changes.is_empty() {
+        return (text.to_string(), changes);
+    }
+    (result.join(" "), changes)
+}
+
+/// Everyday CamelCase brand names whose parts are both common words, so the
+/// merge splitter leaves them alone. Sorted, for binary search.
+const CAMEL_CASE_BRANDS: &[&str] = &[
+    "AirDrop",
+    "AirPlay",
+    "AirPods",
+    "AirTag",
+    "AppleCare",
+    "BestBuy",
+    "BitLocker",
+    "BlackBerry",
+    "BlueTooth",
+    "CarPlay",
+    "CodePen",
+    "DevOps",
+    "DoorDash",
+    "DreamWorks",
+    "FaceTime",
+    "FedEx",
+    "FireWire",
+    "FootLocker",
+    "GameCube",
+    "GitHub",
+    "GitLab",
+    "GoPro",
+    "HomeDepot",
+    "HomeKit",
+    "HomePod",
+    "HubSpot",
+    "JavaScript",
+    "JetBlue",
+    "KeyNote",
+    "KitchenAid",
+    "LastPass",
+    "LinkedIn",
+    "LiveJournal",
+    "LiveNation",
+    "MacBook",
+    "MasterCard",
+    "MoneyGram",
+    "MySpace",
+    "NetSuite",
+    "OneDrive",
+    "OneNote",
+    "OnePlus",
+    "PayPal",
+    "PlayStation",
+    "PowerPoint",
+    "PowerShell",
+    "ProtonMail",
+    "SeaWorld",
+    "SharePoint",
+    "SkyDrive",
+    "SnapChat",
+    "SoundBar",
+    "SoundCloud",
+    "SouthWest",
+    "SpongeBob",
+    "StackOverflow",
+    "StarCraft",
+    "TeamViewer",
+    "TypeScript",
+    "WalMart",
+    "WarCraft",
+    "WebEx",
+    "WebKit",
+    "WestLaw",
+    "WhatsApp",
+    "WordPress",
+    "YouTube",
+];
+
+static MERGED_WORD: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"^[A-Z][a-z]+(?:[A-Z][a-z]+)+$").expect("valid regex"));
+
+/// Splits two or more everyday words the model glued together with an
+/// interior capital ("BookRed" becomes "Book Red"). Only a token of the shape
+/// `Word` + `Word`... in plain ASCII letters is considered, every part must be
+/// a common English word of two letters or more, and the whole must not be
+/// one. Dictionary words (`keep`), a built-in list of brand names, and swaps
+/// the person undid are left alone. Text with no change is returned untouched.
+pub fn split_merged_words(
+    text: &str,
+    keep: &[String],
+    blocked: &[BlockedSwap],
+) -> (String, Vec<WordChange>) {
+    let common = common_english_words();
+    let keep_keys: HashSet<String> = keep
+        .iter()
+        .map(|w| build_match_key(w))
+        .filter(|k| !k.is_empty())
+        .collect();
+    let mut changes = Vec::new();
+    let result: Vec<String> = text
+        .split_whitespace()
+        .map(|word| {
+            let (prefix, suffix) = extract_punctuation(word);
+            let core = &word[prefix.len()..word.len() - suffix.len()];
+            if !MERGED_WORD.is_match(core)
+                || common.contains(core.to_lowercase().as_str())
+                || keep_keys.contains(&build_match_key(core))
+                || CAMEL_CASE_BRANDS.binary_search(&core).is_ok()
+            {
+                return word.to_string();
+            }
+            let mut parts: Vec<&str> = Vec::new();
+            let mut start = 0;
+            for (i, c) in core.char_indices().skip(1) {
+                if c.is_ascii_uppercase() {
+                    parts.push(&core[start..i]);
+                    start = i;
+                }
+            }
+            parts.push(&core[start..]);
+            if parts
+                .iter()
+                .any(|p| p.len() < 2 || !common.contains(p.to_lowercase().as_str()))
+            {
+                return word.to_string();
+            }
+            let split = parts.join(" ");
+            if is_blocked(blocked, core, &split) {
+                return word.to_string();
+            }
+            changes.push(WordChange {
+                from: core.to_string(),
+                to: split.clone(),
+                kind: ChangeKind::CloseMatch,
+            });
+            format!("{prefix}{split}{suffix}")
+        })
+        .collect();
+    if changes.is_empty() {
+        return (text.to_string(), changes);
+    }
+    (result.join(" "), changes)
+}
+
+/// How sure the model was of one word it wrote.
+#[derive(Clone, Debug, PartialEq)]
+pub struct WordConfidence {
+    /// Lowercase letters and digits of the word.
+    pub key: String,
+    /// The lowest token probability in the word; NaN when the model gave none.
+    pub p: f32,
+}
+
+/// The confidence of each word a transcript holds: the lowest token
+/// probability over the word's tokens, NaN if any token has none. Uses the
+/// word rows when there are any, else groups tokens by their word index.
+/// Empty when the model returned neither.
+pub fn word_confidences(words: &[Word], tokens: &[Token]) -> Vec<WordConfidence> {
+    let lowest = |toks: &[Token]| -> f32 {
+        if toks.is_empty() || toks.iter().any(|t| t.p.is_nan()) {
+            f32::NAN
+        } else {
+            toks.iter().map(|t| t.p).fold(f32::INFINITY, f32::min)
+        }
+    };
+    let mut out = Vec::new();
+    if !words.is_empty() {
+        for word in words {
+            let key = build_match_key(&word.text);
+            if key.is_empty() {
+                continue;
+            }
+            let first = usize::try_from(word.first_token).ok();
+            let count = usize::try_from(word.n_tokens).ok();
+            let toks = match (first, count) {
+                (Some(f), Some(c)) => tokens.get(f..f.saturating_add(c)).unwrap_or(&[]),
+                _ => &[],
+            };
+            out.push(WordConfidence {
+                key,
+                p: lowest(toks),
+            });
+        }
+        return out;
+    }
+    let mut start = 0;
+    while start < tokens.len() {
+        let index = tokens[start].word_index;
+        let mut end = start + 1;
+        while end < tokens.len() && tokens[end].word_index == index && index >= 0 {
+            end += 1;
+        }
+        let group = &tokens[start..end];
+        let key = build_match_key(&group.iter().map(|t| t.text.as_str()).collect::<String>());
+        if !key.is_empty() {
+            out.push(WordConfidence {
+                key,
+                p: lowest(group),
+            });
+        }
+        start = end;
+    }
+    out
+}
+
+/// Pairs each whitespace-separated word of the text with the model's
+/// confidence for it, in order. A word with no clear counterpart (the text was
+/// rewritten, the key differs, nothing was returned) is `None`, as is a word
+/// the model gave no probability for. Never guesses across a mismatch: a word
+/// finds its match within the next few confidence rows or stays unknown.
+pub fn align_confidences(words: &[&str], confidences: &[WordConfidence]) -> Vec<Option<f32>> {
+    align_confidence_rows(words, confidences)
+        .into_iter()
+        .map(|row| {
+            row.and_then(|r| {
+                let p = confidences[r].p;
+                (!p.is_nan()).then_some(p)
+            })
+        })
+        .collect()
+}
+
+/// [`align_confidences`] but giving the index of the matched confidence row
+/// (whether or not it holds a probability), so a caller can reach what else
+/// the row stands for, such as the word's timing.
+pub fn align_confidence_rows(words: &[&str], confidences: &[WordConfidence]) -> Vec<Option<usize>> {
+    const LOOKAHEAD: usize = 3;
+    let mut next = 0;
+    words
+        .iter()
+        .map(|word| {
+            let key = build_match_key(word);
+            if key.is_empty() {
+                return None;
+            }
+            let window = confidences.get(next..).unwrap_or(&[]);
+            let found = window.iter().take(LOOKAHEAD + 1).position(|c| c.key == key);
+            found.map(|offset| {
+                let row = next + offset;
+                next = row + 1;
+                row
+            })
+        })
+        .collect()
+}
+
+/// Which whitespace-separated words of `text` the fuzzy pass may replace in
+/// `CloseMatchMode::WhenUnsure`: words the model was unsure of (below
+/// [`UNSURE_P`]); and words with no known confidence only when the model was
+/// not handed the dictionary (`vocabulary_prompted` false).
+pub fn unsure_word_flags(
+    text: &str,
+    confidences: &[WordConfidence],
+    vocabulary_prompted: bool,
+) -> Vec<bool> {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    align_confidences(&words, confidences)
+        .into_iter()
+        .map(|p| match p {
+            Some(p) => p < UNSURE_P,
+            None => !vocabulary_prompted,
+        })
+        .collect()
+}
+
+/// Preserves the case pattern of the original word when applying a replacement
+fn preserve_case_pattern(original: &str, replacement: &str) -> String {
+    if original.chars().all(|c| c.is_uppercase()) {
+        replacement.to_uppercase()
+    } else if original.chars().next().is_some_and(|c| c.is_uppercase()) {
+        let mut chars: Vec<char> = replacement.chars().collect();
+        if let Some(first_char) = chars.get_mut(0) {
+            *first_char = first_char.to_uppercase().next().unwrap_or(*first_char);
+        }
+        chars.into_iter().collect()
+    } else {
+        replacement.to_string()
+    }
+}
+
+/// Extracts punctuation prefix and suffix from a word
+fn extract_punctuation(word: &str) -> (&str, &str) {
+    // String slices use byte offsets. Derive both boundaries from char_indices
+    // so multibyte punctuation such as `。` and `「」` can never be split.
+    let prefix_end = word
+        .char_indices()
+        .find(|(_, c)| c.is_alphanumeric())
+        .map(|(index, _)| index)
+        .unwrap_or(word.len());
+    let suffix_start = word
+        .char_indices()
+        .rev()
+        .find(|(_, c)| c.is_alphanumeric())
+        .map(|(index, c)| index + c.len_utf8())
+        // A word with no letter or digit ("...", "?") is all prefix, so the
+        // two parts never overlap and `word[prefix.len()..len - suffix.len()]`
+        // stays in range.
+        .unwrap_or(word.len());
+
+    let prefix = if prefix_end > 0 {
+        &word[..prefix_end]
+    } else {
+        ""
+    };
+
+    let suffix = if suffix_start < word.len() {
+        &word[suffix_start..]
+    } else {
+        ""
+    };
+
+    (prefix, suffix)
+}
+
+/// Evidence for the language of the text being cleaned.
+///
+/// This intentionally describes the transcription output, not Ghostwriter's UI
+/// language. Unknown output languages fail closed: built-in filler removal is
+/// skipped rather than applying a language profile speculatively.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OutputLanguageEvidence {
+    UserSelected(String),
+    ModelConstrained(String),
+    /// The transcription model itself identified the language (audio-based
+    /// LID, e.g. Whisper in auto mode).
+    ModelDetected(String),
+    /// Ghostwriter's spoken-language detector picked it, and the model ran with it.
+    Detected(String),
+    /// Detected from the transcribed text with high confidence, constrained to
+    /// the model's supported languages. Weakest accepted evidence.
+    TextDetected(String),
+    TranslatedToEnglish,
+    Unknown,
+}
+
+impl OutputLanguageEvidence {
+    pub(crate) fn language(&self) -> Option<&str> {
+        match self {
+            Self::UserSelected(language)
+            | Self::ModelConstrained(language)
+            | Self::ModelDetected(language)
+            | Self::Detected(language)
+            | Self::TextDetected(language) => Some(language),
+            Self::TranslatedToEnglish => Some("en"),
+            Self::Unknown => None,
+        }
+    }
+}
+
+/// Filler tokens that are not lexical words in any language Ghostwriter's models can
+/// output, so removing them cannot corrupt text regardless of the (possibly
+/// unknown) output language. Kept deliberately conservative: anything that is a
+/// real word somewhere ("um" pt/de, "ha" es, "ah"/"eh" interjections, "mm"
+/// millimetres) belongs in the language-gated lists instead.
+const UNIVERSAL_FILLER_WORDS: &[&str] = &[
+    "uh", "uhm", "umm", "uhh", "uhhh", "ehh", "ehm", "ahm", "hmm", "hm", "mmm", "хм", "ммм",
+];
+
+/// Filler words that are only safe to remove with evidence for the output
+/// language, because the same token is a real word elsewhere (e.g. Portuguese
+/// "um" = "a/an", German "um" = "at/around", Spanish "ha" = "has").
+fn gated_filler_words_for_language(lang: &str) -> &'static [&'static str] {
+    let base_lang = lang.split(&['-', '_'][..]).next().unwrap_or(lang);
+
+    match base_lang {
+        "en" => &["um", "ah", "eh"],
+        "de" => &["äh", "ähm"],
+        "fr" => &["euh"],
+        _ => &[],
+    }
+}
+
+/// A run of spaces or tabs; line breaks (spoken "new line") are kept.
+static MULTI_SPACE_PATTERN: Lazy<Regex> = Lazy::new(|| Regex::new(r"[^\S\n]{2,}").unwrap());
+
+/// Two or more standalone capitals in a row ("T V", "F B I"), plus a spoken
+/// plural "s" ("T V s"). Dotted forms ("U.S.") are left as written.
+static LETTER_RUN_PATTERN: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"\b[A-Z]\b(?: [A-Z]\b)+(?: s\b)?").unwrap());
+
+/// "etcetera", "et cetera", "et-cetera", with a sentence period it may carry.
+static ETCETERA_PATTERN: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?i)\bet[ -]?cetera\b\.?").unwrap());
+
+/// Letters the model spelled out one by one become one word: "watch T V" ->
+/// "watch TV", "the C E O's" -> "the CEO's", "two T V s" -> "two TVs".
+fn join_spelled_letters(text: &str) -> String {
+    LETTER_RUN_PATTERN
+        .replace_all(text, |c: &regex::Captures| c[0].replace(' ', ""))
+        .into_owned()
+}
+
+/// "etcetera" is written "etc." The abbreviation's period also ends a
+/// sentence, so a following one is not doubled.
+fn abbreviate_etcetera(text: &str) -> String {
+    ETCETERA_PATTERN
+        .replace_all(text, |c: &regex::Captures| {
+            if c[0].starts_with('E') {
+                "Etc."
+            } else {
+                "etc."
+            }
+        })
+        .into_owned()
+}
+
+/// Words that are never grammatical twice in a row in English ("at at",
+/// "the the"). Lowercase. Doubles such as "that that", "had had" or "no no"
+/// are real, so they are not listed.
+const NEVER_DOUBLED_ENGLISH: &[&str] = &[
+    "a", "an", "the", "at", "of", "to", "for", "with", "from", "into", "onto", "and", "or", "but",
+    "nor", "if", "than", "my", "your", "our", "their", "its", "i", "we", "they",
+];
+
+/// Collapses repeated words (3+ repetitions) to a single instance. In English,
+/// a double of a word in [`NEVER_DOUBLED_ENGLISH`] collapses too.
+/// E.g., "wh wh wh wh" -> "wh", "I I I I" -> "I", "ate at at one" -> "ate at one"
+fn collapse_stutters(text: &str, english: bool) -> String {
+    text.split('\n')
+        .map(|line| collapse_line_stutters(line, english))
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// One line of [`collapse_stutters`], so line breaks survive the rejoin.
+fn collapse_line_stutters(text: &str, english: bool) -> String {
+    let words: Vec<&str> = text.split_whitespace().collect();
+    if words.is_empty() {
+        return text.to_string();
+    }
+
+    let mut result: Vec<&str> = Vec::new();
+    let mut i = 0;
+
+    while i < words.len() {
+        let word = words[i];
+        let word_lower = word.to_lowercase();
+
+        if word_lower.chars().all(|c| c.is_alphabetic()) {
+            // Count consecutive repetitions (case-insensitive)
+            let mut count = 1;
+            while i + count < words.len() && words[i + count].to_lowercase() == word_lower {
+                count += 1;
+            }
+
+            let needed = if english && NEVER_DOUBLED_ENGLISH.contains(&word_lower.as_str()) {
+                2
+            } else {
+                3
+            };
+            if count >= needed {
+                result.push(word);
+                i += count;
+            } else {
+                result.push(word);
+                i += 1;
+            }
+        } else {
+            result.push(word);
+            i += 1;
+        }
+    }
+
+    result.join(" ")
+}
+
+/// Whether a word appended to `kept` would open a sentence: nothing but
+/// whitespace so far, or the last visible character ends a sentence.
+fn opens_sentence(kept: &str) -> bool {
+    kept.trim_end()
+        .chars()
+        .next_back()
+        .is_none_or(|c| matches!(c, '.' | '!' | '?' | '…'))
+}
+
+/// Appends `segment` to `kept`. While `capital_owed` is set, the first
+/// alphanumeric character of `segment` is uppercased and the debt is settled.
+pub(super) fn push_restoring_capital(kept: &mut String, segment: &str, capital_owed: &mut bool) {
+    if *capital_owed {
+        if let Some((index, first)) = segment.char_indices().find(|(_, c)| c.is_alphanumeric()) {
+            *capital_owed = false;
+            kept.push_str(&segment[..index]);
+            kept.extend(first.to_uppercase());
+            kept.push_str(&segment[index + first.len_utf8()..]);
+            return;
+        }
+    }
+    kept.push_str(segment);
+}
+
+/// Deletes every match of one filler pattern. A capitalized filler that opened
+/// a sentence hands its capital to the word that takes its place, so
+/// "Um, so I think" becomes "So I think" rather than "so I think".
+fn remove_filler_matches(text: &str, pattern: &Regex) -> String {
+    let mut kept = String::with_capacity(text.len());
+    let mut resume = 0;
+    let mut capital_owed = false;
+
+    for filler in pattern.find_iter(text) {
+        push_restoring_capital(&mut kept, &text[resume..filler.start()], &mut capital_owed);
+        let capitalized = filler.as_str().starts_with(char::is_uppercase);
+        capital_owed |= capitalized && opens_sentence(&kept);
+        resume = filler.end();
+    }
+    push_restoring_capital(&mut kept, &text[resume..], &mut capital_owed);
+
+    kept
+}
+
+/// Removes filler words from transcription output when enabled.
+///
+/// Built-in removal is two-tiered: [`UNIVERSAL_FILLER_WORDS`] apply regardless
+/// of language evidence, while [`gated_filler_words_for_language`] tokens are
+/// only removed when the output language is known. A custom list is an
+/// explicit user override and replaces both tiers without requiring language
+/// evidence. `Some(empty vec)` disables removal, preserving the legacy
+/// power-user setting. The master toggle takes precedence over both built-in
+/// and custom lists.
+///
+/// # Arguments
+/// * `text` - The raw transcription text to filter
+/// * `language` - Evidence for the language of the transcription output
+/// * `custom_filler_words` - Optional user-provided filler word list. `Some(vec)` overrides
+///   language defaults; `Some(empty vec)` disables filtering; `None` uses language defaults.
+/// * `enabled` - Whether filler-word removal is enabled
+///
+/// # Returns
+/// The text with configured filler words removed
+pub fn remove_filler_words(
+    text: &str,
+    language: &OutputLanguageEvidence,
+    custom_filler_words: &Option<Vec<String>>,
+    enabled: bool,
+) -> String {
+    if !enabled {
+        return text.to_string();
+    }
+
+    // Build filler patterns from custom list or the built-in tiers
+    let patterns: Vec<Regex> = match custom_filler_words {
+        Some(words) => words
+            .iter()
+            .filter_map(|word| Regex::new(&format!(r"(?i)\b{}\b[,.]?", regex::escape(word))).ok())
+            .collect(),
+        None => UNIVERSAL_FILLER_WORDS
+            .iter()
+            .chain(
+                language
+                    .language()
+                    .map(gated_filler_words_for_language)
+                    .unwrap_or_default(),
+            )
+            .map(|word| Regex::new(&format!(r"(?i)\b{}\b[,.]?", regex::escape(word))).unwrap())
+            .collect(),
+    };
+
+    // Remove filler words
+    let mut filtered = text.to_string();
+    for pattern in &patterns {
+        filtered = remove_filler_matches(&filtered, pattern);
+    }
+
+    filtered
+}
+
+/// Lead-ins skipped before looking at the first word of a sentence.
+const QUESTION_LEAD_INS: &[&str] = &["so", "and", "but", "okay", "ok", "well", "hey"];
+const QUESTION_BE: &[&str] = &[
+    "is", "are", "was", "were", "am", "isn't", "aren't", "wasn't", "weren't",
+];
+const QUESTION_MODALS: &[&str] = &[
+    "can",
+    "could",
+    "would",
+    "will",
+    "should",
+    "shall",
+    "may",
+    "might",
+    "must",
+    "can't",
+    "couldn't",
+    "wouldn't",
+    "won't",
+    "shouldn't",
+];
+const QUESTION_DO: &[&str] = &["do", "does", "did", "don't", "doesn't", "didn't"];
+const QUESTION_HAVE: &[&str] = &["have", "has", "had", "haven't", "hasn't"];
+const QUESTION_PRONOUNS: &[&str] = &[
+    "i", "you", "he", "she", "it", "we", "they", "this", "that", "these", "those", "there",
+];
+const QUESTION_DETERMINERS: &[&str] = &[
+    "the", "a", "an", "my", "your", "his", "her", "our", "their", "its", "any", "some", "all",
+];
+const QUESTION_WORDS: &[&str] = &[
+    "what", "where", "when", "why", "who", "whom", "whose", "which", "how",
+];
+const QUESTION_CONTRACTIONS: &[&str] = &["what's", "where's", "who's", "how's", "when's", "why's"];
+const QUESTION_AUX: &[&str] = &[
+    "is", "are", "was", "were", "do", "does", "did", "can", "could", "would", "will", "should",
+    "have", "has",
+];
+
+/// Tags that turn a statement into a question when they close it after a comma:
+/// "Then it goes to the next line, if that makes sense."
+const QUESTION_TAGS: &[&str] = &[
+    "if that makes sense",
+    "does that make sense",
+    "make sense",
+    "right",
+    "isn't it",
+    "aren't they",
+    "don't you think",
+    "you know what i mean",
+    "know what i mean",
+    "or not",
+    "correct",
+    "agreed",
+    "sound good",
+    "sounds good",
+    "is that right",
+    "is that okay",
+];
+
+/// Whether a sentence ends in one of [`QUESTION_TAGS`] after a comma.
+fn ends_in_question_tag(sentence: &str) -> bool {
+    sentence.rsplit_once(',').is_some_and(|(_, tail)| {
+        let tail = tail
+            .split_whitespace()
+            .map(|w| {
+                w.trim_matches(|c: char| !c.is_alphanumeric() && c != '\'' && c != '\u{2019}')
+                    .replace('\u{2019}', "'")
+                    .to_lowercase()
+            })
+            .collect::<Vec<_>>()
+            .join(" ");
+        QUESTION_TAGS.contains(&tail.as_str())
+    })
+}
+
+/// Whether one period-terminated English sentence (without its period) reads
+/// as a question by its opening words or its closing tag.
+fn english_sentence_is_question(sentence: &str) -> bool {
+    if ends_in_question_tag(sentence) {
+        return true;
+    }
+    let raw: Vec<&str> = sentence.split_whitespace().collect();
+    let norm: Vec<String> = raw.iter().map(|w| lower_word(w)).collect();
+    let mut i = 0;
+    while i < norm.len() && QUESTION_LEAD_INS.contains(&norm[i].as_str()) {
+        i += 1;
+    }
+    let Some(first) = norm.get(i).map(String::as_str) else {
+        return false;
+    };
+    let next = norm.get(i + 1).map(String::as_str);
+    let is_pronoun = |w: &str| QUESTION_PRONOUNS.contains(&w);
+    let is_det = |w: &str| QUESTION_DETERMINERS.contains(&w);
+    let next_is_name = || {
+        raw.get(i + 1)
+            .and_then(|w| core_word(w).chars().next())
+            .is_some_and(|c| c.is_uppercase())
+    };
+    let Some(next) = next else {
+        return false;
+    };
+
+    if QUESTION_BE.contains(&first) {
+        return is_pronoun(next) || is_det(next) || next_is_name();
+    }
+    if QUESTION_MODALS.contains(&first) {
+        if first == "will" || first == "may" {
+            return is_pronoun(next);
+        }
+        return is_pronoun(next) || is_det(next) || next_is_name();
+    }
+    if QUESTION_DO.contains(&first) {
+        if is_pronoun(next) {
+            return !matches!(next, "it" | "this" | "that");
+        }
+        return is_det(next) && norm.get(i + 2).is_some_and(|w| !w.is_empty());
+    }
+    if QUESTION_HAVE.contains(&first) {
+        return is_pronoun(next) && !matches!(next, "it" | "this" | "that");
+    }
+    if QUESTION_CONTRACTIONS.contains(&first) {
+        return true;
+    }
+    if QUESTION_WORDS.contains(&first) {
+        if QUESTION_AUX.contains(&next) {
+            return true;
+        }
+        match (first, next) {
+            ("how", "about" | "come") | ("what", "about" | "if") | ("why", "not") => return true,
+            _ => {}
+        }
+        // "what time is it", "which one do you want", "how many are there"
+        if matches!(first, "what" | "which" | "whose" | "how") && !is_pronoun(next) && !is_det(next)
+        {
+            return norm
+                .get(i + 2)
+                .is_some_and(|w| QUESTION_AUX.contains(&w.as_str()));
+        }
+    }
+    false
+}
+
+/// Turns a sentence-final "." into "?" when the sentence opens like an
+/// English question. "!", "?" and "..." are left alone; spacing is untouched.
+fn fix_english_questions(text: &str) -> String {
+    let mut out = text.to_string();
+    let chars: Vec<(usize, char)> = text.char_indices().collect();
+    let mut start = 0usize;
+    let mut k = 0usize;
+    while k < chars.len() {
+        let (i, c) = chars[k];
+        if !matches!(c, '.' | '!' | '?') {
+            k += 1;
+            continue;
+        }
+        let mut j = k;
+        while j < chars.len() && matches!(chars[j].1, '.' | '!' | '?') {
+            j += 1;
+        }
+        let mut after = j;
+        while after < chars.len() && matches!(chars[after].1, '"' | '\'' | '\u{201D}' | '\u{2019}')
+        {
+            after += 1;
+        }
+        let boundary = after >= chars.len() || chars[after].1.is_whitespace();
+        if boundary {
+            if j - k == 1 && c == '.' && english_sentence_is_question(&text[start..i]) {
+                out.replace_range(i..i + 1, "?");
+            }
+            start = chars.get(j).map_or(text.len(), |&(b, _)| b);
+        }
+        k = j;
+    }
+    out
+}
+
+/// Applies non-filler transcription cleanup.
+///
+/// Kept separate from [`remove_filler_words`] so disabling filler deletion
+/// does not also disable the existing repeated-word and whitespace cleanup.
+///
+/// `language` is the output language when known; doubled-word cleanup that is
+/// only right for English runs only for "en" and its regional variants.
+pub fn normalize_transcription_output(text: &str, language: Option<&str>) -> String {
+    let english = language.is_some_and(crate::languages::is_english);
+    let mut normalized = join_spelled_letters(&collapse_stutters(text, english));
+    if english {
+        normalized = abbreviate_etcetera(&normalized);
+    }
+
+    // Clean up multiple spaces to single space
+    normalized = MULTI_SPACE_PATTERN
+        .replace_all(&normalized, " ")
+        .to_string();
+
+    // Trim leading/trailing whitespace
+    let normalized = normalized.trim().to_string();
+    if english {
+        fix_english_questions(&normalized)
+    } else {
+        normalized
+    }
+}
+
+/// Verbs and auxiliaries whose presence makes a short dictation a sentence.
+const SENTENCE_VERBS: &[&str] = &[
+    "is", "are", "was", "were", "be", "been", "being", "am", "do", "does", "did", "done", "have",
+    "has", "had", "will", "would", "can", "could", "should", "shall", "may", "might", "must", "go",
+    "goes", "went", "get", "gets", "got", "make", "makes", "made", "need", "needs", "want",
+    "wants", "think", "know", "see", "like", "love", "said", "say", "says",
+];
+
+/// Words that open a clause, so a phrase starting with one is a sentence.
+const SUBJECT_PRONOUNS: &[&str] = &[
+    "i", "you", "he", "she", "we", "they", "it", "this", "that", "there",
+];
+
+/// Drops the closing "." of a dictation that is a name, term or fragment
+/// rather than a sentence ("Comfy UI." becomes "Comfy UI"). Deterministic and
+/// conservative: it applies only to one sentence of at most four words that
+/// has no verb or auxiliary from a short list, no contraction, and does not
+/// open with a subject pronoun. "?", "!", "..." and "\u{2026}" are never touched, and
+/// whitespace after the text stays after it.
+pub fn strip_fragment_period(text: &str) -> String {
+    let body = text.trim_end();
+    let trailing = &text[body.len()..];
+    let Some(core) = body.strip_suffix('.') else {
+        return text.to_string();
+    };
+    if core.ends_with(['.', '\u{2026}']) || core.trim().is_empty() {
+        return text.to_string();
+    }
+    // Any other sentence end: "!", "?", "...", or a "." before a space.
+    let mut chars = core.chars().peekable();
+    while let Some(c) = chars.next() {
+        let ends = match c {
+            '!' | '?' | '\u{2026}' => true,
+            '.' => chars.peek().is_none_or(|n| n.is_whitespace()),
+            _ => false,
+        };
+        if ends {
+            return text.to_string();
+        }
+    }
+    let words: Vec<&str> = core.split_whitespace().collect();
+    if words.is_empty() || words.len() > 4 {
+        return text.to_string();
+    }
+    let lower = core.to_lowercase();
+    let contraction = ["'s", "'re", "'ve", "'ll", "'d", "n't", "'m"]
+        .iter()
+        .any(|c| lower.replace('\u{2019}', "'").contains(c));
+    if contraction {
+        return text.to_string();
+    }
+    let keys: Vec<String> = words.iter().map(|w| build_match_key(w)).collect();
+    if keys.iter().all(|k: &String| k.is_empty())
+        || keys.iter().any(|k| SENTENCE_VERBS.contains(&k.as_str()))
+        || keys
+            .first()
+            .is_some_and(|k| SUBJECT_PRONOUNS.contains(&k.as_str()))
+    {
+        return text.to_string();
+    }
+    format!("{core}{trailing}")
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn closed_compounds_are_listed_words() {
+        use super::is_listed_english_word as w;
+        for ok in [
+            "backfill",
+            "backfills",
+            "offline",
+            "dataset",
+            "frontend",
+            "backend",
+            "workaround",
+        ] {
+            assert!(w(ok), "{ok}");
+        }
+        for no in ["armetrics", "asdfgh"] {
+            assert!(!w(no), "{no}");
+        }
+    }
+
+    #[test]
+    fn normalizing_keeps_line_breaks_and_still_cleans_each_line() {
+        assert_eq!(
+            normalize_transcription_output("Dear Sam,\n\nthe the  trial \nI I I I go", Some("en")),
+            "Dear Sam,\n\nthe trial\nI go"
+        );
+    }
+
+    #[test]
+    fn spelled_letters_join_into_acronyms() {
+        let en = |t: &str| normalize_transcription_output(t, Some("en"));
+        for (i, o) in [
+            (
+                "Just stay home and watch T V.",
+                "Just stay home and watch TV.",
+            ),
+            (
+                "The F B I and the C I A were there.",
+                "The FBI and the CIA were there.",
+            ),
+            ("I love A I tools.", "I love AI tools."),
+            ("We bought two T V s.", "We bought two TVs."),
+            ("The C E O's plan works.", "The CEO's plan works."),
+        ] {
+            assert_eq!(en(i), o);
+        }
+        for same in [
+            "Plan B is fine.",
+            "I am here.",
+            "R and D is next.",
+            "The U.S. team won.",
+        ] {
+            assert_eq!(en(same), same);
+        }
+        assert_eq!(
+            normalize_transcription_output("Ich sehe T V.", Some("de")),
+            "Ich sehe TV."
+        );
+    }
+
+    #[test]
+    fn english_passes_run_for_any_case_of_the_language_code() {
+        for code in ["en", "EN", "En-us", "en_GB"] {
+            assert_eq!(
+                normalize_transcription_output("I need eggs, etcetera.", Some(code)),
+                "I need eggs, etc.",
+                "{code}"
+            );
+        }
+    }
+
+    #[test]
+    fn etcetera_is_abbreviated() {
+        let en = |t: &str| normalize_transcription_output(t, Some("en"));
+        assert_eq!(
+            en("I need eggs, milk, bread, etcetera."),
+            "I need eggs, milk, bread, etc."
+        );
+        assert_eq!(en("Etcetera, etcetera."), "Etc., etc.");
+        assert_eq!(en("apples, et cetera, and more"), "apples, etc., and more");
+        assert_eq!(
+            normalize_transcription_output("und so weiter, etcetera", Some("de")),
+            "und so weiter, etcetera"
+        );
+    }
+
+    #[test]
+    fn english_question_marks_are_restored() {
+        let en = |t: &str| normalize_transcription_output(t, Some("en"));
+        for (i, o) in [
+            (
+                "Is this the restaurant we all ate at one time in DC.",
+                "Is this the restaurant we all ate at one time in DC?",
+            ),
+            (
+                "Okay, cool. Can you send it to me.",
+                "Okay, cool. Can you send it to me?",
+            ),
+            (
+                "Do you know where it is. I lost it.",
+                "Do you know where it is? I lost it.",
+            ),
+            ("What time is it.", "What time is it?"),
+            ("How about tomorrow.", "How about tomorrow?"),
+            ("So what do you think.", "So what do you think?"),
+            (
+                "Then it can go from left to right as it goes to the next line, if that makes sense.",
+                "Then it can go from left to right as it goes to the next line, if that makes sense?",
+            ),
+            ("We meet at five, sounds good.", "We meet at five, sounds good?"),
+            ("It's cold out, isn't it.", "It's cold out, isn't it?"),
+        ] {
+            assert_eq!(en(i), o);
+        }
+        for same in [
+            "When I got home, I ate.",
+            "What a day.",
+            "How nice.",
+            "Do it now.",
+            "Have a good day.",
+            "Will Smith is here.",
+            "Where we went was great.",
+            "I understand this.",
+            "Okay, cool. I understand this.",
+            "Is it working!",
+            "Is it...",
+            "Did that.",
+            "Okay.",
+            "That makes sense.",
+            "If that makes sense, do it.",
+            "Turn right.",
+            "I was tired, you know.",
+        ] {
+            assert_eq!(en(same), same);
+        }
+        assert_eq!(
+            normalize_transcription_output("Is this it.", Some("de")),
+            "Is this it."
+        );
+    }
+    use super::*;
+
+    fn fuzzy(text: &str, words: &[String], threshold: f64) -> String {
+        apply_custom_words(text, words, threshold, None, &[]).0
+    }
+
+    /// Exercise the complete cleanup sequence with an explicitly selected
+    /// language. Individual tests below predate the split between filler
+    /// removal and non-filler normalization.
+    fn filter_transcription_output(
+        text: &str,
+        language: &str,
+        custom_filler_words: &Option<Vec<String>>,
+    ) -> String {
+        let language = OutputLanguageEvidence::UserSelected(language.to_string());
+        let filtered = remove_filler_words(text, &language, custom_filler_words, true);
+        normalize_transcription_output(&filtered, language.language())
+    }
+
+    #[test]
+    fn english_never_doubled_words_collapse() {
+        for (input, expected) in [
+            (
+                "Is this the restaurant we all ate at at one time in DC?",
+                "Is this the restaurant we all ate at one time in DC?",
+            ),
+            ("I went to the the store", "I went to the store"),
+            ("The the plan", "The plan"),
+        ] {
+            assert_eq!(filter_transcription_output(input, "en", &None), expected);
+        }
+    }
+
+    #[test]
+    fn english_real_doubles_stay() {
+        for input in [
+            "no no is fine",
+            "I know that that is true",
+            "she had had enough",
+            "very very good",
+            "bye bye",
+            "log in in the settings",
+            "turn it on on Monday",
+            "look at, at least, this",
+        ] {
+            assert_eq!(filter_transcription_output(input, "en", &None), input);
+        }
+    }
+
+    #[test]
+    fn other_languages_keep_doubled_words() {
+        assert_eq!(
+            filter_transcription_output("ich weiss das das stimmt", "de", &None),
+            "ich weiss das das stimmt"
+        );
+        assert_eq!(
+            filter_transcription_output("the the plan", "de", &None),
+            "the the plan"
+        );
+    }
+
+    #[test]
+    fn test_apply_custom_words_exact_match() {
+        let text = "hello world";
+        let custom_words = vec!["Hello".to_string(), "World".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert_eq!(result, "Hello World");
+    }
+
+    #[test]
+    fn test_apply_custom_words_fuzzy_match() {
+        let text = "helo wrold";
+        let custom_words = vec!["hello".to_string(), "world".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert_eq!(result, "hello world");
+    }
+
+    #[test]
+    fn common_words_are_not_replaced_by_terms() {
+        let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            fuzzy("add some grease", &words(&["PostgreSQL"]), 0.18),
+            "add some grease"
+        );
+        assert_eq!(
+            fuzzy("the stand is empty", &words(&["Zustand"]), 0.18),
+            "the stand is empty"
+        );
+        // Near-matches that the fuzzy pass accepted before the guard existed.
+        assert_eq!(
+            fuzzy("add some grease", &words(&["Gryss"]), 0.18),
+            "add some grease"
+        );
+        assert_eq!(
+            fuzzy("the stand is empty", &words(&["Stend"]), 0.18),
+            "the stand is empty"
+        );
+        assert_eq!(
+            fuzzy("a cloud of dust", &words(&["Clod"]), 0.18),
+            "a cloud of dust"
+        );
+    }
+
+    #[test]
+    fn misspellings_still_correct_to_terms() {
+        let words = |w: &[&str]| w.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(
+            fuzzy("we use postgress daily", &words(&["PostgreSQL"]), 0.18),
+            "we use PostgreSQL daily"
+        );
+        assert_eq!(
+            fuzzy("run kubernetis here", &words(&["Kubernetes"]), 0.18),
+            "run Kubernetes here"
+        );
+    }
+
+    #[test]
+    fn exact_common_word_match_takes_term_casing() {
+        let words = vec!["Cloud".to_string()];
+        assert_eq!(
+            fuzzy("deploy to the cloud", &words, 0.18),
+            "deploy to the Cloud"
+        );
+    }
+
+    #[test]
+    fn test_preserve_case_pattern() {
+        assert_eq!(preserve_case_pattern("HELLO", "world"), "WORLD");
+        assert_eq!(preserve_case_pattern("Hello", "world"), "World");
+        assert_eq!(preserve_case_pattern("hello", "WORLD"), "WORLD");
+    }
+
+    #[test]
+    fn split_merged_words_survives_punctuation_only_tokens() {
+        for input in [
+            ".",
+            "...",
+            "?",
+            "Wait … what? Yes ¿ that one.",
+            "space before , comma and before . period",
+            "what ? really ! yes .",
+        ] {
+            let (out, changes) = split_merged_words(input, &[], &[]);
+            assert_eq!(out, input, "{input:?}");
+            assert!(changes.is_empty(), "{input:?}");
+        }
+        let (out, _) = split_merged_words("? BookRed ...", &[], &[]);
+        assert_eq!(out, "? Book Red ...");
+    }
+
+    #[test]
+    fn test_extract_punctuation() {
+        assert_eq!(extract_punctuation("hello"), ("", ""));
+        assert_eq!(extract_punctuation("!hello?"), ("!", "?"));
+        assert_eq!(extract_punctuation("...hello..."), ("...", "..."));
+        assert_eq!(extract_punctuation("..."), ("...", ""));
+        assert_eq!(extract_punctuation("?"), ("?", ""));
+    }
+
+    #[test]
+    fn test_extract_punctuation_uses_unicode_boundaries() {
+        assert_eq!(extract_punctuation("你好。"), ("", "。"));
+        assert_eq!(extract_punctuation("「你好」"), ("「", "」"));
+        assert_eq!(extract_punctuation("你好！"), ("", "！"));
+    }
+
+    #[test]
+    fn test_empty_custom_words() {
+        let text = "hello world";
+        let custom_words = vec![];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert_eq!(result, "hello world");
+    }
+
+    #[test]
+    fn test_filter_filler_words() {
+        let text = "So uhm I was thinking uh about this";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "So I was thinking about this");
+    }
+
+    #[test]
+    fn test_filter_filler_words_case_insensitive() {
+        let text = "UHM this is UH a test";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "This is a test");
+    }
+
+    #[test]
+    fn test_filter_filler_words_with_punctuation() {
+        let text = "Well, uhm, I think, uh. that's right";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "Well, I think, that's right");
+    }
+
+    #[test]
+    fn test_filter_cleans_whitespace() {
+        let text = "Hello    world   test";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "Hello world test");
+    }
+
+    #[test]
+    fn test_filter_trims() {
+        let text = "  Hello world  ";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "Hello world");
+    }
+
+    #[test]
+    fn test_filter_combined() {
+        let text = "  Uhm, so I was, uh, thinking about this  ";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "So I was, thinking about this");
+    }
+
+    #[test]
+    fn test_filter_leading_filler_keeps_sentence_capital() {
+        let result = filter_transcription_output("Um, so I think we should ship it.", "en", &None);
+        assert_eq!(result, "So I think we should ship it.");
+
+        let result = filter_transcription_output("That works. Um, let me check.", "en", &None);
+        assert_eq!(result, "That works. Let me check.");
+
+        // Mid-sentence there is no capital to hand over.
+        let result = filter_transcription_output("He said, Um, not today.", "en", &None);
+        assert_eq!(result, "He said, not today.");
+    }
+
+    #[test]
+    fn test_filter_preserves_valid_text() {
+        let text = "This is a completely normal sentence.";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "This is a completely normal sentence.");
+    }
+
+    #[test]
+    fn test_filter_stutter_collapse() {
+        let text = "w wh wh wh wh wh wh wh wh wh why";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "w wh why");
+    }
+
+    #[test]
+    fn test_filter_stutter_short_words() {
+        let text = "I I I I think so so so so";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "I think so");
+    }
+
+    #[test]
+    fn test_filter_stutter_longer_words() {
+        let text = "Check data doc doc doc doc documentation.";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "Check data doc documentation.");
+    }
+
+    #[test]
+    fn test_filter_stutter_mixed_case() {
+        let text = "No NO no NO no";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "No");
+    }
+
+    #[test]
+    fn test_filter_stutter_preserves_two_repetitions() {
+        let text = "no no is fine";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "no no is fine");
+    }
+
+    #[test]
+    fn test_filter_english_removes_um() {
+        let text = "um I think um this is good";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "I think this is good");
+    }
+
+    #[test]
+    fn test_filter_portuguese_preserves_um() {
+        // "um" means "a/an" in Portuguese
+        let text = "um gato bonito";
+        let result = filter_transcription_output(text, "pt", &None);
+        assert_eq!(result, "um gato bonito");
+    }
+
+    #[test]
+    fn test_filter_spanish_preserves_ha() {
+        // "ha" means "has" in Spanish
+        let text = "ha sido un buen día";
+        let result = filter_transcription_output(text, "es", &None);
+        assert_eq!(result, "ha sido un buen día");
+    }
+
+    #[test]
+    fn test_filter_language_code_with_region() {
+        // "pt-BR" should normalize to "pt"
+        let text = "um gato bonito";
+        let result = filter_transcription_output(text, "pt-BR", &None);
+        assert_eq!(result, "um gato bonito");
+    }
+
+    #[test]
+    fn test_filter_custom_filler_words_override() {
+        let custom = Some(vec!["okay".to_string(), "right".to_string()]);
+        let text = "okay so I think right this works";
+        let result = filter_transcription_output(text, "en", &custom);
+        assert_eq!(result, "so I think this works");
+    }
+
+    #[test]
+    fn test_filter_custom_filler_words_empty_disables() {
+        let custom = Some(vec![]);
+        let text = "So uhm I was thinking uh about this";
+        let result = filter_transcription_output(text, "en", &custom);
+        // No filler words removed since custom list is empty
+        assert_eq!(result, "So uhm I was thinking uh about this");
+    }
+
+    #[test]
+    fn test_filter_unknown_language_still_removes_universal_fillers() {
+        let text = "uh I think uhm this works";
+        let result = filter_transcription_output(text, "xx", &None);
+        assert_eq!(result, "I think this works");
+    }
+
+    #[test]
+    fn test_filter_unknown_language_does_not_remove_um() {
+        let text = "um I think this works";
+        let result = filter_transcription_output(text, "xx", &None);
+        assert_eq!(result, "um I think this works");
+    }
+
+    #[test]
+    fn test_filter_unknown_evidence_removes_universal_keeps_gated() {
+        let filtered = remove_filler_words(
+            "uhh bueno hmm creo que um ha llegado",
+            &OutputLanguageEvidence::Unknown,
+            &None,
+            true,
+        );
+        assert_eq!(
+            normalize_transcription_output(&filtered, None),
+            "bueno creo que um ha llegado"
+        );
+
+        let cyrillic = remove_filler_words(
+            "хм я думаю ммм это работает",
+            &OutputLanguageEvidence::Unknown,
+            &None,
+            true,
+        );
+        assert_eq!(
+            normalize_transcription_output(&cyrillic, None),
+            "я думаю это работает"
+        );
+    }
+
+    #[test]
+    fn test_filter_german_gated_fillers_require_evidence() {
+        let text = "äh ich glaube ähm das passt";
+
+        let unknown = remove_filler_words(text, &OutputLanguageEvidence::Unknown, &None, true);
+        assert_eq!(normalize_transcription_output(&unknown, None), text);
+
+        let result = filter_transcription_output(text, "de", &None);
+        assert_eq!(result, "ich glaube das passt");
+    }
+
+    #[test]
+    fn test_filter_preserves_millimetre_unit() {
+        // "mm" was removed from the filler lists because it eats units.
+        let text = "the screw is 5 mm long";
+        let result = filter_transcription_output(text, "en", &None);
+        assert_eq!(result, "the screw is 5 mm long");
+    }
+
+    #[test]
+    fn test_filter_detected_evidence_unlocks_gated_fillers() {
+        let model = remove_filler_words(
+            "um I think this works",
+            &OutputLanguageEvidence::ModelDetected("en".to_string()),
+            &None,
+            true,
+        );
+        assert_eq!(
+            normalize_transcription_output(&model, None),
+            "I think this works"
+        );
+
+        let text = remove_filler_words(
+            "euh je pense que ça marche",
+            &OutputLanguageEvidence::TextDetected("fr".to_string()),
+            &None,
+            true,
+        );
+        assert_eq!(
+            normalize_transcription_output(&text, None),
+            "je pense que ça marche"
+        );
+    }
+
+    #[test]
+    fn test_filter_master_toggle_disables_custom_and_builtin_removal() {
+        let text = "um customword I think";
+        let language = OutputLanguageEvidence::UserSelected("en".to_string());
+        let custom = Some(vec!["customword".to_string()]);
+
+        let result = remove_filler_words(text, &language, &custom, false);
+
+        assert_eq!(result, text);
+    }
+
+    #[test]
+    fn test_filter_custom_words_apply_without_language_evidence() {
+        let custom = Some(vec!["customword".to_string()]);
+        let text = "customword should be removed but um should remain";
+
+        let filtered = remove_filler_words(text, &OutputLanguageEvidence::Unknown, &custom, true);
+        let result = normalize_transcription_output(&filtered, None);
+
+        assert_eq!(result, "should be removed but um should remain");
+    }
+
+    #[test]
+    fn test_apply_custom_words_ngram_two_words() {
+        let text = "il cui nome è Charge B, che permette";
+        let custom_words = vec!["ChargeBee".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert!(result.contains("ChargeBee,"), "unexpected result: {result}");
+        assert!(!result.contains("Charge B"));
+    }
+
+    #[test]
+    fn test_apply_custom_words_ngram_three_words() {
+        let text = "use Web R T C for this";
+        let custom_words = vec!["WebRTC".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert!(result.contains("WebRTC"));
+    }
+
+    #[test]
+    fn test_apply_custom_words_prefers_longer_ngram() {
+        let text = "Git Hub API model";
+        let custom_words = vec!["GitHub".to_string(), "API".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert_eq!(result, "GitHub API model");
+    }
+
+    #[test]
+    fn test_apply_custom_words_ngram_preserves_case() {
+        let text = "CHARGE B is great";
+        let custom_words = vec!["ChargeBee".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert!(result.contains("CHARGEBEE"));
+    }
+
+    #[test]
+    fn test_apply_custom_words_ngram_with_spaces_in_custom() {
+        // Custom word with space should also match against split words
+        let text = "using Mac Book Pro";
+        let custom_words = vec!["MacBook Pro".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert_eq!(result, "using MacBook Pro");
+    }
+
+    #[test]
+    fn test_apply_custom_words_trailing_number_not_doubled() {
+        // Verify that trailing non-alpha chars (like numbers) aren't double-counted
+        // between build_ngram stripping them and extract_punctuation capturing them
+        let text = "use USB3 for this";
+        let custom_words = vec!["USB-3".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        // Should NOT produce "USB-33" (double-counting the trailing 4)
+        assert!(
+            !result.contains("USB-33"),
+            "got double-counted result: {}",
+            result
+        );
+    }
+
+    #[test]
+    fn test_apply_custom_words_matches_ampersand_word() {
+        let text = "send it to RD for review";
+        let custom_words = vec!["R&D".to_string()];
+        let result = fuzzy(text, &custom_words, 0.18);
+        assert_eq!(result, "send it to R&D for review");
+    }
+
+    #[test]
+    fn test_apply_custom_words_matches_spoken_ampersand_word() {
+        let text = "send it to R and D for review";
+        let custom_words = vec!["R&D".to_string()];
+        let result = fuzzy(text, &custom_words, 0.18);
+        assert_eq!(result, "send it to R&D for review");
+    }
+
+    #[test]
+    fn test_apply_custom_words_preserves_ampersand_word() {
+        let text = "send it to R&D for review";
+        let custom_words = vec!["R&D".to_string()];
+        let result = fuzzy(text, &custom_words, 0.18);
+        assert_eq!(result, "send it to R&D for review");
+    }
+
+    #[test]
+    fn test_apply_custom_words_handles_unicode_punctuation() {
+        let text = "「Ghostwritr。」";
+        let custom_words = vec!["Ghostwriter".to_string()];
+        let result = fuzzy(text, &custom_words, 0.5);
+        assert_eq!(result, "「Ghostwriter。」");
+    }
+
+    #[test]
+    fn test_apply_custom_words_skips_cjk_fuzzy_matching() {
+        let text = "你好。";
+        let custom_words = vec!["你号".to_string()];
+        let result = fuzzy(text, &custom_words, 1.0);
+        assert_eq!(result, text);
+    }
+
+    fn alias(word: &str, heard: &[&str]) -> WordAlias {
+        WordAlias {
+            word: word.to_string(),
+            heard: heard.iter().map(|h| h.to_string()).collect(),
+            replace: Some(AliasReplace::Always),
+        }
+    }
+
+    fn swap(heard: &str, word: &str) -> BlockedSwap {
+        BlockedSwap {
+            heard: heard.to_string(),
+            word: word.to_string(),
+        }
+    }
+
+    #[test]
+    fn alias_matches_multi_word_phrase_and_keeps_punctuation() {
+        let aliases = [alias("Kubernetes", &["cooper netties"])];
+        let (text, changes) =
+            apply_word_aliases("we run Cooper Netties, daily", &aliases, &[], None);
+        assert_eq!(text, "we run Kubernetes, daily");
+        assert_eq!(
+            changes,
+            vec![WordChange {
+                from: "Cooper Netties".to_string(),
+                to: "Kubernetes".to_string(),
+                kind: ChangeKind::Alias,
+            }]
+        );
+    }
+
+    #[test]
+    fn every_heard_variant_becomes_the_one_word() {
+        let aliases = [alias("Kubernetes", &["cooper netties", "cube or nettys"])];
+        let (text, _) = apply_word_aliases(
+            "Cooper Netties today, cube or nettys tomorrow",
+            &aliases,
+            &[],
+            None,
+        );
+        assert_eq!(text, "Kubernetes today, Kubernetes tomorrow");
+    }
+
+    #[test]
+    fn alias_keeps_whitespace_and_unrelated_words() {
+        let aliases = [alias("PostgreSQL", &["post grass"])];
+        let (text, changes) = apply_word_aliases(
+            "the  post office\nand post grass  rock",
+            &aliases,
+            &[],
+            None,
+        );
+        assert_eq!(text, "the  post office\nand PostgreSQL  rock");
+        assert_eq!(changes.len(), 1);
+        let (same, none) = apply_word_aliases("post office grass", &aliases, &[], None);
+        assert_eq!(same, "post office grass");
+        assert!(none.is_empty());
+    }
+
+    #[test]
+    fn fuzzy_pass_keeps_the_word_before_a_term() {
+        let words = vec!["Charlestown".to_string(), "Montfichet".to_string()];
+        for (input, expected) in [
+            ("the teacher in charlestown", "the teacher in Charlestown"),
+            ("cried a montfichet", "cried a Montfichet"),
+        ] {
+            let (text, _) = apply_custom_words(input, &words, 0.18, None, &[]);
+            assert_eq!(text, expected);
+        }
+        // A term that really spans an ordinary word still matches it.
+        let joined = vec!["ChargeBee".to_string()];
+        let (text, _) = apply_custom_words("we use Charge Bee", &joined, 0.18, None, &[]);
+        assert_eq!(text, "we use ChargeBee");
+    }
+
+    #[test]
+    fn everyday_phrase_needs_every_word_common() {
+        assert!(is_everyday_phrase("any one"));
+        assert!(is_everyday_phrase("post-office"));
+        assert!(!is_everyday_phrase("cube or net"));
+        assert!(!is_everyday_phrase("cooper netties"));
+        assert!(!is_everyday_phrase("shiv on"));
+        assert!(!is_everyday_phrase("b"));
+        assert!(!is_everyday_phrase("  "));
+    }
+
+    #[test]
+    fn alias_matches_hyphenated_output_but_not_joined_words() {
+        let aliases = [
+            alias("PostgreSQL", &["post grass"]),
+            alias("X", &["any one"]),
+        ];
+        let (text, changes) = apply_word_aliases("ran post-grass. anyone?", &aliases, &[], None);
+        assert_eq!(text, "ran PostgreSQL. anyone?");
+        assert_eq!(changes.len(), 1);
+        assert_eq!(changes[0].from, "post-grass");
+        let hyphen_heard = [alias("PostgreSQL", &["post-grass"])];
+        let (spaced, _) = apply_word_aliases("ran post grass today", &hyphen_heard, &[], None);
+        assert_eq!(spaced, "ran PostgreSQL today");
+    }
+
+    #[test]
+    fn alias_does_not_cross_punctuation_inside_the_phrase() {
+        let aliases = [alias("PostgreSQL", &["post grass"])];
+        let (text, changes) = apply_word_aliases("post, grass", &aliases, &[], None);
+        assert_eq!(text, "post, grass");
+        assert!(changes.is_empty());
+    }
+
+    #[test]
+    fn alias_spelling_is_authoritative_and_lowercase_words_take_the_case() {
+        let aliases = [
+            alias("PostgreSQL", &["post grass"]),
+            alias("kubectl", &["cube cuddle"]),
+        ];
+        assert_eq!(
+            apply_word_aliases("POST GRASS", &aliases, &[], None).0,
+            "PostgreSQL"
+        );
+        assert_eq!(
+            apply_word_aliases("Cube cuddle apply", &aliases, &[], None).0,
+            "Kubectl apply"
+        );
+        assert_eq!(
+            apply_word_aliases("run cube cuddle now", &aliases, &[], None).0,
+            "run kubectl now"
+        );
+        assert_eq!(
+            apply_word_aliases("CUBE CUDDLE", &aliases, &[], None).0,
+            "KUBECTL"
+        );
+    }
+
+    #[test]
+    fn alias_longest_phrase_wins() {
+        let aliases = [
+            alias("Netties", &["netties"]),
+            alias("Kubernetes", &["cooper netties"]),
+        ];
+        assert_eq!(
+            apply_word_aliases("cooper netties", &aliases, &[], None).0,
+            "Kubernetes"
+        );
+    }
+
+    #[test]
+    fn alias_skips_blocked_pairs() {
+        let aliases = [alias("PostgreSQL", &["post grass"])];
+        let blocked = [swap("Post Grass", "postgresql")];
+        let (text, changes) = apply_word_aliases("use post grass", &aliases, &blocked, None);
+        assert_eq!(text, "use post grass");
+        assert!(changes.is_empty());
+    }
+
+    #[test]
+    fn when_unsure_alias_needs_every_word_flagged() {
+        let mut a = alias("Kubernetes", &["cooper netties"]);
+        a.replace = Some(AliasReplace::WhenUnsure);
+        let aliases = [a];
+        let text = "we run cooper netties now";
+        let flagged = [false, false, true, true, false];
+        assert_eq!(
+            apply_word_aliases(text, &aliases, &[], Some(&flagged)).0,
+            "we run Kubernetes now"
+        );
+        let partial = [false, false, true, false, false];
+        assert_eq!(
+            apply_word_aliases(text, &aliases, &[], Some(&partial)).0,
+            text
+        );
+        let none = [false; 5];
+        assert_eq!(apply_word_aliases(text, &aliases, &[], Some(&none)).0, text);
+        assert_eq!(apply_word_aliases(text, &aliases, &[], None).0, text);
+        assert_eq!(apply_word_aliases(text, &aliases, &[], Some(&[])).0, text);
+    }
+
+    #[test]
+    fn always_alias_ignores_flags() {
+        let aliases = [alias("Kubernetes", &["cooper netties"])];
+        let text = "we run cooper netties now";
+        let none = [false; 5];
+        assert_eq!(
+            apply_word_aliases(text, &aliases, &[], Some(&none)).0,
+            "we run Kubernetes now"
+        );
+        assert_eq!(
+            apply_word_aliases(text, &aliases, &[], None).0,
+            "we run Kubernetes now"
+        );
+    }
+
+    #[test]
+    fn replace_mode_defaults_from_each_heard_phrase() {
+        let mut everyday = alias("Kubernetes", &["any one"]);
+        assert!(is_everyday_phrase("any one"));
+        everyday.replace = None;
+        assert_eq!(everyday.replace_for("any one"), AliasReplace::WhenUnsure);
+        let mut odd = alias("Kubernetes", &["cooper netties"]);
+        assert!(!is_everyday_phrase("cooper netties"));
+        odd.replace = None;
+        assert_eq!(odd.replace_for("cooper netties"), AliasReplace::Always);
+        everyday.replace = Some(AliasReplace::Always);
+        assert_eq!(everyday.replace_for("any one"), AliasReplace::Always);
+        odd.replace = Some(AliasReplace::WhenUnsure);
+        assert_eq!(odd.replace_for("cooper netties"), AliasReplace::WhenUnsure);
+    }
+
+    #[test]
+    fn an_everyday_form_does_not_hold_back_the_entry_s_other_forms() {
+        // The model was sure of every word (no unsure flags).
+        let mut both = alias("Kubernetes", &["any one", "coopernetties", "cube or net"]);
+        both.replace = None;
+        let aliases = vec![both];
+        let sure = [false; 8];
+        for (text, want) in [
+            ("we run coopernetties now", "we run Kubernetes now"),
+            ("we run cube or net now", "we run Kubernetes now"),
+            ("we run any one now", "we run any one now"),
+        ] {
+            let flags = &sure[..text.split_whitespace().count()];
+            assert_eq!(apply_word_aliases(text, &aliases, &[], Some(flags)).0, want);
+        }
+    }
+
+    #[test]
+    fn fuzzy_reports_its_changes() {
+        let words = vec!["PostgreSQL".to_string()];
+        let (text, changes) = apply_custom_words("we use postgress daily", &words, 0.18, None, &[]);
+        assert_eq!(text, "we use PostgreSQL daily");
+        assert_eq!(
+            changes,
+            vec![WordChange {
+                from: "postgress".to_string(),
+                to: "PostgreSQL".to_string(),
+                kind: ChangeKind::CloseMatch,
+            }]
+        );
+    }
+
+    #[test]
+    fn fuzzy_returns_untouched_text_when_nothing_changes() {
+        let words = vec!["PostgreSQL".to_string()];
+        let (text, changes) = apply_custom_words("nothing  to\nchange", &words, 0.18, None, &[]);
+        assert_eq!(text, "nothing  to\nchange");
+        assert!(changes.is_empty());
+    }
+
+    #[test]
+    fn fuzzy_only_changes_eligible_words() {
+        let words = vec!["PostgreSQL".to_string()];
+        let text = "we use postgress daily";
+        let none = [false; 4];
+        assert_eq!(
+            apply_custom_words(text, &words, 0.18, Some(&none), &[]).0,
+            text
+        );
+        let some = [false, false, true, false];
+        assert_eq!(
+            apply_custom_words(text, &words, 0.18, Some(&some), &[]).0,
+            "we use PostgreSQL daily"
+        );
+        // A short slice leaves the rest ineligible.
+        assert_eq!(
+            apply_custom_words(text, &words, 0.18, Some(&[false]), &[]).0,
+            text
+        );
+    }
+
+    #[test]
+    fn fuzzy_ngram_needs_every_word_eligible() {
+        let words = vec!["ChargeBee".to_string()];
+        let text = "we use Charge B daily";
+        let half = [false, false, true, false, false];
+        assert_eq!(
+            apply_custom_words(text, &words, 0.5, Some(&half), &[]).0,
+            text
+        );
+        let both = [false, false, true, true, false];
+        assert_eq!(
+            apply_custom_words(text, &words, 0.5, Some(&both), &[]).0,
+            "we use ChargeBee daily"
+        );
+    }
+
+    #[test]
+    fn fuzzy_skips_blocked_pairs() {
+        let words = vec!["PostgreSQL".to_string()];
+        let blocked = [swap("postgress", "PostgreSQL")];
+        let (text, changes) =
+            apply_custom_words("we use postgress daily", &words, 0.18, None, &blocked);
+        assert_eq!(text, "we use postgress daily");
+        assert!(changes.is_empty());
+    }
+
+    fn token(text: &str, p: f32, word_index: i32) -> Token {
+        Token {
+            text: text.to_string(),
+            p,
+            word_index,
+            ..Default::default()
+        }
+    }
+
+    fn word(text: &str, first_token: i32, n_tokens: i32) -> Word {
+        Word {
+            text: text.to_string(),
+            first_token,
+            n_tokens,
+            ..Default::default()
+        }
+    }
+
+    fn conf(key: &str, p: f32) -> WordConfidence {
+        WordConfidence {
+            key: key.to_string(),
+            p,
+        }
+    }
+
+    #[test]
+    fn word_confidence_is_the_lowest_token_probability() {
+        let tokens = vec![
+            token(" post", 0.9, 0),
+            token("gress", 0.3, 0),
+            token(" daily", 0.95, 1),
+        ];
+        let words = vec![word("postgress", 0, 2), word("daily.", 2, 1)];
+        let out = word_confidences(&words, &tokens);
+        assert_eq!(out, vec![conf("postgress", 0.3), conf("daily", 0.95)]);
+    }
+
+    #[test]
+    fn word_confidence_is_nan_when_any_token_has_none() {
+        let tokens = vec![token("a", 0.9, 0), token("b", f32::NAN, 0)];
+        let out = word_confidences(&[word("ab", 0, 2)], &tokens);
+        assert_eq!(out.len(), 1);
+        assert!(out[0].p.is_nan());
+        // A word pointing outside the tokens is unknown, not a panic.
+        let out = word_confidences(&[word("zz", 5, 2)], &tokens);
+        assert!(out[0].p.is_nan());
+    }
+
+    #[test]
+    fn word_confidence_groups_tokens_without_word_rows() {
+        let tokens = vec![
+            token(" post", 0.8, 0),
+            token("gress", 0.2, 0),
+            token(" daily", 0.9, 1),
+        ];
+        let out = word_confidences(&[], &tokens);
+        assert_eq!(out, vec![conf("postgress", 0.2), conf("daily", 0.9)]);
+        assert!(word_confidences(&[], &[]).is_empty());
+    }
+
+    #[test]
+    fn alignment_pairs_words_in_order() {
+        let c = [conf("we", 0.9), conf("use", 0.8), conf("postgress", 0.2)];
+        let got = align_confidences(&["We", "use", "postgress."], &c);
+        assert_eq!(got, vec![Some(0.9), Some(0.8), Some(0.2)]);
+    }
+
+    #[test]
+    fn alignment_marks_misaligned_and_nan_words_unknown() {
+        // The text gained a word the model never wrote ("Kubernetes").
+        let c = [conf("we", 0.9), conf("run", f32::NAN), conf("daily", 0.7)];
+        let got = align_confidences(&["we", "run", "Kubernetes", "daily"], &c);
+        assert_eq!(got, vec![Some(0.9), None, None, Some(0.7)]);
+        // Nothing to align with.
+        assert_eq!(align_confidences(&["a", "b"], &[]), vec![None, None]);
+        // Punctuation-only words are unknown and do not consume a row.
+        assert_eq!(
+            align_confidences(&["--", "ok"], &[conf("ok", 0.4)]),
+            vec![None, Some(0.4)]
+        );
+    }
+
+    #[test]
+    fn unsure_flags_follow_confidence_and_prompting() {
+        let c = [conf("we", 0.95), conf("use", 0.2)];
+        // Known confidences decide, whether or not the model was prompted.
+        assert_eq!(unsure_word_flags("we use", &c, true), vec![false, true]);
+        assert_eq!(unsure_word_flags("we use", &c, false), vec![false, true]);
+        // Unknown words are checked only when the model was not prompted.
+        assert_eq!(unsure_word_flags("we use", &[], true), vec![false, false]);
+        assert_eq!(unsure_word_flags("we use", &[], false), vec![true, true]);
+    }
+}
+
+#[cfg(test)]
+mod term_spelling_tests {
+    use super::*;
+
+    fn terms(words: &[&str]) -> Vec<String> {
+        words.iter().map(|w| w.to_string()).collect()
+    }
+
+    #[test]
+    fn spaced_words_take_the_terms_spelling() {
+        let (out, ch) = apply_term_spelling("night owl labs", &terms(&["Night Owl Labs"]), &[]);
+        assert_eq!(out, "Night Owl Labs");
+        assert_eq!(ch.len(), 1);
+        assert_eq!(ch[0].kind, ChangeKind::CloseMatch);
+    }
+
+    #[test]
+    fn joined_word_and_trailing_punctuation() {
+        let (out, _) = apply_term_spelling("nightowl labs.", &terms(&["Night Owl Labs"]), &[]);
+        assert_eq!(out, "Night Owl Labs.");
+    }
+
+    #[test]
+    fn common_word_left_alone() {
+        let (out, ch) = apply_term_spelling("the signal was weak", &terms(&["Signal"]), &[]);
+        assert_eq!(out, "the signal was weak");
+        assert!(ch.is_empty());
+    }
+
+    #[test]
+    fn internal_capital_term_applies() {
+        let (out, _) = apply_term_spelling("my iphone", &terms(&["iPhone"]), &[]);
+        assert_eq!(out, "my iPhone");
+    }
+
+    #[test]
+    fn already_correct_records_nothing() {
+        let (out, ch) = apply_term_spelling("We use Kubernetes.", &terms(&["Kubernetes"]), &[]);
+        assert_eq!(out, "We use Kubernetes.");
+        assert!(ch.is_empty());
+    }
+
+    #[test]
+    fn blocked_swap_respected() {
+        let blocked = vec![BlockedSwap {
+            heard: "kubernetes".to_string(),
+            word: "Kubernetes".to_string(),
+        }];
+        let (out, ch) = apply_term_spelling("kubernetes", &terms(&["Kubernetes"]), &blocked);
+        assert_eq!(out, "kubernetes");
+        assert!(ch.is_empty());
+    }
+
+    #[test]
+    fn only_matching_words_inside_a_phrase_change() {
+        let (out, _) = apply_term_spelling(
+            "we met at night owl labs yesterday, ok",
+            &terms(&["Night Owl Labs"]),
+            &[],
+        );
+        assert_eq!(out, "we met at Night Owl Labs yesterday, ok");
+    }
+}
+
+#[cfg(test)]
+mod split_merged_words_tests {
+    use super::*;
+
+    fn keep(words: &[&str]) -> Vec<String> {
+        words.iter().map(|w| w.to_string()).collect()
+    }
+
+    #[test]
+    fn splits_two_glued_words() {
+        let (out, ch) = split_merged_words("The BookRed Archive stalled", &[], &[]);
+        assert_eq!(out, "The Book Red Archive stalled");
+        assert_eq!(ch.len(), 1);
+        assert_eq!(ch[0].from, "BookRed");
+        assert_eq!(ch[0].to, "Book Red");
+    }
+
+    #[test]
+    fn leaves_brands_and_kept_words() {
+        for (text, k) in [
+            ("Watch it on YouTube.", vec![]),
+            ("I use QuillDesk", keep(&["QuillDesk"])),
+            ("BookRed", keep(&["BookRed"])),
+            ("BookRed", keep(&["Book Red"])),
+        ] {
+            let (out, ch) = split_merged_words(text, &k, &[]);
+            assert_eq!(out, text);
+            assert!(ch.is_empty());
+        }
+    }
+
+    #[test]
+    fn leaves_other_shapes() {
+        let text = "iPhone WebRTC JavaFX snake_case ZorbRed Book2Red";
+        let (out, ch) = split_merged_words(text, &[], &[]);
+        assert_eq!(out, text);
+        assert!(ch.is_empty());
+    }
+
+    #[test]
+    fn keeps_punctuation() {
+        let (out, _) = split_merged_words("(BookRed),", &[], &[]);
+        assert_eq!(out, "(Book Red),");
+    }
+
+    #[test]
+    fn respects_blocked_swaps() {
+        let blocked = vec![BlockedSwap {
+            heard: "BookRed".to_string(),
+            word: "Book Red".to_string(),
+        }];
+        let (out, ch) = split_merged_words("The BookRed Archive", &[], &blocked);
+        assert_eq!(out, "The BookRed Archive");
+        assert!(ch.is_empty());
+    }
+
+    #[test]
+    fn brand_list_is_sorted() {
+        assert!(CAMEL_CASE_BRANDS.windows(2).all(|w| w[0] < w[1]));
+    }
+}
+
+#[cfg(test)]
+mod fragment_period_tests {
+    use super::strip_fragment_period as strip;
+
+    #[test]
+    fn a_fragment_loses_its_period() {
+        assert_eq!(strip("Comfy UI."), "Comfy UI");
+        assert_eq!(strip("Thanks."), "Thanks");
+        assert_eq!(strip("Kubernetes cluster."), "Kubernetes cluster");
+        assert_eq!(
+            strip("The Harbor Fitness Center."),
+            "The Harbor Fitness Center"
+        );
+    }
+
+    #[test]
+    fn a_sentence_keeps_its_period() {
+        assert_eq!(strip("I agree."), "I agree.");
+        assert_eq!(strip("It works."), "It works.");
+        assert_eq!(strip("Dogs are loud."), "Dogs are loud.");
+        assert_eq!(strip("That one."), "That one.");
+        assert_eq!(strip("Don't."), "Don't.");
+        assert_eq!(strip("Sam's car."), "Sam's car.");
+        assert_eq!(strip("Sam\u{2019}s car."), "Sam\u{2019}s car.");
+        assert_eq!(strip("Make coffee."), "Make coffee.");
+    }
+
+    #[test]
+    fn other_endings_and_long_text_are_untouched() {
+        assert_eq!(strip("Yes?"), "Yes?");
+        assert_eq!(strip("Wow!"), "Wow!");
+        assert_eq!(strip("Well..."), "Well...");
+        assert_eq!(strip("Well\u{2026}"), "Well\u{2026}");
+        assert_eq!(strip("Comfy UI"), "Comfy UI");
+        assert_eq!(
+            strip("Notes from the weekly design meeting."),
+            "Notes from the weekly design meeting."
+        );
+        assert_eq!(strip("Hello. Thanks."), "Hello. Thanks.");
+        assert_eq!(strip("Really? Thanks."), "Really? Thanks.");
+        assert_eq!(strip("."), ".");
+        assert_eq!(strip(""), "");
+    }
+
+    #[test]
+    fn a_decimal_or_acronym_is_not_a_sentence_end() {
+        assert_eq!(strip("Version 3.5."), "Version 3.5");
+        assert_eq!(strip("Python 3.12 docs."), "Python 3.12 docs");
+    }
+
+    #[test]
+    fn a_trailing_space_stays_after_the_text() {
+        assert_eq!(strip("Comfy UI. "), "Comfy UI ");
+        assert_eq!(strip("I agree. "), "I agree. ");
+    }
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tray-popover",
+  "description": "The menu bar popover: listens for state events and calls the app's own commands",
+  "windows": ["tray_popover"],
+  "platforms": ["macOS"],
+  "permissions": ["core:default", "log:default"]
+}

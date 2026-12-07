@@ -1,0 +1,2042 @@
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  ArrowRight,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
+  CircleCheck,
+  CircleDot,
+  CircleHelp,
+  Folder as FolderGlyph,
+  FolderInput,
+  FolderPlus,
+  Pencil,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
+import {
+  commands,
+  events,
+  type AliasReplace,
+  type AskSensitivity,
+  type CloseMatchMode,
+  type CustomMark,
+  type MarkSpacing,
+  type NumberFormat,
+  type UnsureCardPosition,
+  type LearnedEntry,
+  type RecentWordChange,
+  type WordCount,
+  type WordMeta,
+  type WordPriority,
+} from "@/bindings";
+import { useSettings } from "@/hooks/useSettings";
+import { isComposingKeyEvent } from "@/lib/utils/keyboard";
+import { osType } from "@/lib/utils/os";
+import { useSettingsStore } from "@/stores/settingsStore";
+import { formatDayLabel, formatTime } from "@/utils/dateFormat";
+import { Button } from "../../ui/Button";
+import { Dialog } from "../../ui/Dialog";
+import { Dropdown, type DropdownOption } from "../../ui/Dropdown";
+import { IconButton } from "../../ui/IconButton";
+import { Input } from "../../ui/Input";
+import { SettingContainer } from "../../ui/SettingContainer";
+import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
+import { Tooltip } from "../../ui/Tooltip";
+import { Switch } from "../../ui/Switch";
+import {
+  PRIORITIES,
+  addWord,
+  buildEntries,
+  conflictPairs,
+  conflictsOf,
+  createFolder,
+  deleteFolder,
+  editWord,
+  findConflicts,
+  folderOf,
+  groupEntries,
+  mergeAdds,
+  replaceMode,
+  mergeInto,
+  moveWordsToFolder,
+  noteOrigin,
+  normalizeFolders,
+  normalizeWord,
+  proposedConflict,
+  removeMeta,
+  removeWord,
+  removeWords,
+  removeWordsFromFolders,
+  renameFolder,
+  renameMeta,
+  renameWordInFolders,
+  resolveConflict,
+  setAllFoldersCollapsed,
+  setFolderCollapsed,
+  setFolderIcon,
+  setFolderPriority,
+  setPriorityFor,
+  setReplaceFor,
+  sortByPriority,
+  splitHeard,
+  uniqueFolderName,
+  type Conflict,
+  type ConflictPair,
+  type DictionaryEntry,
+  type DictionaryLists,
+  type Folder,
+  type LearnedSummary,
+  type ProposedConflict,
+} from "./dictionaryModel";
+import { FolderIconPicker } from "./FolderIconPicker";
+import { PriorityBars } from "./PriorityBars";
+
+// More words than this and the list gets a filter field.
+const FILTER_FROM = 12;
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const MAX_WORD_LENGTH = 50;
+/** The Move To choice that takes words out of their folder. */
+const NO_FOLDER = "\u0000none";
+/** The folder priority choice that leaves each word to its own. */
+const NO_PRIORITY = "\u0000none";
+
+const DEFAULT_NUMBER_FORMAT: NumberFormat = {
+  enabled: true,
+  small_as_words: true,
+  ordinals: true,
+  money: true,
+  percent: true,
+  times: true,
+  years: true,
+  phone_numbers: true,
+  thousands_separator: true,
+  round_large: true,
+};
+
+// The sub-options under the master switch, in display order.
+const NUMBER_OPTIONS = [
+  ["small_as_words", "smallAsWords"],
+  ["ordinals", "ordinals"],
+  ["money", "money"],
+  ["percent", "percent"],
+  ["times", "times"],
+  ["years", "years"],
+  ["phone_numbers", "phoneNumbers"],
+  ["thousands_separator", "thousandsSeparator"],
+  ["round_large", "roundLarge"],
+] as const satisfies readonly (readonly [keyof NumberFormat, string])[];
+
+const noteClass = "-mt-3 mx-4 text-xs text-text2 text-balance";
+
+// How a spoken mark sits against its neighbours: the translation key for
+// each, in the dialog's order.
+const MARK_SPACING_KEYS: Record<MarkSpacing, string> = {
+  before: "spacingBefore",
+  after: "spacingAfter",
+  spaced: "spacingSpaced",
+};
+
+/** The same phrase, whatever its case or padding. */
+const markKey = (said: string) => said.trim().toLowerCase();
+
+const AddMarkDialog: React.FC<{
+  open: boolean;
+  existing: CustomMark[];
+  onAdd: (mark: CustomMark) => void;
+  onClose: () => void;
+}> = ({ open, existing, onAdd, onClose }) => {
+  const { t } = useTranslation();
+  const [said, setSaid] = useState("");
+  const [typed, setTyped] = useState("");
+  const [spacing, setSpacing] = useState<MarkSpacing>("before");
+
+  const canAdd =
+    said.trim() !== "" &&
+    typed.trim() !== "" &&
+    !existing.some((mark) => markKey(mark.said) === markKey(said));
+  const spacingOptions: DropdownOption[] = Object.entries(
+    MARK_SPACING_KEYS,
+  ).map(([value, name]) => ({
+    value,
+    label: t(`settings.dictionary.marks.${name}`),
+  }));
+
+  const close = () => {
+    setSaid("");
+    setTyped("");
+    setSpacing("before");
+    onClose();
+  };
+  const add = () => {
+    if (!canAdd) return;
+    onAdd({ said: said.trim(), typed: typed.trim(), spacing });
+    close();
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key !== "Enter" || isComposingKeyEvent(e.nativeEvent)) return;
+    e.preventDefault();
+    add();
+  };
+
+  return (
+    <Dialog
+      open={open}
+      title={t("settings.dictionary.marks.dialogTitle")}
+      closeLabel={t("common.close")}
+      onOpenChange={(next) => !next && close()}
+      footer={
+        <>
+          <Button variant="secondary" onClick={close}>
+            {t("settings.dictionary.cancel")}
+          </Button>
+          <Button variant="primary" disabled={!canAdd} onClick={add}>
+            {t("settings.dictionary.add")}
+          </Button>
+        </>
+      }
+    >
+      <div className="flex flex-col gap-3 text-sm">
+        <label className="flex flex-col gap-1">
+          <span className="text-text2">
+            {t("settings.dictionary.marks.saidLabel")}
+          </span>
+          <Input
+            type="text"
+            className="w-full"
+            value={said}
+            autoFocus
+            onChange={(e) => setSaid(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={t("settings.dictionary.marks.saidPlaceholder")}
+          />
+        </label>
+        <label className="flex flex-col gap-1">
+          <span className="text-text2">
+            {t("settings.dictionary.marks.typedLabel")}
+          </span>
+          <Input
+            type="text"
+            className="w-full"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={t("settings.dictionary.marks.typedPlaceholder")}
+          />
+        </label>
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-text2">
+            {t("settings.dictionary.marks.spacingLabel")}
+          </span>
+          <Dropdown
+            options={spacingOptions}
+            selectedValue={spacing}
+            onSelect={(value) => setSpacing(value as MarkSpacing)}
+          />
+        </div>
+      </div>
+    </Dialog>
+  );
+};
+
+/** Both lists as they are right now, read fresh so chained saves don't clash. */
+const currentLists = (): DictionaryLists => {
+  const settings = useSettingsStore.getState().settings;
+  return {
+    custom_words: settings?.custom_words ?? [],
+    word_aliases: settings?.word_aliases ?? [],
+  };
+};
+
+/** The folders as they are right now, read fresh so chained saves don't clash. */
+const currentFolders = (): Folder[] =>
+  normalizeFolders(useSettingsStore.getState().settings?.dictionary_folders);
+
+/** The word records as they are right now, read fresh so chained saves don't clash. */
+const currentMeta = (): WordMeta[] =>
+  useSettingsStore.getState().settings?.dictionary_meta ?? [];
+
+/** What stops an Add or Edit: the clash, its message and the merge button. */
+interface FieldsConflict {
+  message: string;
+  mergeLabel: string;
+  /** Null when merging would add nothing, so only the message shows. */
+  onMerge: (() => void) | null;
+}
+
+interface FieldsProps {
+  word: string;
+  heard: string;
+  onWord: (value: string) => void;
+  onHeard: (value: string) => void;
+  onEnter: () => void;
+  onEscape?: () => void;
+  autoFocus?: boolean;
+  /**
+   * The inline editor's own second line: the fields fill the first line,
+   * `extra` and the buttons sit under them, so nothing runs off a narrow
+   * window and the buttons never move.
+   */
+  stacked?: boolean;
+  /** Shown before the buttons. */
+  extra?: React.ReactNode;
+  conflict?: FieldsConflict | null;
+  children: React.ReactNode;
+}
+
+// The word field, the "transcribed as" field, then the buttons: one row in the
+// add card, two in the inline editor.
+const WordFields: React.FC<FieldsProps> = ({
+  word,
+  heard,
+  onWord,
+  onHeard,
+  onEnter,
+  onEscape,
+  autoFocus,
+  stacked = false,
+  extra,
+  conflict = null,
+  children,
+}) => {
+  const { t } = useTranslation();
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (isComposingKeyEvent(e.nativeEvent)) return;
+    if (e.key === "Enter") {
+      e.preventDefault();
+      onEnter();
+    } else if (e.key === "Escape" && onEscape) {
+      e.preventDefault();
+      onEscape();
+    }
+  };
+  // Reads left to right as a correction: what the model writes, then the word
+  // it becomes. The mistake side is optional, so a lone word still adds.
+  const labelClass = "flex min-w-0 flex-1 flex-col gap-1";
+  const captionClass = "text-xs text-text2";
+  const fields = (
+    <>
+      <label className={labelClass}>
+        <span className={captionClass}>
+          {t("settings.dictionary.heardLabel")}
+        </span>
+        <Input
+          type="text"
+          className="min-w-0 w-full"
+          value={heard}
+          onChange={(e) => onHeard(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={t("settings.dictionary.heardPlaceholder")}
+        />
+      </label>
+      <ArrowRight
+        className="mb-1.5 size-4 flex-none text-text2 rtl:rotate-180"
+        aria-hidden="true"
+      />
+      <label className={labelClass}>
+        <span className={captionClass}>
+          {t("settings.dictionary.wordLabel")}
+        </span>
+        <Input
+          type="text"
+          className="min-w-0 w-full"
+          value={word}
+          autoFocus={autoFocus}
+          maxLength={MAX_WORD_LENGTH}
+          onChange={(e) => onWord(e.target.value)}
+          onKeyDown={onKeyDown}
+          placeholder={t("settings.dictionary.wordPlaceholder")}
+        />
+      </label>
+    </>
+  );
+  const refusal = conflict && (
+    <div
+      role="alert"
+      className="flex min-h-6 items-center gap-2 px-4 pb-2 text-xs text-neg"
+    >
+      <TriangleAlert size={14} className="flex-none" aria-hidden="true" />
+      <span className="min-w-0 flex-1 text-balance">{conflict.message}</span>
+      {conflict.onMerge && (
+        <Button variant="secondary" onClick={conflict.onMerge}>
+          {conflict.mergeLabel}
+        </Button>
+      )}
+    </div>
+  );
+  if (stacked)
+    return (
+      <div>
+        <div className="flex flex-col gap-2 px-4 py-2">
+          <div className="flex items-end gap-2">{fields}</div>
+          <div className="flex min-h-6 items-center gap-2">
+            {extra}
+            <span className="flex-1" />
+            {children}
+          </div>
+        </div>
+        {refusal}
+      </div>
+    );
+  return (
+    <div>
+      <div className="flex min-h-11 items-end gap-2 px-4 py-2">
+        {fields}
+        {extra}
+        {children}
+      </div>
+      {refusal}
+    </div>
+  );
+};
+
+const STAGE_GLYPH = {
+  Ask: CircleHelp,
+  Suggest: CircleDot,
+  Auto: CircleCheck,
+} as const;
+
+/** The stage glyph after a learned word, with one tooltip of what is known. */
+const LearnedGlyph: React.FC<{ learned: LearnedSummary }> = ({ learned }) => {
+  const { t } = useTranslation();
+  const Glyph = STAGE_GLYPH[learned.stage];
+  const stage = t(`settings.dictionary.learnedStage${learned.stage}`);
+  const parts = [
+    `${stage}.`,
+    `${t("settings.dictionary.learnedChosen", { count: learned.confirmed })}.`,
+  ];
+  if (learned.rejected > 0) {
+    parts.push(
+      `${t("settings.dictionary.learnedRejected", { count: learned.rejected })}.`,
+    );
+  }
+  if (learned.mics.length > 0) {
+    parts.push(
+      `${t("settings.dictionary.learnedMics", { list: learned.mics.join(", ") })}.`,
+    );
+  }
+  if (learned.apps.length > 0) {
+    parts.push(
+      `${t("settings.dictionary.learnedApps", { list: learned.apps.join(", ") })}.`,
+    );
+  }
+  return (
+    <Tooltip text={parts.join(" ")}>
+      <span
+        role="img"
+        tabIndex={0}
+        aria-label={stage}
+        data-stage={learned.stage}
+        className={`inline-flex shrink-0 rounded-sm ${
+          learned.stage === "Auto" ? "text-pos" : "text-text2"
+        }`}
+      >
+        <Glyph className="size-4" strokeWidth={1.75} aria-hidden="true" />
+      </span>
+    </Tooltip>
+  );
+};
+
+const WordRow: React.FC<{
+  entry: DictionaryEntry;
+  count?: WordCount;
+  /** The mode in force for this entry. */
+  mode: AliasReplace;
+  onEdit: () => void;
+  onDelete: () => void;
+  /** The pop-up menu behind the priority glyph. */
+  priorityOptions: DropdownOption[];
+  onPriority: (value: WordPriority) => void;
+  /** What the warning glyph says when the entry is in a conflict. */
+  conflictNote?: string | null;
+  /** Where the entry came from, shown on the detail line's tooltip. */
+  originNote?: string | null;
+  /** A checkbox leads every row; only it toggles the selection. */
+  selected: boolean;
+  onToggle: () => void;
+  /** Listed under a folder: indented 20px. */
+  indent?: boolean;
+  /** Folders exist, so the row can be dragged and moved. */
+  moveOptions?: DropdownOption[];
+  moveValue?: string | null;
+  onMove?: (value: string) => void;
+  dragging?: boolean;
+  onDragStart?: (e: React.DragEvent) => void;
+  onDragEnd?: () => void;
+  dropProps?: React.HTMLAttributes<HTMLDivElement>;
+}> = ({
+  entry,
+  count,
+  mode,
+  onEdit,
+  onDelete,
+  priorityOptions,
+  onPriority,
+  conflictNote = null,
+  originNote = null,
+  selected,
+  onToggle,
+  indent = false,
+  moveOptions,
+  moveValue = null,
+  onMove,
+  dragging = false,
+  onDragStart,
+  onDragEnd,
+  dropProps,
+}) => {
+  const { t } = useTranslation();
+  const [a, b] = entry.heard;
+  let sub = t("settings.dictionary.spellingHint");
+  const key = mode === "when_unsure" ? "aliasUnsure" : "alias";
+  if (entry.heard.length === 1) {
+    sub = t(`settings.dictionary.${key}One`, { a });
+  } else if (entry.heard.length === 2) {
+    sub = t(`settings.dictionary.${key}Two`, { a, b });
+  } else if (entry.heard.length > 2) {
+    sub = t(`settings.dictionary.${key}More`, {
+      a,
+      b,
+      count: entry.heard.length - 2,
+    });
+  }
+  if (count && count.replaced > 0) {
+    sub += t("settings.dictionary.fixed", { count: count.replaced });
+  } else if (count && count.seen > 0) {
+    sub += t("settings.dictionary.used", { count: count.seen });
+  }
+  return (
+    <div
+      className={`flex min-h-11 items-center gap-0.5 py-2 pe-4 ${
+        indent ? "ps-9" : "ps-4"
+      } ${dragging ? "opacity-50" : ""}`}
+      draggable={onDragStart ? true : undefined}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      {...dropProps}
+    >
+      <input
+        type="checkbox"
+        className="me-3 size-4 shrink-0 cursor-pointer accent-accent"
+        checked={selected}
+        onChange={onToggle}
+        aria-label={t("settings.dictionary.selectWord", { word: entry.word })}
+      />
+      <Dropdown
+        className="me-2"
+        icon={<PriorityBars level={entry.priority} />}
+        ariaLabel={t("settings.dictionary.priorityOf", {
+          word: entry.word,
+          priority: t(
+            `settings.dictionary.priority${capitalise(entry.priority)}`,
+          ),
+        })}
+        options={priorityOptions}
+        selectedValue={entry.priority}
+        onSelect={(value) => onPriority(value as WordPriority)}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-center gap-1.5">
+          <span className="truncate">{entry.word}</span>
+          {conflictNote && (
+            <Tooltip text={conflictNote}>
+              <span
+                role="img"
+                tabIndex={0}
+                aria-label={conflictNote}
+                data-conflict=""
+                className="inline-flex shrink-0 rounded-sm text-warn"
+              >
+                <TriangleAlert
+                  className="size-4"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                />
+              </span>
+            </Tooltip>
+          )}
+          {entry.learned && <LearnedGlyph learned={entry.learned} />}
+        </div>
+        {originNote ? (
+          <Tooltip text={originNote} placement="below">
+            <div className="mt-0.5 text-xs text-text2">{sub}</div>
+          </Tooltip>
+        ) : (
+          <div className="mt-0.5 text-xs text-text2">{sub}</div>
+        )}
+      </div>
+      {moveOptions && onMove && (
+        <Dropdown
+          icon={<FolderInput size={16} aria-hidden="true" />}
+          ariaLabel={t("settings.dictionary.moveWord", { word: entry.word })}
+          options={moveOptions}
+          selectedValue={moveValue}
+          onSelect={onMove}
+        />
+      )}
+      <IconButton
+        onClick={onEdit}
+        title={t("settings.dictionary.edit", { word: entry.word })}
+      >
+        <Pencil size={16} />
+      </IconButton>
+      <IconButton
+        className="ms-2 -me-1.5"
+        onClick={onDelete}
+        title={t("settings.dictionary.delete", { word: entry.word })}
+      >
+        <Trash2 size={16} />
+      </IconButton>
+    </div>
+  );
+};
+
+/** A folder's name field: Enter or leaving saves, Escape cancels. */
+const FolderNameInput: React.FC<{
+  initial: string;
+  onCommit: (name: string) => void;
+  onCancel: () => void;
+}> = ({ initial, onCommit, onCancel }) => {
+  const { t } = useTranslation();
+  const [text, setText] = useState(initial);
+  const finished = React.useRef(false);
+  const commit = () => {
+    if (finished.current) return;
+    finished.current = true;
+    onCommit(text);
+  };
+  return (
+    <Input
+      type="text"
+      autoFocus
+      className="min-w-0 flex-1"
+      value={text}
+      maxLength={MAX_WORD_LENGTH}
+      aria-label={t("settings.dictionary.folderNameLabel")}
+      onFocus={(e) => e.currentTarget.select()}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => e.stopPropagation()}
+      onChange={(e) => setText(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (isComposingKeyEvent(e.nativeEvent)) return;
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+        } else if (e.key === "Escape") {
+          e.preventDefault();
+          e.stopPropagation();
+          finished.current = true;
+          onCancel();
+        }
+      }}
+    />
+  );
+};
+
+/** One folder's header row: chevron, icon, name, count, priority, rename, delete. */
+const FolderHeader: React.FC<{
+  folder: Folder;
+  count: number;
+  expanded: boolean;
+  renaming: boolean;
+  highlighted: boolean;
+  onToggle: () => void;
+  onStartRename: () => void;
+  onRename: (name: string) => void;
+  onCancelRename: () => void;
+  onDelete: () => void;
+  onIcon: (icon: string | null) => void;
+  /** The folder's default priority menu. */
+  priorityOptions: DropdownOption[];
+  onPriority: (value: string) => void;
+  dropProps: React.HTMLAttributes<HTMLDivElement>;
+}> = ({
+  folder,
+  count,
+  expanded,
+  renaming,
+  highlighted,
+  onToggle,
+  onStartRename,
+  onRename,
+  onCancelRename,
+  onDelete,
+  onIcon,
+  priorityOptions,
+  onPriority,
+  dropProps,
+}) => {
+  const { t } = useTranslation();
+  const pending = React.useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(pending.current), []);
+  return (
+    <div className="px-1.5 py-0.5" data-folder={folder.name} {...dropProps}>
+      <div
+        className={`group flex h-8 cursor-pointer items-center gap-1.5 rounded-[5px] px-2.5 transition-colors duration-150 ${
+          highlighted
+            ? "bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] ring-1 ring-accent ring-inset"
+            : "hover:bg-hover"
+        }`}
+        onClick={onToggle}
+      >
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-label={t(
+            expanded
+              ? "settings.dictionary.collapseFolder"
+              : "settings.dictionary.expandFolder",
+            { name: folder.name },
+          )}
+          className="grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-text2 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent rtl:-scale-x-100"
+        >
+          <ChevronRight
+            size={14}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className={`transition-transform duration-150 ease-out motion-reduce:transition-none ${
+              expanded ? "rotate-90" : ""
+            }`}
+          />
+        </button>
+        <FolderIconPicker
+          name={folder.name}
+          icon={folder.icon}
+          onIcon={onIcon}
+        />
+        {renaming ? (
+          <FolderNameInput
+            initial={folder.name}
+            onCommit={onRename}
+            onCancel={onCancelRename}
+          />
+        ) : (
+          <span
+            className="min-w-0 flex-1 truncate text-[13px] font-medium"
+            // A click on the name waits out a possible double-click (rename).
+            onClick={(e) => {
+              e.stopPropagation();
+              clearTimeout(pending.current);
+              pending.current = setTimeout(onToggle, 220);
+            }}
+            onDoubleClick={(e) => {
+              e.stopPropagation();
+              clearTimeout(pending.current);
+              onStartRename();
+            }}
+          >
+            {folder.name}
+          </span>
+        )}
+        <span className="me-0.5 shrink-0 text-end text-[11px] text-text2 tabular-nums">
+          {count}
+        </span>
+        <span
+          className="flex items-center gap-0.5"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Dropdown
+            icon={<PriorityBars level={folder.priority ?? "medium"} />}
+            ariaLabel={t("settings.dictionary.folderPriority", {
+              name: folder.name,
+            })}
+            options={priorityOptions}
+            selectedValue={folder.priority ?? NO_PRIORITY}
+            onSelect={onPriority}
+          />
+          <IconButton
+            onClick={onStartRename}
+            title={t("settings.dictionary.renameFolder", { name: folder.name })}
+          >
+            <Pencil size={16} />
+          </IconButton>
+          <IconButton
+            className="ms-2 -me-1.5"
+            onClick={onDelete}
+            title={t("settings.dictionary.deleteFolder", { name: folder.name })}
+          >
+            <Trash2 size={16} />
+          </IconButton>
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const capitalise = (text: string) => text[0].toUpperCase() + text.slice(1);
+
+/** "today 2:32 PM" and "yesterday 5:47 PM"; older days keep their name. */
+const whenLabel = (
+  ms: number,
+  lang: string,
+  t: ReturnType<typeof useTranslation>["t"],
+) => {
+  const seconds = ms / 1000;
+  const days = Math.round(
+    (new Date().setHours(0, 0, 0, 0) - new Date(ms).setHours(0, 0, 0, 0)) /
+      86_400_000,
+  );
+  const label = formatDayLabel(seconds, lang);
+  return t("settings.dictionary.whenAt", {
+    day: days <= 1 ? label.toLocaleLowerCase(lang) : label,
+    time: formatTime(seconds, lang),
+  });
+};
+
+export const DictionarySettings: React.FC = () => {
+  const { t, i18n } = useTranslation();
+  const { getSetting, updateSetting, refreshSettings } = useSettings();
+  const [newWord, setNewWord] = useState("");
+  const [newHeard, setNewHeard] = useState("");
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editWordText, setEditWordText] = useState("");
+  const [editHeardText, setEditHeardText] = useState("");
+  const [editReplace, setEditReplace] = useState<AliasReplace>("always");
+  const [filter, setFilter] = useState("");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [counts, setCounts] = useState<WordCount[]>([]);
+  const [everyday, setEveryday] = useState<Set<string>>(new Set());
+  const [recent, setRecent] = useState<RecentWordChange[]>([]);
+  const [learned, setLearned] = useState<LearnedEntry[]>([]);
+  // Folders only group the list. `creatingFolder` holds the proposed name.
+  const [creatingFolder, setCreatingFolder] = useState<string | null>(null);
+  const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
+  const [dragWords, setDragWords] = useState<string[] | null>(null);
+  const [dropOver, setDropOver] = useState<string | null>(null);
+  const [addingMark, setAddingMark] = useState(false);
+  const [priorityFilter, setPriorityFilter] = useState<"all" | WordPriority>(
+    "all",
+  );
+  const [sortMode, setSortMode] = useState<"name" | "high" | "low">("name");
+
+  const customWords = getSetting("custom_words");
+  const wordAliases = getSetting("word_aliases");
+  const closeMatch = getSetting("close_match_mode") ?? "when_unsure";
+  const markReplaced = getSetting("mark_replaced_words") ?? false;
+  const learnEdits = getSetting("learn_from_edits") ?? true;
+  // The recording pill's edit box is macOS only.
+  const isMac = osType() === "macos";
+  const numberFormat = getSetting("number_format") ?? DEFAULT_NUMBER_FORMAT;
+  const spokenPunctuation = getSetting("spoken_punctuation") ?? true;
+  const customMarks = getSetting("custom_marks") ?? [];
+  const askEnabled = getSetting("ask_when_unsure") ?? false;
+  const askSensitivity = getSetting("ask_sensitivity") ?? "balanced";
+  const answerSecs = getSetting("unsure_answer_secs") ?? 30;
+  const cardLimitSecs = getSetting("unsure_card_limit_secs") ?? 2;
+  const cardPosition = getSetting("unsure_card_position") ?? "screen_middle";
+  const storedFolders = getSetting("dictionary_folders");
+  const folders = useMemo(
+    () => normalizeFolders(storedFolders),
+    [storedFolders],
+  );
+  const anyCollapsed = folders.some((f) => f.collapsed);
+
+  const storedMeta = getSetting("dictionary_meta");
+  const lists = useMemo<DictionaryLists>(
+    () => ({
+      custom_words: customWords ?? [],
+      word_aliases: wordAliases ?? [],
+    }),
+    [customWords, wordAliases],
+  );
+  const entries = useMemo(
+    () =>
+      buildEntries(lists, learned, {
+        meta: storedMeta ?? [],
+        folders,
+      }),
+    [lists, learned, storedMeta, folders],
+  );
+  const conflicts = useMemo(() => findConflicts(lists), [lists]);
+  const pairs = useMemo(() => conflictPairs(conflicts), [conflicts]);
+
+  // What the pop-up has learned. An older backend without the command leaves
+  // the list empty.
+  const loadLearned = useCallback(async () => {
+    try {
+      const result = await commands.getLearnedEntries();
+      setLearned(Array.isArray(result) ? result : []);
+    } catch {
+      setLearned([]);
+    }
+  }, []);
+
+  // Answers happen in another window, so read again when this one regains focus.
+  useEffect(() => {
+    void loadLearned();
+    const onFocus = () => void loadLearned();
+    window.addEventListener("focus", onFocus);
+    return () => window.removeEventListener("focus", onFocus);
+  }, [loadLearned]);
+
+  /** Forgets every learned pair of the given entries, then reads again. */
+  const forgetLearned = async (gone: DictionaryEntry[]) => {
+    const pairs = gone.flatMap((e) => e.learned?.pairs ?? []);
+    if (pairs.length === 0) return;
+    await Promise.all(
+      pairs.map((pair) =>
+        commands.forgetLearned(pair.heard, pair.meant).catch(() => null),
+      ),
+    );
+    await loadLearned();
+  };
+
+  // A backend that doesn't know these commands yet leaves the lists empty.
+  const loadStats = useCallback(async () => {
+    try {
+      const result = await commands.getDictionaryCounts();
+      setCounts(
+        result.status === "ok" && Array.isArray(result.data) ? result.data : [],
+      );
+    } catch {
+      setCounts([]);
+    }
+    try {
+      const phrases = await commands.getEverydayAliases();
+      setEveryday(
+        new Set(
+          Array.isArray(phrases) ? phrases.map((p) => p.toLowerCase()) : [],
+        ),
+      );
+    } catch {
+      setEveryday(new Set());
+    }
+    try {
+      const result = await commands.getRecentWordChanges(Date.now() - WEEK_MS);
+      setRecent(
+        result.status === "ok" && Array.isArray(result.data)
+          ? [...result.data].sort((x, y) => y.timestamp - x.timestamp)
+          : [],
+      );
+    } catch {
+      setRecent([]);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadStats();
+    const unlisten = events.historyUpdatePayload.listen(() => {
+      void loadStats();
+    });
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, [loadStats]);
+
+  const countFor = useCallback(
+    (word: string) =>
+      counts.find((c) => c.word === word) ??
+      counts.find((c) => c.word.toLowerCase() === word.toLowerCase()),
+    [counts],
+  );
+
+  const saveLists = async (next: DictionaryLists) => {
+    const before = currentLists();
+    if (next.custom_words !== before.custom_words) {
+      await updateSetting("custom_words", next.custom_words);
+    }
+    if (next.word_aliases !== before.word_aliases) {
+      await updateSetting("word_aliases", next.word_aliases);
+    }
+    void loadStats();
+  };
+
+  const editFolders = (change: (current: Folder[]) => Folder[]) =>
+    void updateSetting("dictionary_folders", change(currentFolders()));
+
+  const editMeta = (change: (current: WordMeta[]) => WordMeta[]) =>
+    void updateSetting("dictionary_meta", change(currentMeta()));
+
+  const setPriority = (words: string[], priority: WordPriority) =>
+    editMeta((m) => setPriorityFor(m, words, priority));
+
+  /** Drops deleted words from their folders (a no-op when none held them). */
+  const unfile = (words: string[]) => {
+    const current = currentFolders();
+    if (words.some((w) => folderOf(current, w) !== null)) {
+      editFolders((f) => removeWordsFromFolders(f, words));
+    }
+  };
+
+  const word = normalizeWord(newWord);
+  const conflictMessage = (c: ProposedConflict) =>
+    t(`settings.dictionary.conflict${capitalise(c.kind)}`, { other: c.other });
+  // What the new entry would clash with, shown as it is typed.
+  const addClash = word
+    ? proposedConflict(lists, word, splitHeard(newHeard))
+    : null;
+  const add = () => {
+    if (!word || addClash) return;
+    const known = entries.some(
+      (e) => e.word.toLowerCase() === word.toLowerCase(),
+    );
+    void saveLists(addWord(currentLists(), word, splitHeard(newHeard)));
+    if (!known) editMeta((m) => noteOrigin(m, word, "you", Date.now()));
+    setNewWord("");
+    setNewHeard("");
+  };
+  const mergeAdd = () => {
+    if (!addClash) return;
+    void saveLists(
+      mergeInto(currentLists(), addClash.other, word, splitHeard(newHeard)),
+    );
+    setNewWord("");
+    setNewHeard("");
+  };
+
+  const modeFor = (entry: DictionaryEntry): AliasReplace =>
+    replaceMode(entry, everyday);
+
+  const startEdit = (entry: DictionaryEntry) => {
+    setEditReplace(modeFor(entry));
+    setEditing(entry.word);
+    setEditWordText(entry.word);
+    setEditHeardText(entry.heard.join(", "));
+  };
+  const cancelEdit = () => setEditing(null);
+  const editedWord = normalizeWord(editWordText);
+  const editClash =
+    editing !== null && editedWord
+      ? proposedConflict(
+          removeWord(lists, editing),
+          editedWord,
+          splitHeard(editHeardText),
+        )
+      : null;
+  const mergeEdit = () => {
+    if (editing === null || !editClash) return;
+    const gone = entries.filter((e) => e.word === editing);
+    void saveLists(
+      mergeInto(
+        removeWord(currentLists(), editing),
+        editClash.other,
+        editedWord,
+        splitHeard(editHeardText),
+      ),
+    );
+    void forgetLearned(gone);
+    editMeta((m) => removeMeta(m, [editing]));
+    unfile([editing]);
+    setEditing(null);
+  };
+  const saveEdit = () => {
+    if (editing === null || !editedWord || editClash) return;
+    if (editing !== editedWord) {
+      editMeta((m) => renameMeta(m, editing, editedWord));
+    }
+    void saveLists(
+      editWord(
+        currentLists(),
+        editing,
+        editedWord,
+        splitHeard(editHeardText),
+        editReplace,
+      ),
+    );
+    if (folderOf(currentFolders(), editing) !== null) {
+      editFolders((f) => renameWordInFolders(f, editing, editedWord));
+    }
+    setEditing(null);
+  };
+
+  const undo = async (change: RecentWordChange) => {
+    try {
+      const result = await commands.undoWordChange(
+        change.entry_id,
+        change.from,
+        change.to,
+      );
+      if (result.status !== "ok") throw new Error(String(result.error));
+      await refreshSettings();
+    } catch (error) {
+      console.error("Failed to undo word change:", error);
+    }
+    void loadStats();
+  };
+
+  const needle = filter.trim().toLowerCase();
+  const textFiltering = needle !== "" && entries.length > FILTER_FROM;
+  const matched = entries.filter(
+    (e) =>
+      (priorityFilter === "all" || e.priority === priorityFilter) &&
+      (!textFiltering ||
+        e.word.toLowerCase().includes(needle) ||
+        e.heard.some((h) => h.toLowerCase().includes(needle))),
+  );
+  const shown =
+    sortMode === "name" ? matched : sortByPriority(matched, sortMode === "low");
+
+  const filtering = textFiltering || priorityFilter !== "all";
+  const { groups, unfiled } = groupEntries(shown, folders, filtering);
+  // What is on screen: words in a closed folder are out of sight.
+  const visible = [
+    ...unfiled,
+    ...groups.flatMap((g) => (g.expanded ? g.entries : [])),
+  ];
+
+  const selectedEntries = entries.filter((e) => selected.has(e.word));
+  const selectedWords = selectedEntries.map((e) => e.word);
+  const shownSelected = visible.filter((e) => selected.has(e.word)).length;
+  const allShownSelected =
+    visible.length > 0 && shownSelected === visible.length;
+  const canSetReplace = selectedEntries.some((e) => e.heard.length > 0);
+
+  const hasSelection = selectedEntries.length > 0;
+  const clearSelection = () => {
+    setSelected(new Set());
+    setConfirmDelete(false);
+  };
+  // Escape clears the selection, unless the dialog or the inline editor has it.
+  useEffect(() => {
+    if (!hasSelection || confirmDelete || editing !== null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !isComposingKeyEvent(e)) {
+        setSelected(new Set());
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [hasSelection, confirmDelete, editing]);
+  const toggleSelected = (word: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(word)) next.add(word);
+      return next;
+    });
+  const toggleAll = () =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      for (const e of visible) {
+        if (allShownSelected) next.delete(e.word);
+        else next.add(e.word);
+      }
+      return next;
+    });
+  const applyReplace = (value: string) =>
+    void saveLists(
+      setReplaceFor(currentLists(), selectedWords, value as AliasReplace),
+    );
+  const deleteSelected = () => {
+    void saveLists(removeWords(currentLists(), selectedWords));
+    void forgetLearned(selectedEntries);
+    editMeta((m) => removeMeta(m, selectedWords));
+    unfile(selectedWords);
+    clearSelection();
+  };
+
+  const closeMatchOptions: { value: CloseMatchMode; label: string }[] = [
+    { value: "off", label: t("settings.dictionary.closeMatchOff") },
+    {
+      value: "when_unsure",
+      label: t("settings.dictionary.closeMatchWhenUnsure"),
+    },
+    { value: "always", label: t("settings.dictionary.closeMatchAlways") },
+  ];
+
+  const priorityOptions: DropdownOption[] = PRIORITIES.map((p) => ({
+    value: p,
+    label: t(`settings.dictionary.priority${capitalise(p)}`),
+  }));
+  const priorityFilterOptions: DropdownOption[] = [
+    { value: "all", label: t("settings.dictionary.priorityAll") },
+    ...PRIORITIES.map((p) => ({
+      value: p,
+      label: t(`settings.dictionary.priorityOnly${capitalise(p)}`),
+    })),
+  ];
+  const sortOptions: DropdownOption[] = [
+    { value: "name", label: t("settings.dictionary.sortName") },
+    { value: "high", label: t("settings.dictionary.sortHigh") },
+    { value: "low", label: t("settings.dictionary.sortLow") },
+  ];
+  const folderPriorityOptions: DropdownOption[] = [
+    { value: NO_PRIORITY, label: t("settings.dictionary.folderPriorityNone") },
+    ...PRIORITIES.map((p) => ({
+      value: p,
+      label: t(`settings.dictionary.priorityOnly${capitalise(p)}`),
+    })),
+  ];
+
+  /** What the warning on a row says, from that row's side of the conflict. */
+  const conflictNoteFor = (word: string, first = false): string | null => {
+    const all = conflictsOf(conflicts, word);
+    const mine = first ? all.slice(0, 1) : all;
+    if (mine.length === 0) return null;
+    const is = (a: string, b: string) =>
+      a.trim().toLowerCase() === b.trim().toLowerCase();
+    return mine
+      .map((c: Conflict) => {
+        if (c.kind === "same") {
+          return t("settings.dictionary.conflictSame", {
+            other: is(c.entry, word) ? c.other : c.entry,
+          });
+        }
+        return is(c.entry, word)
+          ? t("settings.dictionary.conflictIsWord", { other: c.other })
+          : t("settings.dictionary.conflictReplaced", { other: c.entry });
+      })
+      .join(" ");
+  };
+
+  /** The notice's explanation: the loop spelled out, else the one clash. */
+  const conflictPairNote = (pair: ConflictPair): string | null => {
+    const is = (a: string, b: string) =>
+      a.trim().toLowerCase() === b.trim().toLowerCase();
+    const heardBy = (word: string) =>
+      pair.conflicts.find((c) => c.kind === "heard" && is(c.entry, word));
+    const a = heardBy(pair.first);
+    const b = heardBy(pair.second);
+    if (a?.heard && b?.heard) {
+      return t("settings.dictionary.conflictLoop", {
+        a: pair.first,
+        x: a.heard,
+        b: pair.second,
+        y: b.heard,
+      });
+    }
+    return conflictNoteFor(pair.first, true);
+  };
+
+  const originNoteFor = (entry: DictionaryEntry): string | null => {
+    if (!entry.origin || entry.addedAt == null) return null;
+    const added = new Date(entry.addedAt);
+    const date = new Intl.DateTimeFormat(i18n.language, {
+      month: "short",
+      day: "numeric",
+      ...(added.getFullYear() === new Date().getFullYear()
+        ? {}
+        : { year: "numeric" }),
+    }).format(added);
+    return t(`settings.dictionary.origin${capitalise(entry.origin)}`, { date });
+  };
+
+  /** Keeps one side of a conflict and folds the other into it. */
+  const resolvePair = (pair: ConflictPair, keep: "first" | "second") => {
+    const gone = keep === "first" ? pair.second : pair.first;
+    const goneEntries = entries.filter(
+      (e) => e.word.toLowerCase() === gone.toLowerCase(),
+    );
+    void saveLists(resolveConflict(currentLists(), pair, keep));
+    void forgetLearned(goneEntries);
+    editMeta((m) => removeMeta(m, [gone]));
+    unfile([gone]);
+  };
+
+  const sortedFolders = [...folders].sort((a, b) =>
+    a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+  );
+  const moveOptions: DropdownOption[] = [
+    ...sortedFolders.map((f) => ({ value: f.name, label: f.name })),
+    { value: NO_FOLDER, label: t("settings.dictionary.notInFolder") },
+  ];
+  const moveTo = (words: string[], target: string) =>
+    editFolders((f) =>
+      moveWordsToFolder(f, words, target === NO_FOLDER ? null : target),
+    );
+
+  const startDrag = (e: React.DragEvent, word: string) => {
+    const words = selected.has(word) ? [...selected] : [word];
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", words.join("\n"));
+    // After the browser has taken its drag image, so the row does not dim in it.
+    setTimeout(() => setDragWords(words), 0);
+  };
+  const endDrag = () => {
+    setDragWords(null);
+    setDropOver(null);
+  };
+  /** Drop handling for a folder (by name) or the unfiled area (NO_FOLDER). */
+  const dropProps = (target: string): React.HTMLAttributes<HTMLDivElement> => ({
+    onDragOver: (e) => {
+      if (!dragWords) return;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      if (dropOver !== target) setDropOver(target);
+    },
+    onDragLeave: (e) => {
+      if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+      setDropOver((cur) => (cur === target ? null : cur));
+    },
+    onDrop: (e) => {
+      if (!dragWords) return;
+      e.preventDefault();
+      moveTo(dragWords, target);
+      endDrag();
+    },
+  });
+
+  const rowProps = (entry: DictionaryEntry, home: string | null) => ({
+    entry,
+    count: countFor(entry.word),
+    mode: modeFor(entry),
+    selected: selected.has(entry.word),
+    onToggle: () => toggleSelected(entry.word),
+    onEdit: () => startEdit(entry),
+    onDelete: () => {
+      void saveLists(removeWord(currentLists(), entry.word));
+      void forgetLearned([entry]);
+      editMeta((m) => removeMeta(m, [entry.word]));
+      unfile([entry.word]);
+    },
+    priorityOptions,
+    onPriority: (value: WordPriority) => setPriority([entry.word], value),
+    conflictNote: conflictNoteFor(entry.word),
+    originNote: originNoteFor(entry),
+    ...(folders.length > 0
+      ? {
+          moveOptions,
+          moveValue: home ?? NO_FOLDER,
+          onMove: (value: string) => moveTo([entry.word], value),
+          dragging: dragWords?.includes(entry.word) ?? false,
+          onDragStart: (e: React.DragEvent) => startDrag(e, entry.word),
+          onDragEnd: endDrag,
+          dropProps: dropProps(home ?? NO_FOLDER),
+        }
+      : {}),
+  });
+
+  const askOptions: { value: AskSensitivity; label: string }[] = [
+    { value: "less", label: t("settings.dictionary.askLess") },
+    { value: "balanced", label: t("settings.dictionary.askBalanced") },
+    { value: "more", label: t("settings.dictionary.askMore") },
+  ];
+
+  const secondsLabel = (secs: number) =>
+    secs === 60
+      ? t("settings.dictionary.askMinute")
+      : t("settings.dictionary.askSeconds", { count: secs });
+  const answerTimeOptions = [10, 20, 30, 60].map((secs) => ({
+    value: String(secs),
+    label: secondsLabel(secs),
+  }));
+  const cardLimitOptions = [1, 2, 3, 5].map((secs) => ({
+    value: String(secs),
+    label: secondsLabel(secs),
+  }));
+  const cardPositionOptions: { value: UnsureCardPosition; label: string }[] = [
+    {
+      value: "screen_middle",
+      label: t("settings.dictionary.askPositionMiddle"),
+    },
+    {
+      value: "by_recording_pill",
+      label: t("settings.dictionary.askPositionPill"),
+    },
+    { value: "where_left", label: t("settings.dictionary.askPositionLeft") },
+    {
+      value: "in_place_of_pill",
+      label: t("settings.dictionary.askPositionInPill"),
+    },
+  ];
+
+  const replaceOptions: { value: AliasReplace; label: string }[] = [
+    { value: "always", label: t("settings.dictionary.replaceAlways") },
+    { value: "when_unsure", label: t("settings.dictionary.replaceWhenUnsure") },
+  ];
+
+  const renderEntry = (entry: DictionaryEntry, home: string | null) =>
+    editing === entry.word ? (
+      <WordFields
+        key={entry.word}
+        word={editWordText}
+        heard={editHeardText}
+        onWord={setEditWordText}
+        onHeard={setEditHeardText}
+        onEnter={saveEdit}
+        onEscape={cancelEdit}
+        autoFocus
+        stacked
+        conflict={
+          editClash && {
+            message: conflictMessage(editClash),
+            mergeLabel: t("settings.dictionary.mergeInto", {
+              name: editClash.other,
+            }),
+            onMerge: mergeAdds(
+              removeWord(lists, editing),
+              editClash.other,
+              editedWord,
+              splitHeard(editHeardText),
+            )
+              ? mergeEdit
+              : null,
+          }
+        }
+        extra={
+          splitHeard(editHeardText).length > 0 && (
+            <div
+              role="group"
+              className="grid shrink-0"
+              title={t("settings.dictionary.replaceLabel")}
+              aria-label={t("settings.dictionary.replaceLabel")}
+            >
+              <Dropdown
+                options={replaceOptions}
+                selectedValue={editReplace}
+                onSelect={(value) => setEditReplace(value as AliasReplace)}
+              />
+            </div>
+          )
+        }
+      >
+        <Button variant="secondary" onClick={cancelEdit}>
+          {t("settings.dictionary.cancel")}
+        </Button>
+        <Button disabled={!editedWord || !!editClash} onClick={saveEdit}>
+          {t("settings.dictionary.save")}
+        </Button>
+      </WordFields>
+    ) : (
+      <WordRow
+        key={entry.word}
+        {...rowProps(entry, home)}
+        indent={home !== null}
+      />
+    );
+
+  const lang = i18n.language;
+
+  return (
+    <SettingsPage title={t("settings.dictionary.title")}>
+      <SettingsGroup title={t("settings.dictionary.askTitle")}>
+        <SettingContainer
+          title={t("settings.dictionary.askToggle")}
+          description={t("settings.dictionary.askToggleHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          <Switch
+            checked={askEnabled}
+            ariaLabel={t("settings.dictionary.askToggle")}
+            onChange={(checked) =>
+              void updateSetting("ask_when_unsure", checked)
+            }
+          />
+        </SettingContainer>
+        <SettingContainer
+          title={t("settings.dictionary.askHowOften")}
+          description={t("settings.dictionary.askHowOftenHint")}
+          descriptionMode="inline"
+          grouped
+          disabled={!askEnabled}
+        >
+          <Dropdown
+            options={askOptions}
+            selectedValue={askSensitivity}
+            disabled={!askEnabled}
+            onSelect={(value) =>
+              void updateSetting("ask_sensitivity", value as AskSensitivity)
+            }
+          />
+        </SettingContainer>
+        <SettingContainer
+          title={t("settings.dictionary.askAnswerTime")}
+          description={t("settings.dictionary.askAnswerTimeHint")}
+          descriptionMode="inline"
+          grouped
+          disabled={!askEnabled}
+        >
+          <Dropdown
+            options={answerTimeOptions}
+            selectedValue={String(answerSecs)}
+            disabled={!askEnabled}
+            onSelect={(value) =>
+              void updateSetting("unsure_answer_secs", Number(value))
+            }
+          />
+        </SettingContainer>
+        <SettingContainer
+          title={t("settings.dictionary.askCardPosition")}
+          description={t("settings.dictionary.askCardPositionHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          {/* Usable while the feature is off: the sample is how a person
+              sees the card before turning it on, and it pastes nothing. */}
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              onClick={() => void commands.showSampleUnsureQuestion()}
+            >
+              {t("settings.dictionary.askShowSample")}
+            </Button>
+            <Dropdown
+              options={cardPositionOptions}
+              selectedValue={cardPosition}
+              onSelect={(value) =>
+                void updateSetting(
+                  "unsure_card_position",
+                  value as UnsureCardPosition,
+                )
+              }
+            />
+          </div>
+        </SettingContainer>
+        <SettingContainer
+          title={t("settings.dictionary.askCardLimit")}
+          description={t("settings.dictionary.askCardLimitHint")}
+          descriptionMode="inline"
+          grouped
+          disabled={!askEnabled}
+        >
+          <Dropdown
+            options={cardLimitOptions}
+            selectedValue={String(cardLimitSecs)}
+            disabled={!askEnabled}
+            onSelect={(value) =>
+              void updateSetting("unsure_card_limit_secs", Number(value))
+            }
+          />
+        </SettingContainer>
+      </SettingsGroup>
+
+      <SettingsGroup>
+        <WordFields
+          word={newWord}
+          heard={newHeard}
+          onWord={setNewWord}
+          onHeard={setNewHeard}
+          onEnter={add}
+          conflict={
+            addClash && {
+              message: conflictMessage(addClash),
+              mergeLabel: t("settings.dictionary.mergeInto", {
+                name: addClash.other,
+              }),
+              onMerge: mergeAdds(
+                lists,
+                addClash.other,
+                word,
+                splitHeard(newHeard),
+              )
+                ? mergeAdd
+                : null,
+            }
+          }
+        >
+          <Button
+            variant="secondary"
+            className="min-w-16"
+            disabled={!word || !!addClash}
+            onClick={add}
+          >
+            {t("settings.dictionary.add")}
+          </Button>
+        </WordFields>
+      </SettingsGroup>
+
+      {entries.length > 0 && (
+        <SettingsGroup
+          title={t("settings.dictionary.yourWords")}
+          actions={
+            <div className="flex items-center gap-2">
+              {entries.length > 1 && (
+                <>
+                  <Dropdown
+                    options={priorityFilterOptions}
+                    selectedValue={priorityFilter}
+                    onSelect={(value) =>
+                      setPriorityFilter(value as "all" | WordPriority)
+                    }
+                  />
+                  <Dropdown
+                    options={sortOptions}
+                    selectedValue={sortMode}
+                    onSelect={(value) =>
+                      setSortMode(value as "name" | "high" | "low")
+                    }
+                  />
+                </>
+              )}
+              {entries.length > FILTER_FROM && (
+                <Input
+                  type="search"
+                  className="w-40"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder={t("settings.dictionary.filter")}
+                  aria-label={t("settings.dictionary.filter")}
+                />
+              )}
+              {folders.length > 0 && (
+                <IconButton
+                  title={t(
+                    anyCollapsed
+                      ? "settings.dictionary.expandAll"
+                      : "settings.dictionary.collapseAll",
+                  )}
+                  onClick={() =>
+                    editFolders((f) => setAllFoldersCollapsed(f, !anyCollapsed))
+                  }
+                >
+                  {anyCollapsed ? (
+                    <ChevronsUpDown size={16} />
+                  ) : (
+                    <ChevronsDownUp size={16} />
+                  )}
+                </IconButton>
+              )}
+              <IconButton
+                title={t("settings.dictionary.newFolder")}
+                disabled={creatingFolder !== null}
+                onClick={() =>
+                  setCreatingFolder(
+                    uniqueFolderName(
+                      currentFolders(),
+                      t("settings.dictionary.newFolder"),
+                    ),
+                  )
+                }
+              >
+                <FolderPlus size={16} />
+              </IconButton>
+            </div>
+          }
+          header={
+            hasSelection && (
+              <>
+                <label className="flex h-5 min-w-0 flex-1 cursor-pointer items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="size-4 shrink-0 cursor-pointer accent-accent"
+                    checked={allShownSelected}
+                    ref={(el) => {
+                      if (el) {
+                        el.indeterminate =
+                          shownSelected > 0 && !allShownSelected;
+                      }
+                    }}
+                    onChange={allShownSelected ? clearSelection : toggleAll}
+                    aria-label={t("settings.dictionary.selectAll")}
+                  />
+                  <span className="truncate text-sm font-semibold">
+                    {t("settings.dictionary.selectedCount", {
+                      count: selectedEntries.length,
+                    })}
+                  </span>
+                </label>
+                <div className="flex items-center gap-2 self-center">
+                  {folders.length > 0 && (
+                    <Dropdown
+                      className="shrink-0"
+                      options={moveOptions}
+                      selectedValue={null}
+                      triggerLabel={t("settings.dictionary.moveTo")}
+                      onSelect={(value) => moveTo(selectedWords, value)}
+                    />
+                  )}
+                  <Dropdown
+                    className="shrink-0"
+                    options={priorityOptions}
+                    selectedValue={null}
+                    triggerLabel={t("settings.dictionary.setPriority")}
+                    onSelect={(value) =>
+                      setPriority(selectedWords, value as WordPriority)
+                    }
+                  />
+                  <Dropdown
+                    className="shrink-0"
+                    options={replaceOptions}
+                    selectedValue={null}
+                    triggerLabel={t("settings.dictionary.setReplace")}
+                    disabled={!canSetReplace}
+                    onSelect={applyReplace}
+                  />
+                  <Button
+                    variant="secondary"
+                    className="shrink-0 enabled:!text-neg"
+                    onClick={() => setConfirmDelete(true)}
+                  >
+                    {t("settings.dictionary.deleteSelected")}
+                  </Button>
+                </div>
+              </>
+            )
+          }
+        >
+          {pairs.length > 0 && (
+            <section
+              aria-label={t("settings.dictionary.conflictsTitle")}
+              data-conflicts=""
+              className="flex flex-col gap-2 bg-[color-mix(in_srgb,var(--warn)_10%,transparent)] px-4 py-3"
+            >
+              <div className="flex items-center gap-1.5 text-sm font-medium">
+                <TriangleAlert
+                  size={16}
+                  strokeWidth={1.75}
+                  className="text-warn"
+                  aria-hidden="true"
+                />
+                {t("settings.dictionary.conflictsTitle")}
+              </div>
+              {pairs.map((pair) => (
+                <div
+                  key={`${pair.first}|${pair.second}`}
+                  data-conflict-pair=""
+                  className="flex flex-wrap items-center gap-x-3 gap-y-1.5"
+                >
+                  <div className="min-w-0 flex-1 basis-56">
+                    <div className="truncate text-sm">
+                      {t("settings.dictionary.conflictPair", {
+                        a: pair.first,
+                        b: pair.second,
+                      })}
+                    </div>
+                    <div className="mt-0.5 text-xs text-text2">
+                      {conflictPairNote(pair)}
+                    </div>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-2">
+                    {([pair.first, pair.second] as const).map((word, i) => (
+                      <Button
+                        key={word}
+                        variant="secondary"
+                        className="max-w-48"
+                        title={word}
+                        aria-label={t("settings.dictionary.keepNamed", {
+                          word,
+                        })}
+                        onClick={() =>
+                          resolvePair(pair, i === 0 ? "first" : "second")
+                        }
+                      >
+                        <span className="block truncate">
+                          {t("settings.dictionary.keepNamed", { word })}
+                        </span>
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </section>
+          )}
+          {creatingFolder !== null && (
+            <div className="px-1.5 py-0.5">
+              <div className="flex h-8 items-center gap-1.5 rounded-[5px] px-2.5">
+                <span className="size-4 shrink-0" aria-hidden="true" />
+                <FolderGlyph
+                  size={16}
+                  strokeWidth={1.75}
+                  className="shrink-0 text-text2"
+                  aria-hidden="true"
+                />
+                <FolderNameInput
+                  initial={creatingFolder}
+                  onCommit={(name) => {
+                    setCreatingFolder(null);
+                    if (name.trim()) {
+                      editFolders((f) => createFolder(f, name));
+                    }
+                  }}
+                  onCancel={() => setCreatingFolder(null)}
+                />
+              </div>
+            </div>
+          )}
+          {/* Loose words first, so a closed folder at the end never looks
+              like it holds them. */}
+          {unfiled.map((entry) => renderEntry(entry, null))}
+          {groups.map((group) => (
+            <React.Fragment key={`folder:${group.folder.name}`}>
+              <FolderHeader
+                folder={group.folder}
+                count={group.entries.length}
+                expanded={group.expanded}
+                renaming={renamingFolder === group.folder.name}
+                highlighted={dropOver === group.folder.name}
+                onToggle={() =>
+                  editFolders((f) =>
+                    setFolderCollapsed(
+                      f,
+                      group.folder.name,
+                      !group.folder.collapsed,
+                    ),
+                  )
+                }
+                onStartRename={() => setRenamingFolder(group.folder.name)}
+                onIcon={(icon) =>
+                  editFolders((f) => setFolderIcon(f, group.folder.name, icon))
+                }
+                onRename={(name) => {
+                  setRenamingFolder(null);
+                  editFolders((f) => renameFolder(f, group.folder.name, name));
+                }}
+                onCancelRename={() => setRenamingFolder(null)}
+                onDelete={() =>
+                  editFolders((f) => deleteFolder(f, group.folder.name))
+                }
+                priorityOptions={folderPriorityOptions}
+                onPriority={(value) =>
+                  editFolders((f) =>
+                    setFolderPriority(
+                      f,
+                      group.folder.name,
+                      value === NO_PRIORITY ? null : (value as WordPriority),
+                    ),
+                  )
+                }
+                dropProps={dropProps(group.folder.name)}
+              />
+              {group.expanded &&
+                group.entries.map((entry) =>
+                  renderEntry(entry, group.folder.name),
+                )}
+            </React.Fragment>
+          ))}
+          {dragWords && folders.length > 0 && (
+            <div className="px-1.5 py-1" {...dropProps(NO_FOLDER)}>
+              <div
+                className={`flex h-8 items-center justify-center rounded-[5px] border border-dashed border-edge text-[13px] text-text2 ${
+                  dropOver === NO_FOLDER
+                    ? "bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] ring-1 ring-accent ring-inset"
+                    : ""
+                }`}
+              >
+                {t("settings.dictionary.notInFolder")}
+              </div>
+            </div>
+          )}
+        </SettingsGroup>
+      )}
+
+      <Dialog
+        open={confirmDelete}
+        title={t("settings.dictionary.deleteSelectedTitle", {
+          count: selectedEntries.length,
+        })}
+        closeLabel={t("common.close")}
+        onOpenChange={setConfirmDelete}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setConfirmDelete(false)}>
+              {t("settings.dictionary.cancel")}
+            </Button>
+            <Button variant="danger" onClick={deleteSelected}>
+              {t("settings.dictionary.deleteSelected")}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-text2">
+          {selectedWords.slice(0, 8).join(", ")}
+          {selectedWords.length > 8 ? "…" : ""}
+        </p>
+      </Dialog>
+
+      <SettingsGroup title={t("settings.dictionary.automatic")}>
+        <SettingContainer
+          title={t("settings.dictionary.closeMatch")}
+          description={t("settings.dictionary.closeMatchHint")}
+          descriptionMode="inline"
+          grouped
+        >
+          <Dropdown
+            options={closeMatchOptions}
+            selectedValue={closeMatch}
+            onSelect={(value) =>
+              void updateSetting("close_match_mode", value as CloseMatchMode)
+            }
+          />
+        </SettingContainer>
+        <SettingContainer
+          title={t("settings.dictionary.markReplaced")}
+          description={t("settings.dictionary.markReplacedHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          <Switch
+            checked={markReplaced}
+            ariaLabel={t("settings.dictionary.markReplaced")}
+            onChange={(checked) =>
+              void updateSetting("mark_replaced_words", checked)
+            }
+          />
+        </SettingContainer>
+        {isMac && (
+          <SettingContainer
+            title={t("settings.dictionary.learnEdits")}
+            description={t("settings.dictionary.learnEditsHint")}
+            descriptionMode="inline"
+            grouped
+            control="free"
+          >
+            <Switch
+              checked={learnEdits}
+              ariaLabel={t("settings.dictionary.learnEdits")}
+              onChange={(checked) =>
+                void updateSetting("learn_from_edits", checked)
+              }
+            />
+          </SettingContainer>
+        )}
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.dictionary.numbers.title")}>
+        <SettingContainer
+          title={t("settings.dictionary.numbers.enabled")}
+          description={t("settings.dictionary.numbers.enabledHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          <Switch
+            checked={numberFormat.enabled}
+            ariaLabel={t("settings.dictionary.numbers.enabled")}
+            onChange={(checked) =>
+              void updateSetting("number_format", {
+                ...numberFormat,
+                enabled: checked,
+              })
+            }
+          />
+        </SettingContainer>
+        {numberFormat.enabled &&
+          NUMBER_OPTIONS.map(([key, name]) => (
+            <SettingContainer
+              key={key}
+              title={t(`settings.dictionary.numbers.${name}`)}
+              description={t(`settings.dictionary.numbers.${name}Hint`)}
+              descriptionMode="inline"
+              grouped
+              control="free"
+            >
+              <Switch
+                checked={numberFormat[key]}
+                ariaLabel={t(`settings.dictionary.numbers.${name}`)}
+                onChange={(checked) =>
+                  void updateSetting("number_format", {
+                    ...numberFormat,
+                    [key]: checked,
+                  })
+                }
+              />
+            </SettingContainer>
+          ))}
+      </SettingsGroup>
+
+      <SettingsGroup title={t("settings.dictionary.marks.title")}>
+        <SettingContainer
+          title={t("settings.dictionary.marks.say")}
+          description={t("settings.dictionary.marks.sayHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          <Switch
+            checked={spokenPunctuation}
+            ariaLabel={t("settings.dictionary.marks.say")}
+            onChange={(checked) =>
+              void updateSetting("spoken_punctuation", checked)
+            }
+          />
+        </SettingContainer>
+        {customMarks.map((mark) => (
+          <div
+            key={markKey(mark.said)}
+            className="flex min-h-11 items-center gap-2 px-4 py-2"
+          >
+            <div className="min-w-0 flex-1">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate text-text2">{mark.said}</span>
+                <ArrowRight
+                  className="size-3 shrink-0 text-muted"
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {/^\n+$/.test(mark.typed)
+                    ? t("settings.dictionary.marks.lineBreak")
+                    : mark.typed}
+                </span>
+              </div>
+              <div className="mt-0.5 text-xs text-text2">
+                {t(
+                  `settings.dictionary.marks.${MARK_SPACING_KEYS[mark.spacing ?? "before"]}`,
+                )}
+              </div>
+            </div>
+            <Button
+              variant="secondary"
+              className="min-w-16"
+              onClick={() =>
+                void updateSetting(
+                  "custom_marks",
+                  customMarks.filter((other) => other !== mark),
+                )
+              }
+            >
+              {t("settings.dictionary.marks.remove")}
+            </Button>
+          </div>
+        ))}
+        <div className="flex min-h-11 items-center px-4 py-2">
+          <Button variant="secondary" onClick={() => setAddingMark(true)}>
+            {t("settings.dictionary.marks.add")}
+          </Button>
+        </div>
+      </SettingsGroup>
+      <p className={noteClass}>{t("settings.dictionary.marks.note")}</p>
+      <AddMarkDialog
+        open={addingMark}
+        existing={customMarks}
+        onAdd={(mark) =>
+          void updateSetting("custom_marks", [...customMarks, mark])
+        }
+        onClose={() => setAddingMark(false)}
+      />
+
+      {recent.length > 0 && (
+        <>
+          <SettingsGroup
+            title={t("settings.dictionary.recent")}
+            actions={
+              <span className="text-[11px] text-text2">
+                {t("settings.dictionary.thisWeek")}
+              </span>
+            }
+          >
+            {recent.map((change) => (
+              <div
+                key={`${change.entry_id}|${change.from}|${change.to}`}
+                className="flex min-h-11 items-center gap-2 px-4 py-2"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="truncate text-text2">{change.from}</span>
+                    <ArrowRight
+                      className="size-3 shrink-0 text-muted"
+                      aria-hidden="true"
+                    />
+                    <span className="truncate">{change.to}</span>
+                  </div>
+                  <div className="mt-0.5 text-xs text-text2">
+                    {t(
+                      change.kind === "alias"
+                        ? "settings.dictionary.aliasWhen"
+                        : "settings.dictionary.closeMatchWhen",
+                      { when: whenLabel(change.timestamp, lang, t) },
+                    )}
+                  </div>
+                </div>
+                <Button
+                  variant="secondary"
+                  className="min-w-16"
+                  title={t("settings.dictionary.undoTitle")}
+                  onClick={() => void undo(change)}
+                >
+                  {t("settings.dictionary.undo")}
+                </Button>
+              </div>
+            ))}
+          </SettingsGroup>
+          <p className={noteClass}>{t("settings.dictionary.recentNote")}</p>
+        </>
+      )}
+    </SettingsPage>
+  );
+};

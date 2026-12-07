@@ -1,0 +1,33 @@
+# Paths excluded from the provenance check: separately licensed third-party
+# code vendored as dependencies, plus generated and non-source files.
+# Crates that originate from the app this project was forked from are NOT
+# listed here on purpose: they are being rewritten and must be measured.
+
+# Audio I/O library fork (Apache-2.0, independent project)
+src-tauri/crates/ghostwriter-cpal/
+# Model-hub client (Apache-2.0, from the model hub's own organization)
+src-tauri/crates/hf-hub/
+# Bundled speech engine bindings (separately licensed)
+src-tauri/crates/transcribe-cpp-sys/
+# English word list (SCOWL, separately licensed, see its .LICENSE file)
+src-tauri/src/audio_toolkit/common_english_words.txt
+
+node_modules/
+target/
+dist/
+src/bindings.ts
+*.lock
+package-lock.json
+bun.lock
+Cargo.lock
+src/i18n/locales/
+*.png
+*.jpg
+*.ico
+*.icns
+*.gguf
+*.wav
+*.mp3
+*.woff
+*.woff2
+*.ttf

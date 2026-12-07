@@ -1,0 +1,127 @@
+{
+  "spoken_punctuation": true,
+  "filler_word_removal_enabled": true,
+  "close_match_mode": "when_unsure",
+  "custom_words": [
+    "Kubernetes",
+    "PostgreSQL",
+    "Grafana",
+    "Terraform",
+    "Prometheus",
+    "Nginx",
+    "Redis",
+    "Ansible",
+    "Wireshark",
+    "OAuth",
+    "Debian",
+    "Rustup",
+    "Docker",
+    "kubectl",
+    "kube cuddle",
+    "Node.js",
+    "NodeJS",
+    "Wi-Fi",
+    "wifi",
+    "Vim"
+  ],
+  "word_aliases": [
+    {
+      "word": "PostgreSQL",
+      "heard": ["post gress", "postgres sequel"]
+    },
+    {
+      "word": "Grafana",
+      "heard": ["graph fauna", "graph on a"]
+    },
+    {
+      "word": "Terraform",
+      "heard": ["terra form"],
+      "replace": "always"
+    },
+    {
+      "word": "Wireshark",
+      "heard": ["wire shark"],
+      "replace": "always"
+    },
+    {
+      "word": "OAuth",
+      "heard": ["oh auth"],
+      "replace": "when_unsure"
+    },
+    {
+      "word": "Rustup",
+      "heard": ["rust up"]
+    },
+    {
+      "word": "Docker",
+      "heard": ["dock her"]
+    },
+    {
+      "word": "kubectl",
+      "heard": ["kube cuddle"]
+    },
+    {
+      "word": "kube cuddle",
+      "heard": ["kubectl"]
+    },
+    {
+      "word": "Node.js",
+      "heard": ["node js"]
+    },
+    {
+      "word": "Vim",
+      "heard": ["him"]
+    }
+  ],
+  "dictionary_meta": [
+    {
+      "word": "Kubernetes",
+      "priority": "high"
+    },
+    {
+      "word": "PostgreSQL",
+      "priority": "high"
+    },
+    {
+      "word": "kubectl",
+      "priority": "high"
+    },
+    {
+      "word": "Node.js",
+      "priority": "high"
+    },
+    {
+      "word": "Nginx",
+      "priority": "low"
+    },
+    {
+      "word": "Redis",
+      "priority": "low"
+    },
+    {
+      "word": "Vim",
+      "priority": "low"
+    },
+    {
+      "word": "wifi",
+      "priority": "low"
+    }
+  ],
+  "dictionary_folders": [
+    {
+      "name": "Infra",
+      "words": ["Ansible"],
+      "priority": "high"
+    }
+  ],
+  "blocked_swaps": [
+    {
+      "heard": "terra form",
+      "word": "Terraform"
+    },
+    {
+      "heard": "dock her",
+      "word": "Docker"
+    }
+  ]
+}
