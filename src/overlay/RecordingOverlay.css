@@ -1,0 +1,521 @@
+@import "../styles/theme.css";
+
+:root {
+  --s-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  /* Accent follows the OS accent via theme.css (--color-logo-primary). */
+  --s-accent: var(--color-logo-primary);
+
+  /* The overlay is a dark pill in both light and dark system themes. */
+  --ov-bg: rgba(28, 28, 30, 0.94);
+  --ov-fg: #f5f5f7;
+  --ov-mute: #aeaeb2;
+  --ov-dim: #8e8e93;
+  --ov-xb: #d1d1d6;
+
+  /* Card geometry, single source of truth for the visible overlay sizes. The
+     native overlay window (overlay.rs) is sized from these plus --ov-pad on the
+     three sides the card does not touch: it must hold --ov-work-w for compact and
+     --ov-open-w for Live, since the card is anchored flush to the screen edge in
+     CSS. Keep overlay.rs in sync when these change. */
+  --ov-rest-w: 172px; /* resting compact pill (minimal, recording) */
+  --ov-pill-w: 184px; /* base width / Live pill before it opens or collapses */
+  --ov-work-w: 216px; /* working pill (transcribing / polishing): room for longer labels */
+  --ov-open-w: 392px; /* Live panel, expanded */
+  --ov-base-h: 40px; /* control-row height (.ov) */
+  --ov-cap-max-h: 54px; /* three 18px lines; the top line is never cut */
+  --ov-pad: 12px; /* room around the card for its shadow */
+}
+
+/* ============================================================
+   Unified overlay stage, one fixed, transparent container shared by the compact
+   pill and the Live panel (both render the same `.scard`). The card is anchored
+   flush to the screen-edge side (bottom by default, top when placed up top) and
+   centered horizontally, so only the offsets in overlay.rs move it. The stage
+   pads the other three sides so the shadow is not clipped by the window.
+   ============================================================ */
+.ov-stage {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: var(--ov-pad) var(--ov-pad) 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end; /* bottom placement: flush to the bottom edge */
+  font-family: var(--s-font);
+  --ov-shadow-y: -4px;
+}
+.ov-stage.top {
+  padding: 0 var(--ov-pad) var(--ov-pad);
+  align-items: flex-start; /* top placement: flush to the top edge */
+  --ov-shadow-y: 4px;
+}
+
+/* Compact pill: fade the whole container in/out (the pill itself never pops or
+   morphs). */
+.ov-fade {
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+.ov-fade.show {
+  opacity: 1;
+}
+.ov-stage.top .scard {
+  transform-origin: top center;
+}
+
+/* Notch placement: the card hangs from the notch, so it is solid black with
+   square top corners and reads as part of it. Bottom corners keep their radius. */
+.ov-stage.notch .scard {
+  background: #000;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+/* Shared card: dark pill, hairline ring drawn inside, soft shadow away from the
+   anchored edge. The badge glyph cut-out reads --color-background, so pin it dark. */
+.scard {
+  --color-background: rgb(28, 28, 30);
+  box-sizing: border-box;
+  width: var(--ov-pill-w);
+  max-width: 100%;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  flex: none; /* hold our own width; never let the stage flex shrink the card */
+  transform-origin: bottom center;
+  background: var(--ov-bg);
+  color: var(--ov-fg);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 var(--ov-shadow-y) 10px rgba(0, 0, 0, 0.28);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+  animation: scard-pop 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition:
+    width 460ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-radius 460ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, width, opacity;
+}
+@keyframes scard-pop {
+  from {
+    opacity: 0;
+    /* Scale from the anchored edge (transform-origin), never translate past it. */
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.scard.leaving {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 240ms ease,
+    transform 300ms ease;
+}
+.scard.open {
+  width: var(--ov-open-w);
+  border-radius: 16px;
+}
+.scard.working {
+  width: var(--ov-work-w);
+  border-radius: 20px;
+}
+
+/* Compact form: two fixed widths so the recording to working change is an
+   animatable width transition. A notice hugs its title instead, so
+   RecordingOverlay.tsx measures that width and sets it inline. */
+.scard.compact {
+  animation: none;
+  width: var(--ov-rest-w);
+}
+.scard.compact.cworking {
+  width: var(--ov-work-w);
+}
+
+/* Control row: ghost left, content centered, cancel right. */
+.ov {
+  height: var(--ov-base-h);
+  flex: none; /* the control row never squashes; only the text region gives */
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+.mid {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* The ghost body stays quiet so the words lead; the accent wave is the bright
+   part. Until the first microphone sample lands, the wave is a quiet grey. */
+.appico {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+.appico .gbody {
+  fill: rgba(255, 255, 255, 0.16);
+}
+.appico .gwave {
+  stroke: var(--s-accent);
+  transition:
+    stroke 180ms ease,
+    opacity 180ms ease;
+}
+.appico.arming .gwave {
+  stroke: var(--ov-dim);
+  opacity: 0.6;
+}
+
+/* Cancel (and the decorative X on a notice). */
+.xb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex: none;
+  padding: 0;
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  display: grid;
+  place-items: center;
+  color: var(--ov-xb);
+  background: rgba(255, 255, 255, 0.1);
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease;
+}
+.xb svg {
+  width: 10px;
+  height: 10px;
+  display: block;
+}
+button.xb {
+  cursor: pointer;
+}
+button.xb:hover {
+  background: rgba(255, 255, 255, 0.18);
+  transform: scale(1.05);
+}
+button.xb:active {
+  transform: scale(0.95);
+}
+
+/* Waveform, reactive only after the first microphone callback. While arming,
+   a muted travelling pulse acknowledges the shortcut without pretending that
+   audio levels are already being received. */
+.wf {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 18px;
+  flex: none;
+}
+.wf i {
+  width: 3px;
+  min-height: 4px;
+  max-height: 18px;
+  border-radius: 1.5px;
+  background: var(--s-accent);
+  transition:
+    height 80ms linear,
+    background-color 180ms ease,
+    opacity 180ms ease;
+}
+.wf.arming i {
+  height: 6px !important;
+  background: var(--ov-dim);
+  opacity: 0.35;
+  animation: wf-arming 900ms ease-in-out infinite;
+}
+.wf.arming i:nth-child(2),
+.wf.arming i:nth-child(8) {
+  animation-delay: 75ms;
+}
+.wf.arming i:nth-child(3),
+.wf.arming i:nth-child(7) {
+  animation-delay: 150ms;
+}
+.wf.arming i:nth-child(4),
+.wf.arming i:nth-child(6) {
+  animation-delay: 225ms;
+}
+.wf.arming i:nth-child(5) {
+  animation-delay: 300ms;
+}
+@keyframes wf-arming {
+  0%,
+  100% {
+    transform: scaleY(0.55);
+    opacity: 0.25;
+  }
+  50% {
+    transform: scaleY(1.5);
+    opacity: 0.7;
+  }
+}
+
+/* Working (transcribing / polishing): dimmed dots that breathe, then the label. */
+.wf.dim i {
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ov-dim);
+  animation: wf-working 1.2s ease-in-out infinite;
+}
+.wf.dim i:nth-child(2) {
+  animation-delay: 120ms;
+}
+.wf.dim i:nth-child(3) {
+  animation-delay: 240ms;
+}
+.wf.dim i:nth-child(4) {
+  animation-delay: 360ms;
+}
+.wf.dim i:nth-child(5) {
+  animation-delay: 480ms;
+}
+@keyframes wf-working {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+.wlabel {
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis; /* safety net past the working pill width */
+}
+
+/* Notice: badge, title and a decorative X, in the pill and the Live panel. */
+.scard.cnotice {
+  cursor: pointer;
+}
+.scard.level-error {
+  --notice: var(--color-error);
+}
+.scard.level-warning {
+  --notice: var(--color-warning);
+}
+.nglyph {
+  display: block;
+  width: 18px;
+  height: 18px;
+  justify-self: center;
+  color: var(--notice);
+}
+/* The title fills its column and cuts off there, never over the badge or X. */
+.cnotice .mid {
+  justify-self: stretch;
+  justify-content: center;
+  overflow: hidden;
+}
+.nlabel {
+  white-space: nowrap;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Measures the full title, since the visible one can be cut off. */
+.nlabel.nprobe {
+  position: absolute;
+  visibility: hidden;
+  overflow: visible;
+  font-size: 12px;
+  font-weight: 500;
+}
+.stext-cap .ndetail {
+  display: block;
+  color: var(--ov-mute);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Text region, auto-height open via grid-rows trick; region fades as a whole. */
+.stext {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 440ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 260ms ease;
+}
+.scard.open .stext {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.stext-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+.stext-cap {
+  box-sizing: border-box;
+  max-height: var(--ov-cap-max-h);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 14px 0;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+  color: var(--ov-fg);
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* legacy Edge */
+}
+/* Hide the scrollbar (WebKit/Chromium); the text still scrolls back by wheel. */
+.stext-cap::-webkit-scrollbar {
+  display: none;
+}
+.stext-cap p {
+  /* Bottom-anchor the text when it's shorter than the viewport, avoiding the
+     justify-content:flex-end overflow bug that makes the top unscrollable. */
+  margin: auto 0 0;
+}
+/* Live words are drawn by wordPacer.ts as flowing ink: a word enters the text
+   once it has settled, and its letters fade in one after another behind a soft
+   moving edge (each letter's opacity is set per frame from script), so nothing
+   shown moves and nothing ticks. A word never breaks across lines. A revised
+   word keeps its place; the old spelling lies over it and fades out while the
+   new one fades in. */
+.stext-cap .w {
+  position: relative;
+}
+.stext-cap .wt.swap {
+  animation: w-in 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.stext-cap .wold {
+  position: absolute;
+  inset: 0 auto auto 0;
+  white-space: pre;
+  pointer-events: none;
+  user-select: none;
+  animation: w-out 120ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes w-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes w-out {
+  to {
+    opacity: 0;
+  }
+}
+/* Reduced motion shows each settled word at once, with no fades. */
+@media (prefers-reduced-motion: reduce) {
+  .stext-cap .wt.swap {
+    animation: none;
+  }
+}
+.stext-cap .sloading {
+  color: var(--ov-mute);
+}
+/* Click-to-edit live text (macOS): the editable span looks exactly like the
+   preview it replaces. */
+.stext-cap p.editable {
+  cursor: text;
+}
+.sedit {
+  outline: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: inherit;
+  caret-color: var(--ov-fg);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.scaret.hidden {
+  visibility: hidden;
+}
+.scaret {
+  display: inline-block;
+  width: 1.5px;
+  height: 1.1em;
+  translate: 0 2px;
+  margin-inline-start: 1px;
+  background: var(--ov-fg);
+  border-radius: 2px;
+  animation: scaret-breathe 1.1s ease-in-out infinite;
+}
+@keyframes scaret-breathe {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scaret {
+    animation: none;
+    opacity: 0.85;
+  }
+}
+
+/* Live panel, one line: words centred on top, the control row underneath. The
+   panel's width follows the words (set inline from their measured width), so it
+   grows evenly to both sides; the line never wraps here, and a line wider than
+   the panel switches to the wrapped layout below. */
+.scard.short {
+  transition-duration: 240ms;
+}
+.scard.short .ov {
+  padding: 0 14px;
+}
+/* Auto margins centre the line while it fits. While the panel is still
+   widening to a longer line, they let it run past the trailing edge (where the
+   new word's letters are still fading in) instead of both edges, so the start
+   of the line is never cut off. */
+.scard.short .stext-cap p {
+  align-self: flex-start;
+  margin-inline: auto;
+  white-space: nowrap;
+}
+
+/* Live panel, wrapped: ghost top left and cancel top right in their own columns,
+   the text between them, the waveform alone underneath. Older lines scroll up
+   out of view; the newest three stay, the top one whole. */
+.scard.long {
+  display: grid;
+  grid-template-columns: 24px 1fr 24px;
+  column-gap: 10px;
+  padding: 12px 14px 0;
+  align-items: start;
+}
+.scard.long .ov {
+  display: contents;
+}
+.scard.long .appico,
+.scard.long .nglyph {
+  grid-area: 1 / 1;
+}
+.scard.long .xb {
+  grid-area: 1 / 3;
+}
+.scard.long .stext {
+  grid-area: 1 / 2;
+}
+.scard.long .stext-cap {
+  padding: 0;
+  margin-top: 3px; /* centres the first 18px line on the 24px ghost */
+}
+.scard.long .mid {
+  grid-area: 2 / 1 / 3 / 4;
+  height: var(--ov-base-h);
+}

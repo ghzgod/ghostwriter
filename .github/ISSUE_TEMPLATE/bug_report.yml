@@ -1,0 +1,37 @@
+name: Bug report
+description: Something in Ghostwriter does not work as it should
+title: ""
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: What did you do, and what went wrong?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The steps that lead to the problem, if you know them.
+      placeholder: |
+        1. Open Settings
+        2. Press the dictation shortcut
+        3. ...
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect to happen?
+    validations:
+      required: false
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Diagnostics
+      description: Optional. The Report a Bug window in Ghostwriter fills this in when you tick "Include anonymous diagnostics". It never includes what you dictated.
+      render: text
+    validations:
+      required: false

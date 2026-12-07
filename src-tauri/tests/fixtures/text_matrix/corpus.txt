@@ -1,0 +1,248 @@
+# category|transcript text. One input per line; lines starting with # are ignored.
+# Generic words only. "stable" lines must come back byte-identical under every setting.
+stable|The meeting starts at the usual place.
+stable|We shipped the release on Friday afternoon.
+stable|Please send the report to the whole team.
+stable|The garden looks better after the rain.
+stable|She walked along the river for an hour.
+stable|Our plan is simple and it works.
+stable|The train arrives before the sun comes up.
+stable|He reads a chapter of the book every evening.
+stable|Is the server ready for the new build?
+stable|Open the window and let some air in.
+stable|Coffee is better when the beans are fresh.
+stable|The committee approved the budget for next year.
+plain|the quick brown fox jumps over the lazy dog
+plain|Thanks for getting back to me so quickly.
+plain|I think we should move the deadline to next week.
+plain|Can you check the logs before the standup?
+plain|Let me know if the deploy fails again.
+plain|The dashboard shows the latency for every region.
+plain|We need a backup plan in case the vendor is late.
+plain|It was a long day but we finished the migration.
+plain|Please review the pull request when you get a chance.
+plain|what time does the store close tonight
+plain|Tomorrow we will test the new onboarding flow.
+plain|Yes.
+plain|Okay so that works for me
+plain|Good morning everyone and welcome to the call.
+disfluency|um I was going to say that uh the build is green
+disfluency|so uh we we should probably ship it today
+disfluency|I I I think the the schedule is fine
+disfluency|it is it is not ready yet
+disfluency|well you know the thing is that it works
+disfluency|I mean we could just roll it back
+disfluency|the the the server is down
+disfluency|uh uh uh let me check
+disfluency|we should go to the the the market
+disfluency|no wait I meant Tuesday not Monday
+disfluency|so like the config is basically wrong
+disfluency|hmm let me think about that for a second
+disfluency|ah yes I remember now
+disfluency|actually no scratch that I will do it tomorrow
+disfluency|um
+disfluency|uh huh okay
+disfluency|er the report is due on Friday
+disfluency|the deploy went went fine
+disfluency|um um the package is ready
+disfluency|that is that is a good point
+homophone|their plan is to meet over there
+homophone|I want to write a note to the right person
+homophone|we need to pair the pears
+homophone|the weather is nice whether or not it rains
+homophone|you're going to bring your laptop
+homophone|its a nice day and it's getting warmer
+homophone|please accept the changes except the last one
+homophone|two to ten people showed up too
+homophone|I can't hear it from here
+spoken|hello comma how are you question mark
+spoken|this is great exclamation mark
+spoken|first item comma second item comma third item period
+spoken|end of the first paragraph period new line start of the second paragraph
+spoken|open parenthesis see the appendix close parenthesis
+spoken|the answer is colon yes
+spoken|note semicolon this is important
+spoken|he said open quote hello close quote
+spoken|new paragraph the next section begins here
+spoken|the list has three items dash apples dash pears dash plums
+spoken|call me at the office period then send the file period
+spoken|the period of the orbit is long
+spoken|the comma in the sentence was misplaced
+spoken|dot dot dot
+spoken|that is a full stop for today full stop
+spoken|she asked comma where did it go question mark
+spoken|what is the plan question mark
+numbers|I have twenty one apples and thirty two oranges
+numbers|the total is one hundred and fifty dollars
+numbers|it costs five dollars and fifty cents
+numbers|the meeting is at three thirty pm
+numbers|twenty five percent of users opted in
+numbers|call five five five one two three four
+numbers|in nineteen eighty four the book came out
+numbers|we have one apple and two pears
+numbers|the twenty first of the month
+numbers|two thousand twenty six was a busy year
+numbers|one million two hundred thousand requests per day
+numbers|version two point five point one is out
+numbers|I will be there in ten minutes
+numbers|a dozen eggs and a half dozen rolls
+numbers|zero one two three four five six seven eight nine
+numbers|room one oh one is on the first floor
+dates|the deadline is January fifteenth
+dates|we met on the third of March two thousand twenty
+dates|the release is planned for the end of June
+dates|his birthday is on the twenty second of November
+dates|the quarter ends on September thirtieth
+dates|the party is on December thirty first at nine pm
+email|send it to jane dot doe at example dot org
+email|my address is support at example dot com
+email|write to info at mail dot example dot net
+email|contact bob underscore smith at example dot org
+email|the email is first dot last at example dot com
+email|please copy sales at example dot org on the thread
+url|go to www dot example dot com slash docs
+url|the link is https colon slash slash example dot org slash page
+url|visit docs dot example dot io for the guide
+url|the endpoint is api dot example dot com slash v2 slash users
+url|the repo lives at git dot example dot org slash team slash project
+url|check https://example.org/path?query=1&page=2 for details
+url|download it from http://example.com/files/app.tar.gz
+cli|run kube cuddle get pods dash dash all dash namespaces
+cli|type docker run dash dash rm dash it ubuntu
+cli|use git commit dash m and then git push
+cli|the flag is dash dash verbose or dash v
+cli|run npm install dash dash save dev
+cli|cd into the folder and run ls dash la
+cli|set the variable FOO equals bar before running make
+cli|restart the service with systemctl restart nginx
+cli|kubectl get pods
+cli|run terraform plan then terraform apply
+cli|run ansible playbook dash i inventory site dot yml
+mixedcase|KUBERNETES is the platform we use
+mixedcase|kubernetes is the platform we use
+mixedcase|Postgresql is the database we use
+mixedcase|the grafana dashboard is down
+mixedcase|GRAFANA ALERTS ARE FIRING
+mixedcase|Prometheus and grafana work together
+mixedcase|I use pOsTgReSqL for storage
+mixedcase|The TERRAFORM module is outdated
+mixedcase|iPhone and macOS and iOS are Apple platforms
+mixedcase|NASA and the ESA share data
+hyphen|the e-mail arrived and the email bounced
+hyphen|connect to the wifi or the Wi-Fi network
+hyphen|a well-known state-of-the-art tool
+hyphen|node.js and nodejs and NodeJS are the same
+hyphen|the build-time and run-time settings differ
+hyphen|a twenty-one year old and a thirty-two year old
+hyphen|re-enter the pass-phrase after the check-in
+hyphen|a long-term plan for the follow-up
+correct|The Kubernetes cluster runs PostgreSQL and Grafana.
+correct|Terraform provisions the network and Prometheus watches it.
+correct|We use Nginx in front of Redis.
+correct|Ansible configures every Debian host.
+correct|Wireshark showed the packet loss on the Wi-Fi link.
+correct|Rustup installs the toolchain and Docker runs the tests.
+correct|OAuth tokens expire after an hour.
+correct|The kubectl command talks to the API server.
+correct|Node.js handles the websocket traffic.
+correct|Jenkins builds the image and Vagrant boots the test box.
+nearmiss|Kubernetes is spelled kubernetis in the old notes
+nearmiss|we run postgress on two nodes
+nearmiss|the grafanna board lists every host
+nearmiss|prometheous scrapes the metrics
+nearmiss|terraformm applies the plan
+nearmiss|engine x serves the static files
+nearmiss|red is stores the sessions
+nearmiss|post gress is the database
+nearmiss|graph fauna is the monitoring tool
+nearmiss|terra form is the provisioning tool
+nearmiss|wire shark captured the traffic
+nearmiss|oh auth login failed
+nearmiss|deb ian is the base image
+nearmiss|dock her runs the containers
+nearmiss|cooper nettys is the scheduler
+nearmiss|kube cuddle is how we say it
+nearmiss|cube control talks to the cluster
+nearmiss|vague rant boots the virtual machine
+nearmiss|node js is the runtime
+nearmiss|why fi is down again
+everyday|I will give him the keys
+everyday|the kitchen is red is what she said
+everyday|we will rust up the old bike
+everyday|the crone told the story
+everyday|please dock her paycheck for nothing
+everyday|they are going to rust up later
+everyday|ask him for the answer
+everyday|the engine x marks the spot
+everyday|a red is a color and a green is another
+everyday|post office and post gress are different
+everyday|the graph on a slide was clear
+everyday|my wire shark is a toy
+glued|BookRed is not a word in the old notes
+glued|the HelloWorld program prints a greeting
+glued|PostgreSQLServer needs a restart
+glued|openSource projects need maintainers
+glued|myKubernetesCluster is healthy
+glued|GrafanaDashboard shows the load
+glued|iPhone and YouTube stay as they are
+glued|McDonald and DeLorean keep their capitals
+nonenglish|Das ist ein guter Plan für nächste Woche.
+nonenglish|Wir haben die Datenbank gestern aktualisiert.
+nonenglish|Je pense que nous devrions déployer demain.
+nonenglish|La réunion commence à neuf heures.
+nonenglish|Necesitamos revisar los registros antes de la reunión.
+nonenglish|El servidor está caído otra vez.
+nonenglish|Il nostro piano è molto semplice.
+nonenglish|Vamos testar a nova versão amanhã.
+nonenglish|um das ist ähm wirklich gut
+nonenglish|virgule ceci est un test point
+nonenglish|coma esto es una prueba punto
+nonenglish|ich habe zwanzig Euro und fünf Cent
+nonenglish|j'ai vingt et un ans
+nonenglish|Kubernetes läuft auf drei Knoten
+nonenglish|PostgreSQL ist die Datenbank
+mixedscript|今日は会議があります。
+mixedscript|我们明天发布新版本。
+mixedscript|我們明天發佈新版本。
+mixedscript|今天的会议在 Kubernetes 集群上讨论。
+mixedscript|会議で Grafana のダッシュボードを確認しました。
+mixedscript|Привет, как дела?
+mixedscript|Сервер не отвечает, проверьте логи.
+mixedscript|مرحبا كيف حالك
+mixedscript|שלום מה שלומך
+mixedscript|안녕하세요 오늘 회의가 있습니다
+mixedscript|the word 東京 means Tokyo
+mixedscript|use the 日本語 setting for the interface
+mixedscript|the price is €30 or £25 or ¥3000
+whitespace|hello    world  with   extra spaces
+whitespace|  leading and trailing spaces  
+whitespace|line one\nline two
+whitespace|tab\tseparated\twords
+rawspace|space before , comma and before . period
+rawspace|what ? really ! yes .
+punct|Hello, world!
+punct|Wait... what?
+punct|"Quoted text," she said.
+punct|(Parenthetical remark) and more.
+punct|Wait … what? Yes ¿ that one.
+punct|It's a dog's life, isn't it?
+punct|Mr. Smith went to Washington.
+punct|e.g. this and i.e. that
+punct|The price is $5.99.
+punct|1,000 and 2.5 and 3/4
+punct|C++ and C# and F# are languages
+punct|?
+punct|...
+punct|.
+alias_heard|post gress and postgres sequel are both heard
+alias_heard|graph fauna and gray fauna are both heard
+alias_heard|the heard word kubectl is right already
+alias_heard|kube cuddle and kubectl and cube control
+alias_heard|oh auth and owe auth and OAuth
+alias_heard|jen kins and jenkin's and Jenkins
+alias_heard|dev ian and deb ian and Debian
+alias_heard|rust up and rustup and Rustup
+alias_heard|Kubernetes Kubernetes Kubernetes
+alias_heard|PostgreSQL post gress PostgreSQL
+long|We started the project in the spring with a small team and a tight budget, and by the summer the first version was running in production, handling a few thousand requests every day without any trouble at all.
+long|First we check the logs period then we restart the service period if that fails comma we roll back to the previous release period after that we write up what happened period

@@ -1,0 +1,281 @@
+@import "../styles/theme.css";
+
+/* The card is always dark, like system HUDs and the recording overlay. The
+   window is transparent and a little larger than the card so its shadow is
+   not clipped; UnsureQuestion.tsx adds the same room when it reports height. */
+.uq-stage {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  padding: 4px 12px 32px;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI Variable Text", "Segoe UI",
+    system-ui, "Noto Sans", sans-serif;
+  font-size: 13px;
+  line-height: 18px;
+  color: #f5f5f7;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.uq-card {
+  position: relative;
+  box-sizing: border-box;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(28, 28, 30, 0.92);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  animation: uq-in 180ms ease-out both;
+}
+.uq-card.leaving {
+  animation: uq-out 120ms ease-in both;
+}
+
+@keyframes uq-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes uq-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.uq-label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 400;
+  color: #a1a1a6;
+}
+.uq-sep + .uq-label {
+  margin-bottom: 4px;
+}
+
+/* Top-trailing corner. The first label stops short of it. */
+.uq-first {
+  padding-inline-end: 28px;
+}
+.uq-close {
+  position: absolute;
+  top: 4px;
+  inset-inline-end: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #a1a1a6;
+  cursor: pointer;
+}
+.uq-close:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f5f7;
+}
+.uq-close:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.uq-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.uq-context {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.uq-span {
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: underline dotted 1px;
+  text-underline-offset: 2px;
+}
+.uq-replay {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin: -5px -6px -5px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #a1a1a6;
+  cursor: pointer;
+}
+.uq-replay:hover,
+.uq-replay.playing {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f5f5f7;
+}
+.uq-replay:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.uq-sep {
+  height: 1px;
+  margin: 12px -16px 8px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.uq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0 -10px 8px;
+}
+.uq-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 6px;
+  border-radius: 5px;
+  cursor: default;
+}
+.uq-row[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+}
+.uq-chip {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 5px;
+  color: #a1a1a6;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.uq-row[aria-selected="true"] .uq-chip {
+  border-color: rgba(255, 255, 255, 0.7);
+  color: #fff;
+}
+.uq-guess {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uq-usual {
+  flex: none;
+  font-size: 11px;
+  line-height: 14px;
+  color: #a1a1a6;
+}
+.uq-row[aria-selected="true"] .uq-usual {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.uq-input {
+  display: block;
+  width: 100%;
+  height: 28px;
+  box-sizing: border-box;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f5f5f7;
+  font: inherit;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.uq-input::placeholder {
+  color: #8e8e93;
+}
+/* The input is always focused, so a full accent ring would compete with the
+   highlighted guess; a quiet hairline says where typing goes. */
+.uq-input:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+}
+
+.uq-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 12px -16px 0;
+  padding: 8px 16px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 11px;
+  line-height: 14px;
+  color: #a1a1a6;
+}
+.uq-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.uq-hint .uq-chip {
+  width: auto;
+  min-width: 18px;
+  padding: 0 4px;
+}
+
+.uq-bar {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.18);
+  transform-origin: left center;
+  animation: uq-bar linear both;
+}
+[dir="rtl"] .uq-bar {
+  transform-origin: right center;
+}
+@keyframes uq-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uq-card {
+    animation: uq-fade-in 180ms ease-out both;
+  }
+  .uq-bar {
+    display: none;
+  }
+}
+@keyframes uq-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

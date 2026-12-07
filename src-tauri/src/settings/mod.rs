@@ -1,0 +1,53 @@
+//! Persistent user settings.
+//!
+//! The record lives in [`schema`], each domain's enums and structs sit in a
+//! module of their own, [`migrations`] reads old files, and [`store`] talks to
+//! disk. Everything callers need is re-exported here, so paths such as
+//! `crate::settings::AppSettings` are unchanged.
+
+mod cleanup;
+mod defaults;
+mod dictionary;
+mod dictionary_rules;
+mod engine;
+mod interface;
+mod migrations;
+mod output;
+mod providers;
+mod retention;
+mod schema;
+mod secrets;
+mod shortcuts;
+mod store;
+mod updater;
+
+pub use cleanup::{
+    clamp_cleanup_time_limit, CleanupFallback, CleanupPower, CleanupRunsOn, LLMPrompt,
+    PostProcessApiFormat, PostProcessProvider, DEFAULT_CLEANUP_PROMPT,
+};
+pub use dictionary::{
+    clamp_unsure_answer_secs, clamp_unsure_card_limit_secs, AliasReplace, AskSensitivity,
+    BlockedSwap, CardSpot, CloseMatchMode, CustomMark, DictionaryFolder, MarkSpacing, NumberFormat,
+    UnsureCardPosition, WordAlias, WordMeta, WordOrigin, WordPriority,
+};
+pub use dictionary_rules::{new_conflicts, EffectiveDictionary};
+pub use engine::{
+    LanguageDetectionMode, ModelUnloadTimeout, TranscribeAcceleratorSetting, VadBackend,
+    LANGUAGE_DETECTION_WINDOW_SECS,
+};
+pub use interface::{
+    CloseWindowAction, LogLevel, OverlayPosition, OverlayStyle, PowerSaving, SoundTheme, Theme,
+};
+pub use output::{AutoSubmitKey, ChineseScript, ClipboardHandling, PasteMethod, TypingTool};
+pub use retention::HistoryRetention;
+pub use schema::AppSettings;
+pub use secrets::{HfToken, ServerApiKey};
+pub use shortcuts::{KeyboardImplementation, ShortcutActivation, ShortcutBinding};
+pub use store::{
+    get_bindings, get_default_settings, get_history_retention, get_recording_retention,
+    get_settings, get_stored_binding, load_or_create_app_settings, write_settings,
+};
+pub use updater::{update_checks_effectively_enabled, update_checks_forced_disabled};
+
+#[cfg(test)]
+mod tests;

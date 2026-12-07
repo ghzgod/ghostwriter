@@ -1,0 +1,650 @@
+# Text matrix goldens. Re-record with GW_WRITE_FIXTURES=1.
+# 246 inputs x 40 configs = 9840 runs
+#
+# config 0: spoken=true filler=true close=Off threshold=0.1 lang=en confidence=false prompted=false numbers=true dict=empty
+# config 1: spoken=true filler=false close=WhenUnsure threshold=0.18 lang=unknown confidence=true prompted=true numbers=false dict=priorities
+# config 2: spoken=true filler=true close=Always threshold=0.3 lang=unknown-picked-fr confidence=true prompted=false numbers=false dict=folders
+# config 3: spoken=true filler=true close=WhenUnsure threshold=0.1 lang=de confidence=false prompted=true numbers=true dict=replace_modes
+# config 4: spoken=true filler=true close=Off threshold=0.18 lang=unknown confidence=false prompted=false numbers=true dict=loop
+# config 5: spoken=true filler=true close=Off threshold=0.3 lang=de confidence=true prompted=true numbers=true dict=near_duplicates
+# config 6: spoken=true filler=true close=Off threshold=0.1 lang=unknown-picked-fr confidence=false prompted=true numbers=false dict=blocked
+# config 7: spoken=true filler=true close=Off threshold=0.1 lang=unknown confidence=true prompted=false numbers=true dict=kitchen_sink
+# config 8: spoken=false filler=true close=Off threshold=0.1 lang=en confidence=true prompted=true numbers=false dict=loop
+# config 9: spoken=false filler=false close=Always threshold=0.1 lang=de confidence=false prompted=false numbers=true dict=priorities
+# config 10: spoken=false filler=true close=WhenUnsure threshold=0.3 lang=en confidence=false prompted=false numbers=true dict=blocked
+# config 11: spoken=false filler=true close=Always threshold=0.18 lang=en confidence=false prompted=true numbers=true dict=folders
+# config 12: spoken=false filler=true close=Always threshold=0.3 lang=unknown confidence=false prompted=false numbers=true dict=replace_modes
+# config 13: spoken=false filler=false close=Off threshold=0.18 lang=unknown-picked-fr confidence=false prompted=false numbers=true dict=near_duplicates
+# config 14: spoken=false filler=false close=WhenUnsure threshold=0.3 lang=unknown-picked-fr confidence=true prompted=true numbers=false dict=empty
+# config 15: spoken=false filler=false close=WhenUnsure threshold=0.18 lang=en confidence=false prompted=true numbers=false dict=kitchen_sink
+# config 16: spoken=true filler=true close=Off threshold=0.3 lang=en confidence=false prompted=false numbers=true dict=priorities
+# config 17: spoken=true filler=false close=Off threshold=0.1 lang=unknown confidence=false prompted=false numbers=true dict=folders
+# config 18: spoken=true filler=false close=Off threshold=0.18 lang=en confidence=true prompted=false numbers=false dict=replace_modes
+# config 19: spoken=true filler=false close=WhenUnsure threshold=0.3 lang=unknown-picked-fr confidence=false prompted=false numbers=true dict=loop
+# config 20: spoken=true filler=false close=Always threshold=0.18 lang=de confidence=true prompted=false numbers=false dict=blocked
+# config 21: spoken=true filler=true close=WhenUnsure threshold=0.1 lang=de confidence=false prompted=false numbers=true dict=folders
+# config 22: spoken=true filler=true close=WhenUnsure threshold=0.1 lang=en confidence=false prompted=false numbers=false dict=near_duplicates
+# config 23: spoken=true filler=true close=Always threshold=0.18 lang=unknown confidence=false prompted=false numbers=true dict=empty
+# config 24: spoken=true filler=true close=Always threshold=0.1 lang=de confidence=false prompted=false numbers=true dict=loop
+# config 25: spoken=true filler=true close=Always threshold=0.1 lang=unknown confidence=false prompted=false numbers=true dict=near_duplicates
+# config 26: spoken=true filler=true close=Always threshold=0.3 lang=unknown-picked-fr confidence=false prompted=false numbers=true dict=kitchen_sink
+# config 27: spoken=true filler=true close=Off threshold=0.1 lang=unknown confidence=false prompted=false numbers=true dict=blocked
+# config 28: spoken=true filler=true close=Off threshold=0.1 lang=unknown-picked-fr confidence=false prompted=false numbers=true dict=priorities
+# config 29: spoken=true filler=true close=Off threshold=0.1 lang=unknown-picked-fr confidence=false prompted=false numbers=true dict=replace_modes
+# config 30: spoken=true filler=true close=Off threshold=0.1 lang=de confidence=false prompted=false numbers=true dict=empty
+# config 31: spoken=true filler=true close=Off threshold=0.1 lang=de confidence=false prompted=false numbers=true dict=kitchen_sink
+# config 32: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=empty
+# config 33: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=priorities
+# config 34: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=folders
+# config 35: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=replace_modes
+# config 36: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=loop
+# config 37: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=near_duplicates
+# config 38: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=blocked
+# config 39: spoken=true filler=true close=WhenUnsure threshold=0.18 lang=en confidence=true prompted=true numbers=true dict=kitchen_sink
+
+== 0 [stable] "The meeting starts at the usual place."
+  "The meeting starts at the usual place."  {all}
+== 1 [stable] "We shipped the release on Friday afternoon."
+  "We shipped the release on Friday afternoon."  {all}
+== 2 [stable] "Please send the report to the whole team."
+  "Please send the report to the whole team."  {all}
+== 3 [stable] "The garden looks better after the rain."
+  "The garden looks better after the rain."  {all}
+== 4 [stable] "She walked along the river for an hour."
+  "She walked along the river for an hour."  {all}
+== 5 [stable] "Our plan is simple and it works."
+  "Our plan is simple and it works."  {all}
+== 6 [stable] "The train arrives before the sun comes up."
+  "The train arrives before the sun comes up."  {all}
+== 7 [stable] "He reads a chapter of the book every evening."
+  "He reads a chapter of the book every evening."  {all}
+== 8 [stable] "Is the server ready for the new build?"
+  "Is the server ready for the new build?"  {all}
+== 9 [stable] "Open the window and let some air in."
+  "Open the window and let some air in."  {all}
+== 10 [stable] "Coffee is better when the beans are fresh."
+  "Coffee is better when the beans are fresh."  {all}
+== 11 [stable] "The committee approved the budget for next year."
+  "The committee approved the budget for next year."  {all}
+== 12 [plain] "the quick brown fox jumps over the lazy dog"
+  "the quick brown fox jumps over the lazy dog"  {all}
+== 13 [plain] "Thanks for getting back to me so quickly."
+  "Thanks for getting back to me so quickly."  {all}
+== 14 [plain] "I think we should move the deadline to next week."
+  "I think we should move the deadline to next week."  {all}
+== 15 [plain] "Can you check the logs before the standup?"
+  "Can you check the logs before the standup?"  {all}
+== 16 [plain] "Let me know if the deploy fails again."
+  "Let me know if the deploy fails again."  {all}
+== 17 [plain] "The dashboard shows the latency for every region."
+  "The dashboard shows the latency for every region."  {all}
+== 18 [plain] "We need a backup plan in case the vendor is late."
+  "We need a backup plan in case the vendor is late."  {all}
+== 19 [plain] "It was a long day but we finished the migration."
+  "It was a long day but we finished the migration."  {all}
+== 20 [plain] "Please review the pull request when you get a chance."
+  "Please review the pull request when you get a chance."  {all}
+== 21 [plain] "what time does the store close tonight"
+  "what time does the store close tonight"  {all}
+== 22 [plain] "Tomorrow we will test the new onboarding flow."
+  "Tomorrow we will test the new onboarding flow."  {all}
+== 23 [plain] "Yes."
+  "Yes."  {all}
+== 24 [plain] "Okay so that works for me"
+  "Okay so that works for me"  {all}
+== 25 [plain] "Good morning everyone and welcome to the call."
+  "Good morning everyone and welcome to the call."  {all}
+== 26 [disfluency] "um I was going to say that uh the build is green"
+  "I was going to say that the build is green"  {otherwise}
+  "um I was going to say that uh the build is green"  {1,9,13,14,15,17,18,19,20}
+  "um I was going to say that the build is green"  {3,5,21,24,30,31}
+== 27 [disfluency] "so uh we we should probably ship it today"
+  "so we we should probably ship it today"  {otherwise}
+  "so we should probably ship it today"  {0,8,10,11,16,22,32,33,34,35,36,37,38,39}
+  "so uh we we should probably ship it today"  {1,9,13,14,17,19,20}
+  "so uh we should probably ship it today"  {15,18}
+== 28 [disfluency] "I I I think the the schedule is fine"
+  "I think the the schedule is fine"  {otherwise}
+  "I think the schedule is fine"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
+== 29 [disfluency] "it is it is not ready yet"
+  "it is it is not ready yet"  {all}
+== 30 [disfluency] "well you know the thing is that it works"
+  "well you know the thing is that it works"  {all}
+== 31 [disfluency] "I mean we could just roll it back"
+  "I mean we could just roll it back"  {all}
+== 32 [disfluency] "the the the server is down"
+  "the server is down"  {all}
+== 33 [disfluency] "uh uh uh let me check"
+  "let me check"  {otherwise}
+  "uh let me check"  {1,9,13,14,15,17,18,19,20}
+== 34 [disfluency] "we should go to the the the market"
+  "we should go to the market"  {all}
+== 35 [disfluency] "no wait I meant Tuesday not Monday"
+  "no wait I meant Tuesday not Monday"  {all}
+== 36 [disfluency] "so like the config is basically wrong"
+  "so like the config is basically wrong"  {all}
+== 37 [disfluency] "hmm let me think about that for a second"
+  "let me think about that for a second"  {otherwise}
+  "hmm let me think about that for a second"  {1,9,13,14,15,17,18,19,20}
+== 38 [disfluency] "ah yes I remember now"
+  "ah yes I remember now"  {otherwise}
+  "yes I remember now"  {0,8,10,11,16,22,32,33,34,35,36,37,38,39}
+== 39 [disfluency] "actually no scratch that I will do it tomorrow"
+  "actually no scratch that I will do it tomorrow"  {all}
+== 40 [disfluency] "um"
+  "um"  {otherwise}
+  ""  {0,8,10,11,16,22,32,33,34,35,36,37,38,39}
+== 41 [disfluency] "uh huh okay"
+  "huh okay"  {otherwise}
+  "uh huh okay"  {1,9,13,14,15,17,18,19,20}
+== 42 [disfluency] "er the report is due on Friday"
+  "er the report is due on Friday"  {all}
+== 43 [disfluency] "the deploy went went fine"
+  "the deploy went went fine"  {all}
+== 44 [disfluency] "um um the package is ready"
+  "um um the package is ready"  {otherwise}
+  "the package is ready"  {0,8,10,11,16,22,32,33,34,35,36,37,38,39}
+== 45 [disfluency] "that is that is a good point"
+  "that is that is a good point"  {all}
+== 46 [homophone] "their plan is to meet over there"
+  "their plan is to meet over there"  {all}
+== 47 [homophone] "I want to write a note to the right person"
+  "I want to write a note to the right person"  {all}
+== 48 [homophone] "we need to pair the pears"
+  "we need to pair the pears"  {all}
+== 49 [homophone] "the weather is nice whether or not it rains"
+  "the weather is nice whether or not it rains"  {all}
+== 50 [homophone] "you're going to bring your laptop"
+  "you're going to bring your laptop"  {all}
+== 51 [homophone] "its a nice day and it's getting warmer"
+  "its a nice day and it's getting warmer"  {all}
+== 52 [homophone] "please accept the changes except the last one"
+  "please accept the changes except the last one"  {all}
+== 53 [homophone] "two to ten people showed up too"
+  "two to ten people showed up too"  {otherwise}
+  "2 to 10 people showed up too"  {0,10,11,16,32,33,34,35,36,37,38,39}
+== 54 [homophone] "I can't hear it from here"
+  "I can't hear it from here"  {all}
+== 55 [spoken] "hello comma how are you question mark"
+  "hello comma how are you question mark"  {otherwise}
+  "hello, how are you?"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 56 [spoken] "this is great exclamation mark"
+  "this is great exclamation mark"  {otherwise}
+  "this is great!"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 57 [spoken] "first item comma second item comma third item period"
+  "first item comma second item comma third item period"  {otherwise}
+  "first item, second item, third item."  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 58 [spoken] "end of the first paragraph period new line start of the second paragraph"
+  "end of the first paragraph.\nStart of the second paragraph"  {otherwise}
+  "end of the first paragraph period new line start of the second paragraph"  {3,5,8,9,10,11,12,13,14,15,19,20,21,24,30,31}
+== 59 [spoken] "open parenthesis see the appendix close parenthesis"
+  "open parenthesis see the appendix close parenthesis"  {otherwise}
+  "(see the appendix)"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 60 [spoken] "the answer is colon yes"
+  "the answer is colon yes"  {otherwise}
+  "the answer is: yes"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 61 [spoken] "note semicolon this is important"
+  "note semicolon this is important"  {otherwise}
+  "note; this is important"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 62 [spoken] "he said open quote hello close quote"
+  "he said open quote hello close quote"  {otherwise}
+  "he said \"hello\""  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 63 [spoken] "new paragraph the next section begins here"
+  "new paragraph the next section begins here"  {otherwise}
+  "The next section begins here"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 64 [spoken] "the list has three items dash apples dash pears dash plums"
+  "the list has three items dash apples dash pears dash plums"  {all}
+== 65 [spoken] "call me at the office period then send the file period"
+  "call me at the office period then send the file."  {otherwise}
+  "call me at the office period then send the file period"  {3,5,8,9,10,11,12,13,14,15,19,20,21,24,30,31}
+== 66 [spoken] "the period of the orbit is long"
+  "the period of the orbit is long"  {all}
+== 67 [spoken] "the comma in the sentence was misplaced"
+  "the comma in the sentence was misplaced"  {all}
+== 68 [spoken] "dot dot dot"
+  "dot"  {all}
+== 69 [spoken] "that is a full stop for today full stop"
+  "that is a full stop for today."  {otherwise}
+  "that is a full stop for today full stop"  {3,5,8,9,10,11,12,13,14,15,19,20,21,24,30,31}
+== 70 [spoken] "she asked comma where did it go question mark"
+  "she asked comma where did it go question mark"  {otherwise}
+  "she asked, where did it go?"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 71 [spoken] "what is the plan question mark"
+  "what is the plan question mark"  {otherwise}
+  "what is the plan?"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 72 [numbers] "I have twenty one apples and thirty two oranges"
+  "I have 21 apples and 32 oranges"  {otherwise}
+  "I have twenty one apples and thirty two oranges"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 73 [numbers] "the total is one hundred and fifty dollars"
+  "the total is $150"  {otherwise}
+  "the total is one hundred and fifty dollars"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 74 [numbers] "it costs five dollars and fifty cents"
+  "it costs five dollars and fifty cents"  {otherwise}
+  "it costs $5.50"  {0,10,11,16,32,33,34,35,36,37,38,39}
+  "it costs five dollars and fifty 100"  {13,19,26,28,29}
+== 75 [numbers] "the meeting is at three thirty pm"
+  "the meeting is at 3:30 PM"  {otherwise}
+  "the meeting is at three thirty pm"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 76 [numbers] "twenty five percent of users opted in"
+  "25% of users opted in"  {otherwise}
+  "twenty five percent of users opted in"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 77 [numbers] "call five five five one two three four"
+  "call 555-1234"  {otherwise}
+  "call five one two three four"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 78 [numbers] "in nineteen eighty four the book came out"
+  "in nineteen eighty four the book came out"  {otherwise}
+  "in 1984 the book came out"  {0,10,11,16,32,33,34,35,36,37,38,39}
+== 79 [numbers] "we have one apple and two pears"
+  "we have one apple and two pears"  {all}
+== 80 [numbers] "the twenty first of the month"
+  "the 21st of the month"  {otherwise}
+  "the twenty first of the month"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 81 [numbers] "two thousand twenty six was a busy year"
+  "2026 was a busy year"  {otherwise}
+  "two thousand twenty six was a busy year"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 82 [numbers] "one million two hundred thousand requests per day"
+  "one million two hundred thousand requests per day"  {otherwise}
+  "1,200,000 requests per day"  {0,10,11,16,32,33,34,35,36,37,38,39}
+  "one 1000000 two hundred thousand requests per day"  {3,5,9,13,19,21,24,26,28,29,30,31}
+== 83 [numbers] "version two point five point one is out"
+  "version two point five point one is out"  {otherwise}
+  "version 2.5 point one is out"  {0,10,11,16,32,33,34,35,36,37,38,39}
+== 84 [numbers] "I will be there in ten minutes"
+  "I will be there in 10 minutes"  {otherwise}
+  "I will be there in ten minutes"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 85 [numbers] "a dozen eggs and a half dozen rolls"
+  "a dozen eggs and a half dozen rolls"  {all}
+== 86 [numbers] "zero one two three four five six seven eight nine"
+  "012-345-6789"  {otherwise}
+  "zero one two three four five six seven eight nine"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 87 [numbers] "room one oh one is on the first floor"
+  "room 101 is on the first floor"  {otherwise}
+  "room one oh one is on the first floor"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 88 [dates] "the deadline is January fifteenth"
+  "the deadline is January 15th"  {otherwise}
+  "the deadline is January fifteenth"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 89 [dates] "we met on the third of March two thousand twenty"
+  "we met on the third of March 2020"  {otherwise}
+  "we met on the third of March two thousand twenty"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 90 [dates] "the release is planned for the end of June"
+  "the release is planned for the end of June"  {all}
+== 91 [dates] "his birthday is on the twenty second of November"
+  "his birthday is on the 22nd of November"  {otherwise}
+  "his birthday is on the twenty second of November"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 92 [dates] "the quarter ends on September thirtieth"
+  "the quarter ends on September thirtieth"  {otherwise}
+  "the quarter ends on September 30th"  {0,10,11,16,32,33,34,35,36,37,38,39}
+== 93 [dates] "the party is on December thirty first at nine pm"
+  "the party is on December thirty first at nine pm"  {otherwise}
+  "the party is on December 31st at 9 PM"  {0,10,11,16,32,33,34,35,36,37,38,39}
+== 94 [email] "send it to jane dot doe at example dot org"
+  "send it to jane dot doe at example dot org"  {all}
+== 95 [email] "my address is support at example dot com"
+  "my address is support at example dot com"  {all}
+== 96 [email] "write to info at mail dot example dot net"
+  "write to info at mail dot example dot net"  {all}
+== 97 [email] "contact bob underscore smith at example dot org"
+  "contact bob underscore smith at example dot org"  {all}
+== 98 [email] "the email is first dot last at example dot com"
+  "the email is first dot last at example dot com"  {otherwise}
+  "the Email is first dot last at example dot com" +[close:"email">"Email"]  {22,25,37}
+== 99 [email] "please copy sales at example dot org on the thread"
+  "please copy sales at example dot org on the thread"  {all}
+== 100 [url] "go to www dot example dot com slash docs"
+  "go to www dot example dot com slash docs"  {all}
+== 101 [url] "the link is https colon slash slash example dot org slash page"
+  "the link is https colon slash slash example dot org slash page"  {otherwise}
+  "the link is https: slash slash example dot org slash page"  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 102 [url] "visit docs dot example dot io for the guide"
+  "visit docs dot example dot io for the guide"  {all}
+== 103 [url] "the endpoint is api dot example dot com slash v2 slash users"
+  "the endpoint is api dot example dot com slash v2 slash users"  {all}
+== 104 [url] "the repo lives at git dot example dot org slash team slash project"
+  "the repo lives at git dot example dot org slash team slash project"  {all}
+== 105 [url] "check https://example.org/path?query=1&page=2 for details"
+  "check https://example.org/path?query=1&page=2 for details"  {all}
+== 106 [url] "download it from http://example.com/files/app.tar.gz"
+  "download it from http://example.com/files/app.tar.gz"  {all}
+== 107 [cli] "run kube cuddle get pods dash dash all dash namespaces"
+  "run kube cuddle get pods dash dash all dash namespaces"  {otherwise}
+  "run kubectl get pods dash dash all dash namespaces" +[alias:"kube cuddle">"kubectl"]  {4,7,8,15,19,24,26,31,36,39}
+== 108 [cli] "type docker run dash dash rm dash it ubuntu"
+  "type docker run dash dash rm dash it ubuntu"  {otherwise}
+  "type Docker run dash dash rm dash it ubuntu" +[close:"docker">"Docker"]  {3,7,12,15,18,26,29,31,35,39}
+== 109 [cli] "use git commit dash m and then git push"
+  "use git commit dash m and then git push"  {all}
+== 110 [cli] "the flag is dash dash verbose or dash v"
+  "the flag is dash dash verbose or dash v"  {all}
+== 111 [cli] "run npm install dash dash save dev"
+  "run npm install dash dash save dev"  {all}
+== 112 [cli] "cd into the folder and run ls dash la"
+  "cd into the folder and run ls dash la"  {all}
+== 113 [cli] "set the variable FOO equals bar before running make"
+  "set the variable FOO equals bar before running make"  {all}
+== 114 [cli] "restart the service with systemctl restart nginx"
+  "restart the service with systemctl restart nginx"  {all}
+== 115 [cli] "kubectl get pods"
+  "kubectl get pods"  {all}
+== 116 [cli] "run terraform plan then terraform apply"
+  "run terraform plan then terraform apply"  {otherwise}
+  "run Terraform plan then Terraform apply" +[close:"terraform">"Terraform" close:"terraform">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+== 117 [cli] "run ansible playbook dash i inventory site dot yml"
+  "run ansible playbook dash i inventory site dot yml"  {otherwise}
+  "run Ansible playbook dash i inventory site dot yml" +[close:"ansible">"Ansible"]  {2,7,11,15,17,21,26,31,34,39}
+== 118 [mixedcase] "KUBERNETES is the platform we use"
+  "KUBERNETES is the platform we use"  {otherwise}
+  "Kubernetes is the platform we use" +[close:"KUBERNETES">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+== 119 [mixedcase] "kubernetes is the platform we use"
+  "kubernetes is the platform we use"  {otherwise}
+  "Kubernetes is the platform we use" +[close:"kubernetes">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+== 120 [mixedcase] "Postgresql is the database we use"
+  "Postgresql is the database we use"  {otherwise}
+  "PostgreSQL is the database we use" +[close:"Postgresql">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+== 121 [mixedcase] "the grafana dashboard is down"
+  "the Grafana dashboard is down" +[close:"grafana">"Grafana"]  {otherwise}
+  "the grafana dashboard is down"  {0,3,4,5,8,12,13,14,18,19,22,23,24,25,29,30,32,35,36,37}
+== 122 [mixedcase] "GRAFANA ALERTS ARE FIRING"
+  "GRAFANA ALERTS ARE FIRING"  {otherwise}
+  "Grafana ALERTS ARE FIRING" +[close:"GRAFANA">"Grafana"]  {1,2,6,7,9,10,11,15,16,17,20,21,26,27,28,31,33,34,38,39}
+== 123 [mixedcase] "Prometheus and grafana work together"
+  "Prometheus and Grafana work together" +[close:"grafana">"Grafana"]  {otherwise}
+  "Prometheus and grafana work together"  {0,3,4,5,8,12,13,14,18,19,22,23,24,25,29,30,32,35,36,37}
+== 124 [mixedcase] "I use pOsTgReSqL for storage"
+  "I use pOsTgReSqL for storage"  {otherwise}
+  "I use PostgreSQL for storage" +[close:"pOsTgReSqL">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+== 125 [mixedcase] "The TERRAFORM module is outdated"
+  "The TERRAFORM module is outdated"  {otherwise}
+  "The Terraform module is outdated" +[close:"TERRAFORM">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+== 126 [mixedcase] "iPhone and macOS and iOS are Apple platforms"
+  "iPhone and macOS and iOS are Apple platforms"  {all}
+== 127 [mixedcase] "NASA and the ESA share data"
+  "NASA and the ESA share data"  {all}
+== 128 [hyphen] "the e-mail arrived and the email bounced"
+  "the e-mail arrived and the email bounced"  {otherwise}
+  "the Email arrived and the Email bounced" +[close:"e-mail">"Email" close:"email">"Email"]  {22,25,37}
+== 129 [hyphen] "connect to the wifi or the Wi-Fi network"
+  "connect to the wifi or the Wi-Fi network"  {otherwise}
+  "connect to the Wi-Fi or the Wi-Fi network" +[close:"wifi">"Wi-Fi"]  {5,7,13,15,22,25,26,31,37,39}
+== 130 [hyphen] "a well-known state-of-the-art tool"
+  "a well-known state-of-the-art tool"  {all}
+== 131 [hyphen] "node.js and nodejs and NodeJS are the same"
+  "node.js and nodejs and NodeJS are the same"  {otherwise}
+  "Node.js and Node.js and Node.js are the same" +[close:"node.js">"Node.js" close:"nodejs">"Node.js" close:"NodeJS">"Node.js"]  {5,7,13,15,22,25,26,31,37,39}
+== 132 [hyphen] "the build-time and run-time settings differ"
+  "the build-time and run-time settings differ"  {all}
+== 133 [hyphen] "a twenty-one year old and a thirty-two year old"
+  "a 21 year old and a 32 year old"  {otherwise}
+  "a twenty-one year old and a thirty-two year old"  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 134 [hyphen] "re-enter the pass-phrase after the check-in"
+  "re-enter the pass-phrase after the check-in"  {all}
+== 135 [hyphen] "a long-term plan for the follow-up"
+  "a long-term plan for the follow-up"  {all}
+== 136 [correct] "The Kubernetes cluster runs PostgreSQL and Grafana."
+  "The Kubernetes cluster runs PostgreSQL and Grafana."  {all}
+== 137 [correct] "Terraform provisions the network and Prometheus watches it."
+  "Terraform provisions the network and Prometheus watches it."  {all}
+== 138 [correct] "We use Nginx in front of Redis."
+  "We use Nginx in front of Redis."  {all}
+== 139 [correct] "Ansible configures every Debian host."
+  "Ansible configures every Debian host."  {all}
+== 140 [correct] "Wireshark showed the packet loss on the Wi-Fi link."
+  "Wireshark showed the packet loss on the Wi-Fi link."  {all}
+== 141 [correct] "Rustup installs the toolchain and Docker runs the tests."
+  "Rustup installs the toolchain and Docker runs the tests."  {all}
+== 142 [correct] "OAuth tokens expire after an hour."
+  "OAuth tokens expire after an hour."  {all}
+== 143 [correct] "The kubectl command talks to the API server."
+  "The kubectl command talks to the API server."  {all}
+== 144 [correct] "Node.js handles the websocket traffic."
+  "Node.js handles the websocket traffic."  {all}
+== 145 [correct] "Jenkins builds the image and Vagrant boots the test box."
+  "Jenkins builds the image and Vagrant boots the test box."  {all}
+== 146 [nearmiss] "Kubernetes is spelled kubernetis in the old notes"
+  "Kubernetes is spelled kubernetis in the old notes"  {otherwise}
+  "Kubernetes is spelled Kubernetes in the old notes" +[close:"kubernetis">"Kubernetes"]  {9,10,20,26}
+== 147 [nearmiss] "we run postgress on two nodes"
+  "we run postgress on two nodes"  {otherwise}
+  "we run PostgreSQL on two nodes" +[close:"postgress">"PostgreSQL"]  {9,26}
+== 148 [nearmiss] "the grafanna board lists every host"
+  "the grafanna board lists every host"  {otherwise}
+  "the Grafana board lists every host" +[close:"grafanna">"Grafana"]  {2,9,10,11,20,21,26}
+== 149 [nearmiss] "prometheous scrapes the metrics"
+  "prometheous scrapes the metrics"  {otherwise}
+  "Prometheus scrapes the metrics" +[close:"prometheous">"Prometheus"]  {1,2,9,10,11,20,21,26,33,34,38,39}
+== 150 [nearmiss] "terraformm applies the plan"
+  "terraformm applies the plan"  {otherwise}
+  "Terraform applies the plan" +[close:"terraformm">"Terraform"]  {9,10,20,26}
+== 151 [nearmiss] "engine x serves the static files"
+  "engine x serves the static files"  {otherwise}
+  "Nginx serves the static files" +[alias:"engine x">"Nginx"]  {1,9,16,28,33}
+== 152 [nearmiss] "red is stores the sessions"
+  "red is stores the sessions"  {all}
+== 153 [nearmiss] "post gress is the database"
+  "post gress is the database"  {otherwise}
+  "PostgreSQL is the database" +[alias:"post gress">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+== 154 [nearmiss] "graph fauna is the monitoring tool"
+  "graph fauna is the monitoring tool"  {all}
+== 155 [nearmiss] "terra form is the provisioning tool"
+  "terra form is the provisioning tool"  {otherwise}
+  "Terraform is the provisioning tool" +[alias:"terra form">"Terraform"]  {1,9,16,28,33}
+== 156 [nearmiss] "wire shark captured the traffic"
+  "wire shark captured the traffic"  {otherwise}
+  "Wireshark captured the traffic" +[alias:"wire shark">"Wireshark"]  {3,7,12,15,18,26,29,31,35,39}
+== 157 [nearmiss] "oh auth login failed"
+  "oh auth login failed"  {otherwise}
+  "oh OAuth login failed" +[close:"auth">"OAuth"]  {12,26}
+== 158 [nearmiss] "deb ian is the base image"
+  "deb ian is the base image"  {otherwise}
+  "Debian is the base image" +[alias:"deb ian">"Debian"]  {3,12,18,29,35}
+  "Debian is the base image" +[close:"deb ian">"Debian"]  {7,15,26,31,39}
+== 159 [nearmiss] "dock her runs the containers"
+  "dock her runs the containers"  {otherwise}
+  "Docker runs the containers" +[alias:"dock her">"Docker"]  {18,35}
+== 160 [nearmiss] "cooper nettys is the scheduler"
+  "cooper nettys is the scheduler"  {otherwise}
+  "cooper Node.js is the scheduler" +[close:"nettys">"Node.js"]  {26}
+== 161 [nearmiss] "kube cuddle is how we say it"
+  "kube cuddle is how we say it"  {otherwise}
+  "kubectl is how we say it" +[alias:"kube cuddle">"kubectl"]  {4,7,8,15,19,24,26,31,36,39}
+== 162 [nearmiss] "cube control talks to the cluster"
+  "cube control talks to the cluster"  {otherwise}
+  "kubectl talks to the cluster" +[alias:"cube control">"kubectl"]  {4,8,19,24,36}
+== 163 [nearmiss] "vague rant boots the virtual machine"
+  "vague rant boots the virtual machine"  {all}
+== 164 [nearmiss] "node js is the runtime"
+  "node js is the runtime"  {otherwise}
+  "Node.js is the runtime" +[alias:"node js">"Node.js"]  {5,7,13,15,22,25,26,31,37,39}
+== 165 [nearmiss] "why fi is down again"
+  "why fi is down again"  {otherwise}
+  "Wi-Fi is down again" +[alias:"why fi">"Wi-Fi"]  {5,13,22,25,37}
+== 166 [everyday] "I will give him the keys"
+  "I will give him the keys"  {all}
+== 167 [everyday] "the kitchen is red is what she said"
+  "the kitchen is red is what she said"  {all}
+== 168 [everyday] "we will rust up the old bike"
+  "we will rust up the old bike"  {otherwise}
+  "we will Rustup the old bike" +[close:"rust up">"Rustup"]  {7,12,15,26,31,39}
+== 169 [everyday] "the crone told the story"
+  "the crone told the story"  {all}
+== 170 [everyday] "please dock her paycheck for nothing"
+  "please dock her paycheck for nothing"  {otherwise}
+  "please Docker paycheck for nothing" +[alias:"dock her">"Docker"]  {18,35}
+== 171 [everyday] "they are going to rust up later"
+  "they are going to rust up later"  {otherwise}
+  "they are going to Rustup later" +[close:"rust up">"Rustup"]  {7,12,15,26,31,39}
+== 172 [everyday] "ask him for the answer"
+  "ask him for the answer"  {all}
+== 173 [everyday] "the engine x marks the spot"
+  "the engine x marks the spot"  {otherwise}
+  "the Nginx marks the spot" +[alias:"engine x">"Nginx"]  {1,9,16,28,33}
+== 174 [everyday] "a red is a color and a green is another"
+  "a red is a color and a green is another"  {all}
+== 175 [everyday] "post office and post gress are different"
+  "post office and post gress are different"  {otherwise}
+  "post office and PostgreSQL are different" +[alias:"post gress">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+== 176 [everyday] "the graph on a slide was clear"
+  "the graph on a slide was clear"  {otherwise}
+  "the Grafana slide was clear" +[alias:"graph on a">"Grafana"]  {7,15,26,31,39}
+== 177 [everyday] "my wire shark is a toy"
+  "my wire shark is a toy"  {otherwise}
+  "my Wireshark is a toy" +[alias:"wire shark">"Wireshark"]  {3,7,12,15,18,26,29,31,35,39}
+== 178 [glued] "BookRed is not a word in the old notes"
+  "Book Red is not a word in the old notes" +[close:"BookRed">"Book Red"]  {otherwise}
+  "BookRed is not a word in the old notes"  {3,5,9,13,14,19,20,21,24,30,31}
+== 179 [glued] "the HelloWorld program prints a greeting"
+  "the Hello World program prints a greeting" +[close:"HelloWorld">"Hello World"]  {otherwise}
+  "the HelloWorld program prints a greeting"  {3,5,9,13,14,19,20,21,24,30,31}
+== 180 [glued] "PostgreSQLServer needs a restart"
+  "PostgreSQLServer needs a restart"  {all}
+== 181 [glued] "openSource projects need maintainers"
+  "openSource projects need maintainers"  {all}
+== 182 [glued] "myKubernetesCluster is healthy"
+  "myKubernetesCluster is healthy"  {all}
+== 183 [glued] "GrafanaDashboard shows the load"
+  "GrafanaDashboard shows the load"  {all}
+== 184 [glued] "iPhone and YouTube stay as they are"
+  "iPhone and YouTube stay as they are"  {all}
+== 185 [glued] "McDonald and DeLorean keep their capitals"
+  "McDonald and DeLorean keep their capitals"  {all}
+== 186 [nonenglish] "Das ist ein guter Plan für nächste Woche."
+  "Das ist ein guter Plan für nächste Woche."  {all}
+== 187 [nonenglish] "Wir haben die Datenbank gestern aktualisiert."
+  "Wir haben die Datenbank gestern aktualisiert."  {all}
+== 188 [nonenglish] "Je pense que nous devrions déployer demain."
+  "Je pense que nous devrions déployer demain."  {all}
+== 189 [nonenglish] "La réunion commence à neuf heures."
+  "La réunion commence à neuf heures."  {all}
+== 190 [nonenglish] "Necesitamos revisar los registros antes de la reunión."
+  "Necesitamos revisar los registros antes de la reunión."  {all}
+== 191 [nonenglish] "El servidor está caído otra vez."
+  "El servidor está caído otra vez."  {all}
+== 192 [nonenglish] "Il nostro piano è molto semplice."
+  "Il nostro piano è molto semplice."  {all}
+== 193 [nonenglish] "Vamos testar a nova versão amanhã."
+  "Vamos testar a nova versão amanhã."  {all}
+== 194 [nonenglish] "um das ist ähm wirklich gut"
+  "um das ist wirklich gut"  {otherwise}
+  "das ist ähm wirklich gut"  {0,8,10,11,16,22,32,33,34,35,36,37,38,39}
+  "um das ist ähm wirklich gut"  {1,9,13,14,15,17,18,19,20}
+== 195 [nonenglish] "virgule ceci est un test point"
+  "virgule ceci est un test point"  {all}
+== 196 [nonenglish] "coma esto es una prueba punto"
+  "coma esto es una prueba punto"  {all}
+== 197 [nonenglish] "ich habe zwanzig Euro und fünf Cent"
+  "ich habe zwanzig Euro und fünf Cent"  {otherwise}
+  "ich habe 20 Euro und fünf Cent"  {3,5,9,21,24,30,31}
+  "ich habe zwanzig Euro und fünf 100"  {13,19,26,28,29}
+== 198 [nonenglish] "j'ai vingt et un ans"
+  "j'ai vingt et un ans"  {otherwise}
+  "j'ai 21 ans"  {13,19,26,28,29}
+== 199 [nonenglish] "Kubernetes läuft auf drei Knoten"
+  "Kubernetes läuft auf drei Knoten"  {all}
+== 200 [nonenglish] "PostgreSQL ist die Datenbank"
+  "PostgreSQL ist die Datenbank"  {all}
+== 201 [mixedscript] "今日は会議があります。"
+  "今日は会議があります。"  {all}
+== 202 [mixedscript] "我们明天发布新版本。"
+  "我们明天发布新版本。"  {all}
+== 203 [mixedscript] "我們明天發佈新版本。"
+  "我們明天發佈新版本。"  {all}
+== 204 [mixedscript] "今天的会议在 Kubernetes 集群上讨论。"
+  "今天的会议在 Kubernetes 集群上讨论。"  {all}
+== 205 [mixedscript] "会議で Grafana のダッシュボードを確認しました。"
+  "会議で Grafana のダッシュボードを確認しました。"  {all}
+== 206 [mixedscript] "Привет, как дела?"
+  "Привет, как дела?"  {all}
+== 207 [mixedscript] "Сервер не отвечает, проверьте логи."
+  "Сервер не отвечает, проверьте логи."  {all}
+== 208 [mixedscript] "مرحبا كيف حالك"
+  "مرحبا كيف حالك"  {all}
+== 209 [mixedscript] "שלום מה שלומך"
+  "שלום מה שלומך"  {all}
+== 210 [mixedscript] "안녕하세요 오늘 회의가 있습니다"
+  "안녕하세요 오늘 회의가 있습니다"  {all}
+== 211 [mixedscript] "the word 東京 means Tokyo"
+  "the word 東京 means Tokyo"  {all}
+== 212 [mixedscript] "use the 日本語 setting for the interface"
+  "use the 日本語 setting for the interface"  {all}
+== 213 [mixedscript] "the price is €30 or £25 or ¥3000"
+  "the price is €30 or £25 or ¥3000"  {all}
+== 214 [whitespace] "hello    world  with   extra spaces"
+  "hello world with extra spaces"  {all}
+== 215 [whitespace] "  leading and trailing spaces  "
+  "leading and trailing spaces"  {all}
+== 216 [whitespace] "line one\nline two"
+  "line one\nline two"  {otherwise}
+  "line 1\nline 2"  {0,10,11,16,32,33,34,35,36,37,38,39}
+== 217 [whitespace] "tab\tseparated\twords"
+  "tab separated words"  {all}
+== 218 [rawspace] "space before , comma and before . period"
+  "space before , comma and before . period"  {otherwise}
+  "space before , and before ."  {0,16,18,22,32,33,34,35,36,37,38,39}
+== 219 [rawspace] "what ? really ! yes ."
+  "what ? really ! yes ."  {all}
+== 220 [punct] "Hello, world!"
+  "Hello, world!"  {all}
+== 221 [punct] "Wait... what?"
+  "Wait... what?"  {all}
+== 222 [punct] "\"Quoted text,\" she said."
+  "\"Quoted text,\" she said."  {all}
+== 223 [punct] "(Parenthetical remark) and more."
+  "(Parenthetical remark) and more."  {all}
+== 224 [punct] "Wait … what? Yes ¿ that one."
+  "Wait … what? Yes ¿ that one."  {all}
+== 225 [punct] "It's a dog's life, isn't it?"
+  "It's a dog's life, isn't it?"  {all}
+== 226 [punct] "Mr. Smith went to Washington."
+  "Mr. Smith went to Washington."  {all}
+== 227 [punct] "e.g. this and i.e. that"
+  "e.g. this and i.e. that"  {all}
+== 228 [punct] "The price is $5.99."
+  "The price is $5.99."  {all}
+== 229 [punct] "1,000 and 2.5 and 3/4"
+  "1,000 and 2.5 and 3/4"  {all}
+== 230 [punct] "C++ and C# and F# are languages"
+  "C++ and C# and F# are languages"  {all}
+== 231 [punct] "?"
+  ""  {all}
+== 232 [punct] "..."
+  ""  {all}
+== 233 [punct] "."
+  ""  {all}
+== 234 [alias_heard] "post gress and postgres sequel are both heard"
+  "post gress and postgres sequel are both heard"  {otherwise}
+  "PostgreSQL and PostgreSQL are both heard" +[alias:"post gress">"PostgreSQL" alias:"postgres sequel">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+== 235 [alias_heard] "graph fauna and gray fauna are both heard"
+  "graph fauna and gray fauna are both heard"  {all}
+== 236 [alias_heard] "the heard word kubectl is right already"
+  "the heard word kubectl is right already"  {all}
+== 237 [alias_heard] "kube cuddle and kubectl and cube control"
+  "kube cuddle and kubectl and cube control"  {otherwise}
+  "kubectl and kubectl and cube control" +[alias:"kube cuddle">"kubectl"]  {7,15,26,31,39}
+  "kubectl and kubectl and kubectl" +[alias:"kube cuddle">"kubectl" alias:"cube control">"kubectl"]  {4,8,19,24,36}
+== 238 [alias_heard] "oh auth and owe auth and OAuth"
+  "oh auth and owe auth and OAuth"  {otherwise}
+  "oh OAuth and owe OAuth and OAuth" +[close:"auth">"OAuth" close:"auth">"OAuth"]  {12,26}
+  "oh auth and OAuth and OAuth" +[alias:"owe auth">"OAuth"]  {18,35}
+== 239 [alias_heard] "jen kins and jenkin's and Jenkins"
+  "jen kins and jenkin's and Jenkins"  {otherwise}
+  "Jenkins and Jenkins and Jenkins" +[alias:"jen kins">"Jenkins" alias:"jenkin's">"Jenkins"]  {2,11,17,21,34}
+== 240 [alias_heard] "dev ian and deb ian and Debian"
+  "dev ian and deb ian and Debian"  {otherwise}
+  "Debian and Debian and Debian" +[alias:"dev ian">"Debian" alias:"deb ian">"Debian"]  {3,12,18,29,35}
+  "dev ian and Debian and Debian" +[close:"deb ian">"Debian"]  {7,15,31,39}
+  "Debian and Debian and Debian" +[close:"deb ian">"Debian" close:"dev ian">"Debian"]  {26}
+== 241 [alias_heard] "rust up and rustup and Rustup"
+  "rust up and rustup and Rustup"  {otherwise}
+  "Rustup and Rustup and Rustup" +[close:"rust up">"Rustup" close:"rustup">"Rustup"]  {7,15,26,31,39}
+  "rust up and Rustup and Rustup" +[close:"rustup">"Rustup"]  {3,18,29,35}
+  "Rustup and Rustup and Rustup" +[close:"rustup">"Rustup" close:"rust up">"Rustup"]  {12}
+== 242 [alias_heard] "Kubernetes Kubernetes Kubernetes"
+  "Kubernetes"  {all}
+== 243 [alias_heard] "PostgreSQL post gress PostgreSQL"
+  "PostgreSQL post gress PostgreSQL"  {otherwise}
+  "PostgreSQL" +[alias:"post gress">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+== 244 [long] "We started the project in the spring with a small team and a tight budget, and by the summer the first version was running in production, handling a few thousand requests every day without any trouble at all."
+  "We started the project in the spring with a small team and a tight budget, and by the summer the first version was running in production, handling a few 1,000 requests every day without any trouble at all."  {otherwise}
+  "We started the project in the spring with a small team and a tight budget, and by the summer the first version was running in production, handling a few thousand requests every day without any trouble at all."  {1,2,3,5,6,8,9,13,14,15,18,19,20,21,22,24,30,31}
+== 245 [long] "First we check the logs period then we restart the service period if that fails comma we roll back to the previous release period after that we write up what happened period"
+  "First we check the logs period then we restart the service period if that fails, we roll back to the previous release period after that we write up what happened."  {otherwise}
+  "First we check the logs period then we restart the service period if that fails comma we roll back to the previous release period after that we write up what happened period"  {3,5,8,9,10,11,12,13,14,15,19,20,21,24,30,31}

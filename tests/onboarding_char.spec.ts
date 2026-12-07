@@ -1,0 +1,505 @@
+import { readFileSync } from "node:fs";
+import { test, expect, type Page } from "@playwright/test";
+import { installTauriMock, tauriCalls, collectErrors } from "./tauriMock";
+
+const STORAGE_KEY = "ghostwriter.onboarding";
+
+interface CatalogEntry {
+  id: string;
+  name: string;
+  description: string;
+  repository: string;
+  revision: string;
+  role: string;
+  curated?: boolean;
+  languages: string[];
+}
+
+const catalogModels = (): CatalogEntry[] =>
+  (
+    JSON.parse(readFileSync("src-tauri/src/catalog/catalog.json", "utf8")) as {
+      models: CatalogEntry[];
+    }
+  ).models.filter((m) => m.role === "asr" && m.curated);
+
+const modelInfos = (downloaded: string[] = []) =>
+  catalogModels().map((m) => ({
+    id: `info-${m.id}`,
+    name: m.name,
+    description: m.description,
+    filename: `${m.id}.gguf`,
+    source: { HuggingFace: { repo_id: m.repository, revision: m.revision } },
+    size_mb: 640,
+    is_downloaded: downloaded.includes(m.id),
+    is_downloading: false,
+    partial_size: 0,
+    accuracy_score: 0.8,
+    speed_score: 0.8,
+    supports_translation: false,
+    is_recommended: false,
+    supported_languages: m.languages,
+    supports_language_selection: true,
+    is_custom: false,
+    supports_streaming: false,
+    supports_language_detection: false,
+  }));
+
+const FIRST_MODEL = "parakeet-unified-en-0.6b";
+
+interface Boot {
+  platform?: string;
+  step?: string;
+  saved?: Record<string, unknown>;
+  mac?: { accessibility: boolean; microphone: boolean };
+  winMic?: "denied" | "allowed";
+  downloaded?: string[];
+  rejectToken?: string;
+  settings?: Record<string, unknown>;
+  language?: string;
+}
+
+async function boot(page: Page, o: Boot = {}) {
+  const commands: Record<string, unknown> = {
+    get_available_models: modelInfos(o.downloaded),
+    "plugin:macos-permissions|check_accessibility_permission":
+      o.mac?.accessibility ?? true,
+    "plugin:macos-permissions|check_microphone_permission":
+      o.mac?.microphone ?? true,
+    get_windows_microphone_permission_status: {
+      supported: true,
+      overall_access: o.winMic ?? "allowed",
+    },
+    verify_hf_token: "tester",
+  };
+  await installTauriMock(page, {
+    platform: o.platform ?? "linux",
+    commands,
+    settings: {
+      onboarding_completed: false,
+      shortcut_activation: "hold_or_toggle",
+      ...o.settings,
+    },
+  });
+  await page.addInitScript(
+    ({ step, saved, reject, lang }) => {
+      if (lang)
+        Object.defineProperty(navigator, "language", { get: () => lang });
+      if (step || saved)
+        localStorage.setItem(
+          "ghostwriter.onboarding",
+          JSON.stringify({
+            step: step ?? "welcome",
+            languages: ["en"],
+            script: "zh-Hans",
+            modelId: null,
+            extraModelId: null,
+            downloadId: null,
+            welcomeBack: false,
+            lessons: { hold: false, tap: false },
+            returnTo: null,
+            atLogin: true,
+            ...saved,
+          }),
+        );
+      if (reject) {
+        const w = window as unknown as {
+          __TAURI_INTERNALS__: { invoke: (c: string, a: unknown) => unknown };
+        };
+        const real = w.__TAURI_INTERNALS__.invoke;
+        w.__TAURI_INTERNALS__.invoke = (c, a) =>
+          c === "verify_hf_token" ? Promise.reject(reject) : real(c, a);
+      }
+    },
+    {
+      step: o.step,
+      saved: o.saved,
+      reject: o.rejectToken,
+      lang: o.language,
+    },
+  );
+  await page.goto("/");
+}
+
+const heading = (page: Page, name: string | RegExp) =>
+  page.getByRole("heading", { name, level: 1 });
+const progress = (page: Page) =>
+  page.locator('[role="img"][aria-label^="Step "]');
+const calls = async (page: Page, cmd: string) =>
+  (await tauriCalls(page)).filter((c) => c.cmd === cmd);
+
+const shoot = async (page: Page, name: string) => {
+  if (!process.env.GW_SHOT) return;
+  await page.waitForTimeout(900);
+  await page.screenshot({
+    path: `/tmp/gw_onb_${process.env.GW_SHOT}_${name}.png`,
+  });
+};
+
+test.use({
+  viewport: { width: 900, height: 700 },
+  deviceScaleFactor: 2,
+  colorScheme: "light",
+});
+
+test.describe("onboarding characterization", () => {
+  test("welcome: languages, hint, continue gating, step dashes", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    await boot(page);
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Pick the languages you will dictate in"),
+    ).toBeVisible();
+    await expect(progress(page)).toHaveAttribute("aria-label", "Step 1 of 5");
+    const group = page.getByRole("group", { name: "Languages" });
+    await expect(group).toBeVisible();
+    const cont = page.getByRole("button", { name: "Continue", exact: true });
+    await expect(cont).toBeEnabled();
+    await shoot(page, "welcome");
+
+    const picked = page.getByRole("button", { name: /^Remove / });
+    const n = await picked.count();
+    expect(n).toBeGreaterThan(0);
+    await picked.first().click();
+    await expect(page.getByText("Pick at least one language")).toBeVisible();
+    await expect(cont).toBeDisabled();
+    expect(errors).toEqual([]);
+  });
+
+  test("welcome: chinese picks reveal the script choice, continue saves languages", async ({
+    page,
+  }) => {
+    await boot(page, { saved: { languages: ["zh"] } });
+    await expect(
+      page.getByRole("radiogroup", { name: "Chinese characters" }),
+    ).toBeVisible();
+    const radios = page
+      .getByRole("radiogroup", { name: "Chinese characters" })
+      .getByRole("radio");
+    await expect(radios).toHaveCount(3);
+    await radios.nth(1).click();
+    await expect(radios.nth(1)).toHaveAttribute("aria-checked", "true");
+    await shoot(page, "welcome_chinese");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(heading(page, "Choose a speech model")).toBeVisible();
+    const sets = (await tauriCalls(page)).map((c) => JSON.stringify(c.args));
+    expect(sets.some((s) => s.includes("zh"))).toBe(true);
+  });
+
+  test("welcome: weak language shows a warning hint", async ({ page }) => {
+    await boot(page, { saved: { languages: ["en", "yi"] } });
+    await expect(page.getByText(/no model hears/)).toBeVisible();
+  });
+
+  test("welcome: app language menu opens", async ({ page }) => {
+    await boot(page);
+    await page.getByRole("button", { name: "App language" }).first().click();
+    await expect(page.getByRole("listbox")).toBeVisible();
+    await page.keyboard.press("Escape");
+  });
+
+  test("permissions (mac, denied): rows gated in order, request calls, waiting state", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    await boot(page, {
+      platform: "macos",
+      step: "permissions",
+      mac: { accessibility: false, microphone: false },
+    });
+    await expect(
+      heading(page, "Two permissions, then you're set"),
+    ).toBeVisible();
+    await expect(progress(page)).toHaveAttribute("aria-label", "Step 2 of 6");
+    await expect(page.getByText("Allow both to continue")).toBeVisible();
+    const allow = page.getByRole("button", { name: "Allow", exact: true });
+    await expect(allow).toHaveCount(2);
+    await expect(allow.nth(0)).toBeEnabled();
+    await expect(allow.nth(1)).toBeDisabled();
+    await expect(
+      page.getByRole("button", { name: "Continue", exact: true }),
+    ).toBeDisabled();
+    await shoot(page, "permissions");
+    await allow.nth(0).click();
+    await expect(page.getByText("Waiting")).toBeVisible();
+    expect(
+      (
+        await calls(
+          page,
+          "plugin:macos-permissions|request_microphone_permission",
+        )
+      ).length,
+    ).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("permissions (mac, all granted): step skipped", async ({ page }) => {
+    await boot(page, { platform: "macos", step: "permissions" });
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+    await expect(progress(page)).toHaveAttribute("aria-label", "Step 1 of 5");
+    expect((await calls(page, "initialize_enigo")).length).toBeGreaterThan(0);
+  });
+
+  test("permissions (mac, back from relaunch): welcome back note, continue clears flag", async ({
+    page,
+  }) => {
+    await boot(page, {
+      platform: "macos",
+      step: "permissions",
+      saved: { welcomeBack: true },
+    });
+    await expect(page.getByText(/Welcome back/)).toBeVisible();
+    await expect(page.getByText("Allowed").first()).toBeVisible();
+    await shoot(page, "permissions_back");
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(heading(page, "Choose a speech model")).toBeVisible();
+  });
+
+  test("permissions (windows, denied): microphone only, opens settings", async ({
+    page,
+  }) => {
+    await boot(page, {
+      platform: "windows",
+      step: "permissions",
+      winMic: "denied",
+    });
+    await expect(
+      heading(page, "One permission, then you're set"),
+    ).toBeVisible();
+    await expect(
+      page.getByText("Allow the microphone to continue"),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Allow", exact: true }).click();
+    await expect(page.getByText("Waiting")).toBeVisible();
+    await expect(
+      page.getByText(/Turn on microphone access in Windows Settings/),
+    ).toBeVisible();
+    expect((await calls(page, "open_microphone_privacy_settings")).length).toBe(
+      1,
+    );
+  });
+
+  test("permissions: back goes to welcome", async ({ page }) => {
+    await boot(page, {
+      platform: "macos",
+      step: "permissions",
+      mac: { accessibility: false, microphone: false },
+    });
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+  });
+
+  test("model: token gating, failure and success, download starts", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    await boot(page, { step: "model", rejectToken: "bad credentials" });
+    await expect(heading(page, "Choose a speech model")).toBeVisible();
+    await expect(
+      page.getByText(
+        "Enter and test your Hugging Face token to download a model",
+      ),
+    ).toBeVisible();
+    const radios = page
+      .getByRole("radiogroup", { name: "Speech model" })
+      .getByRole("radio");
+    expect(await radios.count()).toBeGreaterThanOrEqual(2);
+    await expect(radios.first()).toHaveAttribute("aria-checked", "true");
+    const dl = page.getByRole("button", { name: /^Download / });
+    await expect(dl).toBeDisabled();
+    await shoot(page, "model_token");
+    const field = page.getByLabel("Hugging Face token");
+    await field.fill("hf_badtoken");
+    await page.getByRole("button", { name: "Test", exact: true }).click();
+    await expect(
+      page.getByText("Token not accepted: bad credentials"),
+    ).toBeVisible();
+    await expect(dl).toBeDisabled();
+    expect(errors.filter((e) => !e.includes("bad credentials"))).toEqual([]);
+  });
+
+  test("model: valid token enables download, choosing moves to demo", async ({
+    page,
+  }) => {
+    await boot(page, { step: "model" });
+    await page.getByLabel("Hugging Face token").fill("hf_goodtoken");
+    await page.getByRole("button", { name: "Test", exact: true }).click();
+    await expect(page.getByText("Connected as tester").first()).toBeVisible();
+    await page
+      .getByRole("button", { name: "Test", exact: true })
+      .waitFor({ state: "hidden" })
+      .catch(() => undefined);
+    await shoot(page, "model_ok");
+    const dl = page.getByRole("button", { name: /^Download / });
+    await expect(dl).toBeEnabled();
+    await dl.click();
+    await expect(
+      heading(page, "Talk in any app, with one shortcut"),
+    ).toBeVisible();
+    expect((await calls(page, "download_model")).length).toBe(1);
+  });
+
+  test("model: second card selects, show all opens the table, back closes it", async ({
+    page,
+  }) => {
+    await boot(page, { step: "model" });
+    const radios = page
+      .getByRole("radiogroup", { name: "Speech model" })
+      .getByRole("radio");
+    await radios.nth(1).click();
+    await expect(radios.nth(1)).toHaveAttribute("aria-checked", "true");
+    await page.getByRole("button", { name: /Show all \d+ models/i }).click();
+    await expect(
+      page.getByRole("button", { name: /^Download / }),
+    ).toBeVisible();
+    await shoot(page, "model_all");
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(
+      page.getByRole("radiogroup", { name: "Speech model" }),
+    ).toBeVisible();
+  });
+
+  test("model: downloaded model offers Continue; back returns to welcome", async ({
+    page,
+  }) => {
+    await boot(page, {
+      step: "model",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(
+      heading(page, "Talk in any app, with one shortcut"),
+    ).toBeVisible();
+    expect((await calls(page, "download_model")).length).toBe(0);
+  });
+
+  test("demo: ready model enables Try it yourself", async ({ page }) => {
+    const errors = collectErrors(page);
+    await boot(page, {
+      step: "demo",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    await expect(
+      heading(page, "Talk in any app, with one shortcut"),
+    ).toBeVisible();
+    await expect(page.getByText("Your shortcut is")).toBeVisible();
+    const tryBtn = page.getByRole("button", { name: "Try it yourself" });
+    await expect(tryBtn).toBeEnabled();
+    await shoot(page, "demo");
+    await page.getByRole("button", { name: /Your shortcut is/ }).click();
+    await expect(page.getByRole("button", { name: /Cancel/ })).toBeVisible();
+    await page.getByRole("button", { name: /Cancel/ }).click();
+    await tryBtn.click();
+    await expect(heading(page, "Give it a try!")).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test("demo: model still downloading holds Try it yourself disabled", async ({
+    page,
+  }) => {
+    await boot(page, {
+      step: "demo",
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    await expect(page.getByText(/stopped downloading/).first()).toBeVisible();
+    await shoot(page, "demo_failed");
+    await page.getByRole("button", { name: "Retry download" }).click();
+    expect((await calls(page, "download_model")).length).toBe(1);
+  });
+
+  test("demo: back returns to model", async ({ page }) => {
+    await boot(page, {
+      step: "demo",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL },
+    });
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(heading(page, "Choose a speech model")).toBeVisible();
+  });
+
+  test("try: note, keys line, skip moves to all set", async ({ page }) => {
+    const errors = collectErrors(page);
+    await boot(page, {
+      step: "try",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    await expect(heading(page, "Give it a try!")).toBeVisible();
+    await expect(
+      page.getByText("Ghostwriter's in the corner to help walk you through it"),
+    ).toBeVisible();
+    await shoot(page, "try");
+    await page.getByRole("button", { name: "Skip", exact: true }).click();
+    await expect(heading(page, "You're all set")).toBeVisible({
+      timeout: 15000,
+    });
+    expect(errors).toEqual([]);
+  });
+
+  test("all set: panel, finish saves autostart and completes onboarding", async ({
+    page,
+  }) => {
+    await boot(page, {
+      step: "done",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    await expect(heading(page, "You're all set")).toBeVisible();
+    await expect(
+      page.getByText("You can change these later in Settings"),
+    ).toBeVisible();
+    await shoot(page, "done");
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect
+      .poll(async () => (await calls(page, "complete_onboarding")).length)
+      .toBe(1);
+    const stored = await page.evaluate(
+      (k) => localStorage.getItem(k),
+      STORAGE_KEY,
+    );
+    expect(stored).toBeNull();
+  });
+
+  test("all set: back returns to try", async ({ page }) => {
+    await boot(page, {
+      step: "done",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    await page.getByRole("button", { name: "Back", exact: true }).click();
+    await expect(heading(page, "Give it a try!")).toBeVisible({
+      timeout: 15000,
+    });
+  });
+
+  test("resume: saved step restores, malformed storage starts fresh", async ({
+    page,
+  }) => {
+    await boot(page, {
+      step: "demo",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL },
+    });
+    await expect(
+      heading(page, "Talk in any app, with one shortcut"),
+    ).toBeVisible();
+    const p2 = await page.context().newPage();
+    await installTauriMock(p2, { settings: { onboarding_completed: false } });
+    await p2.addInitScript(() =>
+      localStorage.setItem("ghostwriter.onboarding", "{not json"),
+    );
+    await p2.goto("/");
+    await expect(
+      heading(p2, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+  });
+});

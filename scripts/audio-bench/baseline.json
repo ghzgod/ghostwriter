@@ -1,0 +1,56 @@
+{
+  "models": {
+    "parakeet-tdt-0.6b-v2": {
+      "fleurs_en": {
+        "cer": 0.0,
+        "errors": 0,
+        "n": 1,
+        "raw_cer": 0.0177,
+        "raw_exact": 0.0,
+        "raw_wer": 0.1176,
+        "wer": 0.0
+      },
+      "librispeech_clean": {
+        "cer": 0.0,
+        "errors": 0,
+        "n": 1,
+        "wer": 0.0
+      },
+      "librispeech_other": {
+        "cer": 0.0,
+        "errors": 0,
+        "n": 1,
+        "wer": 0.0
+      },
+      "synthetic_marks": {
+        "cer": 0.2941,
+        "errors": 0,
+        "n": 1,
+        "raw_cer": 0.2632,
+        "raw_exact": 0.0,
+        "raw_wer": 0.5,
+        "wer": 0.25
+      },
+      "synthetic_numbers": {
+        "cer": 0.0,
+        "errors": 0,
+        "n": 1,
+        "raw_cer": 0.0,
+        "raw_exact": 1.0,
+        "raw_wer": 0.0,
+        "wer": 0.0
+      }
+    }
+  },
+  "note": "Provisional: smoke numbers from 5 committed clips (n=1 per set), parakeet only. Replace with the first full CI run: see README.md",
+  "provisional": true,
+  "tolerance": {
+    "default": {
+      "cer": 0.015,
+      "raw_cer": 0.02,
+      "raw_wer": 0.03,
+      "wer": 0.02
+    },
+    "sets": {}
+  }
+}

@@ -1,0 +1,317 @@
+//! Row-level access to `transcription_history`.
+
+use super::model::{HistoryEntry, PaginatedHistory};
+use super::words;
+use crate::language_detection::{LanguageDecision, LanguageSource};
+use anyhow::Result;
+use rusqlite::{params, Connection, OptionalExtension, Row};
+
+/// Columns read into an entry, in the order `from_row` expects them.
+const FIELDS: [&str; 13] = [
+    "id",
+    "file_name",
+    "timestamp",
+    "saved",
+    "title",
+    "transcription_text",
+    "post_processed_text",
+    "post_process_prompt",
+    "post_process_requested",
+    "source_name",
+    "language",
+    "language_source",
+    "word_changes",
+];
+
+fn select_list() -> String {
+    FIELDS.join(", ")
+}
+
+fn from_row(row: &Row<'_>) -> rusqlite::Result<HistoryEntry> {
+    let source: Option<String> = row.get(11)?;
+    Ok(HistoryEntry {
+        id: row.get(0)?,
+        file_name: row.get(1)?,
+        timestamp: row.get(2)?,
+        saved: row.get(3)?,
+        title: row.get(4)?,
+        transcription_text: row.get(5)?,
+        post_processed_text: row.get(6)?,
+        post_process_prompt: row.get(7)?,
+        post_process_requested: row.get(8)?,
+        source_name: row.get(9)?,
+        language: row.get(10)?,
+        language_source: source.as_deref().and_then(LanguageSource::parse),
+        word_changes: words::decode(row.get(12)?),
+        duration_ms: None,
+    })
+}
+
+/// A language decision as the pair of columns it is stored in.
+pub fn language_columns(
+    decision: Option<LanguageDecision>,
+) -> (Option<String>, Option<LanguageSource>) {
+    decision.map_or((None, None), |d| (d.language, Some(d.source)))
+}
+
+/// Columns written for a new row; `recording_key` is the only one that is
+/// never read back into an entry.
+const WRITTEN: [&str; 13] = [
+    "file_name",
+    "timestamp",
+    "saved",
+    "title",
+    "transcription_text",
+    "post_processed_text",
+    "post_process_prompt",
+    "post_process_requested",
+    "source_name",
+    "language",
+    "language_source",
+    "word_changes",
+    "recording_key",
+];
+
+pub fn insert(conn: &Connection, e: &HistoryEntry, key: Option<&str>) -> Result<i64> {
+    let marks = (1..=WRITTEN.len())
+        .map(|n| format!("?{n}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let sql = format!(
+        "INSERT INTO transcription_history ({}) VALUES ({marks})",
+        WRITTEN.join(", ")
+    );
+    let source = e.language_source.map(LanguageSource::as_str);
+    let changes = words::encode(&e.word_changes);
+    conn.execute(
+        &sql,
+        params![
+            e.file_name,
+            e.timestamp,
+            e.saved,
+            e.title,
+            e.transcription_text,
+            e.post_processed_text,
+            e.post_process_prompt,
+            e.post_process_requested,
+            e.source_name,
+            e.language,
+            source,
+            changes,
+            key,
+        ],
+    )?;
+    Ok(conn.last_insert_rowid())
+}
+
+pub struct Retranscription {
+    pub text: String,
+    pub cleaned: Option<String>,
+    pub prompt: Option<String>,
+    pub language: Option<LanguageDecision>,
+    pub changes: Vec<crate::audio_toolkit::WordChange>,
+}
+
+/// Number of rows touched.
+pub fn overwrite_transcription(conn: &Connection, id: i64, r: Retranscription) -> Result<usize> {
+    let (language, source) = language_columns(r.language);
+    Ok(conn.execute(
+        "UPDATE transcription_history
+             SET transcription_text = ?1,
+                 post_processed_text = ?2,
+                 post_process_prompt = ?3,
+                 language = ?4,
+                 language_source = ?5,
+                 word_changes = ?6
+             WHERE id = ?7",
+        params![
+            r.text,
+            r.cleaned,
+            r.prompt,
+            language,
+            source.map(LanguageSource::as_str),
+            words::encode(&r.changes),
+            id
+        ],
+    )?)
+}
+
+pub fn overwrite_after_undo(
+    conn: &Connection,
+    id: i64,
+    text: &str,
+    cleaned: Option<&str>,
+    changes: &[crate::audio_toolkit::WordChange],
+) -> Result<()> {
+    conn.execute(
+        "UPDATE transcription_history
+             SET transcription_text = ?1, post_processed_text = ?2, word_changes = ?3
+             WHERE id = ?4",
+        params![text, cleaned, words::encode(changes), id],
+    )?;
+    Ok(())
+}
+
+pub fn find(conn: &Connection, id: i64) -> Result<Option<HistoryEntry>> {
+    let sql = format!(
+        "SELECT {} FROM transcription_history WHERE id = ?1",
+        select_list()
+    );
+    Ok(conn.query_row(&sql, [id], from_row).optional()?)
+}
+
+/// Like `find`, but a missing row is an error from the database layer.
+pub fn get(conn: &Connection, id: i64) -> Result<HistoryEntry> {
+    let sql = format!(
+        "SELECT {} FROM transcription_history WHERE id = ?1",
+        select_list()
+    );
+    Ok(conn.query_row(&sql, [id], from_row)?)
+}
+
+/// A LIKE pattern matching `query` anywhere in a column, with `%`, `_` and
+/// the escape character itself taken literally (the SQL uses `ESCAPE '\'`).
+fn like_pattern(query: &str) -> String {
+    let mut out = String::with_capacity(query.len() + 2);
+    out.push('%');
+    for c in query.chars() {
+        if matches!(c, '%' | '_' | '\\') {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out.push('%');
+    out
+}
+
+/// Newest-first page of dictations (`files == false`) or transcribed files.
+/// `limit` is clamped to 100; `None` reads everything after the cursor.
+/// A non-blank `query` keeps only entries whose heard text or Ghost Edit text
+/// contains it (SQLite's LIKE ignores case for ASCII letters only).
+pub fn page(
+    conn: &Connection,
+    cursor: Option<i64>,
+    limit: Option<usize>,
+    files: bool,
+    query: Option<&str>,
+) -> Result<PaginatedHistory> {
+    let cap = limit.map(|l| l.min(100));
+    let take = cap.map_or(-1, |l| l as i64 + 1);
+    let origin = if files { "IS NOT NULL" } else { "IS NULL" };
+    let pattern = query
+        .map(str::trim)
+        .filter(|q| !q.is_empty())
+        .map(like_pattern);
+    let sql = format!(
+        "SELECT {} FROM transcription_history
+             WHERE source_name {origin} AND id < ?1
+               AND (?3 IS NULL
+                    OR transcription_text LIKE ?3 ESCAPE '\\'
+                    OR post_processed_text LIKE ?3 ESCAPE '\\')
+             ORDER BY id DESC
+             LIMIT ?2",
+        select_list()
+    );
+    let mut stmt = conn.prepare(&sql)?;
+    let mut entries = stmt
+        .query_map(params![cursor.unwrap_or(i64::MAX), take, pattern], from_row)?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    let has_more = cap.is_some_and(|c| entries.len() > c);
+    if has_more {
+        entries.pop();
+    }
+    Ok(PaginatedHistory { entries, has_more })
+}
+
+fn newest_where(conn: &Connection, condition: &str) -> Result<Option<HistoryEntry>> {
+    let sql = format!(
+        "SELECT {} FROM transcription_history {condition} ORDER BY timestamp DESC LIMIT 1",
+        select_list()
+    );
+    Ok(conn.query_row(&sql, [], from_row).optional()?)
+}
+
+/// Latest dictation that has text. Files never count.
+pub fn latest_completed(conn: &Connection) -> Result<Option<HistoryEntry>> {
+    newest_where(
+        conn,
+        "WHERE transcription_text != '' AND source_name IS NULL",
+    )
+}
+
+#[cfg(test)]
+pub fn latest_any(conn: &Connection) -> Result<Option<HistoryEntry>> {
+    newest_where(conn, "")
+}
+
+/// Flips `saved` and returns the new value. Errors when the row is missing.
+pub fn flip_saved(conn: &Connection, id: i64) -> Result<bool> {
+    let current: bool = conn.query_row(
+        "SELECT saved FROM transcription_history WHERE id = ?1",
+        [id],
+        |row| row.get(0),
+    )?;
+    conn.execute(
+        "UPDATE transcription_history SET saved = ?1 WHERE id = ?2",
+        params![!current, id],
+    )?;
+    Ok(!current)
+}
+
+pub fn file_of(conn: &Connection, id: i64) -> Result<Option<String>> {
+    Ok(conn
+        .query_row(
+            "SELECT file_name FROM transcription_history WHERE id = ?1",
+            [id],
+            |row| row.get(0),
+        )
+        .optional()?)
+}
+
+/// File name and hex key of an entry's recording.
+pub fn recording_ref(conn: &Connection, id: i64) -> Result<Option<(String, Option<String>)>> {
+    Ok(conn
+        .query_row(
+            "SELECT file_name, recording_key FROM transcription_history WHERE id = ?1",
+            [id],
+            |row| Ok((row.get(0)?, row.get(1)?)),
+        )
+        .optional()?)
+}
+
+/// (id, timestamp, raw word_changes) of entries that have rewrites, newest
+/// first, from `since_secs` on.
+pub fn with_rewrites(
+    conn: &Connection,
+    since_secs: i64,
+) -> Result<Vec<(i64, i64, Option<String>)>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, timestamp, word_changes FROM transcription_history
+             WHERE word_changes IS NOT NULL AND timestamp >= ?1
+             ORDER BY timestamp DESC, id DESC",
+    )?;
+    let rows = stmt
+        .query_map([since_secs], |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    Ok(rows)
+}
+
+/// Every entry's final text with its rewrites, for dictionary statistics.
+pub fn texts_with_rewrites(
+    conn: &Connection,
+) -> Result<Vec<(String, Vec<crate::audio_toolkit::WordChange>)>> {
+    let mut stmt = conn.prepare(
+        "SELECT transcription_text, post_processed_text, word_changes
+             FROM transcription_history",
+    )?;
+    let rows = stmt
+        .query_map([], |row| {
+            let raw: String = row.get(0)?;
+            let cleaned: Option<String> = row.get(1)?;
+            Ok((cleaned.unwrap_or(raw), words::decode(row.get(2)?)))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    Ok(rows)
+}

@@ -1,0 +1,193 @@
+# Ghost Edit prompts per path. GW_WRITE_FIXTURES=1 re-records.
+
+== empty (High words: 0)
+-- built-in chat model
+<default cleanup prompt>
+-- own server
+<default cleanup prompt>
+-- provider, structured output (system prompt)
+Fix the transcript.
+-- provider, single prompt (user message)
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so  are fine
+after: so  are fine
+
+== priorities (High words: 2)
+-- built-in chat model
+<default cleanup prompt>
+
+Never change these words: Kubernetes, PostgreSQL
+-- own server
+<default cleanup prompt>
+
+Never change these words: Kubernetes, PostgreSQL
+-- provider, structured output (system prompt)
+Fix the transcript.
+
+Never change these words: Kubernetes, PostgreSQL
+-- provider, single prompt (user message)
+Never change these words: Kubernetes, PostgreSQL
+
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so kubernetes and postgresql are fine
+after: so Kubernetes and PostgreSQL are fine
+
+== folders (High words: 1)
+-- built-in chat model
+<default cleanup prompt>
+
+Never change these words: Ansible
+-- own server
+<default cleanup prompt>
+
+Never change these words: Ansible
+-- provider, structured output (system prompt)
+Fix the transcript.
+
+Never change these words: Ansible
+-- provider, single prompt (user message)
+Never change these words: Ansible
+
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so ansible are fine
+after: so Ansible are fine
+
+== replace_modes (High words: 1)
+-- built-in chat model
+<default cleanup prompt>
+
+Never change these words: Wireshark
+-- own server
+<default cleanup prompt>
+
+Never change these words: Wireshark
+-- provider, structured output (system prompt)
+Fix the transcript.
+
+Never change these words: Wireshark
+-- provider, single prompt (user message)
+Never change these words: Wireshark
+
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so wireshark are fine
+after: so Wireshark are fine
+
+== loop (High words: 1)
+-- built-in chat model
+<default cleanup prompt>
+
+Never change these words: kubectl
+-- own server
+<default cleanup prompt>
+
+Never change these words: kubectl
+-- provider, structured output (system prompt)
+Fix the transcript.
+
+Never change these words: kubectl
+-- provider, single prompt (user message)
+Never change these words: kubectl
+
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so kubectl are fine
+after: so kubectl are fine
+
+== near_duplicates (High words: 2)
+-- built-in chat model
+<default cleanup prompt>
+
+Never change these words: Node.js, Email
+-- own server
+<default cleanup prompt>
+
+Never change these words: Node.js, Email
+-- provider, structured output (system prompt)
+Fix the transcript.
+
+Never change these words: Node.js, Email
+-- provider, single prompt (user message)
+Never change these words: Node.js, Email
+
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so node.js and email are fine
+after: so Node.js and Email are fine
+
+== blocked (High words: 0)
+-- built-in chat model
+<default cleanup prompt>
+-- own server
+<default cleanup prompt>
+-- provider, structured output (system prompt)
+Fix the transcript.
+-- provider, single prompt (user message)
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so  are fine
+after: so  are fine
+
+== kitchen_sink (High words: 5)
+-- built-in chat model
+<default cleanup prompt>
+
+Never change these words: Kubernetes, PostgreSQL, Ansible, kubectl, Node.js
+-- own server
+<default cleanup prompt>
+
+Never change these words: Kubernetes, PostgreSQL, Ansible, kubectl, Node.js
+-- provider, structured output (system prompt)
+Fix the transcript.
+
+Never change these words: Kubernetes, PostgreSQL, Ansible, kubectl, Node.js
+-- provider, single prompt (user message)
+Never change these words: Kubernetes, PostgreSQL, Ansible, kubectl, Node.js
+
+Fix the transcript.
+
+um so the build is green
+-- built-in completion model
+text: um so the build is green
+out:
+-- restore step, every path
+before: so kubernetes and postgresql and ansible and kubectl and node.js are fine
+after: so Kubernetes and PostgreSQL and Ansible and kubectl and Node.js are fine

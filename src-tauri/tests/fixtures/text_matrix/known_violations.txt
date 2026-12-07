@@ -1,0 +1,2 @@
+# Invariant failures the pipeline has today, as invariant|input.
+# The text matrix fails on a new one and on one that no longer reproduces.

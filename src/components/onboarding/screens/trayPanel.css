@@ -1,0 +1,231 @@
+/* Panel hanging off the tray icon on All set. */
+
+.tp {
+  --tp-edge: color-mix(in srgb, var(--color-text) 15%, transparent);
+  --tp-fill: var(--color-demo-window);
+  position: absolute;
+  z-index: 4;
+  top: 44px;
+  inset-inline-end: var(--tp-end);
+  width: var(--tp-width);
+  padding: 6px;
+  border: 1px solid var(--tp-edge);
+  border-radius: 16px;
+  background: var(--tp-fill);
+  box-shadow: 0 14px 34px -12px rgb(0 0 0 / 0.3);
+  font-size: var(--text-small);
+  line-height: 1.35;
+  text-align: start;
+  transform-origin: calc(100% - var(--tp-tail)) 0;
+  animation: tp-drop 360ms var(--ease-glide) both;
+}
+
+.tm-screen[data-os="win"] .tp {
+  animation-name: tp-rise;
+  bottom: 44px;
+  top: auto;
+  transform-origin: calc(100% - var(--tp-tail)) 100%;
+}
+
+[dir="rtl"] .tp {
+  transform-origin: var(--tp-tail) 0;
+}
+
+[dir="rtl"] .tm-screen[data-os="win"] .tp {
+  transform-origin: var(--tp-tail) 100%;
+}
+
+@keyframes tp-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+  }
+}
+
+@keyframes tp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.94);
+  }
+}
+
+.tp::before {
+  content: "";
+  position: absolute;
+  top: -6.5px;
+  inset-inline-end: calc(var(--tp-tail) - 6.5px);
+  width: 12px;
+  height: 12px;
+  border: 0 solid var(--tp-edge);
+  border-top-width: 1px;
+  border-left-width: 1px;
+  border-radius: 3px 0 0 0;
+  background: var(--tp-fill);
+  transform: rotate(45deg);
+}
+
+.tm-screen[data-os="win"] .tp::before {
+  border-radius: 0 0 3px 0;
+  border-width: 0 1px 1px 0;
+  bottom: -6.5px;
+  top: auto;
+}
+
+.tp-head {
+  align-items: center;
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  gap: 8px;
+  margin: 0 4px 4px;
+  padding: 6px 6px 10px;
+}
+
+.tp-name {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 650;
+  flex: none;
+}
+
+.tp-ready {
+  align-items: center;
+  color: var(--color-ink-2);
+  display: inline-flex;
+  gap: 6px;
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+.tp-ready::before {
+  background: var(--color-moss);
+  border-radius: 50%;
+  content: "";
+  flex: none;
+  height: 7px;
+  width: 7px;
+}
+
+.tp-status-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tp-ready[data-tone="busy"]::before {
+  background: var(--color-accent);
+}
+
+.tp-ready[data-tone="warning"]::before {
+  background: var(--color-warning);
+}
+
+.tp-ready[data-tone="error"]::before {
+  background: var(--color-error);
+}
+
+.tp-download {
+  padding: 2px 10px 8px;
+}
+
+.tp-row {
+  box-sizing: border-box;
+  min-height: 40px;
+  width: 100%;
+  border: 0 none;
+  padding: 6px 10px;
+  cursor: pointer;
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  background: transparent;
+  border-radius: 10px;
+  color: var(--color-text);
+  font: inherit;
+  text-align: start;
+}
+
+button.tp-row:hover,
+button.tp-row:focus-visible {
+  background: var(--color-wash);
+}
+
+button.tp-row:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.tp-label {
+  color: var(--color-ink-2);
+  flex: none;
+  white-space: nowrap;
+}
+
+.tp-value {
+  flex: 1;
+  font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tp-keybox {
+  display: inline-flex;
+  margin-inline-start: auto;
+}
+
+.tp-keys[data-capturing] > .tp-row {
+  background: none;
+  cursor: default;
+}
+
+.tp-chevron {
+  color: var(--color-ink-3);
+  flex: none;
+  margin-inline: -4px -2px;
+}
+
+[dir="rtl"] .tp-chevron {
+  transform: scaleX(-1);
+}
+
+.tp-rule {
+  margin: 4px 10px;
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+
+.tp-row.is-switch {
+  cursor: default;
+}
+
+/* Menu-style rows under the rule on the live popover. */
+.tp-menu .tp-label {
+  color: var(--color-text);
+}
+
+.tp-row.is-switch .tp-label {
+  color: var(--color-text);
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+
+/* The real popover: the same panel, in flow inside a transparent window that
+   leaves room for the shadow. No tail, no entrance animation (the window
+   appearing is the entrance). */
+.tp.tp-live {
+  --tp-width: 310px;
+  animation: none;
+  inset: auto;
+  margin: 0 16px 24px;
+  position: relative;
+  width: var(--tp-width);
+}
+
+.tp.tp-live::before {
+  display: none;
+}

@@ -1,0 +1,52 @@
+index|learned_evidence_pair|learned_evidence|CREATE INDEX learned_evidence_pair ON learned_evidence (heard, meant)
+index|sqlite_autoindex_learned_pairs_1|learned_pairs|
+index|sqlite_autoindex_learned_quotes_1|learned_quotes|
+index|sqlite_autoindex_mic_profiles_1|mic_profiles|
+table|learned_evidence|learned_evidence|CREATE TABLE learned_evidence (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    heard TEXT NOT NULL,
+    meant TEXT NOT NULL COLLATE NOCASE,
+    at INTEGER NOT NULL,
+    confirmed INTEGER NOT NULL,
+    app TEXT NOT NULL DEFAULT '',
+    neighbors TEXT NOT NULL DEFAULT '',
+    mic_id TEXT NOT NULL DEFAULT '',
+    mic_name TEXT NOT NULL DEFAULT ''
+)
+table|learned_pairs|learned_pairs|CREATE TABLE learned_pairs (
+    heard TEXT NOT NULL,
+    meant TEXT NOT NULL COLLATE NOCASE,
+    created_at INTEGER NOT NULL,
+    last_used INTEGER NOT NULL,
+    PRIMARY KEY (heard, meant)
+)
+table|learned_quotes|learned_quotes|CREATE TABLE learned_quotes (
+    cue TEXT NOT NULL,
+    open_mark TEXT NOT NULL,
+    close_mark TEXT NOT NULL,
+    span INTEGER NOT NULL,
+    confirmed INTEGER NOT NULL DEFAULT 0,
+    rejected INTEGER NOT NULL DEFAULT 0,
+    last_seen INTEGER NOT NULL,
+    PRIMARY KEY (cue, open_mark, close_mark, span)
+)
+table|mic_profiles|mic_profiles|CREATE TABLE mic_profiles (
+    mic_id TEXT PRIMARY KEY,
+    data TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+)
+table|sqlite_sequence|sqlite_sequence|CREATE TABLE sqlite_sequence(name,seq)
+table|transcription_history|transcription_history|CREATE TABLE transcription_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            file_name TEXT NOT NULL,
+            timestamp INTEGER NOT NULL,
+            saved BOOLEAN NOT NULL DEFAULT 0,
+            title TEXT NOT NULL,
+            transcription_text TEXT NOT NULL
+        , post_processed_text TEXT, post_process_prompt TEXT, post_process_requested BOOLEAN NOT NULL DEFAULT 0, source_name TEXT, language TEXT, language_source TEXT, word_changes TEXT, recording_key TEXT)
+table|usage_totals|usage_totals|CREATE TABLE usage_totals (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    words INTEGER NOT NULL DEFAULT 0,
+    speech_ms INTEGER NOT NULL DEFAULT 0
+)
+user_version=4

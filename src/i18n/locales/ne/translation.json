@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "सेटिङहरू…",
+    "checkUpdates": "अपडेटहरू जाँच गर्नुहोस्…",
+    "copyLastTranscript": "पछिल्लो डिक्टेसन कपी गर्नुहोस्",
+    "unloadModel": "मोडेल अनलोड गर्नुहोस्",
+    "model": "मोडेल",
+    "quit": "Ghostwriter बाट बाहिर निस्कनुहोस्",
+    "cancel": "रद्द गर्नुहोस्",
+    "secureInputWarning": "⚠ Secure Input ले सर्टकटहरू रोकेको छ",
+    "language": "भाषा",
+    "autoLanguage": "स्वतः",
+    "otherLanguages": "अन्य भाषाहरू"
+  },
+  "splash": {
+    "wordsWritten": "लेखिएका शब्द",
+    "timeSaved": "बचत भएको टाइपिङ समय",
+    "version": "संस्करण",
+    "timeHoursMinutes": "{{hours}} घण्टा {{minutes}} मिनेट",
+    "timeHours": "{{hours}} घण्टा",
+    "timeMinutes": "{{minutes}} मिनेट",
+    "underMinute": "एक मिनेटभन्दा कम"
+  },
+  "sidebar": {
+    "home": "Ghostwriter होम",
+    "general": "सामान्य",
+    "models": "मोडेलहरू",
+    "advanced": "उन्नत",
+    "postProcessing": "Ghost Edit",
+    "history": "हिस्ट्री",
+    "files": "Transcribe files",
+    "debug": "डिबग",
+    "about": "बारेमा",
+    "dictionary": "Dictionary",
+    "currentModel": "हालको मोडेल"
+  },
+  "onboarding": {
+    "customModelDescription": "आधिकारिक रूपमा समर्थित छैन",
+    "migration": {
+      "title": "तपाईंका मोडेलहरू अपडेट गर्नुपर्छ",
+      "description": "Ghostwriter ले अब नयाँ प्रकारको मोडेल प्रयोग गर्छ। ट्रान्सक्राइब गर्न जारी राख्न नयाँ संस्करण डाउनलोड गर्नुहोस्। पुराना संस्करणहरू हटाइनेछन्।",
+      "replaces": "{{name}} को सट्टा",
+      "oldFormat": "पुरानो ढाँचा",
+      "failed": "डाउनलोड असफल भयो",
+      "retry": "फेरि प्रयास गर्नुहोस्",
+      "chooseAnother": "अर्को मोडेल छान्नुहोस्",
+      "download": "मोडेलहरू डाउनलोड गर्नुहोस् ({{size}})",
+      "continue": "जारी राख्नुहोस्"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "छिटो र राम्रै सटीक।"
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "राम्रो शुद्धता, मध्यम गति"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "शुद्धता र गतिको सन्तुलन।"
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "राम्रो शुद्धता, तर ढिलो।"
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "ताइवानी मन्डारिनका लागि अनुकूलित। कोड-स्विचिङ समर्थन।"
+      }
+    },
+    "errors": {
+      "selectModel": "मोडेल चयन गर्न सकिएन"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "माइक्रोफोन",
+        "why": "ताकि Ghostwriter ले तपाईंलाई सुन्न सकोस्। अडियो यही कम्प्युटरमा टेक्स्टमा बदलिन्छ र कहिल्यै अपलोड गरिँदैन।"
+      },
+      "accessibility": {
+        "name": "एक्सेसिबिलिटी",
+        "why": "ताकि तपाईंको सर्टकट हरेक एपमा चलोस्, र Ghostwriter ले कर्सर भएको ठाउँमा टेक्स्ट टाइप गर्न सकोस्।"
+      },
+      "errors": {
+        "checkFailed": "अनुमतिहरू जाँच गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+        "requestFailed": "अनुमति अनुरोध गर्न सकिएन। कृपया फेरि प्रयास गर्नुहोस्।"
+      },
+      "titleMac": "दुई अनुमति, अनि सबै तयार",
+      "titleWindows": "एउटा अनुमति, अनि सबै तयार",
+      "subtitleMac": "कुनै पनि एपले सुन्न वा टाइप गर्न पाउनुअघि macOS ले सोध्छ।",
+      "subtitleWindows": "कुनै पनि एपले सुन्न पाउनुअघि Windows ले सोध्छ।",
+      "allow": "अनुमति दिनुहोस्",
+      "openSettings": "सेटिङहरू खोल्नुहोस्",
+      "allowed": "अनुमति दिइयो",
+      "waiting": "प्रतीक्षामा",
+      "turnOnMac": "System Settings मा Ghostwriter अन गर्नुहोस्, अनि यहाँ फर्कनुहोस्।",
+      "turnOnWindows": "Windows Settings मा माइक्रोफोन पहुँच अन गर्नुहोस्, अनि यहाँ फर्कनुहोस्।",
+      "hintBoth": "जारी राख्न दुवैलाई अनुमति दिनुहोस्",
+      "hintMicrophone": "जारी राख्न माइक्रोफोनलाई अनुमति दिनुहोस्",
+      "welcomeBack": "फेरि स्वागत छ। जहाँ छोड्नुभएको थियो, त्यहीँबाट सुरु गरौँ।",
+      "relaunch": "यसपछि सर्टकटले काम गरेन? <relaunch>Ghostwriter फेरि सुरु गर्नुहोस्</relaunch> र तपाईं ठ्याक्कै यहीँ फर्कनुहुनेछ।"
+    },
+    "shell": {
+      "back": "पछाडि",
+      "continue": "जारी राख्नुहोस्",
+      "progress": "चरण {{step}} / {{count}}"
+    },
+    "welcome": {
+      "title": "टाइप गर्नुको सट्टा बोल्नुहोस्, जुनसुकै एपमा",
+      "subtitle": "तपाईंले बोल्ने भाषाहरू छान्नुहोस्",
+      "languagesLabel": "भाषाहरू",
+      "noMatch": "“{{query}}” सँग मिल्ने कुनै भाषा छैन। Ghostwriter का मोडेलहरूले करिब १०० भाषा समेट्छन्; थप भाषाहरू सेटिङमा छन्।",
+      "appLanguage": "एपको भाषा",
+      "menusIn": "मेनुहरू <b>{{language}}</b> मा",
+      "chinese": {
+        "question": "तपाईं {{languages}} बोल्नुहुन्छ। Ghostwriter ले कुन अक्षर लेखोस्?",
+        "label": "चिनियाँ अक्षर",
+        "zh-Hans": "सरलीकृत",
+        "zh-Hant": "ताइवान",
+        "zh-HK": "हङकङ"
+      },
+      "hint": {
+        "pickOne": "कम्तीमा एउटा भाषा छान्नुहोस्",
+        "weak_one": "{{languages}}: कुनै मोडेलले अहिलेसम्म राम्ररी सुन्दैन",
+        "weak_other": "{{languages}}: कुनै मोडेलले अहिलेसम्म यिनलाई राम्ररी सुन्दैन"
+      }
+    },
+    "download": {
+      "checking": "डाउनलोड जाँच गरिँदैछ…",
+      "ready": "{{name}} तयार छ",
+      "failed": "डाउनलोड रोकियो",
+      "downloading": "{{name}} डाउनलोड गरिँदैछ",
+      "progress": "{{total}} मध्ये {{done}}",
+      "progressLeft": "{{total}} मध्ये {{done}}, {{time}} बाँकी",
+      "checkingName": "{{name}} जाँच गरिँदैछ",
+      "checkingDetail": "डाउनलोड पूरा भएको पक्का गरिँदैछ",
+      "stopped": "{{name}} को डाउनलोड रोकियो",
+      "retryDetail": "फेरि प्रयास गर्दा जहाँ रोकिएको थियो त्यहीँबाट सुरु हुन्छ",
+      "retryDownload": "डाउनलोड फेरि प्रयास गर्नुहोस्",
+      "cardProgress": "डाउनलोड गरिँदैछ {{percent}}%, {{total}} मध्ये {{done}}",
+      "timeLeft": "{{time}} बाँकी",
+      "speedLeft": "{{speed}}, {{time}} बाँकी"
+    },
+    "model": {
+      "title": "स्पिच मोडेल छान्नुहोस्",
+      "subtitle": "स्पिच मोडेलले तपाईंको बोली यही कम्प्युटरमा टेक्स्टमा बदल्छ",
+      "label": "स्पिच मोडेल",
+      "lines": {
+        "recommended": "तपाईंका भाषाहरूका लागि गति र शुद्धताको सबैभन्दा राम्रो सन्तुलन",
+        "faster": "छिटो, तर केही बढी गल्ती",
+        "accurate": "सबैभन्दा कम गल्ती, तर ढिलो"
+      },
+      "shorts": {
+        "recommended": "तपाईंका लागि उत्तम सन्तुलन",
+        "faster": "छिटो, केही बढी गल्ती",
+        "accurate": "सबैभन्दा कम गल्ती, तर ढिलो"
+      },
+      "model": "मोडेल",
+      "showAll": "सबै {{count}} मोडेल देखाउनुहोस्",
+      "download": "{{size}} डाउनलोड गर्नुहोस्",
+      "downloadInstead": "बरु {{size}} डाउनलोड गर्नुहोस्",
+      "pauses": "{{name}} {{percent}}% मा रोकिन्छ",
+      "resumeLater": "फेरि छान्नुहोस्, जहाँ रोकिएको थियो त्यहीँबाट सुरु हुन्छ",
+      "hint": "तपाईंले सेटअप सक्दा डाउनलोड हुन्छ"
+    },
+    "demo": {
+      "title": "एउटै सर्टकटले जुनसुकै एपमा बोल्नुहोस्",
+      "hold": "<0>जहाँ टाइप गर्ने हो त्यहाँ क्लिक गर्नुहोस्।</0> <1>सर्टकट थिचिराखेर बोल्नुहोस्।</1> <2>छोड्नुहोस्, अनि तपाईंका शब्दहरू देखिन्छन्।</2>",
+      "tap": "<0>जहाँ टाइप गर्ने हो त्यहाँ क्लिक गर्नुहोस्।</0> <1>सर्टकट एकपटक थिचेर बोल्नुहोस्।</1> <2>फेरि थिच्नुहोस्, अनि तपाईंका शब्दहरू देखिन्छन्।</2>",
+      "apps": {
+        "messages": "सन्देशहरू",
+        "notes": "नोटहरू"
+      },
+      "chat": "आज राति आउनुहुन्छ कि हुन्न?",
+      "noteTitle": "सप्ताहन्तको योजना",
+      "screenLabel": "एउटा ल्यापटप: कसैले एपमा क्लिक गर्छ, सर्टकट थिचेर बोल्छ, र क्लिक गरेको ठाउँमा शब्दहरू देखिन्छन्।",
+      "change": "परिवर्तन",
+      "yourShortcut": "तपाईंको सर्टकट",
+      "pressKeys": "नयाँ किहरू थिच्नुहोस्",
+      "addKey": "अब एउटा की थप्नुहोस्",
+      "cancel": "रद्द गर्नुहोस्",
+      "tryIt": "आफैँ प्रयास गर्नुहोस्"
+    },
+    "try": {
+      "title": "एकपटक प्रयास गरेर हेरौँ!",
+      "subtitle": "Ghostwriter कुनामा छ, तपाईंलाई बाटो देखाउन",
+      "noteLabel": "नोट",
+      "placeholder": "नयाँ नोट",
+      "hold": "<keys/> थिचिराखेर बोल्नुहोस्।",
+      "tapNext": "अब <keys/> एकपटक थिच्नुहोस्, अनि बोल्नुहोस्।",
+      "letGo": "सकेपछि <keys/> छोड्नुहोस्।",
+      "tapAgain": "सकेपछि <keys/> फेरि थिच्नुहोस्।",
+      "watch": "नोटमा हेर्नुहोस्।",
+      "changeKeys": "आफ्नो सर्टकट परिवर्तन गर्नुहोस्, {{keys}}",
+      "doneHold": "हाई फाइभ! यो थिचिराख्ने तरिका थियो।",
+      "doneHoldNext": "अब, हात नलगाइकन चल्ने तरिका।",
+      "doneTap": "हात मिलाऔँ! यो थिच्ने तरिका थियो।",
+      "doneTapNext": "अब बोल्दै गर्दा थिचिराखेर हेर्नुहोस्।",
+      "giveFive": "तपाईंले गर्नुभयो! हात मिलाऔँ",
+      "highFive": "हाई फाइभ",
+      "slowLine": "यो कम्प्युटरमा {{name}} ले {{wait}} लियो। <faster>छिटो मोडेल प्रयास गर्नुहोस्</faster>",
+      "nothingTyped": "हम्म, केही आएन।",
+      "nothingTypedSub": "पहिले नोटमा क्लिक गर्नुहोस्, अनि फेरि प्रयास गर्नुहोस्।",
+      "silent": "मैले केही सुनिनँ।",
+      "silentSub": "यो माइक्रोफोनबाट कुनै आवाज आएन। अर्को प्रयास गर्नुहोस्:",
+      "noWords": "मैले कुनै शब्द बुझिनँ।",
+      "noWordsSub": "फेरि प्रयास गर्नुहोस्, र पूरा वाक्य भन्नुहोस्।",
+      "finish": "सक्नुहोस्",
+      "skip": "छोड्नुहोस्",
+      "seconds": "{{value}} से."
+    },
+    "done": {
+      "title": "सबै तयार छ",
+      "subMac": "Ghostwriter अब तपाईंको मेनु बारमा छ। जुनसुकै एपमा बोल्न <keys/> थिचिराख्नुहोस् वा थिच्नुहोस्।",
+      "subTray": "Ghostwriter अब तपाईंको सिस्टम ट्रेमा छ। जुनसुकै एपमा बोल्न <keys/> थिचिराख्नुहोस् वा थिच्नुहोस्।",
+      "hint": "यी कुरा पछि सेटिङमा परिवर्तन गर्न सकिन्छ",
+      "highFiveLabel": "हाई फाइभ",
+      "finish": "सम्पन्न",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "तयार",
+        "languages": "भाषाहरू",
+        "model": "स्पिच मोडेल",
+        "shortcut": "सर्टकट",
+        "changeLanguages": "भाषाहरू परिवर्तन गर्नुहोस्, {{languages}}",
+        "changeModel": "स्पिच मोडेल परिवर्तन गर्नुहोस्, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "लाइभ प्रिभ्यू",
+      "previewTitle": "बोल्दा तपाईंका शब्द Ghost Bar मा देखाउँछ, रोकिएपछि टाइप गर्छ",
+      "translate": "अनुवाद गर्छ",
+      "translateTitle": "तपाईंले भनेको कुरा अङ्ग्रेजी टेक्स्टमा बदल्न सक्छ। सेटिङमा अन गर्नुहोस्"
+    },
+    "rubric": {
+      "gradeTitle": "{{language}} शुद्धता: {{grade}}",
+      "accuracyTitle": "{{language}} शुद्धता",
+      "overallTitle": "तपाईंका भाषाहरूमा शुद्धता: {{grade}}",
+      "overall": "तपाईंका भाषाहरूमा शुद्धता",
+      "meaning": {
+        "A": "धेरै थोरै गल्ती: तपाईंले भनेजस्तै शब्दहरू प्रायः आउँछन्",
+        "B": "केही गल्ती: यताउता एकाध शब्द सच्याउनुपर्न सक्छ",
+        "C": "बारम्बार गल्ती: केही विवरण छुट्न सक्छ",
+        "D": "धेरै गल्ती: टाइप भएको कुरा जाँचेर सच्याउनुपर्छ",
+        "F": "प्रायः अस्पष्ट: तपाईंले भनेको धेरै कुरा गलत आउन सक्छ"
+      },
+      "unsupported": "यो मोडेलले {{language}} बुझ्दैन, त्यसैले टाइप गर्न सक्दैन",
+      "unrated": "यो मोडेलले {{language}} बुझ्छ, तर कति राम्ररी बुझ्छ भनेर हामीले अहिलेसम्म नापेका छैनौँ",
+      "speedTitle": "गति: {{speed}}",
+      "speedName": {
+        "0": "धेरै ढिलो",
+        "1": "ढिलो",
+        "2": "मध्यम",
+        "3": "छिटो",
+        "4": "धेरै छिटो"
+      },
+      "speedMeaning": {
+        "0": "तपाईंका शब्दहरू लामो प्रतीक्षापछि देखिन्छन्",
+        "1": "तपाईंका शब्दहरू प्रतीक्षापछि देखिन्छन्",
+        "2": "तपाईंका शब्दहरू छोटो प्रतीक्षापछि देखिन्छन्",
+        "3": "तपाईंका शब्दहरू लगभग तुरुन्तै देखिन्छन्",
+        "4": "तपाईंका शब्दहरू तुरुन्तै देखिन्छन्"
+      },
+      "speedPreview": "{{meaning}}, बोल्दै गर्दा लाइभ प्रिभ्यूसहित",
+      "untimed": "यो कति छिटो छ भनेर हामीले अहिलेसम्म नापेका छैनौँ"
+    },
+    "roles": {
+      "recommended": "सिफारिस गरिएको",
+      "faster": "छिटो",
+      "accurate": "बढी सटीक",
+      "fromAll": "सबै मोडेलबाट"
+    },
+    "speed": "गति",
+    "size": "आकार",
+    "accuracy": "शुद्धता",
+    "search": "मोडेलहरू खोज्नुहोस्",
+    "allLabel": "स्पिच मोडेलहरू",
+    "noMatch": "“{{query}}” सँग केही मिलेन। कुनै भाषा, वा Whisper वा Parakeet जस्तो मोडेल परिवार प्रयास गर्नुहोस्",
+    "noFilterMatch": "यी फिल्टरसँग मिल्ने कुनै मोडेल छैन",
+    "missingLanguage": "भाषा छुटेको छ",
+    "allLanguages": "सबै",
+    "downloadingLine": "{{total}} को {{percent}}% डाउनलोड गरिँदैछ",
+    "customLine": "तपाईंको मोडेल फोल्डरबाट थपिएको",
+    "legacyLine": "पुरानो डाउनलोड"
+  },
+  "languagePicker": {
+    "search": "भाषाहरू खोज्नुहोस्",
+    "addAnother": "अर्को थप्नुहोस्",
+    "remove": "{{language}} हटाउनुहोस्",
+    "alreadyAdded_one": "{{languages}} पहिले नै थपिएको छ।",
+    "alreadyAdded_other": "{{languages}} पहिले नै थपिएका छन्।",
+    "addLanguage": "भाषा थप्नुहोस्"
+  },
+  "modelSelector": {
+    "custom": "कस्टम",
+    "streaming": "स्ट्रिमिङ",
+    "active": "सक्रिय",
+    "noModelsAvailable": "कुनै मोडेल उपलब्ध छैन",
+    "verifying": "{{modelName}} प्रमाणित गरिँदैछ…",
+    "verifyingGeneric": "प्रमाणित गरिँदैछ…",
+    "downloading": "डाउनलोड गरिँदैछ {{percentage}}%",
+    "downloadingMultiple": "{{count}} वटा मोडेल डाउनलोड गरिँदैछ…",
+    "modelReady": "मोडेल तयार छ",
+    "loading": "{{modelName}} लोड गरिँदैछ…",
+    "loadingGeneric": "लोड गरिँदैछ…",
+    "modelError": "मोडेल त्रुटि",
+    "modelUnloaded": "मोडेल अनलोड गरियो",
+    "noModelDownloadRequired": "मोडेल छैन - डाउनलोड आवश्यक",
+    "noModel": "कुनै मोडेल छैन",
+    "statusTitle": "मोडेलको स्थिति: {{status}}",
+    "status": {
+      "ready": "तयार",
+      "loading": "लोड हुँदैछ",
+      "downloading": "डाउनलोड हुँदैछ",
+      "verifying": "जाँच हुँदैछ",
+      "error": "त्रुटि",
+      "unloaded": "लोड भएको छैन",
+      "none": "कुनै मोडेल छैन"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "हिस्ट्रीमा ट्रान्सक्रिप्सन सकिएपछि तपाईं मोडेल परिवर्तन गर्न सक्नुहुन्छ।"
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "{{model}} सेटिङहरू"
+    },
+    "general": {
+      "title": "सामान्य",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Ghostwriter सर्टकटहरू",
+        "description": "स्पिच-टु-टेक्स्ट रेकर्डिङ सुरु गर्न किबोर्ड सर्टकटहरू सेट अप गर्नुहोस्",
+        "loading": "सर्टकटहरू लोड गरिँदैछन्…",
+        "none": "कुनै सर्टकट सेट गरिएको छैन",
+        "notFound": "सर्टकट भेटिएन",
+        "pressKeys": "किहरू थिच्नुहोस्…",
+        "notSet": "सेट गरिएको छैन",
+        "bindings": {
+          "transcribe": {
+            "name": "डिक्टेसन सर्टकट",
+            "description": "बोल्न थिचिराख्नुहोस्, वा सुनिरहन एक पटक ट्याप गर्नुहोस्"
+          },
+          "cancel": {
+            "name": "रद्द गर्ने सर्टकट",
+            "description": "हालको रेकर्डिङ रद्द गर्ने किबोर्ड सर्टकट।"
+          }
+        },
+        "errors": {
+          "set": "सर्टकट सेट गर्न सकिएन: {{error}}"
+        }
+      },
+      "language": {
+        "title": "डिक्टेसन भाषा",
+        "description": "वाक् पहिचानका लागि भाषा चयन गर्नुहोस्। Auto ले भाषा स्वतः निर्धारण गर्छ, भने कुनै निश्चित भाषा चयन गर्दा त्यस भाषाको शुद्धता सुधार हुन सक्छ।",
+        "searchPlaceholder": "भाषाहरू खोज्नुहोस्…",
+        "noResults": "कुनै भाषा भेटिएन",
+        "auto": "स्वतः",
+        "autoUnavailable": {
+          "title": "स्वतः बन्द छ",
+          "oneLanguage": "तपाईंका भाषाहरूमध्ये एउटा मात्र यो मोडेलसँग काम गर्छ",
+          "undetectable": "{{languages}} सँग उपलब्ध छैन",
+          "noMatch": "तपाईंका कुनै पनि भाषा यो मोडेलसँग काम गर्दैनन्"
+        },
+        "detectorMissingTitle": "स्वतःका लागि छुट्टै डाउनलोड चाहिन्छ",
+        "detectorMissing": "यो मोडेलले तपाईं कुन भाषा बोल्दै हुनुहुन्छ भनेर चिन्न सक्दैन। स्वतःलाई त्यो पत्ता लगाउन एउटा सानो भाषा पहिचानकर्ता चाहिन्छ",
+        "stopDetectorDownload": "भाषा पहिचानकर्ताको डाउनलोड रोक्नुहोस्"
+      },
+      "preferredLanguages": {
+        "title": "तपाईंले बोल्ने भाषाहरू",
+        "description": "तपाईंले बोल्ने भाषाहरू। Ghostwriter ले यिनको आधारमा मोडेल सिफारिस गर्छ।",
+        "noMatch": "“{{query}}” सँग मिल्ने कुनै भाषा छैन",
+        "weak": "कुनै मोडेलले अहिलेसम्म {{languages}} राम्ररी चिन्दैन।"
+      },
+      "shortcutActivation": {
+        "title": "सर्टकटले कसरी काम गर्छ",
+        "description": "ट्रान्सक्राइब सर्टकटले रेकर्डिङ सुरु र बन्द गर्ने तरिका छान्नुहोस्।",
+        "options": {
+          "holdOrToggle": "थिच्नुहोस् वा ट्याप गर्नुहोस्",
+          "pushToTalk": "थिचिराख्नुहोस्",
+          "toggle": "टगल"
+        },
+        "descriptions": {
+          "hold_or_toggle": "रेकर्ड गर्न थिचिराख्नुहोस् वा टगल गर्न ट्याप गर्नुहोस्",
+          "push_to_talk": "सर्टकट थिचिराखेसम्म रेकर्ड गर्छ",
+          "toggle": "रेकर्डिङ सुरु गर्न सर्टकट ट्याप गर्नुहोस्, रोक्न फेरि ट्याप गर्नुहोस्"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "क्लिपबोर्डमा प्रतिलिपि राख्नुहोस्",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "बोली",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "पावर",
+        "title": "बिजुली बचत",
+        "description": "पृष्ठभूमिमा कम काम गर्छ, ताकि डिक्टेसनले कम चार्ज खपत गरोस् र टाँस्ने काम ढिलो नहोस्। ब्याट्रीमा चल्दा लाइभ पूर्वावलोकन कम पटक अपडेट हुन्छ र डिक्टेसनहरूबीच माइक्रोफोन खुला राखिँदैन। चार्ज २०% वा सोभन्दा कम हुँदा, वा {{saver}} चालु हुँदा, लाइभ पूर्वावलोकन रोकिन्छ, Ghost Edit अग्रिम रूपमा तयार गरिँदैन, र १५ शब्दभन्दा छोटा डिक्टेसनले Ghost Edit छोड्छन्। «सधैँ» ले चार्जरमा जोडिएको बेला पनि बिजुली बचत गर्छ।",
+        "options": {
+          "auto": "स्वचालित",
+          "always": "सधैँ",
+          "off": "बन्द"
+        },
+        "status": {
+          "pluggedIn": "चार्जरमा जोडिएको",
+          "onBattery": "ब्याट्रीमा",
+          "saving": "ब्याट्रीमा, बिजुली बचत हुँदै",
+          "low": "ब्याट्री कम, थप बचत हुँदै"
+        },
+        "saver": {
+          "macos": "कम पावर मोड",
+          "windows": "ऊर्जा बचतकर्ता",
+          "linux": "पावर सेभर"
+        }
+      }
+    },
+    "models": {
+      "title": "मोडेलहरू",
+      "changeLanguages": "भाषाहरू परिवर्तन गर्नुहोस्",
+      "sections": {
+        "yours": "यो कम्प्युटरमा",
+        "fits": "तपाईंका भाषाहरूका लागि",
+        "untested": "परीक्षण नगरिएको"
+      },
+      "untestedNote": "Ghostwriter मा परीक्षण गरिएको छैन। यिनी ढिलो हुन सक्छन् वा बढी गल्ती गर्न सक्छन्।",
+      "listNote": "स्कोर १० मध्ये हुन्, “स्कोर कुन भाषाको” मुनि छानिएको भाषाका परीक्षण रेकर्डिङबाट। हरियो ८ वा बढी, सुन्तला ४ देखि ७.९, रातो ४ भन्दा कम।",
+      "untestedHidden_one": "थप {{count}} मोडेल डिक्टेसनका लागि ट्युन गरिएको छैन। भेट्न खोज्नुहोस्।",
+      "untestedHidden_other": "थप {{count}} मोडेलहरू डिक्टेसनका लागि ट्युन गरिएका छैनन्। भेट्न खोज्नुहोस्।",
+      "emptyYours": "अहिलेसम्म कुनै मोडेल डाउनलोड भएको छैन।",
+      "showMore": "थप {{count}} देखाउनुहोस्",
+      "showFewer": "कम देखाउनुहोस्",
+      "download": "डाउनलोड गरी प्रयोग गर्नुहोस्",
+      "downloadingThenUse": "{{total}} को {{percent}}%, त्यसपछि बदलिन्छ",
+      "loading": "लोड गरिँदैछ…",
+      "deleteAsk": "{{name}} मेटाउने? {{size}} खाली हुन्छ।",
+      "deleteAskActive": "{{name}} मेटाउने? अर्को मोडेल नछान्दासम्म Ghostwriter ले ट्रान्सक्राइब गर्न सक्दैन।",
+      "cancel": "रद्द गर्नुहोस्",
+      "deleteModel": "{{name}} मेटाउनुहोस्",
+      "cancelDownload": "{{name}} को डाउनलोड रोक्नुहोस्",
+      "retiredNotice": {
+        "title": "पुराना मोडेलहरूले अब Ghostwriter सँग काम गर्दैनन्",
+        "description": "तिनीहरूले तपाईंको कम्प्युटरमा {{size}} ठाउँ ओगटेका छन्।",
+        "delete": "मोडेलहरू मेटाउनुहोस्",
+        "deleteFailed": "केही पुराना मोडेलहरू मेटाउन सकिएन। विवरणका लागि लग हेर्नुहोस्।"
+      },
+      "rescan": {
+        "label": "फेरि स्क्यान गर्नुहोस्",
+        "tooltip": "Ghostwriter बाहिरबाट मोडेल फोल्डर वा Hugging Face क्यासमा थपिएका मोडेलहरू फेरि स्क्यान गर्नुहोस्"
+      },
+      "inUse": "प्रयोगमा",
+      "use": "प्रयोग गर्नुहोस्",
+      "downloadAction": "डाउनलोड गर्नुहोस्",
+      "downloadFailed": "डाउनलोड रोकियो। आफ्नो जडान जाँच्नुहोस् र फेरि प्रयास गर्नुहोस्।",
+      "retry": "फेरि प्रयास गर्नुहोस्",
+      "notRated": "मूल्याङ्कन छैन",
+      "deleteAction": "मेटाउनुहोस्…",
+      "moreActions": "{{name}} का थप कार्यहरू",
+      "scoresFor": "स्कोर कुन भाषाको",
+      "scoresForDescription": "शुद्धता र गति यस क्षेत्रमा गरिएका परीक्षण रेकर्डिङबाट आउँछन्, त्यसैले अन्य उच्चारणमा स्कोर फरक हुन सक्छ।",
+      "addScoreLanguage": "भाषा थप्नुहोस्…",
+      "onThisComputer": "यो कम्प्युटरमा",
+      "recommended": "तपाईंका लागि सिफारिस",
+      "allModels": "सबै मोडेल",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "पछाडि",
+      "descriptor": {
+        "pick": "{{language}} का लागि उत्तम",
+        "faster": "सानो र छिटो",
+        "accurate": "सबैभन्दा सही",
+        "live": "बोल्दै गर्दा प्रत्यक्ष शब्द",
+        "languages": "{{n}} भाषा"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "भाषाहरू"
+    },
+    "sound": {
+      "title": "साउन्ड",
+      "microphone": {
+        "title": "माइक्रोफोन",
+        "description": "आफ्नो मनपर्ने माइक्रोफोन डिभाइस चयन गर्नुहोस्",
+        "placeholder": "माइक्रोफोन चयन गर्नुहोस्…",
+        "loading": "लोड गरिँदैछ…",
+        "input": "इनपुट"
+      },
+      "channel": {
+        "title": "इनपुट च्यानल",
+        "description": "रेकर्ड गर्ने इनपुट च्यानल चयन गर्नुहोस्। तपाईंको अडियो इन्टरफेसमा धेरै इनपुटहरू छन् भने यो प्रयोग गर्नुहोस्।",
+        "average": "सबै च्यानलको औसत",
+        "channel": "च्यानल {{n}}"
+      },
+      "audioFeedback": {
+        "label": "सुरु र रोक्ने आवाज",
+        "description": "रेकर्डिङ सुरु र बन्द हुँदा आवाज बजाउनुहोस्"
+      },
+      "outputDevice": {
+        "title": "आउटपुट डिभाइस",
+        "description": "फिडब्याक आवाजका लागि आफ्नो मनपर्ने अडियो आउटपुट डिभाइस चयन गर्नुहोस्",
+        "placeholder": "आउटपुट डिभाइस चयन गर्नुहोस्…",
+        "loading": "लोड गरिँदैछ…"
+      },
+      "volume": {
+        "title": "भोल्युम",
+        "description": "अडियो फिडब्याक आवाजको भोल्युम मिलाउनुहोस्"
+      },
+      "packs": {
+        "marimba": "मारिम्बा",
+        "pop": "पप",
+        "chime": "घण्टी",
+        "ghost": "भूत",
+        "wood": "काठ",
+        "glass": "गिलास",
+        "tick": "टिक",
+        "custom": "कस्टम",
+        "off": "अफ"
+      },
+      "play": "प्ले गर्नुहोस्",
+      "soundsTitle": "आवाज"
+    },
+    "advanced": {
+      "groups": {
+        "app": "एप",
+        "typing": "टाइपिङ",
+        "recording": "रेकर्डिङ",
+        "whileDictating": "स्क्रिनमा",
+        "beta": "बिटा"
+      },
+      "lazyStreamClose": {
+        "label": "डिक्टेसनबीच माइक खुला राख्नुहोस्",
+        "description": "छिटो सुरु हुन्छ, माइकको बत्ती ३० सेकेन्ड बढी बलिरहन्छ"
+      },
+      "airpodsMode": {
+        "label": "AirPods मोड",
+        "description": "डिक्टेट गर्दा AirPods लाई यो Mac मा सार्छ, iPhone ले अडियो बजाइरहेको भए पनि"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "एक्सेलेरेसन",
+          "description": "कुन चिपले स्पिच मोडेल चलाउँछ"
+        },
+        "gpuDevice": {
+          "auto": "स्वचालित"
+        }
+      },
+      "autostart": {
+        "label": "लगइन गर्दा खोल्नुहोस्",
+        "description": "कम्प्युटरमा लगइन गर्दा Ghostwriter स्वतः सुरु गर्नुहोस्।"
+      },
+      "showTrayIcon": {
+        "label": "मेनु बारमा देखाउनुहोस्",
+        "description": "सिस्टम ट्रेमा Ghostwriter आइकन देखाउनुहोस्।"
+      },
+      "closeWindowAction": {
+        "label": "विन्डो बन्द गर्दा",
+        "description": "Ghostwriter चलिरहेको बेला मात्र तपाईंको सर्टकट सुन्छ।",
+        "options": {
+          "keepRunningMenuBar": "मेनु बारमा चलिरहोस्",
+          "keepRunningTray": "सिस्टम ट्रेमा चलिरहोस्",
+          "quit": "Ghostwriter बन्द गर्नुहोस्"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "बोल्दा Ghost Bar कस्तो देखिने भन्ने छान्नुहोस्: \"कुनै होइन\" ले लुकाउँछ, \"मिनिमल\" ले सानो बार देखाउँछ, र \"लाइभ\" ले बोल्दै गर्दा तत्काल ट्रान्सक्रिप्सन देखाउँछ (स्ट्रिमिङ भएका मोडेलमा मात्र)। Linux मा \"{none}\" सिफारिस गरिन्छ।",
+          "options": {
+            "none": "कुनै होइन",
+            "minimal": "मिनिमल",
+            "live": "लाइभ"
+          }
+        },
+        "position": {
+          "title": "Ghost Bar को स्थान",
+          "description": "रेकर्डिङ र ट्रान्सक्रिप्सनका बेला Ghost Bar स्क्रिनमा कहाँ देखिन्छ।",
+          "options": {
+            "bottom": "तल",
+            "top": "माथि",
+            "notch": "Notch"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "पाठ कसरी हालिन्छ",
+        "description": "पेस्ट सबैभन्दा छिटो हुन्छ। पेस्ट रोक्ने एपहरूमा टाइप गर्नेले काम गर्छ।",
+        "options": {
+          "clipboard": "टाँस्नुहोस्",
+          "clipboardCtrlShiftV": "क्लिपबोर्ड (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "क्लिपबोर्ड (Shift+Insert)",
+          "direct": "डाइरेक्ट",
+          "none": "कुनै होइन",
+          "externalScript": "बाह्य स्क्रिप्ट"
+        },
+        "externalScriptPlaceholder": "/path/to/your/script.sh"
+      },
+      "typingTool": {
+        "title": "टाइपिङ उपकरण",
+        "description": "डाइरेक्ट पेस्ट विधिका लागि कुन Linux टाइपिङ उपकरण प्रयोग गर्ने छान्नुहोस्। Auto ले तपाईंको सिस्टमका लागि उपलब्ध उत्तम उपकरण स्वतः पत्ता लगाएर प्रयोग गर्छ।",
+        "options": {
+          "auto": "स्वतः (सिफारिस गरिएको)"
+        }
+      },
+      "autoSubmit": {
+        "title": "डिक्टेसनपछि पठाउनुहोस्",
+        "description": "पेस्ट गरेपछि च्याट सन्देश पठाउन एउटा कुञ्जी थिच्छ",
+        "options": {
+          "off": "बन्द",
+          "enter": "Enter",
+          "cmdEnter": "⌘ Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Enter",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "अङ्ग्रेजीमा अनुवाद गर्नुहोस्",
+        "description": "ट्रान्सक्रिप्सनका बेला अन्य भाषाको बोलीलाई स्वतः अङ्ग्रेजीमा अनुवाद गर्नुहोस्।"
+      },
+      "modelUnload": {
+        "title": "मोडेल लोड राख्नुहोस्",
+        "description": "तुरुन्तै सुरु हुन्छ, बढी मेमोरी प्रयोग गर्छ",
+        "options": {
+          "never": "सधैँ",
+          "immediately": "बोल्दाको बेला मात्र",
+          "sec15": "१५ सेकेन्डसम्म (Debug)",
+          "forMinutes_one": "{{count}} मिनेटसम्म",
+          "forMinutes_other": "{{count}} मिनेटसम्म",
+          "forHours_one": "{{count}} घण्टासम्म",
+          "forHours_other": "{{count}} घण्टासम्म"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "मौनता छोड्नुहोस्",
+        "description": "ट्रान्सक्राइब गर्नुअघि विरामहरू छोडिदिन्छ"
+      },
+      "longFormChunking": {
+        "title": "लामो रेकर्डिङ टुक्र्याउनुहोस्",
+        "description": "लामो रेकर्डिङलाई विरामहरूमा काट्छ, जसले शुद्धता कायम राख्छ"
+      },
+      "languageDetection": {
+        "title": "स्वतःलाई मेरा भाषाहरूमा सीमित गर्नुहोस्",
+        "description": "छोटो वा लवजयुक्त वाक्य गलत भाषामा लेखिनबाट रोक्छ",
+        "downloadHint": "यो खोल्दा सानो भाषा पहिचानकर्ता डाउनलोड हुन्छ",
+        "downloadingHint": "भाषा पहिचानकर्ता डाउनलोड हुँदैछ। रद्द गर्न यो बन्द गर्नुहोस्"
+      },
+      "vadBackend": {
+        "title": "भ्वाइस एक्टिभिटी ब्याकएन्ड",
+        "description": "शब्द कटिए Silero मा फर्कनुहोस्",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "फिलर शब्दहरू हटाउनुहोस्",
+        "description": "Ghost Edit बन्द हुँदा पनि अम्, उ र दोहोरिएका शब्द हटाउँछ"
+      },
+      "chineseScript": {
+        "title": "चिनियाँ लिपि",
+        "description": "म्यान्डरिन र क्यान्टोनिज ट्रान्सक्रिप्सनलाई सरलीकृत अक्षरमा, वा ताइवान वा हङकङमा लेखिने परम्परागत अक्षरमा लेख्छ। अन्य भाषाहरू परिवर्तन हुँदैनन्।",
+        "options": {
+          "asTranscribed": "ट्रान्सक्राइब भए अनुसार",
+          "simplified": "सरलीकृत",
+          "traditionalTw": "परम्परागत (ताइवान)",
+          "traditionalHk": "परम्परागत (हङकङ)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "हटकी"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "प्रदायक",
+          "description": "OpenAI-अनुकूल वा Anthropic-अनुकूल प्रदायक चयन गर्नुहोस्।"
+        },
+        "apiFormat": {
+          "title": "API ढाँचा",
+          "description": "तपाईंको कस्टम इन्डपोइन्टले अपेक्षा गर्ने अनुरोध ढाँचा।",
+          "options": {
+            "openai": "OpenAI अनुकूल (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "यो डिभाइसमा Apple Intelligence उपलब्ध छैन। macOS Tahoe (26.0) वा पछिको संस्करण चलिरहेको र System Settings मा Apple Intelligence सक्षम गरिएको Apple Silicon Mac आवश्यक छ।"
+        },
+        "baseUrl": {
+          "title": "आधार URL",
+          "description": "चयन गरिएको प्रदायकका लागि API आधार URL। कस्टम प्रदायक मात्र सम्पादन गर्न सकिन्छ।",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API कुञ्जी",
+          "description": "चयन गरिएको प्रदायकका लागि API कुञ्जी।",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "मोडेल",
+          "descriptionCustom": "तपाईंको कस्टम इन्डपोइन्टले अपेक्षा गर्ने मोडेल पहिचानकर्ता दिनुहोस्।",
+          "descriptionDefault": "चयन गरिएको प्रदायकले उपलब्ध गराएको मोडेल छान्नुहोस्।",
+          "placeholderWithOptions": "मोडेल खोज्नुहोस् वा चयन गर्नुहोस्",
+          "placeholderNoOptions": "मोडेलको नाम टाइप गर्नुहोस्",
+          "refreshModels": "मोडेलहरू रिफ्रेस गर्नुहोस्"
+        }
+      },
+      "prompts": {
+        "title": "प्रम्प्ट",
+        "selectedPrompt": {
+          "title": "चयन गरिएको प्रम्प्ट",
+          "description": "ट्रान्सक्रिप्सन परिष्कृत गर्न टेम्प्लेट चयन गर्नुहोस् वा नयाँ बनाउनुहोस्। क्याप्चर गरिएको ट्रान्सक्रिप्ट उल्लेख गर्न प्रम्प्ट टेक्स्टभित्र ${output} प्रयोग गर्नुहोस्।"
+        },
+        "noPrompts": "कुनै प्रम्प्ट उपलब्ध छैन",
+        "selectPrompt": "प्रम्प्ट चयन गर्नुहोस्",
+        "createNew": "नयाँ प्रम्प्ट बनाउनुहोस्",
+        "promptLabel": "प्रम्प्ट लेबल",
+        "promptLabelPlaceholder": "प्रम्प्टको नाम लेख्नुहोस्",
+        "promptInstructions": "प्रम्प्ट निर्देशनहरू",
+        "promptInstructionsPlaceholder": "ट्रान्सक्रिप्सनपछि चलाउने निर्देशनहरू लेख्नुहोस्। उदाहरण: निम्न टेक्स्टको व्याकरण र स्पष्टता सुधार गर्नुहोस्: ${output}",
+        "promptTip": "सुझाव: प्रम्प्टमा ट्रान्सक्राइब गरिएको टेक्स्ट घुसाउन <code>${output}</code> प्रयोग गर्नुहोस्।",
+        "updatePrompt": "प्रम्प्ट अपडेट गर्नुहोस्",
+        "deletePrompt": "प्रम्प्ट मेटाउनुहोस्",
+        "createPrompt": "प्रम्प्ट बनाउनुहोस्",
+        "cancel": "रद्द गर्नुहोस्",
+        "selectToEdit": "विवरण हेर्न र सम्पादन गर्न माथिबाट प्रम्प्ट चयन गर्नुहोस्।",
+        "createFirst": "आफ्नो पहिलो पोस्ट-प्रोसेसिङ प्रम्प्ट बनाउन माथिको 'नयाँ प्रम्प्ट बनाउनुहोस्' क्लिक गर्नुहोस्।"
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Ghost Edit प्रयोग गर्नुहोस्",
+        "description": "भरिने शब्दहरू हटाउँछ, “शुक्रबार, होइन, सोमबार” जस्ता सुधारहरू लागू गर्छ र विराम चिह्न तथा संख्या ठीक गर्छ"
+      },
+      "runsOn": {
+        "label": "Ghost Edit यसमा चलाउनुहोस्",
+        "built_in": "यो कम्प्युटर",
+        "own_server": "तपाईंको आफ्नै सर्भर",
+        "provider": "अनलाइन सेवा"
+      },
+      "power": {
+        "label": "पावर स्रोत",
+        "description": "अर्को पावर स्रोतमा Ghost Edit छोडिन्छ, र तपाईंको बोलेको कुरा जस्ताको तस्तै टाँसिन्छ",
+        "any": "कुनै पनि पावर",
+        "plugged_in": "चार्जरमा जोडिएको बेला मात्र",
+        "battery": "ब्याट्रीमा हुँदा मात्र"
+      },
+      "test": {
+        "label": "Ghost Edit जाँच्नुहोस्",
+        "description": "यी सेटिङसहित तलको पाठमा Ghost Edit चलाउँछ",
+        "run": "जाँच्नुहोस्",
+        "running": "जाँच हुँदैछ",
+        "passed": "सफल",
+        "failed": "असफल",
+        "got": "नतिजा: “{{text}}” {{seconds}} सेकेन्डमा",
+        "sent": "पठाइएको: “{{text}}”",
+        "inputLabel": "पठाउने पाठ",
+        "reset": "रिसेट गर्नुहोस्",
+        "sample": "अँ त बैठक शुक्रबार होइन पर्ख सोमबार तीन तीन बजे हो",
+        "reason": {
+          "noModel": "Ghost Edit को कुनै मोडेल डाउनलोड गरिएको छैन",
+          "downloading": "मोडेल अझै डाउनलोड हुँदैछ, {{percent}}% सकियो",
+          "engineFailed": "Ghost Edit इन्जिन सुरु भएन",
+          "noText": "मोडेलले कुनै पाठ फर्काएन",
+          "timedOut": "Ghost Edit को समय सकियो",
+          "requestFailed": "सर्भरले त्रुटि फर्कायो"
+        }
+      },
+      "models": {
+        "title": "Ghost Edit मोडेलहरू",
+        "note": "शुद्धताले प्रत्येक मोडेलको नतिजालाई होसियारीसाथ गरिएको हातको सम्पादनसँग तुलना गर्छ, र गतिले सामान्य डिक्टेसन कति छिटो सम्पादन गर्छ भन्ने देखाउँछ। अंक १० मध्ये हुन्। हरियो ८ वा बढी, सुन्तला रङ ४ देखि ७.९, रातो ४ भन्दा कम हो।",
+        "downloadFailed": "डाउनलोड रोकियो। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।",
+        "partial": "{{size}}, {{percent}}% डाउनलोड भयो",
+        "accuracyTip": "{{percent}}% शब्द होसियारीपूर्वक गरिएको म्यानुअल सम्पादनभन्दा फरक छन्",
+        "speedTip": "३० शब्दका लागि {{seconds}} सेकेन्ड"
+      },
+      "service": {
+        "title": "सेवा",
+        "provider": "सेवा",
+        "sent": "तपाईंले बोलेको सबै कुरा Ghost Edit का लागि {{name}} मा पठाइन्छ।",
+        "sentCustom": "तपाईंले बोलेको सबै कुरा Ghost Edit का लागि माथिको ठेगानामा पठाइन्छ।",
+        "keyPlaceholder": "आफ्नो कुञ्जी पेस्ट गर्नुहोस्"
+      },
+      "server": {
+        "title": "सर्भर",
+        "keyPlaceholder": "वैकल्पिक",
+        "sent": "तपाईंले बोलेको सबै कुरा Ghost Edit का लागि यो सर्भरमा पठाइन्छ।"
+      },
+      "address": "ठेगाना",
+      "speaks": "API ढाँचा",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "API कुञ्जी",
+      "showKey": "कुञ्जी देखाउनुहोस्",
+      "hideKey": "कुञ्जी लुकाउनुहोस्",
+      "model": "मोडेल",
+      "modelPlaceholder": "मोडेलको नाम लेख्नुहोस्",
+      "refresh": "मोडेल रिफ्रेस गर्नुहोस्",
+      "prompt": {
+        "title": "निर्देशनहरू",
+        "saved": "सुरक्षित निर्देशनहरू",
+        "new": "नयाँ",
+        "newPlaceholder": "नयाँ निर्देशनहरू",
+        "name": "नाम",
+        "text": "निर्देशनहरू",
+        "textPlaceholder": "Ghost Edit लाई तपाईंको डिक्टेसन कसरी सम्पादन गर्ने भन्नुहोस्",
+        "tip": "तपाईंको बोलाइ जहाँ आउनुपर्छ त्यहाँ ${output} लेख्नुहोस्।",
+        "builtInPlaceholder": "तपाईंले आफ्नै निर्देशन नलेखेसम्म अन्तर्निहित निर्देशन प्रयोग हुन्छ",
+        "useBuiltIn": "अन्तर्निहित प्रयोग गर्नुहोस्",
+        "save": "सुरक्षित गर्नुहोस्",
+        "deleteAsk": "{{name}} मेटाउने?"
+      },
+      "fail": {
+        "title": "Ghost Edit ढिलो भए वा असफल भए",
+        "waitUpTo": "बढीमा कुर्नुहोस्",
+        "seconds_one": "{{count}} सेकेन्ड",
+        "seconds_other": "{{count}} सेकेन्ड",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "समय सकिएमा",
+        "type_uncleaned": "मूल पाठ टाइप गर्नुहोस्",
+        "type_nothing": "केही टाइप नगर्नुहोस्"
+      },
+      "download": {
+        "title": "Ghost Edit मोडेल डाउनलोड गर्ने?",
+        "body": "Ghost Edit यो कम्प्युटरमा चल्छ र यसलाई मोडेल चाहिन्छ। {{name}} को आकार {{size}} हो।"
+      }
+    },
+    "history": {
+      "title": "हिस्ट्री",
+      "recordings": "रेकर्डिङहरू",
+      "loading": "हिस्ट्री लोड हुँदैछ…",
+      "empty": "अहिलेसम्म कुनै डिक्टेसन छैन।",
+      "copyToClipboard": "ट्रान्सक्रिप्सन क्लिपबोर्डमा कपी गर्नुहोस्",
+      "copyError": "ट्रान्सक्रिप्सन क्लिपबोर्डमा कपी गर्न सकिएन।",
+      "save": "तारा लगाउनुहोस्, तपाईंले नमेटेसम्म रहन्छ",
+      "unsave": "तारा लगाइएको छ, त्यसैले तपाईंले नमेटेसम्म रहन्छ। तारा हटाउन क्लिक गर्नुहोस्।",
+      "delete": "प्रविष्टि मेटाउनुहोस्",
+      "deleteError": "प्रविष्टि मेटाउन सकिएन। कृपया फेरि प्रयास गर्नुहोस्।",
+      "retranscribe": "फेरि ट्रान्सक्राइब गर्नुहोस्",
+      "cancelTranscription": "ट्रान्सक्रिप्सन रद्द गर्नुहोस्",
+      "transcribing": "ट्रान्सक्राइब गरिँदैछ…",
+      "transcriptionFailed": "ट्रान्सक्रिप्सन असफल भयो। फेरि प्रयास गर्न “फेरि ट्रान्सक्राइब गर्नुहोस्” छान्नुहोस्।",
+      "transcriptionFailedNoAudio": "ट्रान्सक्रिप्सन असफल भयो र कुनै रेकर्डिङ राखिएन।",
+      "mediaFiles": "अडियो र भिडियो",
+      "fileUnsupported": "{{name}} बाट अडियो पढ्न सकिएन।",
+      "transcribeFailed": "ट्रान्सक्रिप्सन असफल भयो। कृपया फेरि प्रयास गर्नुहोस्।",
+      "waiting": "ट्रान्सक्राइब हुन पर्खँदै",
+      "transcribingPercent": "ट्रान्सक्राइब हुँदै, {{percent}}%",
+      "readingFile": "फाइल पढिँदैछ…",
+      "showMore": "थप देखाउनुहोस्",
+      "showLess": "कम देखाउनुहोस्",
+      "dropTitle": "ट्रान्सक्राइब गर्न छोड्नुहोस्",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "प्ले गर्नुहोस्",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "रेकर्डिङ राख्नुहोस्",
+        "description": "रेकर्डिङहरू डिस्कमा इन्क्रिप्ट गरिएका हुन्छन् र हटाउँदा सधैंका लागि मेटिन्छन्। बन्द गर्दा ती मेटिन्छन् (स्टार लगाएका रहन्छन्) र अडियो मेमोरीमा मात्र रहन्छ।",
+        "off": "बन्द (अडियो कहिल्यै सेभ हुँदैन)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "डिक्टेसन खोज्नुहोस्",
+      "noMatches": "“{{query}}” सँग मिल्ने कुनै डिक्टेसन छैन",
+      "recordingsDescription": "डिक्टेसनका रेकर्डिङ सुरक्षित गरिने फोल्डर",
+      "showRecordingsLabel": "रेकर्डिङ Finder मा देखाउनुहोस्"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "डिबग",
+      "logDirectory": {
+        "title": "लग",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "लग स्तर",
+        "description": "लगिङको विस्तार स्तर सेट गर्नुहोस्"
+      },
+      "liveLogs": {
+        "title": "लाइभ लगहरू",
+        "description": "लग फाइल नखोली समस्याहरू पत्ता लगाउन एपका लगहरू वास्तविक समयमा स्ट्रिम गर्नुहोस्। यो प्यानल खुला हुँदा निस्केका लगहरू मात्र देखिन्छन्; माथिको लग स्तर सेटिङ पालना गर्छ।",
+        "live": "लाइभ",
+        "paused": "रोकिएको",
+        "pause": "रोक्नुहोस्",
+        "resume": "जारी राख्नुहोस्",
+        "copied": "कपी गरियो",
+        "lineCount_one": "{{count}} पङ्क्ति",
+        "lineCount_other": "{{count}} पङ्क्ति",
+        "empty": "अहिलेसम्म कुनै लग पङ्क्ति छैन।"
+      },
+      "updateChecks": {
+        "label": "अपडेट स्वतः जाँच्नुहोस्",
+        "description": "Ghostwriter को नयाँ संस्करण स्वतः जाँच गर्नुहोस्",
+        "lockedDescription": "प्रणाली कन्फिगरेसनद्वारा असक्षम पारिएको (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "नयाँ के छ पूर्वावलोकन",
+        "description": "पछिल्लो बन्डल गरिएको रिलिज नोट हेरिएको चिन्ह नलगाई खोल्नुहोस्",
+        "button": "देखाउनुहोस्"
+      },
+      "onboardingPreview": {
+        "title": "प्रारम्भिक सेटअप पूर्वावलोकन",
+        "description": "अनुमति, मोडेल वा सम्पन्न स्थिति परिवर्तन नगरी प्रारम्भिक सेटअप स्क्रिनहरू पूर्वावलोकन गर्नुहोस्",
+        "exitButton": "पूर्वावलोकन बन्द गर्नुहोस्",
+        "choose": "छान्नुहोस्",
+        "screens": {
+          "welcome": "स्वागत",
+          "permissions": "अनुमतिहरू",
+          "model": "मोडेल",
+          "demo": "डेमो",
+          "try": "प्रयास गर्नुहोस्",
+          "done": "सबै तयार"
+        }
+      },
+      "onboardingRun": {
+        "title": "अनबोर्डिङ चलाउनुहोस्",
+        "description": "सुरुदेखि साँचो रूपमा अनबोर्डिङ चलाउनुहोस्: यसले अनुमति माग्छ, मोडेल डाउनलोड गर्छ र तपाईंका छनोट सुरक्षित गर्छ",
+        "button": "चलाउनुहोस्"
+      },
+      "modelMigration": {
+        "title": "पुराना मोडेल अपडेट गर्नुहोस्",
+        "description": "पुरानो ढाँचाका मोडेलहरूलाई हालका संस्करणले बदल्छ",
+        "button": "अपडेट गर्नुहोस्"
+      },
+      "soundTheme": {
+        "label": "साउन्ड थिम",
+        "description": "रेकर्डिङ सुरु र बन्द फिडब्याकका लागि साउन्ड थिम छान्नुहोस्"
+      },
+      "wordCorrectionThreshold": {
+        "title": "शब्द सुधार थ्रेसहोल्ड",
+        "description": "सुनिएको शब्द तपाईंका कुनै शब्दसँग कति मिल्नुपर्छ, तब मात्र त्यसलाई बदलिन्छ। कम मान बढी कडा हो।"
+      },
+      "historyRetention": {
+        "title": "डिक्टेसन राख्नुहोस्",
+        "placeholder": "अवधि छान्नुहोस्…",
+        "off": "बन्द (डिक्टेसन सेभ नगर्नुहोस्)",
+        "forever": "सधैँ",
+        "last": "पछिल्ला {{count}}",
+        "day1": "१ दिन",
+        "week1": "१ हप्ता",
+        "weeks2": "२ हप्ता",
+        "month1": "१ महिना",
+        "months3": "३ महिना",
+        "year1": "१ वर्ष"
+      },
+      "alwaysOnMicrophone": {
+        "label": "सधैँ-सक्रिय माइक्रोफोन",
+        "description": "डिक्टेसन तुरुन्तै सुरु होस् भनेर माइक्रोफोन खुला राख्छ। macOS ले माइक सूचक सधैं देखाउँछ।"
+      },
+      "clamshellMicrophone": {
+        "title": "क्ल्यामशेल माइक्रोफोन",
+        "description": "ल्यापटपको ढकनी बन्द हुँदा प्रयोग गर्ने माइक्रोफोन"
+      },
+      "muteWhileRecording": {
+        "label": "रेकर्ड गर्दा अन्य अडियो म्यूट गर्नुहोस्",
+        "description": "रेकर्डिङका बेला सिस्टम अडियो म्युट गर्नुहोस्"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "रेकर्डिङका बेला मिडिया रोक्नुहोस्",
+        "description": "बोलेर लेख्न थाल्दा सङ्गीत र भिडियो रोक्छ र रोकिएपछि फेरि चलाउँछ"
+      },
+      "appendTrailingSpace": {
+        "label": "हरेक डिक्टेसनपछि खाली ठाउँ थप्नुहोस्",
+        "description": "पेस्ट गरिएको ट्रान्सक्रिप्सनपछि खाली ठाउँ थप्नुहोस्"
+      },
+      "keyboardImplementation": {
+        "title": "किबोर्ड ह्यान्डलिङ",
+        "description": "Ghostwriter ले तपाईंको सर्टकट कसरी सुन्छ",
+        "bindingsReset": "किबोर्ड सर्टकटहरू असंगत भएकाले डिफल्टमा रिसेट गरियो",
+        "options": {
+          "tauri": "प्रणाली सर्टकट",
+          "native_keys": "बिल्ट-इन",
+          "none": "बन्द"
+        }
+      },
+      "pasteDelay": {
+        "title": "पेस्ट ढिलाइ (अघि)",
+        "description": "टाँस्नुअघिको प्रतीक्षा, फोकस ढिलो लिने एपहरूका लागि"
+      },
+      "pasteDelayAfter": {
+        "title": "पेस्ट ढिलाइ (पछि)",
+        "description": "क्लिपबोर्ड पुनर्स्थापना गर्नुअघिको प्रतीक्षा"
+      },
+      "holdThreshold": {
+        "title": "थिचिराख्ने सीमा",
+        "description": "कति बेर थिच्दा ट्याप होइन होल्ड मानिन्छ"
+      },
+      "reliablePaste": {
+        "title": "भरपर्दो पेस्ट (Beta)",
+        "description": "अगाडि बढ्नुअघि पाठ पुगेको जाँच्छ"
+      },
+      "recordingBuffer": {
+        "title": "अतिरिक्त रेकर्डिङ बफर",
+        "description": "तपाईंले छाडेपछि केही बेर रेकर्डिङ जारी राख्छ, ताकि अन्तिम शब्द नकटियोस्"
+      },
+      "languageDetectionWindow": {
+        "title": "भाषा पहिचान अडियो",
+        "description": "भाषा पहिचान गर्न कति बोली प्रयोग हुन्छ"
+      },
+      "keyboardDiagnostic": {
+        "title": "किबोर्ड डायग्नोस्टिक",
+        "description": "१० सेकेन्डसम्म किबोर्ड इभेन्टहरू Ghostwriter सम्म पुग्छन् कि पुग्दैनन् जाँच्छ। इभेन्टको संख्या मात्र रेकर्ड हुन्छ, तपाईंले कुन कुञ्जी थिच्नुभयो भन्ने कहिल्यै हुँदैन।",
+        "run": "जाँच चलाउनुहोस्",
+        "running": "सुनिरहेको छ… आफ्नो सर्टकट केही पटक थिच्नुहोस् (जस्तै Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "सक्षम",
+        "disabled": "अक्षम",
+        "holder": "{{name}} (pid {{pid}}) ले समातेको छ",
+        "holderUnknown": "देखिने कुनै धारक छैन",
+        "keyDown": "कुञ्जी थिचिएको",
+        "keyUp": "कुञ्जी छाडिएको",
+        "flagsChanged": "मोडिफायर",
+        "mouse": "माउस",
+        "verdictBlocked": "Secure Input ले कुञ्जी इभेन्टहरू रोकिरहेको छ, यो समाधान नभएसम्म सामान्य कुञ्जी भएका सर्टकटहरूले काम गर्न सक्दैनन्।",
+        "verdictSuspicious": "मोडिफायर इभेन्टहरू आए तर कुञ्जी इभेन्ट आएनन्, Secure Input अक्षम देखिए पनि केहीले कुञ्जीहरू दबाइरहेको छ। कृपया यसको रिपोर्ट GitHub मा गर्नुहोस्।",
+        "verdictOk": "कुञ्जी इभेन्टहरू Ghostwriter सम्म सामान्य रूपमा पुगिरहेका छन्।",
+        "verdictNoEvents": "कुनै इभेन्ट कैद भएन, के तपाईंले परीक्षणको क्रममा कुनै कुञ्जी थिच्नुभयो?",
+        "failed": "डायग्नोस्टिक असफल: {{error}}"
+      },
+      "groups": {
+        "onboarding": "सुरुवाती सेटअप र अपडेट",
+        "sounds": "आवाज",
+        "timing": "टाइपिङ र समय",
+        "recording": "रेकर्डिङ",
+        "keyboard": "किबोर्ड",
+        "logs": "लग"
+      }
+    },
+    "about": {
+      "title": "बारेमा",
+      "version": {
+        "title": "संस्करण",
+        "description": "Ghostwriter को हालको संस्करण"
+      },
+      "whatsNewUpdates": {
+        "label": "अपडेटपछि नयाँ कुरा देखाउनुहोस्",
+        "description": "Ghostwriter अपडेट भएपछि रिलिज नोटहरू देखाउनुहोस्"
+      },
+      "appDataDirectory": {
+        "title": "एप डेटा फोल्डर",
+        "description": "मोडेल, इतिहास र सेटिङ",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "आभार",
+        "ggml": {
+          "title": "ओपन-सोर्स सफ्टवेयर",
+          "description": "अन-डिभाइस मेसिन लर्निङ अनुमानका लागि उच्च-प्रदर्शन टेन्सर लाइब्रेरी",
+          "details": "स्पीच रिकग्निसन Georgi Gerganov र योगदानकर्ताहरूको ggml मा आधारित छ",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "समस्या भेट्नुभयो?",
+        "description": "GitHub मा पहिले नै भरिएको इश्यू खोल्छ"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "नयाँ फोल्डर",
+      "folderNameLabel": "फोल्डरको नाम",
+      "expandFolder": "{{name}} खोल्नुहोस्",
+      "collapseFolder": "{{name}} बन्द गर्नुहोस्",
+      "deleteFolder": "फोल्डर {{name}} मेटाउनुहोस्",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "यहाँ सार्नुहोस्",
+      "moveWord": "{{word}} लाई फोल्डरमा सार्नुहोस्",
+      "notInFolder": "फोल्डरमा छैन",
+      "select": "चयन गर्नुहोस्",
+      "done": "सकियो",
+      "selectWord": "{{word}} चयन गर्नुहोस्",
+      "selectAll": "सबै चयन गर्नुहोस्",
+      "selectedCount_one": "1 चयन गरियो",
+      "selectedCount_other": "{{count}} चयन गरियो",
+      "setReplace": "प्रतिस्थापन सेट गर्नुहोस्",
+      "deleteSelected": "मेट्नुहोस्",
+      "deleteSelectedTitle_one": "1 शब्द मेट्ने?",
+      "deleteSelectedTitle_other": "{{count}} शब्द मेट्ने?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "सधैं",
+      "replaceWhenUnsure": "अनिश्चित हुँदा",
+      "replaceLabel": "कहिले बदल्ने",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "अनिश्चित हुँदा",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "मेरा सम्पादनबाट सिक्नुहोस्",
+      "learnEditsHint": "तपाईंले Ghost Bar मा शब्द सच्याउँदा Ghostwriter ले सम्झन्छ। एउटै तरिकाले दुई पटक सच्याउनुभयो भने त्यसपछि आफैं सच्याइन्छ।",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "संख्याहरू",
+        "enabled": "संख्याहरू अङ्कमा लेख्नुहोस्",
+        "enabledHint": "twenty five → 25",
+        "smallAsWords": "एकदेखि नौसम्म शब्दमा राख्नुहोस्",
+        "smallAsWordsHint": "two things, तर 25 people",
+        "ordinals": "क्रमसूचक",
+        "ordinalsHint": "twenty first → 21st",
+        "money": "पैसा",
+        "moneyHint": "twenty dollars fifty → $20.50",
+        "percent": "प्रतिशत",
+        "percentHint": "fifty percent → 50%",
+        "times": "समय",
+        "timesHint": "three thirty pm → 3:30 PM",
+        "years": "वर्ष",
+        "yearsHint": "nineteen eighty four → 1984",
+        "phoneNumbers": "फोन नम्बर",
+        "phoneNumbersHint": "five five five one two three four → 555-1234",
+        "thousandsSeparator": "हजार विभाजक",
+        "thousandsSeparatorHint": "12,500 को सट्टा 12500",
+        "roundLarge": "मिलियन शब्दमा",
+        "roundLargeHint": "2 million को सट्टा 2,000,000"
+      },
+      "marks": {
+        "title": "बोलिएको विराम चिह्न",
+        "say": "विराम चिह्न बोल्नुहोस्",
+        "sayHint": "“comma”, “period”, “question mark” वा “new line” भन्नुहोस्, वा शब्दहरूको वरिपरि “quote” र “unquote” भन्नुहोस्, चिह्न टाइप हुन्छ। “a” वा “the” जस्तो शब्दपछि यो शब्द नै रहन्छ, त्यसैले “add a comma” जस्ताको तस्तै रहन्छ।",
+        "remove": "हटाउनुहोस्",
+        "lineBreak": "नयाँ पङ्क्ति",
+        "spacingBefore": "अघिल्लो शब्दमा जोडिन्छ",
+        "spacingAfter": "पछिल्लो शब्दमा जोडिन्छ",
+        "spacingSpaced": "एक्लै बस्छ",
+        "add": "आफ्नै थप्नुहोस्",
+        "dialogTitle": "बोलिएको चिह्न थप्नुहोस्",
+        "saidLabel": "मैले यसो भन्दा",
+        "saidPlaceholder": "स्माइली",
+        "typedLabel": "टाइप गर्ने",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "दूरी",
+        "note": "अन्तर्निहित चिह्नहरू अङ्ग्रेजीमा छन्। तपाईंका आफ्नै चिह्नहरू जुनसुकै भाषामा काम गर्छन्।"
+      },
+      "askTitle": "अनिश्चित हुँदा सोध्नुहोस्",
+      "askToggle": "अनिश्चित हुँदा सोध्नुहोस्",
+      "askToggleHint": "Ghostwriter ले कुनै शब्दमा अनिश्चित हुँदा र दोस्रो जाँचले पनि सहमति जनाउँदा, यसले टाँस्ने काम रोकेर तपाईंलाई सोध्छ। तपाईंका जवाफले यसलाई सिकाउँछन्, र शब्द सिकिसकेपछि यसले सोध्न छोड्छ।",
+      "askHowOften": "कति पटक",
+      "askHowOftenHint": "बढी ले धेरै शब्दबारे सोध्छ। कम ले धेरै अनिश्चित हुँदा मात्र सोध्छ। नयाँ वा परिवर्तित माइक्रोफोनबारे Ghostwriter ले चिनुञ्जेल बढी सोधिन्छ।",
+      "askLess": "कम",
+      "askBalanced": "सन्तुलित",
+      "askMore": "बढी",
+      "askAnswerTime": "जवाफ दिने समय",
+      "askAnswerTimeHint": "सुनिएको कुरा राख्नुअघि कार्डले तपाईंलाई कति बेर पर्खन्छ",
+      "askCardPosition": "कार्डको स्थान",
+      "askCardPositionHint": "कार्ड सार्न तान्नुहोस्। यो तपाईंले छोडेको ठाउँमै रहन्छ।",
+      "askPositionMiddle": "बीचमा",
+      "askPositionPill": "Ghost Bar को छेउमा",
+      "askPositionLeft": "पछिल्लो स्थान",
+      "askPositionInPill": "Ghost Bar को ठाउँमा",
+      "askShowSample": "नमुना देखाउनुहोस्",
+      "askCardLimit": "कार्ड लोड सीमा",
+      "askCardLimitHint": "त्यतिबेलासम्म कार्ड देखिएन भने, Ghostwriter ले सुनेको कुरा टाइप गर्छ",
+      "askSeconds": "{{count}} सेकेन्ड",
+      "askMinute": "१ मिनेट",
+      "learnedStageAsk": "अझै सोध्छ",
+      "learnedStageSuggest": "पहिले सुझाउँछ",
+      "learnedStageAuto": "तपाईंको लागि सच्याउँछ",
+      "learnedChosen": "छानिएको: {{count}}",
+      "learnedRejected": "अस्वीकृत: {{count}}",
+      "learnedMics": "यहाँ सुनिएको: {{list}}",
+      "learnedApps": "यहाँ: {{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "अपडेटहरू जाँच गरिँदैछ…",
+    "updateAvailableShort": "अपडेट उपलब्ध छ",
+    "upToDate": "अद्यावधिक छ",
+    "updateCheckingDisabled": "अपडेट जाँच अफ छ",
+    "downloading": "डाउनलोड गरिँदैछ… {{progress}}%",
+    "installing": "इन्स्टल गरिँदैछ…",
+    "preparing": "तयारी गरिँदैछ…",
+    "checkForUpdates": "अपडेटहरू जाँच गर्नुहोस्",
+    "portableUpdateTitle": "म्यानुअल अपडेट आवश्यक",
+    "portableUpdateMessage": "पोर्टेबल इन्स्टलहरू स्वतः अपडेट गर्न सकिँदैन। तलबाट आफ्नो प्रणालीका लागि इन्स्टलर डाउनलोड गर्नुहोस्, चलाउनुहोस् र उही फोल्डरमा इन्स्टल गर्नुहोस्, तपाईंको Data/ फोल्डर (सेटिङ, मोडेल, रेकर्डिङ) जस्ताको तस्तै रहन्छ।",
+    "portableUpdateButton": "इन्स्टलर डाउनलोड गर्नुहोस्",
+    "portableUpdateBrowseMessage": "पोर्टेबल इन्स्टलहरू स्वतः अपडेट गर्न सकिँदैन। GitHub Releases बाट आफ्नो प्रणालीका लागि पछिल्लो संस्करण डाउनलोड गर्नुहोस् र उही फोल्डरमा इन्स्टल गर्नुहोस्, तपाईंको Data/ फोल्डर (सेटिङ, मोडेल, रेकर्डिङ) जस्ताको तस्तै रहन्छ।",
+    "portableUpdateBrowseButton": "GitHub Releases खोल्नुहोस्"
+  },
+  "whatsNew": {
+    "title": "Ghostwriter v{{version}} मा नयाँ"
+  },
+  "common": {
+    "choose": "छान्नुहोस्",
+    "playbackPosition": "प्लेब्याकको स्थान",
+    "resetSetting": "{{setting}}लाई पूर्वनिर्धारित मानमा रिसेट गर्नुहोस्",
+    "loading": "लोड गरिँदैछ…",
+    "delete": "मेटाउनुहोस्",
+    "close": "बन्द गर्नुहोस्",
+    "showInFinder": "Finder मा देखाउनुहोस्",
+    "copy": "कपी गर्नुहोस्",
+    "clear": "खाली गर्नुहोस्",
+    "noOptionsFound": "कुनै विकल्प भेटिएन"
+  },
+  "errors": {
+    "loadDirectory": "डाइरेक्टरी लोड गर्दा त्रुटि: {{error}}",
+    "micPermissionDeniedTitle": "माइक्रोफोन पहुँच अस्वीकृत गरियो",
+    "micPermissionDenied": {
+      "generic": "अपरेटिङ सिस्टमले माइक्रोफोन पहुँच अस्वीकार गर्‍यो। कृपया सिस्टम सेटिङहरूमा माइक्रोफोन अनुमति दिनुहोस्।",
+      "windows": "Settings → Privacy & security → Microphone मा माइक्रोफोन पहुँच अन गर्नुहोस् (डेस्कटप एप पहुँचसहित)।",
+      "macos": "System Settings → Privacy & Security → Microphone मा माइक्रोफोन पहुँच दिनुहोस्।",
+      "linux": "आफ्नो सिस्टमको साउन्ड वा गोपनीयता सेटिङहरूमा माइक्रोफोन पहुँच दिनुहोस्।"
+    },
+    "noInputDeviceTitle": "कुनै माइक्रोफोन भेटिएन",
+    "noInputDevice": "कुनै अडियो इनपुट डिभाइस भेटिएन। कृपया माइक्रोफोन वा हेडसेट जोडेर फेरि प्रयास गर्नुहोस्।",
+    "microphoneSilentTitle": "माइक्रोफोन मौन छ",
+    "microphoneSilent": "तपाईंको माइक्रोफोनले मौनता मात्र पठायो। यो म्युट छैन भनी जाँच गर्नुहोस्, वा सेटिङहरूमा अर्को माइक्रोफोन छान्नुहोस्।",
+    "recordingFailedTitle": "रेकर्डिङ सुरु गर्न सकिएन",
+    "modelLoadFailed": "Ghostwriter ले यो मोडेल लोड गर्न सकेन। फेरि प्रयास गर्नुहोस् वा अर्को मोडेल छान्नुहोस्।",
+    "modelLoadFailedTitle": "मोडेल लोड गर्न सकिएन",
+    "noModelSelected": "सेटिङहरू > मोडेलहरूमा गएर मोडेल डाउनलोड गर्नुहोस् वा छान्नुहोस्।",
+    "noModelSelectedTitle": "कुनै मोडेल छानिएको छैन",
+    "modelDownloadFailed": "डाउनलोड असफल भयो",
+    "pasteFailedTitle": "टेक्स्ट पेस्ट गर्न सकिएन",
+    "pasteFailed": "सक्रिय एपमा टेक्स्ट पेस्ट गर्न सकिएन।",
+    "pasteBlockedElevatedTitle": "एडमिन एपमा पेस्ट गर्न सकिँदैन",
+    "pasteBlockedElevated": "सक्रिय एप प्रशासकको रूपमा चलिरहेको छ, त्यसैले Ghostwriter ले त्यसमा पेस्ट गर्न सक्दैन। तपाईं हिस्ट्रीबाट ट्रान्सक्रिप्ट कपी गर्न सक्नुहुन्छ।",
+    "postProcessFailedTitle": "Ghost Edit बिना टाँसियो",
+    "postProcessFailed": "Ghost Edit समयमै सकिएन वा असफल भयो, त्यसैले ट्रान्सक्रिप्ट सुनिएकै रूपमा टाँसियो।",
+    "filePostProcessFailedTitle": "Ghost Edit बिना ट्रान्सक्राइब गरियो",
+    "filePostProcessFailed": "Ghost Edit समयमै सकिएन वा असफल भयो, त्यसैले ट्रान्सक्रिप्ट सुनिएकै रूपमा सुरक्षित गरियो।",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit असफल, केही टाइप भएन",
+    "cleanupEngineFailedTitle": "Ghost Edit इन्जिन असफल भयो",
+    "cleanupSkippedDownloadingTitle": "Ghost Edit छोडियो, मोडेल डाउनलोड हुँदैछ",
+    "micTooQuietTitle": "माइक्रोफोन धेरै मधुरो छ",
+    "micClippingTitle": "माइक्रोफोनले आवाज बिगारिरहेको छ",
+    "fileTranscriptionFailedTitle": "फाइल ट्रान्सक्रिप्सन गर्न सकिएन",
+    "transcriptionFailedTitle": "ट्रान्सक्रिप्सन गर्न सकिएन",
+    "cleanupSkippedPercent": "Ghost Edit छोडियो: {{percent}}% डाउनलोड भयो"
+  },
+  "notices": {
+    "errorOne": "{{n}} त्रुटि",
+    "errorMany": "{{n}} त्रुटिहरू",
+    "warningOne": "{{n}} चेतावनी",
+    "warningMany": "{{n}} चेतावनीहरू",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "एपको भाषा",
+    "description": "Ghostwriter इन्टरफेसको भाषा परिवर्तन गर्नुहोस्"
+  },
+  "theme": {
+    "title": "स्वरूप",
+    "description": "Ghostwriter ले तपाईंको सिस्टम थिम अनुसरण गर्ने वा उज्यालो वा अँध्यारो रहने छान्नुहोस्",
+    "options": {
+      "system": "सिस्टम",
+      "light": "उज्यालो",
+      "dark": "अँध्यारो"
+    }
+  },
+  "overlay": {
+    "transcribing": "ट्रान्सक्राइब गरिँदैछ…",
+    "listening": "सुन्दैछ",
+    "processing": "Ghost Edit चलिरहेको छ…",
+    "loadingModel": "मोडेल लोड गरिँदैछ…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} ले 1 सर्टकट रोकिरहेको हुन सक्छ",
+    "blockedWithCulprit_other": "{{name}} ले {{count}} सर्टकटहरू रोकिरहेको हुन सक्छ",
+    "blockedNoCulprit_one": "macOS ले अस्थायी रूपमा 1 सर्टकट रोकिरहेको छ",
+    "blockedNoCulprit_other": "macOS ले अस्थायी रूपमा {{count}} सर्टकटहरू रोकिरहेको छ",
+    "recorderBlockedWithCulprit": "{{name}} ले सर्टकट परिवर्तन रोकिरहेको हुन सक्छ",
+    "recorderBlockedNoCulprit": "macOS ले अस्थायी रूपमा सर्टकट परिवर्तन रोकिरहेको छ",
+    "recorderBlocked": "अहिले सर्टकट रेकर्ड गर्न सकिँदैन, macOS Secure Input ले कुञ्जी इभेन्टहरू रोकिरहेको छ। पहिले Secure Input चेतावनी समाधान गर्नुहोस्।",
+    "dismiss": "हटाउनुहोस्"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Hugging Face टोकन",
+    "intro": "स्पिच मोडेल Hugging Face बाट डाउनलोड हुन्छन्। Read पहुँच भएको टोकन टाँस्नुहोस्; Ghostwriter ले यसलाई मोडेल डाउनलोडमा मात्र प्रयोग गर्छ।",
+    "description": "वाक् मोडेलहरू डाउनलोड गर्न आवश्यक। यही कम्प्युटरमा मात्र सुरक्षित हुन्छ।",
+    "test": "जाँच्नुहोस्",
+    "testing": "जाँच्दै…",
+    "show": "टोकन देखाउनुहोस्",
+    "hide": "टोकन लुकाउनुहोस्",
+    "valid": "{{name}} को रूपमा जोडिएको",
+    "failed": "टोकन स्वीकार गरिएन: {{reason}}",
+    "required": "मोडेल डाउनलोड गर्न आफ्नो Hugging Face टोकन हालेर जाँच्नुहोस्",
+    "connect": "Hugging Face जोड्नुहोस्",
+    "getFull": "huggingface.co मा टोकन लिनुहोस्",
+    "connectedAs": "Hugging Face {{name}} को रूपमा जडान भएको छ",
+    "change": "परिवर्तन",
+    "rowLabel": "एक्सेस टोकन"
+  },
+  "bugReport": {
+    "title": "बग रिपोर्ट गर्नुहोस्",
+    "titleLabel": "शीर्षक",
+    "titlePlaceholder": "छोटो सारांश",
+    "descriptionLabel": "के भयो?",
+    "descriptionPlaceholder": "तपाईंले के गर्नुभयो, र के गलत भयो?",
+    "includeDiagnostics": "बेनामी निदान जानकारी समावेश गर्नुहोस्",
+    "seeIncluded": "के समावेश छ हेर्नुहोस्",
+    "privacy": "तपाईंले GitHub मा पेश नगरेसम्म केही पनि पठाइँदैन। निदान जानकारीमा तपाईंले बोलेको कुरा कहिल्यै समावेश हुँदैन।",
+    "continue": "GitHub मा जारी राख्नुहोस्",
+    "loading": "लोड हुँदैछ",
+    "unavailable": "निदान जानकारी उपलब्ध छैन।"
+  },
+  "unsure": {
+    "dialogLabel": "तपाईंले कुन शब्द भन्न खोज्नुभएको हो?",
+    "youSaid": "तपाईंले भन्नुभयो",
+    "didYouMean": "तपाईंको मतलब थियो",
+    "replay": "फेरि सुन्नुहोस्",
+    "playing": "बज्दै छ",
+    "close": "बन्द गर्नुहोस्",
+    "usual": "सामान्य",
+    "placeholder": "वा तपाईंले भनेको टाइप गर्नुहोस्",
+    "keep": "“{{heard}}” राख्नुहोस्",
+    "hearIt": "सुन्नुहोस्",
+    "use": "प्रयोग गर्नुहोस्",
+    "keyEsc": "esc",
+    "keySpace": "स्पेस",
+    "keyReturn": "रिटर्न",
+    "guessesLabel": "सम्भावित शब्द"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Hugging Face बाट स्पीच मोडेल थप्नुहोस्",
+      "cleanup": "Hugging Face बाट Ghost Edit मोडेल थप्नुहोस्"
+    },
+    "description": "Hugging Face मा रहेको मोडेलको लिङ्क टाँस्नुहोस्। केही डाउनलोड हुनुअघि Ghostwriter ले जाँच गर्छ।",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Hugging Face लिङ्क",
+    "check": "जाँच्नुहोस्",
+    "checking": "लिङ्क जाँच्दै…",
+    "addAction": "Hugging Face बाट थप्नुहोस्…",
+    "files": "यो रिपोजिटरीका फाइलहरू",
+    "recommended": "सिफारिस गरिएको",
+    "supported": "समर्थित",
+    "notSupported": "समर्थित छैन: {{reason}}",
+    "reason": {
+      "not_gguf": "मोडेल फाइल होइन",
+      "unknown_architecture": "यस प्रकारको मोडेल यहाँ चल्दैन",
+      "no_chat_template": "यसमा च्याट टेम्प्लेट छैन",
+      "sharded": "यो टुक्र्याइएको मोडेलको एक भाग हो",
+      "legacy_format": "पुरानो फाइल ढाँचा",
+      "unreadable": "यसको हेडर पढ्न सकिएन"
+    },
+    "fit": {
+      "fits": "यो कम्प्युटरमा अट्छ",
+      "tight": "यो कम्प्युटरका लागि साँघुरो छ",
+      "too_big": "यो कम्प्युटरका लागि धेरै ठूलो छ"
+    },
+    "diskOk": "डिस्कमा पर्याप्त ठाउँ छ",
+    "diskShort": "{{needed}} चाहिन्छ, {{free}} खाली",
+    "tightWarning": "यो मोडेलले कम्प्युटरको धेरैजसो मेमोरी प्रयोग गर्छ र ढिलो चल्न सक्छ।",
+    "blocked": {
+      "unsupported": "यो फाइल समर्थित छैन, त्यसैले डाउनलोड गर्न मिल्दैन।",
+      "tooBig": "यो मोडेल यो कम्प्युटरको मेमोरीका लागि धेरै ठूलो छ।",
+      "disk": "यो फाइलका लागि डिस्कमा पर्याप्त खाली ठाउँ छैन।"
+    },
+    "ready": "डाउनलोडका लागि तयार",
+    "acceptTerms": "Hugging Face मा सर्तहरू स्वीकार गर्नुहोस्",
+    "checkAgain": "फेरि जाँच्नुहोस्",
+    "status": {
+      "not_found": "Hugging Face ले यो मोडेल भेट्टाएन, वा तपाईंको टोकनले यसलाई देख्न सक्दैन।",
+      "needs_token": "यो मोडेलका लागि Hugging Face टोकन चाहिन्छ। तल एउटा हाल्नुहोस्।",
+      "needs_terms_accepted": "यो मोडेलले पहिले आफ्ना सर्तहरू स्वीकार गर्न भन्छ। तपाईंको टोकनको खाताबाट Hugging Face मा स्वीकार गर्नुहोस्, अनि फेरि जाँच्नुहोस्।",
+      "access_pending": "यो मोडेलको पहुँच यसका मालिकले स्वीकृत गर्छन्। Hugging Face मा अनुरोध गर्नुहोस्, र प्रदान गरेपछि फेरि जाँच्नुहोस्।",
+      "no_models": "यो रिपोजिटरीमा Ghostwriter ले प्रयोग गर्न सक्ने कुनै मोडेल फाइल छैन।"
+    },
+    "error": {
+      "invalid_link": "यो Hugging Face लिङ्क होइन। रिपोजिटरी वा फाइलको लिङ्क, वा मालिक/नाम टाँस्नुहोस्।",
+      "unsupported_host": "huggingface.co का लिङ्कहरू मात्र काम गर्छन्।",
+      "network": "Hugging Face सम्म पुग्न सकिएन। आफ्नो जडान जाँच्नुहोस्।",
+      "timeout": "Hugging Face ले समयमै जवाफ दिएन।",
+      "bad_response": "Hugging Face ले अप्रत्याशित जवाफ पठायो।",
+      "not_accessible": "यो मोडेल अहिले डाउनलोड गर्न मिल्दैन। टोकन वा स्वीकार गरिएका सर्त चाहिन्छ।",
+      "no_such_file": "त्यो फाइल अब रिपोजिटरीमा छैन।",
+      "unsupported": "Ghostwriter ले यो फाइल चलाउन सक्दैन।",
+      "too_big_for_memory": "यो मोडेल यो कम्प्युटरको मेमोरीका लागि धेरै ठूलो छ।",
+      "not_enough_disk": "डिस्कमा पर्याप्त खाली ठाउँ छैन।",
+      "save_failed": "मोडेल सुरक्षित गर्न सकिएन। फेरि प्रयास गर्नुहोस्।"
+    },
+    "noScores": "स्कोर छैन: लिङ्कबाट थपिएको"
+  }
+}

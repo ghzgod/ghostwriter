@@ -1,0 +1,107 @@
+.dbar {
+  --gap: 11px;
+  --pad: 10px;
+  --font: 10.5px;
+  --menu-h: 20px;
+  --task-h: 25px;
+  --task-gap: 7.5px;
+  --blank: 5px;
+  --app: 14px;
+  --app-r: 4px;
+  --apple-w: 9px;
+  --apple-h: 10px;
+  --logo: 12.5px;
+
+  position: absolute;
+  inset-inline: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  column-gap: var(--gap);
+  padding-block: 0;
+  padding-inline: var(--pad);
+  color: var(--color-ink-2);
+  font-size: var(--font);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--color-background) 62%, transparent);
+  backdrop-filter: blur(8px);
+}
+
+/* The taskbar is as tall as the menu bar, so Try it's window keeps its size. */
+.dbar[data-scale="try"] {
+  --gap: 14px;
+  --pad: 14px;
+  --font: 12px;
+  --menu-h: 26px;
+  --task-h: 26px;
+  --task-gap: 9px;
+  --blank: 6px;
+  --app: 15px;
+  --app-r: 5px;
+  --apple-w: 11px;
+  --apple-h: 13px;
+  --logo: 13px;
+}
+
+.dbar[data-kind="menu"] {
+  top: 0;
+  height: var(--menu-h);
+}
+
+/* Equal outer columns keep the apps on the bar's centre whatever the tray takes. */
+.dbar[data-kind="task"] {
+  bottom: 0;
+  height: var(--task-h);
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.dbar-group {
+  display: flex;
+  align-items: center;
+  gap: var(--task-gap);
+}
+
+.dbar i {
+  height: var(--blank);
+  border-radius: calc(var(--blank) / 2);
+  background: var(--color-line);
+}
+
+.dbar b {
+  width: var(--app);
+  height: var(--app);
+  border-radius: var(--app-r);
+  background: var(--color-line);
+}
+
+.dbar-apple {
+  width: var(--apple-w);
+  height: var(--apple-h);
+  border-radius: 45% 45% 50% 50%;
+  background: var(--color-ink-2);
+}
+
+.dbar-logo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  width: var(--logo);
+  height: var(--logo);
+}
+
+.dbar-logo i {
+  height: auto;
+  border-radius: 0;
+  background: var(--color-ink-2);
+}
+
+.dbar-penguin {
+  width: calc(var(--logo) * 1.2);
+  height: calc(var(--logo) * 1.2);
+  fill: var(--color-ink-2);
+}
+
+.desktop-tray {
+  display: grid;
+}
