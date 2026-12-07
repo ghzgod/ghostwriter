@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "Indstillinger…",
+    "checkUpdates": "Tjek for opdateringer…",
+    "copyLastTranscript": "Kopiér seneste diktering",
+    "unloadModel": "Frigør model",
+    "model": "Model",
+    "quit": "Afslut Ghostwriter",
+    "cancel": "Annuller",
+    "secureInputWarning": "⚠ Genveje blokeret af Secure Input",
+    "language": "Sprog",
+    "autoLanguage": "Automatisk",
+    "otherLanguages": "Andre sprog"
+  },
+  "splash": {
+    "wordsWritten": "Skrevne ord",
+    "timeSaved": "Sparet skrivetid",
+    "version": "Version",
+    "timeHoursMinutes": "{{hours}} t {{minutes}} min",
+    "timeHours": "{{hours}} t",
+    "timeMinutes": "{{minutes}} min",
+    "underMinute": "under et minut"
+  },
+  "sidebar": {
+    "home": "Ghostwriter startside",
+    "general": "Generelt",
+    "models": "Modeller",
+    "advanced": "Avanceret",
+    "postProcessing": "Ghost Edit",
+    "history": "Historik",
+    "files": "Transcribe files",
+    "debug": "Fejlfinding",
+    "about": "Om",
+    "dictionary": "Dictionary",
+    "currentModel": "Aktuel model"
+  },
+  "onboarding": {
+    "customModelDescription": "Ikke officielt understøttet",
+    "migration": {
+      "title": "Dine modeller skal opdateres",
+      "description": "Ghostwriter bruger nu en nyere type model. Download den nye version for at fortsætte med at transskribere. Gamle versioner vil blive fjernet.",
+      "replaces": "Erstatter {{name}}",
+      "oldFormat": "Gammelt format",
+      "failed": "Download mislykkedes",
+      "retry": "Prøv igen",
+      "chooseAnother": "Vælg en anden model",
+      "download": "Download modeller ({{size}})",
+      "continue": "Fortsæt"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "Hurtig og ret nøjagtig."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "God nøjagtighed, middel hastighed"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Afbalanceret nøjagtighed og hastighed."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "God nøjagtighed, men langsom."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "Optimeret til taiwansk mandarin. Understøtter kodeskift."
+      }
+    },
+    "errors": {
+      "selectModel": "Kunne ikke vælge model"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Mikrofon",
+        "why": "Så Ghostwriter kan høre dig. Lyd bliver omdannet til tekst på denne computer og uploades aldrig."
+      },
+      "accessibility": {
+        "name": "Hjælpemidler",
+        "why": "Så din genvej virker i alle apps, og Ghostwriter kan skrive teksten dér, hvor din markør er."
+      },
+      "errors": {
+        "checkFailed": "Kunne ikke tjekke tilladelser. Prøv igen.",
+        "requestFailed": "Kunne ikke anmode om tilladelse. Prøv igen."
+      },
+      "titleMac": "To tilladelser, så er du klar",
+      "titleWindows": "Én tilladelse, så er du klar",
+      "subtitleMac": "macOS spørger, før en app må lytte eller skrive.",
+      "subtitleWindows": "Windows spørger, før en app må lytte.",
+      "allow": "Tillad",
+      "openSettings": "Åbn indstillinger",
+      "allowed": "Tilladt",
+      "waiting": "Venter",
+      "turnOnMac": "Slå Ghostwriter til i Systemindstillinger, og kom så tilbage hertil.",
+      "turnOnWindows": "Slå adgang til mikrofonen til i Windows-indstillinger, og kom så tilbage hertil.",
+      "hintBoth": "Tillad begge for at fortsætte",
+      "hintMicrophone": "Tillad mikrofonen for at fortsætte",
+      "welcomeBack": "Velkommen tilbage. Vi fortsætter, hvor du slap.",
+      "relaunch": "Reagerer genvejen ikke efter dette? <relaunch>Genstart Ghostwriter</relaunch>, så lander du lige her igen."
+    },
+    "shell": {
+      "back": "Tilbage",
+      "continue": "Fortsæt",
+      "progress": "Trin {{step}} af {{count}}"
+    },
+    "welcome": {
+      "title": "Tal i stedet for at skrive, i enhver app",
+      "subtitle": "Vælg de sprog, du vil diktere på",
+      "languagesLabel": "Sprog",
+      "noMatch": "Intet sprog matcher »{{query}}«. Ghostwriters modeller dækker omkring 100 sprog; flere findes i indstillingerne.",
+      "appLanguage": "Appens sprog",
+      "menusIn": "Menuer på <b>{{language}}</b>",
+      "chinese": {
+        "question": "Du taler {{languages}}. Hvilke tegn skal Ghostwriter skrive?",
+        "label": "Kinesiske tegn",
+        "zh-Hans": "Forenklet",
+        "zh-Hant": "Taiwan",
+        "zh-HK": "Hongkong"
+      },
+      "hint": {
+        "pickOne": "Vælg mindst ét sprog",
+        "weak_one": "{{languages}}: ingen model forstår det godt endnu",
+        "weak_other": "{{languages}}: ingen model forstår dem godt endnu"
+      }
+    },
+    "download": {
+      "checking": "Kontrollerer download…",
+      "ready": "{{name}} er klar",
+      "failed": "Download stoppede",
+      "downloading": "Downloader {{name}}",
+      "progress": "{{done}} af {{total}}",
+      "progressLeft": "{{done}} af {{total}}, {{time}} tilbage",
+      "checkingName": "Kontrollerer {{name}}",
+      "checkingDetail": "Sikrer, at download er fuldført",
+      "stopped": "Download af {{name}} stoppede",
+      "retryDetail": "Forsøger igen fra det sted, hvor den stoppede",
+      "retryDownload": "Prøv download igen",
+      "cardProgress": "Downloader {{percent}} %, {{done}} af {{total}}",
+      "timeLeft": "{{time}} tilbage",
+      "speedLeft": "{{speed}}, {{time}} tilbage"
+    },
+    "model": {
+      "title": "Vælg en talemodel",
+      "subtitle": "Talemodellen omdanner din tale til tekst, direkte på denne computer",
+      "label": "Talemodel",
+      "lines": {
+        "recommended": "Den bedste balance mellem hastighed og nøjagtighed for dine sprog",
+        "faster": "Hurtigere, med lidt flere fejl",
+        "accurate": "Færrest fejl, men langsommere"
+      },
+      "shorts": {
+        "recommended": "Bedste balance for dig",
+        "faster": "Hurtigere, lidt flere fejl",
+        "accurate": "Færrest fejl, men langsommere"
+      },
+      "model": "Model",
+      "showAll": "Vis alle {{count}} modeller",
+      "download": "Download {{size}}",
+      "downloadInstead": "Download {{size}} i stedet",
+      "pauses": "{{name}} holder pause ved {{percent}} %",
+      "resumeLater": "Vælg den igen for at fortsætte, hvor den slap",
+      "hint": "Downloader, mens du gør opsætningen færdig"
+    },
+    "demo": {
+      "title": "Tal i enhver app med én genvej",
+      "hold": "<0>Klik dér, hvor du vil skrive.</0> <1>Hold din genvej nede, og tal.</1> <2>Slip, og dine ord dukker op.</2>",
+      "tap": "<0>Klik dér, hvor du vil skrive.</0> <1>Tryk på din genvej, og tal.</1> <2>Tryk igen, og dine ord dukker op.</2>",
+      "apps": {
+        "messages": "Beskeder",
+        "notes": "Noter"
+      },
+      "chat": "Kommer du stadig i aften?",
+      "noteTitle": "Weekendplaner",
+      "screenLabel": "En bærbar computer: Nogen klikker ind i en app, trykker på genvejen og taler, og ordene dukker op, hvor der blev klikket.",
+      "change": "Skift",
+      "yourShortcut": "Din genvej er",
+      "pressKeys": "Tryk på de nye taster",
+      "addKey": "Tilføj nu en tast",
+      "cancel": "Annuller",
+      "tryIt": "Prøv selv"
+    },
+    "try": {
+      "title": "Giv det et forsøg!",
+      "subtitle": "Ghostwriter er i hjørnet og hjælper dig igennem",
+      "noteLabel": "Note",
+      "placeholder": "Ny note",
+      "hold": "Hold <keys/> nede, og tal.",
+      "tapNext": "Tryk nu på <keys/> én gang, og tal.",
+      "letGo": "Slip <keys/>, når du er færdig.",
+      "tapAgain": "Tryk på <keys/> igen, når du er færdig.",
+      "watch": "Se på noten.",
+      "changeKeys": "Skift din genvej, {{keys}}",
+      "doneHold": "Highfive! Det var at holde nede.",
+      "doneHoldNext": "Nu til den håndfri måde.",
+      "doneTap": "Highfive! Det var at trykke.",
+      "doneTapNext": "Prøv nu at holde dem nede, mens du taler.",
+      "giveFive": "Du fik det til! Highfive",
+      "highFive": "Highfive",
+      "slowLine": "{{name}} brugte {{wait}} på denne computer. <faster>Prøv en hurtigere model</faster>",
+      "nothingTyped": "Hmm, der kom ikke noget.",
+      "nothingTypedSub": "Klik først ind i noten, og prøv så igen.",
+      "silent": "Jeg hørte ingenting.",
+      "silentSub": "Der kom ingen lyd fra denne mikrofon. Prøv en anden:",
+      "noWords": "Jeg fangede ingen ord.",
+      "noWordsSub": "Prøv igen, og sig en hel sætning.",
+      "finish": "Afslut",
+      "skip": "Spring over",
+      "seconds": "{{value}} sek."
+    },
+    "done": {
+      "title": "Så er du klar",
+      "subMac": "Ghostwriter ligger nu i din menulinje. Hold eller tryk på <keys/> i en vilkårlig app for at tale.",
+      "subTray": "Ghostwriter ligger nu i dit meddelelsesområde. Hold eller tryk på <keys/> i en vilkårlig app for at tale.",
+      "hint": "Du kan ændre disse senere i Indstillinger",
+      "highFiveLabel": "Highfive",
+      "finish": "Færdig",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "Klar",
+        "languages": "Sprog",
+        "model": "Talemodel",
+        "shortcut": "Genvej",
+        "changeLanguages": "Skift sprog, {{languages}}",
+        "changeModel": "Skift talemodel, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Live-forhåndsvisning",
+      "previewTitle": "Viser dine ord i Ghost Bar, mens du taler, og skriver dem, når du stopper",
+      "translate": "Oversætter",
+      "translateTitle": "Kan omdanne det, du siger, til engelsk tekst. Slå det til i indstillingerne"
+    },
+    "rubric": {
+      "gradeTitle": "Nøjagtighed for {{language}}: {{grade}}",
+      "accuracyTitle": "Nøjagtighed for {{language}}",
+      "overallTitle": "Nøjagtighed på dine sprog: {{grade}}",
+      "overall": "Nøjagtighed på dine sprog",
+      "meaning": {
+        "A": "Meget få fejl: dine ord kommer som regel ud, som du sagde dem",
+        "B": "Nogle fejl: regn med at rette et ord hist og her",
+        "C": "Hyppige fejl: nogle detaljer kan gå tabt",
+        "D": "Mange fejl: regn med at tjekke og rette det, der bliver skrevet",
+        "F": "Ofte uklar: meget af det, du siger, kan blive forkert"
+      },
+      "unsupported": "Denne model forstår ikke {{language}}, så den kan ikke skrive det",
+      "unrated": "Denne model forstår {{language}}, men vi har ikke målt, hvor godt endnu",
+      "speedTitle": "Hastighed: {{speed}}",
+      "speedName": {
+        "0": "Meget langsom",
+        "1": "Langsom",
+        "2": "Middel",
+        "3": "Hurtig",
+        "4": "Meget hurtig"
+      },
+      "speedMeaning": {
+        "0": "Dine ord dukker op efter lang ventetid",
+        "1": "Dine ord dukker op efter en ventetid",
+        "2": "Dine ord dukker op efter kort ventetid",
+        "3": "Dine ord dukker op næsten med det samme",
+        "4": "Dine ord dukker op med det samme"
+      },
+      "speedPreview": "{{meaning}}, med live-forhåndsvisning, mens du taler",
+      "untimed": "Vi har ikke målt, hvor hurtig den er endnu"
+    },
+    "roles": {
+      "recommended": "Anbefalet",
+      "faster": "Hurtigere",
+      "accurate": "Mere nøjagtig",
+      "fromAll": "Fra alle modeller"
+    },
+    "speed": "Hastighed",
+    "size": "Størrelse",
+    "accuracy": "Nøjagtighed",
+    "search": "Søg efter modeller",
+    "allLabel": "Talemodeller",
+    "noMatch": "Intet matcher »{{query}}«. Prøv et sprog eller en familie som Whisper eller Parakeet",
+    "noFilterMatch": "Ingen modeller matcher disse filtre",
+    "missingLanguage": "Mangler et sprog",
+    "allLanguages": "Alle",
+    "downloadingLine": "Downloader {{percent}} % af {{total}}",
+    "customLine": "Tilføjet fra din modelmappe",
+    "legacyLine": "En ældre download"
+  },
+  "languagePicker": {
+    "search": "Søg efter sprog",
+    "addAnother": "Tilføj et til",
+    "remove": "Fjern {{language}}",
+    "alreadyAdded_one": "{{languages}} er allerede tilføjet.",
+    "alreadyAdded_other": "{{languages}} er allerede tilføjet.",
+    "addLanguage": "Tilføj et sprog"
+  },
+  "modelSelector": {
+    "custom": "Brugerdefineret",
+    "streaming": "Streaming",
+    "active": "Aktiv",
+    "noModelsAvailable": "Ingen modeller tilgængelige",
+    "verifying": "Verificerer {{modelName}}…",
+    "verifyingGeneric": "Verificerer…",
+    "downloading": "Downloader {{percentage}}%",
+    "downloadingMultiple": "Downloader {{count}} modeller…",
+    "modelReady": "Model klar",
+    "loading": "Indlæser {{modelName}}…",
+    "loadingGeneric": "Indlæser…",
+    "modelError": "Modelfejl",
+    "modelUnloaded": "Model frigjort",
+    "noModelDownloadRequired": "Ingen model - download påkrævet",
+    "noModel": "Ingen model",
+    "statusTitle": "Modelstatus: {{status}}",
+    "status": {
+      "ready": "Klar",
+      "loading": "Indlæser",
+      "downloading": "Henter",
+      "verifying": "Bekræfter",
+      "error": "Fejl",
+      "unloaded": "Ikke indlæst",
+      "none": "Ingen model"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "Du kan skifte model, når transskriberingen i Historik er færdig."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "{{model}}-indstillinger"
+    },
+    "general": {
+      "title": "Generelt",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Ghostwriter-genveje",
+        "description": "Konfigurer tastaturgenveje til at udløse tale-til-tekst-optagelse",
+        "loading": "Indlæser genveje…",
+        "none": "Ingen genveje konfigureret",
+        "notFound": "Genvej ikke fundet",
+        "pressKeys": "Tryk på ønskede taster…",
+        "notSet": "Ikke angivet",
+        "bindings": {
+          "transcribe": {
+            "name": "Genvej til diktering",
+            "description": "Hold nede for at tale, eller tryk én gang for at blive ved med at lytte"
+          },
+          "cancel": {
+            "name": "Genvej til annullering",
+            "description": "Tastaturgenvejen til at annullere den aktuelle optagelse."
+          }
+        },
+        "errors": {
+          "set": "Kunne ikke indstille genvej: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Diktatsprog",
+        "description": "Vælg sproget til talegenkendelse. Auto tyder automatisk sproget, mens valg af et specifikt sprog kan forbedre nøjagtigheden for det pågældende sprog.",
+        "searchPlaceholder": "Søg efter sprog…",
+        "noResults": "Ingen sprog fundet",
+        "auto": "Automatisk",
+        "autoUnavailable": {
+          "title": "Automatisk er slået fra",
+          "oneLanguage": "Kun ét af dine sprog virker med denne model",
+          "undetectable": "Ikke tilgængelig med {{languages}}",
+          "noMatch": "Ingen af dine sprog virker med denne model"
+        },
+        "detectorMissingTitle": "Automatisk kræver en separat download",
+        "detectorMissing": "Denne model kan ikke afgøre, hvilket sprog du taler. Automatisk har brug for en lille sprogregistrering til at finde ud af det",
+        "stopDetectorDownload": "Stop download af sprogregistreringen"
+      },
+      "preferredLanguages": {
+        "title": "Sprog du taler",
+        "description": "De sprog, du taler. Ghostwriter bruger dem til at anbefale modeller.",
+        "noMatch": "Intet sprog matcher »{{query}}«",
+        "weak": "Ingen model genkender {{languages}} godt endnu."
+      },
+      "shortcutActivation": {
+        "title": "Sådan virker genvejen",
+        "description": "Vælg, hvordan transskriptionsgenvejen starter og stopper optagelsen.",
+        "options": {
+          "holdOrToggle": "Hold eller tryk",
+          "pushToTalk": "Hold",
+          "toggle": "Skift"
+        },
+        "descriptions": {
+          "hold_or_toggle": "Hold nede for at optage, eller tryk kort for at slå til/fra",
+          "push_to_talk": "Optager, mens du holder genvejen nede",
+          "toggle": "Tryk på genvejen for at starte optagelsen, tryk igen for at stoppe"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "Behold en kopi på udklipsholderen",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "Tale",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "Strøm",
+        "title": "Strømbesparelse",
+        "description": "Gør mindre baggrundsarbejde, så diktering bruger mindre strøm uden at gøre indsættelsen langsommere. På batteri opdateres live-forhåndsvisningen sjældnere, og mikrofonen holdes ikke åben mellem dikteringer. Ved 20 % opladning eller derunder, eller når {{saver}} er slået til, stopper live-forhåndsvisningen, Ghost Edit varmes ikke op på forhånd, og dikteringer på under 15 ord springer Ghost Edit over. Altid sparer strøm, selv når den er sluttet til strøm.",
+        "options": {
+          "auto": "Automatisk",
+          "always": "Altid",
+          "off": "Fra"
+        },
+        "status": {
+          "pluggedIn": "Tilsluttet strøm",
+          "onBattery": "På batteri",
+          "saving": "På batteri, sparer strøm",
+          "low": "Lavt batteri, sparer mere"
+        },
+        "saver": {
+          "macos": "Strømsparetilstand",
+          "windows": "Strømsparer",
+          "linux": "Strømsparer"
+        }
+      }
+    },
+    "models": {
+      "title": "Modeller",
+      "changeLanguages": "Skift sprog",
+      "sections": {
+        "yours": "På denne computer",
+        "fits": "Til dine sprog",
+        "untested": "Ikke testet"
+      },
+      "untestedNote": "Ikke testet med Ghostwriter. De kan være langsommere eller lave flere fejl.",
+      "listNote": "Score er ud af 10, fra testoptagelser på det sprog, der står under „Score for“. Grøn er 8 eller mere, orange 4 til 7,9, rød under 4.",
+      "untestedHidden_one": "{{count}} model mere er ikke tilpasset diktering. Søg for at finde den.",
+      "untestedHidden_other": "{{count}} modeller mere er ikke tilpasset diktering. Søg for at finde dem.",
+      "emptyYours": "Ingen modeller hentet endnu.",
+      "showMore": "Vis {{count}} flere",
+      "showFewer": "Vis færre",
+      "download": "Download og brug",
+      "downloadingThenUse": "{{percent}} % af {{total}}, så skiftes der",
+      "loading": "Indlæser…",
+      "deleteAsk": "Slet {{name}}? Det frigør {{size}}.",
+      "deleteAskActive": "Slet {{name}}? Ghostwriter kan ikke transskribere, før du vælger en anden.",
+      "cancel": "Annuller",
+      "deleteModel": "Slet {{name}}",
+      "cancelDownload": "Stop download af {{name}}",
+      "retiredNotice": {
+        "title": "Gamle modeller virker ikke længere med Ghostwriter",
+        "description": "De fylder {{size}} på din computer.",
+        "delete": "Slet modeller",
+        "deleteFailed": "Nogle gamle modeller kunne ikke slettes. Se loggen for detaljer."
+      },
+      "rescan": {
+        "label": "Søg igen",
+        "tooltip": "Søg igen efter modeller, der er tilføjet til modelmappen eller Hugging Face-cachen uden for Ghostwriter"
+      },
+      "inUse": "I brug",
+      "use": "Brug",
+      "downloadAction": "Download",
+      "downloadFailed": "Downloaden stoppede. Tjek din forbindelse og prøv igen.",
+      "retry": "Prøv igen",
+      "notRated": "Ikke vurderet",
+      "deleteAction": "Slet…",
+      "moreActions": "Flere handlinger for {{name}}",
+      "scoresFor": "Score for",
+      "scoresForDescription": "Nøjagtighed og hastighed stammer fra testoptagelser fra denne region, så andre accenter kan score anderledes.",
+      "addScoreLanguage": "Tilføj sprog…",
+      "onThisComputer": "På denne computer",
+      "recommended": "Anbefalet til dig",
+      "allModels": "Alle modeller",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "Tilbage",
+      "descriptor": {
+        "pick": "Bedst til {{language}}",
+        "faster": "Lille og hurtig",
+        "accurate": "Mest nøjagtig",
+        "live": "Ord live, mens du taler",
+        "languages": "{{n}} sprog"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "Sprog"
+    },
+    "sound": {
+      "title": "Lyd",
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "Vælg din foretrukne mikrofonenhed",
+        "placeholder": "Vælg mikrofon…",
+        "loading": "Indlæser…",
+        "input": "Indgang"
+      },
+      "channel": {
+        "title": "Inputkanal",
+        "description": "Vælg, hvilken inputkanal der skal optages fra. Brug dette, hvis din lydgrænseflade har flere indgange.",
+        "average": "Gennemsnit af alle kanaler",
+        "channel": "Kanal {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Start- og stoplyde",
+        "description": "Afspil lyd, når optagelse starter og stopper"
+      },
+      "outputDevice": {
+        "title": "Outputenhed",
+        "description": "Vælg din foretrukne lydoutputenhed til feedbacklyde",
+        "placeholder": "Vælg outputenhed…",
+        "loading": "Indlæser…"
+      },
+      "volume": {
+        "title": "Lydstyrke",
+        "description": "Juster lydstyrken for lydfeedback"
+      },
+      "packs": {
+        "marimba": "Marimba",
+        "pop": "Pop",
+        "chime": "Klokke",
+        "ghost": "Spøgelse",
+        "wood": "Træ",
+        "glass": "Glas",
+        "tick": "Tik",
+        "custom": "Brugerdefineret",
+        "off": "Fra"
+      },
+      "play": "Afspil",
+      "soundsTitle": "Lyde"
+    },
+    "advanced": {
+      "groups": {
+        "app": "App",
+        "typing": "Skrivning",
+        "recording": "Optagelse",
+        "whileDictating": "På skærmen",
+        "beta": "Beta"
+      },
+      "lazyStreamClose": {
+        "label": "Hold mikrofonen åben mellem diktater",
+        "description": "Starter hurtigere, holder mikrofonlyset tændt 30 sekunder længere"
+      },
+      "airpodsMode": {
+        "label": "AirPods-tilstand",
+        "description": "Flytter AirPods til denne Mac, når du dikterer, selv om din iPhone afspiller lyd"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Acceleration",
+          "description": "Hvilken chip der kører talemodellen"
+        },
+        "gpuDevice": {
+          "auto": "Automatisk"
+        }
+      },
+      "autostart": {
+        "label": "Åbn ved login",
+        "description": "Start Ghostwriter automatisk, når du logger ind på din computer."
+      },
+      "showTrayIcon": {
+        "label": "Vis i menulinjen",
+        "description": "Vis Ghostwriter-ikonet i meddelelsesområdet."
+      },
+      "closeWindowAction": {
+        "label": "Når du lukker vinduet",
+        "description": "Ghostwriter hører kun din genvej, mens den kører.",
+        "options": {
+          "keepRunningMenuBar": "Fortsæt i menulinjen",
+          "keepRunningTray": "Fortsæt i systembakken",
+          "quit": "Afslut Ghostwriter"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "Vælg, hvordan Ghost Bar ser ud, mens du taler: \"Ingen\" skjuler den, \"Minimal\" viser en kompakt bjælke, og \"Live\" viser transskriptionen i realtid (kun modeller med streaming). På Linux anbefales \"{none}\".",
+          "options": {
+            "none": "Ingen",
+            "minimal": "Minimal",
+            "live": "Live"
+          }
+        },
+        "position": {
+          "title": "Placering af Ghost Bar",
+          "description": "Hvor Ghost Bar vises på skærmen under optagelse og transskription.",
+          "options": {
+            "bottom": "Bund",
+            "top": "Top",
+            "notch": "Notch"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "Sådan indsættes tekst",
+        "description": "Indsæt er hurtigst. Indtastning virker i apps, der blokerer indsæt.",
+        "options": {
+          "clipboard": "Indsæt",
+          "clipboardCtrlShiftV": "Udklipsholder (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Udklipsholder (Shift+Insert)",
+          "direct": "Direkte",
+          "none": "Ingen",
+          "externalScript": "Eksternt script"
+        },
+        "externalScriptPlaceholder": "/sti/til/dit/script.sh"
+      },
+      "typingTool": {
+        "title": "Skriveværktøj",
+        "description": "Vælg hvilket Linux-skriveværktøj der skal bruges til Direkte indsætningsmetode. Auto registrerer og bruger automatisk det bedste tilgængelige værktøj til dit system.",
+        "options": {
+          "auto": "Auto (anbefalet)"
+        }
+      },
+      "autoSubmit": {
+        "title": "Send efter diktering",
+        "description": "Trykker på en tast efter indsættelse, for at sende en chatbesked",
+        "options": {
+          "off": "Fra",
+          "enter": "Enter",
+          "cmdEnter": "⌘ Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Enter",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Oversæt til engelsk",
+        "description": "Oversæt automatisk tale fra andre sprog til engelsk under transskription."
+      },
+      "modelUnload": {
+        "title": "Behold modellen indlæst",
+        "description": "Starter med det samme, bruger mere hukommelse",
+        "options": {
+          "never": "Altid",
+          "immediately": "Kun under diktering",
+          "sec15": "I 15 sekunder (Debug)",
+          "forMinutes_one": "I {{count}} minut",
+          "forMinutes_other": "I {{count}} minutter",
+          "forHours_one": "I {{count}} time",
+          "forHours_other": "I {{count}} timer"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "Spring stilhed over",
+        "description": "Udelader pauser før transskribering"
+      },
+      "longFormChunking": {
+        "title": "Del lange optagelser",
+        "description": "Deler lange optagelser ved pauser, hvilket holder nøjagtigheden oppe"
+      },
+      "languageDetection": {
+        "title": "Begræns Automatisk til mine sprog",
+        "description": "Forhindrer, at en kort sætning eller en med accent bliver skrevet på det forkerte sprog",
+        "downloadHint": "Når du slår det til, downloades en lille sprogregistrering",
+        "downloadingHint": "Sprogregistreringen downloades. Slå det fra for at annullere"
+      },
+      "vadBackend": {
+        "title": "Stemmedetektions-backend",
+        "description": "Skift tilbage til Silero, hvis ord bliver klippet af",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Fjern fyldord",
+        "description": "Fjerner øh, eh og gentagne ord, selv når Ghost Edit er slået fra"
+      },
+      "chineseScript": {
+        "title": "Kinesisk skrift",
+        "description": "Skriver mandarin- og kantonesiske transskriptioner med forenklede tegn eller med traditionelle tegn, som de skrives i Taiwan eller Hongkong. Andre sprog forbliver uændrede.",
+        "options": {
+          "asTranscribed": "Som transskriberet",
+          "simplified": "Forenklet",
+          "traditionalTw": "Traditionelle (Taiwan)",
+          "traditionalHk": "Traditionelle (Hongkong)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Genvejstast"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "Udbyder",
+          "description": "Vælg en OpenAI- eller Anthropic-kompatibel udbyder."
+        },
+        "apiFormat": {
+          "title": "API-format",
+          "description": "Det anmodningsformat, som det brugerdefinerede endpoint forventer.",
+          "options": {
+            "openai": "OpenAI-kompatibel (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence er ikke tilgængelig på denne enhed. Kræver en Apple Silicon Mac med macOS Tahoe (26.0) eller nyere med Apple Intelligence aktiveret i Systemindstillinger."
+        },
+        "baseUrl": {
+          "title": "Basis-URL",
+          "description": "API-basis-URL for den valgte udbyder. Kun den brugerdefinerede udbyder kan redigeres.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API-nøgle",
+          "description": "API-nøgle til den valgte udbyder.",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Model",
+          "descriptionCustom": "Angiv den modelidentifikator, som det brugerdefinerede endpoint forventer.",
+          "descriptionDefault": "Vælg en model, der udbydes af den valgte udbyder.",
+          "placeholderWithOptions": "Søg eller vælg en model",
+          "placeholderNoOptions": "Skriv et modelnavn",
+          "refreshModels": "Opdater modeller"
+        }
+      },
+      "prompts": {
+        "title": "Prompt",
+        "selectedPrompt": {
+          "title": "Valgt prompt",
+          "description": "Vælg en skabelon til at forfine transskriptioner, eller opret en ny. Brug ${output} i promptteksten for at referere til den fangede transskription."
+        },
+        "noPrompts": "Ingen prompts tilgængelige",
+        "selectPrompt": "Vælg en prompt",
+        "createNew": "Opret ny prompt",
+        "promptLabel": "Promptnavn",
+        "promptLabelPlaceholder": "Indtast promptnavn",
+        "promptInstructions": "Promptinstruktioner",
+        "promptInstructionsPlaceholder": "Skriv de instruktioner, der skal køres efter transskription. Eksempel: Forbedr grammatik og klarhed for følgende tekst: ${output}",
+        "promptTip": "Tip: Brug <code>${output}</code> til at indsætte den transskriberede tekst i din prompt.",
+        "updatePrompt": "Opdater prompt",
+        "deletePrompt": "Slet prompt",
+        "createPrompt": "Opret prompt",
+        "cancel": "Annuller",
+        "selectToEdit": "Vælg en prompt ovenfor for at se og redigere dens detaljer.",
+        "createFirst": "Klik på 'Opret ny prompt' ovenfor for at oprette din første efterbehandlingsprompt."
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Brug Ghost Edit",
+        "description": "Fjerner fyldord, anvender rettelser som “fredag, nej, mandag” og retter tegnsætning og tal"
+      },
+      "runsOn": {
+        "label": "Kør Ghost Edit på",
+        "built_in": "Denne computer",
+        "own_server": "Din egen server",
+        "provider": "Onlinetjeneste"
+      },
+      "power": {
+        "label": "Strømkilde",
+        "description": "Ghost Edit springes over på den anden strømkilde, og dit diktat indsættes, som det blev sagt",
+        "any": "Alle strømkilder",
+        "plugged_in": "Kun tilsluttet strøm",
+        "battery": "Kun på batteri"
+      },
+      "test": {
+        "label": "Test Ghost Edit",
+        "description": "Kører Ghost Edit på teksten nedenfor med disse indstillinger",
+        "run": "Test",
+        "running": "Tester",
+        "passed": "Bestået",
+        "failed": "Fejlede",
+        "got": "Resultat: ”{{text}}” på {{seconds}} s",
+        "sent": "Sendt: ”{{text}}”",
+        "inputLabel": "Tekst der sendes",
+        "reset": "Nulstil",
+        "sample": "øh så mødet er er på fredag nej vent mandag klokken tre",
+        "reason": {
+          "noModel": "Ingen Ghost Edit-model er hentet",
+          "downloading": "Modellen hentes stadig, {{percent}} % færdig",
+          "engineFailed": "Ghost Edit-motoren startede ikke",
+          "noText": "Modellen sendte ingen tekst tilbage",
+          "timedOut": "Ghost Edit løb tør for tid",
+          "requestFailed": "Serveren returnerede en fejl"
+        }
+      },
+      "models": {
+        "title": "Ghost Edit-modeller",
+        "note": "Nøjagtighed sammenligner hver models output med en omhyggelig manuel redigering, og hastighed er, hvor hurtigt den redigerer et typisk diktat. Point er ud af 10. Grøn er 8 eller mere, orange 4 til 7,9, rød under 4.",
+        "downloadFailed": "Overførslen stoppede. Tjek din forbindelse, og prøv igen.",
+        "partial": "{{size}}, {{percent}} % hentet",
+        "accuracyTip": "{{percent}} % af ordene adskiller sig fra en omhyggelig manuel redigering",
+        "speedTip": "{{seconds}} s for 30 ord"
+      },
+      "service": {
+        "title": "Tjeneste",
+        "provider": "Tjeneste",
+        "sent": "Alt, hvad du dikterer, sendes til {{name}} til Ghost Edit.",
+        "sentCustom": "Alt, hvad du dikterer, sendes til adressen ovenfor til Ghost Edit.",
+        "keyPlaceholder": "Indsæt din nøgle"
+      },
+      "server": {
+        "title": "Server",
+        "keyPlaceholder": "Valgfri",
+        "sent": "Alt, hvad du dikterer, sendes til denne server til Ghost Edit."
+      },
+      "address": "Adresse",
+      "speaks": "API-format",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "API-nøgle",
+      "showKey": "Vis nøgle",
+      "hideKey": "Skjul nøgle",
+      "model": "Model",
+      "modelPlaceholder": "Skriv et modelnavn",
+      "refresh": "Opdater modeller",
+      "prompt": {
+        "title": "Instruktioner",
+        "saved": "Gemte instruktioner",
+        "new": "Ny",
+        "newPlaceholder": "Nye instruktioner",
+        "name": "Navn",
+        "text": "Instruktioner",
+        "textPlaceholder": "Fortæl Ghost Edit, hvordan dit diktat skal redigeres",
+        "tip": "Skriv ${output} der, hvor din diktering skal være.",
+        "builtInPlaceholder": "De indbyggede instruktioner bruges, indtil du skriver dine egne",
+        "useBuiltIn": "Brug indbyggede",
+        "save": "Gem",
+        "deleteAsk": "Slet {{name}}?"
+      },
+      "fail": {
+        "title": "Hvis Ghost Edit er langsom eller fejler",
+        "waitUpTo": "Vent op til",
+        "seconds_one": "{{count}} sekund",
+        "seconds_other": "{{count}} sekunder",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "Hvis tiden går",
+        "type_uncleaned": "Skriv den oprindelige tekst",
+        "type_nothing": "Skriv ingenting"
+      },
+      "download": {
+        "title": "Hent en Ghost Edit-model?",
+        "body": "Ghost Edit kører på denne computer og skal bruge en model. {{name}} fylder {{size}}."
+      }
+    },
+    "history": {
+      "title": "Historik",
+      "recordings": "Optagelser",
+      "loading": "Indlæser historik…",
+      "empty": "Ingen dikteringer endnu.",
+      "copyToClipboard": "Kopiér transskription til udklipsholder",
+      "copyError": "Kunne ikke kopiere transskriptionen til udklipsholderen.",
+      "save": "Stjernemarkér for at beholde den, til du sletter den",
+      "unsave": "Stjernemarkeret, så den bliver, til du sletter den. Klik for at fjerne stjernen.",
+      "delete": "Slet post",
+      "deleteError": "Kunne ikke slette posten. Prøv igen.",
+      "retranscribe": "Transskribér igen",
+      "cancelTranscription": "Annuller transskription",
+      "transcribing": "Transskriberer…",
+      "transcriptionFailed": "Transskriptionen mislykkedes. Vælg Transskribér igen for at prøve igen.",
+      "transcriptionFailedNoAudio": "Transskriptionen mislykkedes, og der blev ikke gemt nogen optagelse.",
+      "mediaFiles": "Lyd og video",
+      "fileUnsupported": "Kunne ikke læse lyd fra {{name}}.",
+      "transcribeFailed": "Transskriptionen mislykkedes. Prøv igen.",
+      "waiting": "Venter på transskription",
+      "transcribingPercent": "Transskriberer, {{percent}} %",
+      "readingFile": "Læser fil…",
+      "showMore": "Vis mere",
+      "showLess": "Vis mindre",
+      "dropTitle": "Slip for at transskribere",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "Afspil",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "Behold optagelser",
+        "description": "Optagelser er krypteret på disken og slettes helt, når de fjernes. Når det er slået fra, slettes de (stjernemarkerede bliver) og lyden bliver kun i hukommelsen.",
+        "off": "Fra (lyd gemmes aldrig)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "Søg i dikteringer",
+      "noMatches": "Ingen dikteringer matcher “{{query}}”",
+      "recordingsDescription": "Mappen, hvor optagelserne af dine dikteringer gemmes",
+      "showRecordingsLabel": "Vis optagelser i Finder"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "Fejlfinding",
+      "logDirectory": {
+        "title": "Logfiler",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "Logniveau",
+        "description": "Detaljeringsgrad for logning"
+      },
+      "liveLogs": {
+        "title": "Live logs",
+        "description": "Stream applikationslogs i realtid for at diagnosticere problemer uden at åbne logfilen. Kun logs udsendt, mens dette panel er åbent, vises; respekterer indstillingen Logniveau ovenfor.",
+        "live": "Live",
+        "paused": "På pause",
+        "pause": "Pause",
+        "resume": "Genoptag",
+        "copied": "Kopieret",
+        "lineCount_one": "{{count}} linje",
+        "lineCount_other": "{{count}} linjer",
+        "empty": "Ingen loglinjer endnu."
+      },
+      "updateChecks": {
+        "label": "Søg automatisk efter opdateringer",
+        "description": "Tjek automatisk for nye versioner af Ghostwriter",
+        "lockedDescription": "Deaktiveret af systemkonfiguration (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Forhåndsvisning af nyheder",
+        "description": "Åbn de seneste medfølgende udgivelsesnoter uden at markere dem som set",
+        "button": "Vis"
+      },
+      "onboardingPreview": {
+        "title": "Forhåndsvis introduktion",
+        "description": "Forhåndsvis introduktionsskærmene uden at ændre tilladelser, modeller eller fuldførelsesstatus",
+        "exitButton": "Afslut forhåndsvisning",
+        "choose": "Vælg",
+        "screens": {
+          "welcome": "Velkommen",
+          "permissions": "Tilladelser",
+          "model": "Model",
+          "demo": "Demo",
+          "try": "Prøv det",
+          "done": "Klar"
+        }
+      },
+      "onboardingRun": {
+        "title": "Kør introduktion",
+        "description": "Gennemgå introduktionen for alvor fra start: den beder om tilladelser, downloader modeller og gemmer dine valg",
+        "button": "Kør"
+      },
+      "modelMigration": {
+        "title": "Opdater gamle modeller",
+        "description": "Erstatter modeller i det gamle format med deres nuværende versioner",
+        "button": "Opdater"
+      },
+      "soundTheme": {
+        "label": "Lydtema",
+        "description": "Vælg et lydtema til feedback ved start og stop af optagelse"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Tærskel for ordkorrektion",
+        "description": "Hvor tæt et hørt ord skal ligne et af dine ord, før det erstattes. Lavere er strengere."
+      },
+      "historyRetention": {
+        "title": "Behold diktater",
+        "placeholder": "Vælg hvor længe…",
+        "off": "Fra (gem ikke diktater)",
+        "forever": "For altid",
+        "last": "Seneste {{count}}",
+        "day1": "1 dag",
+        "week1": "1 uge",
+        "weeks2": "2 uger",
+        "month1": "1 måned",
+        "months3": "3 måneder",
+        "year1": "1 år"
+      },
+      "alwaysOnMicrophone": {
+        "label": "Altid aktiv mikrofon",
+        "description": "Holder mikrofonen åben, så diktering starter med det samme. macOS viser mikrofonindikatoren hele tiden."
+      },
+      "clamshellMicrophone": {
+        "title": "Clamshell-mikrofon",
+        "description": "Mikrofon, der skal bruges, når den bærbares låg er lukket"
+      },
+      "muteWhileRecording": {
+        "label": "Slå anden lyd fra under optagelse",
+        "description": "Sluk for systemlyd under optagelse"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "Sæt medier på pause under optagelse",
+        "description": "Sætter musik og videoer på pause, når du begynder at diktere, og afspiller dem igen, når du stopper"
+      },
+      "appendTrailingSpace": {
+        "label": "Tilføj et mellemrum efter hver diktering",
+        "description": "Tilføj et mellemrum efter indsat transskription"
+      },
+      "keyboardImplementation": {
+        "title": "Tastaturhåndtering",
+        "description": "Hvordan Ghostwriter lytter efter din genvej",
+        "bindingsReset": "Tastaturgenveje var inkompatible og blev nulstillet til standard",
+        "options": {
+          "tauri": "Systemgenvej",
+          "native_keys": "Indbygget",
+          "none": "Fra"
+        }
+      },
+      "pasteDelay": {
+        "title": "Forsinkelse af indsættelse (før)",
+        "description": "Ventetid før indsættelse, til apps der er langsomme til at få fokus"
+      },
+      "pasteDelayAfter": {
+        "title": "Forsinkelse af indsættelse (efter)",
+        "description": "Ventetid før din udklipsholder gendannes"
+      },
+      "holdThreshold": {
+        "title": "Holdetærskel",
+        "description": "Hvor længe et tryk tæller som et hold frem for et tap"
+      },
+      "reliablePaste": {
+        "title": "Pålidelig indsættelse (Beta)",
+        "description": "Tjekker, at teksten er nået frem, før det går videre"
+      },
+      "recordingBuffer": {
+        "title": "Ekstra optagelsesbuffer",
+        "description": "Fortsætter optagelsen et øjeblik efter, du slipper, så det sidste ord ikke bliver klippet"
+      },
+      "languageDetectionWindow": {
+        "title": "Lyd til sprogregistrering",
+        "description": "Hvor meget tale der bruges til at finde sproget"
+      },
+      "keyboardDiagnostic": {
+        "title": "Tastaturdiagnostik",
+        "description": "Tjekker i 10 sekunder, om tastaturhændelser når frem til Ghostwriter. Kun antallet af hændelser registreres, aldrig hvilke taster du trykker på.",
+        "run": "Kør test",
+        "running": "Lytter… tryk på din genvej et par gange (f.eks. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "aktiveret",
+        "disabled": "deaktiveret",
+        "holder": "holdes af {{name}} (pid {{pid}})",
+        "holderUnknown": "ingen synlig indehaver",
+        "keyDown": "Tast ned",
+        "keyUp": "Tast op",
+        "flagsChanged": "Modifikatorer",
+        "mouse": "Mus",
+        "verdictBlocked": "Secure Input blokerer tastehændelser, genveje med en almindelig tast kan ikke fungere, før det er løst.",
+        "verdictSuspicious": "Der kom modifikatorhændelser, men ingen tastehændelser, noget undertrykker taster, selvom Secure Input rapporteres som deaktiveret. Rapportér det gerne på GitHub.",
+        "verdictOk": "Tastehændelser når frem til Ghostwriter som normalt.",
+        "verdictNoEvents": "Ingen hændelser registreret, trykkede du på nogen taster under testen?",
+        "failed": "Diagnostik mislykkedes: {{error}}"
+      },
+      "groups": {
+        "onboarding": "Introduktion og opdateringer",
+        "sounds": "Lyde",
+        "timing": "Skrivning og timing",
+        "recording": "Optagelse",
+        "keyboard": "Tastatur",
+        "logs": "Logfiler"
+      }
+    },
+    "about": {
+      "title": "Om",
+      "version": {
+        "title": "Version",
+        "description": "Nuværende version af Ghostwriter"
+      },
+      "whatsNewUpdates": {
+        "label": "Vis nyheder efter en opdatering",
+        "description": "Vis udgivelsesnoter, efter Ghostwriter opdateres"
+      },
+      "appDataDirectory": {
+        "title": "Mappe med appdata",
+        "description": "Modeller, historik og indstillinger",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "Anerkendelser",
+        "ggml": {
+          "title": "Open source-software",
+          "description": "Højtydende tensor-bibliotek til maskinlæringsinferens på enheden",
+          "details": "Talegenkendelsen bygger på ggml af Georgi Gerganov og bidragydere",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "Har du fundet et problem?",
+        "description": "Åbner en udfyldt sag på GitHub"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "Ny mappe",
+      "folderNameLabel": "Mappenavn",
+      "expandFolder": "Udvid {{name}}",
+      "collapseFolder": "Skjul {{name}}",
+      "deleteFolder": "Slet mappen {{name}}",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "Flyt til",
+      "moveWord": "Flyt {{word}} til en mappe",
+      "notInFolder": "Ikke i en mappe",
+      "select": "Vælg",
+      "done": "Færdig",
+      "selectWord": "Vælg {{word}}",
+      "selectAll": "Vælg alle",
+      "selectedCount_one": "1 valgt",
+      "selectedCount_other": "{{count}} valgt",
+      "setReplace": "Angiv erstatning",
+      "deleteSelected": "Slet",
+      "deleteSelectedTitle_one": "Slet 1 ord?",
+      "deleteSelectedTitle_other": "Slet {{count}} ord?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "Altid",
+      "replaceWhenUnsure": "Når den er i tvivl",
+      "replaceLabel": "Hvornår der skal erstattes",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "Når den er i tvivl",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "Lær af mine rettelser",
+      "learnEditsHint": "Når du retter et ord i Ghost Bar, husker Ghostwriter det. Ret det på samme måde to gange, så bliver det rettet for dig fra da af.",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "Tal",
+        "enabled": "Skriv tal som cifre",
+        "enabledHint": "twenty five bliver til 25",
+        "smallAsWords": "Behold et til ni som ord",
+        "smallAsWordsHint": "two things, men 25 people",
+        "ordinals": "Ordenstal",
+        "ordinalsHint": "twenty first bliver til 21st",
+        "money": "Penge",
+        "moneyHint": "twenty dollars fifty bliver til $20.50",
+        "percent": "Procent",
+        "percentHint": "fifty percent bliver til 50%",
+        "times": "Tidspunkter",
+        "timesHint": "three thirty pm bliver til 3:30 PM",
+        "years": "År",
+        "yearsHint": "nineteen eighty four bliver til 1984",
+        "phoneNumbers": "Telefonnumre",
+        "phoneNumbersHint": "five five five one two three four bliver til 555-1234",
+        "thousandsSeparator": "Tusindtalsseparator",
+        "thousandsSeparatorHint": "12,500 i stedet for 12500",
+        "roundLarge": "Millioner som ord",
+        "roundLargeHint": "2 million i stedet for 2,000,000"
+      },
+      "marks": {
+        "title": "Talt tegnsætning",
+        "say": "Sig tegnsætning",
+        "sayHint": "Sig “comma”, “period”, “question mark” eller “new line”, eller sæt “quote” og “unquote” rundt om ord, så skrives tegnet. Efter et ord som “a” eller “the” forbliver det et ord, så “add a comma” lades urørt.",
+        "remove": "Fjern",
+        "lineBreak": "Linjeskift",
+        "spacingBefore": "Hænger på ordet før",
+        "spacingAfter": "Hænger på ordet efter",
+        "spacingSpaced": "Står alene",
+        "add": "Tilføj dit eget",
+        "dialogTitle": "Tilføj talt tegn",
+        "saidLabel": "Når jeg siger",
+        "saidPlaceholder": "smiley",
+        "typedLabel": "Skriv",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "Afstand",
+        "note": "De indbyggede tegn er engelske. Dine egne virker på alle sprog."
+      },
+      "askTitle": "Spørg Ved Tvivl",
+      "askToggle": "Spørg Ved Tvivl",
+      "askToggleHint": "Når Ghostwriter er i tvivl om et ord, og en anden kontrol er enig, holder det indsættelsen tilbage og spørger dig. Dine svar lærer det noget, og når det kender et ord, holder det op med at spørge.",
+      "askHowOften": "Hvor Ofte",
+      "askHowOftenHint": "Mere spørger om flere ord. Mindre spørger kun, når det er ret i tvivl. Nye eller ændrede mikrofoner giver flere spørgsmål, indtil Ghostwriter kender dem.",
+      "askLess": "Mindre",
+      "askBalanced": "Afbalanceret",
+      "askMore": "Mere",
+      "askAnswerTime": "Svartid",
+      "askAnswerTimeHint": "Hvor længe kortet venter på dig, før det beholder det hørte",
+      "askCardPosition": "Kortets placering",
+      "askCardPositionHint": "Træk i kortet for at flytte det. Det bliver, hvor du slipper det.",
+      "askPositionMiddle": "Midtstillet",
+      "askPositionPill": "Ved siden af Ghost Bar",
+      "askPositionLeft": "Sidste placering",
+      "askPositionInPill": "Erstatter Ghost Bar",
+      "askShowSample": "Vis eksempel",
+      "askCardLimit": "Grænse for visning af kort",
+      "askCardLimitHint": "Hvis kortet ikke er dukket op inden da, skriver Ghostwriter det, den hørte",
+      "askSeconds": "{{count}} s",
+      "askMinute": "1 min",
+      "learnedStageAsk": "Spørger stadig om det",
+      "learnedStageSuggest": "Foreslår det først",
+      "learnedStageAuto": "Retter det for dig",
+      "learnedChosen": "Valgt: {{count}}",
+      "learnedRejected": "Afvist: {{count}}",
+      "learnedMics": "Hørt på: {{list}}",
+      "learnedApps": "I: {{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Tjekker for opdateringer…",
+    "updateAvailableShort": "Opdatering tilgængelig",
+    "upToDate": "Opdateret",
+    "updateCheckingDisabled": "Tjek for opdateringer deaktiveret",
+    "downloading": "Downloader… {{progress}}%",
+    "installing": "Installerer…",
+    "preparing": "Forbereder…",
+    "checkForUpdates": "Tjek for opdateringer",
+    "portableUpdateTitle": "Manuel opdatering påkrævet",
+    "portableUpdateMessage": "Flytbare installationer kan ikke opdateres automatisk. Download installeren til dit system nedenfor, kør den, og installer i den samme mappe, din Data/-mappe (indstillinger, modeller, optagelser) bliver bevaret.",
+    "portableUpdateButton": "Download installer",
+    "portableUpdateBrowseMessage": "Flytbare installationer kan ikke opdateres automatisk. Download den nyeste version til dit system fra GitHub Releases, og installer den i den samme mappe, din Data/-mappe (indstillinger, modeller, optagelser) bliver bevaret.",
+    "portableUpdateBrowseButton": "Åbn GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "Nyt i Ghostwriter v{{version}}"
+  },
+  "common": {
+    "choose": "Vælg",
+    "playbackPosition": "Afspilningsposition",
+    "resetSetting": "Nulstil {{setting}} til standardværdien",
+    "loading": "Indlæser…",
+    "delete": "Slet",
+    "close": "Luk",
+    "showInFinder": "Vis i Finder",
+    "copy": "Kopiér",
+    "clear": "Ryd",
+    "noOptionsFound": "Ingen muligheder fundet"
+  },
+  "errors": {
+    "loadDirectory": "Fejl ved indlæsning af mappe: {{error}}",
+    "micPermissionDeniedTitle": "Mikrofonadgang nægtet",
+    "micPermissionDenied": {
+      "generic": "Mikrofonadgang blev nægtet af operativsystemet. Giv venligst mikrofontilladelse i dine systemindstillinger.",
+      "windows": "Aktivér mikrofonadgang under Indstillinger → Privatliv og sikkerhed → Mikrofon (inklusive adgang for skrivebordsapps).",
+      "macos": "Giv mikrofonadgang under Systemindstillinger → Privatliv og sikkerhed → Mikrofon.",
+      "linux": "Giv mikrofonadgang i dit systems lyd- eller privatlivsindstillinger."
+    },
+    "noInputDeviceTitle": "Ingen mikrofon fundet",
+    "noInputDevice": "Ingen lydinputenhed blev registreret. Tilslut en mikrofon eller et headset, og prøv igen.",
+    "microphoneSilentTitle": "Mikrofonen er tavs",
+    "microphoneSilent": "Mikrofonen sendte kun stilhed. Tjek, at den ikke er slået fra, eller vælg en anden mikrofon under Indstillinger.",
+    "recordingFailedTitle": "Kunne ikke starte optagelse",
+    "modelLoadFailed": "Ghostwriter kunne ikke indlæse denne model. Prøv igen, eller vælg en anden.",
+    "modelLoadFailedTitle": "Kunne ikke indlæse model",
+    "noModelSelected": "Download eller vælg en model under Indstillinger > Modeller.",
+    "noModelSelectedTitle": "Ingen model valgt",
+    "modelDownloadFailed": "Download mislykkedes",
+    "pasteFailedTitle": "Kunne ikke indsætte tekst",
+    "pasteFailed": "Teksten kunne ikke indsættes i det aktive program.",
+    "pasteBlockedElevatedTitle": "Kan ikke indsætte i admin-apps",
+    "pasteBlockedElevated": "Det aktive program kører som administrator, så Ghostwriter kan ikke indsætte i det. Du kan kopiere transskriptionen fra Historik.",
+    "postProcessFailedTitle": "Indsat uden Ghost Edit",
+    "postProcessFailed": "Ghost Edit blev ikke færdig i tide eller fejlede, så transskriptionen blev indsat, som den lød.",
+    "filePostProcessFailedTitle": "Transskriberet uden Ghost Edit",
+    "filePostProcessFailed": "Ghost Edit blev ikke færdig i tide eller fejlede, så transskriptionen blev gemt, som den lød.",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit fejlede, intet skrevet",
+    "cleanupEngineFailedTitle": "Ghost Edit-motoren fejlede",
+    "cleanupSkippedDownloadingTitle": "Ghost Edit sprunget over, henter",
+    "micTooQuietTitle": "Mikrofonen er for svag",
+    "micClippingTitle": "Mikrofonen forvrænger",
+    "fileTranscriptionFailedTitle": "Transskription af fil mislykkedes",
+    "transcriptionFailedTitle": "Transskription mislykkedes",
+    "cleanupSkippedPercent": "Ghost Edit sprunget over: {{percent}} %"
+  },
+  "notices": {
+    "errorOne": "{{n}} fejl",
+    "errorMany": "{{n}} fejl",
+    "warningOne": "{{n}} advarsel",
+    "warningMany": "{{n}} advarsler",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "Appsprog",
+    "description": "Skift sproget for Ghostwriter-grænsefladen"
+  },
+  "theme": {
+    "title": "Udseende",
+    "description": "Vælg om Ghostwriter skal følge dit systemtema eller forblive lyst eller mørkt",
+    "options": {
+      "system": "System",
+      "light": "Lys",
+      "dark": "Mørk"
+    }
+  },
+  "overlay": {
+    "transcribing": "Transskriberer…",
+    "listening": "Lytter",
+    "processing": "Ghost Edit kører…",
+    "loadingModel": "Indlæser model…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} blokerer muligvis 1 genvej",
+    "blockedWithCulprit_other": "{{name}} blokerer muligvis {{count}} genveje",
+    "blockedNoCulprit_one": "macOS blokerer midlertidigt 1 genvej",
+    "blockedNoCulprit_other": "macOS blokerer midlertidigt {{count}} genveje",
+    "recorderBlockedWithCulprit": "{{name}} blokerer muligvis ændringer af genveje",
+    "recorderBlockedNoCulprit": "macOS blokerer midlertidigt ændringer af genveje",
+    "recorderBlocked": "Genveje kan ikke optages lige nu, macOS Secure Input blokerer tastehændelser. Løs advarslen om Secure Input først.",
+    "dismiss": "Afvis"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Hugging Face-token",
+    "intro": "Talemodeller hentes fra Hugging Face. Indsæt et token med læseadgang; Ghostwriter bruger det kun til at hente modeller.",
+    "description": "Kræves for at hente talemodeller. Gemmes kun på denne computer.",
+    "test": "Test",
+    "testing": "Tester…",
+    "show": "Vis token",
+    "hide": "Skjul token",
+    "valid": "Forbundet som {{name}}",
+    "failed": "Token blev ikke accepteret: {{reason}}",
+    "required": "Indtast og test din Hugging Face-token for at hente en model",
+    "connect": "Forbind Hugging Face",
+    "getFull": "Hent et token på huggingface.co",
+    "connectedAs": "Hugging Face forbundet som {{name}}",
+    "change": "Skift",
+    "rowLabel": "Adgangstoken"
+  },
+  "bugReport": {
+    "title": "Rapportér en fejl",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Et kort resumé",
+    "descriptionLabel": "Hvad skete der?",
+    "descriptionPlaceholder": "Hvad gjorde du, og hvad gik galt?",
+    "includeDiagnostics": "Medtag anonym diagnostik",
+    "seeIncluded": "Se, hvad der medtages",
+    "privacy": "Intet bliver sendt, før du indsender det på GitHub. Diagnostikken indeholder aldrig det, du har dikteret.",
+    "continue": "Fortsæt på GitHub",
+    "loading": "Indlæser",
+    "unavailable": "Diagnostik er ikke tilgængelig."
+  },
+  "unsure": {
+    "dialogLabel": "Hvilket ord mente du?",
+    "youSaid": "Du sagde",
+    "didYouMean": "Mente du",
+    "replay": "Hør det igen",
+    "playing": "Afspiller",
+    "close": "Luk",
+    "usual": "Sædvanligt",
+    "placeholder": "Eller skriv, hvad du sagde",
+    "keep": "Behold “{{heard}}”",
+    "hearIt": "Hør det",
+    "use": "Brug",
+    "keyEsc": "esc",
+    "keySpace": "mellemrum",
+    "keyReturn": "retur",
+    "guessesLabel": "Mulige ord"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Tilføj talemodel fra Hugging Face",
+      "cleanup": "Tilføj Ghost Edit-model fra Hugging Face"
+    },
+    "description": "Indsæt et link til en model på Hugging Face. Ghostwriter tjekker det, før noget hentes.",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Hugging Face-link",
+    "check": "Tjek",
+    "checking": "Tjekker linket…",
+    "addAction": "Tilføj fra Hugging Face…",
+    "files": "Filer i dette arkiv",
+    "recommended": "Anbefalet",
+    "supported": "Understøttet",
+    "notSupported": "Understøttes ikke: {{reason}}",
+    "reason": {
+      "not_gguf": "ikke en modelfil",
+      "unknown_architecture": "denne modeltype kan ikke køre her",
+      "no_chat_template": "den har ingen chatskabelon",
+      "sharded": "den er en del af en opdelt model",
+      "legacy_format": "et ældre filformat",
+      "unreadable": "headeren kunne ikke læses"
+    },
+    "fit": {
+      "fits": "Passer på denne computer",
+      "tight": "Knapt for denne computer",
+      "too_big": "For stor til denne computer"
+    },
+    "diskOk": "Nok diskplads",
+    "diskShort": "Kræver {{needed}}, {{free}} ledig",
+    "tightWarning": "Modellen bruger det meste af computerens hukommelse og kan køre langsomt.",
+    "blocked": {
+      "unsupported": "Filen understøttes ikke og kan ikke hentes.",
+      "tooBig": "Modellen er for stor til denne computers hukommelse.",
+      "disk": "Der er ikke nok ledig diskplads til filen."
+    },
+    "ready": "Klar til download",
+    "acceptTerms": "Accepter vilkårene på Hugging Face",
+    "checkAgain": "Tjek igen",
+    "status": {
+      "not_found": "Hugging Face kan ikke finde modellen, eller dit token kan ikke se den.",
+      "needs_token": "Modellen kræver et Hugging Face-token. Indtast et herunder.",
+      "needs_terms_accepted": "Modellen kræver, at du først accepterer dens vilkår. Accepter dem på Hugging Face med den konto, dit token hører til, og tjek igen.",
+      "access_pending": "Adgang til modellen godkendes af ejeren. Bed om adgang på Hugging Face, og tjek igen, når den er givet.",
+      "no_models": "Arkivet har ingen modelfiler, som Ghostwriter kan bruge."
+    },
+    "error": {
+      "invalid_link": "Det er ikke et Hugging Face-link. Indsæt et link til et arkiv eller en fil, eller ejer/navn.",
+      "unsupported_host": "Kun links til huggingface.co virker.",
+      "network": "Kunne ikke nå Hugging Face. Tjek din forbindelse.",
+      "timeout": "Hugging Face svarede ikke i tide.",
+      "bad_response": "Hugging Face sendte et uventet svar.",
+      "not_accessible": "Modellen kan ikke hentes endnu. Den kræver et token eller accepterede vilkår.",
+      "no_such_file": "Filen findes ikke længere i arkivet.",
+      "unsupported": "Ghostwriter kan ikke køre denne fil.",
+      "too_big_for_memory": "Modellen er for stor til denne computers hukommelse.",
+      "not_enough_disk": "Der er ikke nok ledig diskplads.",
+      "save_failed": "Kunne ikke gemme modellen. Prøv igen."
+    },
+    "noScores": "Ikke bedømt: tilføjet via et link"
+  }
+}

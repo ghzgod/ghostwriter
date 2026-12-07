@@ -1,0 +1,39 @@
+/* Model screen motion (modelTransitions.ts). The pseudo-elements hang off
+   <html>, outside the app tree, so this stays plain global CSS. */
+:root[data-mflow]::view-transition-group(*) {
+  animation-timing-function: var(--ease-glide);
+  animation-duration: 0.38s;
+}
+
+/* Boxes keep their height while they cross-fade. */
+:root[data-mflow]::view-transition-new(*.mf-box),
+:root[data-mflow]::view-transition-old(*.mf-box) {
+  height: 100%;
+}
+
+/* A row that only exists on one side rises in or sinks out. */
+:root[data-mflow]::view-transition-old(*.mf-row):first-child:last-child {
+  animation-name: row-sink;
+  animation-duration: 0.16s;
+  animation-timing-function: ease-in;
+  animation-fill-mode: both;
+}
+:root[data-mflow]::view-transition-new(*.mf-row):first-child:last-child {
+  animation-name: row-rise;
+  animation-duration: 0.32s;
+  animation-timing-function: var(--ease-glide);
+  animation-fill-mode: both;
+}
+
+@keyframes row-sink {
+  to {
+    transform: translateY(6px);
+    opacity: 0;
+  }
+}
+@keyframes row-rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}

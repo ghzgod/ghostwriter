@@ -1,0 +1,10 @@
+[build]
+
+[env]
+# No system BLAS runtime dependency (libopenblas) on Linux; measured no significant
+# speedup. transcribe-cpp defaults this OFF after 0.4.2; remove once we upgrade.
+TRANSCRIBE_CMAKE_ARGS = "-DTRANSCRIBE_USE_SYSTEM_BLAS=OFF"
+# Build for macOS 14.2 and up, as releases do (matches minimumSystemVersion). Without it a local build targets the
+# newest macOS, links Metal classes that older systems lack, and dies at launch.
+# Ignored on Linux and Windows.
+MACOSX_DEPLOYMENT_TARGET = "14.2"

@@ -1,0 +1,7 @@
+src-tauri/src/catalog/catalog.json -text
+
+# Test goldens are compared byte for byte; keep them LF on Windows checkouts.
+src-tauri/fixtures/**/*.txt text eol=lf
+src-tauri/fixtures/**/*.json text eol=lf
+src-tauri/tests/fixtures/**/*.txt text eol=lf
+src-tauri/tests/fixtures/**/*.json text eol=lf

@@ -1,0 +1,544 @@
+import { describe, expect, test } from "bun:test";
+import {
+  addWord,
+  buildEntries,
+  conflictPairs,
+  conflictsOf,
+  effectivePriority,
+  findConflicts,
+  mergeAdds,
+  replaceMode,
+  mergeInto,
+  noteOrigin,
+  normalizeFolders,
+  proposedConflict,
+  removeMeta,
+  renameMeta,
+  resolveConflict,
+  setFolderPriority,
+  setPriorityFor,
+  sortByPriority,
+  createFolder,
+  deleteFolder,
+  editWord,
+  folderOf,
+  groupEntries,
+  moveWordsToFolder,
+  removeWordsFromFolders,
+  renameFolder,
+  renameWordInFolders,
+  setAllFoldersCollapsed,
+  setFolderCollapsed,
+  setFolderIcon,
+  uniqueFolderName,
+  removeWord,
+  removeWords,
+  setReplaceFor,
+  splitHeard,
+} from "../components/settings/dictionary/dictionaryModel";
+
+const empty = { custom_words: [], word_aliases: [] };
+
+describe("dictionaryModel", () => {
+  test("splitHeard trims and dedupes ignoring case", () => {
+    expect(splitHeard(" cooper netties, Cooper Netties,, shiv on ")).toEqual([
+      "cooper netties",
+      "shiv on",
+    ]);
+  });
+
+  test("a word with misheard text lands in both lists and merges", () => {
+    let lists = addWord(empty, "Kubernetes", ["cooper netties"]);
+    lists = addWord(lists, "kubernetes", ["Cooper Netties", "cuber nettys"]);
+    expect(lists.custom_words).toEqual(["Kubernetes"]);
+    expect(lists.word_aliases).toEqual([
+      { word: "Kubernetes", heard: ["cooper netties", "cuber nettys"] },
+    ]);
+  });
+
+  test("entries are the union, sorted ignoring case", () => {
+    const entries = buildEntries({
+      custom_words: ["tower", "Tauri"],
+      word_aliases: [{ word: "Siobhan", heard: ["shiv on"] }],
+    });
+    expect(entries.map((e) => e.word)).toEqual(["Siobhan", "Tauri", "tower"]);
+  });
+
+  test("edit renames in both lists, delete clears both", () => {
+    const lists = addWord(empty, "Siobhan", ["shiv on"]);
+    const edited = editWord(lists, "Siobhan", "Shivon", ["shiv on"], null);
+    expect(edited.custom_words).toEqual(["Shivon"]);
+    expect(edited.word_aliases).toEqual([
+      { word: "Shivon", heard: ["shiv on"] },
+    ]);
+    expect(removeWord(edited, "Shivon")).toEqual(empty);
+  });
+
+  test("edit stores the chosen replace mode on the alias", () => {
+    const lists = addWord(empty, "Kubernetes", ["cooper netties"]);
+    const edited = editWord(
+      lists,
+      "Kubernetes",
+      "Kubernetes",
+      ["cooper netties"],
+      "when_unsure",
+    );
+    expect(edited.word_aliases).toEqual([
+      { word: "Kubernetes", heard: ["cooper netties"], replace: "when_unsure" },
+    ]);
+    expect(buildEntries(edited)[0].replace).toBe("when_unsure");
+  });
+
+  test("setReplaceFor changes only selected words that have phrases", () => {
+    let lists = addWord(empty, "Kubernetes", ["cooper netties"]);
+    lists = addWord(lists, "Siobhan", ["shiv on"]);
+    lists = addWord(lists, "Plain", []);
+    const next = setReplaceFor(lists, ["kubernetes", "Plain"], "when_unsure");
+    expect(next.custom_words).toBe(lists.custom_words);
+    expect(next.word_aliases).toEqual([
+      { word: "Kubernetes", heard: ["cooper netties"], replace: "when_unsure" },
+      { word: "Siobhan", heard: ["shiv on"] },
+    ]);
+  });
+
+  test("removeWords drops every named word from both lists", () => {
+    let lists = addWord(empty, "Kubernetes", ["cooper netties"]);
+    lists = addWord(lists, "Siobhan", ["shiv on"]);
+    lists = addWord(lists, "Plain", []);
+    expect(removeWords(lists, ["kubernetes", "Plain"])).toEqual({
+      custom_words: ["Siobhan"],
+      word_aliases: [{ word: "Siobhan", heard: ["shiv on"] }],
+    });
+  });
+});
+
+describe("buildEntries with learned entries", () => {
+  const learned = (over: Record<string, unknown> = {}) => ({
+    heard: "shiv on",
+    meant: "Siobhan",
+    stage: "Ask" as const,
+    confirmed: 2,
+    rejected: 0,
+    mics: ["MacBook Pro Microphone"],
+    apps: ["Slack"],
+    ...over,
+  });
+
+  test("a learned phrase joins the heard list of its word, ignoring case", () => {
+    const entries = buildEntries(
+      {
+        custom_words: ["siobhan"],
+        word_aliases: [{ word: "siobhan", heard: ["shavon"] }],
+      },
+      [learned({ meant: "Siobhan" })],
+    );
+    expect(entries).toHaveLength(1);
+    expect(entries[0].heard).toEqual(["shavon", "shiv on"]);
+    expect(entries[0].learned?.stage).toBe("Ask");
+  });
+
+  test("a learned word that is not in the lists becomes an entry", () => {
+    const entries = buildEntries(empty, [learned()]);
+    expect(entries).toEqual([
+      {
+        word: "Siobhan",
+        heard: ["shiv on"],
+        replace: null,
+        priority: "medium",
+        ownPriority: null,
+        learned: {
+          stage: "Ask",
+          confirmed: 2,
+          rejected: 0,
+          mics: ["MacBook Pro Microphone"],
+          apps: ["Slack"],
+          pairs: [{ heard: "shiv on", meant: "Siobhan" }],
+        },
+      },
+    ]);
+  });
+
+  test("the best stage wins and counts, mics and apps combine", () => {
+    const entries = buildEntries(empty, [
+      learned({ stage: "Suggest", confirmed: 3, rejected: 1 }),
+      learned({
+        heard: "shivan",
+        stage: "Auto",
+        confirmed: 4,
+        mics: ["MacBook Pro Microphone", "AirPods Pro"],
+        apps: ["Mail"],
+      }),
+    ]);
+    const l = entries[0].learned;
+    expect(l?.stage).toBe("Auto");
+    expect(l?.confirmed).toBe(7);
+    expect(l?.rejected).toBe(1);
+    expect(l?.mics).toEqual(["MacBook Pro Microphone", "AirPods Pro"]);
+    expect(l?.apps).toEqual(["Slack", "Mail"]);
+    expect(l?.pairs).toHaveLength(2);
+    expect(entries[0].heard).toEqual(["shiv on", "shivan"]);
+  });
+
+  test("no learned entries leaves plain entries without a summary", () => {
+    const entries = buildEntries({ custom_words: ["Zed"], word_aliases: [] });
+    expect(entries[0].learned).toBeUndefined();
+  });
+});
+
+describe("dictionary folders", () => {
+  const f = (name: string, words: string[] = [], collapsed = false) => ({
+    name,
+    words,
+    collapsed,
+  });
+  const entry = (word: string) => ({ word, heard: [], replace: null });
+
+  test("new folders get the first free name", () => {
+    let folders = createFolder([], "New Folder");
+    expect(folders[0].name).toBe("New Folder");
+    folders = createFolder(folders, "New Folder");
+    folders = createFolder(folders, "new folder");
+    expect(folders.map((x) => x.name)).toEqual([
+      "New Folder",
+      "New Folder 2",
+      "new folder 3",
+    ]);
+    expect(uniqueFolderName(folders, "Names")).toBe("Names");
+  });
+
+  test("assign and move keep a word in one folder, ignoring case", () => {
+    let folders = [f("A"), f("B")];
+    folders = moveWordsToFolder(folders, ["Siobhan", "Kubernetes"], "A");
+    expect(folderOf(folders, "siobhan")).toBe("A");
+    folders = moveWordsToFolder(folders, ["siobhan"], "b");
+    expect(folders[0].words).toEqual(["Kubernetes"]);
+    expect(folders[1].words).toEqual(["siobhan"]);
+    folders = moveWordsToFolder(folders, ["Kubernetes"], null);
+    expect(folderOf(folders, "Kubernetes")).toBeNull();
+  });
+
+  test("deleting words removes them from their folder", () => {
+    const folders = removeWordsFromFolders(
+      [f("A", ["x", "y"]), f("B", ["z"])],
+      ["X", "z"],
+    );
+    expect(folders.map((x) => x.words)).toEqual([["y"], []]);
+  });
+
+  test("renaming a word keeps its folder", () => {
+    const folders = renameWordInFolders(
+      [f("A", ["Kuber"]), f("B", ["Kubernetes"])],
+      "Kuber",
+      "Kubernetes",
+    );
+    expect(folders[0].words).toEqual(["Kubernetes"]);
+    expect(folders[1].words).toEqual([]);
+    const plain = [f("A", ["x"])];
+    expect(renameWordInFolders(plain, "q", "r")).toBe(plain);
+  });
+
+  test("renaming a folder needs a unique, non-empty name", () => {
+    const folders = [f("A", ["x"]), f("B")];
+    expect(renameFolder(folders, "A", "  ")).toBe(folders);
+    expect(renameFolder(folders, "A", "b")).toBe(folders);
+    expect(renameFolder(folders, "A", "a")[0].name).toBe("a");
+    expect(renameFolder(folders, "A", "Names")[0]).toEqual(f("Names", ["x"]));
+  });
+
+  test("deleting a folder frees its words and collapse is stored", () => {
+    const folders = [f("A", ["x"]), f("B")];
+    expect(deleteFolder(folders, "A")).toEqual([f("B")]);
+    expect(setFolderCollapsed(folders, "B", true)[1].collapsed).toBe(true);
+  });
+
+  test("groups list folders A to Z, then unfiled words", () => {
+    const shown = [entry("a"), entry("b"), entry("c")];
+    const { groups, unfiled } = groupEntries(
+      shown,
+      [f("Zoo", ["a"]), f("Apps", ["b"], true), f("Empty")],
+      false,
+    );
+    expect(groups.map((g) => g.folder.name)).toEqual(["Apps", "Empty", "Zoo"]);
+    expect(groups.map((g) => g.expanded)).toEqual([false, true, true]);
+    expect(unfiled.map((e) => e.word)).toEqual(["c"]);
+  });
+
+  test("filtering hides folders without matches and opens the rest", () => {
+    const { groups, unfiled } = groupEntries(
+      [entry("b")],
+      [f("Zoo", ["a"]), f("Apps", ["b"], true), f("Empty")],
+      true,
+    );
+    expect(groups).toHaveLength(1);
+    expect(groups[0].folder.name).toBe("Apps");
+    expect(groups[0].expanded).toBe(true);
+    expect(unfiled).toEqual([]);
+  });
+});
+
+describe("dictionary priorities", () => {
+  const folders = normalizeFolders([
+    {
+      name: "Tech",
+      words: ["Kubernetes", "Zed"],
+      collapsed: false,
+      priority: "low",
+    },
+  ]);
+
+  test("a word's own priority beats its folder's, which beats Medium", () => {
+    const meta = [{ word: "zed", priority: "high" as const }];
+    expect(effectivePriority("Zed", meta, folders)).toBe("high");
+    expect(effectivePriority("Kubernetes", meta, folders)).toBe("low");
+    expect(effectivePriority("Siobhan", meta, folders)).toBe("medium");
+  });
+
+  test("entries carry their effective priority, origin and date", () => {
+    const entries = buildEntries(
+      { custom_words: ["Kubernetes", "Zed", "Siobhan"], word_aliases: [] },
+      [],
+      {
+        meta: [{ word: "Zed", priority: "high", origin: "edits", added_at: 5 }],
+        folders,
+      },
+    );
+    const by = (w: string) => entries.find((e) => e.word === w)!;
+    expect(by("Zed")).toMatchObject({
+      priority: "high",
+      ownPriority: "high",
+      origin: "edits",
+      addedAt: 5,
+    });
+    expect(by("Kubernetes")).toMatchObject({
+      priority: "low",
+      ownPriority: null,
+    });
+    expect(by("Siobhan").origin).toBeUndefined();
+  });
+
+  test("setting a priority adds a record, clearing it drops an empty one", () => {
+    let meta = setPriorityFor([], ["Zed"], "low");
+    expect(meta).toEqual([
+      { word: "Zed", priority: "low", origin: null, added_at: null },
+    ]);
+    meta = noteOrigin(meta, "zed", "you", 9);
+    expect(meta[0]).toMatchObject({
+      priority: "low",
+      origin: "you",
+      added_at: 9,
+    });
+    expect(noteOrigin(meta, "Zed", "ask", 11)[0].origin).toBe("you");
+    expect(setPriorityFor(meta, ["Zed"], null)).toHaveLength(1);
+    expect(
+      setPriorityFor(setPriorityFor([], ["A"], "high"), ["A"], null),
+    ).toEqual([]);
+  });
+
+  test("a rename keeps the record and a delete drops it", () => {
+    const meta = setPriorityFor([], ["Zed"], "high");
+    expect(renameMeta(meta, "Zed", "Zed2")[0]).toMatchObject({
+      word: "Zed2",
+      priority: "high",
+    });
+    expect(removeMeta(meta, ["zed"])).toEqual([]);
+  });
+
+  test("sorting by priority is stable and can put Low first", () => {
+    const entries = buildEntries(
+      { custom_words: ["A", "B", "C", "D"], word_aliases: [] },
+      [],
+      {
+        meta: [
+          { word: "C", priority: "high" },
+          { word: "A", priority: "low" },
+        ],
+      },
+    );
+    expect(sortByPriority(entries, false).map((e) => e.word)).toEqual([
+      "C",
+      "B",
+      "D",
+      "A",
+    ]);
+    expect(sortByPriority(entries, true).map((e) => e.word)).toEqual([
+      "A",
+      "B",
+      "D",
+      "C",
+    ]);
+  });
+
+  test("a folder default is set and cleared, and only written when set", () => {
+    const base = normalizeFolders([
+      { name: "Tech", words: [], collapsed: false },
+    ]);
+    expect(base[0]).not.toHaveProperty("priority");
+    const set = setFolderPriority(base, "tech", "high");
+    expect(set[0].priority).toBe("high");
+    expect(setFolderPriority(set, "Tech", null)[0]).not.toHaveProperty(
+      "priority",
+    );
+  });
+});
+
+describe("folder icons and bulk collapse", () => {
+  const base = normalizeFolders([
+    { name: "Tech", words: [], collapsed: false },
+    { name: "Home", words: [], collapsed: true, icon: "🏠" },
+  ]);
+
+  test("an icon is set, kept by normalize, and cleared by null", () => {
+    expect(base[0]).not.toHaveProperty("icon");
+    expect(base[1].icon).toBe("🏠");
+    const set = setFolderIcon(base, "tech", "🚀");
+    expect(set[0].icon).toBe("🚀");
+    expect(set[1]).toBe(base[1]);
+    expect(setFolderIcon(set, "Tech", null)[0]).not.toHaveProperty("icon");
+  });
+
+  test("every folder is collapsed or expanded at once", () => {
+    expect(setAllFoldersCollapsed(base, true).map((f) => f.collapsed)).toEqual([
+      true,
+      true,
+    ]);
+    expect(setAllFoldersCollapsed(base, false).map((f) => f.collapsed)).toEqual(
+      [false, false],
+    );
+    expect(setAllFoldersCollapsed([], true)).toEqual([]);
+  });
+});
+
+describe("dictionary conflicts", () => {
+  const loop = {
+    custom_words: ["post grass", "Postgres"],
+    word_aliases: [
+      { word: "post grass", heard: ["Postgres"] },
+      { word: "Postgres", heard: ["Post Grass"] },
+    ],
+  };
+
+  test("the post grass and Postgres loop is found from both sides", () => {
+    const found = findConflicts(loop);
+    expect(found).toHaveLength(2);
+    expect(conflictsOf(found, "post grass")).toHaveLength(2);
+    expect(conflictPairs(found)).toHaveLength(1);
+    expect(conflictPairs(found)[0]).toMatchObject({
+      first: "post grass",
+      second: "Postgres",
+    });
+  });
+
+  test("Sun Dial and Sun-Dial are the same word", () => {
+    const found = findConflicts({
+      custom_words: ["Sun Dial", "Sun-Dial"],
+      word_aliases: [],
+    });
+    expect(found).toEqual([
+      { kind: "same", entry: "Sun Dial", other: "Sun-Dial" },
+    ]);
+    // Case alone is one entry; a phrase equal to its own word is nothing.
+    expect(
+      findConflicts({ custom_words: ["Rust", "rust"], word_aliases: [] }),
+    ).toEqual([]);
+    expect(
+      findConflicts({
+        custom_words: ["Rust"],
+        word_aliases: [{ word: "Rust", heard: ["rust"] }],
+      }),
+    ).toEqual([]);
+  });
+
+  test("a heard phrase equal to any custom word conflicts", () => {
+    const found = findConflicts({
+      custom_words: ["Kubernetes"],
+      word_aliases: [{ word: "Siobhan", heard: ["kubernetes"] }],
+    });
+    expect(found).toEqual([
+      {
+        kind: "heard",
+        entry: "Siobhan",
+        other: "Kubernetes",
+        heard: "kubernetes",
+      },
+    ]);
+  });
+
+  test("a proposed entry is checked against the others", () => {
+    const lists = {
+      custom_words: ["Postgres", "Sun Dial"],
+      word_aliases: [{ word: "Postgres", heard: ["Post Grass"] }],
+    };
+    expect(proposedConflict(lists, "post grass", [])).toEqual({
+      kind: "replaced",
+      other: "Postgres",
+    });
+    expect(proposedConflict(lists, "Zed", ["postgres"])).toEqual({
+      kind: "isWord",
+      other: "Postgres",
+    });
+    expect(proposedConflict(lists, "Sun-Dial", [])).toEqual({
+      kind: "same",
+      other: "Sun Dial",
+    });
+    expect(proposedConflict(lists, "Zed", ["zedd"])).toBeNull();
+    // Re-adding a word is a merge into itself, not a conflict.
+    expect(proposedConflict(lists, "postgres", ["post gras"])).toBeNull();
+  });
+
+  test("merging folds the new word and phrases into the existing entry", () => {
+    const lists = {
+      custom_words: ["Sun Dial"],
+      word_aliases: [{ word: "Sun Dial", heard: ["son dial"] }],
+    };
+    expect(mergeAdds(lists, "Sun Dial", "Sun-Dial", ["sun dyal"])).toBe(true);
+    const merged = mergeInto(lists, "Sun Dial", "Sun-Dial", ["sun dyal"]);
+    expect(merged.custom_words).toEqual(["Sun Dial"]);
+    expect(merged.word_aliases[0].heard).toEqual([
+      "son dial",
+      "Sun-Dial",
+      "sun dyal",
+    ]);
+  });
+
+  test("a High entry reads Always unless it chose When Unsure", () => {
+    const everyday = new Set(["sea glass"]);
+    const entry = (priority: "high" | "medium", replace: any = null) => ({
+      priority,
+      replace,
+      heard: ["sea glass"],
+    });
+    expect(replaceMode(entry("medium"), everyday)).toBe("when_unsure");
+    expect(replaceMode(entry("high"), everyday)).toBe("always");
+    expect(replaceMode(entry("high", "when_unsure"), everyday)).toBe(
+      "when_unsure",
+    );
+    expect(replaceMode(entry("medium", "always"), everyday)).toBe("always");
+  });
+
+  test("a merge that would add nothing is not offered", () => {
+    const lists = {
+      custom_words: ["Postgres"],
+      word_aliases: [{ word: "Postgres", heard: ["Post Grass"] }],
+    };
+    expect(mergeAdds(lists, "Postgres", "post grass", [])).toBe(false);
+    expect(mergeAdds(lists, "Postgres", "post grass", ["post grass"])).toBe(
+      false,
+    );
+    expect(mergeAdds(lists, "Postgres", "post grass", ["pos grass"])).toBe(
+      true,
+    );
+  });
+
+  test("resolving keeps one entry and folds the other into it", () => {
+    const [pair] = conflictPairs(findConflicts(loop));
+    const keepOther = resolveConflict(loop, pair, "second");
+    expect(keepOther.custom_words).toEqual(["Postgres"]);
+    expect(findConflicts(keepOther)).toEqual([]);
+    // "post grass" is already heard, ignoring case, so nothing is added twice.
+    expect(keepOther.word_aliases[0].heard).toEqual(["Post Grass"]);
+    const keepThis = resolveConflict(loop, pair, "first");
+    expect(keepThis.custom_words).toEqual(["post grass"]);
+    expect(findConflicts(keepThis)).toEqual([]);
+    expect(keepThis.word_aliases[0].heard).toEqual(["Postgres"]);
+  });
+});

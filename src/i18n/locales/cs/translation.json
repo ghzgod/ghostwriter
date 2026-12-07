@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "Nastavení…",
+    "checkUpdates": "Zkontrolovat aktualizace…",
+    "copyLastTranscript": "Zkopírovat poslední diktát",
+    "unloadModel": "Uvolnit model",
+    "model": "Model",
+    "quit": "Ukončit Ghostwriter",
+    "cancel": "Zrušit",
+    "secureInputWarning": "⚠ Zkratky blokuje Secure Input",
+    "language": "Jazyk",
+    "autoLanguage": "Automaticky",
+    "otherLanguages": "Další jazyky"
+  },
+  "splash": {
+    "wordsWritten": "Napsaná slova",
+    "timeSaved": "Ušetřený čas psaní",
+    "version": "Verze",
+    "timeHoursMinutes": "{{hours}} h {{minutes}} min",
+    "timeHours": "{{hours}} h",
+    "timeMinutes": "{{minutes}} min",
+    "underMinute": "méně než minuta"
+  },
+  "sidebar": {
+    "home": "Domovská stránka Ghostwriter",
+    "general": "Obecné",
+    "models": "Modely",
+    "advanced": "Pokročilé",
+    "postProcessing": "Ghost Edit",
+    "history": "Historie",
+    "files": "Transcribe files",
+    "debug": "Ladění",
+    "about": "O aplikaci",
+    "dictionary": "Dictionary",
+    "currentModel": "Aktuální model"
+  },
+  "onboarding": {
+    "customModelDescription": "Oficiálně nepodporováno",
+    "migration": {
+      "title": "Vaše modely potřebují aktualizaci",
+      "description": "Ghostwriter nyní používá novější typ modelů. Stáhněte si novou verzi, abyste mohli dál přepisovat. Staré verze budou odstraněny.",
+      "replaces": "Nahrazuje {{name}}",
+      "oldFormat": "Starý formát",
+      "failed": "Stahování selhalo",
+      "retry": "Zkusit znovu",
+      "chooseAnother": "Vybrat jiný model",
+      "download": "Stáhnout modely ({{size}})",
+      "continue": "Pokračovat"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "Rychlý a poměrně přesný."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "Dobrá přesnost, střední rychlost"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Vyvážená přesnost a rychlost."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "Dobrá přesnost, ale pomalý."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "Optimalizováno pro tchajwanskou mandarínštinu. Podpora přepínání jazyků."
+      }
+    },
+    "errors": {
+      "selectModel": "Nepodařilo se vybrat model"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Mikrofon",
+        "why": "Aby vás Ghostwriter slyšel. Zvuk se mění na text přímo v tomto počítači a nikam se neodesílá."
+      },
+      "accessibility": {
+        "name": "Zpřístupnění",
+        "why": "Aby vaše zkratka fungovala v každé aplikaci a Ghostwriter mohl psát text tam, kde máte kurzor."
+      },
+      "errors": {
+        "checkFailed": "Nepodařilo se zkontrolovat oprávnění. Zkuste to prosím znovu.",
+        "requestFailed": "Nepodařilo se požádat o oprávnění. Zkuste to prosím znovu."
+      },
+      "titleMac": "Dvě oprávnění a máte hotovo",
+      "titleWindows": "Jedno oprávnění a máte hotovo",
+      "subtitleMac": "macOS se zeptá, než jakákoli aplikace smí poslouchat nebo psát.",
+      "subtitleWindows": "Windows se zeptá, než jakákoli aplikace smí poslouchat.",
+      "allow": "Povolit",
+      "openSettings": "Otevřít nastavení",
+      "allowed": "Povoleno",
+      "waiting": "Čeká se",
+      "turnOnMac": "Zapněte Ghostwriter v Nastavení systému a pak se vraťte sem.",
+      "turnOnWindows": "Zapněte přístup k mikrofonu v Nastavení Windows a pak se vraťte sem.",
+      "hintBoth": "Pro pokračování povolte obojí",
+      "hintMicrophone": "Pro pokračování povolte mikrofon",
+      "welcomeBack": "Vítejte zpět. Pokračujeme tam, kde jste skončili.",
+      "relaunch": "Zkratka po tomhle nereaguje? <relaunch>Restartujte Ghostwriter</relaunch> a skončíte hned zase tady."
+    },
+    "shell": {
+      "back": "Zpět",
+      "continue": "Pokračovat",
+      "progress": "Krok {{step}} z {{count}}"
+    },
+    "welcome": {
+      "title": "Mluvte místo psaní, v jakékoli aplikaci",
+      "subtitle": "Vyberte jazyky, ve kterých budete diktovat",
+      "languagesLabel": "Jazyky",
+      "noMatch": "Žádný jazyk neodpovídá „{{query}}“. Modely Ghostwriter pokrývají zhruba 100 jazyků, další najdete v nastavení.",
+      "appLanguage": "Jazyk aplikace",
+      "menusIn": "Nabídky v jazyce: <b>{{language}}</b>",
+      "chinese": {
+        "question": "Mluvíte jazykem: {{languages}}. Jaké znaky má Ghostwriter psát?",
+        "label": "Čínské znaky",
+        "zh-Hans": "Zjednodušené",
+        "zh-Hant": "Tchaj-wan",
+        "zh-HK": "Hongkong"
+      },
+      "hint": {
+        "pickOne": "Vyberte alespoň jeden jazyk",
+        "weak_one": "{{languages}}: zatím ho žádný model dobře neslyší",
+        "weak_other": "{{languages}}: zatím je žádný model dobře neslyší"
+      }
+    },
+    "download": {
+      "checking": "Kontrola stahování…",
+      "ready": "{{name}} je připraven",
+      "failed": "Stahování se zastavilo",
+      "downloading": "Stahuje se {{name}}",
+      "progress": "{{done}} z {{total}}",
+      "progressLeft": "{{done}} z {{total}}, zbývá {{time}}",
+      "checkingName": "Kontrola: {{name}}",
+      "checkingDetail": "Ověřujeme, že je stahování kompletní",
+      "stopped": "Stahování {{name}} se zastavilo",
+      "retryDetail": "Další pokus naváže tam, kde stahování skončilo",
+      "retryDownload": "Zkusit stáhnout znovu",
+      "cardProgress": "Stahuje se {{percent}} %, {{done}} z {{total}}",
+      "timeLeft": "zbývá {{time}}",
+      "speedLeft": "{{speed}}, zbývá {{time}}"
+    },
+    "model": {
+      "title": "Vyberte model řeči",
+      "subtitle": "Model řeči mění vaši řeč na text, přímo v tomto počítači",
+      "label": "Model řeči",
+      "lines": {
+        "recommended": "Nejlepší poměr rychlosti a přesnosti pro vaše jazyky",
+        "faster": "Rychlejší, s několika chybami navíc",
+        "accurate": "Nejméně chyb, ale pomalejší"
+      },
+      "shorts": {
+        "recommended": "Nejlepší volba pro vás",
+        "faster": "Rychlejší, o něco více chyb",
+        "accurate": "Nejméně chyb, ale pomalejší"
+      },
+      "model": "Model",
+      "showAll": "Zobrazit všech {{count}} modelů",
+      "download": "Stáhnout {{size}}",
+      "downloadInstead": "Stáhnout raději {{size}}",
+      "pauses": "{{name}} se pozastaví na {{percent}} %",
+      "resumeLater": "Vyberte jej znovu a stahování naváže tam, kde skončilo",
+      "hint": "Stahuje se, zatímco dokončujete nastavení"
+    },
+    "demo": {
+      "title": "Mluvte v jakékoli aplikaci jedinou zkratkou",
+      "hold": "<0>Klikněte tam, kam byste psali.</0> <1>Podržte zkratku a mluvte.</1> <2>Pusťte ji a vaše slova se objeví.</2>",
+      "tap": "<0>Klikněte tam, kam byste psali.</0> <1>Klepněte na zkratku a mluvte.</1> <2>Klepněte znovu a vaše slova se objeví.</2>",
+      "apps": {
+        "messages": "Zprávy",
+        "notes": "Poznámky"
+      },
+      "chat": "Přijdeš dneska večer?",
+      "noteTitle": "Plány na víkend",
+      "screenLabel": "Notebook: někdo klikne do aplikace, stiskne zkratku a mluví a slova se objeví tam, kam kliknul.",
+      "change": "Změnit",
+      "yourShortcut": "Vaše zkratka je",
+      "pressKeys": "Stiskněte nové klávesy",
+      "addKey": "Teď přidejte klávesu",
+      "cancel": "Zrušit",
+      "tryIt": "Vyzkoušejte si to"
+    },
+    "try": {
+      "title": "Zkuste to!",
+      "subtitle": "Ghostwriter je v rohu a provede vás tím",
+      "noteLabel": "Poznámka",
+      "placeholder": "Nová poznámka",
+      "hold": "Podržte <keys/> a mluvte.",
+      "tapNext": "Teď jednou klepněte na <keys/> a mluvte.",
+      "letGo": "Až domluvíte, pusťte <keys/>.",
+      "tapAgain": "Až domluvíte, klepněte na <keys/> znovu.",
+      "watch": "Sledujte poznámku.",
+      "changeKeys": "Změnit zkratku, {{keys}}",
+      "doneHold": "Plácnem si! Tohle bylo podržení.",
+      "doneHoldNext": "Teď to bez rukou.",
+      "doneTap": "Plácnem si! Tohle bylo klepnutí.",
+      "doneTapNext": "Teď to zkuste s podržením, zatímco mluvíte.",
+      "giveFive": "Povedlo se! Plácněte si",
+      "highFive": "Plácnout si",
+      "slowLine": "{{name}} to na tomto počítači trvalo {{wait}}. <faster>Zkuste rychlejší model</faster>",
+      "nothingTyped": "Hmm, nic se nenapsalo.",
+      "nothingTypedSub": "Nejdřív klikněte do poznámky a zkuste to znovu.",
+      "silent": "Nic jsem neslyšel.",
+      "silentSub": "Z tohoto mikrofonu nešel žádný zvuk. Zkuste jiný:",
+      "noWords": "Nezachytil jsem žádná slova.",
+      "noWordsSub": "Zkuste to znovu a řekněte celou větu.",
+      "finish": "Dokončit",
+      "skip": "Přeskočit",
+      "seconds": "{{value}} s"
+    },
+    "done": {
+      "title": "Hotovo",
+      "subMac": "Ghostwriter je teď na řádku nabídek. Podržte nebo klepněte na <keys/> v jakékoli aplikaci a mluvte.",
+      "subTray": "Ghostwriter je teď v oznamovací oblasti. Podržte nebo klepněte na <keys/> v jakékoli aplikaci a mluvte.",
+      "hint": "Tohle můžete později změnit v Nastavení",
+      "highFiveLabel": "Plácnout si",
+      "finish": "Hotovo",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "Připraveno",
+        "languages": "Jazyky",
+        "model": "Model řeči",
+        "shortcut": "Zkratka",
+        "changeLanguages": "Změnit jazyky, {{languages}}",
+        "changeModel": "Změnit model řeči, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Živý náhled",
+      "previewTitle": "Zobrazuje vaše slova v Ghost Bar během mluvení a po zastavení je napíše",
+      "translate": "Překládá",
+      "translateTitle": "Umí změnit to, co řeknete, na anglický text. Zapnete to v nastavení"
+    },
+    "rubric": {
+      "gradeTitle": "Přesnost pro {{language}}: {{grade}}",
+      "accuracyTitle": "Přesnost pro {{language}}",
+      "overallTitle": "Přesnost ve vašich jazycích: {{grade}}",
+      "overall": "Přesnost ve vašich jazycích",
+      "meaning": {
+        "A": "Velmi málo chyb: vaše slova obvykle vyjdou tak, jak jste je řekli",
+        "B": "Několik chyb: občas budete muset opravit slovo",
+        "C": "Časté chyby: některé detaily se mohou ztratit",
+        "D": "Mnoho chyb: počítejte s tím, že napsaný text budete kontrolovat a opravovat",
+        "F": "Často nesrozumitelné: velká část toho, co řeknete, může vyjít špatně"
+      },
+      "unsupported": "Tento model nerozumí jazyku {{language}}, takže v něm nemůže psát",
+      "unrated": "Tento model rozumí jazyku {{language}}, ale zatím jsme neměřili, jak dobře",
+      "speedTitle": "Rychlost: {{speed}}",
+      "speedName": {
+        "0": "Velmi pomalý",
+        "1": "Pomalý",
+        "2": "Střední",
+        "3": "Rychlý",
+        "4": "Velmi rychlý"
+      },
+      "speedMeaning": {
+        "0": "Vaše slova se objeví po dlouhém čekání",
+        "1": "Vaše slova se objeví po chvíli čekání",
+        "2": "Vaše slova se objeví po krátkém čekání",
+        "3": "Vaše slova se objeví téměř okamžitě",
+        "4": "Vaše slova se objeví okamžitě"
+      },
+      "speedPreview": "{{meaning}}, s živým náhledem během mluvení",
+      "untimed": "Rychlost zatím nebyla změřena"
+    },
+    "roles": {
+      "recommended": "Doporučeno",
+      "faster": "Rychlejší",
+      "accurate": "Přesnější",
+      "fromAll": "Ze všech modelů"
+    },
+    "speed": "Rychlost",
+    "size": "Velikost",
+    "accuracy": "Přesnost",
+    "search": "Hledat modely",
+    "allLabel": "Modely řeči",
+    "noMatch": "Pro „{{query}}“ nic nenalezeno. Zkuste jazyk nebo rodinu modelů, například Whisper či Parakeet",
+    "noFilterMatch": "Těmto filtrům žádné modely neodpovídají",
+    "missingLanguage": "Chybí jazyk",
+    "allLanguages": "Vše",
+    "downloadingLine": "Stahuje se {{percent}} % z {{total}}",
+    "customLine": "Přidáno z vaší složky s modely",
+    "legacyLine": "Starší stažení"
+  },
+  "languagePicker": {
+    "search": "Hledat jazyky",
+    "addAnother": "Přidat další",
+    "remove": "Odebrat: {{language}}",
+    "alreadyAdded_one": "{{languages}} je již přidán.",
+    "alreadyAdded_other": "{{languages}} jsou již přidány.",
+    "addLanguage": "Přidat jazyk"
+  },
+  "modelSelector": {
+    "custom": "Vlastní",
+    "streaming": "Streaming",
+    "active": "Aktivní",
+    "noModelsAvailable": "Nejsou dostupné žádné modely",
+    "verifying": "Ověřování {{modelName}}…",
+    "verifyingGeneric": "Ověřování…",
+    "downloading": "Stahování {{percentage}}%",
+    "downloadingMultiple": "Stahování {{count}} modelů…",
+    "modelReady": "Model připraven",
+    "loading": "Načítám {{modelName}}…",
+    "loadingGeneric": "Načítání…",
+    "modelError": "Chyba modelu",
+    "modelUnloaded": "Model uvolněn",
+    "noModelDownloadRequired": "Žádný model - je nutné stáhnout",
+    "noModel": "Žádný model",
+    "statusTitle": "Stav modelu: {{status}}",
+    "status": {
+      "ready": "Připraven",
+      "loading": "Načítání",
+      "downloading": "Stahování",
+      "verifying": "Ověřování",
+      "error": "Chyba",
+      "unloaded": "Nenačten",
+      "none": "Žádný model"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "Model můžete změnit, až se dokončí přepis v Historii."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "Nastavení {{model}}"
+    },
+    "general": {
+      "title": "Obecné",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Zkratky Ghostwriter",
+        "description": "Nastavte klávesové zkratky pro spuštění nahrávání řeči na text",
+        "loading": "Načítám zkratky…",
+        "none": "Žádné zkratky nejsou nastavené",
+        "notFound": "Zkratka nenalezena",
+        "pressKeys": "Stiskněte klávesy…",
+        "notSet": "Nenastaveno",
+        "bindings": {
+          "transcribe": {
+            "name": "Zkratka pro diktování",
+            "description": "Podržte pro mluvení, nebo klepněte jednou pro nepřetržité naslouchání"
+          },
+          "cancel": {
+            "name": "Zkratka pro zrušení",
+            "description": "Klávesová zkratka pro zrušení aktuálního nahrávání."
+          }
+        },
+        "errors": {
+          "set": "Nepodařilo se nastavit zkratku: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Jazyk diktování",
+        "description": "Vyberte jazyk rozpoznávání řeči. Auto jazyk určí automaticky, zatímco výběr konkrétního jazyka může zlepšit přesnost.",
+        "searchPlaceholder": "Hledat jazyky…",
+        "noResults": "Žádné jazyky nenalezeny",
+        "auto": "Automaticky",
+        "autoUnavailable": {
+          "title": "Automaticky je vypnuto",
+          "oneLanguage": "S tímto modelem funguje jen jeden z vašich jazyků",
+          "undetectable": "Není k dispozici pro {{languages}}",
+          "noMatch": "Žádný z vašich jazyků s tímto modelem nefunguje"
+        },
+        "detectorMissingTitle": "Automaticky vyžaduje samostatné stažení",
+        "detectorMissing": "Tento model nepozná, jakým jazykem mluvíte. Režim Automaticky potřebuje malý detektor jazyka, který to zjistí",
+        "stopDetectorDownload": "Zastavit stahování detektoru jazyka"
+      },
+      "preferredLanguages": {
+        "title": "Jazyky, kterými mluvíte",
+        "description": "Jazyky, kterými mluvíte. Ghostwriter podle nich doporučuje modely.",
+        "noMatch": "Žádný jazyk neodpovídá „{{query}}“",
+        "weak": "Zatím žádný model dobře nerozpoznává: {{languages}}."
+      },
+      "shortcutActivation": {
+        "title": "Jak zkratka funguje",
+        "description": "Zvolte, jak má zkratka přepisu spouštět a zastavovat nahrávání.",
+        "options": {
+          "holdOrToggle": "Podržet nebo klepnout",
+          "pushToTalk": "Podržet",
+          "toggle": "Přepínat"
+        },
+        "descriptions": {
+          "hold_or_toggle": "Podržte pro nahrávání nebo klepněte pro přepnutí",
+          "push_to_talk": "Nahrává, dokud držíte zkratku",
+          "toggle": "Klepněte na zkratku pro zahájení nahrávání, klepněte znovu pro zastavení"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "Ponechat kopii ve schránce",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "Řeč",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "Napájení",
+        "title": "Úspora energie",
+        "description": "Dělá méně práce na pozadí, aby diktování spotřebovalo méně energie a nezpomalilo vkládání. Na baterii se živý náhled aktualizuje méně často a mikrofon se mezi diktováními nenechává otevřený. Při nabití 20 % a méně nebo při zapnutém režimu {{saver}} se živý náhled zastaví, Ghost Edit se předem nepřipravuje a diktáty do 15 slov Ghost Edit přeskočí. Možnost „Vždy“ šetří energii i při připojení k síti.",
+        "options": {
+          "auto": "Automaticky",
+          "always": "Vždy",
+          "off": "Vypnuto"
+        },
+        "status": {
+          "pluggedIn": "Připojeno k síti",
+          "onBattery": "Na baterii",
+          "saving": "Na baterii, šetří energii",
+          "low": "Slabá baterie, šetří více"
+        },
+        "saver": {
+          "macos": "Úsporný režim",
+          "windows": "Spořič energie",
+          "linux": "Úspora energie"
+        }
+      }
+    },
+    "models": {
+      "title": "Modely",
+      "changeLanguages": "Změnit jazyky",
+      "sections": {
+        "yours": "V tomto počítači",
+        "fits": "Pro vaše jazyky",
+        "untested": "Netestováno"
+      },
+      "untestedNote": "Netestováno s Ghostwriter. Mohou být pomalejší nebo dělat více chyb.",
+      "listNote": "Skóre je z 10, z testovacích nahrávek v jazyce pod položkou „Skóre pro“. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
+      "untestedHidden_one": "Další {{count}} model není vyladěn pro diktování. Najdete ho hledáním.",
+      "untestedHidden_other": "Dalších {{count}} modelů není vyladěno pro diktování. Najdete je hledáním.",
+      "emptyYours": "Zatím nejsou stažené žádné modely.",
+      "showMore": "Zobrazit další ({{count}})",
+      "showFewer": "Zobrazit méně",
+      "download": "Stáhnout a použít",
+      "downloadingThenUse": "{{percent}} % z {{total}}, poté se přepne",
+      "loading": "Načítání…",
+      "deleteAsk": "Smazat {{name}}? Uvolní se {{size}}.",
+      "deleteAskActive": "Smazat {{name}}? Ghostwriter nebude moci přepisovat, dokud nevyberete jiný model.",
+      "cancel": "Zrušit",
+      "deleteModel": "Smazat {{name}}",
+      "cancelDownload": "Zastavit stahování {{name}}",
+      "retiredNotice": {
+        "title": "Staré modely už s Ghostwriter nefungují",
+        "description": "Zabírají {{size}} na vašem počítači.",
+        "delete": "Smazat modely",
+        "deleteFailed": "Některé staré modely se nepodařilo smazat. Podrobnosti najdete v protokolu."
+      },
+      "rescan": {
+        "label": "Znovu prohledat",
+        "tooltip": "Znovu prohledat modely přidané do složky modelů nebo mezipaměti Hugging Face mimo Ghostwriter"
+      },
+      "inUse": "Používá se",
+      "use": "Použít",
+      "downloadAction": "Stáhnout",
+      "downloadFailed": "Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.",
+      "retry": "Zkusit znovu",
+      "notRated": "Bez hodnocení",
+      "deleteAction": "Smazat…",
+      "moreActions": "Další akce pro {{name}}",
+      "scoresFor": "Skóre pro",
+      "scoresForDescription": "Přesnost a rychlost vycházejí z testovacích nahrávek z této oblasti, takže jiné akcenty mohou dopadnout jinak.",
+      "addScoreLanguage": "Přidat jazyk…",
+      "onThisComputer": "V tomto počítači",
+      "recommended": "Doporučeno pro vás",
+      "allModels": "Všechny modely",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "Zpět",
+      "descriptor": {
+        "pick": "Nejlepší pro jazyk {{language}}",
+        "faster": "Malý a rychlý",
+        "accurate": "Nejpřesnější",
+        "live": "Slova živě během mluvení",
+        "languages": "{{n}} jazyků"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "Jazyky"
+    },
+    "sound": {
+      "title": "Zvuk",
+      "microphone": {
+        "title": "Mikrofon",
+        "description": "Vyberte preferované zařízení mikrofonu",
+        "placeholder": "Vyberte mikrofon…",
+        "loading": "Načítání…",
+        "input": "Vstup"
+      },
+      "channel": {
+        "title": "Vstupní kanál",
+        "description": "Vyberte vstupní kanál, ze kterého se má nahrávat. Tuto možnost použijte, pokud má vaše zvukové rozhraní více vstupů.",
+        "average": "Průměr všech kanálů",
+        "channel": "Kanál {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Zvuky spuštění a zastavení",
+        "description": "Přehrát zvuk při zahájení a ukončení nahrávání"
+      },
+      "outputDevice": {
+        "title": "Výstupní zařízení",
+        "description": "Vyberte preferované výstupní zařízení pro zvuky odezvy",
+        "placeholder": "Vyberte výstupní zařízení…",
+        "loading": "Načítání…"
+      },
+      "volume": {
+        "title": "Hlasitost",
+        "description": "Upravte hlasitost zvukové odezvy"
+      },
+      "packs": {
+        "marimba": "Marimba",
+        "pop": "Pop",
+        "chime": "Zvonek",
+        "ghost": "Duch",
+        "wood": "Dřevo",
+        "glass": "Sklo",
+        "tick": "Tik",
+        "custom": "Vlastní",
+        "off": "Vypnuto"
+      },
+      "play": "Přehrát",
+      "soundsTitle": "Zvuky"
+    },
+    "advanced": {
+      "groups": {
+        "app": "Aplikace",
+        "typing": "Psaní",
+        "recording": "Nahrávání",
+        "whileDictating": "Na obrazovce",
+        "beta": "Beta"
+      },
+      "lazyStreamClose": {
+        "label": "Nechat mikrofon otevřený mezi diktáty",
+        "description": "Startuje rychleji, kontrolka mikrofonu svítí o 30 sekund déle"
+      },
+      "airpodsMode": {
+        "label": "Režim AirPods",
+        "description": "Přepne AirPods na tento Mac při diktování, i když iPhone přehrává zvuk"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Akcelerace",
+          "description": "Který čip spouští řečový model"
+        },
+        "gpuDevice": {
+          "auto": "Automaticky"
+        }
+      },
+      "autostart": {
+        "label": "Otevřít při přihlášení",
+        "description": "Automaticky spustit Ghostwriter po přihlášení do počítače."
+      },
+      "showTrayIcon": {
+        "label": "Zobrazit na liště nabídek",
+        "description": "Zobrazit ikonu Ghostwriter v systémové liště."
+      },
+      "closeWindowAction": {
+        "label": "Při zavření okna",
+        "description": "Ghostwriter slyší vaši zkratku, jen když běží.",
+        "options": {
+          "keepRunningMenuBar": "Nechat běžet v řádku nabídek",
+          "keepRunningTray": "Nechat běžet v oznamovací oblasti",
+          "quit": "Ukončit Ghostwriter"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "Zvolte, jak Ghost Bar vypadá při mluvení: „Žádné“ ho skryje, „Minimální“ ukáže kompaktní lištu a „Živě“ zobrazuje přepis v reálném čase (jen modely s podporou streamování). Na Linuxu se doporučuje „{none}“.",
+          "options": {
+            "none": "Žádné",
+            "minimal": "Minimální",
+            "live": "Živě"
+          }
+        },
+        "position": {
+          "title": "Poloha Ghost Bar",
+          "description": "Kde se Ghost Bar zobrazí na obrazovce při nahrávání a přepisu.",
+          "options": {
+            "bottom": "Dole",
+            "top": "Nahoře",
+            "notch": "Notch"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "Jak se text vkládá",
+        "description": "Vložení je nejrychlejší. Psaní funguje v aplikacích, které vkládání blokují.",
+        "options": {
+          "clipboard": "Vložit",
+          "clipboardCtrlShiftV": "Schránka (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Schránka (Shift+Insert)",
+          "direct": "Přímé",
+          "none": "Žádné",
+          "externalScript": "Externí skript"
+        },
+        "externalScriptPlaceholder": "/cesta/k/vasemu/skriptu.sh"
+      },
+      "typingTool": {
+        "title": "Nástroj pro psaní",
+        "description": "Vyberte, který linuxový nástroj pro psaní použít pro metodu přímého vložení. Auto automaticky zjistí a použije nejlepší dostupný nástroj pro váš systém.",
+        "options": {
+          "auto": "Auto (Doporučeno)"
+        }
+      },
+      "autoSubmit": {
+        "title": "Odeslat po diktování",
+        "description": "Po vložení stiskne klávesu, aby odeslal zprávu v chatu",
+        "options": {
+          "off": "Vypnuto",
+          "enter": "Enter",
+          "cmdEnter": "⌘ Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Enter",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Překládat do angličtiny",
+        "description": "Během přepisu automaticky překládat řeč z jiných jazyků do angličtiny."
+      },
+      "modelUnload": {
+        "title": "Ponechat model načtený",
+        "description": "Spustí se okamžitě, zabírá víc paměti",
+        "options": {
+          "never": "Vždy",
+          "immediately": "Jen při diktování",
+          "sec15": "Po dobu 15 sekund (Debug)",
+          "forMinutes_one": "Po dobu {{count}} minuty",
+          "forMinutes_other": "Po dobu {{count}} minut",
+          "forHours_one": "Po dobu {{count}} hodiny",
+          "forHours_other": "Po dobu {{count}} hodin"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "Přeskakovat ticho",
+        "description": "Vynechá pauzy před přepisem"
+      },
+      "longFormChunking": {
+        "title": "Dělit dlouhé nahrávky",
+        "description": "Dělí dlouhé nahrávky v pauzách, což udržuje přesnost"
+      },
+      "languageDetection": {
+        "title": "Omezit Automaticky na mé jazyky",
+        "description": "Zabrání tomu, aby se krátká věta nebo věta s přízvukem zapsala ve špatném jazyce",
+        "downloadHint": "Zapnutím se stáhne malý detektor jazyka",
+        "downloadingHint": "Stahuje se detektor jazyka. Vypnutím stahování zrušíte"
+      },
+      "vadBackend": {
+        "title": "Backend detekce hlasu",
+        "description": "Vraťte se k Silero, pokud se slova ořezávají",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Odstranit výplňová slova",
+        "description": "Odstraní ehm, ééé a opakovaná slova, i když je Ghost Edit vypnutý"
+      },
+      "chineseScript": {
+        "title": "Čínské písmo",
+        "description": "Přepisy v mandarínštině a kantonštině se píší zjednodušenými znaky nebo tradičními znaky, jak se píší na Tchaj-wanu či v Hongkongu. Ostatní jazyky zůstanou beze změny.",
+        "options": {
+          "asTranscribed": "Jak bylo přepsáno",
+          "simplified": "Zjednodušené",
+          "traditionalTw": "Tradiční (Tchaj-wan)",
+          "traditionalHk": "Tradiční (Hongkong)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Klávesová zkratka"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "Poskytovatel",
+          "description": "Vyberte poskytovatele kompatibilního s OpenAI nebo Anthropic."
+        },
+        "apiFormat": {
+          "title": "Formát API",
+          "description": "Formát požadavku očekávaný vaším vlastním endpointem.",
+          "options": {
+            "openai": "Kompatibilní s OpenAI (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence není na tomto zařízení k dispozici. Vyžaduje Mac s Apple Silicon a macOS Tahoe (26.0) nebo novější a povolené Apple Intelligence v Nastavení systému."
+        },
+        "baseUrl": {
+          "title": "Základní URL",
+          "description": "Základní URL API pro vybraného poskytovatele. Upravitelné je pouze u vlastního poskytovatele.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API klíč",
+          "description": "API klíč pro vybraného poskytovatele.",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Model",
+          "descriptionCustom": "Zadejte identifikátor modelu očekávaný vaším vlastním endpointem.",
+          "descriptionDefault": "Vyberte model dostupný u vybraného poskytovatele.",
+          "placeholderWithOptions": "Vyhledejte nebo vyberte model",
+          "placeholderNoOptions": "Zadejte název modelu",
+          "refreshModels": "Obnovit modely"
+        }
+      },
+      "prompts": {
+        "title": "Prompt",
+        "selectedPrompt": {
+          "title": "Vybraný prompt",
+          "description": "Vyberte šablonu pro zpřesnění přepisu nebo vytvořte novou. V textu promptu použijte ${output} pro vložení zachyceného přepisu."
+        },
+        "noPrompts": "Nejsou k dispozici žádné prompty",
+        "selectPrompt": "Vyberte prompt",
+        "createNew": "Vytvořit nový prompt",
+        "promptLabel": "Název promptu",
+        "promptLabelPlaceholder": "Zadejte název promptu",
+        "promptInstructions": "Instrukce promptu",
+        "promptInstructionsPlaceholder": "Napište instrukce, které se mají spustit po přepisu. Příklad: Zlepšete gramatiku a srozumitelnost následujícího textu: ${output}",
+        "promptTip": "Tip: Použijte <code>${output}</code> pro vložení přepsaného textu do promptu.",
+        "updatePrompt": "Aktualizovat prompt",
+        "deletePrompt": "Smazat prompt",
+        "createPrompt": "Vytvořit prompt",
+        "cancel": "Zrušit",
+        "selectToEdit": "Vyberte výše prompt, abyste zobrazili a upravili jeho podrobnosti.",
+        "createFirst": "Klikněte nahoře na 'Vytvořit nový prompt' a vytvořte svůj první prompt pro následné zpracování."
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Používat Ghost Edit",
+        "description": "Odstraní vycpávková slova, použije opravy jako „pátek, ne, pondělí“ a opraví interpunkci a čísla"
+      },
+      "runsOn": {
+        "label": "Spustit Ghost Edit na",
+        "built_in": "Tento počítač",
+        "own_server": "Váš vlastní server",
+        "provider": "Online služba"
+      },
+      "power": {
+        "label": "Zdroj napájení",
+        "description": "Ghost Edit se při druhém zdroji napájení přeskočí a diktát se vloží tak, jak byl řečen",
+        "any": "Jakékoli napájení",
+        "plugged_in": "Jen při připojení k napájení",
+        "battery": "Jen na baterii"
+      },
+      "test": {
+        "label": "Otestovat Ghost Edit",
+        "description": "Spustí Ghost Edit na text níže s těmito nastaveními",
+        "run": "Vyzkoušet",
+        "running": "Zkouším",
+        "passed": "Úspěšné",
+        "failed": "Neúspěšné",
+        "got": "Výsledek: „{{text}}“ za {{seconds}} s",
+        "sent": "Odesláno: „{{text}}“",
+        "inputLabel": "Text k odeslání",
+        "reset": "Obnovit",
+        "sample": "no takže schůzka je v pátek ne počkej v pondělí ve ve tři",
+        "reason": {
+          "noModel": "Není stažený žádný model Ghost Edit",
+          "downloading": "Model se stále stahuje, hotovo {{percent}} %",
+          "engineFailed": "Modul Ghost Edit se nespustil",
+          "noText": "Model nevrátil žádný text",
+          "timedOut": "Ghost Edit překročil časový limit",
+          "requestFailed": "Server vrátil chybu"
+        }
+      },
+      "models": {
+        "title": "Modely Ghost Edit",
+        "note": "Přesnost porovnává výstup každého modelu s pečlivou ruční úpravou a rychlost říká, jak rychle upraví typické diktování. Skóre je z 10. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
+        "downloadFailed": "Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.",
+        "partial": "{{size}}, staženo {{percent}} %",
+        "accuracyTip": "{{percent}} % slov se liší od pečlivé ruční úpravy",
+        "speedTip": "{{seconds}} s na 30 slov"
+      },
+      "service": {
+        "title": "Služba",
+        "provider": "Služba",
+        "sent": "Vše, co nadiktujete, se pro Ghost Edit odešle na {{name}}.",
+        "sentCustom": "Vše, co nadiktujete, se pro Ghost Edit odešle na výše uvedenou adresu.",
+        "keyPlaceholder": "Vložte svůj klíč"
+      },
+      "server": {
+        "title": "Server",
+        "keyPlaceholder": "Volitelné",
+        "sent": "Vše, co nadiktujete, se pro Ghost Edit odešle na tento server."
+      },
+      "address": "Adresa",
+      "speaks": "Formát API",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "Klíč API",
+      "showKey": "Zobrazit klíč",
+      "hideKey": "Skrýt klíč",
+      "model": "Model",
+      "modelPlaceholder": "Zadejte název modelu",
+      "refresh": "Obnovit modely",
+      "prompt": {
+        "title": "Pokyny",
+        "saved": "Uložené pokyny",
+        "new": "Nový",
+        "newPlaceholder": "Nové pokyny",
+        "name": "Název",
+        "text": "Pokyny",
+        "textPlaceholder": "Řekněte Ghost Edit, jak má diktování upravit",
+        "tip": "Napište ${output} tam, kam má přijít váš diktát.",
+        "builtInPlaceholder": "Vestavěné pokyny se používají, dokud nenapíšete vlastní",
+        "useBuiltIn": "Použít vestavěné",
+        "save": "Uložit",
+        "deleteAsk": "Smazat {{name}}?"
+      },
+      "fail": {
+        "title": "Když je Ghost Edit pomalý nebo selže",
+        "waitUpTo": "Čekat nejvýše",
+        "seconds_one": "{{count}} sekunda",
+        "seconds_other": "{{count}} sekund",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "Při vypršení času",
+        "type_uncleaned": "Napsat původní text",
+        "type_nothing": "Nepsat nic"
+      },
+      "download": {
+        "title": "Stáhnout model Ghost Edit?",
+        "body": "Ghost Edit běží na tomto počítači a potřebuje model. {{name}} má {{size}}."
+      }
+    },
+    "history": {
+      "title": "Historie",
+      "recordings": "Nahrávky",
+      "loading": "Načítání historie…",
+      "empty": "Zatím žádná diktování.",
+      "copyToClipboard": "Kopírovat přepis do schránky",
+      "copyError": "Přepis se nepodařilo zkopírovat do schránky.",
+      "save": "Označte hvězdičkou, aby zůstal, dokud ho nesmažete",
+      "unsave": "Označeno hvězdičkou, proto zůstane, dokud ho nesmažete. Kliknutím hvězdičku odeberete.",
+      "delete": "Smazat záznam",
+      "deleteError": "Nepodařilo se smazat záznam. Zkuste to prosím znovu.",
+      "retranscribe": "Přepsat znovu",
+      "cancelTranscription": "Zrušit přepis",
+      "transcribing": "Přepisuji…",
+      "transcriptionFailed": "Přepis se nezdařil. Zvolte Přepsat znovu a zkuste to znovu.",
+      "transcriptionFailedNoAudio": "Přepis selhal a nebyla uchována žádná nahrávka.",
+      "mediaFiles": "Zvuk a video",
+      "fileUnsupported": "Ze souboru {{name}} se nepodařilo načíst zvuk.",
+      "transcribeFailed": "Přepis se nezdařil. Zkuste to prosím znovu.",
+      "waiting": "Čeká na přepis",
+      "transcribingPercent": "Přepisuji, {{percent}} %",
+      "readingFile": "Načítám soubor…",
+      "showMore": "Zobrazit více",
+      "showLess": "Zobrazit méně",
+      "dropTitle": "Pusťte pro přepis",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "Přehrát",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "Uchovávat nahrávky",
+        "description": "Nahrávky jsou na disku šifrované a po odstranění se nadobro vymažou. Při vypnutí se smažou (označené hvězdičkou zůstanou) a zvuk zůstává jen v paměti.",
+        "off": "Vypnuto (zvuk se nikdy neukládá)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "Hledat diktáty",
+      "noMatches": "Žádný diktát neodpovídá „{{query}}“",
+      "recordingsDescription": "Složka, do které se ukládají nahrávky diktátů",
+      "showRecordingsLabel": "Zobrazit nahrávky ve Finderu"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "Ladění",
+      "logDirectory": {
+        "title": "Protokoly",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "Úroveň logování",
+        "description": "Nastavte úroveň podrobnosti logování"
+      },
+      "liveLogs": {
+        "title": "Živé logy",
+        "description": "Sledujte logy aplikace v reálném čase a diagnostikujte problémy bez otevírání souboru logu. Zobrazují se pouze logy vytvořené, když je tento panel otevřený; respektuje nastavení Úroveň logování výše.",
+        "live": "Živě",
+        "paused": "Pozastaveno",
+        "pause": "Pozastavit",
+        "resume": "Pokračovat",
+        "copied": "Zkopírováno",
+        "lineCount_one": "{{count}} řádek",
+        "lineCount_other": "{{count}} řádků",
+        "empty": "Zatím žádné řádky protokolu."
+      },
+      "updateChecks": {
+        "label": "Automaticky kontrolovat aktualizace",
+        "description": "Automaticky kontrolovat nové verze Ghostwriter",
+        "lockedDescription": "Zakázáno systémovou konfigurací (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Náhled novinek",
+        "description": "Otevřít nejnovější přibalené poznámky k vydání bez označení jako zobrazené",
+        "button": "Zobrazit"
+      },
+      "onboardingPreview": {
+        "title": "Náhled úvodního nastavení",
+        "description": "Prohlédněte si obrazovky úvodního nastavení beze změny oprávnění, modelů nebo stavu dokončení",
+        "exitButton": "Ukončit náhled",
+        "choose": "Vybrat",
+        "screens": {
+          "welcome": "Vítejte",
+          "permissions": "Oprávnění",
+          "model": "Model",
+          "demo": "Ukázka",
+          "try": "Vyzkoušet",
+          "done": "Hotovo"
+        }
+      },
+      "onboardingRun": {
+        "title": "Spustit úvodní nastavení",
+        "description": "Projděte úvodním nastavením doopravdy od začátku: požádá o oprávnění, stáhne modely a uloží vaše volby",
+        "button": "Spustit"
+      },
+      "modelMigration": {
+        "title": "Aktualizovat staré modely",
+        "description": "Nahradí modely ve starém formátu jejich aktuálními verzemi",
+        "button": "Aktualizovat"
+      },
+      "soundTheme": {
+        "label": "Zvukový motiv",
+        "description": "Vyberte zvukový motiv pro odezvu při startu a ukončení nahrávání"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Práh korekce slov",
+        "description": "Jak moc musí slyšené slovo připomínat některé z vašich slov, než se nahradí. Nižší je přísnější."
+      },
+      "historyRetention": {
+        "title": "Uchovávat diktáty",
+        "placeholder": "Vyberte dobu uchování…",
+        "off": "Vypnuto (neukládat diktáty)",
+        "forever": "Navždy",
+        "last": "Posledních {{count}}",
+        "day1": "1 den",
+        "week1": "1 týden",
+        "weeks2": "2 týdny",
+        "month1": "1 měsíc",
+        "months3": "3 měsíce",
+        "year1": "1 rok"
+      },
+      "alwaysOnMicrophone": {
+        "label": "Vždy zapnutý mikrofon",
+        "description": "Nechává mikrofon otevřený, aby diktování začalo okamžitě. macOS po celou dobu zobrazuje indikátor mikrofonu."
+      },
+      "clamshellMicrophone": {
+        "title": "Mikrofon při zavřeném víku",
+        "description": "Mikrofon, který se použije při zavřeném víku notebooku"
+      },
+      "muteWhileRecording": {
+        "label": "Ztlumit ostatní zvuk při nahrávání",
+        "description": "Ztlumit systémový zvuk během nahrávání"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "Pozastavit média při nahrávání",
+        "description": "Pozastaví hudbu a videa, když začnete diktovat, a po skončení je znovu spustí"
+      },
+      "appendTrailingSpace": {
+        "label": "Přidat mezeru po každém diktátu",
+        "description": "Přidat mezeru po vloženém přepisu"
+      },
+      "keyboardImplementation": {
+        "title": "Zpracování klávesnice",
+        "description": "Jak Ghostwriter naslouchá vaší zkratce",
+        "bindingsReset": "Klávesové zkratky byly nekompatibilní a byly obnoveny na výchozí hodnoty",
+        "options": {
+          "tauri": "Systémová zkratka",
+          "native_keys": "Vestavěné",
+          "none": "Vypnuto"
+        }
+      },
+      "pasteDelay": {
+        "title": "Zpoždění vložení (před)",
+        "description": "Čekání před vložením, pro aplikace, které pomalu přebírají fokus"
+      },
+      "pasteDelayAfter": {
+        "title": "Zpoždění vložení (po)",
+        "description": "Čekání před obnovením schránky"
+      },
+      "holdThreshold": {
+        "title": "Práh podržení",
+        "description": "Jak dlouho musí stisk trvat, aby se počítal jako podržení, ne klepnutí"
+      },
+      "reliablePaste": {
+        "title": "Spolehlivé vložení (Beta)",
+        "description": "Ověří, že text dorazil, než se pokračuje"
+      },
+      "recordingBuffer": {
+        "title": "Extra vyrovnávací paměť nahrávání",
+        "description": "Po uvolnění ještě chvíli nahrává, aby se neukrojilo poslední slovo"
+      },
+      "languageDetectionWindow": {
+        "title": "Zvuk pro rozpoznání jazyka",
+        "description": "Kolik řeči se používá k určení jazyka"
+      },
+      "keyboardDiagnostic": {
+        "title": "Diagnostika klávesnice",
+        "description": "10 sekund kontroluje, zda události klávesnice dorazí do Ghostwriter. Zaznamenává se jen počet událostí, nikdy to, které klávesy mačkáte.",
+        "run": "Spustit test",
+        "running": "Naslouchání… několikrát stiskněte svou zkratku (např. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "zapnuto",
+        "disabled": "vypnuto",
+        "holder": "drží ji {{name}} (pid {{pid}})",
+        "holderUnknown": "žádný viditelný držitel",
+        "keyDown": "Stisk klávesy",
+        "keyUp": "Uvolnění klávesy",
+        "flagsChanged": "Modifikátory",
+        "mouse": "Myš",
+        "verdictBlocked": "Secure Input blokuje události kláves, zkratky obsahující běžnou klávesu nemohou fungovat, dokud se to nevyřeší.",
+        "verdictSuspicious": "Dorazily události modifikátorů, ale žádné události kláves, něco klávesy potlačuje, přestože Secure Input hlásí, že je vypnutý. Nahlaste to prosím na GitHubu.",
+        "verdictOk": "Události kláves dorazí do Ghostwriter normálně.",
+        "verdictNoEvents": "Nebyly zachyceny žádné události, stiskli jste během testu nějaké klávesy?",
+        "failed": "Diagnostika selhala: {{error}}"
+      },
+      "groups": {
+        "onboarding": "Úvodní nastavení a aktualizace",
+        "sounds": "Zvuky",
+        "timing": "Psaní a časování",
+        "recording": "Nahrávání",
+        "keyboard": "Klávesnice",
+        "logs": "Protokoly"
+      }
+    },
+    "about": {
+      "title": "O aplikaci",
+      "version": {
+        "title": "Verze",
+        "description": "Aktuální verze Ghostwriter"
+      },
+      "whatsNewUpdates": {
+        "label": "Po aktualizaci ukázat novinky",
+        "description": "Zobrazovat poznámky k vydání po aktualizacích Ghostwriter"
+      },
+      "appDataDirectory": {
+        "title": "Složka s daty aplikace",
+        "description": "Modely, historie a nastavení",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "Poděkování",
+        "ggml": {
+          "title": "Software s otevřeným zdrojovým kódem",
+          "description": "Vysoce výkonné inferenční zpracování modelu automatického rozpoznávání řeči Whisper od OpenAI",
+          "details": "Rozpoznávání řeči vychází z ggml od Georgiho Gerganova a přispěvatelů",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "Narazili jste na problém?",
+        "description": "Otevře předvyplněné hlášení na GitHubu"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "Nová složka",
+      "folderNameLabel": "Název složky",
+      "expandFolder": "Rozbalit {{name}}",
+      "collapseFolder": "Sbalit {{name}}",
+      "deleteFolder": "Smazat složku {{name}}",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "Přesunout do",
+      "moveWord": "Přesunout {{word}} do složky",
+      "notInFolder": "Mimo složku",
+      "select": "Vybrat",
+      "done": "Hotovo",
+      "selectWord": "Vybrat {{word}}",
+      "selectAll": "Vybrat vše",
+      "selectedCount_one": "Vybráno: 1",
+      "selectedCount_other": "Vybráno: {{count}}",
+      "setReplace": "Nastavit nahrazení",
+      "deleteSelected": "Smazat",
+      "deleteSelectedTitle_one": "Smazat 1 slovo?",
+      "deleteSelectedTitle_other": "Smazat {{count}} slov?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "Vždy",
+      "replaceWhenUnsure": "Když si není jistý",
+      "replaceLabel": "Kdy nahrazovat",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "Když si není jistý",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "Učit se z mých úprav",
+      "learnEditsHint": "Když opravíte slovo v Ghost Bar, Ghostwriter si to zapamatuje. Opravíte-li ho dvakrát stejně, bude se odtud opravovat samo.",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "Čísla",
+        "enabled": "Zapisovat čísla číslicemi",
+        "enabledHint": "twenty five se změní na 25",
+        "smallAsWords": "Ponechat jedna až devět slovy",
+        "smallAsWordsHint": "two things, ale 25 people",
+        "ordinals": "Řadové číslovky",
+        "ordinalsHint": "twenty first se změní na 21st",
+        "money": "Peníze",
+        "moneyHint": "twenty dollars fifty se změní na $20.50",
+        "percent": "Procenta",
+        "percentHint": "fifty percent se změní na 50%",
+        "times": "Časy",
+        "timesHint": "three thirty pm se změní na 3:30 PM",
+        "years": "Roky",
+        "yearsHint": "nineteen eighty four se změní na 1984",
+        "phoneNumbers": "Telefonní čísla",
+        "phoneNumbersHint": "five five five one two three four se změní na 555-1234",
+        "thousandsSeparator": "Oddělovač tisíců",
+        "thousandsSeparatorHint": "12,500 místo 12500",
+        "roundLarge": "Miliony slovy",
+        "roundLargeHint": "2 million místo 2,000,000"
+      },
+      "marks": {
+        "title": "Mluvená interpunkce",
+        "say": "Říkat interpunkci",
+        "sayHint": "Řekněte „comma“, „period“, „question mark“ nebo „new line“, případně dejte „quote“ a „unquote“ kolem slov, a znak se napíše. Po slově jako „a“ nebo „the“ zůstane slovem, takže „add a comma“ se nechá beze změny.",
+        "remove": "Odebrat",
+        "lineBreak": "Zalomení řádku",
+        "spacingBefore": "Lepí se na předchozí slovo",
+        "spacingAfter": "Lepí se na následující slovo",
+        "spacingSpaced": "Stojí samostatně",
+        "add": "Přidat vlastní",
+        "dialogTitle": "Přidat mluvený znak",
+        "saidLabel": "Když řeknu",
+        "saidPlaceholder": "smajlík",
+        "typedLabel": "Napsat",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "Mezery",
+        "note": "Vestavěné znaky jsou anglické. Vaše vlastní fungují v libovolném jazyce."
+      },
+      "askTitle": "Ptát se při Nejistotě",
+      "askToggle": "Ptát se při Nejistotě",
+      "askToggleHint": "Když si Ghostwriter není jistý slovem a druhá kontrola s ním souhlasí, pozdrží vložení a zeptá se vás. Vaše odpovědi ho učí, a jakmile slovo zná, přestane se ptát.",
+      "askHowOften": "Jak Často",
+      "askHowOftenHint": "Častěji se ptá na více slov. Méně se ptá jen tehdy, když si je hodně nejistý. U nových nebo změněných mikrofonů se ptá víc, dokud je Ghostwriter nezná.",
+      "askLess": "Méně",
+      "askBalanced": "Vyváženě",
+      "askMore": "Častěji",
+      "askAnswerTime": "Čas na odpověď",
+      "askAnswerTimeHint": "Jak dlouho karta čeká, než ponechá slyšené",
+      "askCardPosition": "Poloha karty",
+      "askCardPositionHint": "Kartu přesunete přetažením. Zůstane tam, kde ji pustíte.",
+      "askPositionMiddle": "Uprostřed",
+      "askPositionPill": "Vedle Ghost Bar",
+      "askPositionLeft": "Poslední poloha",
+      "askPositionInPill": "Nahradí Ghost Bar",
+      "askShowSample": "Zobrazit ukázku",
+      "askCardLimit": "Limit zobrazení karty",
+      "askCardLimitHint": "Pokud se karta do té doby neobjeví, Ghostwriter napíše, co slyšel",
+      "askSeconds": "{{count}} s",
+      "askMinute": "1 min",
+      "learnedStageAsk": "Stále se na ně ptá",
+      "learnedStageSuggest": "Navrhne ho jako první",
+      "learnedStageAuto": "Opraví ho za vás",
+      "learnedChosen": "Vybráno: {{count}}",
+      "learnedRejected": "Odmítnuto: {{count}}",
+      "learnedMics": "Slyšeno na: {{list}}",
+      "learnedApps": "V: {{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Kontroluji aktualizace…",
+    "updateAvailableShort": "Dostupná aktualizace",
+    "upToDate": "Vše aktuální",
+    "updateCheckingDisabled": "Kontrola aktualizací vypnuta",
+    "downloading": "Stahování… {{progress}}%",
+    "installing": "Instalace…",
+    "preparing": "Příprava…",
+    "checkForUpdates": "Zkontrolovat aktualizace",
+    "portableUpdateTitle": "Vyžadována ruční aktualizace",
+    "portableUpdateMessage": "Přenosné instalace nelze aktualizovat automaticky. Níže stáhněte instalátor pro svůj systém, spusťte jej a nainstalujte do stejné složky, vaše složka Data/ (nastavení, modely, nahrávky) zůstane na místě.",
+    "portableUpdateButton": "Stáhnout instalátor",
+    "portableUpdateBrowseMessage": "Přenosné instalace nelze aktualizovat automaticky. Stáhněte nejnovější verzi pro svůj systém z GitHub Releases a nainstalujte ji do stejné složky, vaše složka Data/ (nastavení, modely, nahrávky) zůstane na místě.",
+    "portableUpdateBrowseButton": "Otevřít GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "Novinky v Ghostwriter v{{version}}"
+  },
+  "common": {
+    "choose": "Vybrat",
+    "playbackPosition": "Pozice přehrávání",
+    "resetSetting": "Obnovit výchozí hodnotu: {{setting}}",
+    "loading": "Načítání…",
+    "delete": "Smazat",
+    "close": "Zavřít",
+    "showInFinder": "Zobrazit ve Finderu",
+    "copy": "Kopírovat",
+    "clear": "Vymazat",
+    "noOptionsFound": "Nenalezeny žádné možnosti"
+  },
+  "errors": {
+    "loadDirectory": "Chyba při načítání adresáře: {{error}}",
+    "micPermissionDeniedTitle": "Přístup k mikrofonu byl odepřen",
+    "micPermissionDenied": {
+      "generic": "Přístup k mikrofonu byl odepřen operačním systémem. Povolte prosím přístup k mikrofonu v nastavení systému.",
+      "windows": "Povolte přístup k mikrofonu v Nastavení → Soukromí a zabezpečení → Mikrofon (včetně přístupu desktopových aplikací).",
+      "macos": "Povolte přístup k mikrofonu v Nastavení systému → Soukromí a zabezpečení → Mikrofon.",
+      "linux": "Povolte přístup k mikrofonu v nastavení zvuku nebo soukromí vašeho systému."
+    },
+    "noInputDeviceTitle": "Mikrofon nebyl nalezen",
+    "noInputDevice": "Nebylo detekováno žádné zvukové vstupní zařízení. Připojte mikrofon nebo sluchátka a zkuste to znovu.",
+    "microphoneSilentTitle": "Mikrofon je tichý",
+    "microphoneSilent": "Mikrofon posílá jen ticho. Zkontrolujte, že není ztlumený, nebo vyberte jiný mikrofon v Nastavení.",
+    "recordingFailedTitle": "Nepodařilo se spustit nahrávání",
+    "modelLoadFailed": "Ghostwriter nemohl načíst tento model. Zkuste to znovu nebo vyberte jiný.",
+    "modelLoadFailedTitle": "Nepodařilo se načíst model",
+    "noModelSelected": "Stáhněte nebo vyberte model v Nastavení > Modely.",
+    "noModelSelectedTitle": "Není vybrán žádný model",
+    "modelDownloadFailed": "Stahování selhalo",
+    "pasteFailedTitle": "Vložení textu se nezdařilo",
+    "pasteFailed": "Text nebylo možné vložit do aktivní aplikace.",
+    "pasteBlockedElevatedTitle": "Nelze vložit do aplikace správce",
+    "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Ghostwriter nemůže vkládat. Přepis můžete zkopírovat z Historie.",
+    "postProcessFailedTitle": "Vloženo bez Ghost Edit",
+    "postProcessFailed": "Ghost Edit nedoběhl včas nebo selhal, takže se přepis vložil tak, jak zazněl.",
+    "filePostProcessFailedTitle": "Přepsáno bez Ghost Edit",
+    "filePostProcessFailed": "Ghost Edit nedoběhl včas nebo selhal, takže se přepis uložil tak, jak zazněl.",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit selhal, nic nenapsáno",
+    "cleanupEngineFailedTitle": "Modul Ghost Edit selhal",
+    "cleanupSkippedDownloadingTitle": "Ghost Edit přeskočen, stahování",
+    "micTooQuietTitle": "Mikrofon je příliš tichý",
+    "micClippingTitle": "Mikrofon zkresluje",
+    "fileTranscriptionFailedTitle": "Přepis souboru selhal",
+    "transcriptionFailedTitle": "Přepis selhal",
+    "cleanupSkippedPercent": "Ghost Edit přeskočen: staženo {{percent}} %"
+  },
+  "notices": {
+    "errorOne": "{{n}} chyba",
+    "errorMany": "{{n}} chyby",
+    "warningOne": "{{n}} upozornění",
+    "warningMany": "{{n}} upozornění",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "Jazyk aplikace",
+    "description": "Změňte jazyk rozhraní Ghostwriter"
+  },
+  "theme": {
+    "title": "Vzhled",
+    "description": "Zvolte, zda má Ghostwriter sledovat motiv systému, nebo zůstat světlý či tmavý",
+    "options": {
+      "system": "Systém",
+      "light": "Světlý",
+      "dark": "Tmavý"
+    }
+  },
+  "overlay": {
+    "transcribing": "Přepisuji…",
+    "listening": "Poslouchá",
+    "processing": "Ghost Edit běží…",
+    "loadingModel": "Načítání modelu…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} může blokovat 1 zkratku",
+    "blockedWithCulprit_other": "{{name}} může blokovat {{count}} zkratek",
+    "blockedNoCulprit_one": "macOS dočasně blokuje 1 zkratku",
+    "blockedNoCulprit_other": "macOS dočasně blokuje {{count}} zkratek",
+    "recorderBlockedWithCulprit": "{{name}} může blokovat změny zkratek",
+    "recorderBlockedNoCulprit": "macOS dočasně blokuje změny zkratek",
+    "recorderBlocked": "Zkratky teď nelze nahrát, Secure Input v macOS blokuje události kláves. Nejprve vyřešte upozornění na Secure Input.",
+    "dismiss": "Zavřít"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Token Hugging Face",
+    "intro": "Modely řeči se stahují z Hugging Face. Vložte token s právem čtení; Ghostwriter ho používá jen ke stahování modelů.",
+    "description": "Potřebný ke stažení hlasových modelů. Uložen pouze v tomto počítači.",
+    "test": "Otestovat",
+    "testing": "Testování…",
+    "show": "Zobrazit token",
+    "hide": "Skrýt token",
+    "valid": "Připojeno jako {{name}}",
+    "failed": "Token nebyl přijat: {{reason}}",
+    "required": "Zadejte a otestujte svůj token Hugging Face, abyste mohli stáhnout model",
+    "connect": "Připojit Hugging Face",
+    "getFull": "Získat token na huggingface.co",
+    "connectedAs": "Hugging Face připojen jako {{name}}",
+    "change": "Změnit",
+    "rowLabel": "Přístupový token"
+  },
+  "bugReport": {
+    "title": "Nahlásit chybu",
+    "titleLabel": "Název",
+    "titlePlaceholder": "Stručné shrnutí",
+    "descriptionLabel": "Co se stalo?",
+    "descriptionPlaceholder": "Co jste dělali a co se pokazilo?",
+    "includeDiagnostics": "Zahrnout anonymní diagnostiku",
+    "seeIncluded": "Zobrazit, co je zahrnuto",
+    "privacy": "Nic se neodešle, dokud to neodešlete na GitHubu. Diagnostika nikdy neobsahuje to, co jste nadiktovali.",
+    "continue": "Pokračovat na GitHubu",
+    "loading": "Načítání",
+    "unavailable": "Diagnostika není k dispozici."
+  },
+  "unsure": {
+    "dialogLabel": "Které slovo jste myslel?",
+    "youSaid": "Řekli jste",
+    "didYouMean": "Mysleli jste",
+    "replay": "Přehrát znovu",
+    "playing": "Přehrávání",
+    "close": "Zavřít",
+    "usual": "Obvyklé",
+    "placeholder": "Nebo napište, co jste řekli",
+    "keep": "Ponechat „{{heard}}“",
+    "hearIt": "Přehrát",
+    "use": "Použít",
+    "keyEsc": "esc",
+    "keySpace": "mezerník",
+    "keyReturn": "enter",
+    "guessesLabel": "Možná slova"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Přidat řečový model z Hugging Face",
+      "cleanup": "Přidat model Ghost Edit z Hugging Face"
+    },
+    "description": "Vložte odkaz na model na Hugging Face. Ghostwriter ho zkontroluje, než se cokoli stáhne.",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Odkaz na Hugging Face",
+    "check": "Zkontrolovat",
+    "checking": "Kontroluje se odkaz…",
+    "addAction": "Přidat z Hugging Face…",
+    "files": "Soubory v tomto repozitáři",
+    "recommended": "Doporučeno",
+    "supported": "Podporováno",
+    "notSupported": "Nepodporováno: {{reason}}",
+    "reason": {
+      "not_gguf": "není to soubor modelu",
+      "unknown_architecture": "tento typ modelu tady nemůže běžet",
+      "no_chat_template": "nemá šablonu chatu",
+      "sharded": "je to jedna část rozděleného modelu",
+      "legacy_format": "starší formát souboru",
+      "unreadable": "hlavičku se nepodařilo přečíst"
+    },
+    "fit": {
+      "fits": "Vejde se do tohoto počítače",
+      "tight": "Těsné pro tento počítač",
+      "too_big": "Příliš velký pro tento počítač"
+    },
+    "diskOk": "Dost místa na disku",
+    "diskShort": "Potřebuje {{needed}}, volných {{free}}",
+    "tightWarning": "Tento model zabere většinu paměti počítače a může být pomalý.",
+    "blocked": {
+      "unsupported": "Tento soubor není podporován, proto ho nelze stáhnout.",
+      "tooBig": "Tento model je příliš velký pro paměť tohoto počítače.",
+      "disk": "Pro tento soubor není na disku dost volného místa."
+    },
+    "ready": "Připraveno ke stažení",
+    "acceptTerms": "Přijmout podmínky na Hugging Face",
+    "checkAgain": "Zkontrolovat znovu",
+    "status": {
+      "not_found": "Hugging Face tento model nenajde, nebo ho váš token nevidí.",
+      "needs_token": "Tento model vyžaduje token Hugging Face. Zadejte ho níže.",
+      "needs_terms_accepted": "Tento model nejdřív vyžaduje přijetí podmínek. Přijměte je na Hugging Face s účtem, ke kterému token patří, a zkontrolujte znovu.",
+      "access_pending": "Přístup k tomuto modelu schvaluje jeho vlastník. Požádejte o něj na Hugging Face a po udělení zkontrolujte znovu.",
+      "no_models": "Tento repozitář neobsahuje žádné soubory modelů, které Ghostwriter umí použít."
+    },
+    "error": {
+      "invalid_link": "To není odkaz na Hugging Face. Vložte odkaz na repozitář nebo soubor, nebo vlastník/název.",
+      "unsupported_host": "Fungují jen odkazy na huggingface.co.",
+      "network": "Hugging Face není dostupný. Zkontrolujte připojení.",
+      "timeout": "Hugging Face neodpověděl včas.",
+      "bad_response": "Hugging Face poslal neočekávanou odpověď.",
+      "not_accessible": "Tento model zatím nelze stáhnout. Vyžaduje token nebo přijaté podmínky.",
+      "no_such_file": "Tento soubor už v repozitáři není.",
+      "unsupported": "Ghostwriter tento soubor nespustí.",
+      "too_big_for_memory": "Tento model je příliš velký pro paměť tohoto počítače.",
+      "not_enough_disk": "Není dost volného místa na disku.",
+      "save_failed": "Model se nepodařilo uložit. Zkuste to znovu."
+    },
+    "noScores": "Nehodnoceno: přidáno odkazem"
+  }
+}

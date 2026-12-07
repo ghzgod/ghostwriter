@@ -1,0 +1,131 @@
+# Windows and macOS are checked by the GitHub workflow (.github/workflows/test.yml)
+# because this runner is Linux only.
+#
+# Runs on every push: the same checks as before a commit, plus the Rust tests.
+# The Linux runner keeps its Rust build cache between runs, so only changed
+# crates rebuild.
+name: ci
+
+on:
+  push:
+  workflow_dispatch:
+  # The audio benchmark also runs nightly; the other jobs skip scheduled runs.
+  schedule:
+    - cron: "17 3 * * *"
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    if: github.event_name != 'schedule'
+    runs-on: ghostwriter-linux
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install packages
+        run: bun install --frozen-lockfile
+
+      - name: Format
+        run: bun run format:check
+
+      - name: Lint
+        run: bun run lint
+
+      - name: Types and frontend build
+        run: bun run build
+
+      - name: Translations
+        run: bun run check:translations
+
+      - name: Keyboard tests
+        run: bun run test:keyboard
+
+      - name: Unit tests
+        run: bun run test:unit
+
+      - name: Install Playwright browser
+        run: bunx playwright install chromium
+
+      - name: Playwright tests
+        run: bunx playwright test
+
+      # Each window needs a file in src-tauri/capabilities/ that names it, or
+      # its page gets no IPC and never draws.
+      - name: Window permissions
+        working-directory: src-tauri
+        run: cargo test --locked --lib window_capabilities_check
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --locked --all-targets
+
+      # A release binary built through the path-remap entry point must not
+      # carry the runner's home path, user name or checkout path.
+      - name: Release build path check
+        shell: bash
+        run: |
+          bash scripts/check-binary-paths.sh --self-test
+          bash scripts/release-build.sh --no-bundle
+          targets=()
+          for b in src-tauri/target/release/ghostwriter src-tauri/target/release/ghostwriter.exe; do
+            [ -f "$b" ] && targets+=("$b")
+          done
+          while IFS= read -r f; do targets+=("$f"); done < <(find src-tauri/target/release/build -type f \( -name 'libtranscribe*' -o -name 'libggml*' -o -name 'transcribe*.dll' -o -name 'ggml*.dll' \))
+          [ "${#targets[@]}" -gt 0 ] || { echo "no release binary found" >&2; exit 1; }
+          bash scripts/check-binary-paths.sh "${targets[@]}"
+
+  # Reporting only until the rewrite finishes; drop continue-on-error then.
+  provenance:
+    if: github.event_name != 'schedule'
+    runs-on: ghostwriter-linux
+    continue-on-error: true
+    env:
+      PROVENANCE_BASELINE_URL: ${{ secrets.PROVENANCE_BASELINE_URL }}
+      PROVENANCE_BASELINE_REF: ${{ secrets.PROVENANCE_BASELINE_REF }}
+      PROVENANCE_FORBIDDEN_WORDS: ${{ secrets.PROVENANCE_FORBIDDEN_WORDS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Provenance check
+        run: |
+          if [ -z "$PROVENANCE_BASELINE_URL" ]; then
+            echo "PROVENANCE_BASELINE_URL is not set, skipping the provenance check."
+            exit 0
+          fi
+          python3 scripts/provenance_check.py \
+            --baseline-url "$PROVENANCE_BASELINE_URL" \
+            --baseline-ref "$PROVENANCE_BASELINE_REF"
+
+  # Transcribes the committed and downloaded clips with three models and scores
+  # them against scripts/audio-bench/baseline.json. See scripts/audio-bench/README.md.
+  audio-bench:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    runs-on: ghostwriter-linux
+    timeout-minutes: 120
+    env:
+      GW_BENCH_CACHE: ${{ vars.GW_BENCH_CACHE }}
+      GW_BENCH_OUT: ${{ github.workspace }}/bench-out
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check uv
+        run: command -v uv >/dev/null || python3 -m pip install --user uv
+
+      - name: Audio benchmark
+        run: bash scripts/audio-bench/run_bench.sh
+
+      # Hypotheses and score JSON, kept even when the scorer reports a regression.
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: audio-bench
+          path: bench-out/
+          if-no-files-found: warn

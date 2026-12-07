@@ -1,0 +1,124 @@
+{
+  "voice_code": {
+    "repo": "besimple-ai/voice-code-bench",
+    "revision": "8edfa398aa5575816d940793e4e2b8c6430184da",
+    "metadata": {
+      "file": "data/metadata.jsonl",
+      "sha256": "a69c40387303ea70fe46160239266cdb64b6ad9a68ca160c7e12640b4afb74f5"
+    },
+    "files": [
+      {
+        "file": "data/audio/001.wav",
+        "sha256": "8414fd7e51da0f50b4e73dca357fcfc5d771b14f16b91bb77020fcaa5c3617e6",
+        "audio_id": "contact_routing_001",
+        "duration": 34.92
+      },
+      {
+        "file": "data/audio/007.wav",
+        "sha256": "0dcb23200139bebda9e7697b91c53d72c93d1da45e99a1f43c3b8b49e7b258ee",
+        "audio_id": "contact_routing_007",
+        "duration": 40.62
+      },
+      {
+        "file": "data/audio/019.wav",
+        "sha256": "98a1d64c45584ff4d60c6e2a3dbb7f0bfae3e27fa0e9210b3d33d51971d6e1e3",
+        "audio_id": "contact_routing_019",
+        "duration": 45.06
+      },
+      {
+        "file": "data/audio/259.wav",
+        "sha256": "c3974792217a194f85759de885995384284f5da832c9adf1b1fae48e35d1bb5f",
+        "audio_id": "education_workplace_004",
+        "duration": 41.46
+      },
+      {
+        "file": "data/audio/187.wav",
+        "sha256": "08620f18f2e9744aecfe2ed35728c917d73cb26c683999f9aea67c7096cbe22c",
+        "audio_id": "healthcare_admin_002",
+        "duration": 39.42
+      },
+      {
+        "file": "data/audio/192.wav",
+        "sha256": "03f78f516a48d7600aa70d21cf0b1174f0673e90d2e309ea00b17501b81cea29",
+        "audio_id": "healthcare_admin_007",
+        "duration": 42.6
+      },
+      {
+        "file": "data/audio/198.wav",
+        "sha256": "379506f413113f9c2b6f1f9db3aa20b27dee1b0b646328f3ecc78afbb07953f3",
+        "audio_id": "healthcare_admin_013",
+        "duration": 41.2135
+      },
+      {
+        "file": "data/audio/201.wav",
+        "sha256": "92c2c1c323ed20b65527d3eb115423c4007eaecd067f6c7c93a2c4e97ca95e82",
+        "audio_id": "healthcare_admin_016",
+        "duration": 43.6675
+      },
+      {
+        "file": "data/audio/204.wav",
+        "sha256": "5ee0c4c419f6c9aaaeb6c29005728cef2bcc666fe4b635d32264ae733d7f0052",
+        "audio_id": "healthcare_admin_019",
+        "duration": 40.86
+      },
+      {
+        "file": "data/audio/219.wav",
+        "sha256": "b1d5de434d6fbc2a7e98e69b09735c3232ac542f54434929bcb99b9afa9219c0",
+        "audio_id": "healthcare_admin_034",
+        "duration": 43.98
+      },
+      {
+        "file": "data/audio/221.wav",
+        "sha256": "efafdcf6cde8c292244b5420c10056b9accdd41081f7d00feab4a6e32e415fac",
+        "audio_id": "legal_insurance_government_001",
+        "duration": 36.7935
+      },
+      {
+        "file": "data/audio/047.wav",
+        "sha256": "5df496f5a378369394c561d27039dc922fb2840afc9e6580ed108ce2bd0c8c72",
+        "audio_id": "technical_it_dev_002",
+        "duration": 42.48
+      },
+      {
+        "file": "data/audio/052.wav",
+        "sha256": "e8509bf0086fff5e9d8f973dd81707dff0faf5f6bb003201a747f194fecd3bf9",
+        "audio_id": "technical_it_dev_007",
+        "duration": 38.88
+      },
+      {
+        "file": "data/audio/053.wav",
+        "sha256": "1676e4a03a0ff345a59be4efcc6da3f2721f7ff60e0e033f8674a608baefcc4c",
+        "audio_id": "technical_it_dev_008",
+        "duration": 43.14
+      },
+      {
+        "file": "data/audio/055.wav",
+        "sha256": "f385a317d2c0ae40b21e9d8250fcc5e9d11eeda2f122c524af068351bba6949e",
+        "audio_id": "technical_it_dev_010",
+        "duration": 36.84
+      }
+    ]
+  },
+  "edacc": {
+    "repo": "edinburghcstr/edacc",
+    "revision": "d9ae7bd344f0562b766ec93ee5ce8f2f9568ce66",
+    "file": "data/test-00004-of-00010-806407c9bc68112a.parquet",
+    "sha256": "923dde356508439b93babc65940567d80915ffe34d6fed8dad23e09931388320",
+    "clips": 20,
+    "seed": 20260101
+  },
+  "disfluency": {
+    "repo": "amaai-lab/DisfluencySpeech",
+    "revision": "b7da294fe3a70dd96df6640893f2a5dfc2c87638",
+    "file": "data/test-00000-of-00001.parquet",
+    "sha256": "e78837be393206fc0ae6a0cefb4ec8c942c3e26401640eb8af67cf0dac21b4b0",
+    "clips": 15,
+    "seed": 20260101
+  },
+  "rirs_noises": {
+    "url": "https://www.openslr.org/resources/28/rirs_noises.zip",
+    "sha256": "3b50cfde915b3984738169b4beb341e9f6b8062ae4c2076146c5db71c2c05dc7",
+    "license": "Apache-2.0",
+    "note": "OpenSLR 28"
+  }
+}

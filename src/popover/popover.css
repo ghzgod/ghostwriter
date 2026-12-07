@@ -1,0 +1,14 @@
+/* The popover window is transparent: only the panel and its shadow draw. */
+:root,
+body,
+#root {
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pop-stage {
+  box-sizing: border-box;
+  width: fit-content;
+}
