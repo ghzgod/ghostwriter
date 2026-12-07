@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "检查更新中…",
-    "updateAvailableShort": "有可用更新",
+    "updateTo": "更新到 {{version}}",
     "upToDate": "已是最新版本",
-    "updateCheckingDisabled": "更新检查已禁用",
     "downloading": "下载中… {{progress}}%",
     "installing": "安装中…",
+    "updateFailed": "更新失败",
     "preparing": "准备中…",
     "checkForUpdates": "检查更新",
     "portableUpdateTitle": "需要手动更新",

@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Buscando actualizaciones…",
-    "updateAvailableShort": "Actualización disponible",
+    "updateTo": "Actualizar a {{version}}",
     "upToDate": "Actualizado",
-    "updateCheckingDisabled": "Búsqueda de actualizaciones deshabilitada",
     "downloading": "Descargando… {{progress}}%",
     "installing": "Instalando…",
+    "updateFailed": "Error al actualizar",
     "preparing": "Preparando…",
     "checkForUpdates": "Buscar actualizaciones",
     "portableUpdateTitle": "Actualización manual necesaria",

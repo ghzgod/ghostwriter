@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "अपडेट जांचे जा रहे हैं…",
-    "updateAvailableShort": "अपडेट उपलब्ध है",
+    "updateTo": "{{version}} पर अपडेट करें",
     "upToDate": "अप-टू-डेट",
-    "updateCheckingDisabled": "अपडेट जांच बंद है",
     "downloading": "डाउनलोड हो रहा है… {{progress}}%",
     "installing": "इंस्टॉल हो रहा है…",
+    "updateFailed": "अपडेट विफल रहा",
     "preparing": "तैयारी हो रही है…",
     "checkForUpdates": "अपडेट जांचें",
     "portableUpdateTitle": "मैन्युअल अपडेट ज़रूरी है",

@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Güncellemeler kontrol ediliyor…",
-    "updateAvailableShort": "Güncelleme mevcut",
+    "updateTo": "{{version}} sürümüne güncelle",
     "upToDate": "Güncel",
-    "updateCheckingDisabled": "Güncelleme Kontrolü Devre Dışı",
     "downloading": "İndiriliyor… %{{progress}}",
     "installing": "Yükleniyor…",
+    "updateFailed": "Güncelleme başarısız",
     "preparing": "Hazırlanıyor…",
     "checkForUpdates": "Güncellemeleri kontrol et",
     "portableUpdateTitle": "Manuel güncelleme gerekli",

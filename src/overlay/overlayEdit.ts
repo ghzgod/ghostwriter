@@ -65,3 +65,37 @@ export function placeCaret(el: HTMLElement, spot: CaretSpot) {
   selection?.removeAllRanges();
   selection?.addRange(range);
 }
+
+/** An arrow the Ghost Bar edit box understands. */
+export type EditArrow = "left" | "right" | "up" | "down";
+
+/** The `Selection.modify` arguments that move the caret one step for `key`. */
+export function arrowMove(key: string): {
+  direction: "backward" | "forward";
+  granularity: "character" | "line";
+} | null {
+  switch (key) {
+    case "left":
+    case "ArrowLeft":
+      return { direction: "backward", granularity: "character" };
+    case "right":
+    case "ArrowRight":
+      return { direction: "forward", granularity: "character" };
+    case "up":
+    case "ArrowUp":
+      return { direction: "backward", granularity: "line" };
+    case "down":
+    case "ArrowDown":
+      return { direction: "forward", granularity: "line" };
+    default:
+      return null;
+  }
+}
+
+/** Moves the caret one step for arrow `key`; false when `key` is no arrow. */
+export function moveCaret(key: string): boolean {
+  const move = arrowMove(key);
+  if (!move) return false;
+  window.getSelection()?.modify("move", move.direction, move.granularity);
+  return true;
+}

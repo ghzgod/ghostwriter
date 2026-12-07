@@ -8,11 +8,13 @@ use log::{debug, info};
 use transcribe_cpp::{RunOptions, Transcript};
 
 use super::events::emit_stream_text;
+use super::outcome::chunk_confidences;
 use super::preview::{preview_text, OpenWindow};
 use super::setup::{echoes_vocabulary, RunSetup};
 use super::TranscriptionManager;
 use crate::audio_toolkit::chunking::{join_transcripts, Chunker, ContextDecoder, LiveCuts};
 use crate::audio_toolkit::pauses::{trim_edge_silence, MAX_PAUSE_MS};
+use crate::audio_toolkit::text::word_confidences;
 use crate::engine_supervisor::{CancelMark, EngineError, LoadedInfo};
 use crate::language_detection::Plan;
 use crate::managers::audio::create_detector;
@@ -198,16 +200,39 @@ impl<'a> ChunkedDecode<'a> {
         let decoded_secs = open_audio.len() as f64 / RATE;
         let began = Instant::now();
         let setup = setup_for_preview(self.tm, &self.setup, &mut self.preview_setup, &open_audio);
-        let open =
-            self.tm
-                .decode_preview(self.mark, open_audio, &setup.run_options, &self.model_id);
-        let Ok(open) = open else { return };
+        let (tm, mark, model_id) = (self.tm, self.mark, self.model_id.as_str());
+        let options = &setup.run_options;
+        // A whole open piece is decoded as the final decode will decode it,
+        // with the end of the piece before as context, so the two read alike.
+        let decoded = if start == 0 {
+            self.context.peek(&self.done, open_audio, |ctx, piece| {
+                run_with_context(tm, mark, ctx, piece, options, model_id, true)
+            })
+        } else {
+            tm.decode_preview(mark, open_audio, options, model_id)
+                .map(|t| (t, None))
+        };
+        let Ok((open, joined_prev)) = decoded else {
+            return;
+        };
 
         let settings = get_settings(&self.tm.app_handle);
-        let earlier: Vec<&str> = self.done.iter().map(|t| t.text.as_str()).collect();
-        let committed = preview_text(join_transcripts(&earlier), &settings, setup);
-        let raw_open = self.preview_window.merge(start, &open.text);
-        let tentative = preview_text(raw_open, &settings, setup);
+        let mut earlier: Vec<&str> = self.done.iter().map(|t| t.text.as_str()).collect();
+        if let (Some(text), Some(last)) = (joined_prev.as_deref(), earlier.last_mut()) {
+            *last = text;
+        }
+        let committed = preview_text(
+            join_transcripts(&earlier),
+            &chunk_confidences(&self.done),
+            &settings,
+            setup,
+        );
+        let (raw_open, confidences) = self.preview_window.merge(
+            start,
+            &open.text,
+            &word_confidences(&open.words, &open.tokens),
+        );
+        let tentative = preview_text(raw_open, &confidences, &settings, setup);
         emit_stream_text(&self.tm.app_handle, &committed, &tentative);
         // Word counts only, never the words.
         debug!(
@@ -265,7 +290,7 @@ impl<'a> ChunkedDecode<'a> {
             let began = Instant::now();
             let (tm, mark, model_id) = (self.tm, self.mark, self.model_id.as_str());
             let outcome = self.context.push(&mut self.done, piece, |ctx, piece| {
-                run_with_context(tm, mark, ctx, piece, &options, model_id)
+                run_with_context(tm, mark, ctx, piece, &options, model_id, false)
             });
             match outcome {
                 Ok(()) => {
@@ -294,7 +319,8 @@ impl<'a> ChunkedDecode<'a> {
 /// The silence on each side of the join is cut to half the longest pause a
 /// decode sees, so the cut reads as the pause it was and not as a sentence
 /// end. Each part is capped on its own, so that count is exact. With no
-/// context this is a plain decode.
+/// context this is a plain decode. A `preview` decode runs at low priority
+/// when saving power, as its text only feeds the overlay.
 fn run_with_context(
     tm: &TranscriptionManager,
     mark: CancelMark,
@@ -302,9 +328,13 @@ fn run_with_context(
     chunk: Vec<f32>,
     run_options: &RunOptions,
     model_id: &str,
+    preview: bool,
 ) -> Result<(Transcript, i64), EngineError> {
     if ctx.is_empty() {
-        let plain = tm.decode_run(mark, chunk, run_options, model_id)?;
+        let plain = match preview {
+            true => tm.decode_preview(mark, chunk, run_options, model_id)?,
+            false => tm.decode_run(mark, chunk, run_options, model_id)?,
+        };
         return Ok((plain, 0));
     }
     tm.mark_used();
@@ -313,10 +343,12 @@ fn run_with_context(
     let follow = tm.cap_pauses(tm.trim_join_silence(chunk, true));
     let joined = [lead, follow].concat();
 
-    let mut transcript = tm
-        .engine
-        .transcribe_since(mark, joined, run_options.clone())
-        .inspect_err(|e| tm.note_failed_run(model_id, e))?;
+    let options = run_options.clone();
+    let ran = match preview && crate::helpers::saver::current().saving() {
+        true => tm.engine.transcribe_preview_since(mark, joined, options),
+        false => tm.engine.transcribe_since(mark, joined, options),
+    };
+    let mut transcript = ran.inspect_err(|e| tm.note_failed_run(model_id, e))?;
     if echoes_vocabulary(&transcript.text, &run_options.vocabulary) {
         transcript.text.clear();
         transcript.words.clear();

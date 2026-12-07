@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Söker efter uppdateringar…",
-    "updateAvailableShort": "Uppdatering tillgänglig",
+    "updateTo": "Uppdatera till {{version}}",
     "upToDate": "Uppdaterad",
-    "updateCheckingDisabled": "Uppdateringskontroll inaktiverad",
     "downloading": "Laddar ner… {{progress}}%",
     "installing": "Installerar…",
+    "updateFailed": "Uppdateringen misslyckades",
     "preparing": "Förbereder…",
     "checkForUpdates": "Sök efter uppdateringar",
     "portableUpdateTitle": "Manuell uppdatering krävs",
