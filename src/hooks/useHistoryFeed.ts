@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { events, type HistoryEntry } from "@/bindings";
+
+const PAGE_SIZE = 30;
+
+interface Page {
+  entries: HistoryEntry[];
+  has_more: boolean;
+}
+
+type PageResult =
+  | { status: "ok"; data: Page }
+  | { status: "error"; error: unknown };
+
+interface Options {
+  /** Loads one page of entries older than `cursor` (null for the first page). */
+  fetchPage: (cursor: number | null, limit: number) => Promise<PageResult>;
+  /** Whether a newly added entry belongs on this page. */
+  accepts: (entry: HistoryEntry) => boolean;
+  /** Re-attach the scroll observer when the entry count changes. */
+  reobserveOnGrowth?: boolean;
+  /** When this changes (a search query, say) the list reloads from page 1. */
+  resetKey?: string;
+}
+
+/**
+ * A paged, infinitely scrolling list of history entries that stays in step
+ * with the backend's add, update and delete events.
+ */
+export const useHistoryFeed = ({
+  fetchPage,
+  accepts,
+  reobserveOnGrowth = false,
+  resetKey = "",
+}: Options) => {
+  const [entries, setEntries] = useState<HistoryEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [hasMore, setHasMore] = useState(true);
+  const sentinelRef = useRef<HTMLDivElement>(null);
+  const entriesRef = useRef<HistoryEntry[]>([]);
+  const loadingRef = useRef(false);
+  const fetchRef = useRef(fetchPage);
+  const acceptsRef = useRef(accepts);
+  // Counts first-page loads, so a slow answer for an old query is dropped.
+  const generationRef = useRef(0);
+  fetchRef.current = fetchPage;
+  acceptsRef.current = accepts;
+
+  // Keep ref in sync for use in the IntersectionObserver callback
+  useEffect(() => {
+    entriesRef.current = entries;
+  }, [entries]);
+
+  const loadPage = useCallback(async (cursor?: number, quiet = false) => {
+    const isFirstPage = cursor === undefined;
+    if (!isFirstPage && loadingRef.current) return;
+    loadingRef.current = true;
+    if (isFirstPage) generationRef.current += 1;
+    const generation = generationRef.current;
+    if (isFirstPage && !quiet) setLoading(true);
+    try {
+      const result = await fetchRef.current(cursor ?? null, PAGE_SIZE);
+      if (generation !== generationRef.current) return;
+      if (result.status === "ok") {
+        const { entries: newEntries, has_more } = result.data;
+        setEntries((prev) => {
+          if (isFirstPage) return newEntries;
+          const known = new Set(prev.map((entry) => entry.id));
+          return [...prev, ...newEntries.filter((e) => !known.has(e.id))];
+        });
+        setHasMore(has_more);
+      }
+    } catch (error) {
+      console.error("Failed to load entries:", error);
+    } finally {
+      if (generation === generationRef.current) {
+        setLoading(false);
+        loadingRef.current = false;
+      }
+    }
+  }, []);
+
+  const reload = useCallback(() => {
+    void loadPage();
+  }, [loadPage]);
+
+  // The first run is the initial load; a later change of `resetKey` swaps the
+  // list in place, without flashing the loading line.
+  const firstRun = useRef(true);
+  useEffect(() => {
+    const quiet = !firstRun.current;
+    firstRun.current = false;
+    void loadPage(undefined, quiet);
+  }, [loadPage, resetKey]);
+
+  const count = reobserveOnGrowth ? entries.length : 0;
+  useEffect(() => {
+    if (loading) return;
+    const sentinel = sentinelRef.current;
+    if (!sentinel || !hasMore) return;
+    const observer = new IntersectionObserver(
+      (observed) => {
+        if (observed[0].isIntersecting) {
+          const last = entriesRef.current[entriesRef.current.length - 1];
+          if (last) void loadPage(last.id);
+        }
+      },
+      { threshold: 0 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [loading, hasMore, loadPage, count]);
+
+  useEffect(() => {
+    const unlisten = events.historyUpdatePayload.listen(({ payload }) => {
+      if (payload.action === "added") {
+        if (!acceptsRef.current(payload.entry)) return;
+        setEntries((prev) => [
+          payload.entry,
+          ...prev.filter((entry) => entry.id !== payload.entry.id),
+        ]);
+      } else if (payload.action === "updated") {
+        setEntries((prev) =>
+          prev.map((e) => (e.id === payload.entry.id ? payload.entry : e)),
+        );
+      } else if (payload.action === "deleted") {
+        // Retention pruning removes rows the page still shows. Filtering is
+        // idempotent, so a row already dropped optimistically is unaffected.
+        setEntries((prev) => prev.filter((e) => e.id !== payload.id));
+      }
+      // "toggled" is handled by the optimistic update only.
+    });
+    return () => {
+      unlisten.then((fn) => fn());
+    };
+  }, []);
+
+  return { entries, setEntries, loading, hasMore, sentinelRef, reload };
+};

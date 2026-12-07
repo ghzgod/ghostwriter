@@ -1,0 +1,96 @@
+//! Every window needs a capability file that names it, or its page gets no IPC:
+//! it never receives its events, so it never draws. The Ask When Unsure card
+//! shipped that way, and each question it asked stalled a dictation for 30 s.
+//! The labels are read from the source, so a window added later is checked too.
+
+use regex::Regex;
+use std::collections::BTreeSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.is_dir() {
+            rust_files(&path, out);
+        } else if path.extension().is_some_and(|ext| ext == "rs") {
+            out.push(path);
+        }
+    }
+}
+
+/// The label of every window built in code, plus any declared in
+/// tauri.conf.json. A label held in a constant is read from the constant.
+fn window_labels(root: &Path) -> BTreeSet<String> {
+    let builder = Regex::new(
+        r#"(?:WebviewWindowBuilder|PanelBuilder::<[^>]*>)::new\(\s*[^,]+,\s*("[^"]+"|[A-Za-z_][A-Za-z0-9_:]*)"#,
+    )
+    .unwrap();
+    let mut files = Vec::new();
+    rust_files(&root.join("src"), &mut files);
+
+    let mut labels = BTreeSet::new();
+    for file in files {
+        let text = fs::read_to_string(&file).unwrap();
+        for found in builder.captures_iter(&text) {
+            let arg = &found[1];
+            let label = match arg.strip_prefix('"') {
+                Some(literal) => literal.trim_end_matches('"').to_string(),
+                None => {
+                    let name = arg.rsplit("::").next().unwrap();
+                    let constant =
+                        Regex::new(&format!(r#"const {name}: &str = "([^"]+)""#)).unwrap();
+                    match constant.captures(&text) {
+                        Some(value) => value[1].to_string(),
+                        None => panic!(
+                            "{}: window label {arg} is not a literal or a constant in this file",
+                            file.display()
+                        ),
+                    }
+                }
+            };
+            labels.insert(label);
+        }
+    }
+
+    let conf: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root.join("tauri.conf.json")).unwrap()).unwrap();
+    for window in conf["app"]["windows"].as_array().into_iter().flatten() {
+        labels.insert(window["label"].as_str().unwrap_or("main").to_string());
+    }
+    labels
+}
+
+fn windows_with_a_capability(root: &Path) -> BTreeSet<String> {
+    let mut covered = BTreeSet::new();
+    for entry in fs::read_dir(root.join("capabilities")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "json") {
+            continue;
+        }
+        let json: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        for window in json["windows"].as_array().into_iter().flatten() {
+            covered.insert(window.as_str().unwrap().to_string());
+        }
+    }
+    covered
+}
+
+#[test]
+fn every_window_has_a_capability() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let labels = window_labels(root);
+    // Guards the scan itself: if the builder pattern stops matching, the test
+    // would otherwise pass while checking nothing.
+    for known in ["main", "recording_overlay", "unsure_question"] {
+        assert!(labels.contains(known), "scan missed the {known} window");
+    }
+
+    let covered = windows_with_a_capability(root);
+    let missing: Vec<_> = labels.difference(&covered).collect();
+    assert!(
+        missing.is_empty(),
+        "no file in src-tauri/capabilities/ lists these windows, so their pages get no IPC: {missing:?}"
+    );
+}

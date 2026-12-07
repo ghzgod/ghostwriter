@@ -1,0 +1,294 @@
+/* Ghostwriter colors: every color the app uses comes from here.
+ *
+ * The palette follows the operating system: macOS System Settings tokens,
+ * light and dark, with the accent read live from the OS (CSS `AccentColor`),
+ * falling back to system blue. There is no brand colour of our own.
+ *
+ * Pick by job:
+ *   canvas, sidebar, group      surfaces (window, sidebar, raised rows)
+ *   text, text2, muted          ink
+ *   sep, edge, hover            separators, control borders, hover fill
+ *   accent, accent-fill         selection, switches on, primary buttons, links
+ *   rec, pos, warn, neg         recording, positive, warning, negative
+ *
+ * The legacy `--color-*` names at the bottom are aliases onto these, so older
+ * class names (`bg-wash`, `text-ink-2`, `border-line`) follow the same palette.
+ */
+
+:root {
+  /* Palette source of truth. Each themed color is defined once as a
+     light/dark pair; the active tokens below and the `data-theme` overrides
+     reference these, so a value lives in exactly one place. */
+  --light-canvas: #f2f2f5;
+  --light-sidebar: #e7e7eb;
+  --light-group: #ffffff;
+  --light-sep: rgba(0, 0, 0, 0.09);
+  --light-edge: rgba(0, 0, 0, 0.16);
+  /* Push and pop-up buttons: a filled face with a hairline shadow, no stroke. */
+  --light-control: #ffffff;
+  --light-control-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 0.5px 1.5px rgba(0, 0, 0, 0.16);
+  /* Text fields: the native look, white with a hairline and a faint inset. */
+  --light-field: #ffffff;
+  --light-field-border: rgba(0, 0, 0, 0.18);
+  --light-field-shadow: inset 0 0.5px 1px rgba(0, 0, 0, 0.06);
+  /* Off-state switch track: a hairline so it separates from the card. */
+  --light-switch-off-ring: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  --light-text: #1d1d1f;
+  --light-text2: #6e6e73;
+  --light-muted: #8e8e93;
+  --light-accent-fallback: #007aff;
+  --light-rec: #ff3b30;
+  --light-pos: #248a3d;
+  --light-star: #ffcc00;
+  --light-warn: #b25000;
+  --light-neg: #d70015;
+  /* Scores: the darker system green, orange and red, readable as text on white. */
+  --light-score-good: #1f8138;
+  --light-score-fair: #b25000;
+  --light-score-weak: #b25000;
+  --light-score-poor: #d70015;
+  /* Unfilled score dots: dark enough to read on white. */
+  --light-score-empty: #c7c7cc;
+  --light-group-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
+  --light-hover-mix: 5%;
+  --light-wall: linear-gradient(160deg, #c9d6df, #e9e4da);
+  /* App icon: light look is an accent tile, dark look a dark tile. */
+  --light-icon-tile: var(--accent);
+  --light-icon-ghost: #ffffff;
+  --light-icon-wave: color-mix(in oklab, var(--accent) 72%, #000);
+
+  --dark-canvas: #1c1c1e;
+  --dark-sidebar: #252528;
+  --dark-group: #2c2c2f;
+  --dark-sep: rgba(255, 255, 255, 0.08);
+  --dark-edge: rgba(255, 255, 255, 0.16);
+  --dark-control: rgba(255, 255, 255, 0.15);
+  --dark-control-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
+  --dark-field: rgba(255, 255, 255, 0.05);
+  --dark-field-border: rgba(255, 255, 255, 0.14);
+  --dark-field-shadow: 0 0 #0000;
+  --dark-switch-off-ring: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  --dark-text: #f5f5f7;
+  --dark-text2: #a1a1a6;
+  --dark-muted: #7c7c82;
+  --dark-accent-fallback: #0a84ff;
+  --dark-rec: #ff453a;
+  --dark-pos: #30d158;
+  --dark-star: #ffd60a;
+  --dark-warn: #ff9f0a;
+  --dark-neg: #ff6961;
+  --dark-score-good: #30d158;
+  --dark-score-fair: #ff9f0a;
+  --dark-score-weak: #ff9f0a;
+  --dark-score-poor: #ff453a;
+  --dark-score-empty: var(--dark-edge);
+  --dark-group-shadow: 0 0 0 1px var(--dark-sep);
+  --dark-hover-mix: 7%;
+  --dark-wall: linear-gradient(160deg, #1b2530, #2a2420);
+  --dark-icon-tile: #2c2c2e;
+  --dark-icon-ghost: #f5f5f7;
+  --dark-icon-wave: var(--accent);
+
+  /* Same in light and dark */
+  --on-accent: #ffffff;
+  --color-mid-gray: #808080;
+
+  /* Active palette: light by default, dark through the media query below,
+     or forced by `data-theme` (see the overrides further down). */
+  --canvas: var(--light-canvas);
+  --sidebar: var(--light-sidebar);
+  --group: var(--light-group);
+  --sep: var(--light-sep);
+  --edge: var(--light-edge);
+  --text: var(--light-text);
+  --text2: var(--light-text2);
+  --muted: var(--light-muted);
+  --accent-fallback: var(--light-accent-fallback);
+  --rec: var(--light-rec);
+  --pos: var(--light-pos);
+  --star: var(--light-star);
+  --warn: var(--light-warn);
+  --neg: var(--light-neg);
+  --score-fair: var(--light-score-fair);
+  --score-good: var(--light-score-good);
+  --score-weak: var(--light-score-weak);
+  --score-poor: var(--light-score-poor);
+  --score-empty: var(--light-score-empty);
+  --group-shadow: var(--light-group-shadow);
+  --control: var(--light-control);
+  --control-shadow: var(--light-control-shadow);
+  --field: var(--light-field);
+  --field-border: var(--light-field-border);
+  --field-shadow: var(--light-field-shadow);
+  --switch-off-ring: var(--light-switch-off-ring);
+  --hover-mix: var(--light-hover-mix);
+  --wall: var(--light-wall);
+  --icon-tile: var(--light-icon-tile);
+  --icon-ghost: var(--light-icon-ghost);
+  --icon-wave: var(--light-icon-wave);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: var(--dark-canvas);
+    --sidebar: var(--dark-sidebar);
+    --group: var(--dark-group);
+    --sep: var(--dark-sep);
+    --edge: var(--dark-edge);
+    --text: var(--dark-text);
+    --text2: var(--dark-text2);
+    --muted: var(--dark-muted);
+    --accent-fallback: var(--dark-accent-fallback);
+    --rec: var(--dark-rec);
+    --pos: var(--dark-pos);
+    --star: var(--dark-star);
+    --warn: var(--dark-warn);
+    --neg: var(--dark-neg);
+    --score-fair: var(--dark-score-fair);
+    --score-good: var(--dark-score-good);
+    --score-weak: var(--dark-score-weak);
+    --score-poor: var(--dark-score-poor);
+    --score-empty: var(--dark-score-empty);
+    --group-shadow: var(--dark-group-shadow);
+    --control: var(--dark-control);
+    --control-shadow: var(--dark-control-shadow);
+    --field: var(--dark-field);
+    --field-border: var(--dark-field-border);
+    --field-shadow: var(--dark-field-shadow);
+    --switch-off-ring: var(--dark-switch-off-ring);
+    --hover-mix: var(--dark-hover-mix);
+    --wall: var(--dark-wall);
+    --icon-tile: var(--dark-icon-tile);
+    --icon-ghost: var(--dark-icon-ghost);
+    --icon-wave: var(--dark-icon-wave);
+  }
+}
+
+/*
+ * Explicit theme override, driven by the `theme` setting via
+ * `document.documentElement.dataset.theme`. The attribute selectors win over
+ * the `prefers-color-scheme` query above, so a user can keep Ghostwriter light
+ * or dark regardless of the OS. `system` (or no attribute) leaves the OS in
+ * charge.
+ *
+ * Lives here (not in App.css) so every window that imports the shared palette,
+ * the settings window and the recording overlay alike, honours the override.
+ */
+:root[data-theme="light"] {
+  --canvas: var(--light-canvas);
+  --sidebar: var(--light-sidebar);
+  --group: var(--light-group);
+  --sep: var(--light-sep);
+  --edge: var(--light-edge);
+  --text: var(--light-text);
+  --text2: var(--light-text2);
+  --muted: var(--light-muted);
+  --accent-fallback: var(--light-accent-fallback);
+  --rec: var(--light-rec);
+  --pos: var(--light-pos);
+  --star: var(--light-star);
+  --warn: var(--light-warn);
+  --neg: var(--light-neg);
+  --score-fair: var(--light-score-fair);
+  --score-good: var(--light-score-good);
+  --score-weak: var(--light-score-weak);
+  --score-poor: var(--light-score-poor);
+  --score-empty: var(--light-score-empty);
+  --group-shadow: var(--light-group-shadow);
+  --control: var(--light-control);
+  --control-shadow: var(--light-control-shadow);
+  --field: var(--light-field);
+  --field-border: var(--light-field-border);
+  --field-shadow: var(--light-field-shadow);
+  --switch-off-ring: var(--light-switch-off-ring);
+  --hover-mix: var(--light-hover-mix);
+  --wall: var(--light-wall);
+  --icon-tile: var(--light-icon-tile);
+  --icon-ghost: var(--light-icon-ghost);
+  --icon-wave: var(--light-icon-wave);
+}
+
+:root[data-theme="dark"] {
+  --canvas: var(--dark-canvas);
+  --sidebar: var(--dark-sidebar);
+  --group: var(--dark-group);
+  --sep: var(--dark-sep);
+  --edge: var(--dark-edge);
+  --text: var(--dark-text);
+  --text2: var(--dark-text2);
+  --muted: var(--dark-muted);
+  --accent-fallback: var(--dark-accent-fallback);
+  --rec: var(--dark-rec);
+  --pos: var(--dark-pos);
+  --star: var(--dark-star);
+  --warn: var(--dark-warn);
+  --neg: var(--dark-neg);
+  --score-fair: var(--dark-score-fair);
+  --score-good: var(--dark-score-good);
+  --score-weak: var(--dark-score-weak);
+  --score-poor: var(--dark-score-poor);
+  --score-empty: var(--dark-score-empty);
+  --group-shadow: var(--dark-group-shadow);
+  --control: var(--dark-control);
+  --control-shadow: var(--dark-control-shadow);
+  --field: var(--dark-field);
+  --field-border: var(--dark-field-border);
+  --field-shadow: var(--dark-field-shadow);
+  --switch-off-ring: var(--dark-switch-off-ring);
+  --hover-mix: var(--dark-hover-mix);
+  --wall: var(--dark-wall);
+  --icon-tile: var(--dark-icon-tile);
+  --icon-ghost: var(--dark-icon-ghost);
+  --icon-wave: var(--dark-icon-wave);
+}
+
+/* The accent is the operating system's, read live where the engine supports
+   it; otherwise system blue for the active appearance. */
+:root {
+  --accent: var(--accent-fallback);
+}
+@supports (color: AccentColor) {
+  :root {
+    --accent: AccentColor;
+  }
+}
+
+:root {
+  --accent-fill: var(--accent);
+  --hover: color-mix(in srgb, var(--text) var(--hover-mix), transparent);
+
+  /* Legacy names, aliased onto the palette above. */
+  --color-text: var(--text);
+  --color-background: var(--canvas);
+  --color-logo-primary: var(--accent);
+  --color-background-ui: var(--accent-fill);
+  --color-warning: var(--warn);
+  --color-error: var(--neg);
+  --color-moss: var(--pos);
+  --color-star: var(--star);
+  --color-plum: var(--text);
+  --color-ink-2: var(--text2);
+  --color-ink-3: var(--muted);
+  --color-line-strong: var(--edge);
+  --color-line: var(--sep);
+  --color-wash: var(--hover);
+  --color-plum-pick: color-mix(in srgb, var(--accent) 60%, transparent);
+  --color-plum-faint: color-mix(in srgb, var(--accent) 22%, transparent);
+
+  /* Status tints for the box behind a status color. */
+  --color-moss-wash: color-mix(in srgb, var(--pos) 12%, var(--group));
+  --color-warning-wash: color-mix(in srgb, var(--warn) 12%, var(--group));
+  --color-error-wash: color-mix(in srgb, var(--neg) 12%, var(--group));
+
+  /* Onboarding's drawn desktop: a plain wall, a window, and a dark laptop. */
+  --demo-wallpaper: var(--wall);
+  --color-demo-window: var(--group);
+  --color-demo-lid: #1f1f21;
+  --color-demo-alu-hi: #ececee;
+  --color-demo-alu-lo: #cdcdd1;
+  --demo-pill-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.28);
+}

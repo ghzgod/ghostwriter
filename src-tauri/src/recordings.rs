@@ -1,0 +1,304 @@
+//! Dictation audio at rest.
+//!
+//! Each recording is sealed with its own random 256-bit key (ChaCha20-Poly1305)
+//! and written as `nonce || ciphertext || tag` to a `.gwa` file. The key lives
+//! only in the history database. Erasing a recording destroys that key, which
+//! is what makes the file unrecoverable on SSDs and copy-on-write file systems,
+//! where overwriting in place does not reach the old blocks. The zero-overwrite
+//! of the file is an extra for spinning disks.
+//!
+//! Recordings made before this existed are plain `.wav` files with no key; they
+//! stay readable and are erased by overwrite and removal.
+
+use anyhow::{anyhow, bail, Result};
+use ring::aead::{Aad, LessSafeKey, Nonce, UnboundKey, CHACHA20_POLY1305, NONCE_LEN};
+use ring::rand::{SecureRandom, SystemRandom};
+use std::fs::{self, File, OpenOptions};
+use std::io::{Cursor, Write};
+use std::path::Path;
+use zeroize::Zeroizing;
+
+use crate::audio_toolkit::audio::{read_wav, wav_sample_count, write_wav};
+use crate::settings::HistoryRetention;
+
+/// Extension of an encrypted recording.
+pub const ENCRYPTED_EXT: &str = "gwa";
+
+const KEY_LEN: usize = 32;
+const TAG_LEN: usize = 16;
+
+/// A recording a history entry points at: its file in the recordings folder
+/// and the hex key that opens it (`None` for a plain WAV). Both empty means the
+/// entry has no audio.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct StoredAudio {
+    pub file_name: String,
+    pub key: Option<String>,
+}
+
+impl StoredAudio {
+    /// An entry whose audio was never written.
+    pub fn none() -> Self {
+        Self::default()
+    }
+}
+
+/// Whether a dictation's audio is written to disk at all. A recording never
+/// outlives its entry, so it also needs history to be saving dictations.
+pub fn keep_audio(history: HistoryRetention, recording: HistoryRetention) -> bool {
+    history.saves_dictations() && recording.saves_dictations()
+}
+
+fn new_key() -> Result<Zeroizing<[u8; KEY_LEN]>> {
+    let mut key = Zeroizing::new([0u8; KEY_LEN]);
+    SystemRandom::new()
+        .fill(&mut key[..])
+        .map_err(|_| anyhow!("The system random number generator failed"))?;
+    Ok(key)
+}
+
+fn key_to_hex(key: &[u8; KEY_LEN]) -> String {
+    key.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+fn key_from_hex(hex: &str) -> Result<Zeroizing<[u8; KEY_LEN]>> {
+    if hex.len() != KEY_LEN * 2 || !hex.is_ascii() {
+        bail!("The recording key is malformed");
+    }
+    let mut key = Zeroizing::new([0u8; KEY_LEN]);
+    for (i, byte) in key.iter_mut().enumerate() {
+        *byte = u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16)
+            .map_err(|_| anyhow!("The recording key is malformed"))?;
+    }
+    Ok(key)
+}
+
+fn sealing_key(key: &[u8; KEY_LEN]) -> Result<LessSafeKey> {
+    let unbound = UnboundKey::new(&CHACHA20_POLY1305, key)
+        .map_err(|_| anyhow!("The recording key is unusable"))?;
+    Ok(LessSafeKey::new(unbound))
+}
+
+/// `nonce || ciphertext || tag` of `plaintext` under `key`.
+fn encrypt(key: &[u8; KEY_LEN], plaintext: &[u8]) -> Result<Vec<u8>> {
+    let mut nonce_bytes = [0u8; NONCE_LEN];
+    SystemRandom::new()
+        .fill(&mut nonce_bytes)
+        .map_err(|_| anyhow!("The system random number generator failed"))?;
+    let mut out = Vec::with_capacity(NONCE_LEN + plaintext.len() + TAG_LEN);
+    out.extend_from_slice(&nonce_bytes);
+    out.extend_from_slice(plaintext);
+    let tag = sealing_key(key)?
+        .seal_in_place_separate_tag(
+            Nonce::assume_unique_for_key(nonce_bytes),
+            Aad::empty(),
+            &mut out[NONCE_LEN..],
+        )
+        .map_err(|_| anyhow!("Encrypting the recording failed"))?;
+    out.extend_from_slice(tag.as_ref());
+    Ok(out)
+}
+
+/// The plaintext of `sealed`, or an error when the key is wrong or the file
+/// was changed.
+fn decrypt(key: &[u8; KEY_LEN], sealed: &[u8]) -> Result<Zeroizing<Vec<u8>>> {
+    if sealed.len() < NONCE_LEN + TAG_LEN {
+        bail!("The recording is too short to be valid");
+    }
+    let (nonce, body) = sealed.split_at(NONCE_LEN);
+    let nonce = Nonce::try_assume_unique_for_key(nonce)
+        .map_err(|_| anyhow!("The recording has no valid nonce"))?;
+    let mut buffer = Zeroizing::new(body.to_vec());
+    let plain_len = sealing_key(key)?
+        .open_in_place(nonce, Aad::empty(), &mut buffer)
+        .map_err(|_| anyhow!("The recording could not be decrypted"))?
+        .len();
+    buffer.truncate(plain_len);
+    Ok(buffer)
+}
+
+/// 16 kHz mono 16-bit PCM WAV bytes, the format `save_wav_file` writes.
+fn encode_wav(samples: &[f32]) -> Result<Zeroizing<Vec<u8>>> {
+    let mut cursor = Cursor::new(Vec::with_capacity(44 + samples.len() * 2));
+    write_wav(&mut cursor, samples)?;
+    Ok(Zeroizing::new(cursor.into_inner()))
+}
+
+/// Normalised samples of WAV `bytes`, as `read_wav_samples` reads a file.
+pub fn wav_samples(bytes: &[u8]) -> Result<Vec<f32>> {
+    read_wav(Cursor::new(bytes))
+}
+
+/// Encrypts `samples` into `<stem>.gwa` in `dir` under a new key and checks it
+/// reads back. Written aside and renamed, so a crash never leaves a partial
+/// recording. Nothing but ciphertext reaches the disk.
+pub fn store_recording(dir: &Path, stem: &str, samples: &[f32]) -> Result<StoredAudio> {
+    let key = new_key()?;
+    let sealed = {
+        let wav = encode_wav(samples)?;
+        encrypt(&key, &wav)?
+    };
+    let file_name = format!("{stem}.{ENCRYPTED_EXT}");
+    let path = dir.join(&file_name);
+    let partial = dir.join(format!("{file_name}.partial"));
+    let written = (|| -> Result<()> {
+        let mut file = File::create(&partial)?;
+        file.write_all(&sealed)?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&partial, &path)?;
+        Ok(())
+    })();
+    if let Err(e) = written {
+        let _ = fs::remove_file(&partial);
+        return Err(e);
+    }
+
+    let stored = StoredAudio {
+        file_name,
+        key: Some(key_to_hex(&key)),
+    };
+    let verified = read_recording(&path, stored.key.as_deref())
+        .and_then(|wav| wav_sample_count(Cursor::new(&wav[..])))
+        .and_then(|count| {
+            if count == samples.len() {
+                Ok(())
+            } else {
+                bail!(
+                    "Recording sample count mismatch: expected {}, got {}",
+                    samples.len(),
+                    count
+                )
+            }
+        });
+    if let Err(e) = verified {
+        let _ = erase_file(&path);
+        return Err(e);
+    }
+    Ok(stored)
+}
+
+/// The WAV bytes of the recording at `path`: decrypted with `key`, or read as
+/// is when there is no key (a plain WAV from before encryption).
+pub fn read_recording(path: &Path, key: Option<&str>) -> Result<Zeroizing<Vec<u8>>> {
+    let data = Zeroizing::new(fs::read(path)?);
+    match key {
+        Some(hex) => decrypt(&*key_from_hex(hex)?, &data),
+        None => Ok(data),
+    }
+}
+
+/// Overwrites the file with zeros once, syncs, and removes it. A missing file
+/// is not an error. Best effort on top of destroying the key: it cannot reach
+/// blocks an SSD or a snapshot kept.
+pub fn erase_file(path: &Path) -> std::io::Result<()> {
+    let len = match fs::metadata(path) {
+        Ok(meta) => meta.len(),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
+        Err(e) => return Err(e),
+    };
+    let overwritten = (|| -> std::io::Result<()> {
+        let mut file = OpenOptions::new().write(true).open(path)?;
+        let zeros = [0u8; 64 * 1024];
+        let mut left = len;
+        while left > 0 {
+            let n = left.min(zeros.len() as u64) as usize;
+            file.write_all(&zeros[..n])?;
+            left -= n as u64;
+        }
+        file.sync_all()
+    })();
+    // Removed even when the overwrite failed (a read-only file, say).
+    let removed = fs::remove_file(path);
+    overwritten.and(removed)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use HistoryRetention::*;
+
+    fn samples() -> Vec<f32> {
+        (0..1600).map(|i| (i as f32 / 1600.0) - 0.5).collect()
+    }
+
+    #[test]
+    fn encrypt_then_decrypt_returns_the_plaintext() {
+        let key = new_key().unwrap();
+        let sealed = encrypt(&key, b"hello recording").unwrap();
+        assert_eq!(sealed.len(), NONCE_LEN + 15 + TAG_LEN);
+        assert!(!sealed.windows(15).any(|w| w == b"hello recording"));
+        assert_eq!(&**decrypt(&key, &sealed).unwrap(), b"hello recording");
+    }
+
+    #[test]
+    fn a_wrong_key_or_a_changed_file_fails_to_decrypt() {
+        let key = new_key().unwrap();
+        let other = new_key().unwrap();
+        let mut sealed = encrypt(&key, b"secret").unwrap();
+        assert!(decrypt(&other, &sealed).is_err());
+        let last = sealed.len() - 1;
+        sealed[last] ^= 1;
+        assert!(decrypt(&key, &sealed).is_err());
+        assert!(decrypt(&key, &[0u8; 5]).is_err());
+    }
+
+    #[test]
+    fn keys_round_trip_as_hex_and_reject_garbage() {
+        let key = new_key().unwrap();
+        let hex = key_to_hex(&key);
+        assert_eq!(hex.len(), 64);
+        assert_eq!(*key_from_hex(&hex).unwrap(), *key);
+        assert!(key_from_hex("abc").is_err());
+        assert!(key_from_hex(&"zz".repeat(32)).is_err());
+    }
+
+    #[test]
+    fn a_stored_recording_reads_back_as_the_same_audio() {
+        let dir = tempfile::tempdir().unwrap();
+        let stored = store_recording(dir.path(), "ghostwriter-1", &samples()).unwrap();
+        assert_eq!(stored.file_name, "ghostwriter-1.gwa");
+        let path = dir.path().join(&stored.file_name);
+
+        let on_disk = fs::read(&path).unwrap();
+        assert!(!on_disk.starts_with(b"RIFF"), "the file is ciphertext");
+        let wav = read_recording(&path, stored.key.as_deref()).unwrap();
+        assert!(wav.starts_with(b"RIFF"));
+        let back = wav_samples(&wav).unwrap();
+        assert_eq!(back.len(), 1600);
+        assert!((back[0] - samples()[0]).abs() < 1e-3);
+        // No partial file is left beside it.
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+
+        let wrong = key_to_hex(&new_key().unwrap());
+        assert!(read_recording(&path, Some(&wrong)).is_err());
+    }
+
+    #[test]
+    fn a_plain_wav_reads_without_a_key() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("old.wav");
+        crate::audio_toolkit::save_wav_file(&path, &samples()).unwrap();
+        let wav = read_recording(&path, None).unwrap();
+        assert_eq!(wav_samples(&wav).unwrap().len(), 1600);
+    }
+
+    #[test]
+    fn erasing_a_file_removes_it_and_a_missing_file_is_fine() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.gwa");
+        fs::write(&path, vec![7u8; 200_000]).unwrap();
+        erase_file(&path).unwrap();
+        assert!(!path.exists());
+        erase_file(&path).unwrap();
+    }
+
+    #[test]
+    fn audio_is_written_only_when_history_and_recordings_both_keep() {
+        assert!(keep_audio(Last5, Last5));
+        assert!(keep_audio(Forever, Month1));
+        assert!(!keep_audio(Last5, Off), "recordings off");
+        assert!(!keep_audio(Off, Forever), "history off");
+        assert!(!keep_audio(Off, Off));
+    }
+}

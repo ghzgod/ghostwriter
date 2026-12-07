@@ -1,0 +1,1126 @@
+import { test, expect, type Page } from "@playwright/test";
+import {
+  collectErrors,
+  emitTauriEvent,
+  installTauriMock,
+  tauriCalls,
+  waitForListener,
+} from "./tauriMock";
+
+const sidebarItem = (page: Page, label: string) =>
+  page.locator(`p[title="${label}"]`);
+
+const heading = (page: Page, name: string) =>
+  page.getByRole("heading", { name, exact: true });
+
+interface Section {
+  label: string;
+  settings?: Record<string, unknown>;
+  /** A heading or control that only this section renders. */
+  expectVisible: (page: Page) => ReturnType<Page["locator"]>;
+}
+
+const SECTIONS: Section[] = [
+  { label: "General", expectVisible: (p) => heading(p, "General") },
+  { label: "History", expectVisible: (p) => heading(p, "History") },
+  {
+    label: "Transcribe Files",
+    expectVisible: (p) => p.getByRole("button", { name: "Choose Files" }),
+  },
+  { label: "Dictionary", expectVisible: (p) => heading(p, "Dictionary") },
+  { label: "Models", expectVisible: (p) => heading(p, "Models") },
+  { label: "Advanced", expectVisible: (p) => heading(p, "Typing") },
+  {
+    label: "Ghost Edit",
+    settings: { post_process_enabled: true },
+    expectVisible: (p) => heading(p, "Ghost Edit"),
+  },
+  {
+    label: "Debug",
+    settings: { debug_mode: true },
+    expectVisible: (p) => heading(p, "Debug"),
+  },
+  { label: "About", expectVisible: (p) => heading(p, "About") },
+];
+
+test.describe("settings sections render", () => {
+  for (const section of SECTIONS) {
+    test(`${section.label} opens without console errors`, async ({ page }) => {
+      const errors = collectErrors(page);
+      await installTauriMock(page, { settings: section.settings });
+      await page.goto("/");
+
+      const item = sidebarItem(page, section.label);
+      await expect(item).toBeVisible();
+      await item.click();
+
+      await expect(section.expectVisible(page).first()).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("sidebar always lists Ghost Edit and hides Debug until it is on", async ({
+    page,
+  }) => {
+    await installTauriMock(page);
+    await page.goto("/");
+    await expect(sidebarItem(page, "General")).toBeVisible();
+    await expect(sidebarItem(page, "Ghost Edit")).toBeVisible();
+    await expect(sidebarItem(page, "Debug")).toHaveCount(0);
+  });
+});
+
+test.describe("keep a copy on the clipboard", () => {
+  const toggle = (page: Page) =>
+    page
+      .locator("div", { hasText: /^Keep a copy on the clipboard/ })
+      .getByRole("checkbox")
+      .first();
+
+  test("is a switch in Advanced Typing, off by default, and not in General", async ({
+    page,
+  }) => {
+    await installTauriMock(page);
+    await page.goto("/");
+    await expect(page.getByText("Keep a copy on the clipboard")).toHaveCount(0);
+
+    await sidebarItem(page, "Advanced").click();
+    await expect(heading(page, "Typing")).toBeVisible();
+    await expect(page.getByText("Keep a copy on the clipboard")).toBeVisible();
+    await expect(toggle(page)).not.toBeChecked();
+    await expect(page.getByText("Clipboard Handling")).toHaveCount(0);
+  });
+
+  test("turning it on sends copy_to_clipboard to the backend", async ({
+    page,
+  }) => {
+    await installTauriMock(page);
+    await page.goto("/");
+    await sidebarItem(page, "Advanced").click();
+    await toggle(page).check({ force: true });
+    await expect(toggle(page)).toBeChecked();
+
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).find(
+          (c) => c.cmd === "change_clipboard_handling_setting",
+        ),
+      )
+      .toEqual({
+        cmd: "change_clipboard_handling_setting",
+        args: { handling: "copy_to_clipboard" },
+      });
+  });
+
+  test("reads as on when the saved setting is copy_to_clipboard", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { clipboard_handling: "copy_to_clipboard" },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Advanced").click();
+    await expect(toggle(page)).toBeChecked();
+  });
+});
+
+test.describe("when you close the window", () => {
+  test("renders in General and choosing Quit sends close_window_action", async ({
+    page,
+  }) => {
+    await installTauriMock(page);
+    await page.goto("/");
+    await sidebarItem(page, "General").click();
+    await expect(page.getByText("When You Close the Window")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /Keep Running in the System Tray/ }),
+    ).toBeVisible();
+
+    // The menu closes on any scroll, so bring the button into view first;
+    // otherwise the scroll Playwright makes to reach it lands after the click.
+    const trigger = page.getByRole("button", {
+      name: /Keep Running in the System Tray/,
+    });
+    await trigger.scrollIntoViewIfNeeded();
+    await page.evaluate(
+      () => new Promise((r) => requestAnimationFrame(() => r(null))),
+    );
+    await trigger.click();
+    const quit = page.getByRole("button", { name: "Quit Ghostwriter" });
+    await expect(quit).toBeVisible();
+    await quit.dispatchEvent("click");
+
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).find(
+          (c) => c.cmd === "change_close_window_action_setting",
+        ),
+      )
+      .toEqual({
+        cmd: "change_close_window_action_setting",
+        args: { action: "quit" },
+      });
+  });
+});
+
+test.describe("power saving", () => {
+  test("renders in General with the status glyph and choosing Off sends the setting", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      commands: {
+        get_power_state: {
+          has_battery: true,
+          on_battery: true,
+          battery_percent: 60,
+          os_saver: false,
+          tier: "battery",
+        },
+      },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "General").click();
+    await expect(page.getByText("Power Saving", { exact: true })).toBeVisible();
+    // The state is a glyph beside the title that names itself, not a line of text.
+    await expect(
+      page.getByRole("img", { name: "On battery, saving power", exact: true }),
+    ).toBeVisible();
+    await expect(page.getByText("Right now", { exact: false })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Automatic" }).click();
+    await page
+      .getByRole("button", { name: "Off", exact: true })
+      .last()
+      .dispatchEvent("click");
+
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).find(
+          (c) => c.cmd === "change_power_saving_setting",
+        ),
+      )
+      .toEqual({
+        cmd: "change_power_saving_setting",
+        args: { mode: "off" },
+      });
+  });
+});
+
+test.describe("Ghost Edit asks before downloading a model", () => {
+  const model = (id: string, extra: Record<string, unknown> = {}) => ({
+    id,
+    name: id,
+    size: 500_000_000,
+    downloaded: false,
+    downloading: false,
+    partial_progress: null,
+    error: null,
+    accuracy_error_pct: 5,
+    hard_failures: 0,
+    ms_30_words: 400,
+    license: "MIT",
+    is_default: false,
+    in_use: false,
+    ...extra,
+  });
+
+  const downloads = async (page: Page) =>
+    (await tauriCalls(page)).filter((c) => c.cmd === "download_cleanup_model");
+
+  const enableCalls = async (page: Page) =>
+    (await tauriCalls(page)).filter(
+      (c) => c.cmd === "change_post_process_enabled_setting",
+    );
+
+  const open = async (
+    page: Page,
+    models: unknown[],
+    settings: Record<string, unknown> = {},
+  ) => {
+    await installTauriMock(page, {
+      commands: { get_cleanup_models: models },
+      settings: {
+        post_process_enabled: false,
+        cleanup_runs_on: "built_in",
+        ...settings,
+      },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Ghost Edit").click();
+    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+  };
+
+  const toggle = (page: Page) =>
+    page.getByRole("checkbox").first().click({ force: true });
+
+  const dialog = (page: Page) =>
+    page.getByRole("dialog", { name: "Download a Ghost Edit model?" });
+
+  const none = () => [model("small"), model("big", { is_default: true })];
+
+  test("with no model downloaded it opens the dialog and starts nothing", async ({
+    page,
+  }) => {
+    await open(page, none());
+    await toggle(page);
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page)).toContainText(
+      "Ghost Edit runs on this computer and needs a model. big is",
+    );
+    expect(await downloads(page)).toEqual([]);
+  });
+
+  test("Cancel leaves it off and starts no download", async ({ page }) => {
+    await open(page, none());
+    await toggle(page);
+    await dialog(page).getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog(page)).toHaveCount(0);
+    await page.waitForTimeout(300);
+    expect(await downloads(page)).toEqual([]);
+    expect(await enableCalls(page)).toEqual([]);
+  });
+
+  test("Download turns it on and starts exactly one download", async ({
+    page,
+  }) => {
+    await open(page, none());
+    await toggle(page);
+    await dialog(page).getByRole("button", { name: "Download" }).click();
+    await expect
+      .poll(async () => await downloads(page))
+      .toEqual([{ cmd: "download_cleanup_model", args: { modelId: "big" } }]);
+    expect((await enableCalls(page)).length).toBe(1);
+  });
+
+  test("with a model downloaded it turns on with no dialog", async ({
+    page,
+  }) => {
+    await open(page, [
+      model("small"),
+      model("big", { is_default: true, downloaded: true, in_use: true }),
+    ]);
+    await toggle(page);
+    await expect.poll(async () => (await enableCalls(page)).length).toBe(1);
+    await expect(dialog(page)).toHaveCount(0);
+    expect(await downloads(page)).toEqual([]);
+  });
+
+  test("with a download already running it turns on with no dialog", async ({
+    page,
+  }) => {
+    await open(page, [
+      model("small"),
+      model("big", { is_default: true, downloading: true }),
+    ]);
+    await toggle(page);
+    await expect.poll(async () => (await enableCalls(page)).length).toBe(1);
+    await expect(dialog(page)).toHaveCount(0);
+    expect(await downloads(page)).toEqual([]);
+  });
+
+  test("Download on a row shows progress at once and no error", async ({
+    page,
+  }) => {
+    await open(page, none(), { post_process_enabled: true });
+    await waitForListener(page, "cleanup-download-progress");
+    const row = page.locator('[data-row="big"]');
+    await row.getByRole("button", { name: "Download" }).click();
+    await expect(row.getByRole("progressbar")).toBeVisible();
+    await emitTauriEvent(page, "cleanup-download-progress", {
+      model_id: "big",
+      downloaded: 210_000_000,
+      total: 500_000_000,
+      percentage: 42,
+      bytes_per_sec: null,
+    });
+    await expect(row).toContainText("42%");
+    await expect(page.getByText("already downloading")).toHaveCount(0);
+  });
+});
+
+const SAMPLE = "um so the the meeting is on friday no wait monday at three";
+
+test.describe("Test cleanup row", () => {
+  const run = async (page: Page, result: unknown) => {
+    await installTauriMock(page, {
+      commands: { test_cleanup: result, get_cleanup_models: [] },
+      settings: { post_process_enabled: true, cleanup_runs_on: "built_in" },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Ghost Edit").click();
+    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+    await page.getByRole("button", { name: "Test", exact: true }).click();
+  };
+
+  test("shows Passed with the cleaned output", async ({ page }) => {
+    await run(page, {
+      ok: true,
+      output: "So the meeting is on Monday at 3.",
+      failure: null,
+      ms: 400,
+    });
+    await expect(page.getByTestId("cleanup-test-status")).toHaveText("Passed");
+    await expect(page.getByTestId("cleanup-test-got")).toHaveText(
+      "Got: “So the meeting is on Monday at 3.” in 0.4 s",
+    );
+    await expect(page.getByTestId("cleanup-test-sent")).toHaveText(
+      `Sent: “${SAMPLE}”`,
+    );
+  });
+
+  test("sends the edited text, and clears the result when it changes", async ({
+    page,
+  }) => {
+    await run(page, {
+      ok: true,
+      output: "Hello.",
+      failure: null,
+      ms: 1234,
+    });
+    const input = page.getByRole("textbox", { name: "Text to send" });
+    await expect(input).toHaveValue(SAMPLE);
+    await expect(page.getByTestId("cleanup-test-got")).toHaveText(
+      "Got: “Hello.” in 1.2 s",
+    );
+    await expect(page.getByRole("button", { name: "Reset" })).toHaveCount(0);
+
+    await input.fill("  uh hello there  ");
+    await expect(page.getByTestId("cleanup-test-result")).toHaveCount(0);
+    await expect(page.getByTestId("cleanup-test-status")).toHaveText("");
+    await expect(page.getByRole("button", { name: "Reset" })).toBeVisible();
+
+    await input.press("Enter");
+    await expect(page.getByTestId("cleanup-test-sent")).toHaveText(
+      "Sent: “uh hello there”",
+    );
+    const calls = await tauriCalls(page);
+    const last = calls.filter((c) => c.cmd === "test_cleanup").pop();
+    expect(last?.args).toEqual({ text: "  uh hello there  " });
+
+    await input.fill("changed again");
+    await expect(page.getByTestId("cleanup-test-result")).toHaveCount(0);
+    await page.getByRole("button", { name: "Reset" }).click();
+    await expect(input).toHaveValue(SAMPLE);
+    await expect(page.getByRole("button", { name: "Reset" })).toHaveCount(0);
+  });
+
+  test("shows Failed with the reason", async ({ page }) => {
+    await run(page, {
+      ok: false,
+      output: "",
+      failure: { kind: "downloading", message: "", percent: 42 },
+      ms: 0,
+    });
+    await expect(page.getByTestId("cleanup-test-sent")).toHaveText(
+      `Sent: “${SAMPLE}”`,
+    );
+    await expect(page.getByTestId("cleanup-test-status")).toHaveText("Failed");
+    await expect(
+      page.getByText("The model is still downloading, 42% done"),
+    ).toBeVisible();
+  });
+
+  test("shows Failed when the model sent no text", async ({ page }) => {
+    await run(page, {
+      ok: false,
+      output: "",
+      failure: { kind: "no_text", message: "", percent: null },
+      ms: 10,
+    });
+    await expect(page.getByTestId("cleanup-test-status")).toHaveText("Failed");
+    await expect(page.getByText("The model sent back no text")).toBeVisible();
+  });
+});
+
+test.describe("Ghost Edit power row", () => {
+  const power = (has_battery: boolean) => ({
+    has_battery,
+    on_battery: false,
+    battery_percent: has_battery ? 90 : null,
+    os_saver: false,
+    tier: "full",
+  });
+
+  const open = async (
+    page: Page,
+    runsOn: string,
+    hasBattery: boolean,
+    extra: Record<string, unknown> = {},
+  ) => {
+    await installTauriMock(page, {
+      commands: {
+        get_power_state: power(hasBattery),
+        get_cleanup_models: [],
+        fetch_cleanup_server_models: [],
+        fetch_post_process_models: [],
+        change_cleanup_power_setting: null,
+      },
+      settings: {
+        post_process_enabled: true,
+        cleanup_runs_on: runsOn,
+        ...extra,
+      },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Ghost Edit").click();
+    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+    // The Run Ghost Edit On row is always there, so the page has settled.
+    await expect(
+      page.getByText("Run Ghost Edit On", { exact: true }),
+    ).toBeVisible();
+  };
+
+  const row = (page: Page) => page.getByText("Power Source", { exact: true });
+
+  test("shows with this computer on a laptop, defaulting to Any power", async ({
+    page,
+  }) => {
+    await open(page, "built_in", true);
+    await expect(row(page)).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Any Power", exact: true }),
+    ).toBeVisible();
+  });
+
+  test("is hidden on a desktop", async ({ page }) => {
+    await open(page, "built_in", false);
+    await expect(row(page)).toHaveCount(0);
+  });
+
+  test("is hidden for your own server", async ({ page }) => {
+    await open(page, "own_server", true);
+    await expect(row(page)).toHaveCount(0);
+  });
+
+  test("is hidden for an online service", async ({ page }) => {
+    await open(page, "provider", true, {
+      post_process_provider_id: "custom",
+      post_process_providers: [
+        {
+          id: "custom",
+          label: "Custom",
+          base_url: "http://localhost:1234/v1",
+          allow_base_url_edit: true,
+          api_format: "openai",
+        },
+      ],
+      post_process_models: { custom: "local-model" },
+      post_process_prompts: [
+        { id: "p", name: "Improve", prompt: "Clean up:\n${output}" },
+      ],
+      post_process_selected_prompt_id: "p",
+    });
+    await expect(row(page)).toHaveCount(0);
+  });
+
+  test("choosing an option calls the update command", async ({ page }) => {
+    await open(page, "built_in", true);
+    await page.getByRole("button", { name: "Any Power", exact: true }).click();
+    await expect(
+      page.getByRole("button", { name: "Plugged in Only" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Battery only" }).click();
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).filter(
+          (c) => c.cmd === "change_cleanup_power_setting",
+        ),
+      )
+      .toEqual([
+        { cmd: "change_cleanup_power_setting", args: { power: "battery" } },
+      ]);
+  });
+
+  test("shows the saved choice", async ({ page }) => {
+    await open(page, "built_in", true, { cleanup_power: "plugged_in" });
+    await expect(
+      page.getByRole("button", { name: "Plugged in Only", exact: true }),
+    ).toBeVisible();
+  });
+});
+
+test.describe("Models: Scores for", () => {
+  test("adds a language from the dropdown and scores for it", async ({
+    page,
+  }) => {
+    await installTauriMock(page, { settings: { spoken_languages: ["en"] } });
+    await page.goto("/");
+    await sidebarItem(page, "Models").click();
+    await expect(heading(page, "Models")).toBeVisible();
+
+    await page.getByRole("button", { name: "English (US)" }).first().click();
+    await expect(
+      page.getByRole("button", { name: "English (US)" }).nth(1),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Add Language…" }).click();
+
+    await page
+      .getByRole("textbox", { name: "Search languages" })
+      .fill("Spanish");
+    await page
+      .getByRole("button", { name: /Spanish/ })
+      .first()
+      .click();
+
+    await expect(
+      page
+        .locator("button[aria-expanded]")
+        .filter({ hasText: "Spanish (Latin America)" }),
+    ).toBeVisible();
+    await expect
+      .poll(
+        async () =>
+          (await tauriCalls(page)).find(
+            (c) => c.cmd === "change_spoken_languages_setting",
+          )?.args,
+      )
+      .toEqual({ languages: ["en", "es"] });
+  });
+});
+
+test.describe("Dictionary: Ask when unsure", () => {
+  const openDictionary = async (
+    page: Page,
+    options: Parameters<typeof installTauriMock>[1] = {},
+  ) => {
+    // Most tests here need the feature on; it ships off.
+    await installTauriMock(page, {
+      ...options,
+      settings: { ask_when_unsure: true, ...options.settings },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Dictionary").click();
+    await expect(heading(page, "Dictionary")).toBeVisible();
+  };
+
+  test("is off on a fresh install", async ({ page }) => {
+    await installTauriMock(page);
+    await page.goto("/");
+    await sidebarItem(page, "Dictionary").click();
+    await expect(
+      page.getByRole("checkbox", { name: "Ask when unsure" }),
+    ).not.toBeChecked();
+  });
+
+  test("shows the group first, with the toggle and How Often", async ({
+    page,
+  }) => {
+    await openDictionary(page);
+    await expect(page.getByText("Ask when unsure").first()).toBeVisible();
+    await expect(
+      page.getByRole("checkbox", { name: "Ask when unsure" }),
+    ).toBeChecked();
+    await expect(page.getByText("How Often")).toBeVisible();
+    await expect(page.getByRole("button", { name: /Balanced/ })).toBeEnabled();
+  });
+
+  test("How Often is disabled while the toggle is off", async ({ page }) => {
+    await openDictionary(page, { settings: { ask_when_unsure: false } });
+    await expect(
+      page.getByRole("checkbox", { name: "Ask when unsure" }),
+    ).not.toBeChecked();
+    await expect(page.getByRole("button", { name: /Balanced/ })).toBeDisabled();
+  });
+
+  test("shows Answer Time, Card Position and Card Load Limit with their values", async ({
+    page,
+  }) => {
+    await openDictionary(page);
+    await expect(page.getByText("Answer Time")).toBeVisible();
+    await expect(page.getByText("Card Position")).toBeVisible();
+    await expect(page.getByText("Card Load Limit")).toBeVisible();
+    await expect(page.getByRole("button", { name: /30 s/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /Centered/ })).toBeEnabled();
+    await expect(page.getByRole("button", { name: /2 s/ })).toBeEnabled();
+    await expect(
+      page.getByRole("button", { name: "Show Sample" }),
+    ).toBeEnabled();
+  });
+
+  test("with the toggle off, timing rows are disabled but the card can still be previewed and placed", async ({
+    page,
+  }) => {
+    await openDictionary(page, { settings: { ask_when_unsure: false } });
+    await expect(page.getByRole("button", { name: /30 s/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /2 s/ })).toBeDisabled();
+    await expect(page.getByRole("button", { name: /Centered/ })).toBeEnabled();
+    await page.getByRole("button", { name: "Show Sample" }).click();
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).filter(
+          (c) => c.cmd === "show_sample_unsure_question",
+        ),
+      )
+      .toHaveLength(1);
+  });
+
+  // The open pop-up menu is drawn in a portal, as buttons.
+  const menuItems = (page: Page) =>
+    page.locator("div.fixed.z-\\[60\\] > button");
+
+  test("the pop-ups offer the allowed values and write them", async ({
+    page,
+  }) => {
+    await openDictionary(page);
+    const calls = async (cmd: string) =>
+      (await tauriCalls(page)).filter((c) => c.cmd === cmd).map((c) => c.args);
+
+    await page.getByRole("button", { name: /30 s/ }).click();
+    await expect(menuItems(page)).toHaveText(["10 s", "20 s", "30 s", "1 min"]);
+    await menuItems(page).filter({ hasText: "1 min" }).click();
+    await expect
+      .poll(() => calls("change_unsure_answer_secs_setting"))
+      .toEqual([{ seconds: 60 }]);
+
+    await page.getByRole("button", { name: /2 s/ }).click();
+    await expect(menuItems(page)).toHaveText(["1 s", "2 s", "3 s", "5 s"]);
+    await menuItems(page).filter({ hasText: "5 s" }).click();
+    await expect
+      .poll(() => calls("change_unsure_card_limit_secs_setting"))
+      .toEqual([{ seconds: 5 }]);
+
+    await page.getByRole("button", { name: /Centered/ }).click();
+    await expect(menuItems(page)).toHaveText([
+      "Centered",
+      "Beside Ghost Bar",
+      "Last Position",
+      "Replaces Ghost Bar",
+    ]);
+    await menuItems(page).filter({ hasText: "Last Position" }).click();
+    await expect
+      .poll(() => calls("change_unsure_card_position_setting"))
+      .toEqual([{ position: "where_left" }]);
+  });
+
+  test("Show Sample asks the backend for the sample card", async ({ page }) => {
+    await openDictionary(page);
+    await page.getByRole("button", { name: "Show Sample" }).click();
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).filter(
+          (c) => c.cmd === "show_sample_unsure_question",
+        ),
+      )
+      .toHaveLength(1);
+  });
+
+  test("a learned entry shows its stage glyph and tooltip", async ({
+    page,
+  }) => {
+    await openDictionary(page, {
+      commands: {
+        get_learned_entries: [
+          {
+            heard: "shiv on",
+            meant: "Siobhan",
+            stage: "Auto",
+            confirmed: 7,
+            rejected: 1,
+            mics: ["MacBook Pro Microphone", "AirPods Pro"],
+            apps: ["Slack", "Mail"],
+          },
+        ],
+      },
+    });
+    await expect(page.getByText("Siobhan")).toBeVisible();
+    const glyph = page.locator('[data-stage="Auto"]');
+    await expect(glyph).toBeVisible();
+    await glyph.hover();
+    await expect(page.getByRole("tooltip")).toContainText(
+      "Fixes it for you. Chosen: 7. Turned down: 1. Heard on: MacBook Pro Microphone, AirPods Pro. In: Slack, Mail.",
+    );
+  });
+
+  test.describe("Spoken Punctuation", () => {
+    const calls = async (page: Page, cmd: string) =>
+      (await tauriCalls(page)).filter((c) => c.cmd === cmd).map((c) => c.args);
+    const smiley = { said: "smiley", typed: ":)", spacing: "spaced" };
+
+    test("the group renders with the switch on by default", async ({
+      page,
+    }) => {
+      await openDictionary(page);
+      await expect(heading(page, "Spoken Punctuation")).toBeVisible();
+      await expect(
+        page.getByRole("checkbox", { name: "Say punctuation" }),
+      ).toBeChecked();
+      await expect(
+        page.getByText(
+          "Built-in marks are English. Your own work in any language.",
+        ),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Add Your Own" }),
+      ).toBeEnabled();
+    });
+
+    test("the switch writes the setting", async ({ page }) => {
+      await openDictionary(page);
+      await page
+        .getByRole("checkbox", { name: "Say punctuation" })
+        .click({ force: true });
+      await expect
+        .poll(() => calls(page, "change_spoken_punctuation_setting"))
+        .toEqual([{ enabled: false }]);
+    });
+
+    test("adding a mark through the dialog writes the list", async ({
+      page,
+    }) => {
+      await openDictionary(page);
+      await page.getByRole("button", { name: "Add Your Own" }).click();
+      const add = page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Add", exact: true });
+      await expect(add).toBeDisabled();
+      await page.getByPlaceholder("smiley").fill("smiley");
+      await expect(add).toBeDisabled();
+      await page.getByPlaceholder(":)").fill(":)");
+      await expect(add).toBeEnabled();
+      await page.getByRole("button", { name: /Joins the Word Before/ }).click();
+      await menuItems(page).filter({ hasText: "Stands Alone" }).click();
+      await add.click();
+      await expect
+        .poll(() => calls(page, "update_custom_marks"))
+        .toEqual([{ marks: [smiley] }]);
+    });
+
+    test("a phrase that is already listed cannot be added again", async ({
+      page,
+    }) => {
+      await openDictionary(page, { settings: { custom_marks: [smiley] } });
+      await page.getByRole("button", { name: "Add Your Own" }).click();
+      await page.getByPlaceholder("smiley").fill("  Smiley ");
+      await page.getByPlaceholder(":)").fill(":-)");
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByRole("button", { name: "Add", exact: true }),
+      ).toBeDisabled();
+    });
+
+    test("a listed mark shows its phrase, text and spacing, and Remove sends the shorter list", async ({
+      page,
+    }) => {
+      const brk = { said: "break", typed: "\n", spacing: "before" };
+      await openDictionary(page, {
+        settings: { custom_marks: [smiley, brk] },
+      });
+      await expect(page.getByText("smiley", { exact: true })).toBeVisible();
+      await expect(page.getByText(":)", { exact: true })).toBeVisible();
+      await expect(page.getByText("Stands Alone")).toBeVisible();
+      await expect(page.getByText("Line break")).toBeVisible();
+      await expect(page.getByText("Joins the Word Before")).toBeVisible();
+      await page.getByRole("button", { name: "Remove" }).first().click();
+      await expect
+        .poll(() => calls(page, "update_custom_marks"))
+        .toEqual([{ marks: [brk] }]);
+    });
+  });
+});
+
+test.describe("Dictionary: Learn from my edits", () => {
+  const open = async (page: Page, platform: string) => {
+    await installTauriMock(page, {
+      platform,
+      commands: {
+        "plugin:macos-permissions|check_accessibility_permission": true,
+        "plugin:macos-permissions|check_microphone_permission": true,
+      },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Dictionary").click();
+    await expect(heading(page, "Dictionary")).toBeVisible();
+  };
+
+  test("shows on macOS, on by default, and turning it off saves the setting", async ({
+    page,
+  }) => {
+    await open(page, "macos");
+    const toggle = page.getByRole("checkbox", { name: "Learn from my edits" });
+    await expect(toggle).toBeChecked();
+    await toggle.click({ force: true });
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).find(
+          (c) => c.cmd === "change_learn_from_edits_setting",
+        ),
+      )
+      .toEqual({
+        cmd: "change_learn_from_edits_setting",
+        args: { enabled: false },
+      });
+  });
+
+  test("is hidden off macOS", async ({ page }) => {
+    await open(page, "linux");
+    await expect(
+      page.getByRole("checkbox", { name: "Learn from my edits" }),
+    ).toHaveCount(0);
+  });
+});
+
+test.describe("Dictionary: folders", () => {
+  const words = ["Siobhan", "Kubernetes", "Zed"];
+  const open = async (page: Page, settings: Record<string, unknown> = {}) => {
+    await installTauriMock(page, {
+      settings: { custom_words: words, ...settings },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Dictionary").click();
+    await expect(heading(page, "Dictionary")).toBeVisible();
+  };
+  const folderWrites = async (page: Page) =>
+    (await tauriCalls(page))
+      .filter((c) => c.cmd === "update_dictionary_folders")
+      .map(
+        (c) =>
+          (
+            c.args as {
+              folders: { name: string; words: string[]; collapsed: boolean }[];
+            }
+          ).folders,
+      );
+  const row = (page: Page, word: string) =>
+    page.locator("div[draggable]", { hasText: word });
+
+  test("no folders: the list has no folder UI beyond the button", async ({
+    page,
+  }) => {
+    await open(page);
+    await expect(page.getByText("Siobhan")).toBeVisible();
+    await expect(page.locator("[data-folder]")).toHaveCount(0);
+    await expect(page.locator("div[draggable]")).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "New Folder" }),
+    ).toBeVisible();
+  });
+
+  test("create a folder, move a word in with Move To, collapse, delete", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.getByRole("button", { name: "New Folder" }).click();
+    const name = page.getByRole("textbox", { name: "Folder Name" });
+    await expect(name).toBeFocused();
+    await expect(name).toHaveValue("New Folder");
+    await name.fill("People");
+    await name.press("Enter");
+    await expect(page.locator('[data-folder="People"]')).toBeVisible();
+    expect((await folderWrites(page)).at(-1)).toEqual([
+      { name: "People", words: [], collapsed: false },
+    ]);
+  });
+
+  test("Escape cancels creating a folder", async ({ page }) => {
+    await open(page);
+    await page.getByRole("button", { name: "New Folder" }).click();
+    await page.getByRole("textbox", { name: "Folder Name" }).press("Escape");
+    await expect(
+      page.getByRole("textbox", { name: "Folder Name" }),
+    ).toHaveCount(0);
+    expect(await folderWrites(page)).toEqual([]);
+  });
+
+  test("Move To files a word, collapse persists, deleting keeps the word", async ({
+    page,
+  }) => {
+    await open(page, {
+      dictionary_folders: [
+        { name: "People", words: [], collapsed: false },
+        { name: "Tech", words: [], collapsed: false },
+      ],
+    });
+    await page
+      .getByRole("button", { name: "Move Siobhan to a folder" })
+      .click();
+    await page.getByRole("button", { name: "People" }).last().click();
+    expect((await folderWrites(page)).at(-1)).toEqual([
+      { name: "People", words: ["Siobhan"], collapsed: false },
+      { name: "Tech", words: [], collapsed: false },
+    ]);
+    // The word now sits under People, indented.
+    await expect(
+      page.locator('[data-folder="People"]').getByText("1"),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Collapse People" }).click();
+    expect((await folderWrites(page)).at(-1)?.[0]).toEqual({
+      name: "People",
+      words: ["Siobhan"],
+      collapsed: true,
+    });
+    await expect(page.getByText("Siobhan", { exact: true })).toHaveCount(0);
+
+    await page.locator('[data-folder="People"]').hover();
+    await page.getByRole("button", { name: "Delete folder People" }).click();
+    expect((await folderWrites(page)).at(-1)).toEqual([
+      { name: "Tech", words: [], collapsed: false },
+    ]);
+    await expect(page.getByText("Siobhan", { exact: true })).toBeVisible();
+    expect(
+      (await tauriCalls(page)).filter((c) => c.cmd === "update_custom_words"),
+    ).toEqual([]);
+  });
+
+  test("a folder's words list under it, filed words leave the unfiled list", async ({
+    page,
+  }) => {
+    await open(page, {
+      dictionary_folders: [
+        { name: "Tech", words: ["kubernetes"], collapsed: false },
+        { name: "Closed", words: ["Zed"], collapsed: true },
+      ],
+    });
+    const order = await page
+      .locator("[data-folder], div[draggable]")
+      .evaluateAll((els) =>
+        els.map((e) => e.getAttribute("data-folder") ?? e.textContent ?? ""),
+      );
+    // Loose words come first, so a closed folder never looks like it holds them.
+    expect(order[0]).toContain("Siobhan");
+    expect(order[1]).toBe("Closed");
+    expect(order[2]).toBe("Tech");
+    expect(order[3]).toContain("Kubernetes");
+    expect(order).toHaveLength(4);
+  });
+
+  test("double-click renames a folder; empty reverts", async ({ page }) => {
+    await open(page, {
+      dictionary_folders: [{ name: "Tech", words: [], collapsed: false }],
+    });
+    await page.locator('[data-folder="Tech"]').getByText("Tech").dblclick();
+    const field = page.getByRole("textbox", { name: "Folder Name" });
+    await field.fill("");
+    await field.press("Enter");
+    expect(await folderWrites(page)).toEqual([
+      [{ name: "Tech", words: [], collapsed: false }],
+    ]);
+    await page.locator('[data-folder="Tech"]').getByText("Tech").dblclick();
+    await page.getByRole("textbox", { name: "Folder Name" }).fill("Code");
+    await page.getByRole("textbox", { name: "Folder Name" }).press("Enter");
+    expect((await folderWrites(page)).at(-1)?.[0].name).toBe("Code");
+  });
+
+  test("drag a word onto a folder", async ({ page }) => {
+    await open(page, {
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    await row(page, "Siobhan").dragTo(page.locator('[data-folder="People"]'));
+    await expect
+      .poll(async () => (await folderWrites(page)).at(-1)?.[0].words)
+      .toEqual(["Siobhan"]);
+  });
+});
+
+test.describe("Add a model from a Hugging Face link", () => {
+  const GB = 1_000_000_000;
+  const cand = (filename: string, extra: Record<string, unknown> = {}) => ({
+    filename,
+    size_bytes: GB,
+    quant: null,
+    sha256: null,
+    supported: true,
+    unsupported_reason: null,
+    architecture: "llama",
+    model_name: null,
+    fit: "fits",
+    memory_needed: GB,
+    disk_needed: GB,
+    disk_ok: true,
+    recommended: false,
+    ...extra,
+  });
+  const inspection = (extra: Record<string, unknown>) => ({
+    status: "ok",
+    repo_id: "owner/model",
+    repo_url: "https://huggingface.co/owner/model",
+    revision: "abc123",
+    gated: false,
+    token_set: true,
+    candidates: [],
+    selected: null,
+    memory_total: 16 * GB,
+    disk_free: 100 * GB,
+    ...extra,
+  });
+
+  const open = async (page: Page, result: unknown) => {
+    await installTauriMock(page, {
+      commands: {
+        get_cleanup_models: [
+          {
+            id: "base",
+            name: "Base",
+            size: 500_000_000,
+            downloaded: true,
+            downloading: false,
+            partial_progress: null,
+            error: null,
+            accuracy_error_pct: 5,
+            hard_failures: 0,
+            ms_30_words: 400,
+            license: "MIT",
+            is_default: true,
+            in_use: true,
+            custom: false,
+          },
+        ],
+        inspect_hf_link: result,
+      },
+      settings: { post_process_enabled: true, cleanup_runs_on: "built_in" },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Ghost Edit").click();
+    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+    await page.getByRole("button", { name: "Add from Hugging Face…" }).click();
+    const field = page.getByLabel("Hugging Face link");
+    await field.fill("https://huggingface.co/owner/model");
+    await field.press("Enter");
+  };
+
+  const download = (page: Page) =>
+    page
+      .getByRole("dialog")
+      .getByRole("button", { name: "Download", exact: true });
+
+  test("preselects the recommended file and blocks an unsupported one", async ({
+    page,
+  }) => {
+    await open(
+      page,
+      inspection({
+        selected: "m-Q4_K_M.gguf",
+        candidates: [
+          cand("m-Q4_K_M.gguf", { quant: "Q4_K_M", recommended: true }),
+          cand("m-F16.gguf", {
+            quant: "F16",
+            supported: false,
+            unsupported_reason: "unknown_architecture",
+          }),
+        ],
+      }),
+    );
+    const good = page.locator('[role="radio"][data-file="m-Q4_K_M.gguf"]');
+    const bad = page.locator('[role="radio"][data-file="m-F16.gguf"]');
+    await expect(good).toHaveAttribute("aria-checked", "true");
+    await expect(download(page)).toBeEnabled();
+    await bad.click();
+    await expect(bad).toHaveAttribute("aria-checked", "true");
+    await expect(download(page)).toBeDisabled();
+    await expect(
+      page.getByText("This file isn't supported, so it can't be downloaded."),
+    ).toBeVisible();
+  });
+
+  test("terms not accepted shows the accept button", async ({ page }) => {
+    await open(page, inspection({ status: "needs_terms_accepted" }));
+    await expect(
+      page.getByRole("button", { name: "Accept Terms on Hugging Face" }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Check Again" }),
+    ).toBeVisible();
+    await expect(download(page)).toBeDisabled();
+  });
+});

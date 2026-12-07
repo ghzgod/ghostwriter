@@ -1,0 +1,298 @@
+import type { Page } from "@playwright/test";
+
+/**
+ * A fake Tauri IPC layer for the browser. It answers `invoke` from a table of
+ * canned results keyed by command name (snake_case, as the backend names
+ * them), keeps the callback and listener plumbing that `@tauri-apps/api` needs
+ * so `listen` works, and lets a test emit events into the page.
+ */
+
+export const DEFAULT_SETTINGS = {
+  settings_schema_version: 1,
+  bindings: {
+    transcribe: {
+      id: "transcribe",
+      name: "Transcribe",
+      description: "Start dictation",
+      default_binding: "alt+space",
+      current_binding: "alt+space",
+    },
+    cancel: {
+      id: "cancel",
+      name: "Cancel",
+      description: "Cancel dictation",
+      default_binding: "escape",
+      current_binding: "escape",
+    },
+  },
+  shortcut_activation: "hold_or_toggle",
+  hold_threshold_ms: 300,
+  audio_feedback: false,
+  audio_feedback_volume: 0.5,
+  sound_theme: "marimba",
+  start_hidden: false,
+  autostart_enabled: false,
+  update_checks_enabled: false,
+  show_whats_new_on_update: false,
+  whats_new_last_seen_version: "0.1.0",
+  selected_model: "",
+  onboarding_completed: true,
+  always_on_microphone: false,
+  selected_microphone: "Default",
+  clamshell_microphone: "Default",
+  selected_output_device: "Default",
+  translate_to_english: false,
+  selected_language: "auto",
+  spoken_languages: ["en"],
+  overlay_position: "bottom",
+  overlay_style: "minimal",
+  debug_mode: false,
+  log_level: "info",
+  custom_words: [],
+  word_aliases: [],
+  dictionary_folders: [],
+  dictionary_meta: [],
+  close_match_mode: "when_unsure",
+  ask_when_unsure: false,
+  ask_sensitivity: "balanced",
+  unsure_answer_secs: 30,
+  unsure_card_limit_secs: 2,
+  unsure_card_position: "screen_middle",
+  unsure_card_spot: null,
+  blocked_swaps: [],
+  mark_replaced_words: true,
+  learn_from_edits: true,
+  number_format: {
+    enabled: true,
+    small_as_words: true,
+    ordinals: true,
+    money: true,
+    percent: true,
+    times: true,
+    years: true,
+    phone_numbers: true,
+    thousands_separator: true,
+    round_large: true,
+  },
+  spoken_punctuation: true,
+  custom_marks: [],
+  model_unload_timeout: "never",
+  word_correction_threshold: 0.18,
+  history_limit: 5,
+  recording_retention_period: "preserve_limit",
+  paste_method: "ctrl_v",
+  clipboard_handling: "dont_modify",
+  auto_submit: false,
+  auto_submit_key: "enter",
+  post_process_enabled: false,
+  cleanup_dynamic_wait: true,
+  post_process_provider_id: "",
+  post_process_providers: [],
+  post_process_api_keys: {},
+  post_process_models: {},
+  post_process_prompts: [],
+  post_process_selected_prompt_id: null,
+  hf_token: "",
+  mute_while_recording: false,
+  pause_media_while_recording: false,
+  append_trailing_space: false,
+  app_language: "en",
+  theme: "light",
+  experimental_enabled: false,
+  lazy_stream_close: false,
+  airpods_mode: false,
+  keyboard_implementation: "tauri",
+  show_tray_icon: true,
+  close_window_action: "keep_running",
+  paste_delay_ms: 60,
+  paste_delay_after_ms: 50,
+  reliable_paste: false,
+  typing_tool: "auto",
+  external_script_path: null,
+  filler_word_removal_enabled: false,
+  custom_filler_words: null,
+  chinese_script: "as_transcribed",
+  transcribe_accelerator: "auto",
+  transcribe_gpu_device: null,
+  extra_recording_buffer_ms: 0,
+  vad_enabled: true,
+  vad_backend: "silero",
+  long_form_chunking: false,
+  language_detection: "auto",
+  language_detection_window_secs: 5,
+  power_saving: "auto",
+};
+
+/** Canned answers by command. A function value is not allowed: data only. */
+export type CommandTable = Record<string, unknown>;
+
+export const DEFAULT_COMMANDS: CommandTable = {
+  get_app_settings: DEFAULT_SETTINGS,
+  get_default_settings: DEFAULT_SETTINGS,
+  is_update_checks_locked: false,
+  check_custom_sounds: { start: false, stop: false },
+  get_retired_models: [],
+  get_available_models: [],
+  get_available_microphones: [],
+  get_available_output_devices: [],
+  get_available_accelerators: { transcribe: ["auto", "cpu"], gpu_devices: [] },
+  get_active_notices: [],
+  get_current_model: "",
+  get_history_entries: { entries: [], has_more: false },
+  get_file_transcriptions: { entries: [], has_more: false },
+  get_dictionary_counts: [],
+  get_learned_entries: [],
+  get_usage_totals: { words: 0, speech_ms: 0 },
+  get_everyday_aliases: [],
+  get_recent_word_changes: [],
+  get_power_state: {
+    has_battery: true,
+    on_battery: false,
+    battery_percent: 90,
+    os_saver: false,
+    tier: "full",
+  },
+};
+
+export interface TauriMockOptions {
+  /** Merged over `DEFAULT_COMMANDS`. */
+  commands?: CommandTable;
+  /** Merged over `DEFAULT_SETTINGS` for `get_app_settings`. */
+  settings?: Record<string, unknown>;
+  platform?: string;
+}
+
+/** Install before `page.goto`. */
+export async function installTauriMock(
+  page: Page,
+  options: TauriMockOptions = {},
+) {
+  const table: CommandTable = {
+    ...DEFAULT_COMMANDS,
+    ...options.commands,
+  };
+  if (options.settings) {
+    const merged = { ...DEFAULT_SETTINGS, ...options.settings };
+    table.get_app_settings = merged;
+    table.get_default_settings = merged;
+  }
+  const platform = options.platform ?? "linux";
+
+  await page.addInitScript(
+    ({ table, platform }) => {
+      const callbacks = new Map<number, (payload: unknown) => void>();
+      const listeners = new Map<string, Map<number, number>>();
+      let nextId = 1;
+      const calls: { cmd: string; args: unknown }[] = [];
+      const w = window as unknown as Record<string, unknown>;
+
+      w.__TAURI_OS_PLUGIN_INTERNALS__ = {
+        platform,
+        os_type: platform,
+        family: platform === "windows" ? "windows" : "unix",
+        version: "1.0.0",
+        arch: "x86_64",
+        eol: platform === "windows" ? "\r\n" : "\n",
+      };
+      w.__TAURI_EVENT_PLUGIN_INTERNALS__ = {
+        unregisterListener: (event: string, eventId: number) => {
+          listeners.get(event)?.delete(eventId);
+        },
+      };
+      w.__TAURI_INTERNALS__ = {
+        metadata: {
+          currentWindow: { label: "main" },
+          currentWebview: { windowLabel: "main", label: "main" },
+        },
+        transformCallback: (cb: (payload: unknown) => void) => {
+          const id = nextId++;
+          callbacks.set(id, cb);
+          return id;
+        },
+        unregisterCallback: (id: number) => {
+          callbacks.delete(id);
+        },
+        convertFileSrc: (path: string) => path,
+        invoke: async (
+          cmd: string,
+          args: Record<string, unknown> | undefined,
+        ) => {
+          calls.push({ cmd, args });
+          if (cmd === "plugin:event|listen") {
+            const event = args?.event as string;
+            const eventId = nextId++;
+            const byEvent = listeners.get(event) ?? new Map();
+            byEvent.set(eventId, args?.handler as number);
+            listeners.set(event, byEvent);
+            return eventId;
+          }
+          if (cmd === "plugin:event|unlisten") {
+            listeners
+              .get(args?.event as string)
+              ?.delete(args?.eventId as number);
+            return null;
+          }
+          return cmd in table ? table[cmd] : null;
+        },
+      };
+
+      /** Deliver an event to every listener the page registered for it. */
+      w.__emitTauriEvent = (event: string, payload: unknown) => {
+        for (const handlerId of listeners.get(event)?.values() ?? []) {
+          callbacks.get(handlerId)?.({ event, id: 0, payload });
+        }
+      };
+      w.__tauriCalls = calls;
+      w.__tauriListenerCount = (event: string) =>
+        listeners.get(event)?.size ?? 0;
+    },
+    { table, platform },
+  );
+}
+
+/** Emit a backend event into the page (it must have been loaded already). */
+export async function emitTauriEvent(
+  page: Page,
+  event: string,
+  payload: unknown = null,
+) {
+  await page.evaluate(
+    ([e, p]) =>
+      (
+        window as unknown as {
+          __emitTauriEvent: (e: string, p: unknown) => void;
+        }
+      ).__emitTauriEvent(e as string, p),
+    [event, payload] as const,
+  );
+}
+
+/** Wait until the page has registered a listener for an event. */
+export async function waitForListener(page: Page, event: string) {
+  await page.waitForFunction(
+    (e) =>
+      (
+        window as unknown as { __tauriListenerCount: (e: string) => number }
+      ).__tauriListenerCount(e) > 0,
+    event,
+  );
+}
+
+/** Commands the page invoked, in order. */
+export async function tauriCalls(page: Page) {
+  return page.evaluate(
+    () =>
+      (window as unknown as { __tauriCalls: { cmd: string; args: unknown }[] })
+        .__tauriCalls,
+  );
+}
+
+/** Collect console errors and uncaught page errors for a test to assert on. */
+export function collectErrors(page: Page): string[] {
+  const errors: string[] = [];
+  page.on("console", (msg) => {
+    if (msg.type() === "error") errors.push(msg.text());
+  });
+  page.on("pageerror", (err) => errors.push(err.message));
+  return errors;
+}

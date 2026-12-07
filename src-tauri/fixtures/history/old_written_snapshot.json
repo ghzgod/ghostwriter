@@ -1,0 +1,291 @@
+{
+  "dictations": {
+    "entries": [
+      {
+        "duration_ms": null,
+        "file_name": "ghostwriter-1700000500.wav",
+        "id": 5,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": false,
+        "source_name": null,
+        "timestamp": 1700000500,
+        "title": "T1700000500",
+        "transcription_text": "newest words go here now",
+        "word_changes": []
+      },
+      {
+        "duration_ms": null,
+        "file_name": "",
+        "id": 3,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": false,
+        "source_name": null,
+        "timestamp": 1700000300,
+        "title": "T1700000300",
+        "transcription_text": "",
+        "word_changes": []
+      },
+      {
+        "duration_ms": null,
+        "file_name": "ghostwriter-1700000200.wav",
+        "id": 2,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": true,
+        "source_name": null,
+        "timestamp": 1700000200,
+        "title": "T1700000200",
+        "transcription_text": "second one here",
+        "word_changes": [
+          {
+            "from": "post grass",
+            "kind": "close_match",
+            "to": "PostgreSQL"
+          }
+        ]
+      },
+      {
+        "duration_ms": null,
+        "file_name": "ghostwriter-1700000100.wav",
+        "id": 1,
+        "language": "en",
+        "language_source": "detected",
+        "post_process_prompt": "tidy",
+        "post_process_requested": true,
+        "post_processed_text": "First dictation.",
+        "saved": false,
+        "source_name": null,
+        "timestamp": 1700000100,
+        "title": "T1700000100",
+        "transcription_text": "first dictation",
+        "word_changes": []
+      }
+    ],
+    "has_more": false
+  },
+  "expired": {
+    "day1": {
+      "dictations": [
+        [
+          1,
+          "ghostwriter-1700000100.wav"
+        ],
+        [
+          3,
+          ""
+        ],
+        [
+          5,
+          "ghostwriter-1700000500.wav"
+        ]
+      ],
+      "recordings": [
+        [
+          1,
+          "ghostwriter-1700000100.wav"
+        ],
+        [
+          5,
+          "ghostwriter-1700000500.wav"
+        ]
+      ]
+    },
+    "forever": {
+      "dictations": [],
+      "recordings": []
+    },
+    "last100": {
+      "dictations": [],
+      "recordings": []
+    },
+    "last25": {
+      "dictations": [],
+      "recordings": []
+    },
+    "last5": {
+      "dictations": [],
+      "recordings": []
+    },
+    "last500": {
+      "dictations": [],
+      "recordings": []
+    },
+    "month1": {
+      "dictations": [],
+      "recordings": []
+    },
+    "off": {
+      "dictations": [],
+      "recordings": [
+        [
+          1,
+          "ghostwriter-1700000100.wav"
+        ],
+        [
+          5,
+          "ghostwriter-1700000500.wav"
+        ]
+      ]
+    },
+    "week1": {
+      "dictations": [],
+      "recordings": []
+    },
+    "weeks2": {
+      "dictations": [],
+      "recordings": []
+    },
+    "year1": {
+      "dictations": [],
+      "recordings": []
+    }
+  },
+  "files": {
+    "entries": [
+      {
+        "duration_ms": null,
+        "file_name": "ghostwriter-file-1.wav",
+        "id": 4,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": false,
+        "source_name": "talk.mp3",
+        "timestamp": 1700000400,
+        "title": "T1700000400",
+        "transcription_text": "transcript of a file",
+        "word_changes": []
+      }
+    ],
+    "has_more": false
+  },
+  "latest_any": {
+    "duration_ms": null,
+    "file_name": "ghostwriter-1700000500.wav",
+    "id": 5,
+    "language": null,
+    "language_source": null,
+    "post_process_prompt": null,
+    "post_process_requested": false,
+    "post_processed_text": null,
+    "saved": false,
+    "source_name": null,
+    "timestamp": 1700000500,
+    "title": "T1700000500",
+    "transcription_text": "newest words go here now",
+    "word_changes": []
+  },
+  "latest_completed": {
+    "duration_ms": null,
+    "file_name": "ghostwriter-1700000500.wav",
+    "id": 5,
+    "language": null,
+    "language_source": null,
+    "post_process_prompt": null,
+    "post_process_requested": false,
+    "post_processed_text": null,
+    "saved": false,
+    "source_name": null,
+    "timestamp": 1700000500,
+    "title": "T1700000500",
+    "transcription_text": "newest words go here now",
+    "word_changes": []
+  },
+  "paged": {
+    "entries": [
+      {
+        "duration_ms": null,
+        "file_name": "ghostwriter-1700000500.wav",
+        "id": 5,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": false,
+        "source_name": null,
+        "timestamp": 1700000500,
+        "title": "T1700000500",
+        "transcription_text": "newest words go here now",
+        "word_changes": []
+      },
+      {
+        "duration_ms": null,
+        "file_name": "",
+        "id": 3,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": false,
+        "source_name": null,
+        "timestamp": 1700000300,
+        "title": "T1700000300",
+        "transcription_text": "",
+        "word_changes": []
+      }
+    ],
+    "has_more": true
+  },
+  "paged_next": {
+    "entries": [
+      {
+        "duration_ms": null,
+        "file_name": "",
+        "id": 3,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": false,
+        "source_name": null,
+        "timestamp": 1700000300,
+        "title": "T1700000300",
+        "transcription_text": "",
+        "word_changes": []
+      },
+      {
+        "duration_ms": null,
+        "file_name": "ghostwriter-1700000200.wav",
+        "id": 2,
+        "language": null,
+        "language_source": null,
+        "post_process_prompt": null,
+        "post_process_requested": false,
+        "post_processed_text": null,
+        "saved": true,
+        "source_name": null,
+        "timestamp": 1700000200,
+        "title": "T1700000200",
+        "transcription_text": "second one here",
+        "word_changes": [
+          {
+            "from": "post grass",
+            "kind": "close_match",
+            "to": "PostgreSQL"
+          }
+        ]
+      }
+    ],
+    "has_more": true
+  },
+  "usage": {
+    "speech_ms": 3400,
+    "words": 12
+  }
+}

@@ -1,0 +1,52 @@
+name: Provenance
+
+# Measures how much of the code still matches the baseline it started from.
+# Reporting only until the rewrite finishes; then drop continue-on-error so a
+# match above the thresholds fails the build.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      PROVENANCE_BASELINE_URL: ${{ secrets.PROVENANCE_BASELINE_URL }}
+      PROVENANCE_BASELINE_REF: ${{ secrets.PROVENANCE_BASELINE_REF }}
+      PROVENANCE_FORBIDDEN_WORDS: ${{ secrets.PROVENANCE_FORBIDDEN_WORDS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Unit tests
+        run: python3 scripts/test_provenance_check.py -v
+
+      - name: Provenance check
+        run: |
+          if [ -z "$PROVENANCE_BASELINE_URL" ]; then
+            echo "::notice::PROVENANCE_BASELINE_URL is not set, skipping the provenance check."
+            exit 0
+          fi
+          set -o pipefail
+          python3 scripts/provenance_check.py \
+            --baseline-url "$PROVENANCE_BASELINE_URL" \
+            --baseline-ref "${PROVENANCE_BASELINE_REF:-main}" \
+            --out provenance_report.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: provenance-report
+          path: provenance_report.json
+          if-no-files-found: ignore

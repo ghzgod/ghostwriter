@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "overlay-edit",
+  "description": "The recording pill's edit box: Cmd+V pastes plain text from the clipboard",
+  "windows": ["recording_overlay"],
+  "platforms": ["macOS"],
+  "permissions": ["clipboard-manager:allow-read-text"]
+}

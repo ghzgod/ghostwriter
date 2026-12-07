@@ -1,0 +1,1506 @@
+{
+  "tray": {
+    "settings": "Настройки…",
+    "checkUpdates": "Проверка за актуализации…",
+    "copyLastTranscript": "Копиране на последното диктуване",
+    "unloadModel": "Разтоварване на модела",
+    "model": "Модел",
+    "quit": "Изход от Ghostwriter",
+    "cancel": "Отказ",
+    "secureInputWarning": "⚠ Бързите клавиши са блокирани от Secure Input",
+    "language": "Език",
+    "autoLanguage": "Автоматично",
+    "otherLanguages": "Други езици"
+  },
+  "splash": {
+    "wordsWritten": "Написани думи",
+    "timeSaved": "Спестено време за писане",
+    "version": "Версия",
+    "timeHoursMinutes": "{{hours}} ч {{minutes}} мин",
+    "timeHours": "{{hours}} ч",
+    "timeMinutes": "{{minutes}} мин",
+    "underMinute": "под една минута"
+  },
+  "sidebar": {
+    "home": "Начало на Ghostwriter",
+    "general": "Общи",
+    "models": "Модели",
+    "advanced": "Разширени",
+    "postProcessing": "Ghost Edit",
+    "history": "История",
+    "files": "Transcribe files",
+    "debug": "Отстраняване",
+    "about": "За приложението",
+    "dictionary": "Dictionary",
+    "currentModel": "Текущ модел"
+  },
+  "onboarding": {
+    "customModelDescription": "Не се поддържа официално",
+    "migration": {
+      "title": "Моделите ви се нуждаят от обновяване",
+      "description": "Ghostwriter вече използва по-нов вид модели. Изтеглете новата версия, за да продължите да транскрибирате. Старите версии ще бъдат премахнати.",
+      "replaces": "Заменя {{name}}",
+      "oldFormat": "Стар формат",
+      "failed": "Изтеглянето е неуспешно",
+      "retry": "Опитайте отново",
+      "chooseAnother": "Изберете друг модел",
+      "download": "Изтегляне на модели ({{size}})",
+      "continue": "Продължи"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "Бърз и доста точен."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "Добра точност, средна скорост."
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Баланс между точност и скорост."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "Добра точност, но по-бавен."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "Оптимизиран за тайвански мандарин. Поддръжка на смесване на езици."
+      }
+    },
+    "errors": {
+      "selectModel": "Неуспешно избиране на модел"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Микрофон",
+        "why": "За да може Ghostwriter да ви чува. Звукът се превръща в текст на този компютър и никога не се качва никъде."
+      },
+      "accessibility": {
+        "name": "Достъпност",
+        "why": "За да работи бързият ви клавиш във всяко приложение и Ghostwriter да въвежда текста там, където е курсорът ви."
+      },
+      "errors": {
+        "checkFailed": "Проверката на разрешенията не бе успешна. Опитайте отново.",
+        "requestFailed": "Заявката за разрешение не бе успешна. Опитайте отново."
+      },
+      "titleMac": "Две разрешения и готово",
+      "titleWindows": "Едно разрешение и готово",
+      "subtitleMac": "macOS пита, преди което и да е приложение да слуша или да въвежда текст.",
+      "subtitleWindows": "Windows пита, преди което и да е приложение да слуша.",
+      "allow": "Разреши",
+      "openSettings": "Отвори настройките",
+      "allowed": "Разрешено",
+      "waiting": "Изчакване",
+      "turnOnMac": "Включете Ghostwriter в Системни настройки, после се върнете тук.",
+      "turnOnWindows": "Включете достъпа до микрофона в Настройки на Windows, после се върнете тук.",
+      "hintBoth": "Разрешете и двете, за да продължите",
+      "hintMicrophone": "Разрешете микрофона, за да продължите",
+      "welcomeBack": "Добре дошли отново. Продължаваме от където спряхте.",
+      "relaunch": "Бързият клавиш не реагира след това? <relaunch>Рестартирайте Ghostwriter</relaunch> и ще се озовете точно тук."
+    },
+    "shell": {
+      "back": "Назад",
+      "continue": "Продължи",
+      "progress": "Стъпка {{step}} от {{count}}"
+    },
+    "welcome": {
+      "title": "Говорете вместо да пишете, във всяко приложение",
+      "subtitle": "Изберете езиците, на които ще диктувате",
+      "languagesLabel": "Езици",
+      "noMatch": "Няма език, който съвпада с „{{query}}“. Моделите на Ghostwriter покриват около 100 езика; още има в настройките.",
+      "appLanguage": "Език на приложението",
+      "menusIn": "Менюта на <b>{{language}}</b>",
+      "chinese": {
+        "question": "Говорите {{languages}}. Кои йероглифи да пише Ghostwriter?",
+        "label": "Китайски йероглифи",
+        "zh-Hans": "Опростени",
+        "zh-Hant": "Тайван",
+        "zh-HK": "Хонконг"
+      },
+      "hint": {
+        "pickOne": "Изберете поне един език",
+        "weak_one": "{{languages}}: все още няма модел, който го разбира добре",
+        "weak_other": "{{languages}}: все още няма модел, който ги разбира добре"
+      }
+    },
+    "download": {
+      "checking": "Проверка на изтеглянето…",
+      "ready": "{{name}} е готов",
+      "failed": "Изтеглянето спря",
+      "downloading": "Изтегляне на {{name}}",
+      "progress": "{{done}} от {{total}}",
+      "progressLeft": "{{done}} от {{total}}, остава {{time}}",
+      "checkingName": "Проверка на {{name}}",
+      "checkingDetail": "Уверяваме се, че изтеглянето е пълно",
+      "stopped": "Изтеглянето на {{name}} спря",
+      "retryDetail": "Повторният опит продължава от мястото на спиране",
+      "retryDownload": "Опитай отново",
+      "cardProgress": "Изтегляне {{percent}}%, {{done}} от {{total}}",
+      "timeLeft": "остава {{time}}",
+      "speedLeft": "{{speed}}, остава {{time}}"
+    },
+    "model": {
+      "title": "Изберете модел за реч",
+      "subtitle": "Моделът за реч превръща говора ви в текст директно на този компютър",
+      "label": "Модел за реч",
+      "lines": {
+        "recommended": "Най-добрият баланс между скорост и точност за вашите езици",
+        "faster": "По-бърз, с малко повече грешки",
+        "accurate": "Най-малко грешки, но по-бавен"
+      },
+      "shorts": {
+        "recommended": "Най-добър баланс за вас",
+        "faster": "По-бърз, малко повече грешки",
+        "accurate": "Най-малко грешки, но по-бавен"
+      },
+      "model": "Модел",
+      "showAll": "Покажи всички {{count}} модела",
+      "download": "Изтегли {{size}}",
+      "downloadInstead": "Изтегли {{size}} вместо това",
+      "pauses": "{{name}} прави пауза при {{percent}}%",
+      "resumeLater": "Изберете го отново, за да продължи от мястото на спиране",
+      "hint": "Изтегля се, докато завършвате настройката"
+    },
+    "demo": {
+      "title": "Говорете във всяко приложение с един бърз клавиш",
+      "hold": "<0>Кликнете там, където бихте писали.</0> <1>Задръжте бързия клавиш и говорете.</1> <2>Пуснете го и думите ви се появяват.</2>",
+      "tap": "<0>Кликнете там, където бихте писали.</0> <1>Натиснете бързия клавиш и говорете.</1> <2>Натиснете отново и думите ви се появяват.</2>",
+      "apps": {
+        "messages": "Съобщения",
+        "notes": "Бележки"
+      },
+      "chat": "Още ли идваш довечера?",
+      "noteTitle": "Планове за уикенда",
+      "screenLabel": "Лаптоп: някой кликва в приложение, натиска бързия клавиш и говори, а думите се появяват там, където е кликнал.",
+      "change": "Промени",
+      "yourShortcut": "Вашият бърз клавиш е",
+      "pressKeys": "Натиснете новите клавиши",
+      "addKey": "Сега добавете клавиш",
+      "cancel": "Отказ",
+      "tryIt": "Опитайте сами"
+    },
+    "try": {
+      "title": "Пробвайте!",
+      "subtitle": "Ghostwriter е в ъгъла, за да ви води стъпка по стъпка",
+      "noteLabel": "Бележка",
+      "placeholder": "Нова бележка",
+      "hold": "Задръжте <keys/> и говорете.",
+      "tapNext": "Сега натиснете <keys/> веднъж и говорете.",
+      "letGo": "Пуснете <keys/>, когато приключите.",
+      "tapAgain": "Натиснете <keys/> отново, когато приключите.",
+      "watch": "Гледайте бележката.",
+      "changeKeys": "Промяна на бързия клавиш, {{keys}}",
+      "doneHold": "Дай пет! Това беше задържане.",
+      "doneHoldNext": "Следва начинът без ръце.",
+      "doneTap": "Дай пет! Това беше натискане.",
+      "doneTapNext": "Сега опитайте да ги задържите, докато говорите.",
+      "giveFive": "Успяхте! Дай пет",
+      "highFive": "Дай пет",
+      "slowLine": "{{name}} се нуждае от {{wait}} на този компютър. <faster>Опитайте по-бърз модел</faster>",
+      "nothingTyped": "Хм, нищо не се появи.",
+      "nothingTypedSub": "Първо кликнете в бележката, после опитайте отново.",
+      "silent": "Не чух нищо.",
+      "silentSub": "От този микрофон не идва звук. Опитайте друг:",
+      "noWords": "Не долових думи.",
+      "noWordsSub": "Опитайте отново и кажете цяло изречение.",
+      "finish": "Готово",
+      "skip": "Пропусни",
+      "seconds": "{{value}} с"
+    },
+    "done": {
+      "title": "Всичко е готово",
+      "subMac": "Ghostwriter вече е в лентата с менюта. Задръжте или натиснете <keys/> във всяко приложение, за да говорите.",
+      "subTray": "Ghostwriter вече е в системната област. Задръжте или натиснете <keys/> във всяко приложение, за да говорите.",
+      "hint": "Можете да промените това по-късно в Настройки",
+      "highFiveLabel": "Дай пет",
+      "finish": "Готово",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "Готов",
+        "languages": "Езици",
+        "model": "Модел за реч",
+        "shortcut": "Бърз клавиш",
+        "changeLanguages": "Промяна на езиците, {{languages}}",
+        "changeModel": "Промяна на модела за реч, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Преглед на живо",
+      "previewTitle": "Показва думите ви в Ghost Bar, докато говорите, и ги въвежда, когато спрете",
+      "translate": "Превежда",
+      "translateTitle": "Може да превръща казаното в английски текст. Включва се в настройките"
+    },
+    "rubric": {
+      "gradeTitle": "Точност за {{language}}: {{grade}}",
+      "accuracyTitle": "Точност за {{language}}",
+      "overallTitle": "Точност за вашите езици: {{grade}}",
+      "overall": "Точност за вашите езици",
+      "meaning": {
+        "A": "Много малко грешки: думите ви обикновено излизат така, както сте ги казали",
+        "B": "Някои грешки: очаквайте да поправяте по някоя дума",
+        "C": "Чести грешки: някои подробности може да се изгубят",
+        "D": "Много грешки: очаквайте да проверявате и поправяте написаното",
+        "F": "Често неразбираем: голяма част от казаното може да излезе грешно"
+      },
+      "unsupported": "Този модел не разбира {{language}}, затова не може да го пише",
+      "unrated": "Този модел разбира {{language}}, но още не сме измерили колко добре",
+      "speedTitle": "Скорост: {{speed}}",
+      "speedName": {
+        "0": "Много бавен",
+        "1": "Бавен",
+        "2": "Умерен",
+        "3": "Бърз",
+        "4": "Много бърз"
+      },
+      "speedMeaning": {
+        "0": "Думите ви се появяват след дълго чакане",
+        "1": "Думите ви се появяват след чакане",
+        "2": "Думите ви се появяват след кратко чакане",
+        "3": "Думите ви се появяват почти веднага",
+        "4": "Думите ви се появяват веднага"
+      },
+      "speedPreview": "{{meaning}}, с преглед на живо, докато говорите",
+      "untimed": "Още не сме измерили колко е бърз"
+    },
+    "roles": {
+      "recommended": "Препоръчан",
+      "faster": "По-бърз",
+      "accurate": "По-точен",
+      "fromAll": "От всички модели"
+    },
+    "speed": "Скорост",
+    "size": "Размер",
+    "accuracy": "Точност",
+    "search": "Търсене на модели",
+    "allLabel": "Модели за реч",
+    "noMatch": "Нищо не съвпада с „{{query}}“. Опитайте с език или семейство като Whisper или Parakeet",
+    "noFilterMatch": "Няма модели, които отговарят на тези филтри",
+    "missingLanguage": "Липсва език",
+    "allLanguages": "Всички",
+    "downloadingLine": "Изтегляне {{percent}}% от {{total}}",
+    "customLine": "Добавен от папката ви с модели",
+    "legacyLine": "По-старо изтегляне"
+  },
+  "languagePicker": {
+    "search": "Търсене на езици",
+    "addAnother": "Добави още",
+    "remove": "Премахни {{language}}",
+    "alreadyAdded_one": "{{languages}} вече е добавен.",
+    "alreadyAdded_other": "{{languages}} вече са добавени.",
+    "addLanguage": "Добавяне на език"
+  },
+  "modelSelector": {
+    "custom": "Персонализиран",
+    "streaming": "Стрийминг",
+    "active": "Активен",
+    "noModelsAvailable": "Няма налични модели",
+    "verifying": "Проверка на {{modelName}}…",
+    "verifyingGeneric": "Проверка…",
+    "downloading": "Изтегляне {{percentage}}%",
+    "downloadingMultiple": "Изтегляне на {{count}} модела…",
+    "modelReady": "Моделът е готов",
+    "loading": "Зареждане на {{modelName}}…",
+    "loadingGeneric": "Зареждане…",
+    "modelError": "Грешка в модела",
+    "modelUnloaded": "Моделът е разтоварен",
+    "noModelDownloadRequired": "Няма модел, необходимо е изтегляне",
+    "noModel": "Няма модел",
+    "statusTitle": "Състояние на модела: {{status}}",
+    "status": {
+      "ready": "Готов",
+      "loading": "Зареждане",
+      "downloading": "Изтегляне",
+      "verifying": "Проверка",
+      "error": "Грешка",
+      "unloaded": "Незареден",
+      "none": "Няма модел"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "Можете да смените модела, след като транскрибирането в История приключи."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "Настройки на {{model}}"
+    },
+    "general": {
+      "title": "Общи",
+      "speechModel": "Speech model",
+      "shortcut": {
+        "title": "Бързи клавиши на Ghostwriter",
+        "description": "Настройте клавишни комбинации за стартиране на запис за реч към текст",
+        "loading": "Зареждане на бързите клавиши…",
+        "none": "Няма настроени бързи клавиши",
+        "notFound": "Бързият клавиш не е намерен",
+        "pressKeys": "Натиснете клавишите…",
+        "notSet": "Не е зададено",
+        "bindings": {
+          "transcribe": {
+            "name": "Пряк път за диктуване",
+            "description": "Задръжте, за да говорите, или натиснете веднъж за непрекъснато слушане"
+          },
+          "cancel": {
+            "name": "Пряк път за отказ",
+            "description": "Клавишната комбинация за отмяна на текущия запис."
+          }
+        },
+        "errors": {
+          "set": "Неуспешно задаване на бързия клавиш: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Език на диктовката",
+        "description": "Изберете езика за разпознаване на реч. „Автоматично“ определя езика сам, а изборът на конкретен език може да подобри точността за него.",
+        "searchPlaceholder": "Търсене на езици…",
+        "noResults": "Няма намерени езици",
+        "auto": "Автоматично",
+        "autoUnavailable": {
+          "title": "Автоматично е изключено",
+          "oneLanguage": "Само един от вашите езици работи с този модел",
+          "undetectable": "Не е налично с {{languages}}",
+          "noMatch": "Нито един от вашите езици не работи с този модел"
+        },
+        "detectorMissingTitle": "Автоматично изисква отделно изтегляне",
+        "detectorMissing": "Този модел не може да разпознае на какъв език говорите. Автоматично се нуждае от малък детектор на език, за да го разпознае",
+        "stopDetectorDownload": "Спри изтеглянето на детектора на език"
+      },
+      "preferredLanguages": {
+        "title": "Езици, на които говорите",
+        "description": "Езиците, на които говорите. Ghostwriter ги използва, за да препоръчва модели.",
+        "noMatch": "Няма език, който съвпада с „{{query}}“",
+        "weak": "Все още няма модел, който разпознава добре {{languages}}."
+      },
+      "shortcutActivation": {
+        "title": "Как работи прекият път",
+        "description": "Изберете как бързият клавиш за транскрипция стартира и спира записа.",
+        "options": {
+          "holdOrToggle": "Задръжте или натиснете",
+          "pushToTalk": "Задържане",
+          "toggle": "Превключване"
+        },
+        "descriptions": {
+          "hold_or_toggle": "Задръжте за запис или натиснете кратко за превключване",
+          "push_to_talk": "Записва, докато държите комбинацията натисната",
+          "toggle": "Натиснете кратко комбинацията, за да започне записът, и отново, за да спре"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "Запази копие в клипборда",
+        "description": "Leaves the text on the clipboard after pasting"
+      },
+      "speech": "Реч",
+      "shortcutsHeading": "Shortcuts",
+      "powerSaving": {
+        "heading": "Захранване",
+        "title": "Икономия на енергия",
+        "description": "Върши по-малко фонова работа, за да харчи диктуването по-малко заряд, без да забавя поставянето. На батерия живият преглед се обновява по-рядко, а микрофонът не остава отворен между диктовките. При заряд 20% или по-нисък, или при включен {{saver}}, живият преглед спира, Ghost Edit не се подготвя предварително, а диктовките под 15 думи пропускат Ghost Edit. „Винаги“ пести енергия дори при зареждане.",
+        "options": {
+          "auto": "Автоматично",
+          "always": "Винаги",
+          "off": "Изключено"
+        },
+        "status": {
+          "pluggedIn": "Зарежда се",
+          "onBattery": "На батерия",
+          "saving": "На батерия, пести енергия",
+          "low": "Слаба батерия, пести повече"
+        },
+        "saver": {
+          "macos": "Режим на ниска консумация",
+          "windows": "Икономия на енергия",
+          "linux": "Икономия на енергия"
+        }
+      }
+    },
+    "models": {
+      "title": "Модели",
+      "changeLanguages": "Промяна на езиците",
+      "sections": {
+        "yours": "На този компютър",
+        "fits": "За вашите езици",
+        "untested": "Нетествани"
+      },
+      "untestedNote": "Не са тествани с Ghostwriter. Може да са по-бавни или да правят повече грешки.",
+      "listNote": "Оценките са от 10, по тестови записи на езика под „Оценки за“. Зелено е 8 или повече, оранжево от 4 до 7,9, червено под 4.",
+      "untestedHidden_one": "{{count}} друг модел не е пригоден за диктуване. Потърсете, за да го намерите.",
+      "untestedHidden_other": "{{count}} други модела не са пригодени за диктуване. Потърсете, за да намерите някой.",
+      "emptyYours": "Още няма изтеглени модели.",
+      "showMore": "Покажи още {{count}}",
+      "showFewer": "Покажи по-малко",
+      "download": "Изтегли и използвай",
+      "downloadingThenUse": "{{percent}}% от {{total}}, после превключва",
+      "loading": "Зареждане…",
+      "deleteAsk": "Да се изтрие ли {{name}}? Освобождава {{size}}.",
+      "deleteAskActive": "Да се изтрие ли {{name}}? Ghostwriter не може да транскрибира, докато не изберете друг.",
+      "cancel": "Отказ",
+      "deleteModel": "Изтрий {{name}}",
+      "cancelDownload": "Спри изтеглянето на {{name}}",
+      "retiredNotice": {
+        "title": "Старите модели вече не работят с Ghostwriter",
+        "description": "Заемат {{size}} на компютъра ви.",
+        "delete": "Изтрий моделите",
+        "deleteFailed": "Някои стари модели не можаха да бъдат изтрити. Проверете журнала за подробности."
+      },
+      "rescan": {
+        "label": "Сканиране отново",
+        "tooltip": "Сканиране отново за модели, добавени в папката с модели или кеша на Hugging Face извън Ghostwriter"
+      },
+      "inUse": "В употреба",
+      "use": "Използвай",
+      "downloadAction": "Изтегли",
+      "downloadFailed": "Изтеглянето спря. Проверете връзката и опитайте отново.",
+      "retry": "Опитай отново",
+      "notRated": "Без оценка",
+      "deleteAction": "Изтриване…",
+      "moreActions": "Още действия за {{name}}",
+      "scoresFor": "Оценки за",
+      "scoresForDescription": "Точността и скоростта идват от тестови записи в този регион, така че други акценти може да получат различни оценки.",
+      "addScoreLanguage": "Добавяне на език…",
+      "onThisComputer": "На този компютър",
+      "recommended": "Препоръчани за вас",
+      "allModels": "Всички модели",
+      "allCount_one": "All {{count}} model",
+      "allCount_other": "All {{count}} models",
+      "allCaption": "Download or remove any model",
+      "back": "Назад",
+      "descriptor": {
+        "pick": "Най-добър за {{language}}",
+        "faster": "Малък и бърз",
+        "accurate": "Най-точен",
+        "live": "Думи на живо, докато говорите",
+        "languages": "{{n}} езика"
+      },
+      "huggingFace": "Hugging Face"
+    },
+    "languages": {
+      "title": "Езици"
+    },
+    "sound": {
+      "title": "Звук",
+      "microphone": {
+        "title": "Микрофон",
+        "description": "Изберете предпочитано микрофонно устройство",
+        "placeholder": "Изберете микрофон…",
+        "loading": "Зареждане…",
+        "input": "Вход"
+      },
+      "channel": {
+        "title": "Входен канал",
+        "description": "Изберете входния канал, от който да записвате. Използвайте тази опция, ако аудио интерфейсът ви има няколко входа.",
+        "average": "Осредняване на всички канали",
+        "channel": "Канал {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Звуци при старт и стоп",
+        "description": "Възпроизвеждане на звук при старт и край на записа"
+      },
+      "outputDevice": {
+        "title": "Изходно устройство",
+        "description": "Изберете предпочитано изходно аудио устройство за звуци за обратна връзка",
+        "placeholder": "Изберете изходно устройство…",
+        "loading": "Зареждане…"
+      },
+      "volume": {
+        "title": "Сила на звука",
+        "description": "Регулирайте силата на звуците за обратна връзка"
+      },
+      "packs": {
+        "marimba": "Маримба",
+        "pop": "Поп",
+        "chime": "Звънец",
+        "ghost": "Призрак",
+        "wood": "Дърво",
+        "glass": "Стъкло",
+        "tick": "Тик",
+        "custom": "Персонализиран",
+        "off": "Изкл."
+      },
+      "play": "Пусни",
+      "soundsTitle": "Звуци"
+    },
+    "advanced": {
+      "groups": {
+        "app": "Приложение",
+        "typing": "Писане",
+        "recording": "Запис",
+        "whileDictating": "На екрана",
+        "beta": "Бета"
+      },
+      "lazyStreamClose": {
+        "label": "Дръж микрофона отворен между диктовките",
+        "description": "Стартира по-бързо, индикаторът на микрофона светва с 30 секунди по-дълго"
+      },
+      "airpodsMode": {
+        "label": "Режим AirPods",
+        "description": "Премества AirPods на този Mac при диктовка, дори ако iPhone пуска звук"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Ускорение",
+          "description": "Кой чип изпълнява речевия модел"
+        },
+        "gpuDevice": {
+          "auto": "Автоматично"
+        }
+      },
+      "autostart": {
+        "label": "Отваряне при влизане",
+        "description": "Автоматично стартиране на Ghostwriter при влизане в профила ви."
+      },
+      "showTrayIcon": {
+        "label": "Показване в лентата с менюта",
+        "description": "Показване на иконата на Ghostwriter в системната област."
+      },
+      "closeWindowAction": {
+        "label": "Когато затворите прозореца",
+        "description": "Ghostwriter чува прекия ви път само докато работи.",
+        "options": {
+          "keepRunningMenuBar": "Продължи да работи в лентата с менюта",
+          "keepRunningTray": "Продължи да работи в системната област",
+          "quit": "Изход от Ghostwriter"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "Изберете как изглежда Ghost Bar, докато говорите: „Няма“ го скрива, „Минимално“ показва компактна лента, „На живо“ показва текста в реално време (само за модели с поточна обработка). На Linux се препоръчва „{none}“.",
+          "options": {
+            "none": "Няма",
+            "minimal": "Минимално",
+            "live": "На живо"
+          }
+        },
+        "position": {
+          "title": "Позиция на Ghost Bar",
+          "description": "Къде се показва Ghost Bar на екрана при запис и транскрибиране.",
+          "options": {
+            "bottom": "Долу",
+            "top": "Горе",
+            "notch": "Notch"
+          }
+        }
+      },
+      "pasteMethod": {
+        "title": "Как се въвежда текстът",
+        "description": "Поставянето е най-бързо. Изписването работи в приложения, които блокират поставянето.",
+        "options": {
+          "clipboard": "Поставяне",
+          "clipboardCtrlShiftV": "Клипборд (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Клипборд (Shift+Insert)",
+          "direct": "Директно",
+          "none": "Няма",
+          "externalScript": "Външен скрипт"
+        },
+        "externalScriptPlaceholder": "/път/към/вашия/script.sh"
+      },
+      "typingTool": {
+        "title": "Инструмент за писане",
+        "description": "Изберете кой Linux инструмент за писане да се използва при директно поставяне. „Автоматично“ открива и използва най-подходящия за вашата система.",
+        "options": {
+          "auto": "Автоматично (препоръчително)"
+        }
+      },
+      "autoSubmit": {
+        "title": "Изпращане след диктуване",
+        "description": "Натиска клавиш след поставянето, за да изпрати съобщение в чат",
+        "options": {
+          "off": "Изкл.",
+          "enter": "Enter",
+          "cmdEnter": "⌘ Enter",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Enter",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Превод на английски",
+        "description": "Автоматичен превод на реч от други езици на английски по време на транскрипция."
+      },
+      "modelUnload": {
+        "title": "Дръж модела зареден",
+        "description": "Стартира веднага, използва повече памет",
+        "options": {
+          "never": "Винаги",
+          "immediately": "Само при диктуване",
+          "sec15": "За 15 секунди (Debug)",
+          "forMinutes_one": "За {{count}} минута",
+          "forMinutes_other": "За {{count}} минути",
+          "forHours_one": "За {{count}} час",
+          "forHours_other": "За {{count}} часа"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "Пропускане на тишината",
+        "description": "Пропуска паузите преди транскрибиране"
+      },
+      "longFormChunking": {
+        "title": "Разделяне на дълги записи",
+        "description": "Реже дългите записи при паузи, което запазва точността"
+      },
+      "languageDetection": {
+        "title": "Ограничи „Автоматично“ до моите езици",
+        "description": "Не позволява кратко изречение или такова с акцент да се изпише на грешен език",
+        "downloadHint": "Включването изтегля малък детектор на език",
+        "downloadingHint": "Детекторът на език се изтегля. Изключете, за да откажете"
+      },
+      "vadBackend": {
+        "title": "Бекенд за откриване на глас",
+        "description": "Върнете се към Silero, ако думите се отрязват",
+        "options": {
+          "silero": "Silero",
+          "earshot": "Earshot"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Премахване на думи паразити",
+        "description": "Премахва «ъъ», «ем» и повторени думи, дори когато Ghost Edit е изключен"
+      },
+      "chineseScript": {
+        "title": "Китайска писменост",
+        "description": "Записва транскрипциите на мандарин и кантонски с опростени йероглифи или с традиционни йероглифи, както се пишат в Тайван или Хонконг. Другите езици остават непроменени.",
+        "options": {
+          "asTranscribed": "Както е транскрибирано",
+          "simplified": "Опростени",
+          "traditionalTw": "Традиционни (Тайван)",
+          "traditionalHk": "Традиционни (Хонконг)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Бърз клавиш"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "Доставчик",
+          "description": "Изберете доставчик, съвместим с OpenAI или Anthropic."
+        },
+        "apiFormat": {
+          "title": "Формат на API",
+          "description": "Формат на заявката, очакван от вашия персонализиран краен адрес.",
+          "options": {
+            "openai": "Съвместим с OpenAI (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence не е налична на това устройство. Необходим е Mac с Apple Silicon и macOS Tahoe (26.0) или по-нова с включена Apple Intelligence в Системните настройки."
+        },
+        "baseUrl": {
+          "title": "Базов URL",
+          "description": "Базов API URL за избрания доставчик. Редактируем е само при персонализиран доставчик.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "API ключ",
+          "description": "API ключ за избрания доставчик.",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Модел",
+          "descriptionCustom": "Въведете идентификатора на модела, очакван от вашия персонализиран краен адрес.",
+          "descriptionDefault": "Изберете модел, предлаган от избрания доставчик.",
+          "placeholderWithOptions": "Търсене или избор на модел",
+          "placeholderNoOptions": "Въведете име на модел",
+          "refreshModels": "Опресняване на моделите"
+        }
+      },
+      "prompts": {
+        "title": "Подкана",
+        "selectedPrompt": {
+          "title": "Избрана подкана",
+          "description": "Изберете шаблон за подобряване на транскрипции или създайте нов. Използвайте ${output} в текста на подканата, за да препратите към уловения транскрипт."
+        },
+        "noPrompts": "Няма налични подкани",
+        "selectPrompt": "Изберете подкана",
+        "createNew": "Нова подкана",
+        "promptLabel": "Етикет на подканата",
+        "promptLabelPlaceholder": "Въведете име на подканата",
+        "promptInstructions": "Инструкции за подканата",
+        "promptInstructionsPlaceholder": "Напишете инструкциите за изпълнение след транскрипция. Пример: Подобрете граматиката и яснотата на следния текст: ${output}",
+        "promptTip": "Съвет: Използвайте <code>${output}</code>, за да вмъкнете транскрибирания текст в подканата.",
+        "updatePrompt": "Обновяване на подканата",
+        "deletePrompt": "Изтриване на подканата",
+        "createPrompt": "Създаване на подкана",
+        "cancel": "Отказ",
+        "selectToEdit": "Изберете подкана по-горе, за да видите и редактирате подробностите ѝ.",
+        "createFirst": "Натиснете „Нова подкана“ по-горе, за да създадете първата си подкана за постобработка."
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Използване на Ghost Edit",
+        "description": "Премахва думите-пълнеж, прилага поправки като „петък, не, понеделник“ и коригира пунктуацията и числата"
+      },
+      "runsOn": {
+        "label": "Изпълнение на Ghost Edit на",
+        "built_in": "Този компютър",
+        "own_server": "Ваш собствен сървър",
+        "provider": "Онлайн услуга"
+      },
+      "power": {
+        "label": "Захранване",
+        "description": "Ghost Edit се пропуска при другия източник на захранване, а диктовката се поставя така, както е изречена",
+        "any": "Всяко захранване",
+        "plugged_in": "Само при зареждане от мрежата",
+        "battery": "Само на батерия"
+      },
+      "test": {
+        "label": "Тест на Ghost Edit",
+        "description": "Пуска Ghost Edit върху текста по-долу с тези настройки",
+        "run": "Тест",
+        "running": "Тестване",
+        "passed": "Успешно",
+        "failed": "Неуспешно",
+        "got": "Резултат: „{{text}}“ за {{seconds}} сек",
+        "sent": "Изпратено: „{{text}}“",
+        "inputLabel": "Текст за изпращане",
+        "reset": "Нулиране",
+        "sample": "ами срещата е в петък не чакай в понеделник в в три часа",
+        "reason": {
+          "noModel": "Няма изтеглен модел за Ghost Edit",
+          "downloading": "Моделът все още се изтегля, готово {{percent}}%",
+          "engineFailed": "Механизмът на Ghost Edit не стартира",
+          "noText": "Моделът не върна текст",
+          "timedOut": "Ghost Edit изчерпа времето си",
+          "requestFailed": "Сървърът върна грешка"
+        }
+      },
+      "models": {
+        "title": "Модели за Ghost Edit",
+        "note": "Точността сравнява резултата на всеки модел с внимателна ръчна редакция, а скоростта показва колко бързо редактира типично диктуване. Оценките са от 10. Зеленото е 8 или повече, оранжевото от 4 до 7,9, червеното под 4.",
+        "downloadFailed": "Изтеглянето спря. Проверете връзката си и опитайте отново.",
+        "partial": "{{size}}, изтеглени {{percent}}%",
+        "accuracyTip": "{{percent}}% от думите се различават от внимателна ръчна редакция",
+        "speedTip": "{{seconds}} с за 30 думи"
+      },
+      "service": {
+        "title": "Услуга",
+        "provider": "Услуга",
+        "sent": "Всичко, което диктувате, се изпраща до {{name}} за Ghost Edit.",
+        "sentCustom": "Всичко, което диктувате, се изпраща на адреса по-горе за Ghost Edit.",
+        "keyPlaceholder": "Поставете ключа си"
+      },
+      "server": {
+        "title": "Сървър",
+        "keyPlaceholder": "По избор",
+        "sent": "Всичко, което диктувате, се изпраща до този сървър за Ghost Edit."
+      },
+      "address": "Адрес",
+      "speaks": "Формат на API",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "API ключ",
+      "showKey": "Показване на ключа",
+      "hideKey": "Скриване на ключа",
+      "model": "Модел",
+      "modelPlaceholder": "Въведете име на модел",
+      "refresh": "Обновяване на моделите",
+      "prompt": {
+        "title": "Инструкции",
+        "saved": "Запазени инструкции",
+        "new": "Нова",
+        "newPlaceholder": "Нови инструкции",
+        "name": "Име",
+        "text": "Инструкции",
+        "textPlaceholder": "Кажете на Ghost Edit как да редактира диктуването ви",
+        "tip": "Напишете ${output} там, където трябва да отиде диктовката ви.",
+        "builtInPlaceholder": "Докато не напишете свои, се използват вградените инструкции",
+        "useBuiltIn": "Използвай вградените",
+        "save": "Запази",
+        "deleteAsk": "Да се изтрие ли {{name}}?"
+      },
+      "fail": {
+        "title": "Ако Ghost Edit е бавен или се провали",
+        "waitUpTo": "Изчакване до",
+        "seconds_one": "{{count}} секунда",
+        "seconds_other": "{{count}} секунди",
+        "dynamicWait": "Dynamic Wait",
+        "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
+        "whatToType": "При изтичане на времето",
+        "type_uncleaned": "Въведи оригиналния текст",
+        "type_nothing": "Не въвеждай нищо"
+      },
+      "download": {
+        "title": "Да се изтегли ли модел за Ghost Edit?",
+        "body": "Ghost Edit работи на този компютър и се нуждае от модел. {{name}} е {{size}}."
+      }
+    },
+    "history": {
+      "title": "История",
+      "recordings": "Записи",
+      "loading": "Зареждане на историята…",
+      "empty": "Още няма диктовки.",
+      "copyToClipboard": "Копиране на транскрипцията в клипборда",
+      "copyError": "Транскрипцията не бе копирана в клипборда.",
+      "save": "Отбележете със звезда, за да остане, докато го изтриете",
+      "unsave": "Отбелязано със звезда, затова остава, докато го изтриете. Щракнете, за да махнете звездата.",
+      "delete": "Изтриване на записа",
+      "deleteError": "Изтриването на записа не бе успешно. Опитайте отново.",
+      "retranscribe": "Транскрибирай отново",
+      "cancelTranscription": "Отказ от транскрипцията",
+      "transcribing": "Транскрибиране…",
+      "transcriptionFailed": "Транскрипцията не успя. Изберете Транскрибирай отново, за да опитате пак.",
+      "transcriptionFailedNoAudio": "Транскрипцията неуспешна и не е запазен запис.",
+      "mediaFiles": "Аудио и видео",
+      "fileUnsupported": "Не може да се прочете аудио от {{name}}.",
+      "transcribeFailed": "Транскрипцията не бе успешна. Моля, опитайте отново.",
+      "waiting": "Изчаква транскрибиране",
+      "transcribingPercent": "Транскрибиране, {{percent}}%",
+      "readingFile": "Четене на файла…",
+      "showMore": "Покажи повече",
+      "showLess": "Покажи по-малко",
+      "dropTitle": "Пуснете за транскрибиране",
+      "dropDescription": "It'll show up in Transcribe files.",
+      "play": "Пусни",
+      "storage": "Storage",
+      "recordingRetention": {
+        "title": "Запазване на записите",
+        "description": "Записите са криптирани на диска и се изтриват завинаги при премахване. При изключено се изтриват (освен отбелязаните със звезда) и звукът остава само в паметта.",
+        "off": "Изкл. (звукът никога не се запазва)"
+      },
+      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedNoteLink": "Dictionary page",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "Търсене в диктуванията",
+      "noMatches": "Няма диктувания, съвпадащи с „{{query}}“",
+      "recordingsDescription": "Папката, в която се пазят записите на диктуванията ви",
+      "showRecordingsLabel": "Показване на записите във Finder"
+    },
+    "files": {
+      "title": "Transcribe files",
+      "dropTitle": "Drop audio or video files here",
+      "chooseFiles": "Choose files",
+      "formats": "MP3, WAV, M4A, MP4 and more",
+      "recent": "Recent files",
+      "footnote": "Transcripts stay until you delete them.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, less than a minute left",
+      "percentLeft": "{{percent}}%, about {{minutes}} min left",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words",
+      "failed": "Couldn't transcribe this file.",
+      "retry": "Retry",
+      "export": "Export as text",
+      "exportTxt": "Text",
+      "exportMd": "Markdown",
+      "exportFailed": "Couldn’t export this transcript",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "Отстраняване",
+      "logDirectory": {
+        "title": "Дневници",
+        "description": "Diagnostic files for support",
+        "showLabel": "Show logs in Finder"
+      },
+      "logLevel": {
+        "title": "Ниво на логване",
+        "description": "Задаване на подробността на логовете"
+      },
+      "liveLogs": {
+        "title": "Логове на живо",
+        "description": "Преглеждайте логовете на приложението в реално време, за да диагностицирате проблеми, без да отваряте лог файла. Показват се само логове, създадени докато този панел е отворен; спазва настройката «Ниво на логване» по-горе.",
+        "live": "На живо",
+        "paused": "На пауза",
+        "pause": "Пауза",
+        "resume": "Възобновяване",
+        "copied": "Копирано",
+        "lineCount_one": "{{count}} ред",
+        "lineCount_other": "{{count}} реда",
+        "empty": "Още няма редове в дневника."
+      },
+      "updateChecks": {
+        "label": "Автоматична проверка за актуализации",
+        "description": "Автоматична проверка за нови версии на Ghostwriter",
+        "lockedDescription": "Деактивирано от системната конфигурация (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Преглед на новостите",
+        "description": "Отваря последните включени бележки към изданието, без да ги маркира като видени",
+        "button": "Покажи"
+      },
+      "onboardingPreview": {
+        "title": "Преглед на първоначалната настройка",
+        "description": "Прегледайте екраните за първоначална настройка, без да променяте разрешенията, моделите или състоянието на завършване",
+        "exitButton": "Изход от прегледа",
+        "choose": "Избор",
+        "screens": {
+          "welcome": "Добре дошли",
+          "permissions": "Разрешения",
+          "model": "Модел",
+          "demo": "Демо",
+          "try": "Опитайте",
+          "done": "Готово"
+        }
+      },
+      "onboardingRun": {
+        "title": "Стартиране на въвеждането",
+        "description": "Преминете през въвеждането наистина от началото: иска разрешения, изтегля модели и запазва изборите ви",
+        "button": "Изпълни"
+      },
+      "modelMigration": {
+        "title": "Актуализиране на стари модели",
+        "description": "Заменя моделите в стар формат с текущите им версии",
+        "button": "Обнови"
+      },
+      "soundTheme": {
+        "label": "Звукова тема",
+        "description": "Избор на звукова тема за сигнал при старт и край на записа"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Праг за корекция на думи",
+        "description": "Колко близка трябва да е чутата дума до някоя от вашите, преди да бъде заменена. По-ниското е по-строго."
+      },
+      "historyRetention": {
+        "title": "Запазване на диктовките",
+        "placeholder": "Изберете срок…",
+        "off": "Изключено (без запазване на диктовки)",
+        "forever": "Завинаги",
+        "last": "Последните {{count}}",
+        "day1": "1 ден",
+        "week1": "1 седмица",
+        "weeks2": "2 седмици",
+        "month1": "1 месец",
+        "months3": "3 месеца",
+        "year1": "1 година"
+      },
+      "alwaysOnMicrophone": {
+        "label": "Постоянно активен микрофон",
+        "description": "Държи микрофона отворен, за да започва диктовката веднага. macOS показва индикатора на микрофона през цялото време."
+      },
+      "clamshellMicrophone": {
+        "title": "Микрофон при затворен капак",
+        "description": "Микрофон за използване, когато капакът на лаптопа е затворен"
+      },
+      "muteWhileRecording": {
+        "label": "Заглушаване на другия звук при запис",
+        "description": "Заглушаване на системния звук по време на запис"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "Пауза на медиите по време на запис",
+        "description": "Поставя музиката и видеата на пауза, когато започнете да диктувате, и ги пуска отново, когато спрете"
+      },
+      "appendTrailingSpace": {
+        "label": "Интервал след всяко диктуване",
+        "description": "Добавяне на интервал след поставената транскрипция"
+      },
+      "keyboardImplementation": {
+        "title": "Обработка на клавиатурата",
+        "description": "Как Ghostwriter следи вашата пряка клавишна комбинация",
+        "bindingsReset": "Бързите клавиши бяха несъвместими и са нулирани към подразбираните",
+        "options": {
+          "tauri": "Системна клавишна комбинация",
+          "native_keys": "Вграден",
+          "none": "Изключено"
+        }
+      },
+      "pasteDelay": {
+        "title": "Забавяне при поставяне (преди)",
+        "description": "Изчакване преди поставянето, за приложения, които бавно получават фокус"
+      },
+      "pasteDelayAfter": {
+        "title": "Забавяне при поставяне (след)",
+        "description": "Изчакване преди възстановяването на клипборда"
+      },
+      "holdThreshold": {
+        "title": "Праг на задържане",
+        "description": "Колко дълго натискането се брои за задържане, а не за докосване"
+      },
+      "reliablePaste": {
+        "title": "Надеждно поставяне (Beta)",
+        "description": "Проверява дали текстът е стигнал, преди да продължи"
+      },
+      "recordingBuffer": {
+        "title": "Допълнителен буфер на записа",
+        "description": "Продължава да записва за кратко след като пуснете, за да не се отреже последната дума"
+      },
+      "languageDetectionWindow": {
+        "title": "Аудио за разпознаване на език",
+        "description": "Колко реч се използва за определяне на езика"
+      },
+      "keyboardDiagnostic": {
+        "title": "Диагностика на клавиатурата",
+        "description": "В продължение на 10 секунди проверява дали събитията от клавиатурата достигат до Ghostwriter. Записва се само броят на събитията, никога кои клавиши натискате.",
+        "run": "Изпълни теста",
+        "running": "Слушане… натиснете бързия си клавиш няколко пъти (напр. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "включен",
+        "disabled": "изключен",
+        "holder": "задържан от {{name}} (pid {{pid}})",
+        "holderUnknown": "няма видим държател",
+        "keyDown": "Натиснат клавиш",
+        "keyUp": "Отпуснат клавиш",
+        "flagsChanged": "Модификатори",
+        "mouse": "Мишка",
+        "verdictBlocked": "Secure Input блокира клавишните събития, бързите клавиши с обикновен клавиш не могат да работят, докато това не бъде решено.",
+        "verdictSuspicious": "Пристигнаха събития от модификатори, но нито едно клавишно събитие, нещо потиска клавишите, въпреки че Secure Input се отчита като изключен. Моля, съобщете за това в GitHub.",
+        "verdictOk": "Клавишните събития достигат до Ghostwriter нормално.",
+        "verdictNoEvents": "Не са уловени събития, натиснахте ли някакви клавиши по време на теста?",
+        "failed": "Диагностиката е неуспешна: {{error}}"
+      },
+      "groups": {
+        "onboarding": "Начална настройка и актуализации",
+        "sounds": "Звуци",
+        "timing": "Писане и време",
+        "recording": "Запис",
+        "keyboard": "Клавиатура",
+        "logs": "Дневници"
+      }
+    },
+    "about": {
+      "title": "За приложението",
+      "version": {
+        "title": "Версия",
+        "description": "Текуща версия на Ghostwriter"
+      },
+      "whatsNewUpdates": {
+        "label": "Показване на новото след актуализация",
+        "description": "Показвай бележки към изданието след актуализации на Ghostwriter"
+      },
+      "appDataDirectory": {
+        "title": "Папка с данни на приложението",
+        "description": "Модели, история и настройки",
+        "showLabel": "Show app data folder in Finder"
+      },
+      "acknowledgments": {
+        "title": "Благодарности",
+        "ggml": {
+          "title": "Софтуер с отворен код",
+          "description": "Високопроизводително изпълнение на автоматичния модел за разпознаване на реч Whisper на OpenAI",
+          "details": "Разпознаването на реч е изградено върху ggml на Георги Герганов и сътрудници",
+          "licenses": "Licenses"
+        }
+      },
+      "reportBug": {
+        "title": "Открихте проблем?",
+        "description": "Отваря попълнен предварително сигнал в GitHub"
+      }
+    },
+    "dictionary": {
+      "title": "Dictionary",
+      "wordPlaceholder": "Like Siobhan",
+      "wordLabel": "Write As",
+      "heardPlaceholder": "Like shivon, shavon",
+      "heardLabel": "Heard As",
+      "add": "Add",
+      "yourWords": "Your words",
+      "filter": "Filter words",
+      "newFolder": "Нова папка",
+      "folderNameLabel": "Име на папката",
+      "expandFolder": "Разгъване на {{name}}",
+      "collapseFolder": "Свиване на {{name}}",
+      "deleteFolder": "Изтриване на папката {{name}}",
+      "renameFolder": "Rename {{name}}",
+      "expandAll": "Expand All Folders",
+      "collapseAll": "Collapse All Folders",
+      "folderIcon": "Choose an icon for {{name}}",
+      "folderIconNone": "Folder",
+      "icons": {
+        "briefcase": "Briefcase",
+        "house": "House",
+        "laptop": "Laptop",
+        "testTube": "Test Tube",
+        "wrench": "Wrench",
+        "gear": "Gear",
+        "tools": "Hammer and Wrench",
+        "chartUp": "Chart Increasing",
+        "moneyBag": "Money Bag",
+        "bank": "Bank",
+        "receipt": "Receipt",
+        "barChart": "Bar Chart",
+        "people": "People",
+        "smile": "Smiling Face",
+        "heart": "Heart",
+        "star": "Star",
+        "fire": "Fire",
+        "lightbulb": "Light Bulb",
+        "books": "Books",
+        "graduationCap": "Graduation Cap",
+        "pencil": "Pencil",
+        "memo": "Memo",
+        "musicNote": "Musical Note",
+        "gamepad": "Video Game",
+        "clapperboard": "Clapper Board",
+        "camera": "Camera",
+        "airplane": "Airplane",
+        "car": "Car",
+        "globe": "Globe",
+        "cooking": "Cooking",
+        "coffee": "Hot Beverage",
+        "weightlifter": "Person Lifting Weights",
+        "soccerBall": "Soccer Ball",
+        "dog": "Dog",
+        "seedling": "Seedling",
+        "stethoscope": "Stethoscope",
+        "scales": "Balance Scale",
+        "lock": "Lock",
+        "rocket": "Rocket"
+      },
+      "moveTo": "Преместване в",
+      "moveWord": "Преместване на {{word}} в папка",
+      "notInFolder": "Извън папка",
+      "select": "Избор",
+      "done": "Готово",
+      "selectWord": "Избиране на {{word}}",
+      "selectAll": "Избиране на всички",
+      "selectedCount_one": "1 избрана",
+      "selectedCount_other": "{{count}} избрани",
+      "setReplace": "Задай замяна",
+      "deleteSelected": "Изтриване",
+      "deleteSelectedTitle_one": "Да се изтрие 1 дума?",
+      "deleteSelectedTitle_other": "Да се изтрият {{count}} думи?",
+      "spellingHint": "Spelling hint",
+      "aliasOne": "Heard as “{{a}}”",
+      "aliasTwo": "Heard as “{{a}}” and “{{b}}”",
+      "aliasMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more",
+      "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
+      "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
+      "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "replaceAlways": "Винаги",
+      "replaceWhenUnsure": "Когато не е сигурен",
+      "replaceLabel": "Кога да замества",
+      "fixed_one": ", fixed once",
+      "fixed_other": ", fixed {{count}} times",
+      "used_one": ", used once",
+      "used_other": ", used {{count}} times",
+      "edit": "Edit {{word}} or add what it is heard as",
+      "delete": "Delete {{word}}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "automatic": "Automatic corrections",
+      "closeMatch": "Fix close matches",
+      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchOff": "Off",
+      "closeMatchWhenUnsure": "Когато не е сигурен",
+      "closeMatchAlways": "Always",
+      "markReplaced": "Mark replaced words in History",
+      "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
+      "learnEdits": "Учи от моите корекции",
+      "learnEditsHint": "Когато поправите дума в Ghost Bar, Ghostwriter я запомня. Поправете я по същия начин два пъти и оттам нататък се поправя автоматично.",
+      "recent": "Recent corrections",
+      "thisWeek": "This week",
+      "closeMatchWhen": "Close match, {{when}}",
+      "aliasWhen": "Always replace, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Undo",
+      "undoTitle": "Put back what you said and stop this replacement",
+      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "numbers": {
+        "title": "Числа",
+        "enabled": "Писане на числата с цифри",
+        "enabledHint": "twenty five става 25",
+        "smallAsWords": "Едно до девет като думи",
+        "smallAsWordsHint": "two things, но 25 people",
+        "ordinals": "Редни числителни",
+        "ordinalsHint": "twenty first става 21st",
+        "money": "Пари",
+        "moneyHint": "twenty dollars fifty става $20.50",
+        "percent": "Проценти",
+        "percentHint": "fifty percent става 50%",
+        "times": "Час",
+        "timesHint": "three thirty pm става 3:30 PM",
+        "years": "Години",
+        "yearsHint": "nineteen eighty four става 1984",
+        "phoneNumbers": "Телефонни номера",
+        "phoneNumbersHint": "five five five one two three four става 555-1234",
+        "thousandsSeparator": "Разделител за хиляди",
+        "thousandsSeparatorHint": "12,500 вместо 12500",
+        "roundLarge": "Милиони с думи",
+        "roundLargeHint": "2 million вместо 2,000,000"
+      },
+      "marks": {
+        "title": "Изговорена пунктуация",
+        "say": "Изговаряне на пунктуация",
+        "sayHint": "Кажете „comma“, „period“, „question mark“ или „new line“, или поставете „quote“ и „unquote“ около думи, и знакът се изписва. След дума като „a“ или „the“ остава дума, така че „add a comma“ не се променя.",
+        "remove": "Премахни",
+        "lineBreak": "Нов ред",
+        "spacingBefore": "Залепва за думата преди",
+        "spacingAfter": "Залепва за думата след",
+        "spacingSpaced": "Стои сам",
+        "add": "Добави свой",
+        "dialogTitle": "Добавяне на изговорен знак",
+        "saidLabel": "Когато кажа",
+        "saidPlaceholder": "усмивка",
+        "typedLabel": "Изписване",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "Разстояние",
+        "note": "Вградените знаци са на английски. Вашите работят на всеки език."
+      },
+      "askTitle": "Питай при Съмнение",
+      "askToggle": "Питай при Съмнение",
+      "askToggleHint": "Когато Ghostwriter не е сигурен за дума и втората проверка е съгласна, той задържа поставянето и ви пита. Вашите отговори го учат, а щом познава една дума, спира да пита.",
+      "askHowOften": "Колко Често",
+      "askHowOftenHint": "„Повече“ пита за повече думи. „По-малко“ пита само когато е доста несигурен. За нови или сменени микрофони пита повече, докато Ghostwriter ги опознае.",
+      "askLess": "По-малко",
+      "askBalanced": "Балансирано",
+      "askMore": "Повече",
+      "askAnswerTime": "Време за отговор",
+      "askAnswerTimeHint": "Колко дълго картата ви чака, преди да остави чутото",
+      "askCardPosition": "Позиция на картата",
+      "askCardPositionHint": "Плъзнете картата, за да я преместите. Остава там, където я оставите.",
+      "askPositionMiddle": "В центъра",
+      "askPositionPill": "До Ghost Bar",
+      "askPositionLeft": "Последна позиция",
+      "askPositionInPill": "Замества Ghost Bar",
+      "askShowSample": "Покажи пример",
+      "askCardLimit": "Лимит за показване на картата",
+      "askCardLimitHint": "Ако картата не се е появила дотогава, Ghostwriter изписва чутото",
+      "askSeconds": "{{count}} с",
+      "askMinute": "1 мин",
+      "learnedStageAsk": "Все още пита за нея",
+      "learnedStageSuggest": "Предлага я първа",
+      "learnedStageAuto": "Поправя я вместо вас",
+      "learnedChosen": "Избрана: {{count}}",
+      "learnedRejected": "Отхвърлена: {{count}}",
+      "learnedMics": "Чута на: {{list}}",
+      "learnedApps": "В: {{list}}",
+      "priorityHigh": "High",
+      "priorityMedium": "Medium",
+      "priorityLow": "Low",
+      "priorityOf": "Priority of {{word}}: {{priority}}",
+      "priorityAll": "All Priorities",
+      "priorityOnlyHigh": "High Priority",
+      "priorityOnlyMedium": "Medium Priority",
+      "priorityOnlyLow": "Low Priority",
+      "sortName": "A to Z",
+      "sortHigh": "High First",
+      "sortLow": "Low First",
+      "folderPriority": "Set default priority for {{name}}",
+      "folderPriorityNone": "No Default Priority",
+      "setPriority": "Set Priority",
+      "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
+      "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
+      "mergeInto": "Merge Into “{{name}}”",
+      "conflictsTitle": "Conflicts",
+      "conflictPair": "“{{a}}” and “{{b}}”",
+      "keepNamed": "Keep “{{word}}”",
+      "originYou": "Added by you, {{date}}",
+      "originEdits": "Learned from your edits, {{date}}",
+      "originAsk": "Learned from Ask When Unsure, {{date}}"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Проверка за актуализации…",
+    "updateAvailableShort": "Налична актуализация",
+    "upToDate": "Актуална версия",
+    "updateCheckingDisabled": "Проверката за актуализации е изключена",
+    "downloading": "Изтегля се… {{progress}}%",
+    "installing": "Инсталиране…",
+    "preparing": "Подготовка…",
+    "checkForUpdates": "Проверка за актуализации",
+    "portableUpdateTitle": "Необходима е ръчна актуализация",
+    "portableUpdateMessage": "Преносимите инсталации не могат да бъдат актуализирани автоматично. Изтеглете инсталатора за вашата система от бутона по-долу, стартирайте го и инсталирайте в същата папка, папката Data/ (настройки, модели, записи) остава на мястото си.",
+    "portableUpdateButton": "Изтегляне на инсталатора",
+    "portableUpdateBrowseMessage": "Преносимите инсталации не могат да бъдат актуализирани автоматично. Изтеглете най-новата версия за вашата система от GitHub Releases и я инсталирайте в същата папка, папката Data/ (настройки, модели, записи) остава на мястото си.",
+    "portableUpdateBrowseButton": "Отвори GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "Ново в Ghostwriter v{{version}}"
+  },
+  "common": {
+    "choose": "Изберете",
+    "playbackPosition": "Позиция на възпроизвеждане",
+    "resetSetting": "Възстановяване на стойността по подразбиране за {{setting}}",
+    "loading": "Зареждане…",
+    "delete": "Изтриване",
+    "close": "Затваряне",
+    "showInFinder": "Показване във Finder",
+    "copy": "Копиране",
+    "clear": "Изчистване",
+    "noOptionsFound": "Няма намерени опции"
+  },
+  "errors": {
+    "loadDirectory": "Грешка при зареждане на папката: {{error}}",
+    "micPermissionDeniedTitle": "Няма достъп до микрофона",
+    "micPermissionDenied": {
+      "generic": "Операционната система отказа достъп до микрофона. Моля, дайте разрешение за микрофон в системните настройки.",
+      "windows": "Включете достъп до микрофона в Настройки → Поверителност и сигурност → Микрофон (включително за настолни приложения).",
+      "macos": "Дайте достъп до микрофона в Системни настройки → Поверителност и сигурност → Микрофон.",
+      "linux": "Дайте достъп до микрофона в настройките за звук или поверителност на системата."
+    },
+    "noInputDeviceTitle": "Не е намерен микрофон",
+    "noInputDevice": "Не е открито аудио входно устройство. Свържете микрофон или слушалки и опитайте отново.",
+    "microphoneSilentTitle": "Микрофонът е безмълвен",
+    "microphoneSilent": "Микрофонът изпраща само тишина. Проверете дали не е заглушен или изберете друг микрофон от Настройки.",
+    "recordingFailedTitle": "Записът не стартира",
+    "modelLoadFailed": "Ghostwriter не можа да зареди този модел. Опитайте отново или изберете друг.",
+    "modelLoadFailedTitle": "Моделът не се зареди",
+    "noModelSelected": "Изтеглете или изберете модел от Настройки > Модели.",
+    "noModelSelectedTitle": "Няма избран модел",
+    "modelDownloadFailed": "Изтеглянето е неуспешно",
+    "pasteFailedTitle": "Неуспешно поставяне на текст",
+    "pasteFailed": "Текстът не можа да бъде поставен в активното приложение.",
+    "pasteBlockedElevatedTitle": "Поставянето е блокирано",
+    "pasteBlockedElevated": "Активното приложение работи като администратор, затова Ghostwriter не може да поставя в него. Можете да копирате транскрипцията от История.",
+    "postProcessFailedTitle": "Поставено без Ghost Edit",
+    "postProcessFailed": "Ghost Edit не приключи навреме или се провали, затова преписът е поставен както е чут.",
+    "filePostProcessFailedTitle": "Транскрибирано без Ghost Edit",
+    "filePostProcessFailed": "Ghost Edit не приключи навреме или се провали, затова преписът е запазен както е чут.",
+    "cleanupFailedNothingTypedTitle": "Ghost Edit се провали, няма текст",
+    "cleanupEngineFailedTitle": "Ghost Edit: механизмът се провали",
+    "cleanupSkippedDownloadingTitle": "Ghost Edit пропуснат, тегли се",
+    "micTooQuietTitle": "Микрофонът е твърде тих",
+    "micClippingTitle": "Микрофонът изкривява звука",
+    "fileTranscriptionFailedTitle": "Неуспешна транскрипция на файла",
+    "transcriptionFailedTitle": "Неуспешна транскрипция",
+    "cleanupSkippedPercent": "Ghost Edit пропуснат: {{percent}}%"
+  },
+  "notices": {
+    "errorOne": "{{n}} грешка",
+    "errorMany": "{{n}} грешки",
+    "warningOne": "{{n}} предупреждение",
+    "warningMany": "{{n}} предупреждения",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "Език на приложението",
+    "description": "Промяна на езика на интерфейса на Ghostwriter"
+  },
+  "theme": {
+    "title": "Облик",
+    "description": "Изберете дали Ghostwriter да следва системната тема, или да остане светла или тъмна",
+    "options": {
+      "system": "Системна",
+      "light": "Светла",
+      "dark": "Тъмна"
+    }
+  },
+  "overlay": {
+    "transcribing": "Транскрибиране…",
+    "listening": "Слуша",
+    "processing": "Ghost Edit работи…",
+    "loadingModel": "Зареждане на модела…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} може да блокира 1 бърз клавиш",
+    "blockedWithCulprit_other": "{{name}} може да блокира {{count}} бързи клавиша",
+    "blockedNoCulprit_one": "macOS временно блокира 1 бърз клавиш",
+    "blockedNoCulprit_other": "macOS временно блокира {{count}} бързи клавиша",
+    "recorderBlockedWithCulprit": "{{name}} може да блокира промените на бързите клавиши",
+    "recorderBlockedNoCulprit": "macOS временно блокира промените на бързите клавиши",
+    "recorderBlocked": "В момента не могат да се записват бързи клавиши, Secure Input на macOS блокира клавишните събития. Първо отстранете предупреждението за Secure Input.",
+    "dismiss": "Отхвърляне"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Токен на Hugging Face",
+    "intro": "Речевите модели се изтеглят от Hugging Face. Поставете токен с право за четене; Ghostwriter го използва само за изтегляне на модели.",
+    "description": "Необходим за изтегляне на речеви модели. Запазва се само на този компютър.",
+    "test": "Проверка",
+    "testing": "Проверява се…",
+    "show": "Показване на токена",
+    "hide": "Скриване на токена",
+    "valid": "Свързан като {{name}}",
+    "failed": "Токенът не е приет: {{reason}}",
+    "required": "Въведете и проверете токена си за Hugging Face, за да изтеглите модел",
+    "connect": "Свързване с Hugging Face",
+    "getFull": "Вземете токен от huggingface.co",
+    "connectedAs": "Hugging Face е свързан като {{name}}",
+    "change": "Промяна",
+    "rowLabel": "Токен за достъп"
+  },
+  "bugReport": {
+    "title": "Подаване на сигнал за грешка",
+    "titleLabel": "Заглавие",
+    "titlePlaceholder": "Кратко резюме",
+    "descriptionLabel": "Какво се случи?",
+    "descriptionPlaceholder": "Какво направихте и какво се обърка?",
+    "includeDiagnostics": "Включване на анонимна диагностика",
+    "seeIncluded": "Вижте какво е включено",
+    "privacy": "Нищо не се изпраща, докато не го подадете в GitHub. Диагностиката никога не включва казаното от вас.",
+    "continue": "Продължаване в GitHub",
+    "loading": "Зареждане",
+    "unavailable": "Диагностиката не е налична."
+  },
+  "unsure": {
+    "dialogLabel": "Коя дума имахте предвид?",
+    "youSaid": "Казахте",
+    "didYouMean": "Имахте предвид",
+    "replay": "Чуй отново",
+    "playing": "Възпроизвеждане",
+    "close": "Затваряне",
+    "usual": "Обичайно",
+    "placeholder": "Или въведете какво казахте",
+    "keep": "Запази „{{heard}}“",
+    "hearIt": "Чуй",
+    "use": "Използвай",
+    "keyEsc": "esc",
+    "keySpace": "интервал",
+    "keyReturn": "enter",
+    "guessesLabel": "Възможни думи"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Добавяне на речеви модел от Hugging Face",
+      "cleanup": "Добавяне на модел Ghost Edit от Hugging Face"
+    },
+    "description": "Поставете връзка към модел в Hugging Face. Ghostwriter я проверява, преди да изтегли каквото и да е.",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Връзка към Hugging Face",
+    "check": "Провери",
+    "checking": "Проверка на връзката…",
+    "addAction": "Добавяне от Hugging Face…",
+    "files": "Файлове в това хранилище",
+    "recommended": "Препоръчан",
+    "supported": "Поддържан",
+    "notSupported": "Не се поддържа: {{reason}}",
+    "reason": {
+      "not_gguf": "не е файл на модел",
+      "unknown_architecture": "този тип модел не може да работи тук",
+      "no_chat_template": "няма шаблон за чат",
+      "sharded": "е една част от разделен модел",
+      "legacy_format": "по-стар формат на файл",
+      "unreadable": "заглавната част не можа да се прочете"
+    },
+    "fit": {
+      "fits": "Побира се в този компютър",
+      "tight": "На ръба за този компютър",
+      "too_big": "Твърде голям за този компютър"
+    },
+    "diskOk": "Достатъчно място на диска",
+    "diskShort": "Нужни са {{needed}}, свободни {{free}}",
+    "tightWarning": "Този модел ще заеме по-голямата част от паметта на компютъра и може да работи бавно.",
+    "blocked": {
+      "unsupported": "Този файл не се поддържа, затова не може да бъде изтеглен.",
+      "tooBig": "Този модел е твърде голям за паметта на този компютър.",
+      "disk": "Няма достатъчно свободно място на диска за този файл."
+    },
+    "ready": "Готов за изтегляне",
+    "acceptTerms": "Приемане на условията в Hugging Face",
+    "checkAgain": "Провери отново",
+    "status": {
+      "not_found": "Hugging Face не намира този модел или вашият токен не го вижда.",
+      "needs_token": "Този модел изисква токен на Hugging Face. Въведете такъв по-долу.",
+      "needs_terms_accepted": "Този модел първо изисква приемане на условията му. Приемете ги в Hugging Face с акаунта на вашия токен и проверете отново.",
+      "access_pending": "Достъпът до този модел се одобрява от собственика му. Поискайте го в Hugging Face и проверете отново, когато бъде даден.",
+      "no_models": "Това хранилище няма файлове на модели, които Ghostwriter може да използва."
+    },
+    "error": {
+      "invalid_link": "Това не е връзка към Hugging Face. Поставете връзка към хранилище или файл, или собственик/име.",
+      "unsupported_host": "Работят само връзки към huggingface.co.",
+      "network": "Hugging Face не може да бъде достигнат. Проверете връзката си.",
+      "timeout": "Hugging Face не отговори навреме.",
+      "bad_response": "Hugging Face изпрати неочакван отговор.",
+      "not_accessible": "Този модел още не може да бъде изтеглен. Нужен е токен или приети условия.",
+      "no_such_file": "Този файл вече не е в хранилището.",
+      "unsupported": "Ghostwriter не може да изпълни този файл.",
+      "too_big_for_memory": "Този модел е твърде голям за паметта на този компютър.",
+      "not_enough_disk": "Няма достатъчно свободно място на диска.",
+      "save_failed": "Моделът не можа да бъде запазен. Опитайте отново."
+    },
+    "noScores": "Без оценка: добавен чрез връзка"
+  }
+}

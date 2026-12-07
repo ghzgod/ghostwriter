@@ -1,0 +1,12 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "unsure-question",
+  "description": "The Ask When Unsure pop-up: receives its question and answers it; Cmd+V in its field reads the clipboard",
+  "windows": ["unsure_question"],
+  "permissions": [
+    "core:default",
+    "log:default",
+    "core:window:allow-start-dragging",
+    "clipboard-manager:allow-read-text"
+  ]
+}

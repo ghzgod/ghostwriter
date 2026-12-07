@@ -1,0 +1,199 @@
+[
+  {
+    "name": "empty",
+    "custom_words": [],
+    "word_aliases": [],
+    "dictionary_meta": [],
+    "dictionary_folders": [],
+    "blocked_swaps": []
+  },
+  {
+    "name": "priorities",
+    "custom_words": [
+      "Kubernetes",
+      "PostgreSQL",
+      "Grafana",
+      "Terraform",
+      "Prometheus",
+      "Nginx",
+      "Redis",
+      "Ansible"
+    ],
+    "word_aliases": [
+      { "word": "PostgreSQL", "heard": ["post gress", "postgres sequel"] },
+      { "word": "Grafana", "heard": ["graph fauna", "gray fauna"] },
+      { "word": "Terraform", "heard": ["terra form"] },
+      { "word": "Nginx", "heard": ["engine x"] },
+      { "word": "Redis", "heard": ["red is"] }
+    ],
+    "dictionary_meta": [
+      { "word": "Kubernetes", "priority": "high" },
+      { "word": "PostgreSQL", "priority": "high" },
+      { "word": "Nginx", "priority": "low" },
+      { "word": "Redis", "priority": "low" },
+      { "word": "Ansible", "priority": "low" }
+    ],
+    "dictionary_folders": [],
+    "blocked_swaps": []
+  },
+  {
+    "name": "folders",
+    "custom_words": ["Ansible", "Vagrant", "Jenkins", "Prometheus", "Grafana"],
+    "word_aliases": [
+      { "word": "Jenkins", "heard": ["jenkin's", "jen kins"] },
+      { "word": "Vagrant", "heard": ["vague rant"] }
+    ],
+    "dictionary_meta": [{ "word": "Vagrant", "priority": "medium" }],
+    "dictionary_folders": [
+      { "name": "Infra", "words": ["Ansible", "Vagrant"], "priority": "high" },
+      { "name": "Legacy", "words": ["Jenkins"], "priority": "low" },
+      { "name": "Plain", "words": ["Prometheus", "Grafana"] }
+    ],
+    "blocked_swaps": []
+  },
+  {
+    "name": "replace_modes",
+    "custom_words": [
+      "Wireshark",
+      "OAuth",
+      "Debian",
+      "Rustup",
+      "Docker",
+      "Cron",
+      "Vim"
+    ],
+    "word_aliases": [
+      { "word": "Wireshark", "heard": ["wire shark"], "replace": "always" },
+      {
+        "word": "OAuth",
+        "heard": ["oh auth", "owe auth"],
+        "replace": "when_unsure"
+      },
+      {
+        "word": "Debian",
+        "heard": ["deb ian", "dev ian"],
+        "replace": "always"
+      },
+      { "word": "Rustup", "heard": ["rust up"] },
+      { "word": "Docker", "heard": ["dock her", "doc her"] },
+      { "word": "Cron", "heard": ["crone"], "replace": "when_unsure" },
+      { "word": "Vim", "heard": ["him"] }
+    ],
+    "dictionary_meta": [
+      { "word": "Wireshark", "priority": "high" },
+      { "word": "Vim", "priority": "low" }
+    ],
+    "dictionary_folders": [],
+    "blocked_swaps": []
+  },
+  {
+    "name": "loop",
+    "custom_words": ["kubectl", "kube cuddle"],
+    "word_aliases": [
+      { "word": "kubectl", "heard": ["kube cuddle", "cube control"] },
+      { "word": "kube cuddle", "heard": ["kubectl"] }
+    ],
+    "dictionary_meta": [{ "word": "kubectl", "priority": "high" }],
+    "dictionary_folders": [],
+    "blocked_swaps": []
+  },
+  {
+    "name": "near_duplicates",
+    "custom_words": [
+      "Node.js",
+      "NodeJS",
+      "nodejs",
+      "Wi-Fi",
+      "wifi",
+      "WiFi",
+      "E-mail",
+      "Email"
+    ],
+    "word_aliases": [
+      { "word": "Node.js", "heard": ["node js", "no js"] },
+      { "word": "Wi-Fi", "heard": ["why fi"] },
+      { "word": "wifi", "heard": ["why-fi"] }
+    ],
+    "dictionary_meta": [
+      { "word": "Node.js", "priority": "high" },
+      { "word": "Wi-Fi", "priority": "medium" },
+      { "word": "wifi", "priority": "low" },
+      { "word": "Email", "priority": "high" }
+    ],
+    "dictionary_folders": [],
+    "blocked_swaps": []
+  },
+  {
+    "name": "blocked",
+    "custom_words": ["Grafana", "Terraform", "Kubernetes", "Prometheus"],
+    "word_aliases": [
+      { "word": "Terraform", "heard": ["terra form"], "replace": "always" },
+      { "word": "Kubernetes", "heard": ["cooper nettys"], "replace": "always" },
+      { "word": "Grafana", "heard": ["graph on a", "graf ana"] }
+    ],
+    "dictionary_meta": [],
+    "dictionary_folders": [],
+    "blocked_swaps": [
+      { "heard": "terra form", "word": "Terraform" },
+      { "heard": "cooper nettys", "word": "Kubernetes" },
+      { "heard": "graph on a", "word": "Grafana" },
+      { "heard": "prometheus", "word": "Prometheus" },
+      { "heard": "promethius", "word": "Prometheus" }
+    ]
+  },
+  {
+    "name": "kitchen_sink",
+    "custom_words": [
+      "Kubernetes",
+      "PostgreSQL",
+      "Grafana",
+      "Terraform",
+      "Prometheus",
+      "Nginx",
+      "Redis",
+      "Ansible",
+      "Wireshark",
+      "OAuth",
+      "Debian",
+      "Rustup",
+      "Docker",
+      "kubectl",
+      "kube cuddle",
+      "Node.js",
+      "NodeJS",
+      "Wi-Fi",
+      "wifi",
+      "Vim"
+    ],
+    "word_aliases": [
+      { "word": "PostgreSQL", "heard": ["post gress", "postgres sequel"] },
+      { "word": "Grafana", "heard": ["graph fauna", "graph on a"] },
+      { "word": "Terraform", "heard": ["terra form"], "replace": "always" },
+      { "word": "Wireshark", "heard": ["wire shark"], "replace": "always" },
+      { "word": "OAuth", "heard": ["oh auth"], "replace": "when_unsure" },
+      { "word": "Rustup", "heard": ["rust up"] },
+      { "word": "Docker", "heard": ["dock her"] },
+      { "word": "kubectl", "heard": ["kube cuddle"] },
+      { "word": "kube cuddle", "heard": ["kubectl"] },
+      { "word": "Node.js", "heard": ["node js"] },
+      { "word": "Vim", "heard": ["him"] }
+    ],
+    "dictionary_meta": [
+      { "word": "Kubernetes", "priority": "high" },
+      { "word": "PostgreSQL", "priority": "high" },
+      { "word": "kubectl", "priority": "high" },
+      { "word": "Node.js", "priority": "high" },
+      { "word": "Nginx", "priority": "low" },
+      { "word": "Redis", "priority": "low" },
+      { "word": "Vim", "priority": "low" },
+      { "word": "wifi", "priority": "low" }
+    ],
+    "dictionary_folders": [
+      { "name": "Infra", "words": ["Ansible"], "priority": "high" }
+    ],
+    "blocked_swaps": [
+      { "heard": "terra form", "word": "Terraform" },
+      { "heard": "dock her", "word": "Docker" }
+    ]
+  }
+]

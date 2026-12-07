@@ -1,0 +1,196 @@
+# Compatibility check on every supported system: macOS 14.2 and newer, Windows
+# 10/11 (x64 and ARM64) and Linux (x64 and ARM64). Dependency setup mirrors
+# build.yml. Lint, format and translations run once in code-quality.yml, and
+# the browser tests once in playwright.yml.
+name: "test"
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-15
+          - macos-26
+          - windows-2022
+          - windows-2025
+          - windows-11-arm
+          - ubuntu-22.04
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+    steps:
+      - name: Enable long paths (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" `
+            -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+          git config --system core.longpaths true
+
+      - uses: actions/checkout@v5
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+          shared-key: test-${{ matrix.os }}
+          cache-bin: false
+
+      # Dependency steps below mirror build.yml per platform.
+      - name: install dependencies (ubuntu 24.04 x64)
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libappindicator3-dev librsvg2-dev patchelf libasound2-dev libx11-dev libxtst-dev libxrandr-dev libgtk-layer-shell0 libgtk-layer-shell-dev \
+            libwebkit2gtk-4.1-0=2.44.0-2 \
+            libwebkit2gtk-4.1-dev=2.44.0-2 \
+            libjavascriptcoregtk-4.1-0=2.44.0-2 \
+            libjavascriptcoregtk-4.1-dev=2.44.0-2 \
+            gir1.2-javascriptcoregtk-4.1=2.44.0-2 \
+            gir1.2-webkit2-4.1=2.44.0-2
+
+      - name: install dependencies (ubuntu 24.04 arm64)
+        if: matrix.os == 'ubuntu-24.04-arm'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev libx11-dev libxtst-dev libxrandr-dev libgtk-layer-shell0 libgtk-layer-shell-dev xdg-utils
+
+      - name: install dependencies (ubuntu 22.04)
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libasound2-dev libx11-dev libxtst-dev libxrandr-dev libgtk-layer-shell0 libgtk-layer-shell-dev
+
+      - name: Verify gtk-layer-shell runtime dependency (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          dpkg-query -W -f='${Status}\n' libgtk-layer-shell0 | grep -q "install ok installed"
+          ldconfig -p | grep -q "libgtk-layer-shell.so.0"
+
+      # Windows on ARM links transcribe-cpp statically, CPU only (no `vulkan`
+      # feature), so only x64 needs the Vulkan SDK and SPIRV-Headers.
+      - name: Install Vulkan SDK (Windows x64)
+        if: runner.os == 'Windows' && matrix.os != 'windows-11-arm'
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+
+      - name: Prepare Vulkan SDK for Ubuntu 24.04
+        if: matrix.os == 'ubuntu-24.04'
+        run: |
+          wget -qO- https://packages.lunarg.com/lunarg-signing-key-pub.asc | sudo tee /etc/apt/trusted.gpg.d/lunarg.asc
+          sudo wget -qO /etc/apt/sources.list.d/lunarg-vulkan-1.3.290-noble.list https://packages.lunarg.com/vulkan/1.3.290/lunarg-vulkan-1.3.290-noble.list
+          sudo apt update
+          sudo apt install vulkan-sdk -y
+          sudo apt-get install -y mesa-vulkan-drivers
+
+      - name: Prepare Vulkan SDK for Ubuntu ARM64
+        if: matrix.os == 'ubuntu-24.04-arm'
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          vulkan_version: 1.4.335.0
+          cache: true
+
+      - name: Install Vulkan runtime libraries (Ubuntu ARM64)
+        if: matrix.os == 'ubuntu-24.04-arm'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libvulkan-dev mesa-vulkan-drivers
+
+      - name: Prepare Vulkan SDK for Ubuntu 22.04
+        if: matrix.os == 'ubuntu-22.04'
+        run: |
+          wget -qO- https://packages.lunarg.com/lunarg-signing-key-pub.asc | sudo tee /etc/apt/trusted.gpg.d/lunarg.asc
+          sudo wget -qO /etc/apt/sources.list.d/lunarg-vulkan-1.3.290-jammy.list https://packages.lunarg.com/vulkan/1.3.290/lunarg-vulkan-1.3.290-jammy.list
+          sudo apt update
+          sudo apt install vulkan-sdk -y
+          sudo apt-get install -y mesa-vulkan-drivers
+
+      # ggml refuses to build its ARM CPU backend under MSVC, so Windows ARM64
+      # builds with clang-cl; build.yml explains each variable.
+      - name: Configure cmake for ARM64 (Windows)
+        if: matrix.os == 'windows-11-arm'
+        shell: pwsh
+        run: |
+          echo "CMAKE_GENERATOR=Ninja" >> $env:GITHUB_ENV
+          echo "CC=clang-cl" >> $env:GITHUB_ENV
+          echo "CXX=clang-cl" >> $env:GITHUB_ENV
+          echo "CMAKE_C_COMPILER=clang-cl" >> $env:GITHUB_ENV
+          echo "CMAKE_CXX_COMPILER=clang-cl" >> $env:GITHUB_ENV
+          echo "CMAKE_C_COMPILER_TARGET=aarch64-pc-windows-msvc" >> $env:GITHUB_ENV
+          echo "CMAKE_CXX_COMPILER_TARGET=aarch64-pc-windows-msvc" >> $env:GITHUB_ENV
+          echo "CL=/EHsc" >> $env:GITHUB_ENV
+          echo "RC=llvm-rc" >> $env:GITHUB_ENV
+          echo "TRANSCRIBE_CMAKE_ARGS=-DGGML_NATIVE=OFF -DGGML_OPENMP=OFF" >> $env:GITHUB_ENV
+
+      - name: Install SPIRV-Headers for transcribe-cpp Vulkan build (Windows x64)
+        if: runner.os == 'Windows' && matrix.os != 'windows-11-arm'
+        shell: pwsh
+        run: |
+          vcpkg install spirv-headers:x64-windows
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg install spirv-headers failed" }
+          $prefix = "$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows" -replace '\\','/'
+          $combined = if ($env:CMAKE_PREFIX_PATH) { "$prefix;$env:CMAKE_PREFIX_PATH" } else { $prefix }
+          Add-Content $env:GITHUB_ENV "CMAKE_PREFIX_PATH=$combined"
+          Write-Host "CMAKE_PREFIX_PATH=$combined"
+
+      - name: Install frontend dependencies
+        if: matrix.os != 'windows-11-arm'
+        run: bun install --frozen-lockfile
+
+      - name: Install frontend dependencies (Windows ARM64)
+        if: matrix.os == 'windows-11-arm'
+        run: bun install --frozen-lockfile --cpu=arm64
+
+      - name: Frontend unit tests
+        run: bun run test:unit
+
+      # The Rust crate embeds the built frontend (generate_context!), so it has
+      # to exist before the library compiles.
+      - name: Build frontend
+        run: bun run build
+
+      - name: Rust library tests
+        working-directory: src-tauri
+        run: cargo test --locked --lib
+
+      # The release binary, built with the path remaps, must not contain the
+      # runner's home path, user name or checkout path. The build runs outside
+      # bash, as in build.yml: Git Bash rewrites path-like values (CL=/EHsc,
+      # MSVC's /d1trimfile flags) when it starts a Windows program.
+      - name: Path remap environment
+        shell: bash
+        run: |
+          bash scripts/check-binary-paths.sh --self-test
+          bash scripts/path-remap-env.sh --github-env >> "$GITHUB_ENV"
+
+      - name: Release build
+        run: bun run tauri build --no-bundle
+
+      - name: Release build path check
+        shell: bash
+        run: |
+          targets=()
+          for b in src-tauri/target/release/ghostwriter src-tauri/target/release/ghostwriter.exe; do
+            [ -f "$b" ] && targets+=("$b")
+          done
+          while IFS= read -r f; do targets+=("$f"); done < <(find src-tauri/target/release/build -type f \( -name 'libtranscribe*' -o -name 'libggml*' -o -name 'transcribe*.dll' -o -name 'ggml*.dll' \))
+          [ "${#targets[@]}" -gt 0 ] || { echo "no release binary found" >&2; exit 1; }
+          bash scripts/check-binary-paths.sh "${targets[@]}"

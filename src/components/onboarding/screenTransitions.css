@@ -1,0 +1,137 @@
+/* Demo and Try it hand over through view transitions (screenTransitions.ts).
+   The names below exist only while <html> carries data-sflow, and the
+   pseudo-elements hang off <html>, so none of this can be scoped lower. */
+
+/* Which element travels as what. */
+:root[data-sflow] :is(.demo-screen, .tm-screen) {
+  view-transition-name: hand-frame;
+}
+:root[data-sflow] :is(.demo-app, .tm-window) {
+  view-transition-name: hand-window;
+}
+:root[data-sflow] .demo-laptop {
+  view-transition-name: hand-laptop;
+}
+:root[data-sflow] .tm-guide {
+  view-transition-name: hand-guide;
+}
+:root[data-sflow] [data-onboarding] h1 {
+  view-transition-name: hand-title;
+}
+:root[data-sflow] [data-onboarding] h1 + p {
+  view-transition-name: hand-sub;
+}
+
+/* Every group moves together. Later groups paint over earlier ones, so the
+   laptop (new snapshot only, going back) must not cover the frame. */
+:root[data-sflow]::view-transition-group(*) {
+  animation-timing-function: var(--ease-glide);
+  animation-duration: 0.56s;
+}
+:root[data-sflow]::view-transition-group(hand-frame),
+:root[data-sflow]::view-transition-group(hand-window),
+:root[data-sflow]::view-transition-group(hand-title),
+:root[data-sflow]::view-transition-group(hand-sub),
+:root[data-sflow]::view-transition-group(hand-guide) {
+  z-index: 1;
+}
+
+/* Swap snapshots early, so the blurry enlarged old bitmap is gone before it
+   gets big. */
+:root[data-sflow]::view-transition-old(*) {
+  animation-name: hand-out;
+  animation-duration: 0.24s;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+:root[data-sflow]::view-transition-new(*) {
+  animation-name: hand-in;
+  animation-duration: 0.24s;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+
+/* Frames differ in aspect: crop from the top rather than squash. */
+:root[data-sflow]::view-transition-old(hand-frame),
+:root[data-sflow]::view-transition-new(hand-frame) {
+  height: 100%;
+}
+:root[data-sflow]::view-transition-old(hand-window),
+:root[data-sflow]::view-transition-new(hand-window) {
+  object-fit: cover;
+  object-position: 50% 0;
+  height: 100%;
+}
+
+/* The text differs between the two sides: slide it at its own size. */
+:root[data-sflow]::view-transition-old(hand-title),
+:root[data-sflow]::view-transition-new(hand-title),
+:root[data-sflow]::view-transition-old(hand-sub),
+:root[data-sflow]::view-transition-new(hand-sub) {
+  translate: -50% 0;
+  left: 50%;
+  height: auto;
+  width: auto;
+}
+
+/* Going in, the laptop is pushed into the screen; coming back it is pulled out. */
+:root[data-sflow="in"]::view-transition-old(hand-laptop) {
+  transform-origin: var(--sf-ox) var(--sf-oy);
+  animation-name: hand-push, hand-out;
+  animation-duration: 0.56s, 0.3s;
+  animation-timing-function: var(--ease-glide), ease;
+  animation-fill-mode: both;
+}
+:root[data-sflow="out"]::view-transition-new(hand-laptop) {
+  transform-origin: var(--sf-ox) var(--sf-oy);
+  animation-name: hand-pull, hand-in;
+  animation-duration: 0.56s, 0.3s;
+  animation-delay: 0s, 0.16s;
+  animation-timing-function: var(--ease-glide), ease;
+  animation-fill-mode: both;
+}
+
+/* The glove rises in after the laptop is gone, and just leaves on the way out. */
+:root[data-sflow="in"]::view-transition-new(hand-guide) {
+  animation-name: hand-rise;
+  animation-duration: 0.34s;
+  animation-delay: 0.38s;
+  animation-timing-function: var(--ease-glide);
+  animation-fill-mode: both;
+}
+:root[data-sflow="out"]::view-transition-old(hand-guide) {
+  animation-name: hand-out;
+  animation-duration: 0.14s;
+  animation-timing-function: ease;
+  animation-fill-mode: both;
+}
+:root[data-sflow="in"] .tm-glove .animate-wave {
+  animation-play-state: paused;
+}
+
+@keyframes hand-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hand-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes hand-pull {
+  from {
+    transform: translate(var(--sf-x), var(--sf-y)) scale(var(--sf-s));
+  }
+}
+@keyframes hand-push {
+  to {
+    transform: translate(var(--sf-x), var(--sf-y)) scale(var(--sf-s));
+  }
+}
+@keyframes hand-rise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
