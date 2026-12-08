@@ -1,5 +1,6 @@
 import React from "react";
 
+import UpdateChecker from "../update-checker";
 import NoticeChip from "./NoticeChip";
 import TranscriptionStatus from "./TranscriptionStatus";
 
@@ -18,6 +19,7 @@ const Footer: React.FC<FooterProps> = ({ onShowHistory }) => {
           </div>
 
           <div className="flex items-center gap-3">
+            <UpdateChecker />
             <NoticeChip />
           </div>
         </div>

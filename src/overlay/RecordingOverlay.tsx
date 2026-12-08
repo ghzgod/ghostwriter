@@ -26,7 +26,13 @@ import { noticeDetail, noticeDisplay, noticeTitleText } from "@/lib/notices";
 import type { ModelStateEvent } from "@/lib/types/events";
 import { getLanguageDirection } from "@/lib/utils/rtl";
 import { editShortcut } from "@/lib/utils/editShortcuts";
-import { type CaretSpot, placeCaret, tailAfter } from "./overlayEdit";
+import {
+  type CaretSpot,
+  arrowMove,
+  moveCaret,
+  placeCaret,
+  tailAfter,
+} from "./overlayEdit";
 import {
   FLUSH_MS,
   WordPacer,
@@ -176,6 +182,11 @@ const RecordingOverlay: React.FC = () => {
   // base on a first click, the user's text plus the newer words on a later one.
   const editFillRef = useRef("");
   const tailRef = useRef<HTMLSpanElement>(null);
+  // An arrow key that opened or grew the edit: applied once the caret is placed.
+  const pendingArrowRef = useRef<string | null>(null);
+  // Set each render to the live branch's handler, so the listeners below
+  // (registered once) always see the current edit state.
+  const arrowIntoEditRef = useRef<((key: string) => void) | null>(null);
   const lastTailRef = useRef("");
   // Whether the caret is in the edit; otherwise the end-of-line caret shows.
   const [editFocused, setEditFocused] = useState(false);
@@ -441,6 +452,9 @@ const RecordingOverlay: React.FC = () => {
     el.textContent = editFillRef.current;
     el.focus();
     placeCaret(el, editCaretRef.current);
+    const arrow = pendingArrowRef.current;
+    pendingArrowRef.current = null;
+    if (arrow) moveCaret(arrow);
   }, [editBase]);
 
   // Each fresh streaming session starts pinned to the bottom, on one line.
@@ -505,6 +519,36 @@ const RecordingOverlay: React.FC = () => {
       window.getSelection()?.removeAllRanges();
     }
   }, [editTail]);
+
+  // An arrow key pressed while the Ghost Bar is up moves a caret in its text:
+  // the backend sends it (the app being dictated into never sees it), and once
+  // the panel is key and the edit is blurred by new speech, the keys arrive
+  // here directly.
+  useEffect(() => {
+    let unlisten: (() => void) | undefined;
+    let cancelled = false;
+    listen<string>("overlay-edit-key", (event) => {
+      arrowIntoEditRef.current?.(event.payload);
+    }).then((fn) => {
+      if (cancelled) fn();
+      else unlisten = fn;
+    });
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      if (!e.key.startsWith("Arrow") || !arrowMove(e.key)) return;
+      // In the edit itself the browser moves the caret.
+      if (document.activeElement === editRef.current && editRef.current) return;
+      if (!arrowIntoEditRef.current) return;
+      e.preventDefault();
+      arrowIntoEditRef.current(e.key);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      cancelled = true;
+      unlisten?.();
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   if (!isVisible && !shownNotice) return null;
 
@@ -617,6 +661,7 @@ const RecordingOverlay: React.FC = () => {
 
   // ---- Live overlay: a pill that sculpts open into a panel ----
   const liveNotice = state === "live_notice" ? shownNotice : null;
+  arrowIntoEditRef.current = null;
   if (state === "streaming" || liveNotice) {
     const hasText =
       streamText.committed.length > 0 || streamText.tentative.length > 0;
@@ -682,6 +727,33 @@ const RecordingOverlay: React.FC = () => {
       }
       el.focus();
       placeCaret(el, el.textContent?.length ?? 0);
+    };
+
+    // An arrow key: edit from the end of the whole text, or, with an edit
+    // open, join the words said since and focus it, then step the caret.
+    arrowIntoEditRef.current = (key: string) => {
+      if (!editable) return;
+      const el = editRef.current;
+      if (editBase === null || !el) {
+        pacer.flushNow();
+        const base = previewText.trimEnd();
+        editCaretRef.current = base.length;
+        editFillRef.current = base;
+        editSessionRef.current = commands.getOverlaySession();
+        pendingArrowRef.current = key;
+        setEditBase(base);
+        return;
+      }
+      if (editTail) {
+        pendingArrowRef.current = key;
+        absorbTail(el, editTail.length + 1);
+        return;
+      }
+      if (document.activeElement !== el) {
+        el.focus();
+        placeCaret(el, el.textContent?.length ?? 0);
+      }
+      moveCaret(key);
     };
 
     // Select All covers the whole line, the words said since included.

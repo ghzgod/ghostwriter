@@ -282,8 +282,9 @@ pub fn cancel_current_operation(app: &AppHandle) {
     // An open "what did you mean?" question ends as Keep.
     crate::unsure::dismiss_all(app);
 
-    // Unregister the cancel shortcut asynchronously
+    // Unregister the cancel shortcut and the Ghost Bar arrows asynchronously
     shortcut::unregister_cancel_shortcut(app);
+    shortcut::release_ghost_bar_arrows(app);
 
     // Cancel any ongoing recording
     let audio_manager = app.state::<Arc<AudioRecordingManager>>();

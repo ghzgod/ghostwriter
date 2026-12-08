@@ -460,6 +460,28 @@ test.describe("recording overlay state machine", () => {
       await expect(page.locator(".sedit")).toHaveCount(0);
     });
 
+    test("an arrow key from the backend opens an edit with the caret one step in", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "hello world",
+        tentative: "",
+      });
+      await page.waitForTimeout(400);
+      await waitForListener(page, "overlay-edit-key");
+      await emitTauriEvent(page, "overlay-edit-key", "left");
+      const edit = page.locator(".sedit");
+      await expect(edit).toHaveText("hello world");
+      await expect(edit).toBeFocused();
+      const offset = await page.evaluate(() => {
+        const sel = window.getSelection();
+        return sel?.isCollapsed ? sel.anchorOffset : -1;
+      });
+      expect(offset).toBe(10);
+    });
+
     test("select all in an edit takes in the words said since", async ({
       page,
     }) => {

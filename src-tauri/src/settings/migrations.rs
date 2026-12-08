@@ -224,7 +224,7 @@ impl Upgrade<'_> {
             .get("settings_schema_version")
             .and_then(Value::as_u64)
             .unwrap_or(0);
-        let ladder: [UpgradeStep<'_>; 7] = [
+        let ladder: [UpgradeStep<'_>; 8] = [
             (1, Self::v1_positive_gpu_ordinal),
             (2, Self::v2_clear_gpu_device),
             (3, Self::v3_linux_paste_delay),
@@ -232,6 +232,7 @@ impl Upgrade<'_> {
             (5, Self::v5_cleanup_engines),
             (6, Self::v6_retention_choice),
             (7, Self::v7_dictionary_priorities),
+            (8, Self::v8_update_checks_on),
         ];
         for (introduced, apply) in ladder {
             if stored < introduced {
@@ -353,6 +354,12 @@ impl Upgrade<'_> {
     /// stay exactly as stored, so there is nothing to rewrite; the version bump
     /// records that the new keys are understood.
     fn v7_dictionary_priorities(&mut self) {}
+
+    /// Updates got a release feed. Before it the switch did nothing and was
+    /// hidden, so a stored off was never anyone's choice; it starts on once.
+    fn v8_update_checks_on(&mut self) {
+        self.settings.update_checks_enabled = true;
+    }
 
     /// The Ghost Edit shortcut is gone and a stored binding for it would keep
     /// registering.

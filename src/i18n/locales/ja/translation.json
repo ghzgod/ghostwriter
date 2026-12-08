@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "アップデートを確認中…",
-    "updateAvailableShort": "アップデートあり",
+    "updateTo": "{{version}} にアップデート",
     "upToDate": "最新です",
-    "updateCheckingDisabled": "アップデート確認無効",
     "downloading": "ダウンロード中… {{progress}}%",
     "installing": "インストール中…",
+    "updateFailed": "アップデートに失敗しました",
     "preparing": "準備中…",
     "checkForUpdates": "アップデートを確認",
     "portableUpdateTitle": "手動での更新が必要です",

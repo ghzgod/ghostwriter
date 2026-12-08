@@ -646,14 +646,8 @@ impl ContextDecoder {
         mut decode: impl FnMut(&[f32], Vec<f32>) -> Result<(Transcript, i64), E>,
     ) -> Result<(), E> {
         let start_ms = (self.elapsed * 1000 / RATE) as i64;
-        let usable = self.enabled
-            && !self.tail.is_empty()
-            && done.last().is_some_and(|prev| {
-                let text = prev.text.trim();
-                !text.is_empty() && !text.chars().last().is_some_and(is_unspaced)
-            });
         let mut stitched = None;
-        if usable {
+        if self.usable(done) {
             let tail = std::mem::take(&mut self.tail);
             let (joint, ctx_ms) = decode(&tail, chunk.clone())?;
             if joint.words.is_empty() && !joint.text.trim().is_empty() {
@@ -677,6 +671,41 @@ impl ContextDecoder {
         self.tail = tail_of(&chunk, self.context_samples).to_vec();
         self.elapsed += chunk.len();
         Ok(())
+    }
+
+    /// Decodes `chunk` as [`push`](Self::push) would if it were the next
+    /// chunk, keeping nothing, so a live preview reads what the final decode
+    /// will. Returns the chunk's transcript (times from the chunk's start)
+    /// and, when the context changed how the chunk before ends, that chunk's
+    /// new text.
+    pub fn peek<E>(
+        &self,
+        done: &[Transcript],
+        chunk: Vec<f32>,
+        mut decode: impl FnMut(&[f32], Vec<f32>) -> Result<(Transcript, i64), E>,
+    ) -> Result<(Transcript, Option<String>), E> {
+        if self.usable(done) {
+            let (joint, ctx_ms) = decode(&self.tail, chunk.clone())?;
+            if let Some(mut prev) = done.last().cloned() {
+                if let Some(own) = stitch_context(&mut prev, joint, ctx_ms, -ctx_ms) {
+                    let before = done.last().map(|t| t.text.as_str());
+                    let changed = (before != Some(prev.text.as_str())).then_some(prev.text);
+                    return Ok((own, changed));
+                }
+            }
+        }
+        let (alone, _) = decode(&[], chunk)?;
+        Ok((alone, None))
+    }
+
+    /// Whether the next chunk is decoded with the end of the one before.
+    fn usable(&self, done: &[Transcript]) -> bool {
+        self.enabled
+            && !self.tail.is_empty()
+            && done.last().is_some_and(|prev| {
+                let text = prev.text.trim();
+                !text.is_empty() && !text.chars().last().is_some_and(is_unspaced)
+            })
     }
 }
 
@@ -1178,6 +1207,108 @@ mod tests {
             join_transcripts(&done.iter().map(|t| t.text.as_str()).collect::<Vec<_>>()),
             "Everything is in the assets folder, which is the Center."
         );
+    }
+
+    #[test]
+    fn peek_reads_the_next_chunk_as_push_will_and_keeps_nothing() {
+        let joint = said(&[
+            ("assets", 2800, 3300),
+            ("folder,", 3300, 3900),
+            ("which", 4100, 4400),
+            ("is", 4400, 4600),
+            ("the", 4600, 4700),
+            ("Center.", 4700, 5300),
+        ]);
+        let mut decoder = ContextDecoder::new(true);
+        let mut done = Vec::new();
+        let answer = |t: &Transcript| {
+            let t = t.clone();
+            move |ctx: &[f32], _chunk: Vec<f32>| {
+                Ok::<_, ()>((t.clone(), (ctx.len() * 1000 / RATE) as i64))
+            }
+        };
+        decoder
+            .push(&mut done, audio(6.0), answer(&reported_chunk_one()))
+            .unwrap();
+        let mut contexts = Vec::new();
+        let (own, prev) = decoder
+            .peek(&done, audio(3.0), |ctx, chunk| {
+                contexts.push(ctx.len());
+                answer(&joint)(ctx, chunk)
+            })
+            .unwrap();
+        assert_eq!(
+            contexts,
+            vec![4 * RATE],
+            "the preview gets the same context"
+        );
+        assert_eq!(own.text, "which is the Center.");
+        assert_eq!(
+            own.words[0].t0_ms, 100,
+            "times count from the chunk's start"
+        );
+        assert_eq!(prev.as_deref(), Some("Everything is in the assets folder,"));
+        assert_eq!(
+            done[0].text, "Everything is in the assets folder.",
+            "unchanged"
+        );
+
+        decoder.push(&mut done, audio(3.0), answer(&joint)).unwrap();
+        assert_eq!(done[1].text, own.text);
+        assert_eq!(done[0].text, prev.unwrap());
+    }
+
+    /// The preview of the piece after a cut reads as the final decode of it,
+    /// with a real model. Cuts `GW_WAV` at `GW_CUT` seconds.
+    #[test]
+    #[ignore = "needs a model file and a speech clip: GW_MODEL, GW_WAV, GW_CUT"]
+    fn real_model_peek_matches_the_final_decode() {
+        let var = |name| std::env::var(name).unwrap_or_else(|_| panic!("set {name}"));
+        let pcm: Vec<f32> = hound::WavReader::open(var("GW_WAV"))
+            .expect("read GW_WAV")
+            .samples::<i16>()
+            .map(|s| s.expect("sample") as f32 / 32768.0)
+            .collect();
+        let cut = (var("GW_CUT").parse::<f64>().expect("GW_CUT seconds") * RATE as f64) as usize;
+        let model = transcribe_cpp::Model::load(var("GW_MODEL")).expect("load GW_MODEL");
+        let mut session = model.session().expect("session");
+        let options = transcribe_cpp::RunOptions::default();
+        let mut decode = |ctx: &[f32], chunk: Vec<f32>| {
+            let joined = [ctx, &chunk].concat();
+            let t = session.run(&joined, &options).expect("decode");
+            Ok::<_, ()>((t, (ctx.len() * 1000 / RATE) as i64))
+        };
+        let mut decoder = ContextDecoder::new(true);
+        let mut done = Vec::new();
+        decoder
+            .push(&mut done, pcm[..cut].to_vec(), &mut decode)
+            .unwrap();
+        let alone = decode(&[], pcm[cut..].to_vec()).unwrap().0.text;
+        let (peeked, _) = decoder
+            .peek(&done, pcm[cut..].to_vec(), &mut decode)
+            .unwrap();
+        decoder
+            .push(&mut done, pcm[cut..].to_vec(), &mut decode)
+            .unwrap();
+        println!("alone (old preview): {alone}");
+        println!("peek (new preview):  {}", peeked.text);
+        println!("final:               {}", done[1].text);
+        assert_eq!(peeked.text, done[1].text);
+    }
+
+    #[test]
+    fn peek_with_nothing_before_decodes_alone() {
+        let decoder = ContextDecoder::new(true);
+        let mut contexts = Vec::new();
+        let (own, prev) = decoder
+            .peek(&[], audio(3.0), |ctx, _| {
+                contexts.push(ctx.len());
+                Ok::<_, ()>((reported_chunk_one(), 0))
+            })
+            .unwrap();
+        assert_eq!(contexts, vec![0]);
+        assert_eq!(own.text, reported_chunk_one().text);
+        assert_eq!(prev, None);
     }
 
     #[test]

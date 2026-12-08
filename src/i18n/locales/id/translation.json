@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Memeriksa pembaruan…",
-    "updateAvailableShort": "Pembaruan tersedia",
+    "updateTo": "Perbarui ke {{version}}",
     "upToDate": "Sudah versi terbaru",
-    "updateCheckingDisabled": "Pemeriksaan Pembaruan Dinonaktifkan",
     "downloading": "Mengunduh… {{progress}}%",
     "installing": "Menginstal…",
+    "updateFailed": "Pembaruan gagal",
     "preparing": "Menyiapkan…",
     "checkForUpdates": "Periksa pembaruan",
     "portableUpdateTitle": "Pembaruan manual diperlukan",

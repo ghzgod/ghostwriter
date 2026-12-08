@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Проверка за актуализации…",
-    "updateAvailableShort": "Налична актуализация",
+    "updateTo": "Актуализиране до {{version}}",
     "upToDate": "Актуална версия",
-    "updateCheckingDisabled": "Проверката за актуализации е изключена",
     "downloading": "Изтегля се… {{progress}}%",
     "installing": "Инсталиране…",
+    "updateFailed": "Неуспешна актуализация",
     "preparing": "Подготовка…",
     "checkForUpdates": "Проверка за актуализации",
     "portableUpdateTitle": "Необходима е ръчна актуализация",

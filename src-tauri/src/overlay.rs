@@ -35,7 +35,8 @@ tauri_panel! {
     panel!(RecordingOverlayPanel {
         config: {
             // Never made key on show (see `show_without_key`); it becomes key
-            // only when the user clicks the live text to edit it, and
+            // when the user clicks the live text to edit it, or presses an
+            // arrow key while the Ghost Bar is up (`edit_with_key`), and
             // `release_keyboard` hands the keyboard back afterwards.
             can_become_key_window: true,
             is_floating_panel: true
@@ -901,6 +902,31 @@ pub fn release_keyboard(app_handle: &AppHandle) {
 
 #[cfg(not(target_os = "macos"))]
 pub fn release_keyboard(_app_handle: &AppHandle) {}
+
+/// An arrow key was pressed while the Ghost Bar is up. The arrows are
+/// released so later presses reach the panel natively, the panel becomes key
+/// without activating the app (it is nonactivating, so the app being dictated
+/// into stays frontmost and keeps its selection), and the overlay is told which
+/// key to apply to its caret. `key` is "left", "right", "up" or "down".
+#[cfg(target_os = "macos")]
+pub fn edit_with_key(app_handle: &AppHandle, key: &str) {
+    crate::shortcut::release_ghost_bar_arrows(app_handle);
+    let handle = app_handle.clone();
+    let key = key.to_string();
+    // Not on the shortcut thread: it must not wait for the main thread.
+    tauri::async_runtime::spawn(async move {
+        let main_handle = handle.clone();
+        let _ = run_on_main_wait(&handle, Some(Duration::from_millis(300)), move || {
+            if let Some(window) = main_handle.get_webview_window("recording_overlay") {
+                with_ns_window(&window, |ns_window| ns_window.makeKeyWindow());
+            }
+        });
+        let _ = handle.emit_to("recording_overlay", "overlay-edit-key", key);
+    });
+}
+
+#[cfg(not(target_os = "macos"))]
+pub fn edit_with_key(_app_handle: &AppHandle, _key: &str) {}
 
 #[cfg(target_os = "macos")]
 fn resign_key_on_main(app_handle: &AppHandle) -> bool {

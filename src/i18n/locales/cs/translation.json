@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Kontroluji aktualizace…",
-    "updateAvailableShort": "Dostupná aktualizace",
+    "updateTo": "Aktualizovat na {{version}}",
     "upToDate": "Vše aktuální",
-    "updateCheckingDisabled": "Kontrola aktualizací vypnuta",
     "downloading": "Stahování… {{progress}}%",
     "installing": "Instalace…",
+    "updateFailed": "Aktualizace se nezdařila",
     "preparing": "Příprava…",
     "checkForUpdates": "Zkontrolovat aktualizace",
     "portableUpdateTitle": "Vyžadována ruční aktualizace",
