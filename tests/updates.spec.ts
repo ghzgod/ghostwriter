@@ -92,6 +92,44 @@ test.describe("updates in the footer", () => {
     expect(errors).toEqual([]);
   });
 
+  test("a failed check retries in minutes, not hours", async ({ page }) => {
+    await page.clock.install();
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    // The first check gets a bad answer from the release server.
+    await page.addInitScript(() => {
+      const w = window as unknown as Record<string, unknown>;
+      const internals = w.__TAURI_INTERNALS__ as {
+        invoke: (
+          cmd: string,
+          args?: Record<string, unknown>,
+        ) => Promise<unknown>;
+      };
+      const mocked = internals.invoke;
+      let checks = 0;
+      internals.invoke = (cmd, args) => {
+        if (cmd === "plugin:updater|check" && ++checks === 1) {
+          return Promise.reject(
+            "update endpoint did not respond with a successful status code",
+          );
+        }
+        return mocked(cmd, args);
+      };
+    });
+    await page.goto("/");
+
+    const available = footer(page).getByRole("button", {
+      name: "Update to 2.0.1",
+    });
+    await expect(footer(page).getByText("Check for Updates")).toBeVisible();
+    await page.clock.fastForward("01:59");
+    await expect(available).toHaveCount(0);
+    await page.clock.fastForward("00:02");
+    await expect(available).toBeVisible();
+  });
+
   test("a failed install says so and offers the update again", async ({
     page,
   }) => {

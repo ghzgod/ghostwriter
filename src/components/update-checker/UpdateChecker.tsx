@@ -13,9 +13,7 @@ import {
   resolvePortableInstallerUrl,
   PORTABLE_RELEASES_URL,
 } from "./portableInstaller";
-
-/** How often a running app looks for a new version after the launch check. */
-const RECHECK_MS = 6 * 60 * 60 * 1000;
+import { CHECK_TIMEOUT_MS, nextCheckDelay } from "./schedule";
 
 interface UpdateCheckerProps {
   className?: string;
@@ -49,6 +47,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
 
   const upToDateTimeoutRef = useRef<ReturnType<typeof setTimeout>>();
   const isManualCheckRef = useRef(false);
+  const inFlightCheckRef = useRef<Promise<boolean> | null>(null);
   const downloadedBytesRef = useRef(0);
   const contentLengthRef = useRef(0);
 
@@ -66,8 +65,18 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
       return;
     }
 
-    checkForUpdates();
-    const recheck = setInterval(checkForUpdates, RECHECK_MS);
+    // Check at launch, then again on a schedule that retries a failed check
+    // within minutes instead of waiting out the full interval.
+    let recheck: ReturnType<typeof setTimeout> | undefined;
+    let stopped = false;
+    let failuresInARow = 0;
+    const scheduledCheck = async () => {
+      const answered = await checkForUpdates();
+      if (stopped) return;
+      failuresInARow = answered ? 0 : failuresInARow + 1;
+      recheck = setTimeout(scheduledCheck, nextCheckDelay(failuresInARow));
+    };
+    scheduledCheck();
 
     // Listen for update check events
     const updateUnlisten = listen("check-for-updates", () => {
@@ -75,7 +84,8 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     });
 
     return () => {
-      clearInterval(recheck);
+      stopped = true;
+      clearTimeout(recheck);
       if (upToDateTimeoutRef.current) {
         clearTimeout(upToDateTimeoutRef.current);
       }
@@ -83,13 +93,27 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     };
   }, [settingsLoaded, updateChecksEnabled]);
 
-  // Update checking functions
-  const checkForUpdates = async () => {
-    if (!updateChecksEnabled || isChecking) return;
+  /**
+   * Looks for a new version. Resolves false only when the check itself failed
+   * (no answer, or a bad one), so the schedule knows to retry soon. A call made
+   * while a check is running gets that check's result instead of a second one.
+   * A ref, not the isChecking state: the scheduled and tray-triggered checks
+   * run from closures made at mount, where the state is always stale.
+   */
+  const checkForUpdates = (): Promise<boolean> => {
+    if (!updateChecksEnabled) return Promise.resolve(true);
+    if (!inFlightCheckRef.current) {
+      inFlightCheckRef.current = runCheck().finally(() => {
+        inFlightCheckRef.current = null;
+      });
+    }
+    return inFlightCheckRef.current;
+  };
 
+  const runCheck = async (): Promise<boolean> => {
     try {
       setIsChecking(true);
-      const update = await check();
+      const update = await check({ timeout: CHECK_TIMEOUT_MS });
 
       if (update) {
         setUpdateAvailable(true);
@@ -113,8 +137,10 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
           }, 3000);
         }
       }
+      return true;
     } catch (error) {
       console.error("Failed to check for updates:", error);
+      return false;
     } finally {
       setIsChecking(false);
       isManualCheckRef.current = false;
