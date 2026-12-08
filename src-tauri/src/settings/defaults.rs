@@ -25,6 +25,10 @@ pub(super) fn hold_threshold_ms() -> u64 {
     300
 }
 
+pub(super) fn silence_timeout_secs() -> u32 {
+    super::interface::DEFAULT_SILENCE_TIMEOUT_SECS
+}
+
 pub(super) fn full_volume() -> f32 {
     1.0
 }
@@ -58,6 +62,14 @@ pub(super) fn overlay_look() -> OverlayStyle {
     } else {
         OverlayStyle::Live
     }
+}
+
+pub(super) fn overlay_color() -> String {
+    super::interface::DEFAULT_OVERLAY_COLOR.to_owned()
+}
+
+pub(super) fn overlay_opacity() -> u8 {
+    super::interface::DEFAULT_OVERLAY_OPACITY
 }
 
 pub(super) fn log_level() -> LogLevel {

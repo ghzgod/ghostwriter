@@ -29,6 +29,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -81,6 +82,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -203,6 +206,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -257,6 +262,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -309,6 +315,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -431,6 +439,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -488,6 +498,7 @@
           "word": "b"
         }
       ],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [
@@ -565,6 +576,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -687,6 +700,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -752,6 +767,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -804,6 +820,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -926,6 +944,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -978,6 +998,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1030,6 +1051,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -1152,6 +1175,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1204,6 +1229,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1256,6 +1282,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -1378,6 +1406,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1430,6 +1460,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1482,6 +1513,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -1604,6 +1637,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1656,6 +1691,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1708,6 +1744,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -1830,6 +1868,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1882,6 +1922,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1934,6 +1975,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -2056,6 +2099,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2108,6 +2153,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2160,6 +2206,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -2282,6 +2330,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2334,6 +2384,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2386,6 +2437,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -2508,6 +2561,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2560,6 +2615,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2612,6 +2668,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -2734,6 +2792,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2786,6 +2846,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2841,6 +2902,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "none",
       "paste_delay_after_ms": 60,
@@ -2963,6 +3026,8 @@
       "shortcut_activation": "push_to_talk",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "chime",
       "spoken_languages": [
         "zh",
@@ -3018,6 +3083,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3070,6 +3136,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -3192,6 +3260,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -3246,6 +3316,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3298,6 +3369,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "none",
       "paste_delay_after_ms": 60,
@@ -3420,6 +3493,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -3472,6 +3547,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3524,6 +3600,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "notch",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -3646,6 +3724,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -3698,6 +3778,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3750,6 +3831,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "top",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -3872,6 +3955,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -3924,6 +4009,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3976,6 +4062,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -4098,6 +4186,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4150,6 +4240,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4202,6 +4293,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -4324,6 +4417,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4376,6 +4471,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4428,6 +4524,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -4550,6 +4648,8 @@
       "shortcut_activation": "toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4602,6 +4702,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4654,6 +4755,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -4776,6 +4879,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4828,6 +4933,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4880,6 +4986,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -5002,6 +5110,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5054,6 +5164,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5106,6 +5217,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -5228,6 +5341,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5280,6 +5395,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5332,6 +5448,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -5454,6 +5572,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5506,6 +5626,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5558,6 +5679,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -5685,6 +5808,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5737,6 +5862,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5789,6 +5915,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -5916,6 +6044,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5968,6 +6098,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6020,6 +6151,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -6147,6 +6280,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6199,6 +6334,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6251,6 +6387,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -6378,6 +6516,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6430,6 +6570,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6482,6 +6623,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -6609,6 +6752,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6661,6 +6806,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6713,6 +6859,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -6840,6 +6988,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6892,6 +7042,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6944,6 +7095,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -7066,6 +7219,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -7118,6 +7273,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7170,6 +7326,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -7292,6 +7450,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "ja"
@@ -7346,6 +7506,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7398,6 +7559,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -7520,6 +7683,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -7574,6 +7739,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_hk",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7626,6 +7792,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -7748,6 +7916,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "yue",
@@ -7803,6 +7973,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7855,6 +8026,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -7977,6 +8150,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "de",
@@ -8032,6 +8207,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8084,6 +8260,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -8206,6 +8384,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -8260,6 +8440,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8312,6 +8493,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -8434,6 +8617,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "fr",
@@ -8490,6 +8675,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8542,6 +8728,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -8664,6 +8852,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -8716,6 +8906,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "simplified",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8768,6 +8959,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -8890,6 +9083,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -8945,6 +9140,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8997,6 +9193,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -9119,6 +9317,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9174,6 +9374,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "simplified",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9226,6 +9427,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -9348,6 +9551,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9403,6 +9608,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9455,6 +9661,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -9577,6 +9785,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9632,6 +9842,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9684,6 +9895,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -9806,6 +10019,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -9858,6 +10073,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9913,6 +10129,8 @@
         "years": true
       },
       "onboarding_completed": true,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "none",
       "paste_delay_after_ms": 60,
@@ -10035,6 +10253,8 @@
       "shortcut_activation": "push_to_talk",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "chime",
       "spoken_languages": [
         "zh",
@@ -10090,6 +10310,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -10142,6 +10363,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -10264,6 +10487,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -10316,6 +10541,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -10370,6 +10596,8 @@
         "years": true
       },
       "onboarding_completed": false,
+      "overlay_color": "#1c1c1e",
+      "overlay_opacity": 94,
       "overlay_position": "bottom",
       "overlay_style": "live",
       "paste_delay_after_ms": 60,
@@ -10492,6 +10720,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,

@@ -533,6 +533,23 @@
         "label": "Nechat mikrofon otevřený mezi diktáty",
         "description": "Startuje rychleji, kontrolka mikrofonu svítí o 30 sekund déle"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Zrušit, když nic neslyší",
+          "description": "Zastavení diktování, do kterého jste nemluvili, ho zruší místo přepisu."
+        },
+        "stopWhenSilent": {
+          "label": "Zastavit při tichu",
+          "description": "Zruší diktování, když jste od jeho začátku nic neřekli."
+        },
+        "timeout": {
+          "label": "Časový limit ticha",
+          "description": "Jak dlouho se čeká, až začnete mluvit, než se diktování zruší.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "Režim AirPods",
         "description": "Přepne AirPods na tento Mac při diktování, i když iPhone přehrává zvuk"
@@ -581,6 +598,23 @@
             "top": "Nahoře",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Barva Ghost Bar",
+          "description": "Pozadí Ghost Bar. Na světlých barvách text ztmavne.",
+          "custom": "Vlastní barva",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Černá",
+            "midnight": "Půlnoční",
+            "forest": "Les",
+            "plum": "Švestka",
+            "paper": "Papír"
+          }
+        },
+        "opacity": {
+          "title": "Neprůhlednost Ghost Bar",
+          "description": "Kolik obrazovky prosvítá přes Ghost Bar."
         }
       },
       "pasteMethod": {
@@ -1380,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Přepisuji…",
+    "cancelling": "Ruším…",
     "listening": "Poslouchá",
     "processing": "Ghost Edit běží…",
     "loadingModel": "Načítání modelu…"

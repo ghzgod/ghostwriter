@@ -171,6 +171,12 @@ jobs:
         working-directory: src-tauri
         run: cargo test --locked --lib
 
+      # The vendored keyboard crate owns shortcut matching and key blocking;
+      # its tests are not part of the app library's.
+      - name: Keyboard crate tests
+        working-directory: src-tauri
+        run: cargo test --locked --lib -p ghostwriter-keys
+
       # The release binary, built with the path remaps, must not contain the
       # runner's home path, user name or checkout path. The build runs outside
       # bash, as in build.yml: Git Bash rewrites path-like values (CL=/EHsc,

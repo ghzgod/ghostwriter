@@ -15,6 +15,8 @@ interface SliderProps {
   descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
   showValue?: boolean;
+  /** Width in px of the reading, for values longer than a few characters. */
+  valueWidth?: number;
   formatValue?: (value: number) => string;
   onReset?: () => void;
   isResetting?: boolean;
@@ -36,6 +38,7 @@ export const Slider: React.FC<SliderProps> = ({
   descriptionMode = "tooltip",
   grouped = false,
   showValue = true,
+  valueWidth = 44,
   formatValue = (v) => v.toFixed(2),
   onReset,
   isResetting = false,
@@ -65,7 +68,7 @@ export const Slider: React.FC<SliderProps> = ({
           width:
             120 +
             (onReset ? 32 : 0) +
-            (showValue ? 52 : 0) +
+            (showValue ? valueWidth + 8 : 0) +
             (!showValue && !onReset ? 44 : 0),
         }}
       >
@@ -100,7 +103,8 @@ export const Slider: React.FC<SliderProps> = ({
         {showValue && (
           <span
             data-testid="slider-value"
-            className="w-11 flex-none text-end text-xs tabular-nums text-text2"
+            className="flex-none whitespace-nowrap text-end text-xs tabular-nums text-text2"
+            style={{ width: valueWidth }}
           >
             {formatValue(value)}
           </span>
