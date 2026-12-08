@@ -134,7 +134,7 @@ impl Hotkey {
         if self.key != key {
             return false;
         }
-        let ignore = if key == Some(Key::Dictation) {
+        let ignore = if key.is_some_and(|k| k.carries_os_fn()) {
             Modifiers::FN
         } else {
             Modifiers::empty()

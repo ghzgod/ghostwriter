@@ -8,8 +8,8 @@ mod visualizer;
 pub use decode::decode_audio_file;
 pub use device::{list_output_devices, output_device_name, OutputDeviceInfo};
 pub use sink::{
-    AudioFrameCallback, CaptureSink, CaptureVad, CapturedAudio, FeedbackWindow, LevelCallback,
-    VadPolicy,
+    AudioFrameCallback, CaptureSink, CaptureVad, CapturedAudio, FeedbackWindow, Heard,
+    LevelCallback, VadPolicy,
 };
 pub use utils::{read_wav, read_wav_samples, save_wav_file, wav_sample_count, write_wav};
 pub use visualizer::AudioVisualiser;

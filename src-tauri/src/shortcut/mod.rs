@@ -974,6 +974,26 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_overlay_color_setting(app: AppHandle, color: String) -> Result<(), String> {
+    let normalized = settings::normalize_overlay_color(&color)
+        .ok_or_else(|| format!("Invalid overlay color '{}', expected #rrggbb", color))?;
+    let mut settings = settings::get_settings(&app);
+    settings.overlay_color = normalized;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_overlay_opacity_setting(app: AppHandle, opacity: u8) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.overlay_opacity = settings::clamp_overlay_opacity(opacity);
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_debug_mode_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.debug_mode = enabled;
@@ -1342,6 +1362,36 @@ pub fn change_language_detection_window_setting(app: AppHandle, secs: u32) -> Re
 pub fn change_extra_recording_buffer_setting(app: AppHandle, ms: u64) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.extra_recording_buffer_ms = ms;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_cancel_when_nothing_heard_setting(
+    app: AppHandle,
+    enabled: bool,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.cancel_when_nothing_heard = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_silence_timeout_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.silence_timeout_enabled = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_silence_timeout_secs_setting(app: AppHandle, secs: u32) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.silence_timeout_secs = settings::clamp_silence_timeout_secs(secs);
     settings::write_settings(&app, settings);
     Ok(())
 }

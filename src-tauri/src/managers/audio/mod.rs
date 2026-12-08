@@ -15,7 +15,7 @@ pub use vad::{create_detector, create_smoothed_detector};
 
 use crate::audio_toolkit::{
     audio::{AudioFrameCallback, LevelCallback},
-    CaptureSink, CaptureVad, FeedbackWindow, VadPolicy,
+    CaptureSink, CaptureVad, FeedbackWindow, Heard, VadPolicy,
 };
 use crate::helpers::clamshell;
 use crate::managers::transcription::StreamRouter;
@@ -93,6 +93,9 @@ struct Core {
     devices: DeviceCache,
     last_silent: AtomicBool,
     feedback: FeedbackWindow,
+    /// What the current recording has heard, fresh per start. `None` before
+    /// the first recording or after a failed start.
+    heard: Mutex<Option<Arc<Heard>>>,
 }
 
 #[derive(Clone)]
@@ -137,6 +140,7 @@ impl AudioRecordingManager {
                 devices: DeviceCache::default(),
                 last_silent: AtomicBool::new(false),
                 feedback: FeedbackWindow::new(),
+                heard: Mutex::new(None),
             }),
         };
         if warm_start {
@@ -491,6 +495,7 @@ impl AudioRecordingManager {
         retried: bool,
     ) -> Result<Option<RecordingReadiness>> {
         let (ready_tx, receiver) = mpsc::channel();
+        let heard = Arc::new(Heard::default());
         let sink = CaptureSink::new(
             self.core
                 .vad
@@ -502,11 +507,14 @@ impl AudioRecordingManager {
             Arc::clone(&self.core.on_audio),
             ready_tx,
         )
-        .with_feedback_window(self.core.feedback.clone());
+        .with_feedback_window(self.core.feedback.clone())
+        .with_heard(Arc::clone(&heard));
+        *self.core.heard.lock().unwrap() = Some(heard);
 
         let guard = self.core.mic.lock().unwrap();
         let Some(microphone) = guard.as_ref() else {
             self.core.vad.lock().unwrap().give_back(sink.into_vad());
+            *self.core.heard.lock().unwrap() = None;
             return Err(anyhow!("Recorder not available"));
         };
         match microphone.recorder.start(sink) {
@@ -527,6 +535,7 @@ impl AudioRecordingManager {
             }
             Err(StartError { error, sink }) => {
                 self.core.vad.lock().unwrap().give_back(sink.into_vad());
+                *self.core.heard.lock().unwrap() = None;
                 if retried || error.kind() == ErrorKind::AlreadyRecording {
                     return Err(anyhow::Error::new(error).context("Failed to start recorder"));
                 }
@@ -744,6 +753,27 @@ impl AudioRecordingManager {
     /// a worker that holds `state` across a slow device open.
     pub fn is_recording(&self) -> bool {
         self.core.live.load(Ordering::SeqCst)
+    }
+
+    /// Whether the current recording has contained speech yet. True when
+    /// unknown, so an unknown state never discards real speech.
+    pub fn heard_speech(&self) -> bool {
+        self.heard_now(Heard::speech)
+    }
+
+    /// Whether the current recording's microphone has delivered anything but
+    /// digital silence. True when unknown.
+    pub fn heard_sound(&self) -> bool {
+        self.heard_now(Heard::sound)
+    }
+
+    fn heard_now(&self, read: fn(&Heard) -> bool) -> bool {
+        self.core
+            .heard
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .as_ref()
+            .is_none_or(|heard| read(heard))
     }
 
     /// Discards a running recording without returning audio.

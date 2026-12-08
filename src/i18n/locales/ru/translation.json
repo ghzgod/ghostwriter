@@ -533,6 +533,23 @@
         "label": "Держать микрофон открытым между диктовками",
         "description": "Запускается быстрее, индикатор микрофона горит на 30 секунд дольше"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Отменять, если ничего не слышно",
+          "description": "Остановка диктовки, в которой вы ничего не сказали, отменяет её, а не расшифровывает."
+        },
+        "stopWhenSilent": {
+          "label": "Останавливать при тишине",
+          "description": "Отменяет диктовку, если с её начала вы ничего не сказали."
+        },
+        "timeout": {
+          "label": "Тайм-аут тишины",
+          "description": "Сколько ждать, пока вы начнёте говорить, прежде чем отменить.",
+          "seconds": "{{seconds}} с",
+          "minutes": "{{minutes}} мин",
+          "minutesSeconds": "{{minutes}} мин {{seconds}} с"
+        }
+      },
       "airpodsMode": {
         "label": "Режим AirPods",
         "description": "Переключает AirPods на этот Mac при диктовке, даже если iPhone воспроизводит звук"
@@ -581,6 +598,23 @@
             "top": "Сверху",
             "notch": "Вырез"
           }
+        },
+        "color": {
+          "title": "Цвет Ghost Bar",
+          "description": "Фон Ghost Bar. На светлых цветах текст становится тёмным.",
+          "custom": "Свой цвет",
+          "options": {
+            "graphite": "Графит",
+            "black": "Чёрный",
+            "midnight": "Полночь",
+            "forest": "Лес",
+            "plum": "Слива",
+            "paper": "Бумага"
+          }
+        },
+        "opacity": {
+          "title": "Непрозрачность Ghost Bar",
+          "description": "Насколько экран просвечивает сквозь Ghost Bar."
         }
       },
       "pasteMethod": {
@@ -1380,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Расшифровка…",
+    "cancelling": "Отмена…",
     "listening": "Слушает",
     "processing": "Ghost Edit в работе…",
     "loadingModel": "Загрузка модели…"

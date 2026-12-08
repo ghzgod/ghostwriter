@@ -235,6 +235,48 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
         });
 }
 
+/// How often the silence watcher looks at the recording.
+const SILENCE_TICK: Duration = Duration::from_millis(250);
+
+/// Whether a dictation that has heard nothing for `elapsed` is dismissed:
+/// only while it is still the recording in progress.
+fn should_dismiss(
+    elapsed: Duration,
+    timeout: Duration,
+    heard_speech: bool,
+    same_session_recording: bool,
+) -> bool {
+    same_session_recording && !heard_speech && elapsed >= timeout
+}
+
+/// Cancels the dictation of `session` if `timeout` passes with no speech. Ends
+/// quietly once speech is heard, or the recording stops, is cancelled, or is
+/// replaced (`generation` is the recording's readiness ticket, bumped by all
+/// three).
+fn watch_for_silence(
+    app: AppHandle,
+    rm: Arc<AudioRecordingManager>,
+    session: u64,
+    generation: u64,
+    timeout: Duration,
+) {
+    std::thread::spawn(move || {
+        let started = Instant::now();
+        loop {
+            std::thread::sleep(SILENCE_TICK);
+            let same_session_recording =
+                rm.is_recording_readiness_current(generation) && utils::owns_session(session);
+            if !same_session_recording || rm.heard_speech() {
+                return;
+            }
+            if should_dismiss(started.elapsed(), timeout, false, same_session_recording) {
+                utils::cancel_nothing_heard(&app, &format!("no speech for {}s", timeout.as_secs()));
+                return;
+            }
+        }
+    });
+}
+
 /// Backstop: releases the Esc cancel shortcut when a dictation's pipeline ends
 /// (pasted, failed, empty or cancelled), unless a newer dictation owns it by
 /// then. `stop` already released it as recording ended.
@@ -646,6 +688,15 @@ impl ShortcutAction for TranscribeAction {
                     recording_start_time.elapsed()
                 );
                 let generation = readiness.generation();
+                if settings.silence_timeout_enabled {
+                    watch_for_silence(
+                        app.clone(),
+                        Arc::clone(&rm),
+                        utils::current_session(),
+                        generation,
+                        Duration::from_secs(u64::from(settings.silence_timeout_secs)),
+                    );
+                }
                 let app_clone = app.clone();
                 let rm_clone = Arc::clone(&rm);
                 std::thread::spawn(move || {
@@ -1370,8 +1421,8 @@ mod tests {
     use super::{cleanup_notice_code, cleanup_skipped_notice};
     use super::{
         complete_unless_cancelled, is_blank_transcription, non_blank_post_processed_text,
-        post_process_transcription, resolve_cleanup, should_use_streaming_overlay, LatencyTrace,
-        PostProcessOutcome, ProcessedTranscription, TranscribeAction,
+        post_process_transcription, resolve_cleanup, should_dismiss, should_use_streaming_overlay,
+        LatencyTrace, PostProcessOutcome, ProcessedTranscription, TranscribeAction,
     };
     use crate::cleanup::{strip_invisible_chars, strip_think_block};
     use crate::notices::NoticeCode;
@@ -1736,5 +1787,23 @@ mod tests {
         assert!(!should_use_streaming_overlay(OverlayStyle::Live, false));
         assert!(!should_use_streaming_overlay(OverlayStyle::Minimal, true));
         assert!(!should_use_streaming_overlay(OverlayStyle::None, true));
+    }
+
+    #[test]
+    fn silence_dismisses_only_after_the_timeout_with_nothing_heard() {
+        let timeout = Duration::from_secs(60);
+        let secs = Duration::from_secs;
+        assert!(!should_dismiss(secs(59), timeout, false, true));
+        assert!(should_dismiss(secs(60), timeout, false, true));
+        assert!(should_dismiss(secs(300), timeout, false, true));
+    }
+
+    #[test]
+    fn heard_speech_or_a_finished_recording_is_never_dismissed() {
+        let timeout = Duration::from_secs(10);
+        let late = Duration::from_secs(500);
+        assert!(!should_dismiss(late, timeout, true, true));
+        assert!(!should_dismiss(late, timeout, false, false));
+        assert!(!should_dismiss(late, timeout, true, false));
     }
 }

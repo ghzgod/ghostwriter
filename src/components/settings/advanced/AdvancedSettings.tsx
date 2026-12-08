@@ -17,6 +17,7 @@ import { VadBackendSelector } from "../VadBackendSelector";
 import { LanguageDetection } from "../LanguageDetection";
 import { VoiceActivityDetection } from "../VoiceActivityDetection";
 import { LongFormChunking } from "../LongFormChunking";
+import { SilenceSettings } from "../SilenceSettings";
 
 export const AdvancedSettings: React.FC = () => {
   const { t } = useTranslation();
@@ -35,6 +36,7 @@ export const AdvancedSettings: React.FC = () => {
       <SettingsGroup title={t("settings.advanced.groups.recording")}>
         <VoiceActivityDetection descriptionMode="inline" grouped={true} />
         <LongFormChunking descriptionMode="inline" grouped={true} />
+        <SilenceSettings descriptionMode="inline" grouped={true} />
         <ModelUnloadTimeoutSetting descriptionMode="inline" grouped={true} />
       </SettingsGroup>
 

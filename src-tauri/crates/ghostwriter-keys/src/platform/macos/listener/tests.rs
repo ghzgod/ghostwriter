@@ -285,6 +285,21 @@ fn ordinary_hotkey_blocks_only_itself() {
 }
 
 #[test]
+fn bare_arrow_hotkey_blocks_arrows_macos_flags_with_fn() {
+    // macOS stamps every arrow press with Fn and NumericPad, Fn held or not.
+    const LEFT: u16 = 0x7B;
+    let (tap, rx, _set) = tap_blocking(&["left"]);
+    let arrow = CGEventFlags::MaskSecondaryFn | CGEventFlags::MaskNumericPad;
+    assert!(key_event(&tap, LEFT, Down, arrow));
+    assert!(key_event(&tap, LEFT, Repeat, arrow));
+    assert!(key_event(&tap, LEFT, Up, arrow));
+    let shifted = arrow | CGEventFlags::MaskShift;
+    assert!(!key_event(&tap, LEFT, Down, shifted));
+    assert!(!key_event(&tap, LEFT, Up, shifted));
+    assert_eq!(drain(&rx).len(), 5);
+}
+
+#[test]
 fn unseen_press_is_judged_per_event() {
     let (tap, _rx, _set) = tap_blocking(&["Cmd+Space"]);
     assert!(key_event(&tap, SPACE, Repeat, CGEventFlags::MaskCommand));

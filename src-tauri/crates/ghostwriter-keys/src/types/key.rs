@@ -344,6 +344,26 @@ fn alias_index() -> &'static HashMap<&'static str, Key> {
 }
 
 impl Key {
+    /// Whether macOS stamps this key's events with the Fn flag whether or not
+    /// Fn is held: the dictation key, and the arrows and navigation block
+    /// (Apple counts them as function keys). Fn tells nothing about these, so
+    /// `Hotkey::matches` ignores it.
+    pub fn carries_os_fn(&self) -> bool {
+        matches!(
+            self,
+            Key::Dictation
+                | Key::LeftArrow
+                | Key::RightArrow
+                | Key::UpArrow
+                | Key::DownArrow
+                | Key::Home
+                | Key::End
+                | Key::PageUp
+                | Key::PageDown
+                | Key::ForwardDelete
+        )
+    }
+
     /// Whether this is a mouse button rather than a keyboard key.
     pub fn is_mouse(&self) -> bool {
         matches!(
