@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc, OnceLock};
 use std::time::{Duration, Instant};
 
@@ -143,6 +143,30 @@ pub struct CaptureSink {
     samples: Vec<f32>,
     heard_sound: bool,
     feedback: FeedbackWindow,
+    /// What this recording has heard so far, shared so the recording manager
+    /// can read it while recording.
+    heard: Arc<Heard>,
+}
+
+/// What one recording has heard so far: any real sound (not digital
+/// silence), and speech. Set once, never cleared.
+#[derive(Debug, Default)]
+pub struct Heard {
+    sound: AtomicBool,
+    speech: AtomicBool,
+}
+
+impl Heard {
+    /// The microphone delivered something other than digital silence.
+    pub fn sound(&self) -> bool {
+        self.sound.load(Ordering::Acquire)
+    }
+
+    /// A frame was emitted as speech, or, with VAD disabled, real audio
+    /// arrived (speech cannot be told from noise there).
+    pub fn speech(&self) -> bool {
+        self.speech.load(Ordering::Acquire)
+    }
 }
 
 /// Spectrum window at 16 kHz: 32 ms, near the overlay's ~30 Hz refresh.
@@ -180,7 +204,14 @@ impl CaptureSink {
             samples: Vec::new(),
             heard_sound: false,
             feedback: FeedbackWindow::default(),
+            heard: Arc::new(Heard::default()),
         }
+    }
+
+    /// Shares what this sink hears with the recording manager.
+    pub fn with_heard(mut self, heard: Arc<Heard>) -> Self {
+        self.heard = heard;
+        self
     }
 
     /// Shares the window in which our own feedback sounds are audible.
@@ -242,6 +273,7 @@ impl Sink for CaptureSink {
         }
         if !self.heard_sound && !chunk.is_digital_silence() {
             self.heard_sound = true;
+            self.heard.sound.store(true, Ordering::Release);
         }
 
         // Mono by construction: the recorder mixes down or picks one channel.
@@ -251,6 +283,10 @@ impl Sink for CaptureSink {
         }
 
         if self.policy == VadPolicy::Disabled {
+            // Speech cannot be told from noise here, so any real audio counts.
+            if self.heard_sound {
+                self.heard.speech.store(true, Ordering::Release);
+            }
             Self::emit(&mut self.samples, &self.on_audio, real);
             return;
         }
@@ -268,7 +304,10 @@ impl Sink for CaptureSink {
             .push_frame(chunk.samples)
             .unwrap_or(VadFrame::Speech(chunk.samples))
         {
-            VadFrame::Speech(frame) => Self::emit(&mut self.samples, &self.on_audio, frame),
+            VadFrame::Speech(frame) => {
+                self.heard.speech.store(true, Ordering::Release);
+                Self::emit(&mut self.samples, &self.on_audio, frame)
+            }
             VadFrame::Noise => {}
         }
     }

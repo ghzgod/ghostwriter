@@ -533,6 +533,23 @@
         "label": "Hold mikrofonen åben mellem diktater",
         "description": "Starter hurtigere, holder mikrofonlyset tændt 30 sekunder længere"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Annuller, hvis intet høres",
+          "description": "Hvis du stopper en diktering, du ikke har talt i, annulleres den i stedet for at blive transskriberet."
+        },
+        "stopWhenSilent": {
+          "label": "Stop ved stilhed",
+          "description": "Annullerer en diktering, hvis du ikke har sagt noget, siden den startede."
+        },
+        "timeout": {
+          "label": "Stilhedsgrænse",
+          "description": "Hvor længe der ventes på, at du begynder at tale, før den annulleres.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods-tilstand",
         "description": "Flytter AirPods til denne Mac, når du dikterer, selv om din iPhone afspiller lyd"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transskriberer…",
+    "cancelling": "Annullerer…",
     "listening": "Lytter",
     "processing": "Ghost Edit kører…",
     "loadingModel": "Indlæser model…"

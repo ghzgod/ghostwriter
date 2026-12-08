@@ -27,6 +27,7 @@
     }
   },
   "blocked_swaps": [],
+  "cancel_when_nothing_heard": true,
   "chinese_script": "<os-script>",
   "clamshell_microphone": null,
   "cleanup_custom_models": [],
@@ -203,6 +204,8 @@
   "shortcut_activation": "hold_or_toggle",
   "show_tray_icon": true,
   "show_whats_new_on_update": true,
+  "silence_timeout_enabled": true,
+  "silence_timeout_secs": 60,
   "sound_theme": "marimba",
   "spoken_languages": [],
   "spoken_punctuation": true,

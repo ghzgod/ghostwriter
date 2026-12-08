@@ -533,6 +533,23 @@
         "label": "डिक्टेशन के बीच माइक खुला रखें",
         "description": "तेज़ शुरू होता है, माइक की लाइट 30 सेकंड ज़्यादा जलती रहती है"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "कुछ न सुनाई दे तो रद्द करें",
+          "description": "जिस डिक्टेशन में आपने कुछ नहीं बोला, उसे रोकने पर वह लिखे जाने के बजाय रद्द हो जाता है।"
+        },
+        "stopWhenSilent": {
+          "label": "शांत होने पर रोकें",
+          "description": "शुरू होने के बाद से आपने कुछ नहीं कहा हो तो डिक्टेशन रद्द कर देता है।"
+        },
+        "timeout": {
+          "label": "मौन की समय सीमा",
+          "description": "रद्द करने से पहले आपके बोलना शुरू करने का कितना इंतज़ार किया जाए।",
+          "seconds": "{{seconds}} सेक",
+          "minutes": "{{minutes}} मिनट",
+          "minutesSeconds": "{{minutes}} मिनट {{seconds}} सेक"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods मोड",
         "description": "डिक्टेट करते समय AirPods को इस Mac पर ले आता है, भले ही iPhone ऑडियो चला रहा हो"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "ट्रांसक्राइब हो रहा है…",
+    "cancelling": "रद्द किया जा रहा है…",
     "listening": "सुन रहा है",
     "processing": "Ghost Edit चल रहा है…",
     "loadingModel": "मॉडल लोड हो रहा है…"

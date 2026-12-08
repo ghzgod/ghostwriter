@@ -533,6 +533,23 @@
         "label": "Mantén el micròfon obert entre dictats",
         "description": "Arrenca més de pressa, manté el llum del micròfon 30 segons més"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Cancel·la si no se sent res",
+          "description": "Aturar un dictat en què no has parlat el cancel·la en lloc de transcriure’l."
+        },
+        "stopWhenSilent": {
+          "label": "Atura en silenci",
+          "description": "Cancel·la un dictat si no has dit res des que ha començat."
+        },
+        "timeout": {
+          "label": "Temps de silenci",
+          "description": "Quant espera que comencis a parlar abans de cancel·lar.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "Mode AirPods",
         "description": "Passa els AirPods a aquest Mac quan dictes, encara que l'iPhone estigui reproduint àudio"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "S'està transcrivint…",
+    "cancelling": "Cancel·lant…",
     "listening": "Escoltant",
     "processing": "Ghost Edit en curs…",
     "loadingModel": "S'està carregant el model…"

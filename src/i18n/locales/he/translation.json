@@ -533,6 +533,23 @@
         "label": "להשאיר את המיקרופון פתוח בין הכתבות",
         "description": "מתחיל מהר יותר, נורית המיקרופון נשארת דולקת 30 שניות נוספות"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "ביטול אם לא נשמע דבר",
+          "description": "עצירת הכתבה שלא דיברת בה מבטלת אותה במקום לתמלל אותה."
+        },
+        "stopWhenSilent": {
+          "label": "עצירה בשקט",
+          "description": "מבטל הכתבה אם לא אמרת דבר מאז שהתחילה."
+        },
+        "timeout": {
+          "label": "זמן המתנה לשקט",
+          "description": "כמה זמן להמתין שתתחיל לדבר לפני הביטול.",
+          "seconds": "{{seconds}} שנ׳",
+          "minutes": "{{minutes}} דק׳",
+          "minutesSeconds": "{{minutes}} דק׳ {{seconds}} שנ׳"
+        }
+      },
       "airpodsMode": {
         "label": "מצב AirPods",
         "description": "מעביר את ה-AirPods ל-Mac הזה בזמן הכתבה, גם אם ה-iPhone מנגן שמע"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "מתמלל…",
+    "cancelling": "מבטל…",
     "listening": "מקשיב",
     "processing": "Ghost Edit פועל…",
     "loadingModel": "טוען מודל…"

@@ -533,6 +533,23 @@
         "label": "Garder le micro ouvert entre les dictées",
         "description": "Démarre plus vite, garde le voyant du micro allumé 30 secondes de plus"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Annuler si rien n’est entendu",
+          "description": "Arrêter une dictée dans laquelle vous n’avez pas parlé l’annule au lieu de la transcrire."
+        },
+        "stopWhenSilent": {
+          "label": "Arrêter en cas de silence",
+          "description": "Annule une dictée si vous n’avez rien dit depuis son début."
+        },
+        "timeout": {
+          "label": "Délai de silence",
+          "description": "Combien de temps attendre que vous parliez avant d’annuler.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "Mode AirPods",
         "description": "Bascule les AirPods sur ce Mac quand vous dictez, même si votre iPhone lit de l'audio"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transcription…",
+    "cancelling": "Annulation…",
     "listening": "À l’écoute",
     "processing": "Ghost Edit en cours…",
     "loadingModel": "Chargement du modèle…"

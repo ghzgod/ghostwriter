@@ -533,6 +533,23 @@
         "label": "Թելադրանքների միջև պահել խոսափողը բաց",
         "description": "Ավելի արագ է սկսվում, խոսափողի լույսը մնում է 30 վայրկյանով ավելի երկար"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Չեղարկել, եթե ոչինչ չի լսվում",
+          "description": "Թելադրանքը, որում չեք խոսել, դադարեցնելիս այն չեղարկվում է՝ առանց տառադարձվելու։"
+        },
+        "stopWhenSilent": {
+          "label": "Կանգնեցնել լռության դեպքում",
+          "description": "Չեղարկում է թելադրանքը, եթե սկսվելուց հետո ոչինչ չեք ասել։"
+        },
+        "timeout": {
+          "label": "Լռության ժամանակահատված",
+          "description": "Որքան սպասել, որ սկսեք խոսել, նախքան չեղարկելը։",
+          "seconds": "{{seconds}} վ",
+          "minutes": "{{minutes}} ր",
+          "minutesSeconds": "{{minutes}} ր {{seconds}} վ"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods ռեժիմ",
         "description": "Թելադրելիս AirPods-ը տեղափոխում է այս Mac, նույնիսկ եթե iPhone-ը ձայն է նվագարկում"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Տառադարձվում է…",
+    "cancelling": "Չեղարկվում է…",
     "listening": "Լսում է",
     "processing": "Ghost Edit-ը աշխատում է…",
     "loadingModel": "Բեռնվում է մոդելը…"

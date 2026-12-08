@@ -533,6 +533,23 @@
         "label": "Dikteler arasında mikrofonu açık tut",
         "description": "Daha hızlı başlar, mikrofon ışığını 30 saniye daha uzun yanık tutar"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Hiçbir şey duyulmazsa iptal et",
+          "description": "Hiç konuşmadığınız bir dikteyi durdurmak, onu yazıya dökmek yerine iptal eder."
+        },
+        "stopWhenSilent": {
+          "label": "Sessizken durdur",
+          "description": "Başladığından beri hiçbir şey söylemediyseniz dikteyi iptal eder."
+        },
+        "timeout": {
+          "label": "Sessizlik zaman aşımı",
+          "description": "İptal etmeden önce konuşmaya başlamanız için ne kadar beklenir.",
+          "seconds": "{{seconds}} sn",
+          "minutes": "{{minutes}} dk",
+          "minutesSeconds": "{{minutes}} dk {{seconds}} sn"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods Modu",
         "description": "Dikte ettiğinizde, iPhone ses çalıyor olsa bile AirPods'u bu Mac'e taşır"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transkribe ediliyor…",
+    "cancelling": "İptal ediliyor…",
     "listening": "Dinliyor",
     "processing": "Ghost Edit çalışıyor…",
     "loadingModel": "Model yükleniyor…"

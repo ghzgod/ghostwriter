@@ -533,6 +533,23 @@
         "label": "Тримати мікрофон відкритим між диктуваннями",
         "description": "Запускається швидше, індикатор мікрофона світиться на 30 секунд довше"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Скасувати, якщо нічого не чутно",
+          "description": "Зупинка диктування, в якому ви нічого не сказали, скасовує його замість розпізнавання."
+        },
+        "stopWhenSilent": {
+          "label": "Зупиняти в тиші",
+          "description": "Скасовує диктування, якщо відколи воно почалося, ви нічого не сказали."
+        },
+        "timeout": {
+          "label": "Тайм-аут тиші",
+          "description": "Скільки чекати, поки ви почнете говорити, перш ніж скасувати.",
+          "seconds": "{{seconds}} с",
+          "minutes": "{{minutes}} хв",
+          "minutesSeconds": "{{minutes}} хв {{seconds}} с"
+        }
+      },
       "airpodsMode": {
         "label": "Режим AirPods",
         "description": "Перемикає AirPods на цей Mac під час диктування, навіть якщо iPhone відтворює звук"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Обробка…",
+    "cancelling": "Скасування…",
     "listening": "Слухає",
     "processing": "Ghost Edit працює…",
     "loadingModel": "Завантаження моделі…"

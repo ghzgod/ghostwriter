@@ -25,6 +25,10 @@ pub(super) fn hold_threshold_ms() -> u64 {
     300
 }
 
+pub(super) fn silence_timeout_secs() -> u32 {
+    super::interface::DEFAULT_SILENCE_TIMEOUT_SECS
+}
+
 pub(super) fn full_volume() -> f32 {
     1.0
 }

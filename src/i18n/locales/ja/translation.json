@@ -533,6 +533,23 @@
         "label": "音声入力の合間もマイクを開いたままにする",
         "description": "起動が速くなり、マイクのランプが30秒長く点いたままになります"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "音声がなければキャンセル",
+          "description": "一度も話していない音声入力を停止すると、文字起こしせずにキャンセルします。"
+        },
+        "stopWhenSilent": {
+          "label": "無音で停止",
+          "description": "開始してから何も話していない場合、音声入力をキャンセルします。"
+        },
+        "timeout": {
+          "label": "無音タイムアウト",
+          "description": "キャンセルするまで、話し始めるのを待つ時間です。",
+          "seconds": "{{seconds}}秒",
+          "minutes": "{{minutes}}分",
+          "minutesSeconds": "{{minutes}}分{{seconds}}秒"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods モード",
         "description": "音声入力時、iPhoneが音声を再生中でもAirPodsをこのMacに切り替えます"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "文字起こし中…",
+    "cancelling": "キャンセル中…",
     "listening": "聞き取り中",
     "processing": "Ghost Edit 実行中…",
     "loadingModel": "モデルを読み込み中…"

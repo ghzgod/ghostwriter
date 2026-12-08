@@ -104,6 +104,17 @@ pub struct AppSettings {
     pub airpods_mode: bool,
     #[serde(default)]
     pub extra_recording_buffer_ms: u64,
+    /// Stopping a dictation that never heard speech cancels it instead of
+    /// transcribing silence.
+    #[serde(default = "defaults::yes")]
+    pub cancel_when_nothing_heard: bool,
+    /// Cancels a dictation when no speech is heard for `silence_timeout_secs`
+    /// after it starts.
+    #[serde(default = "defaults::yes")]
+    pub silence_timeout_enabled: bool,
+    /// Seconds of no speech before a dictation is cancelled (10 to 300).
+    #[serde(default = "defaults::silence_timeout_secs")]
+    pub silence_timeout_secs: u32,
     #[serde(default = "defaults::yes")]
     pub vad_enabled: bool,
     /// Experimental detector; Silero stays the stable choice.
@@ -362,6 +373,9 @@ impl AppSettings {
             lazy_stream_close: false,
             airpods_mode: false,
             extra_recording_buffer_ms: 0,
+            cancel_when_nothing_heard: true,
+            silence_timeout_enabled: true,
+            silence_timeout_secs: defaults::silence_timeout_secs(),
             vad_enabled: true,
             vad_backend: VadBackend::default(),
             long_form_chunking: true,

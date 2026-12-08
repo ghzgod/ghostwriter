@@ -533,6 +533,23 @@
         "label": "إبقاء الميكروفون مفتوحًا بين عمليات الإملاء",
         "description": "يبدأ أسرع ويُبقي ضوء الميكروفون مضاءً 30 ثانية أطول"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "إلغاء إذا لم يُسمع شيء",
+          "description": "إيقاف إملاء لم تتحدث فيه يلغيه بدلاً من تفريغه كتابةً."
+        },
+        "stopWhenSilent": {
+          "label": "إيقاف عند الصمت",
+          "description": "يلغي الإملاء إذا لم تقل شيئاً منذ بدايته."
+        },
+        "timeout": {
+          "label": "مهلة الصمت",
+          "description": "المدة التي ينتظرها قبل الإلغاء حتى تبدأ بالكلام.",
+          "seconds": "{{seconds}} ث",
+          "minutes": "{{minutes}} د",
+          "minutesSeconds": "{{minutes}} د {{seconds}} ث"
+        }
+      },
       "airpodsMode": {
         "label": "وضع AirPods",
         "description": "ينقل AirPods إلى هذا الـ Mac عند الإملاء، حتى لو كان iPhone يشغّل الصوت"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "جاري التفريغ…",
+    "cancelling": "جارٍ الإلغاء…",
     "listening": "يستمع",
     "processing": "Ghost Edit قيد التنفيذ…",
     "loadingModel": "جارٍ تحميل النموذج…"

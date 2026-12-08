@@ -1349,3 +1349,40 @@ fn the_overlay_look_defaults_when_missing_from_an_old_store() {
     assert_eq!(settings.overlay_color, "#1c1c1e");
     assert_eq!(settings.overlay_opacity, 94);
 }
+
+#[test]
+fn silence_timeout_is_kept_within_ten_to_three_hundred_seconds() {
+    for (input, want) in [
+        (0u32, 10u32),
+        (9, 10),
+        (10, 10),
+        (60, 60),
+        (300, 300),
+        (301, 300),
+        (u32::MAX, 300),
+    ] {
+        assert_eq!(clamp_silence_timeout_secs(input), want, "{input}");
+    }
+}
+
+#[test]
+fn a_bad_silence_timeout_is_repaired_on_load() {
+    let mut stored = serde_json::to_value(get_default_settings()).unwrap();
+    stored["silence_timeout_secs"] = json!(2);
+    let (settings, updated) = seam_load(&stored);
+    assert!(updated);
+    assert_eq!(settings.silence_timeout_secs, 10);
+
+    stored["silence_timeout_secs"] = json!(9000);
+    let (settings, updated) = seam_load(&stored);
+    assert!(updated);
+    assert_eq!(settings.silence_timeout_secs, 300);
+}
+
+#[test]
+fn the_silence_settings_default_when_missing_from_an_old_store() {
+    let settings: AppSettings = serde_json::from_value(json!({})).unwrap();
+    assert!(settings.cancel_when_nothing_heard);
+    assert!(settings.silence_timeout_enabled);
+    assert_eq!(settings.silence_timeout_secs, 60);
+}

@@ -204,3 +204,55 @@ fn finish_skips_the_vad_tail_when_vad_is_disabled() {
     let h = harness_with_tail(VadPolicy::Disabled, vec![0.5; FRAME]);
     assert!(h.sink.finish().samples.is_empty());
 }
+
+fn speech_heard(h: &Harness) -> bool {
+    h.sink.heard.speech()
+}
+
+#[test]
+fn speech_frames_set_the_speech_flag() {
+    let mut h = harness(VadPolicy::Offline);
+    assert!(!speech_heard(&h));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert!(!speech_heard(&h));
+    h.sink.process_chunk(chunk(&[1.0; FRAME], FRAME));
+    assert!(speech_heard(&h));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert!(speech_heard(&h), "the flag stays set once speech was heard");
+}
+
+#[test]
+fn noise_the_vad_drops_leaves_the_speech_flag_clear() {
+    let mut h = harness(VadPolicy::Streaming);
+    h.sink.process_chunk(chunk(&[0.0, 0.01, 0.0, 0.0], FRAME));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert!(!speech_heard(&h));
+}
+
+#[test]
+fn a_disabled_policy_counts_any_real_audio_but_not_digital_silence() {
+    let mut h = harness(VadPolicy::Disabled);
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert!(!speech_heard(&h));
+    h.sink.process_chunk(chunk(&[0.0, 0.01, 0.0, 0.0], FRAME));
+    assert!(speech_heard(&h));
+}
+
+#[test]
+fn what_is_heard_can_be_shared_with_the_sink() {
+    let heard = Arc::new(super::Heard::default());
+    let mut h = harness(VadPolicy::Offline);
+    h.sink = h.sink.with_heard(Arc::clone(&heard));
+    h.sink.process_chunk(chunk(&[0.0; FRAME], FRAME));
+    assert!(!heard.sound() && !heard.speech());
+    h.sink.process_chunk(chunk(&[1.0; FRAME], FRAME));
+    assert!(heard.sound() && heard.speech());
+}
+
+#[test]
+fn sound_the_vad_drops_is_heard_as_sound_not_speech() {
+    let mut h = harness(VadPolicy::Streaming);
+    h.sink.process_chunk(chunk(&[0.0, 0.01, 0.0, 0.0], FRAME));
+    assert!(h.sink.heard.sound());
+    assert!(!h.sink.heard.speech());
+}

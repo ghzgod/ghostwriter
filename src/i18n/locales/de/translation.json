@@ -533,6 +533,23 @@
         "label": "Mikrofon zwischen Diktaten offen halten",
         "description": "Startet schneller, hält die Mikrofonanzeige 30 Sekunden länger an"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Abbrechen, wenn nichts zu hören ist",
+          "description": "Wenn du ein Diktat ohne ein gesprochenes Wort beendest, wird es abgebrochen statt transkribiert."
+        },
+        "stopWhenSilent": {
+          "label": "Bei Stille beenden",
+          "description": "Bricht ein Diktat ab, wenn du seit dem Start nichts gesagt hast."
+        },
+        "timeout": {
+          "label": "Zeitlimit für Stille",
+          "description": "Wie lange auf deinen Sprechbeginn gewartet wird, bevor abgebrochen wird.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} Min.",
+          "minutesSeconds": "{{minutes}} Min. {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods-Modus",
         "description": "Holt AirPods beim Diktieren auf diesen Mac, auch wenn dein iPhone Audio abspielt"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transkribiere…",
+    "cancelling": "Wird abgebrochen…",
     "listening": "Hört zu",
     "processing": "Ghost Edit läuft…",
     "loadingModel": "Modell wird geladen…"

@@ -203,6 +203,12 @@ const settingUpdaters: {
   overlay_color: (value) => commands.changeOverlayColorSetting(value as string),
   overlay_opacity: (value) =>
     commands.changeOverlayOpacitySetting(value as number),
+  cancel_when_nothing_heard: (value) =>
+    commands.changeCancelWhenNothingHeardSetting(value as boolean),
+  silence_timeout_enabled: (value) =>
+    commands.changeSilenceTimeoutEnabledSetting(value as boolean),
+  silence_timeout_secs: (value) =>
+    commands.changeSilenceTimeoutSecsSetting(value as number),
   power_saving: (value) =>
     commands.changePowerSavingSetting(value as PowerSaving),
   ask_when_unsure: (value) =>

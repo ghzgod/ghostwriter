@@ -533,6 +533,23 @@
         "label": "Trzymaj mikrofon otwarty między dyktowaniami",
         "description": "Startuje szybciej, kontrolka mikrofonu świeci 30 sekund dłużej"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Anuluj, gdy nic nie słychać",
+          "description": "Zatrzymanie dyktowania, w którym nic nie padło, anuluje je zamiast je transkrybować."
+        },
+        "stopWhenSilent": {
+          "label": "Zatrzymaj przy ciszy",
+          "description": "Anuluje dyktowanie, jeśli od jego początku nic nie padło."
+        },
+        "timeout": {
+          "label": "Limit czasu ciszy",
+          "description": "Jak długo czekać na początek mówienia przed anulowaniem.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "Tryb AirPods",
         "description": "Przenosi AirPods na tego Maca podczas dyktowania, nawet gdy iPhone odtwarza dźwięk"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transkrypcja…",
+    "cancelling": "Anulowanie…",
     "listening": "Słucha",
     "processing": "Ghost Edit w toku…",
     "loadingModel": "Wczytywanie modelu…"

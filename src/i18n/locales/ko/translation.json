@@ -533,6 +533,23 @@
         "label": "받아쓰기 사이에도 마이크 켜 두기",
         "description": "더 빨리 시작하고 마이크 표시등이 30초 더 켜져 있습니다"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "들리는 소리가 없으면 취소",
+          "description": "한 번도 말하지 않은 받아쓰기를 중지하면 변환하지 않고 취소합니다."
+        },
+        "stopWhenSilent": {
+          "label": "조용하면 중지",
+          "description": "시작한 뒤 아무 말도 하지 않으면 받아쓰기를 취소합니다."
+        },
+        "timeout": {
+          "label": "무음 제한 시간",
+          "description": "취소하기 전에 말을 시작하기를 기다리는 시간입니다.",
+          "seconds": "{{seconds}}초",
+          "minutes": "{{minutes}}분",
+          "minutesSeconds": "{{minutes}}분 {{seconds}}초"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods 모드",
         "description": "iPhone에서 오디오가 재생 중이어도, 받아쓰기할 때 AirPods를 이 Mac으로 옮깁니다"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "텍스트로 변환 중…",
+    "cancelling": "취소하는 중…",
     "listening": "듣는 중",
     "processing": "Ghost Edit 진행 중…",
     "loadingModel": "모델 로딩 중…"

@@ -533,6 +533,23 @@
         "label": "Håll mikrofonen öppen mellan diktat",
         "description": "Startar snabbare, håller mikrofonlampan tänd 30 sekunder längre"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Avbryt om inget hörs",
+          "description": "Att stoppa ett diktamen du inte talat i avbryter det i stället för att transkribera det."
+        },
+        "stopWhenSilent": {
+          "label": "Stoppa vid tystnad",
+          "description": "Avbryter ett diktamen om du inte sagt något sedan det startade."
+        },
+        "timeout": {
+          "label": "Tystnadsgräns",
+          "description": "Hur länge det väntas på att du börjar tala innan det avbryts.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods-läge",
         "description": "Flyttar AirPods till den här Macen när du dikterar, även om din iPhone spelar ljud"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transkriberar…",
+    "cancelling": "Avbryter…",
     "listening": "Lyssnar",
     "processing": "Ghost Edit pågår…",
     "loadingModel": "Laddar modell…"

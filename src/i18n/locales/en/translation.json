@@ -533,6 +533,23 @@
         "label": "Keep the mic open between dictations",
         "description": "Starts faster, keeps the orange mic dot on for 30 seconds after each dictation"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Cancel If Nothing Is Heard",
+          "description": "Stopping a dictation you never spoke into cancels it instead of transcribing."
+        },
+        "stopWhenSilent": {
+          "label": "Stop When Silent",
+          "description": "Cancels a dictation when you haven’t said anything since it started."
+        },
+        "timeout": {
+          "label": "Silence Timeout",
+          "description": "How long to wait for you to start speaking before cancelling.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods Mode",
         "description": "Moves AirPods to this Mac when you dictate, even if your iPhone is playing audio"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transcribing…",
+    "cancelling": "Cancelling…",
     "listening": "Listening",
     "processing": "Ghost Editing…",
     "loadingModel": "Loading Model…"

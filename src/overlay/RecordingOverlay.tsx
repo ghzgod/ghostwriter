@@ -47,6 +47,7 @@ type OverlayState =
   | "streaming"
   | "transcribing"
   | "processing"
+  | "cancelling"
   | "notice"
   | "live_notice";
 
@@ -921,9 +922,16 @@ const RecordingOverlay: React.FC = () => {
   // ---- Minimal overlay: exactly one row at a time, waveform (recording), or
   // dimmed dots + label (transcribing / processing). Never both. The pill animates
   // its width between them; the ghost and cancel are in both rows so they stay put.
-  const working = state === "transcribing" || state === "processing";
+  const working =
+    state === "transcribing" ||
+    state === "processing" ||
+    state === "cancelling";
   const workLabel =
-    state === "processing" ? t("overlay.processing") : transcribingLabel;
+    state === "processing"
+      ? t("overlay.processing")
+      : state === "cancelling"
+        ? t("overlay.cancelling")
+        : transcribingLabel;
 
   return (
     <div

@@ -533,6 +533,23 @@
         "label": "聽寫之間保持麥克風開啟",
         "description": "啟動更快，麥克風指示燈多亮 30 秒"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "沒有聽到聲音時取消",
+          "description": "停止一段你沒有說話的聽寫時，會直接取消，而不是轉寫。"
+        },
+        "stopWhenSilent": {
+          "label": "靜音時停止",
+          "description": "聽寫開始後一直沒有說話，就取消這次聽寫。"
+        },
+        "timeout": {
+          "label": "靜音逾時",
+          "description": "取消前等待你開始說話的時長。",
+          "seconds": "{{seconds}} 秒",
+          "minutes": "{{minutes}} 分",
+          "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods 模式",
         "description": "聽寫時把 AirPods 切換到這台 Mac，即使 iPhone 正在播放音訊"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "正在轉錄…",
+    "cancelling": "正在取消…",
     "listening": "正在聆聽",
     "processing": "Ghost Edit 進行中…",
     "loadingModel": "正在載入模型…"

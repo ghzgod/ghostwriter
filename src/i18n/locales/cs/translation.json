@@ -533,6 +533,23 @@
         "label": "Nechat mikrofon otevřený mezi diktáty",
         "description": "Startuje rychleji, kontrolka mikrofonu svítí o 30 sekund déle"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Zrušit, když nic neslyší",
+          "description": "Zastavení diktování, do kterého jste nemluvili, ho zruší místo přepisu."
+        },
+        "stopWhenSilent": {
+          "label": "Zastavit při tichu",
+          "description": "Zruší diktování, když jste od jeho začátku nic neřekli."
+        },
+        "timeout": {
+          "label": "Časový limit ticha",
+          "description": "Jak dlouho se čeká, až začnete mluvit, než se diktování zruší.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "Režim AirPods",
         "description": "Přepne AirPods na tento Mac při diktování, i když iPhone přehrává zvuk"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Přepisuji…",
+    "cancelling": "Ruším…",
     "listening": "Poslouchá",
     "processing": "Ghost Edit běží…",
     "loadingModel": "Načítání modelu…"

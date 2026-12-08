@@ -29,6 +29,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -205,6 +206,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -259,6 +262,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -435,6 +439,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -492,6 +498,7 @@
           "word": "b"
         }
       ],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [
@@ -693,6 +700,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -758,6 +767,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -934,6 +944,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -986,6 +998,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1162,6 +1175,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1214,6 +1229,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1390,6 +1406,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1442,6 +1460,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1618,6 +1637,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1670,6 +1691,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -1846,6 +1868,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -1898,6 +1922,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2074,6 +2099,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2126,6 +2153,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2302,6 +2330,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2354,6 +2384,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2530,6 +2561,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2582,6 +2615,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2758,6 +2792,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -2810,6 +2846,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -2989,6 +3026,8 @@
       "shortcut_activation": "push_to_talk",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "chime",
       "spoken_languages": [
         "zh",
@@ -3044,6 +3083,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3220,6 +3260,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -3274,6 +3316,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3450,6 +3493,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -3502,6 +3547,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3678,6 +3724,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -3730,6 +3778,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -3906,6 +3955,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -3958,6 +4009,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4134,6 +4186,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4186,6 +4240,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4362,6 +4417,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4414,6 +4471,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4590,6 +4648,8 @@
       "shortcut_activation": "toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4642,6 +4702,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -4818,6 +4879,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -4870,6 +4933,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5046,6 +5110,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5098,6 +5164,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5274,6 +5341,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5326,6 +5395,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5502,6 +5572,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5554,6 +5626,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5735,6 +5808,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -5787,6 +5862,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -5968,6 +6044,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6020,6 +6098,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6201,6 +6280,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6253,6 +6334,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6434,6 +6516,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6486,6 +6570,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6667,6 +6752,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6719,6 +6806,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -6900,6 +6988,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -6952,6 +7042,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7128,6 +7219,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -7180,6 +7273,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7356,6 +7450,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "ja"
@@ -7410,6 +7506,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7586,6 +7683,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -7640,6 +7739,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_hk",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -7816,6 +7916,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "yue",
@@ -7871,6 +7973,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8047,6 +8150,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "de",
@@ -8102,6 +8207,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8278,6 +8384,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "en"
@@ -8332,6 +8440,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8508,6 +8617,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "fr",
@@ -8564,6 +8675,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8740,6 +8852,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -8792,6 +8906,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "simplified",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -8968,6 +9083,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9023,6 +9140,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9199,6 +9317,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9254,6 +9374,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "simplified",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9430,6 +9551,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9485,6 +9608,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9661,6 +9785,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [
         "zh",
@@ -9716,6 +9842,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -9892,6 +10019,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -9944,6 +10073,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "traditional_tw",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -10123,6 +10253,8 @@
       "shortcut_activation": "push_to_talk",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "chime",
       "spoken_languages": [
         "zh",
@@ -10178,6 +10310,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -10354,6 +10487,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,
@@ -10406,6 +10541,7 @@
         }
       },
       "blocked_swaps": [],
+      "cancel_when_nothing_heard": true,
       "chinese_script": "as_transcribed",
       "clamshell_microphone": null,
       "cleanup_custom_models": [],
@@ -10584,6 +10720,8 @@
       "shortcut_activation": "hold_or_toggle",
       "show_tray_icon": true,
       "show_whats_new_on_update": true,
+      "silence_timeout_enabled": true,
+      "silence_timeout_secs": 60,
       "sound_theme": "marimba",
       "spoken_languages": [],
       "spoken_punctuation": true,

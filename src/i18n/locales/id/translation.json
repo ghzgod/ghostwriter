@@ -533,6 +533,23 @@
         "label": "Biarkan mikrofon terbuka di antara dikte",
         "description": "Mulai lebih cepat, lampu mikrofon menyala 30 detik lebih lama"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Batalkan jika tidak ada yang terdengar",
+          "description": "Menghentikan dikte yang tidak Anda ucapkan akan membatalkannya, bukan mentranskripsikannya."
+        },
+        "stopWhenSilent": {
+          "label": "Berhenti saat hening",
+          "description": "Membatalkan dikte jika Anda belum mengucapkan apa pun sejak dimulai."
+        },
+        "timeout": {
+          "label": "Batas waktu hening",
+          "description": "Berapa lama menunggu Anda mulai berbicara sebelum dibatalkan.",
+          "seconds": "{{seconds}} dtk",
+          "minutes": "{{minutes}} mnt",
+          "minutesSeconds": "{{minutes}} mnt {{seconds}} dtk"
+        }
+      },
       "airpodsMode": {
         "label": "Mode AirPods",
         "description": "Memindahkan AirPods ke Mac ini saat Anda berdikte, meski iPhone sedang memutar audio"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Mentranskripsikan…",
+    "cancelling": "Membatalkan…",
     "listening": "Mendengarkan",
     "processing": "Ghost Edit berjalan…",
     "loadingModel": "Memuat model…"

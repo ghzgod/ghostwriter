@@ -533,6 +533,23 @@
         "label": "Giữ mic mở giữa các lần đọc",
         "description": "Khởi động nhanh hơn, đèn mic sáng lâu hơn 30 giây"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Hủy nếu không nghe thấy gì",
+          "description": "Dừng một lần đọc chính tả mà bạn chưa nói gì sẽ hủy nó thay vì phiên âm."
+        },
+        "stopWhenSilent": {
+          "label": "Dừng khi im lặng",
+          "description": "Hủy lần đọc chính tả nếu bạn chưa nói gì kể từ khi bắt đầu."
+        },
+        "timeout": {
+          "label": "Thời gian chờ im lặng",
+          "description": "Chờ bạn bắt đầu nói bao lâu trước khi hủy.",
+          "seconds": "{{seconds}} giây",
+          "minutes": "{{minutes}} phút",
+          "minutesSeconds": "{{minutes}} phút {{seconds}} giây"
+        }
+      },
       "airpodsMode": {
         "label": "Chế độ AirPods",
         "description": "Chuyển AirPods sang máy Mac này khi bạn đọc, kể cả khi iPhone đang phát âm thanh"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Đang chuyển đổi…",
+    "cancelling": "Đang hủy…",
     "listening": "Đang nghe",
     "processing": "Ghost Edit đang chạy…",
     "loadingModel": "Đang tải mô hình…"

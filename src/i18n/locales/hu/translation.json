@@ -533,6 +533,23 @@
         "label": "Mikrofon nyitva tartása diktálások között",
         "description": "Gyorsabban indul, a mikrofon jelzőfénye 30 másodperccel tovább világít"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Megszakítás, ha semmi sem hallatszik",
+          "description": "Ha olyan diktálást állítasz le, amelybe nem beszéltél, azt megszakítja az átírás helyett."
+        },
+        "stopWhenSilent": {
+          "label": "Leállítás csendben",
+          "description": "Megszakítja a diktálást, ha a kezdete óta nem mondtál semmit."
+        },
+        "timeout": {
+          "label": "Csend időkorlátja",
+          "description": "Mennyi ideig vár arra, hogy megszólalj, mielőtt megszakítja.",
+          "seconds": "{{seconds}} mp",
+          "minutes": "{{minutes}} perc",
+          "minutesSeconds": "{{minutes}} perc {{seconds}} mp"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods mód",
         "description": "Diktáláskor átteszi az AirPodsot erre a Macre, akkor is, ha az iPhone hangot játszik"
@@ -1397,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Átírás…",
+    "cancelling": "Megszakítás…",
     "listening": "Figyel",
     "processing": "Ghost Edit fut…",
     "loadingModel": "Modell betöltése…"
