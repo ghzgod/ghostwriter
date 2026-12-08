@@ -581,6 +581,23 @@
             "top": "למעלה",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "צבע Ghost Bar",
+          "description": "הרקע של Ghost Bar. הטקסט נעשה כהה בצבעים בהירים.",
+          "custom": "צבע מותאם אישית",
+          "options": {
+            "graphite": "גרפיט",
+            "black": "שחור",
+            "midnight": "חצות",
+            "forest": "יער",
+            "plum": "שזיף",
+            "paper": "נייר"
+          }
+        },
+        "opacity": {
+          "title": "אטימות Ghost Bar",
+          "description": "כמה מהמסך נראה דרך Ghost Bar."
         }
       },
       "pasteMethod": {

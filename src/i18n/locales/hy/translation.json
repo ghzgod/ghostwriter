@@ -581,6 +581,23 @@
             "top": "Վերևում",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Ghost Bar-ի գույնը",
+          "description": "Ghost Bar-ի ֆոնը։ Բաց գույների վրա տեքստը մթանում է։",
+          "custom": "Սեփական գույն",
+          "options": {
+            "graphite": "Գրաֆիտ",
+            "black": "Սև",
+            "midnight": "Կեսգիշեր",
+            "forest": "Անտառ",
+            "plum": "Սալորագույն",
+            "paper": "Թուղթ"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar-ի անթափանցիկությունը",
+          "description": "Որքան է էկրանը երևում Ghost Bar-ի միջով։"
         }
       },
       "pasteMethod": {

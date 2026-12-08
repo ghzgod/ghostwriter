@@ -581,6 +581,23 @@
             "top": "上",
             "notch": "ノッチ"
           }
+        },
+        "color": {
+          "title": "Ghost Bar の色",
+          "description": "Ghost Bar の背景色です。明るい色ではテキストが暗くなります。",
+          "custom": "カスタムカラー",
+          "options": {
+            "graphite": "グラファイト",
+            "black": "ブラック",
+            "midnight": "ミッドナイト",
+            "forest": "フォレスト",
+            "plum": "プラム",
+            "paper": "ペーパー"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar の不透明度",
+          "description": "Ghost Bar 越しに画面がどれだけ見えるかを設定します。"
         }
       },
       "pasteMethod": {

@@ -581,6 +581,23 @@
             "top": "Felül",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "A Ghost Bar színe",
+          "description": "A Ghost Bar háttere. Világos színeken a szöveg sötétre vált.",
+          "custom": "Egyéni szín",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Fekete",
+            "midnight": "Éjfél",
+            "forest": "Erdő",
+            "plum": "Szilva",
+            "paper": "Papír"
+          }
+        },
+        "opacity": {
+          "title": "A Ghost Bar átlátszatlansága",
+          "description": "Mennyi látszik a képernyőből a Ghost Baron át."
         }
       },
       "pasteMethod": {

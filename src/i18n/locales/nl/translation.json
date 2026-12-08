@@ -581,6 +581,23 @@
             "top": "Bovenkant",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Kleur van Ghost Bar",
+          "description": "Achtergrond van Ghost Bar. Tekst wordt donker op lichte kleuren.",
+          "custom": "Eigen kleur",
+          "options": {
+            "graphite": "Grafiet",
+            "black": "Zwart",
+            "midnight": "Middernacht",
+            "forest": "Bos",
+            "plum": "Pruim",
+            "paper": "Papier"
+          }
+        },
+        "opacity": {
+          "title": "Dekking van Ghost Bar",
+          "description": "Hoeveel van het scherm door Ghost Bar heen schijnt."
         }
       },
       "pasteMethod": {

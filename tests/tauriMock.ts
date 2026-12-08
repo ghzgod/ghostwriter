@@ -46,6 +46,8 @@ export const DEFAULT_SETTINGS = {
   spoken_languages: ["en"],
   overlay_position: "bottom",
   overlay_style: "minimal",
+  overlay_color: "#1c1c1e",
+  overlay_opacity: 94,
   debug_mode: false,
   log_level: "info",
   custom_words: [],

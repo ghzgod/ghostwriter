@@ -581,6 +581,23 @@
             "top": "Вгорі",
             "notch": "Виріз"
           }
+        },
+        "color": {
+          "title": "Колір Ghost Bar",
+          "description": "Тло Ghost Bar. На світлих кольорах текст стає темним.",
+          "custom": "Власний колір",
+          "options": {
+            "graphite": "Графіт",
+            "black": "Чорний",
+            "midnight": "Північ",
+            "forest": "Ліс",
+            "plum": "Слива",
+            "paper": "Папір"
+          }
+        },
+        "opacity": {
+          "title": "Непрозорість Ghost Bar",
+          "description": "Наскільки екран просвічує крізь Ghost Bar."
         }
       },
       "pasteMethod": {

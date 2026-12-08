@@ -974,6 +974,26 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_overlay_color_setting(app: AppHandle, color: String) -> Result<(), String> {
+    let normalized = settings::normalize_overlay_color(&color)
+        .ok_or_else(|| format!("Invalid overlay color '{}', expected #rrggbb", color))?;
+    let mut settings = settings::get_settings(&app);
+    settings.overlay_color = normalized;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_overlay_opacity_setting(app: AppHandle, opacity: u8) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.overlay_opacity = settings::clamp_overlay_opacity(opacity);
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_debug_mode_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.debug_mode = enabled;

@@ -581,6 +581,23 @@
             "top": "Atas",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Warna Ghost Bar",
+          "description": "Latar belakang Ghost Bar. Teks menjadi gelap pada warna terang.",
+          "custom": "Warna kustom",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Hitam",
+            "midnight": "Tengah Malam",
+            "forest": "Hutan",
+            "plum": "Prem",
+            "paper": "Kertas"
+          }
+        },
+        "opacity": {
+          "title": "Opasitas Ghost Bar",
+          "description": "Seberapa banyak layar yang terlihat menembus Ghost Bar."
         }
       },
       "pasteMethod": {

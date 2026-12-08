@@ -581,6 +581,23 @@
             "top": "顶部",
             "notch": "刘海"
           }
+        },
+        "color": {
+          "title": "Ghost Bar 颜色",
+          "description": "Ghost Bar 的背景色。浅色背景下文字会变深。",
+          "custom": "自定义颜色",
+          "options": {
+            "graphite": "石墨",
+            "black": "黑色",
+            "midnight": "午夜",
+            "forest": "森林",
+            "plum": "李子",
+            "paper": "纸白"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar 不透明度",
+          "description": "透过 Ghost Bar 能看到多少屏幕内容。"
         }
       },
       "pasteMethod": {

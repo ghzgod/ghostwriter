@@ -302,6 +302,13 @@ pub struct AppSettings {
     pub overlay_style: OverlayStyle,
     #[serde(default = "defaults::overlay_edge")]
     pub overlay_position: OverlayPosition,
+    /// Background color of the Ghost Bar, as lowercase `#rrggbb`. The notch
+    /// placement ignores it and stays black.
+    #[serde(default = "defaults::overlay_color")]
+    pub overlay_color: String,
+    /// How opaque the Ghost Bar background is, in percent (40 to 100).
+    #[serde(default = "defaults::overlay_opacity")]
+    pub overlay_opacity: u8,
     #[serde(default = "defaults::system_theme")]
     pub theme: Theme,
     #[serde(default = "defaults::yes")]
@@ -428,6 +435,8 @@ impl AppSettings {
 
             overlay_style: defaults::overlay_look(),
             overlay_position: defaults::overlay_edge(),
+            overlay_color: defaults::overlay_color(),
+            overlay_opacity: defaults::overlay_opacity(),
             theme: defaults::system_theme(),
             show_tray_icon: true,
             close_window_action: CloseWindowAction::default(),

@@ -581,6 +581,23 @@
             "top": "Üst",
             "notch": "Çentik"
           }
+        },
+        "color": {
+          "title": "Ghost Bar Rengi",
+          "description": "Ghost Bar'ın arka planı. Açık renklerde metin koyulaşır.",
+          "custom": "Özel renk",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Siyah",
+            "midnight": "Gece Yarısı",
+            "forest": "Orman",
+            "plum": "Erik",
+            "paper": "Kağıt"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar Opaklığı",
+          "description": "Ekranın Ghost Bar'dan ne kadar göründüğü."
         }
       },
       "pasteMethod": {

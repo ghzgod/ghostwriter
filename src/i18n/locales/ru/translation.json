@@ -581,6 +581,23 @@
             "top": "Сверху",
             "notch": "Вырез"
           }
+        },
+        "color": {
+          "title": "Цвет Ghost Bar",
+          "description": "Фон Ghost Bar. На светлых цветах текст становится тёмным.",
+          "custom": "Свой цвет",
+          "options": {
+            "graphite": "Графит",
+            "black": "Чёрный",
+            "midnight": "Полночь",
+            "forest": "Лес",
+            "plum": "Слива",
+            "paper": "Бумага"
+          }
+        },
+        "opacity": {
+          "title": "Непрозрачность Ghost Bar",
+          "description": "Насколько экран просвечивает сквозь Ghost Bar."
         }
       },
       "pasteMethod": {

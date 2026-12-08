@@ -60,6 +60,14 @@ pub(super) fn overlay_look() -> OverlayStyle {
     }
 }
 
+pub(super) fn overlay_color() -> String {
+    super::interface::DEFAULT_OVERLAY_COLOR.to_owned()
+}
+
+pub(super) fn overlay_opacity() -> u8 {
+    super::interface::DEFAULT_OVERLAY_OPACITY
+}
+
 pub(super) fn log_level() -> LogLevel {
     LogLevel::Debug
 }

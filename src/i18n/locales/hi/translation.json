@@ -581,6 +581,23 @@
             "top": "ऊपर",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Ghost Bar का रंग",
+          "description": "Ghost Bar की पृष्ठभूमि। हल्के रंगों पर टेक्स्ट गहरा हो जाता है।",
+          "custom": "कस्टम रंग",
+          "options": {
+            "graphite": "ग्रेफाइट",
+            "black": "काला",
+            "midnight": "मध्यरात्रि",
+            "forest": "जंगल",
+            "plum": "बैंगनी",
+            "paper": "कागज़"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar की अपारदर्शिता",
+          "description": "Ghost Bar के आर-पार स्क्रीन कितनी दिखे।"
         }
       },
       "pasteMethod": {

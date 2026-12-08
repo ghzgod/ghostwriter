@@ -581,6 +581,23 @@
             "top": "상단",
             "notch": "노치"
           }
+        },
+        "color": {
+          "title": "Ghost Bar 색상",
+          "description": "Ghost Bar의 배경색입니다. 밝은 색에서는 글자가 어두워집니다.",
+          "custom": "사용자 지정 색상",
+          "options": {
+            "graphite": "그래파이트",
+            "black": "검정",
+            "midnight": "미드나이트",
+            "forest": "포레스트",
+            "plum": "플럼",
+            "paper": "페이퍼"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar 불투명도",
+          "description": "Ghost Bar 너머로 화면이 얼마나 비쳐 보일지 정합니다."
         }
       },
       "pasteMethod": {

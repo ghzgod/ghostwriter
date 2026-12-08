@@ -581,6 +581,23 @@
             "top": "A dalt",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Color de Ghost Bar",
+          "description": "Fons de Ghost Bar. El text es torna fosc sobre colors clars.",
+          "custom": "Color personalitzat",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Negre",
+            "midnight": "Mitjanit",
+            "forest": "Bosc",
+            "plum": "Pruna",
+            "paper": "Paper"
+          }
+        },
+        "opacity": {
+          "title": "Opacitat de Ghost Bar",
+          "description": "Quant de la pantalla es veu a través de Ghost Bar."
         }
       },
       "pasteMethod": {

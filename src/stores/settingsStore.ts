@@ -200,6 +200,9 @@ const settingUpdaters: {
     }
   },
   overlay_style: (value) => commands.changeOverlayStyleSetting(value as string),
+  overlay_color: (value) => commands.changeOverlayColorSetting(value as string),
+  overlay_opacity: (value) =>
+    commands.changeOverlayOpacitySetting(value as number),
   power_saving: (value) =>
     commands.changePowerSavingSetting(value as PowerSaving),
   ask_when_unsure: (value) =>

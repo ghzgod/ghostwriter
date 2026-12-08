@@ -11,6 +11,14 @@
   --ov-mute: #aeaeb2;
   --ov-dim: #8e8e93;
   --ov-xb: #d1d1d6;
+  /* Inset ring, ghost body and button fills: white tints on a dark card. The
+     light class below flips them to black tints. */
+  --ov-ring: rgba(255, 255, 255, 0.12);
+  --ov-ghost: rgba(255, 255, 255, 0.16);
+  --ov-btn: rgba(255, 255, 255, 0.1);
+  --ov-btn-hover: rgba(255, 255, 255, 0.18);
+  /* The card color without opacity, for the badge cut-out. */
+  --ov-solid: rgb(28, 28, 30);
 
   /* Card geometry, single source of truth for the visible overlay sizes. The
      native overlay window (overlay.rs) is sized from these plus --ov-pad on the
@@ -50,6 +58,21 @@
   --ov-shadow-y: 4px;
 }
 
+/* A light chosen background: dark text and black tints. RecordingOverlay.tsx sets
+   --ov-bg and --ov-solid inline from the Ghost Bar color and opacity settings,
+   and adds this class only for a light color away from the notch (which stays
+   solid black with light text). */
+.ov-stage.ov-light {
+  --ov-fg: #1c1c1e;
+  --ov-mute: #3a3a3c;
+  --ov-dim: #636366;
+  --ov-xb: #48484a;
+  --ov-ring: rgba(0, 0, 0, 0.12);
+  --ov-ghost: rgba(0, 0, 0, 0.14);
+  --ov-btn: rgba(0, 0, 0, 0.08);
+  --ov-btn-hover: rgba(0, 0, 0, 0.14);
+}
+
 /* Compact pill: fade the whole container in/out (the pill itself never pops or
    morphs). */
 .ov-fade {
@@ -74,7 +97,7 @@
 /* Shared card: dark pill, hairline ring drawn inside, soft shadow away from the
    anchored edge. The badge glyph cut-out reads --color-background, so pin it dark. */
 .scard {
-  --color-background: rgb(28, 28, 30);
+  --color-background: var(--ov-solid);
   box-sizing: border-box;
   width: var(--ov-pill-w);
   max-width: 100%;
@@ -87,7 +110,7 @@
   background: var(--ov-bg);
   color: var(--ov-fg);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.12),
+    inset 0 0 0 1px var(--ov-ring),
     0 var(--ov-shadow-y) 10px rgba(0, 0, 0, 0.28);
   font-size: 12px;
   line-height: 16px;
@@ -162,7 +185,7 @@
   display: block;
 }
 .appico .gbody {
-  fill: rgba(255, 255, 255, 0.16);
+  fill: var(--ov-ghost);
 }
 .appico .gwave {
   stroke: var(--s-accent);
@@ -188,7 +211,7 @@
   display: grid;
   place-items: center;
   color: var(--ov-xb);
-  background: rgba(255, 255, 255, 0.1);
+  background: var(--ov-btn);
   transition:
     background-color 150ms ease,
     transform 100ms ease;
@@ -202,7 +225,7 @@ button.xb {
   cursor: pointer;
 }
 button.xb:hover {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--ov-btn-hover);
   transform: scale(1.05);
 }
 button.xb:active {

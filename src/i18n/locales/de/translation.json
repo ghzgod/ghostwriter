@@ -581,6 +581,23 @@
             "top": "Oben",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Farbe der Ghost Bar",
+          "description": "Hintergrund der Ghost Bar. Auf hellen Farben wird der Text dunkel.",
+          "custom": "Eigene Farbe",
+          "options": {
+            "graphite": "Graphit",
+            "black": "Schwarz",
+            "midnight": "Mitternacht",
+            "forest": "Wald",
+            "plum": "Pflaume",
+            "paper": "Papier"
+          }
+        },
+        "opacity": {
+          "title": "Deckkraft der Ghost Bar",
+          "description": "Wie viel vom Bildschirm durch die Ghost Bar scheint."
         }
       },
       "pasteMethod": {

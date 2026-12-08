@@ -547,6 +547,11 @@ fn hotkey_matching_rules() {
     assert!(dict.matches(Modifiers::FN, Some(Key::Dictation)));
     assert!(dict.matches(Modifiers::empty(), Some(Key::Dictation)));
     assert!(!dict.matches(Modifiers::SHIFT_LEFT, Some(Key::Dictation)));
+    // macOS flags every arrow press with Fn, held or not.
+    let left = Hotkey::new(Modifiers::empty(), Key::LeftArrow).unwrap();
+    assert!(left.matches(Modifiers::FN, Some(Key::LeftArrow)));
+    assert!(left.matches(Modifiers::empty(), Some(Key::LeftArrow)));
+    assert!(!left.matches(Modifiers::FN | Modifiers::SHIFT_LEFT, Some(Key::LeftArrow)));
 }
 
 #[test]

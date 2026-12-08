@@ -1289,3 +1289,63 @@ fn gpu_device_accepts_strings_nulls_and_integers_but_nothing_else() {
         );
     }
 }
+
+#[test]
+fn overlay_color_accepts_only_six_digit_hex_and_lowercases_it() {
+    for (input, want) in [
+        ("#1c1c1e", Some("#1c1c1e")),
+        ("#F2F2F7", Some("#f2f2f7")),
+        ("#AbCdEf", Some("#abcdef")),
+        ("#fff", None),
+        ("1c1c1e", None),
+        ("#1c1c1", None),
+        ("#1c1c1e0", None),
+        ("#gggggg", None),
+        ("", None),
+        ("#", None),
+        ("red", None),
+        ("#1c1c1\u{e9}", None),
+    ] {
+        assert_eq!(normalize_overlay_color(input).as_deref(), want, "{input}");
+    }
+}
+
+#[test]
+fn overlay_opacity_is_kept_within_forty_to_one_hundred() {
+    for (input, want) in [
+        (0u8, 40u8),
+        (39, 40),
+        (40, 40),
+        (94, 94),
+        (100, 100),
+        (101, 100),
+        (u8::MAX, 100),
+    ] {
+        assert_eq!(clamp_overlay_opacity(input), want, "{input}");
+    }
+}
+
+#[test]
+fn a_bad_overlay_look_is_repaired_on_load() {
+    let mut stored = serde_json::to_value(get_default_settings()).unwrap();
+    stored["overlay_color"] = json!("blue");
+    stored["overlay_opacity"] = json!(10);
+    let (settings, updated) = seam_load(&stored);
+    assert!(updated);
+    assert_eq!(settings.overlay_color, "#1c1c1e");
+    assert_eq!(settings.overlay_opacity, 40);
+
+    stored["overlay_color"] = json!("#F2F2F7");
+    stored["overlay_opacity"] = json!(60);
+    let (settings, updated) = seam_load(&stored);
+    assert!(updated);
+    assert_eq!(settings.overlay_color, "#f2f2f7");
+    assert_eq!(settings.overlay_opacity, 60);
+}
+
+#[test]
+fn the_overlay_look_defaults_when_missing_from_an_old_store() {
+    let settings: AppSettings = serde_json::from_value(json!({})).unwrap();
+    assert_eq!(settings.overlay_color, "#1c1c1e");
+    assert_eq!(settings.overlay_opacity, 94);
+}

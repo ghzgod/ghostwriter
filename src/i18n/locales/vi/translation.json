@@ -581,6 +581,23 @@
             "top": "Trên",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Màu Ghost Bar",
+          "description": "Nền của Ghost Bar. Văn bản chuyển sang tối trên màu sáng.",
+          "custom": "Màu tùy chỉnh",
+          "options": {
+            "graphite": "Than chì",
+            "black": "Đen",
+            "midnight": "Nửa đêm",
+            "forest": "Rừng",
+            "plum": "Mận",
+            "paper": "Giấy"
+          }
+        },
+        "opacity": {
+          "title": "Độ mờ đục của Ghost Bar",
+          "description": "Mức độ màn hình lộ ra qua Ghost Bar."
         }
       },
       "pasteMethod": {

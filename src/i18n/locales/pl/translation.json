@@ -581,6 +581,23 @@
             "top": "Góra",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Kolor Ghost Bar",
+          "description": "Tło Ghost Bar. Na jasnych kolorach tekst robi się ciemny.",
+          "custom": "Własny kolor",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Czarny",
+            "midnight": "Północ",
+            "forest": "Las",
+            "plum": "Śliwka",
+            "paper": "Papier"
+          }
+        },
+        "opacity": {
+          "title": "Krycie Ghost Bar",
+          "description": "Jak dużo ekranu prześwituje przez Ghost Bar."
         }
       },
       "pasteMethod": {

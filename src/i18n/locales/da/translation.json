@@ -581,6 +581,23 @@
             "top": "Top",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Farve på Ghost Bar",
+          "description": "Baggrunden på Ghost Bar. Teksten bliver mørk på lyse farver.",
+          "custom": "Brugerdefineret farve",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Sort",
+            "midnight": "Midnat",
+            "forest": "Skov",
+            "plum": "Blomme",
+            "paper": "Papir"
+          }
+        },
+        "opacity": {
+          "title": "Uigennemsigtighed for Ghost Bar",
+          "description": "Hvor meget af skærmen der skinner igennem Ghost Bar."
         }
       },
       "pasteMethod": {

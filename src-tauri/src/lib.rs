@@ -715,6 +715,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::change_spoken_languages_setting,
             shortcut::change_overlay_position_setting,
             shortcut::change_overlay_style_setting,
+            shortcut::change_overlay_color_setting,
+            shortcut::change_overlay_opacity_setting,
             commands::power::change_power_saving_setting,
             commands::power::get_power_state,
             shortcut::change_debug_mode_setting,

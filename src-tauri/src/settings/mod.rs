@@ -36,7 +36,8 @@ pub use engine::{
     LANGUAGE_DETECTION_WINDOW_SECS,
 };
 pub use interface::{
-    CloseWindowAction, LogLevel, OverlayPosition, OverlayStyle, PowerSaving, SoundTheme, Theme,
+    clamp_overlay_opacity, normalize_overlay_color, CloseWindowAction, LogLevel, OverlayPosition,
+    OverlayStyle, PowerSaving, SoundTheme, Theme,
 };
 pub use output::{AutoSubmitKey, ChineseScript, ClipboardHandling, PasteMethod, TypingTool};
 pub use retention::HistoryRetention;

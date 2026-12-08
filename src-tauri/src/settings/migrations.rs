@@ -3,7 +3,7 @@
 
 use super::cleanup::{clamp_cleanup_time_limit, CleanupRunsOn};
 use super::engine::TranscribeAcceleratorSetting;
-use super::interface::OverlayStyle;
+use super::interface::{clamp_overlay_opacity, normalize_overlay_color, OverlayStyle};
 use super::output::ChineseScript;
 use super::providers::{self, ORIGINAL_PROMPT_TEXT};
 use super::retention::HistoryRetention;
@@ -103,6 +103,7 @@ pub(super) fn upgrade_in_place(settings: &mut AppSettings, raw: &Value) -> bool 
     run.retire_generic_gpu();
     run.overlay_style_from_position();
     run.recordings_follow_history();
+    run.clamp_overlay_look();
     run.touched
 }
 
@@ -402,6 +403,23 @@ impl Upgrade<'_> {
             OverlayStyle::Live
         };
         self.touched = true;
+    }
+
+    /// A stored Ghost Bar color that is not `#rrggbb` goes back to the
+    /// default, a mixed-case one is lowercased, and the opacity is kept in
+    /// range.
+    fn clamp_overlay_look(&mut self) {
+        let color = normalize_overlay_color(&self.settings.overlay_color)
+            .unwrap_or_else(super::defaults::overlay_color);
+        if color != self.settings.overlay_color {
+            self.settings.overlay_color = color;
+            self.touched = true;
+        }
+        let opacity = clamp_overlay_opacity(self.settings.overlay_opacity);
+        if opacity != self.settings.overlay_opacity {
+            self.settings.overlay_opacity = opacity;
+            self.touched = true;
+        }
     }
 
     /// While `recording_retention` is absent, recordings last as long as

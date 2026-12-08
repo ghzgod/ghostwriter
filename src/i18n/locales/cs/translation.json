@@ -581,6 +581,23 @@
             "top": "Nahoře",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Barva Ghost Bar",
+          "description": "Pozadí Ghost Bar. Na světlých barvách text ztmavne.",
+          "custom": "Vlastní barva",
+          "options": {
+            "graphite": "Grafit",
+            "black": "Černá",
+            "midnight": "Půlnoční",
+            "forest": "Les",
+            "plum": "Švestka",
+            "paper": "Papír"
+          }
+        },
+        "opacity": {
+          "title": "Neprůhlednost Ghost Bar",
+          "description": "Kolik obrazovky prosvítá přes Ghost Bar."
         }
       },
       "pasteMethod": {

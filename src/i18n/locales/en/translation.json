@@ -581,6 +581,23 @@
             "top": "Top",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Ghost Bar Color",
+          "description": "Background of the Ghost Bar. Text turns dark on light colors.",
+          "custom": "Custom Color",
+          "options": {
+            "graphite": "Graphite",
+            "black": "Black",
+            "midnight": "Midnight",
+            "forest": "Forest",
+            "plum": "Plum",
+            "paper": "Paper"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar Opacity",
+          "description": "How much of the screen shows through the Ghost Bar."
         }
       },
       "pasteMethod": {

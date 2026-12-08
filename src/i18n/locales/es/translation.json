@@ -581,6 +581,23 @@
             "top": "Arriba",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Color de Ghost Bar",
+          "description": "Fondo de Ghost Bar. El texto se oscurece sobre colores claros.",
+          "custom": "Color personalizado",
+          "options": {
+            "graphite": "Grafito",
+            "black": "Negro",
+            "midnight": "Medianoche",
+            "forest": "Bosque",
+            "plum": "Ciruela",
+            "paper": "Papel"
+          }
+        },
+        "opacity": {
+          "title": "Opacidad de Ghost Bar",
+          "description": "Cuánto de la pantalla se transparenta a través de Ghost Bar."
         }
       },
       "pasteMethod": {

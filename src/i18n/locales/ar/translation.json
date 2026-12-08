@@ -581,6 +581,23 @@
             "top": "أعلى",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "لون Ghost Bar",
+          "description": "خلفية Ghost Bar. يتحول النص إلى داكن على الألوان الفاتحة.",
+          "custom": "لون مخصص",
+          "options": {
+            "graphite": "جرافيت",
+            "black": "أسود",
+            "midnight": "أزرق منتصف الليل",
+            "forest": "أخضر الغابة",
+            "plum": "برقوقي",
+            "paper": "ورقي"
+          }
+        },
+        "opacity": {
+          "title": "تعتيم Ghost Bar",
+          "description": "مقدار ما يظهر من الشاشة عبر Ghost Bar."
         }
       },
       "pasteMethod": {

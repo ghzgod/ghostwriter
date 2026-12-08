@@ -19,6 +19,7 @@ import type {
   StreamTextEvent,
   StreamWorkKind,
 } from "@/bindings";
+import { overlayLook, type OverlayLook } from "./overlayLook";
 import { GHOST, WAVE } from "@/components/icons/GhostIcon";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import i18n, { syncLanguageFromSettings } from "@/i18n";
@@ -200,6 +201,9 @@ const RecordingOverlay: React.FC = () => {
   const [position, setPosition] = useState<"top" | "bottom">("bottom");
   // Hanging from the notch: only when the setting is on and a screen has one.
   const [notch, setNotch] = useState(false);
+  // The chosen Ghost Bar color and opacity; null until settings are read, which
+  // leaves the stylesheet's default dark card.
+  const [look, setLook] = useState<OverlayLook | null>(null);
   // True once live text wraps onto a second line: the panel then puts the ghost
   // and cancel beside the text and the waveform alone underneath.
   const [multiline, setMultiline] = useState(false);
@@ -221,6 +225,16 @@ const RecordingOverlay: React.FC = () => {
   // The scrollTop the last programmatic scroll left, to tell it from the user's.
   const lastScrollRef = useRef(-1);
   const direction = getLanguageDirection(i18n.language);
+  // The notch placement stays solid black with light text, so it takes none of
+  // the chosen look.
+  const lookActive = look !== null && !notch;
+  const lookClass = lookActive && look.light ? " ov-light" : "";
+  const lookStyle = lookActive
+    ? ({
+        "--ov-bg": look.background,
+        "--ov-solid": look.solid,
+      } as React.CSSProperties)
+    : undefined;
   // The live words appear one at a time (see wordPacer.ts). The pacer draws
   // straight into the `.paced` span, so a revealed word costs no re-render;
   // the scroll follows it while pinned.
@@ -290,6 +304,12 @@ const RecordingOverlay: React.FC = () => {
             const saved = settings.data.overlay_position;
             const onNotch = saved === "notch" && (await commands.hasNotch());
             setNotch(onNotch);
+            setLook(
+              overlayLook(
+                settings.data.overlay_color,
+                settings.data.overlay_opacity,
+              ),
+            );
             setPosition(
               saved === "top" || saved === "notch" ? "top" : "bottom",
             );
@@ -794,7 +814,8 @@ const RecordingOverlay: React.FC = () => {
     return (
       <div
         dir={direction}
-        className={`ov-stage ${position}${notch ? " notch" : ""}`}
+        className={`ov-stage ${position}${notch ? " notch" : ""}${lookClass}`}
+        style={lookStyle}
       >
         {noticeProbe}
         <div
@@ -907,7 +928,8 @@ const RecordingOverlay: React.FC = () => {
   return (
     <div
       dir={direction}
-      className={`ov-stage ${position}${notch ? " notch" : ""} ov-fade ${isVisible ? "show" : ""}`}
+      className={`ov-stage ${position}${notch ? " notch" : ""}${lookClass} ov-fade ${isVisible ? "show" : ""}`}
+      style={lookStyle}
     >
       {noticeProbe}
       <div

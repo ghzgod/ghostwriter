@@ -80,6 +80,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -303,6 +305,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -556,6 +560,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -792,6 +798,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -1008,6 +1016,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -1231,6 +1241,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -1454,6 +1466,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -1677,6 +1691,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -1900,6 +1916,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -2123,6 +2141,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -2346,6 +2366,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -2569,6 +2591,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -2795,6 +2819,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -2941,6 +2967,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -3164,6 +3192,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -3387,6 +3417,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "notch",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -3610,6 +3642,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "top",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -3833,6 +3867,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -4056,6 +4092,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -4279,6 +4317,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -4502,6 +4542,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -4725,6 +4767,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -4948,6 +4992,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -5171,6 +5217,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -5394,6 +5442,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -5554,6 +5604,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -5716,6 +5768,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -5878,6 +5932,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -6040,6 +6096,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -6202,6 +6260,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -6358,6 +6418,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -6581,6 +6643,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -6806,6 +6870,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -7029,6 +7095,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -7252,6 +7320,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -7475,6 +7545,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -7698,6 +7770,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -7921,6 +7995,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -8144,6 +8220,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -8367,6 +8445,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -8590,6 +8670,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -8813,6 +8895,8 @@
       "years": true
     },
     "onboarding_completed": true,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -9036,6 +9120,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -9262,6 +9348,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -9408,6 +9496,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,
@@ -9633,6 +9723,8 @@
       "years": true
     },
     "onboarding_completed": false,
+    "overlay_color": "#1c1c1e",
+    "overlay_opacity": 94,
     "overlay_position": "bottom",
     "overlay_style": "live",
     "paste_delay_after_ms": 60,

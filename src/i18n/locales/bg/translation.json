@@ -581,6 +581,23 @@
             "top": "Горе",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Цвят на Ghost Bar",
+          "description": "Фонът на Ghost Bar. Текстът става тъмен при светли цветове.",
+          "custom": "Собствен цвят",
+          "options": {
+            "graphite": "Графит",
+            "black": "Черно",
+            "midnight": "Среднощно синьо",
+            "forest": "Горско зелено",
+            "plum": "Сливов",
+            "paper": "Хартия"
+          }
+        },
+        "opacity": {
+          "title": "Непрозрачност на Ghost Bar",
+          "description": "Колко от екрана се вижда през Ghost Bar."
         }
       },
       "pasteMethod": {

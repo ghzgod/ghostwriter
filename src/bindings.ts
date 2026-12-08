@@ -125,6 +125,22 @@ async changeOverlayStyleSetting(style: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeOverlayColorSetting(color: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_overlay_color_setting", { color }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeOverlayOpacitySetting(opacity: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_overlay_opacity_setting", { opacity }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changePowerSavingSetting(mode: PowerSaving) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_power_saving_setting", { mode }) };
@@ -1828,7 +1844,16 @@ hf_token?: HfToken;
  * on it, that follows the model. Derived from the old `overlay_position`
  * (`none` there meant style None).
  */
-overlay_style?: OverlayStyle; overlay_position?: OverlayPosition; theme?: Theme; show_tray_icon?: boolean; close_window_action?: CloseWindowAction; 
+overlay_style?: OverlayStyle; overlay_position?: OverlayPosition; 
+/**
+ * Background color of the Ghost Bar, as lowercase `#rrggbb`. The notch
+ * placement ignores it and stays black.
+ */
+overlay_color?: string; 
+/**
+ * How opaque the Ghost Bar background is, in percent (40 to 100).
+ */
+overlay_opacity?: number; theme?: Theme; show_tray_icon?: boolean; close_window_action?: CloseWindowAction; 
 /**
  * When dictation trims its energy use.
  */

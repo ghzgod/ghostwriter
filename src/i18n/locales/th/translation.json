@@ -581,6 +581,23 @@
             "top": "ด้านบน",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "สีของ Ghost Bar",
+          "description": "พื้นหลังของ Ghost Bar ข้อความจะเป็นสีเข้มบนสีอ่อน",
+          "custom": "สีกำหนดเอง",
+          "options": {
+            "graphite": "แกรไฟต์",
+            "black": "ดำ",
+            "midnight": "เที่ยงคืน",
+            "forest": "ป่า",
+            "plum": "ลูกพลัม",
+            "paper": "กระดาษ"
+          }
+        },
+        "opacity": {
+          "title": "ความทึบของ Ghost Bar",
+          "description": "ปรับว่าหน้าจอมองทะลุ Ghost Bar ได้มากแค่ไหน"
         }
       },
       "pasteMethod": {
