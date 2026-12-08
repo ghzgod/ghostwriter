@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Проверяем наличие обновлений…",
-    "updateAvailableShort": "Доступно обновление",
+    "updateTo": "Обновить до {{version}}",
     "upToDate": "Не требует обновлений",
-    "updateCheckingDisabled": "Проверка обновлений отключена",
     "downloading": "Загрузка… {{progress}} %",
     "installing": "Установка…",
+    "updateFailed": "Не удалось обновить",
     "preparing": "Подготовка…",
     "checkForUpdates": "Проверить наличие обновлений",
     "portableUpdateTitle": "Требуется ручное обновление",

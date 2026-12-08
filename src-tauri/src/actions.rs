@@ -242,6 +242,7 @@ struct CancelShortcutGuard(AppHandle, u64);
 impl Drop for CancelShortcutGuard {
     fn drop(&mut self) {
         shortcut::unregister_cancel_shortcut_for(&self.0, self.1);
+        shortcut::release_ghost_bar_arrows_for(&self.0, self.1);
     }
 }
 
@@ -618,6 +619,8 @@ impl ShortcutAction for TranscribeAction {
         // not known yet) it gets the compact pill instead of an oversized
         // transparent live window.
         let overlay_started = Instant::now();
+        let live_text_overlay =
+            settings.overlay_style == OverlayStyle::Live && live != LiveDecode::None;
         match settings.overlay_style {
             OverlayStyle::Live if live != LiveDecode::None => utils::show_streaming_overlay(app),
             OverlayStyle::Live | OverlayStyle::Minimal => show_recording_overlay(app),
@@ -696,6 +699,9 @@ impl ShortcutAction for TranscribeAction {
         if recording_error.is_none() {
             // Dynamically register the cancel shortcut in a separate task to avoid deadlock
             shortcut::register_cancel_shortcut(app);
+            if live_text_overlay {
+                shortcut::request_ghost_bar_arrows(app);
+            }
         } else {
             // Starting failed (for example due to blocked microphone permissions).
             // Revert UI state so we don't stay stuck in the recording overlay.
@@ -742,6 +748,7 @@ impl ShortcutAction for TranscribeAction {
         utils::end_recording();
         let session = utils::current_session();
         shortcut::unregister_cancel_shortcut_for(app, session);
+        shortcut::release_ghost_bar_arrows_for(app, session);
 
         set_tray_state(app, TrayIconState::Transcribing);
         // Stop should give immediate visual feedback. Live streaming can keep

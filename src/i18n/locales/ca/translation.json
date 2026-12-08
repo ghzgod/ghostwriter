@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "S'està comprovant si hi ha actualitzacions…",
-    "updateAvailableShort": "Hi ha una actualització disponible",
+    "updateTo": "Actualitza a {{version}}",
     "upToDate": "Actualitzat",
-    "updateCheckingDisabled": "Comprovació d'actualitzacions desactivada",
     "downloading": "S'està baixant… {{progress}}%",
     "installing": "S'està instal·lant…",
+    "updateFailed": "L'actualització ha fallat",
     "preparing": "S'està preparant…",
     "checkForUpdates": "Comprova si hi ha actualitzacions",
     "portableUpdateTitle": "Cal actualitzar manualment",

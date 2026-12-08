@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "กำลังตรวจสอบอัปเดต…",
-    "updateAvailableShort": "มีอัปเดตใหม่",
+    "updateTo": "อัปเดตเป็น {{version}}",
     "upToDate": "เป็นเวอร์ชันล่าสุดแล้ว",
-    "updateCheckingDisabled": "การตรวจสอบอัปเดตถูกปิดอยู่",
     "downloading": "กำลังดาวน์โหลด… {{progress}}%",
     "installing": "กำลังติดตั้ง…",
+    "updateFailed": "อัปเดตไม่สำเร็จ",
     "preparing": "กำลังเตรียมการ…",
     "checkForUpdates": "ตรวจสอบอัปเดต",
     "portableUpdateTitle": "ต้องอัปเดตด้วยตนเอง",

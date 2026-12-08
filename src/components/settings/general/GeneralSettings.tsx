@@ -24,7 +24,7 @@ import { CloseWindowAction } from "../CloseWindowAction";
 import { ThemeSelector } from "../ThemeSelector";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
-import { UPDATES_AVAILABLE } from "@/lib/updates";
+import { UpdateChecksToggle } from "../UpdateChecksToggle";
 
 interface GeneralSettingsProps {
   /** Opens the Models page (the Model row drills into it). */
@@ -101,9 +101,8 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <CloseWindowAction descriptionMode="tooltip" grouped={true} />
         <ThemeSelector descriptionMode="tooltip" grouped={true} />
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
-        {UPDATES_AVAILABLE && (
-          <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
-        )}
+        <UpdateChecksToggle descriptionMode="tooltip" grouped={true} />
+        <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
       </SettingsGroup>
     </SettingsPage>
   );

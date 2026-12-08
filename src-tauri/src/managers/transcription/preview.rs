@@ -5,6 +5,7 @@ use std::time::{Duration, Instant};
 
 use super::postprocess::post_process_transcription_text;
 use super::setup::RunSetup;
+use crate::audio_toolkit::text::{align_confidences, build_match_key, WordConfidence};
 use crate::settings::AppSettings;
 
 /// Least time between two previews.
@@ -33,10 +34,11 @@ pub(super) const PREVIEW_WINDOW_SECS: f64 = 6.0;
 /// against the previous preview.
 pub(super) const PREVIEW_OVERLAP_SECS: f64 = 1.5;
 const PREVIEW_RATE: f64 = 16_000.0;
-/// Most words of the previous preview's tail tried when matching an overlap.
-const MAX_MATCH_WORDS: usize = 24;
-/// Most trailing words of the previous preview that may be dropped as revised.
-const MAX_REVISED_TAIL: usize = 2;
+/// Leading words of a preview window that may be dropped when lining it up:
+/// its cut can fall inside a word, which then decodes as a fragment.
+const MAX_WINDOW_SKIP: usize = 2;
+/// Fewest shared words that line a window up with the previous preview.
+const MIN_MATCH_WORDS: usize = 2;
 /// Less open audio than this is too short to show anything.
 const MIN_OPEN_SECS: f64 = 0.5;
 
@@ -101,14 +103,22 @@ pub(super) fn should_run(tick: Tick) -> bool {
 /// list depends on punctuation the model keeps revising mid-sentence, so
 /// formatting them here makes the preview flip between words and digits. The
 /// final text formats them once, from the whole recording.
-pub(super) fn preview_text(raw: String, settings: &AppSettings, setup: &RunSetup) -> String {
+///
+/// `confidences` are the model's, as the final text gets them, so a close
+/// match only replaces the words the final text will replace.
+pub(super) fn preview_text(
+    raw: String,
+    confidences: &[WordConfidence],
+    settings: &AppSettings,
+    setup: &RunSetup,
+) -> String {
     let mut settings = settings.clone();
     settings.number_format.enabled = false;
     post_process_transcription_text(
         raw,
         &settings,
         setup.custom_words_prompted(),
-        &[],
+        confidences,
         &setup.output_language(&settings, None),
         &setup.languages,
     )
@@ -121,48 +131,68 @@ fn norm(word: &str) -> String {
         .to_lowercase()
 }
 
-/// The previous preview's raw text with `window`, the text of a later decode of
-/// the open piece's tail, stitched on. The longest run of words that ends the
-/// previous text (ignoring up to [`MAX_REVISED_TAIL`] words the model may have
-/// revised) and starts the window is kept once, from the window; earlier words
-/// stay as the previous preview had them. With no match the window is appended.
-pub(super) fn stitch(prev: &str, window: &str) -> String {
-    let p: Vec<&str> = prev.split_whitespace().collect();
-    let w: Vec<&str> = window.split_whitespace().collect();
+/// How `window`, the words of a later decode of the open piece's tail, joins
+/// `prev`, the previous preview's words: how many of `prev` stay, and how many
+/// of the window's first words are dropped. The window repeats the previous
+/// text from somewhere near its end, so the two are lined up on their longest
+/// run of shared words; the previous text up to that run stays as it was, and
+/// the window, being the newer decode, supplies the rest. The window's first
+/// [`MAX_WINDOW_SKIP`] words may be dropped, since its cut can fall inside a
+/// word. With no run to line up on, the first `fallback_keep` words of the
+/// previous text are kept: about the ones spoken before the window began.
+fn line_up(p: &[&str], w: &[&str], fallback_keep: usize) -> (usize, usize) {
     if w.is_empty() {
-        return prev.to_owned();
+        return (p.len(), 0);
     }
     if p.is_empty() {
-        return window.trim().to_owned();
+        return (0, 0);
     }
     let pn: Vec<String> = p.iter().map(|x| norm(x)).collect();
     let wn: Vec<String> = w.iter().map(|x| norm(x)).collect();
-    // (words matched, words of the previous text kept)
-    let mut best: Option<(usize, usize)> = None;
-    for trim in 0..=MAX_REVISED_TAIL.min(p.len() - 1) {
-        let end = p.len() - trim;
-        let most = end.min(wn.len()).min(MAX_MATCH_WORDS);
-        for k in (1..=most).rev() {
-            if pn[end - k..end] == wn[..k] {
-                if best.is_none_or(|(bk, _)| k > bk) {
-                    best = Some((k, end - k));
-                }
-                break;
+    // The window holds at most its own words of the previous text, so the
+    // run starts in the previous text's last stretch; looking no further back
+    // keeps a phrase said twice from lining up on its first saying.
+    let from = p.len().saturating_sub(2 * w.len() + MAX_WINDOW_SKIP);
+    // (words matched, words of the previous text kept, window words dropped)
+    let mut best: Option<(usize, usize, usize)> = None;
+    for skip in 0..=MAX_WINDOW_SKIP.min(w.len() - 1) {
+        for at in from..p.len() {
+            let run = pn[at..]
+                .iter()
+                .zip(&wn[skip..])
+                .take_while(|(a, b)| a == b)
+                .count();
+            // A lone shared word only counts where one word is all there is
+            // to compare.
+            let need = MIN_MATCH_WORDS.min(p.len() - at).min(w.len() - skip);
+            if run == 0 || run < need {
+                continue;
+            }
+            if best.is_none_or(|(bk, bat, _)| run > bk || (run == bk && at > bat)) {
+                best = Some((run, at, skip));
             }
         }
     }
-    let kept = best.map_or(p.len(), |(_, kept)| kept);
-    let mut out: Vec<&str> = p[..kept].to_vec();
-    out.extend(&w);
-    out.join(" ")
+    best.map_or((fallback_keep.min(p.len()), 0), |(_, at, skip)| (at, skip))
+}
+
+/// A word of the preview and how sure the model was of it, if it said.
+#[derive(Clone)]
+struct ShownWord {
+    text: String,
+    p: Option<f32>,
 }
 
 /// The sliding window a preview decodes, and the stable text before it.
 /// Display only: nothing here reaches the final transcript.
 #[derive(Default)]
 pub(super) struct OpenWindow {
-    /// The last preview's raw text for the open piece.
-    prev: String,
+    /// The last preview's raw words for the open piece.
+    prev: Vec<ShownWord>,
+    /// Samples of the open piece `prev` covers.
+    prev_len: usize,
+    /// Samples of the open piece this preview covers.
+    open_len: usize,
     /// Pieces decoded when `prev` was made; a change means the open piece
     /// restarted.
     pieces: usize,
@@ -176,8 +206,10 @@ impl OpenWindow {
     pub(super) fn start(&mut self, open_len: usize, pieces: usize) -> usize {
         if pieces != self.pieces {
             self.prev.clear();
+            self.prev_len = 0;
             self.pieces = pieces;
         }
+        self.open_len = open_len;
         let window = (PREVIEW_WINDOW_SECS * PREVIEW_RATE) as usize;
         let overlap = (PREVIEW_OVERLAP_SECS * PREVIEW_RATE) as usize;
         if open_len <= window {
@@ -188,14 +220,55 @@ impl OpenWindow {
     }
 
     /// The raw text for the whole open piece, given the decode that began at
-    /// `start`. Remembered as the stable text for the next preview.
-    pub(super) fn merge(&mut self, start: usize, decoded: &str) -> String {
+    /// `start` and the model's confidences for its words, with a confidence
+    /// row per word of that text. Remembered as the stable text for the next
+    /// preview.
+    pub(super) fn merge(
+        &mut self,
+        start: usize,
+        decoded: &str,
+        confidences: &[WordConfidence],
+    ) -> (String, Vec<WordConfidence>) {
+        let w: Vec<&str> = decoded.split_whitespace().collect();
+        let window = w
+            .iter()
+            .zip(align_confidences(&w, confidences))
+            .map(|(text, p)| ShownWord {
+                text: (*text).to_owned(),
+                p,
+            });
         self.prev = if start == 0 {
-            decoded.trim().to_owned()
+            window.collect()
         } else {
-            stitch(&self.prev, decoded)
+            // Unmatched, keep the share of the previous words that came
+            // before the window, at an even pace through `prev`'s audio.
+            let words = self.prev.len();
+            let before = (start.min(self.prev_len) as f64 / self.prev_len.max(1) as f64
+                * words as f64)
+                .round() as usize;
+            let p: Vec<&str> = self.prev.iter().map(|x| x.text.as_str()).collect();
+            let (kept, skip) = line_up(&p, &w, before);
+            let mut out = self.prev[..kept].to_vec();
+            out.extend(window.skip(skip));
+            out
         };
-        self.prev.clone()
+        self.prev_len = self.open_len;
+        let text = self
+            .prev
+            .iter()
+            .map(|x| x.text.as_str())
+            .collect::<Vec<_>>()
+            .join(" ");
+        let rows = self
+            .prev
+            .iter()
+            .map(|x| WordConfidence {
+                key: build_match_key(&x.text),
+                p: x.p.unwrap_or(f32::NAN),
+            })
+            .filter(|row| !row.key.is_empty())
+            .collect();
+        (text, rows)
     }
 }
 
@@ -338,6 +411,16 @@ impl PreviewClock {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The previous preview's text with `window` joined on, as a preview shows it.
+    fn stitch(prev: &str, window: &str, fallback_keep: usize) -> String {
+        let p: Vec<&str> = prev.split_whitespace().collect();
+        let w: Vec<&str> = window.split_whitespace().collect();
+        let (kept, skip) = line_up(&p, &w, fallback_keep);
+        let mut out = p[..kept].to_vec();
+        out.extend(&w[skip..]);
+        out.join(" ")
+    }
 
     fn due() -> Tick {
         Tick {
@@ -680,7 +763,7 @@ mod tests {
         let prev = "so I went to the market and bought";
         let window = "the market, and bought some apples today";
         assert_eq!(
-            stitch(prev, window),
+            stitch(prev, window, 0),
             "so I went to the market, and bought some apples today"
         );
     }
@@ -688,7 +771,7 @@ mod tests {
     #[test]
     fn stitch_ignores_case_and_edge_punctuation() {
         assert_eq!(
-            stitch("one two Three.", "three, four"),
+            stitch("one two Three.", "three, four", 0),
             "one two three, four"
         );
     }
@@ -696,19 +779,39 @@ mod tests {
     #[test]
     fn stitch_tolerates_a_revised_tail() {
         assert_eq!(
-            stitch("we met at the pier and", "at the pier then left"),
+            stitch("we met at the pier and", "at the pier then left", 0),
             "we met at the pier then left"
         );
     }
 
     #[test]
-    fn stitch_without_a_match_appends() {
+    fn stitch_lines_up_a_window_that_repeats_most_of_the_text() {
+        // The window starts well inside the previous text, with more shared
+        // words than a short tail match would try, and a fragment first.
+        let prev: Vec<String> = (0..40).map(|i| format!("w{i}")).collect();
+        let mut window: Vec<String> = vec!["hm".into()];
+        window.extend((8..42).map(|i| format!("w{i}")));
+        let expected: Vec<String> = (0..42).map(|i| format!("w{i}")).collect();
         assert_eq!(
-            stitch("alpha beta", "gamma delta"),
+            stitch(&prev.join(" "), &window.join(" "), 0),
+            expected.join(" ")
+        );
+    }
+
+    #[test]
+    fn stitch_without_a_match_keeps_the_words_before_the_window() {
+        assert_eq!(
+            stitch("alpha beta", "gamma delta", 2),
             "alpha beta gamma delta"
         );
-        assert_eq!(stitch("", "gamma delta"), "gamma delta");
-        assert_eq!(stitch("alpha beta", ""), "alpha beta");
+        // Nothing lines up: the window replaces what it covers instead of
+        // being added after it again.
+        assert_eq!(
+            stitch("one two three four", "tree for five", 2),
+            "one two tree for five"
+        );
+        assert_eq!(stitch("", "gamma delta", 0), "gamma delta");
+        assert_eq!(stitch("alpha beta", "", 0), "alpha beta");
     }
 
     #[test]
@@ -716,25 +819,148 @@ mod tests {
         let mut w = OpenWindow::default();
         let s0 = w.start(5 * SEC, 0);
         assert_eq!(
-            w.merge(s0, "one two three four five"),
+            w.merge(s0, "one two three four five", &[]).0,
             "one two three four five"
         );
         let s1 = w.start(10 * SEC, 0);
         assert!(s1 > 0);
         assert_eq!(
-            w.merge(s1, "four five six seven"),
+            w.merge(s1, "four five six seven", &[]).0,
             "one two three four five six seven"
         );
+    }
+
+    /// Replays a long open piece the way a live recording previews it: one
+    /// preview every 0.4 s, each decoding only the window `start` picks. A
+    /// word the window's start cuts through decodes as a fragment, as a real
+    /// model hears half a word. The stitched text must stay the words spoken.
+    #[test]
+    fn sliding_previews_never_repeat_the_window() {
+        // 3.7 words a second, a brisk speaking pace: more than MAX_MATCH_WORDS
+        // fit in one window.
+        let spoken: Vec<String> = (0..120).map(|i| format!("w{i}")).collect();
+        let word_secs = 0.27;
+        let mut w = OpenWindow::default();
+        let mut shown = String::new();
+        let mut heard = 0;
+        let mut t = 0.6;
+        while t < 30.0 {
+            let open = (t * SEC as f64) as usize;
+            let start = w.start(open, 0);
+            let from = start as f64 / SEC as f64;
+            let decoded: Vec<String> = spoken
+                .iter()
+                .enumerate()
+                .filter_map(|(i, word)| {
+                    let (a, b) = (i as f64 * word_secs, (i + 1) as f64 * word_secs);
+                    if b > t {
+                        None
+                    } else if a >= from {
+                        Some(word.clone())
+                    } else if b > from {
+                        Some("hm".to_owned())
+                    } else {
+                        None
+                    }
+                })
+                .collect();
+            shown = w.merge(start, &decoded.join(" "), &[]).0;
+            heard = (t / word_secs) as usize;
+            let words = shown.split_whitespace().count();
+            assert!(
+                words <= heard + 1,
+                "at {t:.1}s the preview shows {words} words for {heard} spoken"
+            );
+            t += 0.4;
+        }
+        // Every word spoken by the last preview, once and in order.
+        let expected = spoken[..heard.min(spoken.len())].join(" ");
+        assert_eq!(shown, expected);
+    }
+
+    /// The same replay with a real model and real speech: `GW_MODEL` is a
+    /// speech model file, `GW_WAV` a 16 kHz mono clip of continuous speech.
+    /// Every 2 s the stitched preview is held against a full decode of the
+    /// same audio, and must never run ahead of it by more than a word or two.
+    #[test]
+    #[ignore = "needs a model file and a speech clip: GW_MODEL, GW_WAV"]
+    fn real_model_sliding_previews_follow_the_speech() {
+        let (Ok(model), Ok(wav)) = (std::env::var("GW_MODEL"), std::env::var("GW_WAV")) else {
+            panic!("set GW_MODEL and GW_WAV");
+        };
+        let pcm: Vec<f32> = hound::WavReader::open(wav)
+            .expect("read GW_WAV")
+            .samples::<i16>()
+            .map(|s| s.expect("sample") as f32 / 32768.0)
+            .collect();
+        let model = transcribe_cpp::Model::load(model).expect("load GW_MODEL");
+        let mut session = model.session().expect("session");
+        let options = transcribe_cpp::RunOptions::default();
+        let mut decode = |audio: &[f32]| session.run(audio, &options).expect("decode").text;
+
+        let step = 2 * SEC / 5;
+        let mut w = OpenWindow::default();
+        let mut worst = 0_i64;
+        let mut shown = String::new();
+        for (n, end) in (step..=pcm.len()).step_by(step).enumerate() {
+            let start = w.start(end, 0);
+            shown = w.merge(start, &decode(&pcm[start..end]), &[]).0;
+            if n % 5 == 4 {
+                let full = decode(&pcm[..end]).split_whitespace().count() as i64;
+                let words = shown.split_whitespace().count() as i64;
+                println!(
+                    "{:5.1}s  preview {words:3}  full {full:3}",
+                    end as f64 / SEC as f64
+                );
+                worst = worst.max(words - full);
+            }
+        }
+        let full = decode(&pcm);
+        println!("final preview: {shown}\nfull decode:   {full}");
+        assert!(
+            worst <= 2,
+            "the preview ran {worst} words ahead of the speech"
+        );
+    }
+
+    #[test]
+    fn merge_keeps_each_words_confidence_through_the_stitch() {
+        let row = |key: &str, p: f32| WordConfidence { key: key.into(), p };
+        let mut w = OpenWindow::default();
+        let s0 = w.start(5 * SEC, 0);
+        w.merge(
+            s0,
+            "One two, three four five",
+            &[
+                row("one", 0.5),
+                row("two", 0.99),
+                row("three", 0.99),
+                row("four", 0.99),
+                row("five", 0.99),
+            ],
+        );
+        let s1 = w.start(10 * SEC, 0);
+        assert!(s1 > 0, "the second preview decodes a window");
+        let (text, rows) = w.merge(
+            s1,
+            "four five six",
+            &[row("four", 0.97), row("five", 0.97), row("six", 0.4)],
+        );
+        assert_eq!(text, "One two, three four five six");
+        let keys: Vec<&str> = rows.iter().map(|r| r.key.as_str()).collect();
+        assert_eq!(keys, ["one", "two", "three", "four", "five", "six"]);
+        let ps: Vec<f32> = rows.iter().map(|r| r.p).collect();
+        assert_eq!(ps, [0.5, 0.99, 0.99, 0.97, 0.97, 0.4]);
     }
 
     #[test]
     fn a_chunk_cut_resets_the_stable_text() {
         let mut w = OpenWindow::default();
         let s = w.start(5 * SEC, 0);
-        w.merge(s, "one two three");
+        w.merge(s, "one two three", &[]);
         // A piece was decoded: the open piece restarted, nothing carries over.
         let s = w.start(10 * SEC, 1);
         assert!(s > 0);
-        assert_eq!(w.merge(s, "four five"), "four five");
+        assert_eq!(w.merge(s, "four five", &[]).0, "four five");
     }
 }

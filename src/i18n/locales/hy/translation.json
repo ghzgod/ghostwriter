@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Ստուգվում են թարմացումները…",
-    "updateAvailableShort": "Հասանելի է թարմացում",
+    "updateTo": "Թարմացնել {{version}}-ի",
     "upToDate": "Թարմացված է",
-    "updateCheckingDisabled": "Թարմացումների ստուգումն անջատված է",
     "downloading": "Ներբեռնվում է… {{progress}}%",
     "installing": "Տեղադրվում է…",
+    "updateFailed": "Թարմացումը ձախողվեց",
     "preparing": "Պատրաստվում է…",
     "checkForUpdates": "Ստուգել թարմացումները",
     "portableUpdateTitle": "Պահանջվում է ձեռքով թարմացում",

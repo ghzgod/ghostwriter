@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "בודק עדכונים…",
-    "updateAvailableShort": "יש עדכון זמין",
+    "updateTo": "עדכון לגרסה {{version}}",
     "upToDate": "מעודכן",
-    "updateCheckingDisabled": "בדיקת העדכונים כבויה",
     "downloading": "מוריד… {{progress}}%",
     "installing": "מתקין…",
+    "updateFailed": "העדכון נכשל",
     "preparing": "מכין…",
     "checkForUpdates": "בדוק עדכונים",
     "portableUpdateTitle": "נדרש עדכון ידני",

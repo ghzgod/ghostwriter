@@ -617,7 +617,7 @@
       "supports_structured_output": false
     }
   ],
-  "schema_version": 7,
+  "schema_version": 8,
   "self_update": [
     true,
     true,

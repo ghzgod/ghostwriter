@@ -16,6 +16,10 @@ export interface PacerHost {
   append(word: string): void;
   /** Replace the word at `index` in place. */
   swap(index: number, word: string): void;
+  /** Add `word` before the word at `index`. */
+  insert(index: number, word: string): void;
+  /** Drop the word at `index`; the later words close up. */
+  remove(index: number): void;
   /** Drop every word from `length` on. */
   truncate(length: number): void;
   /** Replace everything with `words`, fully visible, with no animation. */
@@ -67,6 +71,42 @@ export function wordsOf(text: string): string[] {
 export function inkOpacity(head: number, index: number, edge = EDGE) {
   const t = clamp((head - index) / edge, 0, 1);
   return t * t * (3 - 2 * t);
+}
+
+/**
+ * Most words a preview may add to the text in one go and still have them
+ * placed where they belong; later new words wait their turn at the end.
+ */
+export const MAX_SHIFT = 4;
+
+/** Index pairs (in `a`, in `b`) of a longest run of words both share in order. */
+function sharedWords(a: string[], b: string[]): [number, number][] {
+  const n = a.length;
+  const m = b.length;
+  const len = Array.from({ length: n + 1 }, () => new Uint32Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      len[i][j] =
+        a[i] === b[j]
+          ? len[i + 1][j + 1] + 1
+          : Math.max(len[i + 1][j], len[i][j + 1]);
+    }
+  }
+  const pairs: [number, number][] = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      pairs.push([i, j]);
+      i++;
+      j++;
+    } else if (len[i + 1][j] >= len[i][j + 1]) {
+      i++;
+    } else {
+      j++;
+    }
+  }
+  return pairs;
 }
 
 interface Waiting {
@@ -163,51 +203,105 @@ export class WordPacer {
       this.headPos = this.chars;
       return;
     }
-    let changed = false;
-    // A word already on screen that the preview now spells differently is
-    // swapped where it stands; the words before it are not touched.
-    const common = Math.min(this.shown.length, target.length);
-    for (let i = 0; i < common; i++) {
-      if (this.shown[i] !== target[i]) {
-        this.shown[i] = target[i];
-        this.host.swap(i, target[i]);
-        changed = true;
+    const before = this.chars;
+    const edited = this.reconcile(target);
+    // A queued word that changed is replaced before it ever shows.
+    for (let j = 0; j < this.queue.length; j++) {
+      const index = this.shown.length + j;
+      if (index >= target.length) {
+        this.queue.length = j;
+        break;
       }
+      this.queue[j].text = target[index];
     }
-    if (target.length < this.shown.length) {
-      this.shown.length = target.length;
-      this.host.truncate(target.length);
-      this.queue = [];
-      changed = true;
-    } else {
-      // A queued word that changed is replaced before it ever shows.
-      for (let j = 0; j < this.queue.length; j++) {
-        const index = this.shown.length + j;
-        if (index >= target.length) {
-          this.queue.length = j;
-          break;
-        }
-        this.queue[j].text = target[index];
-      }
-      const settled = (i: number) =>
-        i < committedCount ||
-        i < target.length - 1 ||
-        (previous !== null && previous[i] === target[i]);
-      for (
-        let i = this.shown.length + this.queue.length;
-        i < target.length && settled(i);
-        i++
-      ) {
-        this.queue.push({ text: target[i], due: now + SETTLE_MS });
-      }
+    const settled = (i: number) =>
+      i < committedCount ||
+      i < target.length - 1 ||
+      (previous !== null && previous[i] === target[i]);
+    for (
+      let i = this.shown.length + this.queue.length;
+      i < target.length && settled(i);
+      i++
+    ) {
+      this.queue.push({ text: target[i], due: now + SETTLE_MS });
     }
-    if (changed) {
+    if (edited >= 0) {
       this.recount();
-      this.headPos = Math.min(this.headPos, this.chars);
+      // Text that had flowed in stays in: an edit before the head moves the
+      // head with the letters after it, so they don't fade in a second time.
+      const editStart = this.startOf(edited);
+      this.headPos =
+        this.headPos > editStart
+          ? clamp(this.headPos + this.chars - before, editStart, this.chars)
+          : Math.min(this.headPos, this.chars);
       this.host.reveal(this.headPos, EDGE);
       this.notify(0);
     }
     this.schedule();
+  }
+
+  /**
+   * Brings the words on screen in line with `target`, changing only what
+   * differs: the two are matched on the words they share in order, a word
+   * the preview respelled is swapped where it stands, and one it added or
+   * dropped is inserted or removed alone, so the words after it don't
+   * change. New words past the end are left for the queue. Returns the
+   * index of the first word changed, or -1.
+   */
+  private reconcile(target: string[]): number {
+    const host = this.host!;
+    const shown = this.shown;
+    let first = 0;
+    while (
+      first < shown.length &&
+      first < target.length &&
+      shown[first] === target[first]
+    ) {
+      first++;
+    }
+    if (first === shown.length) return -1;
+    const old = shown.slice(first);
+    const fresh = target.slice(
+      first,
+      Math.min(target.length, shown.length + MAX_SHIFT),
+    );
+    const next = shown.slice(0, first);
+    let oi = 0;
+    let fi = 0;
+    const place = (oldEnd: number, freshEnd: number) => {
+      const words = fresh.slice(fi, freshEnd);
+      const dropped = oldEnd - oi;
+      const both = Math.min(dropped, words.length);
+      for (let k = 0; k < both; k++) {
+        host.swap(next.length, words[k]);
+        next.push(words[k]);
+      }
+      for (let k = both; k < dropped; k++) host.remove(next.length);
+      for (let k = both; k < words.length; k++) {
+        host.insert(next.length, words[k]);
+        next.push(words[k]);
+      }
+    };
+    for (const [o, f] of sharedWords(old, fresh)) {
+      place(o, f);
+      next.push(old[o]);
+      oi = o + 1;
+      fi = f + 1;
+    }
+    // After the last shared word, the rest of the old text is respelled in
+    // place, as far as the new text reaches; anything beyond is dropped.
+    place(old.length, Math.min(fresh.length, fi + old.length - oi));
+    this.shown = next;
+    return first;
+  }
+
+  /** Where the word at `index` starts in the text, in characters. */
+  private startOf(index: number) {
+    let at = 0;
+    for (let i = 0; i < index && i < this.shown.length; i++) {
+      at += this.shown[i].length + 1;
+    }
+    return at;
   }
 
   /** Shows everything, the unsettled last word too, within `ms`. */
@@ -541,6 +635,27 @@ export function domHost(
       }
       entry.el.insertBefore(next, entry.space);
       restart(index + 1);
+      done = Math.min(done, index);
+      placeCaret();
+    },
+    insert(index, text) {
+      const entry = make(text, startOf(index), lastHead);
+      // A word the preview added fades in where it stands, as a respelled
+      // word does.
+      entry.wt.classList.add("swap");
+      const after = entries[index];
+      if (after) el.insertBefore(entry.el, after.el);
+      else el.append(entry.el);
+      entries.splice(index, 0, entry);
+      restart(index + 1);
+      done = Math.min(done, index);
+      placeCaret();
+    },
+    remove(index) {
+      const [entry] = entries.splice(index, 1);
+      if (!entry) return;
+      entry.el.remove();
+      restart(index);
       done = Math.min(done, index);
       placeCaret();
     },

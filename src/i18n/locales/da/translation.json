@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Tjekker for opdateringer…",
-    "updateAvailableShort": "Opdatering tilgængelig",
+    "updateTo": "Opdater til {{version}}",
     "upToDate": "Opdateret",
-    "updateCheckingDisabled": "Tjek for opdateringer deaktiveret",
     "downloading": "Downloader… {{progress}}%",
     "installing": "Installerer…",
+    "updateFailed": "Opdatering mislykkedes",
     "preparing": "Forbereder…",
     "checkForUpdates": "Tjek for opdateringer",
     "portableUpdateTitle": "Manuel opdatering påkrævet",

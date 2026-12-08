@@ -59,6 +59,16 @@ class Log implements PacerHost {
     this.words[index] = word;
     this.swaps.push([index, word]);
   }
+  inserts: [number, string][] = [];
+  removes: number[] = [];
+  insert(index: number, word: string) {
+    this.words.splice(index, 0, word);
+    this.inserts.push([index, word]);
+  }
+  remove(index: number) {
+    this.words.splice(index, 1);
+    this.removes.push(index);
+  }
   truncate(length: number) {
     this.words.length = length;
   }
@@ -256,6 +266,34 @@ describe("WordPacer", () => {
     expect(host.words).toEqual(["a", "bb", "c"]);
     clock.run(2000);
     expect(host.head).toBe(charsOf(["a", "bb", "c"]));
+  });
+
+  test("a word the preview adds is inserted alone, the rest untouched", () => {
+    const { clock, host, pacer } = setup();
+    const said = nums(30);
+    pacer.update(said, 30);
+    clock.run(4000);
+    const flowed = host.head;
+    const revised = [...said.slice(0, 5), "and", ...said.slice(5)];
+    pacer.update(revised, 31);
+    expect(host.swaps).toEqual([]);
+    expect(host.inserts).toEqual([[5, "and"]]);
+    expect(host.words).toEqual(revised);
+    // What had flowed in stays in; nothing after the new word fades again.
+    expect(host.head).toBe(flowed + "and ".length);
+  });
+
+  test("a word the preview drops is removed alone, the rest untouched", () => {
+    const { clock, host, pacer } = setup();
+    const said = nums(30);
+    pacer.update(said, 30);
+    clock.run(4000);
+    const revised = [...said.slice(0, 5), ...said.slice(6)];
+    pacer.update(revised, 29);
+    expect(host.swaps).toEqual([]);
+    expect(host.removes).toEqual([5]);
+    expect(host.words).toEqual(revised);
+    expect(host.head).toBe(charsOf(revised));
   });
 
   test("a changed word that is not on screen yet is replaced in the queue", () => {

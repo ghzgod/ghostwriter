@@ -1,0 +1,35 @@
+name: "Update feed"
+
+# The in-app updater reads latest.json from the release tagged `updater`, so
+# pre-releases reach it too (GitHub's "latest release" link skips them).
+# Publishing a release copies its latest.json there; drafts never reach users.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  feed:
+    if: github.event.release.tag_name != 'updater'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Point the in-app updater at this release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          dir="$(mktemp -d)"
+          if ! gh release download "$TAG" --repo "$REPO" --pattern latest.json --dir "$dir"; then
+            echo "Release $TAG has no latest.json; the update feed is unchanged"
+            exit 0
+          fi
+          if ! gh release view updater --repo "$REPO" >/dev/null 2>&1; then
+            gh release create updater --repo "$REPO" --prerelease --latest=false \
+              --title "Update feed" \
+              --notes "Used by Ghostwriter's built-in updater. Download Ghostwriter from the newest version release instead."
+          fi
+          gh release upload updater "$dir/latest.json" --repo "$REPO" --clobber

@@ -33,7 +33,7 @@ use std::time::Duration;
 
 /// Version of the stored layout. Fresh installs start here; a file without
 /// the key counts as version 0 and is upgraded step by step.
-pub(super) const SCHEMA_VERSION: u32 = 7;
+pub(super) const SCHEMA_VERSION: u32 = 8;
 
 #[derive(Clone, Debug, Type, Serialize, Deserialize)]
 #[serde(default)]
@@ -55,7 +55,7 @@ pub struct AppSettings {
     pub start_hidden: bool,
     #[serde(default = "defaults::no")]
     pub autostart_enabled: bool,
-    #[serde(default = "defaults::no")]
+    #[serde(default = "defaults::yes")]
     pub update_checks_enabled: bool,
 
     // ---- shortcuts ----
@@ -335,7 +335,7 @@ impl AppSettings {
             whats_new_last_seen_version: defaults::running_version(),
             start_hidden: false,
             autostart_enabled: false,
-            update_checks_enabled: false,
+            update_checks_enabled: true,
 
             bindings: factory_bindings(),
             shortcut_activation: ShortcutActivation::default(),
