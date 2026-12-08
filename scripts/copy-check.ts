@@ -163,6 +163,7 @@ export const TITLE_PATTERNS: RegExp[] = [
 
 /** Title Case class, by exact key (buttons, row labels, group titles, dialog titles). */
 export const TITLE_KEYS = new Set<string>([
+  "settings.advanced.overlay.color.custom",
   "splash.wordsWritten",
   "splash.timeSaved",
   "splash.version",

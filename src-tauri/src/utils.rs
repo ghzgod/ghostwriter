@@ -277,6 +277,26 @@ unsafe fn process_integrity_level(
 /// Centralized cancellation function that can be called from anywhere in the app.
 /// Handles cancelling both recording and transcription operations and updates UI state.
 pub fn cancel_current_operation(app: &AppHandle) {
+    cancel_with_exit(app, CancelExit::HideNow);
+}
+
+/// Cancels a dictation that never heard speech: the overlay says "Cancelling…"
+/// for a moment instead of vanishing, so the user sees why nothing was typed.
+pub fn cancel_nothing_heard(app: &AppHandle, why: &str) {
+    info!("Cancelling the dictation: {why}");
+    cancel_with_exit(app, CancelExit::ShowCancelling);
+}
+
+/// How the overlay leaves when an operation is cancelled.
+#[derive(Clone, Copy)]
+enum CancelExit {
+    /// Hide at once: the user's own cancel.
+    HideNow,
+    /// Show "Cancelling…", then hide after a short hold.
+    ShowCancelling,
+}
+
+fn cancel_with_exit(app: &AppHandle, exit: CancelExit) {
     info!("Initiating operation cancellation...");
 
     // An open "what did you mean?" question ends as Keep.
@@ -305,7 +325,10 @@ pub fn cancel_current_operation(app: &AppHandle) {
 
     // Update tray icon and hide overlay
     set_tray_state(app, crate::tray::TrayIconState::Idle);
-    hide_recording_overlay(app, "user cancel");
+    match exit {
+        CancelExit::HideNow => hide_recording_overlay(app, "user cancel"),
+        CancelExit::ShowCancelling => show_cancelling_overlay(app),
+    }
 
     // Unload model if immediate unload is enabled. Done before notifying the
     // coordinator, so a recording started next always loads afresh; it

@@ -540,6 +540,16 @@ impl CoordinatorState {
         }
     }
 
+    /// The stop effect was swapped for a cancel because nothing was heard, so
+    /// no pipeline runs and nothing will report `ProcessingFinished`. Back to
+    /// idle at once; the cancel that follows only repeats this.
+    fn on_stop_cancelled(&mut self) {
+        if matches!(self.stage, Stage::Processing) {
+            self.stage = Stage::Idle;
+            self.hold = None;
+        }
+    }
+
     fn on_processing_finished(&mut self) -> Option<Effect> {
         self.stage = Stage::Idle;
         self.hold = None;
@@ -774,6 +784,15 @@ fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
             binding_id,
             hotkey_string,
         } => {
+            // A stop with nothing heard is a cancel. It is decided here, not
+            // in the action: the machine is already in Processing, and a
+            // cancel that arrives there leaves it waiting for a pipeline that
+            // never starts. The cancel's own command emits the Cancelled phase.
+            if nothing_heard(app, &binding_id) {
+                state.on_stop_cancelled();
+                crate::utils::cancel_nothing_heard(app, "stopped before any speech was heard");
+                return;
+            }
             stop(app, &binding_id, &hotkey_string);
             emit_recording_phase(app, RecordingPhase::Stopped);
         }
@@ -796,6 +815,19 @@ fn start(app: &AppHandle, binding_id: &str, hotkey_string: &str) -> bool {
         crate::overlay::end_recording();
     }
     recording
+}
+
+/// Whether a stop for `binding_id` should cancel instead: a dictation that
+/// recorded sound but never speech, with the setting on. A microphone that
+/// sent only digital silence is left to the normal stop, which says so.
+fn nothing_heard(app: &AppHandle, binding_id: &str) -> bool {
+    if !is_transcribe_binding(binding_id)
+        || !crate::settings::get_settings(app).cancel_when_nothing_heard
+    {
+        return false;
+    }
+    app.try_state::<Arc<AudioRecordingManager>>()
+        .is_some_and(|rm| rm.is_recording() && rm.heard_sound() && !rm.heard_speech())
 }
 
 fn stop(app: &AppHandle, binding_id: &str, hotkey_string: &str) {
@@ -1337,6 +1369,33 @@ mod tests {
 
     fn ms(n: u64) -> Duration {
         Duration::from_millis(n)
+    }
+
+    /// A stop swapped for a cancel (nothing heard) must not leave the machine
+    /// waiting in Processing, and the cancel that follows changes nothing.
+    #[test]
+    fn a_stop_cancelled_for_silence_returns_to_idle_and_the_next_press_starts() {
+        let mut state = CoordinatorState::with_release_grace(Duration::ZERO);
+        let now = Instant::now();
+        assert!(matches!(
+            state.on_input(input(ShortcutActivation::Toggle, true), now),
+            Some(Effect::Start { .. })
+        ));
+        assert!(matches!(
+            state.on_input(input(ShortcutActivation::Toggle, true), now + ms(500)),
+            Some(Effect::Stop { .. })
+        ));
+        assert_eq!(state.stage, Stage::Processing);
+
+        state.on_stop_cancelled();
+        assert_eq!(state.stage, Stage::Idle);
+        state.on_cancel(true);
+        assert_eq!(state.stage, Stage::Idle);
+
+        assert!(matches!(
+            state.on_input(input(ShortcutActivation::Toggle, true), now + ms(900)),
+            Some(Effect::Start { .. })
+        ));
     }
 
     /// Hold-or-toggle: a key held past the threshold is push-to-talk, the

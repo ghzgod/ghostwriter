@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
+import { GhostBarAppearance } from "./GhostBarAppearance";
 import { useSettings } from "../../hooks/useSettings";
 import { commands, type OverlayPosition, type OverlayStyle } from "@/bindings";
 
@@ -107,6 +108,13 @@ export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
               disabled={isUpdating("overlay_position")}
             />
           </SettingContainer>
+        )}
+
+        {selectedStyle !== "none" && selectedPosition !== "notch" && (
+          <GhostBarAppearance
+            descriptionMode={descriptionMode}
+            grouped={grouped}
+          />
         )}
       </>
     );

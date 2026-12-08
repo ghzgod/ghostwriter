@@ -533,6 +533,23 @@
         "label": "เปิดไมค์ค้างไว้ระหว่างการพูด",
         "description": "เริ่มเร็วขึ้น ไฟไมค์ติดนานขึ้น 30 วินาที"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "ยกเลิกหากไม่ได้ยินเสียง",
+          "description": "การหยุดการพูดตามที่คุณไม่ได้พูดอะไรเลยจะยกเลิกแทนการถอดเสียง"
+        },
+        "stopWhenSilent": {
+          "label": "หยุดเมื่อเงียบ",
+          "description": "ยกเลิกการพูดตามหากคุณไม่ได้พูดอะไรตั้งแต่เริ่ม"
+        },
+        "timeout": {
+          "label": "เวลาหมดเมื่อเงียบ",
+          "description": "รอให้คุณเริ่มพูดนานเท่าใดก่อนจะยกเลิก",
+          "seconds": "{{seconds}} วิ",
+          "minutes": "{{minutes}} นาที",
+          "minutesSeconds": "{{minutes}} นาที {{seconds}} วิ"
+        }
+      },
       "airpodsMode": {
         "label": "โหมด AirPods",
         "description": "ย้าย AirPods มาที่ Mac เครื่องนี้เมื่อคุณพูด แม้ iPhone กำลังเล่นเสียงอยู่"
@@ -581,6 +598,23 @@
             "top": "ด้านบน",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "สีของ Ghost Bar",
+          "description": "พื้นหลังของ Ghost Bar ข้อความจะเป็นสีเข้มบนสีอ่อน",
+          "custom": "สีกำหนดเอง",
+          "options": {
+            "graphite": "แกรไฟต์",
+            "black": "ดำ",
+            "midnight": "เที่ยงคืน",
+            "forest": "ป่า",
+            "plum": "ลูกพลัม",
+            "paper": "กระดาษ"
+          }
+        },
+        "opacity": {
+          "title": "ความทึบของ Ghost Bar",
+          "description": "ปรับว่าหน้าจอมองทะลุ Ghost Bar ได้มากแค่ไหน"
         }
       },
       "pasteMethod": {
@@ -1380,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "กำลังถอดเสียง…",
+    "cancelling": "กำลังยกเลิก…",
     "listening": "กำลังฟัง",
     "processing": "Ghost Edit กำลังทำงาน…",
     "loadingModel": "กำลังโหลดโมเดล…"

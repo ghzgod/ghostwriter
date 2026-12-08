@@ -125,6 +125,46 @@ async changeOverlayStyleSetting(style: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeOverlayColorSetting(color: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_overlay_color_setting", { color }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeOverlayOpacitySetting(opacity: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_overlay_opacity_setting", { opacity }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeCancelWhenNothingHeardSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_cancel_when_nothing_heard_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeSilenceTimeoutEnabledSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_silence_timeout_enabled_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async changeSilenceTimeoutSecsSetting(secs: number) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_silence_timeout_secs_setting", { secs }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changePowerSavingSetting(mode: PowerSaving) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_power_saving_setting", { mode }) };
@@ -1677,7 +1717,21 @@ selected_channel?: number | null; selected_microphone?: string | null; audio_fee
  * recording so its microphone is not silent while another Apple device
  * plays through it.
  */
-airpods_mode?: boolean; extra_recording_buffer_ms?: number; vad_enabled?: boolean; 
+airpods_mode?: boolean; extra_recording_buffer_ms?: number; 
+/**
+ * Stopping a dictation that never heard speech cancels it instead of
+ * transcribing silence.
+ */
+cancel_when_nothing_heard?: boolean; 
+/**
+ * Cancels a dictation when no speech is heard for `silence_timeout_secs`
+ * after it starts.
+ */
+silence_timeout_enabled?: boolean; 
+/**
+ * Seconds of no speech before a dictation is cancelled (10 to 300).
+ */
+silence_timeout_secs?: number; vad_enabled?: boolean; 
 /**
  * Experimental detector; Silero stays the stable choice.
  */
@@ -1828,7 +1882,16 @@ hf_token?: HfToken;
  * on it, that follows the model. Derived from the old `overlay_position`
  * (`none` there meant style None).
  */
-overlay_style?: OverlayStyle; overlay_position?: OverlayPosition; theme?: Theme; show_tray_icon?: boolean; close_window_action?: CloseWindowAction; 
+overlay_style?: OverlayStyle; overlay_position?: OverlayPosition; 
+/**
+ * Background color of the Ghost Bar, as lowercase `#rrggbb`. The notch
+ * placement ignores it and stays black.
+ */
+overlay_color?: string; 
+/**
+ * How opaque the Ghost Bar background is, in percent (40 to 100).
+ */
+overlay_opacity?: number; theme?: Theme; show_tray_icon?: boolean; close_window_action?: CloseWindowAction; 
 /**
  * When dictation trims its energy use.
  */

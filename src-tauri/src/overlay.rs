@@ -1187,6 +1187,39 @@ pub fn show_processing_overlay(app_handle: &AppHandle) {
     show_overlay_state(app_handle, "processing");
 }
 
+/// How long the "Cancelling…" pill stays before the overlay fades.
+const CANCELLING_HOLD: Duration = Duration::from_millis(900);
+
+/// Replaces the session's overlay with the compact "Cancelling…" pill, then
+/// hides it after [`CANCELLING_HOLD`]. The delayed hide lands only if nothing
+/// has shown since the pill (a newer dictation or a notice bumps the show
+/// generation) and the dictation it ends is still the latest session.
+pub fn show_cancelling_overlay(app_handle: &AppHandle) {
+    release_keyboard(app_handle);
+    if settings::get_settings(app_handle).overlay_style == OverlayStyle::None {
+        hide_recording_overlay(app_handle, "cancelling with the overlay off");
+        return;
+    }
+    // The dictation is over: a notice may now take the overlay.
+    OVERLAY.end_recording();
+    OVERLAY.note_session_shown("cancelling");
+    let session = OVERLAY.current_session();
+    let handle = app_handle.clone();
+    // On the main thread for the same reason as show_overlay_state.
+    let _ = app_handle.run_on_main_thread(move || {
+        show_overlay_state_on_main(&handle, "cancelling");
+        let generation = OVERLAY.generation();
+        std::thread::spawn(move || {
+            std::thread::sleep(CANCELLING_HOLD);
+            if OVERLAY.generation() == generation && OVERLAY.owns(session) {
+                hide_recording_overlay(&handle, "cancelling shown");
+            } else {
+                log::debug!("Skipping stale cancelling hide: something newer is showing");
+            }
+        });
+    });
+}
+
 /// Shows `notice` in place of the session's overlay and fades it after
 /// [`NOTICE_HOLD`] unless something newer has shown. With the overlay off, it
 /// still hides the session's overlay in case the setting changed mid-session.

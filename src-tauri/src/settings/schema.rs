@@ -104,6 +104,17 @@ pub struct AppSettings {
     pub airpods_mode: bool,
     #[serde(default)]
     pub extra_recording_buffer_ms: u64,
+    /// Stopping a dictation that never heard speech cancels it instead of
+    /// transcribing silence.
+    #[serde(default = "defaults::yes")]
+    pub cancel_when_nothing_heard: bool,
+    /// Cancels a dictation when no speech is heard for `silence_timeout_secs`
+    /// after it starts.
+    #[serde(default = "defaults::yes")]
+    pub silence_timeout_enabled: bool,
+    /// Seconds of no speech before a dictation is cancelled (10 to 300).
+    #[serde(default = "defaults::silence_timeout_secs")]
+    pub silence_timeout_secs: u32,
     #[serde(default = "defaults::yes")]
     pub vad_enabled: bool,
     /// Experimental detector; Silero stays the stable choice.
@@ -302,6 +313,13 @@ pub struct AppSettings {
     pub overlay_style: OverlayStyle,
     #[serde(default = "defaults::overlay_edge")]
     pub overlay_position: OverlayPosition,
+    /// Background color of the Ghost Bar, as lowercase `#rrggbb`. The notch
+    /// placement ignores it and stays black.
+    #[serde(default = "defaults::overlay_color")]
+    pub overlay_color: String,
+    /// How opaque the Ghost Bar background is, in percent (40 to 100).
+    #[serde(default = "defaults::overlay_opacity")]
+    pub overlay_opacity: u8,
     #[serde(default = "defaults::system_theme")]
     pub theme: Theme,
     #[serde(default = "defaults::yes")]
@@ -355,6 +373,9 @@ impl AppSettings {
             lazy_stream_close: false,
             airpods_mode: false,
             extra_recording_buffer_ms: 0,
+            cancel_when_nothing_heard: true,
+            silence_timeout_enabled: true,
+            silence_timeout_secs: defaults::silence_timeout_secs(),
             vad_enabled: true,
             vad_backend: VadBackend::default(),
             long_form_chunking: true,
@@ -428,6 +449,8 @@ impl AppSettings {
 
             overlay_style: defaults::overlay_look(),
             overlay_position: defaults::overlay_edge(),
+            overlay_color: defaults::overlay_color(),
+            overlay_opacity: defaults::overlay_opacity(),
             theme: defaults::system_theme(),
             show_tray_icon: true,
             close_window_action: CloseWindowAction::default(),

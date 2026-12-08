@@ -181,6 +181,7 @@ onboarding.welcome.title
 overlay.loadingModel
 overlay.processing
 overlay.transcribing
+overlay.cancelling
 overlay.listening
 secureInput.blockedNoCulprit_one
 secureInput.blockedNoCulprit_other
@@ -389,3 +390,6 @@ settings.dictionary.icons.stethoscope
 settings.dictionary.icons.scales
 settings.dictionary.icons.lock
 settings.dictionary.icons.rocket
+settings.advanced.silence.timeout.seconds
+settings.advanced.silence.timeout.minutes
+settings.advanced.silence.timeout.minutesSeconds

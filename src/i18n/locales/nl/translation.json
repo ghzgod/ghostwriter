@@ -533,6 +533,23 @@
         "label": "Houd de microfoon open tussen dictaten",
         "description": "Start sneller, houdt het microfoonlampje 30 seconden langer aan"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Annuleer als er niets te horen is",
+          "description": "Een dictaat stoppen waarin je niets zei, annuleert het in plaats van het te transcriberen."
+        },
+        "stopWhenSilent": {
+          "label": "Stop bij stilte",
+          "description": "Annuleert een dictaat als je sinds het begin niets hebt gezegd."
+        },
+        "timeout": {
+          "label": "Stiltetime-out",
+          "description": "Hoe lang er wordt gewacht tot je begint te praten voordat er wordt geannuleerd.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods-modus",
         "description": "Verplaatst AirPods naar deze Mac als je dicteert, ook als je iPhone audio afspeelt"
@@ -581,6 +598,23 @@
             "top": "Bovenkant",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Kleur van Ghost Bar",
+          "description": "Achtergrond van Ghost Bar. Tekst wordt donker op lichte kleuren.",
+          "custom": "Eigen kleur",
+          "options": {
+            "graphite": "Grafiet",
+            "black": "Zwart",
+            "midnight": "Middernacht",
+            "forest": "Bos",
+            "plum": "Pruim",
+            "paper": "Papier"
+          }
+        },
+        "opacity": {
+          "title": "Dekking van Ghost Bar",
+          "description": "Hoeveel van het scherm door Ghost Bar heen schijnt."
         }
       },
       "pasteMethod": {
@@ -1380,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Transcriberen…",
+    "cancelling": "Annuleren…",
     "listening": "Luistert",
     "processing": "Ghost Edit bezig…",
     "loadingModel": "Model laden…"

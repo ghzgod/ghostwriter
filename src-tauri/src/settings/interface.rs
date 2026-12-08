@@ -91,6 +91,44 @@ pub enum OverlayStyle {
     Live,
 }
 
+/// The Ghost Bar background when none is chosen.
+pub const DEFAULT_OVERLAY_COLOR: &str = "#1c1c1e";
+
+/// The Ghost Bar opacity, in percent, when none is chosen.
+pub const DEFAULT_OVERLAY_OPACITY: u8 = 94;
+
+/// The least opaque the Ghost Bar may be, in percent.
+pub const MIN_OVERLAY_OPACITY: u8 = 40;
+
+/// A `#rrggbb` color (any case) as lowercase `#rrggbb`; anything else is None.
+pub fn normalize_overlay_color(color: &str) -> Option<String> {
+    let hex = color.strip_prefix('#')?;
+    if hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
+        Some(format!("#{}", hex.to_ascii_lowercase()))
+    } else {
+        None
+    }
+}
+
+/// Keeps an opacity within 40 to 100 percent.
+pub fn clamp_overlay_opacity(percent: u8) -> u8 {
+    percent.clamp(MIN_OVERLAY_OPACITY, 100)
+}
+
+/// Seconds without speech before a dictation is cancelled, when none is chosen.
+pub const DEFAULT_SILENCE_TIMEOUT_SECS: u32 = 60;
+
+/// The shortest silence timeout, in seconds.
+pub const MIN_SILENCE_TIMEOUT_SECS: u32 = 10;
+
+/// The longest silence timeout, in seconds.
+pub const MAX_SILENCE_TIMEOUT_SECS: u32 = 300;
+
+/// Keeps a silence timeout within 10 to 300 seconds.
+pub fn clamp_silence_timeout_secs(secs: u32) -> u32 {
+    secs.clamp(MIN_SILENCE_TIMEOUT_SECS, MAX_SILENCE_TIMEOUT_SECS)
+}
+
 /// Light, dark, or whatever the OS prefers.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

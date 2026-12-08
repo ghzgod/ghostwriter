@@ -533,6 +533,23 @@
         "label": "Թելադրանքների միջև պահել խոսափողը բաց",
         "description": "Ավելի արագ է սկսվում, խոսափողի լույսը մնում է 30 վայրկյանով ավելի երկար"
       },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Չեղարկել, եթե ոչինչ չի լսվում",
+          "description": "Թելադրանքը, որում չեք խոսել, դադարեցնելիս այն չեղարկվում է՝ առանց տառադարձվելու։"
+        },
+        "stopWhenSilent": {
+          "label": "Կանգնեցնել լռության դեպքում",
+          "description": "Չեղարկում է թելադրանքը, եթե սկսվելուց հետո ոչինչ չեք ասել։"
+        },
+        "timeout": {
+          "label": "Լռության ժամանակահատված",
+          "description": "Որքան սպասել, որ սկսեք խոսել, նախքան չեղարկելը։",
+          "seconds": "{{seconds}} վ",
+          "minutes": "{{minutes}} ր",
+          "minutesSeconds": "{{minutes}} ր {{seconds}} վ"
+        }
+      },
       "airpodsMode": {
         "label": "AirPods ռեժիմ",
         "description": "Թելադրելիս AirPods-ը տեղափոխում է այս Mac, նույնիսկ եթե iPhone-ը ձայն է նվագարկում"
@@ -581,6 +598,23 @@
             "top": "Վերևում",
             "notch": "Notch"
           }
+        },
+        "color": {
+          "title": "Ghost Bar-ի գույնը",
+          "description": "Ghost Bar-ի ֆոնը։ Բաց գույների վրա տեքստը մթանում է։",
+          "custom": "Սեփական գույն",
+          "options": {
+            "graphite": "Գրաֆիտ",
+            "black": "Սև",
+            "midnight": "Կեսգիշեր",
+            "forest": "Անտառ",
+            "plum": "Սալորագույն",
+            "paper": "Թուղթ"
+          }
+        },
+        "opacity": {
+          "title": "Ghost Bar-ի անթափանցիկությունը",
+          "description": "Որքան է էկրանը երևում Ghost Bar-ի միջով։"
         }
       },
       "pasteMethod": {
@@ -1380,6 +1414,7 @@
   },
   "overlay": {
     "transcribing": "Տառադարձվում է…",
+    "cancelling": "Չեղարկվում է…",
     "listening": "Լսում է",
     "processing": "Ghost Edit-ը աշխատում է…",
     "loadingModel": "Բեռնվում է մոդելը…"
