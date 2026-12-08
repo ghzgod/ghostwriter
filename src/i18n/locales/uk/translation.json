@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Перевірка оновлень…",
-    "updateAvailableShort": "Доступне оновлення",
+    "updateTo": "Оновити до {{version}}",
     "upToDate": "Актуальна версія",
-    "updateCheckingDisabled": "Перевірка оновлень вимкнена",
     "downloading": "Завантаження… {{progress}}%",
     "installing": "Встановлення…",
+    "updateFailed": "Не вдалося оновити",
     "preparing": "Підготовка…",
     "checkForUpdates": "Перевірити оновлення",
     "portableUpdateTitle": "Потрібне ручне оновлення",

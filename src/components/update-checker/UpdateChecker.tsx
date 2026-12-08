@@ -8,10 +8,14 @@ import { arch, platform } from "@tauri-apps/plugin-os";
 import { ProgressBar } from "../shared";
 import { useSettings } from "../../hooks/useSettings";
 import { commands } from "../../bindings";
+import { notify } from "../../stores/noticeStore";
 import {
   resolvePortableInstallerUrl,
   PORTABLE_RELEASES_URL,
 } from "./portableInstaller";
+
+/** How often a running app looks for a new version after the launch check. */
+const RECHECK_MS = 6 * 60 * 60 * 1000;
 
 interface UpdateCheckerProps {
   className?: string;
@@ -22,6 +26,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
   // Update checking state
   const [isChecking, setIsChecking] = useState(false);
   const [updateAvailable, setUpdateAvailable] = useState(false);
+  const [newVersion, setNewVersion] = useState("");
   const [isInstalling, setIsInstalling] = useState(false);
   const [downloadProgress, setDownloadProgress] = useState(0);
   const [showUpToDate, setShowUpToDate] = useState(false);
@@ -62,6 +67,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     }
 
     checkForUpdates();
+    const recheck = setInterval(checkForUpdates, RECHECK_MS);
 
     // Listen for update check events
     const updateUnlisten = listen("check-for-updates", () => {
@@ -69,6 +75,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     });
 
     return () => {
+      clearInterval(recheck);
       if (upToDateTimeoutRef.current) {
         clearTimeout(upToDateTimeoutRef.current);
       }
@@ -86,6 +93,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
 
       if (update) {
         setUpdateAvailable(true);
+        setNewVersion(update.version);
         setShowUpToDate(false);
         // Portable installs can't self-update in place, the manual dialog links
         // straight at the matching installer from this manifest instead.
@@ -162,6 +170,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
       await relaunch();
     } catch (error) {
       console.error("Failed to install update:", error);
+      notify({ title: t("footer.updateFailed"), detail: String(error) });
     } finally {
       setIsInstalling(false);
       setDownloadProgress(0);
@@ -172,9 +181,6 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
 
   // Update status functions
   const getUpdateStatusText = () => {
-    if (!updateChecksEnabled) {
-      return t("footer.updateCheckingDisabled");
-    }
     if (isInstalling) {
       return downloadProgress > 0 && downloadProgress < 100
         ? t("footer.downloading", {
@@ -186,7 +192,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     }
     if (isChecking) return t("footer.checkingUpdates");
     if (showUpToDate) return t("footer.upToDate");
-    if (updateAvailable) return t("footer.updateAvailableShort");
+    if (updateAvailable) return t("footer.updateTo", { version: newVersion });
     return t("footer.checkForUpdates");
   };
 
@@ -205,6 +211,9 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
   // When no installer could be resolved for this target there is nothing to open,
   // so the dialog says "browse" and the button only closes it.
   const hasDirectInstaller = portableInstallerUrl !== PORTABLE_RELEASES_URL;
+
+  // With updates off the footer says nothing about them.
+  if (!updateChecksEnabled) return null;
 
   return (
     <>
@@ -248,7 +257,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
             disabled={isUpdateDisabled}
             className={`transition-colors disabled:opacity-50 tabular-nums ${
               updateAvailable
-                ? "text-logo-primary hover:text-text font-medium"
+                ? "text-accent hover:text-text font-medium"
                 : "text-ink-2 hover:text-text"
             }`}
           >

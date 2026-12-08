@@ -59,14 +59,169 @@ pub fn init_shortcuts(app: &AppHandle) {
     }
 }
 
-/// Whether the recording lifecycle currently wants the cancel shortcut.
-/// Written synchronously by start/stop, so it always holds the latest request.
-static CANCEL_REQUESTED: AtomicBool = AtomicBool::new(false);
+/// What a reconcile pass must do to bring the registered state to the request.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Reconcile {
+    Register,
+    Unregister,
+    Nothing,
+}
 
-/// Whether the cancel shortcut is actually registered with the backend.
-/// The lock also serializes reconciliation passes.
-#[cfg(not(target_os = "linux"))]
-static CANCEL_REGISTERED: std::sync::Mutex<bool> = std::sync::Mutex::new(false);
+/// The step that moves a held key set from `registered` to `requested`.
+fn reconcile_step(requested: bool, registered: bool) -> Reconcile {
+    match (requested, registered) {
+        (true, false) => Reconcile::Register,
+        (false, true) => Reconcile::Unregister,
+        _ => Reconcile::Nothing,
+    }
+}
+
+/// A set of shortcuts held only while the recording lifecycle asks for them.
+/// `requested` is written synchronously by start/stop so it always holds the
+/// latest request; `registered` is what the backend actually holds, and its
+/// lock also serializes reconciliation passes.
+struct HeldKeys {
+    requested: AtomicBool,
+    #[cfg(not(target_os = "linux"))]
+    registered: std::sync::Mutex<bool>,
+}
+
+impl HeldKeys {
+    const fn new() -> Self {
+        Self {
+            requested: AtomicBool::new(false),
+            #[cfg(not(target_os = "linux"))]
+            registered: std::sync::Mutex::new(false),
+        }
+    }
+
+    fn request(&self, hold: bool) {
+        self.requested.store(hold, Ordering::SeqCst);
+    }
+
+    /// Apply the latest request. `bindings` yields the bindings to hold, or
+    /// `None` when they are not available (nothing changes then).
+    fn reconcile(
+        &self,
+        app: &AppHandle,
+        label: &str,
+        bindings: impl Fn(&AppHandle) -> Option<Vec<ShortcutBinding>>,
+    ) {
+        // Held keys are disabled on Linux due to instability with dynamic shortcut registration
+        #[cfg(target_os = "linux")]
+        {
+            let _ = (app, label, bindings);
+        }
+
+        #[cfg(not(target_os = "linux"))]
+        {
+            let mut registered = self.registered.lock().unwrap_or_else(|e| e.into_inner());
+            let step = reconcile_step(self.requested.load(Ordering::SeqCst), *registered);
+            if step == Reconcile::Nothing {
+                return;
+            }
+            let Some(list) = bindings(app) else {
+                return;
+            };
+
+            match step {
+                Reconcile::Register => {
+                    let mut done: Vec<&ShortcutBinding> = Vec::new();
+                    for binding in &list {
+                        if let Err(e) = register_shortcut(app, binding.clone()) {
+                            error!("Failed to register {} shortcut: {}", label, e);
+                            // All or nothing: give back what was taken.
+                            for taken in done {
+                                let _ = unregister_shortcut(app, taken.clone());
+                            }
+                            return;
+                        }
+                        done.push(binding);
+                    }
+                    *registered = true;
+                }
+                Reconcile::Unregister => {
+                    let mut all_ok = true;
+                    for binding in list {
+                        if let Err(e) = unregister_shortcut(app, binding) {
+                            error!("Failed to unregister {} shortcut: {}", label, e);
+                            all_ok = false;
+                        }
+                    }
+                    if all_ok {
+                        *registered = false;
+                    }
+                }
+                Reconcile::Nothing => {}
+            }
+        }
+    }
+}
+
+/// The cancel shortcut: held while the microphone is open.
+static CANCEL_HELD: HeldKeys = HeldKeys::new();
+
+/// The Ghost Bar arrow keys: held while the live text overlay is up, so an
+/// arrow moves a caret in the Ghost Bar instead of in the app being dictated into.
+static GHOST_BAR_ARROWS_HELD: HeldKeys = HeldKeys::new();
+
+/// The four fixed, never persisted, never shown arrow bindings. macOS only.
+fn ghost_bar_arrow_bindings() -> Vec<ShortcutBinding> {
+    if !cfg!(target_os = "macos") {
+        return Vec::new();
+    }
+    ["left", "right", "up", "down"]
+        .iter()
+        .map(|key| ShortcutBinding {
+            id: format!("ghost_bar_{key}"),
+            current_binding: (*key).to_string(),
+            default_binding: (*key).to_string(),
+            name: format!("Ghost Bar {key}"),
+            description: "Moves the caret in the Ghost Bar text".to_string(),
+        })
+        .collect()
+}
+
+/// The arrow key a `ghost_bar_*` binding id stands for.
+pub fn ghost_bar_key(binding_id: &str) -> Option<&str> {
+    binding_id
+        .strip_prefix("ghost_bar_")
+        .filter(|key| matches!(*key, "left" | "right" | "up" | "down"))
+}
+
+/// Hold the arrow keys (the live text overlay is up and recording).
+pub fn request_ghost_bar_arrows(app: &AppHandle) {
+    if !cfg!(target_os = "macos") {
+        return;
+    }
+    GHOST_BAR_ARROWS_HELD.request(true);
+    schedule_ghost_bar_reconcile(app);
+}
+
+/// Give the arrow keys back to the focused app.
+pub fn release_ghost_bar_arrows(app: &AppHandle) {
+    if !cfg!(target_os = "macos") {
+        return;
+    }
+    GHOST_BAR_ARROWS_HELD.request(false);
+    schedule_ghost_bar_reconcile(app);
+}
+
+/// Releases the arrows when `session` ends, unless a newer dictation owns them.
+pub fn release_ghost_bar_arrows_for(app: &AppHandle, session: u64) {
+    if crate::utils::owns_session(session) {
+        release_ghost_bar_arrows(app);
+    }
+}
+
+fn schedule_ghost_bar_reconcile(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        GHOST_BAR_ARROWS_HELD.reconcile(&app, "Ghost Bar arrow", |_| {
+            Some(ghost_bar_arrow_bindings())
+        });
+    });
+}
 
 /// Where a dictation is, as far as the cancel shortcut cares.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -104,7 +259,7 @@ fn set_cancel_phase(app: &AppHandle, phase: CancelPhase) {
         crate::secure_input::unregister_cancel_fallback(app);
     }
 
-    CANCEL_REQUESTED.store(hold, Ordering::SeqCst);
+    CANCEL_HELD.request(hold);
     schedule_cancel_reconcile(app);
 }
 
@@ -131,37 +286,13 @@ fn schedule_cancel_reconcile(app: &AppHandle) {
 }
 
 fn reconcile_cancel_shortcut(app: &AppHandle) {
-    // Cancel shortcut is disabled on Linux due to instability with dynamic shortcut registration
-    #[cfg(target_os = "linux")]
-    {
-        let _ = app;
-        return;
-    }
-
-    #[cfg(not(target_os = "linux"))]
-    {
-        let mut registered = CANCEL_REGISTERED.lock().unwrap_or_else(|e| e.into_inner());
-        let requested = CANCEL_REQUESTED.load(Ordering::SeqCst);
-        if requested == *registered {
-            return;
-        }
-
-        let Some(cancel_binding) = get_settings(app).bindings.get("cancel").cloned() else {
-            return;
-        };
-
-        if requested {
-            match register_shortcut(app, cancel_binding) {
-                Ok(()) => *registered = true,
-                Err(e) => error!("Failed to register cancel shortcut: {}", e),
-            }
-        } else {
-            match unregister_shortcut(app, cancel_binding) {
-                Ok(()) => *registered = false,
-                Err(e) => error!("Failed to unregister cancel shortcut: {}", e),
-            }
-        }
-    }
+    CANCEL_HELD.reconcile(app, "cancel", |app| {
+        get_settings(app)
+            .bindings
+            .get("cancel")
+            .cloned()
+            .map(|binding| vec![binding])
+    });
 }
 
 /// A binding with no keys. Only the post-processing shortcut can be unset, and
@@ -1806,7 +1937,10 @@ pub async fn get_available_accelerators(
 
 #[cfg(test)]
 mod tests {
-    use super::{holds_cancel_key, CancelPhase};
+    use super::{
+        ghost_bar_arrow_bindings, ghost_bar_key, holds_cancel_key, reconcile_step, CancelPhase,
+        Reconcile,
+    };
     use ghostwriter_keys::Hotkey;
     use tauri_plugin_global_shortcut::Shortcut;
 
@@ -1830,5 +1964,40 @@ mod tests {
             assert!(key.parse::<Shortcut>().is_ok(), "Tauri rejected {key}");
             assert!(key.parse::<Hotkey>().is_ok(), "NativeKeys rejected {key}");
         }
+    }
+
+    #[test]
+    fn reconcile_step_moves_registered_toward_requested() {
+        assert_eq!(reconcile_step(true, false), Reconcile::Register);
+        assert_eq!(reconcile_step(false, true), Reconcile::Unregister);
+        assert_eq!(reconcile_step(true, true), Reconcile::Nothing);
+        assert_eq!(reconcile_step(false, false), Reconcile::Nothing);
+    }
+
+    #[test]
+    fn ghost_bar_arrow_bindings_parse_on_both_backends() {
+        for key in ["left", "right", "up", "down"] {
+            assert!(key.parse::<Shortcut>().is_ok(), "Tauri rejected {key}");
+            assert!(key.parse::<Hotkey>().is_ok(), "NativeKeys rejected {key}");
+        }
+        if cfg!(target_os = "macos") {
+            let bindings = ghost_bar_arrow_bindings();
+            assert_eq!(bindings.len(), 4);
+            for binding in &bindings {
+                let key = ghost_bar_key(&binding.id).expect("ghost_bar id");
+                assert_eq!(binding.current_binding, key);
+                assert!(binding.current_binding.parse::<Hotkey>().is_ok());
+            }
+        } else {
+            assert!(ghost_bar_arrow_bindings().is_empty());
+        }
+    }
+
+    #[test]
+    fn ghost_bar_key_only_accepts_arrow_ids() {
+        assert_eq!(ghost_bar_key("ghost_bar_left"), Some("left"));
+        assert_eq!(ghost_bar_key("ghost_bar_down"), Some("down"));
+        assert_eq!(ghost_bar_key("ghost_bar_home"), None);
+        assert_eq!(ghost_bar_key("cancel"), None);
     }
 }

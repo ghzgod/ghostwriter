@@ -50,6 +50,16 @@ pub fn handle_shortcut_event(
         return;
     }
 
+    // Ghost Bar arrows: held only while the live text overlay is up. A press
+    // hands the caret to the Ghost Bar; releases are ignored.
+    if let Some(key) = super::ghost_bar_key(binding_id) {
+        let audio_manager = app.state::<Arc<AudioRecordingManager>>();
+        if is_pressed && audio_manager.is_recording() {
+            crate::overlay::edit_with_key(app, key);
+        }
+        return;
+    }
+
     let Some(action) = ACTION_MAP.get(binding_id) else {
         warn!(
             "No action defined in ACTION_MAP for shortcut ID '{}'. Shortcut: '{}', Pressed: {}",

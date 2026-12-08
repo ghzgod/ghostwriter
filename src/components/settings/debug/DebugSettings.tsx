@@ -11,8 +11,6 @@ import { LanguageDetectionWindow } from "./LanguageDetectionWindow";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
 import { AlwaysOnMicrophone } from "../AlwaysOnMicrophone";
 import { ClamshellMicrophoneSelector } from "../ClamshellMicrophoneSelector";
-import { UPDATES_AVAILABLE } from "@/lib/updates";
-import { UpdateChecksToggle } from "../UpdateChecksToggle";
 import { WhatsNewPreview } from "./WhatsNewPreview";
 import { KeyboardDiagnostic } from "./KeyboardDiagnostic";
 import { useOsType } from "../../../hooks/useOsType";
@@ -54,9 +52,6 @@ export const DebugSettings: React.FC<DebugSettingsProps> = ({
           descriptionMode="inline"
           grouped={true}
         />
-        {UPDATES_AVAILABLE && (
-          <UpdateChecksToggle descriptionMode="tooltip" grouped={true} />
-        )}
       </SettingsGroup>
       <SettingsGroup title={t("settings.debug.groups.timing")}>
         <WordCorrectionThreshold descriptionMode="inline" grouped={true} />

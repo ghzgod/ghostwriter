@@ -1450,7 +1450,7 @@ fn preview_text_keeps_numbers_as_words() {
         &settings,
         decision(Some("en"), LanguageSource::Selected),
     );
-    let shown = preview_text("one two three".to_string(), &settings, &setup);
+    let shown = preview_text("one two three".to_string(), &[], &settings, &setup);
     assert_eq!(shown, "one two three");
     let final_text = finished_text(
         "one two three",
@@ -1561,4 +1561,51 @@ fn a_long_custom_word_list_read_back_is_not_a_transcript() {
         assert!(!echoes_vocabulary(text, &list), "{text}");
     }
     assert!(!echoes_vocabulary("Ghostwriter Qwen VRAM", &[]));
+}
+
+#[test]
+fn preview_text_corrects_only_the_words_the_final_text_corrects() {
+    let settings = AppSettings {
+        selected_language: "en".into(),
+        close_match_mode: CloseMatchMode::WhenUnsure,
+        custom_words: strings(&["Kubernetes"]),
+        ..Default::default()
+    };
+    let info = loaded(
+        caps(false, false, &["en"], TimestampKind::Word),
+        false,
+        false,
+    );
+    let setup = run_setup(
+        &info,
+        &settings,
+        decision(Some("en"), LanguageSource::Selected),
+    );
+    let raw = "deploy it to kubernetis today";
+    let sure = spoken(&[
+        ("deploy", 0.99),
+        ("it", 0.99),
+        ("to", 0.99),
+        ("kubernetis", 0.98),
+        ("today", 0.99),
+    ]);
+    let final_text = post_process_transcription_text(
+        raw.to_string(),
+        &settings,
+        setup.custom_words_prompted(),
+        &sure,
+        &setup.output_language(&settings, None),
+        &setup.languages,
+    )
+    .text;
+    assert_eq!(
+        preview_text(raw.to_string(), &sure, &settings, &setup),
+        final_text
+    );
+    // With no confidences every word counts as unsure, so the preview would
+    // fix a word the model was sure of and the pasted text would undo it.
+    assert_ne!(
+        preview_text(raw.to_string(), &[], &settings, &setup),
+        final_text
+    );
 }

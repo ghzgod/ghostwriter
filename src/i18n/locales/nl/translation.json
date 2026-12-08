@@ -1294,11 +1294,11 @@
   },
   "footer": {
     "checkingUpdates": "Controleren op updates…",
-    "updateAvailableShort": "Update beschikbaar",
+    "updateTo": "Bijwerken naar {{version}}",
     "upToDate": "Up-to-date",
-    "updateCheckingDisabled": "Updatecontrole uitgeschakeld",
     "downloading": "Downloaden… {{progress}}%",
     "installing": "Installeren…",
+    "updateFailed": "Update mislukt",
     "preparing": "Voorbereiden…",
     "checkForUpdates": "Controleren op updates",
     "portableUpdateTitle": "Handmatige update vereist",

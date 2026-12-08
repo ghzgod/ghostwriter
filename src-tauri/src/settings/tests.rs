@@ -1124,6 +1124,18 @@ fn value_priority(settings: &AppSettings) -> Option<WordPriority> {
 }
 
 #[test]
+fn update_checks_turn_on_once_and_then_stay_as_chosen() {
+    let before_the_feed = json!({ "settings_schema_version": 7, "update_checks_enabled": false });
+    let (settings, rewrite) = seam_load(&before_the_feed);
+    assert!(rewrite);
+    assert!(settings.update_checks_enabled);
+
+    let chosen_off = json!({ "settings_schema_version": 8, "update_checks_enabled": false });
+    let (settings, _) = seam_load(&chosen_off);
+    assert!(!settings.update_checks_enabled);
+}
+
+#[test]
 fn a_dictionary_from_before_priorities_loads_unchanged_at_medium() {
     let stored = json!({
         "settings_schema_version": 6,
