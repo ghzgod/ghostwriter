@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Secure Input ने शॉर्टकट ब्लॉक किए हैं",
     "language": "भाषा",
     "autoLanguage": "ऑटो",
-    "otherLanguages": "अन्य भाषाएँ"
+    "otherLanguages": "अन्य भाषाएँ",
+    "updateTo": "{{version}} पर अपडेट करें",
+    "downloadingUpdate": "अपडेट डाउनलोड हो रहा है…"
   },
   "splash": {
     "wordsWritten": "लिखे गए शब्द",
@@ -32,7 +34,9 @@
     "debug": "डिबग",
     "about": "के बारे में",
     "dictionary": "Dictionary",
-    "currentModel": "मौजूदा मॉडल"
+    "currentModel": "मौजूदा मॉडल",
+    "updateAvailable": "अपडेट उपलब्ध है",
+    "updating": "अपडेट हो रहा है…"
   },
   "onboarding": {
     "customModelDescription": "आधिकारिक रूप से समर्थित नहीं",
@@ -412,6 +416,23 @@
           "macos": "लो पावर मोड",
           "windows": "ऊर्जा बचतकर्ता",
           "linux": "पावर सेवर"
+        }
+      },
+      "appIcon": {
+        "title": "ऐप आइकन",
+        "descriptions": {
+          "mac": "Ghostwriter के आइकन का रंग, यहाँ और Dock में। Finder में आइकन ग्रे ही रहता है।",
+          "other": "इस विंडो में Ghostwriter के आइकन का रंग।"
+        },
+        "custom": "कस्टम रंग",
+        "options": {
+          "graphite": "ग्रेफाइट",
+          "blue": "नीला",
+          "black": "काला",
+          "midnight": "मध्यरात्रि",
+          "forest": "जंगल",
+          "plum": "बैंगनी",
+          "paper": "कागज़"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "कोई समस्या मिली?",
         "description": "GitHub पर पहले से भरा हुआ इश्यू खोलता है"
+      },
+      "softwareUpdate": {
+        "title": "सॉफ़्टवेयर अपडेट",
+        "available": "संस्करण {{version}} उपलब्ध है",
+        "failed": "अपडेट सर्वर तक नहीं पहुँचा जा सका",
+        "upToDate": "Ghostwriter अप टू डेट है",
+        "auto": "अपडेट अपने आप जाँचे जाते हैं",
+        "manual": "स्वचालित जाँच बंद है",
+        "install": "अपडेट करें और रीस्टार्ट करें"
       }
     },
     "dictionary": {

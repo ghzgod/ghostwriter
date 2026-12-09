@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Сочетания клавиш заблокированы Secure Input",
     "language": "Язык",
     "autoLanguage": "Авто",
-    "otherLanguages": "Другие языки"
+    "otherLanguages": "Другие языки",
+    "updateTo": "Обновить до {{version}}",
+    "downloadingUpdate": "Загрузка обновления…"
   },
   "splash": {
     "wordsWritten": "Написано слов",
@@ -32,7 +34,9 @@
     "debug": "Отладка",
     "about": "О программе",
     "dictionary": "Dictionary",
-    "currentModel": "Текущая модель"
+    "currentModel": "Текущая модель",
+    "updateAvailable": "Доступно обновление",
+    "updating": "Обновление…"
   },
   "onboarding": {
     "customModelDescription": "Официально не поддерживается",
@@ -412,6 +416,23 @@
           "macos": "Режим энергосбережения",
           "windows": "Режим энергосбережения",
           "linux": "Энергосбережение"
+        }
+      },
+      "appIcon": {
+        "title": "Значок приложения",
+        "descriptions": {
+          "mac": "Цвет значка Ghostwriter здесь и в Dock. В Finder значок остаётся серым.",
+          "other": "Цвет значка Ghostwriter в этом окне."
+        },
+        "custom": "Свой цвет",
+        "options": {
+          "graphite": "Графит",
+          "blue": "Синий",
+          "black": "Чёрный",
+          "midnight": "Полночь",
+          "forest": "Лес",
+          "plum": "Слива",
+          "paper": "Бумага"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Нашли проблему?",
         "description": "Открывает заполненное обращение на GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Обновление ПО",
+        "available": "Доступна версия {{version}}",
+        "failed": "Не удалось связаться с сервером обновлений",
+        "upToDate": "Ghostwriter обновлён",
+        "auto": "Обновления проверяются автоматически",
+        "manual": "Автоматическая проверка отключена",
+        "install": "Обновить и перезапустить"
       }
     },
     "dictionary": {

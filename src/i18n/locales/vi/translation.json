@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Phím tắt bị Secure Input chặn",
     "language": "Ngôn ngữ",
     "autoLanguage": "Tự động",
-    "otherLanguages": "Ngôn ngữ khác"
+    "otherLanguages": "Ngôn ngữ khác",
+    "updateTo": "Cập nhật lên {{version}}",
+    "downloadingUpdate": "Đang tải bản cập nhật…"
   },
   "splash": {
     "wordsWritten": "Số từ đã viết",
@@ -32,7 +34,9 @@
     "debug": "Gỡ lỗi",
     "about": "Giới thiệu",
     "dictionary": "Dictionary",
-    "currentModel": "Mô hình hiện tại"
+    "currentModel": "Mô hình hiện tại",
+    "updateAvailable": "Có bản cập nhật",
+    "updating": "Đang cập nhật…"
   },
   "onboarding": {
     "customModelDescription": "Không được hỗ trợ chính thức",
@@ -412,6 +416,23 @@
           "macos": "Chế độ nguồn điện thấp",
           "windows": "Trình tiết kiệm năng lượng",
           "linux": "Tiết kiệm điện"
+        }
+      },
+      "appIcon": {
+        "title": "Biểu tượng ứng dụng",
+        "descriptions": {
+          "mac": "Màu biểu tượng của Ghostwriter tại đây và trên Dock. Finder vẫn giữ biểu tượng màu xám.",
+          "other": "Màu biểu tượng của Ghostwriter trong cửa sổ này."
+        },
+        "custom": "Màu tùy chỉnh",
+        "options": {
+          "graphite": "Than chì",
+          "blue": "Xanh dương",
+          "black": "Đen",
+          "midnight": "Nửa đêm",
+          "forest": "Rừng",
+          "plum": "Mận",
+          "paper": "Giấy"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Bạn gặp sự cố?",
         "description": "Mở một issue điền sẵn trên GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Cập nhật phần mềm",
+        "available": "Đã có phiên bản {{version}}",
+        "failed": "Không thể kết nối máy chủ cập nhật",
+        "upToDate": "Ghostwriter đã được cập nhật",
+        "auto": "Bản cập nhật được kiểm tra tự động",
+        "manual": "Kiểm tra tự động đang tắt",
+        "install": "Cập nhật và khởi động lại"
       }
     },
     "dictionary": {

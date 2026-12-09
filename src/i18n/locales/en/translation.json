@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Shortcuts blocked by Secure Input",
     "language": "Language",
     "autoLanguage": "Auto",
-    "otherLanguages": "Other Languages"
+    "otherLanguages": "Other Languages",
+    "updateTo": "Update to {{version}}",
+    "downloadingUpdate": "Downloading Update…"
   },
   "splash": {
     "wordsWritten": "Words Written",
@@ -32,7 +34,9 @@
     "debug": "Debug",
     "about": "About",
     "dictionary": "Dictionary",
-    "currentModel": "Current Model"
+    "currentModel": "Current Model",
+    "updateAvailable": "Update Available",
+    "updating": "Updating…"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -412,6 +416,23 @@
           "macos": "Low Power Mode",
           "windows": "Energy Saver",
           "linux": "Power Saver"
+        }
+      },
+      "appIcon": {
+        "title": "App Icon",
+        "descriptions": {
+          "mac": "Color of Ghostwriter's icon here and in the Dock. Finder keeps the gray icon.",
+          "other": "Color of Ghostwriter's icon in this window."
+        },
+        "custom": "Custom Color",
+        "options": {
+          "graphite": "Graphite",
+          "blue": "Blue",
+          "black": "Black",
+          "midnight": "Midnight",
+          "forest": "Forest",
+          "plum": "Plum",
+          "paper": "Paper"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Found a Problem?",
         "description": "Opens a prefilled issue on GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Software Update",
+        "available": "Version {{version}} is available",
+        "failed": "Couldn't reach the update server",
+        "upToDate": "Ghostwriter is up to date",
+        "auto": "Updates are checked automatically",
+        "manual": "Automatic checks are off",
+        "install": "Update and Restart"
       }
     },
     "dictionary": {

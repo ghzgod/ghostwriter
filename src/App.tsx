@@ -38,6 +38,7 @@ import { ToolbarSlotContext } from "./components/ui/SettingsGroup";
 import { Sidebar, SidebarSection, SECTIONS_CONFIG } from "./components/Sidebar";
 import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
+import { useAppIcon } from "./hooks/useAppIcon";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
 import { deleteRetiredModel } from "@/lib/models/retired";
@@ -100,6 +101,7 @@ function App() {
   const showHistory = useCallback(() => setCurrentSection("history"), []);
   const showFiles = useCallback(() => setCurrentSection("files"), []);
   const { settings, updateSetting } = useSettings();
+  useAppIcon(settings?.app_icon_color);
   const direction = getLanguageDirection(i18n.language);
   const refreshAudioDevices = useSettingsStore(
     (state) => state.refreshAudioDevices,

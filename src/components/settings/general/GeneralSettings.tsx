@@ -22,6 +22,7 @@ import { AutostartToggle } from "../AutostartToggle";
 import { ShowTrayIcon } from "../ShowTrayIcon";
 import { CloseWindowAction } from "../CloseWindowAction";
 import { ThemeSelector } from "../ThemeSelector";
+import { AppIconColor } from "../AppIconColor";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
 import { UpdateChecksToggle } from "../UpdateChecksToggle";
@@ -100,6 +101,7 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <ShowTrayIcon descriptionMode="tooltip" grouped={true} />
         <CloseWindowAction descriptionMode="tooltip" grouped={true} />
         <ThemeSelector descriptionMode="tooltip" grouped={true} />
+        <AppIconColor descriptionMode="tooltip" grouped={true} />
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
         <UpdateChecksToggle descriptionMode="tooltip" grouped={true} />
         <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />

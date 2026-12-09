@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Secure Input ले सर्टकटहरू रोकेको छ",
     "language": "भाषा",
     "autoLanguage": "स्वतः",
-    "otherLanguages": "अन्य भाषाहरू"
+    "otherLanguages": "अन्य भाषाहरू",
+    "updateTo": "{{version}} मा अपडेट गर्नुहोस्",
+    "downloadingUpdate": "अपडेट डाउनलोड हुँदैछ…"
   },
   "splash": {
     "wordsWritten": "लेखिएका शब्द",
@@ -32,7 +34,9 @@
     "debug": "डिबग",
     "about": "बारेमा",
     "dictionary": "Dictionary",
-    "currentModel": "हालको मोडेल"
+    "currentModel": "हालको मोडेल",
+    "updateAvailable": "अपडेट उपलब्ध छ",
+    "updating": "अपडेट हुँदैछ…"
   },
   "onboarding": {
     "customModelDescription": "आधिकारिक रूपमा समर्थित छैन",
@@ -412,6 +416,23 @@
           "macos": "कम पावर मोड",
           "windows": "ऊर्जा बचतकर्ता",
           "linux": "पावर सेभर"
+        }
+      },
+      "appIcon": {
+        "title": "एप आइकन",
+        "descriptions": {
+          "mac": "यहाँ र Dock मा देखिने Ghostwriter को आइकनको रङ। Finder मा आइकन खरानी रङकै रहन्छ।",
+          "other": "यो विन्डोमा देखिने Ghostwriter को आइकनको रङ।"
+        },
+        "custom": "आफ्नै रङ",
+        "options": {
+          "graphite": "ग्रेफाइट",
+          "blue": "निलो",
+          "black": "कालो",
+          "midnight": "मध्यरात",
+          "forest": "जंगल",
+          "plum": "बैजनी",
+          "paper": "कागज"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "समस्या भेट्नुभयो?",
         "description": "GitHub मा पहिले नै भरिएको इश्यू खोल्छ"
+      },
+      "softwareUpdate": {
+        "title": "सफ्टवेयर अपडेट",
+        "available": "संस्करण {{version}} उपलब्ध छ",
+        "failed": "अपडेट सर्भरमा पुग्न सकिएन",
+        "upToDate": "Ghostwriter अद्यावधिक छ",
+        "auto": "अपडेटहरू स्वतः जाँच गरिन्छ",
+        "manual": "स्वचालित जाँच बन्द छ",
+        "install": "अपडेट गर्नुहोस् र पुनः सुरु गर्नुहोस्"
       }
     },
     "dictionary": {

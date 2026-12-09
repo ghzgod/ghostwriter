@@ -68,6 +68,10 @@ pub(super) fn overlay_color() -> String {
     super::interface::DEFAULT_OVERLAY_COLOR.to_owned()
 }
 
+pub(super) fn app_icon_color() -> String {
+    super::interface::DEFAULT_APP_ICON_COLOR.to_owned()
+}
+
 pub(super) fn overlay_opacity() -> u8 {
     super::interface::DEFAULT_OVERLAY_OPACITY
 }

@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ 快捷键被 Secure Input 阻止",
     "language": "语言",
     "autoLanguage": "自动",
-    "otherLanguages": "其他语言"
+    "otherLanguages": "其他语言",
+    "updateTo": "更新到 {{version}}",
+    "downloadingUpdate": "正在下载更新…"
   },
   "splash": {
     "wordsWritten": "已写字数",
@@ -32,7 +34,9 @@
     "debug": "调试",
     "about": "关于",
     "dictionary": "Dictionary",
-    "currentModel": "当前模型"
+    "currentModel": "当前模型",
+    "updateAvailable": "有可用更新",
+    "updating": "正在更新…"
   },
   "onboarding": {
     "customModelDescription": "非官方支持",
@@ -412,6 +416,23 @@
           "macos": "低电量模式",
           "windows": "节能模式",
           "linux": "节能"
+        }
+      },
+      "appIcon": {
+        "title": "应用图标",
+        "descriptions": {
+          "mac": "此处及 Dock 中 Ghostwriter 图标的颜色。访达中仍保持灰色图标。",
+          "other": "此窗口中 Ghostwriter 图标的颜色。"
+        },
+        "custom": "自定义颜色",
+        "options": {
+          "graphite": "石墨",
+          "blue": "蓝色",
+          "black": "黑色",
+          "midnight": "午夜",
+          "forest": "森林",
+          "plum": "李子",
+          "paper": "纸白"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "发现问题了?",
         "description": "在 GitHub 上打开预填写的议题"
+      },
+      "softwareUpdate": {
+        "title": "软件更新",
+        "available": "版本 {{version}} 可用",
+        "failed": "无法连接更新服务器",
+        "upToDate": "Ghostwriter 已是最新版本",
+        "auto": "自动检查更新",
+        "manual": "自动检查已关闭",
+        "install": "更新并重启"
       }
     },
     "dictionary": {

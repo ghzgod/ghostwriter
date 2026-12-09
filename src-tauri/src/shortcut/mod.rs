@@ -975,10 +975,21 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
 #[tauri::command]
 #[specta::specta]
 pub fn change_overlay_color_setting(app: AppHandle, color: String) -> Result<(), String> {
-    let normalized = settings::normalize_overlay_color(&color)
+    let normalized = settings::normalize_hex_color(&color)
         .ok_or_else(|| format!("Invalid overlay color '{}', expected #rrggbb", color))?;
     let mut settings = settings::get_settings(&app);
     settings.overlay_color = normalized;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn change_app_icon_color_setting(app: AppHandle, color: String) -> Result<(), String> {
+    let normalized = settings::normalize_hex_color(&color)
+        .ok_or_else(|| format!("Invalid app icon color '{}', expected #rrggbb", color))?;
+    let mut settings = settings::get_settings(&app);
+    settings.app_icon_color = normalized;
     settings::write_settings(&app, settings);
     Ok(())
 }

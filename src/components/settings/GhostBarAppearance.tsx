@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 import { Slider } from "../ui/Slider";
+import { ColorSwatchPicker } from "../ui/ColorSwatchPicker";
 import { useSettings } from "../../hooks/useSettings";
 
 const DEFAULT_OPACITY = 94;
@@ -15,10 +16,6 @@ const PRESETS = [
   { id: "plum", color: "#2e1f36" },
   { id: "paper", color: "#f2f2f7" },
 ] as const;
-
-const SWATCH =
-  "relative size-5 flex-none cursor-pointer rounded-full border border-line-strong focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent has-disabled:cursor-not-allowed has-disabled:opacity-50 disabled:cursor-not-allowed disabled:opacity-50";
-const SELECTED = "outline-2 outline-solid outline-offset-2 outline-accent";
 
 /** The Ghost Bar's background color and opacity. */
 export const GhostBarAppearance: React.FC<SettingRowProps> = ({
@@ -35,26 +32,11 @@ export const GhostBarAppearance: React.FC<SettingRowProps> = ({
   ).toLowerCase();
   const opacity = getSetting("overlay_opacity") ?? DEFAULT_OPACITY;
   const busy = isUpdating("overlay_color");
-  const isCustom = !PRESETS.some((p) => p.color === color);
-  const customLabel = t("settings.advanced.overlay.color.custom");
-
-  // The native picker fires `input` on every drag; save only the final pick.
-  const pickerRef = useRef<HTMLInputElement>(null);
-  const savedColor = useRef(color);
-  savedColor.current = color;
-  useEffect(() => {
-    const picker = pickerRef.current;
-    if (!picker) return;
-    const commit = () => {
-      const next = picker.value.toLowerCase();
-      if (next !== savedColor.current) updateSetting("overlay_color", next);
-    };
-    picker.addEventListener("change", commit);
-    return () => picker.removeEventListener("change", commit);
-  }, [updateSetting]);
-  useEffect(() => {
-    if (pickerRef.current) pickerRef.current.value = color;
-  }, [color]);
+  const swatches = PRESETS.map(({ id, color: swatch }) => ({
+    id,
+    color: swatch,
+    label: t(`settings.advanced.overlay.color.options.${id}`),
+  }));
 
   return (
     <>
@@ -64,50 +46,14 @@ export const GhostBarAppearance: React.FC<SettingRowProps> = ({
         descriptionMode={descriptionMode}
         grouped={grouped}
       >
-        <div
-          role="group"
-          aria-label={t("settings.advanced.overlay.color.title")}
-          className="flex items-center gap-2"
-        >
-          {PRESETS.map(({ id, color: swatch }) => {
-            const name = t(`settings.advanced.overlay.color.options.${id}`);
-            const selected = color === swatch;
-            return (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={selected}
-                title={name}
-                aria-label={name}
-                disabled={busy}
-                onClick={() => updateSetting("overlay_color", swatch)}
-                className={`${SWATCH} ${selected ? SELECTED : ""}`}
-                style={{ backgroundColor: swatch }}
-              />
-            );
-          })}
-          <label
-            title={customLabel}
-            className={`${SWATCH} overflow-hidden ${isCustom ? SELECTED : ""}`}
-            style={
-              isCustom
-                ? { backgroundColor: color }
-                : {
-                    backgroundImage:
-                      "conic-gradient(#ff3b30, #ff9500, #ffcc00, #34c759, #5ac8fa, #007aff, #af52de, #ff3b30)",
-                  }
-            }
-          >
-            <input
-              ref={pickerRef}
-              type="color"
-              defaultValue={color}
-              aria-label={customLabel}
-              disabled={busy}
-              className="absolute inset-0 size-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
-            />
-          </label>
-        </div>
+        <ColorSwatchPicker
+          value={color}
+          swatches={swatches}
+          groupLabel={t("settings.advanced.overlay.color.title")}
+          customLabel={t("settings.advanced.overlay.color.custom")}
+          disabled={busy}
+          onChange={(next) => updateSetting("overlay_color", next)}
+        />
       </SettingContainer>
 
       <Slider

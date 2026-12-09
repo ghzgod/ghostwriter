@@ -1291,7 +1291,7 @@ fn gpu_device_accepts_strings_nulls_and_integers_but_nothing_else() {
 }
 
 #[test]
-fn overlay_color_accepts_only_six_digit_hex_and_lowercases_it() {
+fn hex_color_accepts_only_six_digit_hex_and_lowercases_it() {
     for (input, want) in [
         ("#1c1c1e", Some("#1c1c1e")),
         ("#F2F2F7", Some("#f2f2f7")),
@@ -1306,7 +1306,7 @@ fn overlay_color_accepts_only_six_digit_hex_and_lowercases_it() {
         ("red", None),
         ("#1c1c1\u{e9}", None),
     ] {
-        assert_eq!(normalize_overlay_color(input).as_deref(), want, "{input}");
+        assert_eq!(normalize_hex_color(input).as_deref(), want, "{input}");
     }
 }
 
@@ -1341,6 +1341,31 @@ fn a_bad_overlay_look_is_repaired_on_load() {
     assert!(updated);
     assert_eq!(settings.overlay_color, "#f2f2f7");
     assert_eq!(settings.overlay_opacity, 60);
+}
+
+#[test]
+fn the_app_icon_color_defaults_to_graphite() {
+    let settings: AppSettings = serde_json::from_value(json!({})).unwrap();
+    assert_eq!(settings.app_icon_color, "#2c2c2e");
+    assert_eq!(DEFAULT_APP_ICON_COLOR, "#2c2c2e");
+    assert_eq!(
+        get_default_settings().app_icon_color,
+        DEFAULT_APP_ICON_COLOR
+    );
+}
+
+#[test]
+fn an_invalid_app_icon_color_is_replaced_on_load() {
+    let mut stored = serde_json::to_value(get_default_settings()).unwrap();
+    stored["app_icon_color"] = json!("blue");
+    let (settings, updated) = seam_load(&stored);
+    assert!(updated);
+    assert_eq!(settings.app_icon_color, "#2c2c2e");
+
+    stored["app_icon_color"] = json!("#0A84FF");
+    let (settings, updated) = seam_load(&stored);
+    assert!(updated);
+    assert_eq!(settings.app_icon_color, "#0a84ff");
 }
 
 #[test]
