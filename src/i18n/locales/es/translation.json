@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Atajos bloqueados por Secure Input",
     "language": "Idioma",
     "autoLanguage": "Automático",
-    "otherLanguages": "Otros idiomas"
+    "otherLanguages": "Otros idiomas",
+    "updateTo": "Actualizar a {{version}}",
+    "downloadingUpdate": "Descargando actualización…"
   },
   "splash": {
     "wordsWritten": "Palabras escritas",
@@ -32,7 +34,9 @@
     "debug": "Depuración",
     "about": "Acerca de",
     "dictionary": "Dictionary",
-    "currentModel": "Modelo actual"
+    "currentModel": "Modelo actual",
+    "updateAvailable": "Actualización disponible",
+    "updating": "Actualizando…"
   },
   "onboarding": {
     "customModelDescription": "Sin soporte oficial",
@@ -412,6 +416,23 @@
           "macos": "Modo de bajo consumo",
           "windows": "Ahorro de energía",
           "linux": "Ahorro de energía"
+        }
+      },
+      "appIcon": {
+        "title": "Icono de la app",
+        "descriptions": {
+          "mac": "Color del icono de Ghostwriter aquí y en el Dock. El Finder mantiene el icono gris.",
+          "other": "Color del icono de Ghostwriter en esta ventana."
+        },
+        "custom": "Color personalizado",
+        "options": {
+          "graphite": "Grafito",
+          "blue": "Azul",
+          "black": "Negro",
+          "midnight": "Medianoche",
+          "forest": "Bosque",
+          "plum": "Ciruela",
+          "paper": "Papel"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "¿Encontraste un problema?",
         "description": "Abre una incidencia rellenada en GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Actualización de software",
+        "available": "La versión {{version}} está disponible",
+        "failed": "No se pudo conectar con el servidor de actualizaciones",
+        "upToDate": "Ghostwriter está actualizado",
+        "auto": "Las actualizaciones se buscan automáticamente",
+        "manual": "La búsqueda automática está desactivada",
+        "install": "Actualizar y reiniciar"
       }
     },
     "dictionary": {

@@ -2,6 +2,7 @@
   "bad_sound_theme_salvaged": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -230,6 +231,7 @@
   "chinese_traditional_alias_value": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -458,6 +460,7 @@
   "dictionary_and_asks": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "more",
@@ -729,6 +732,7 @@
   "empty_object": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -957,6 +961,7 @@
   "ghost_edit_binding_dropped": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -1178,6 +1183,7 @@
   "gpu_current_with_device": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -1406,6 +1412,7 @@
   "gpu_current_without_device": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -1634,6 +1641,7 @@
   "gpu_v1_positive_index": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -1862,6 +1870,7 @@
   "gpu_zero_index_schema_0": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -2090,6 +2099,7 @@
   "not_an_object_array": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -2318,6 +2328,7 @@
   "not_an_object_null": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -2546,6 +2557,7 @@
   "not_an_object_string": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -2774,6 +2786,7 @@
   "old_style_store": {
     "airpods_mode": false,
     "always_on_microphone": true,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": false,
     "ask_sensitivity": "balanced",
@@ -2928,6 +2941,7 @@
   "onboarding_from_model": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -3156,6 +3170,7 @@
   "overlay_none_to_style_none": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -3384,6 +3399,7 @@
   "overlay_notch_kept": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -3612,6 +3628,7 @@
   "overlay_top_to_live": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -3840,6 +3857,7 @@
   "paste_delay_schema_2": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -4068,6 +4086,7 @@
   "poisoned_bindings_salvaged": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -4296,6 +4315,7 @@
   "push_to_talk_false": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -4524,6 +4544,7 @@
   "push_to_talk_ignored_with_new_key": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -4752,6 +4773,7 @@
   "reliable_paste_schema_3": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "<locale>",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -4980,6 +5002,7 @@
   "retention_kept_when_present": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -5208,6 +5231,7 @@
   "retention_upgrade_week": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -5436,6 +5460,7 @@
   "schema_4_custom_blank_model": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -5601,6 +5626,7 @@
   "schema_4_custom_enabled": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -5768,6 +5794,7 @@
   "schema_4_days3": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -5935,6 +5962,7 @@
   "schema_4_history_limit_50": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -6102,6 +6130,7 @@
   "schema_4_openai_enabled": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -6269,6 +6298,7 @@
   "schema_4_openai_off_no_keys": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -6430,6 +6460,7 @@
   "schema_5_bad_cleanup_limit": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -6658,6 +6689,7 @@
   "spoken_already_chosen": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -6888,6 +6920,7 @@
   "spoken_as_transcribed_script": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -7116,6 +7149,7 @@
   "spoken_cantonese_traditional": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -7344,6 +7378,7 @@
   "spoken_de": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -7572,6 +7607,7 @@
   "spoken_en": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -7800,6 +7836,7 @@
   "spoken_fr_app_de": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "de",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -8028,6 +8065,7 @@
   "spoken_not_onboarded": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -8256,6 +8294,7 @@
   "spoken_simplified_script": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -8484,6 +8523,7 @@
   "spoken_traditional_script": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -8712,6 +8752,7 @@
   "spoken_zh_hans_intent": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -8940,6 +8981,7 @@
   "spoken_zh_hant_intent": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -9168,6 +9210,7 @@
   "unknown_extra_fields": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -9396,6 +9439,7 @@
   "unknown_extra_fields_on_old_store": {
     "airpods_mode": false,
     "always_on_microphone": true,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": false,
     "ask_sensitivity": "balanced",
@@ -9550,6 +9594,7 @@
   "whats_new_present": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",
@@ -9778,6 +9823,7 @@
   "wrong_types_salvaged": {
     "airpods_mode": false,
     "always_on_microphone": false,
+    "app_icon_color": "#2c2c2e",
     "app_language": "en",
     "append_trailing_space": true,
     "ask_sensitivity": "balanced",

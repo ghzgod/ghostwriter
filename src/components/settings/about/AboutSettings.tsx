@@ -9,6 +9,8 @@ import { AppDataDirectory } from "../AppDataDirectory";
 import { GhostIcon } from "../../icons/GhostIcon";
 import { LogDirectory } from "../debug";
 import { useBugReportStore } from "@/stores/bugReportStore";
+import { installStatusText, useUpdateStore } from "@/stores/updateStore";
+import { useSettings } from "@/hooks/useSettings";
 
 const GGML_LICENSE_URL = "https://github.com/ggml-org/ggml/blob/master/LICENSE";
 
@@ -16,6 +18,36 @@ export const AboutSettings: React.FC = () => {
   const { t } = useTranslation();
   const [version, setVersion] = useState("");
   const openBugReport = useBugReportStore((s) => s.setOpen);
+
+  const { settings, updateChecksLocked } = useSettings();
+  const {
+    isChecking,
+    updateAvailable,
+    newVersion,
+    isInstalling,
+    downloadProgress,
+    showUpToDate,
+    lastCheckFailed,
+  } = useUpdateStore();
+
+  const updateStatus = isInstalling
+    ? installStatusText(downloadProgress)
+    : isChecking
+      ? t("footer.checkingUpdates")
+      : updateAvailable
+        ? t("settings.about.softwareUpdate.available", {
+            version: newVersion,
+          })
+        : lastCheckFailed
+          ? t("settings.about.softwareUpdate.failed")
+          : showUpToDate
+            ? t("settings.about.softwareUpdate.upToDate")
+            : settings?.update_checks_enabled
+              ? t("settings.about.softwareUpdate.auto")
+              : t("settings.about.softwareUpdate.manual");
+  const showFailure =
+    !isInstalling && !isChecking && !updateAvailable && lastCheckFailed;
+  const downloading = isInstalling && downloadProgress > 0;
 
   useEffect(() => {
     const fetchVersion = async () => {
@@ -45,6 +77,52 @@ export const AboutSettings: React.FC = () => {
           {version && `${t("settings.about.version.title")} ${version}`}
         </span>
       </div>
+
+      {updateChecksLocked === false && (
+        <SettingsGroup>
+          <div data-testid="software-update">
+            <SettingContainer
+              title={t("settings.about.softwareUpdate.title")}
+              description={updateStatus}
+              descriptionMode="inline"
+              descriptionTone={showFailure ? "negative" : "default"}
+              detail={
+                downloading && (
+                  <progress
+                    value={downloadProgress}
+                    max={100}
+                    aria-label={updateStatus}
+                    className="mt-1.5 block h-1 w-[220px] [&::-webkit-progress-bar]:rounded-[2px] [&::-webkit-progress-bar]:bg-sep [&::-webkit-progress-value]:rounded-[2px] [&::-webkit-progress-value]:bg-accent"
+                  />
+                )
+              }
+              grouped={true}
+            >
+              {updateAvailable ? (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={isInstalling}
+                  onClick={() => useUpdateStore.getState().install()}
+                >
+                  {t("settings.about.softwareUpdate.install")}
+                </Button>
+              ) : (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  disabled={isChecking || isInstalling}
+                  onClick={() =>
+                    useUpdateStore.getState().check({ manual: true })
+                  }
+                >
+                  {t("footer.checkForUpdates")}
+                </Button>
+              )}
+            </SettingContainer>
+          </div>
+        </SettingsGroup>
+      )}
 
       <SettingsGroup>
         <AppDataDirectory grouped={true} />

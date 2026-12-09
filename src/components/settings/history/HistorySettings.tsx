@@ -21,12 +21,7 @@ import {
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { notify } from "@/stores/noticeStore";
-import {
-  commands,
-  events,
-  type HistoryEntry,
-  type HistoryUpdatePayload,
-} from "@/bindings";
+import { commands, type HistoryEntry } from "@/bindings";
 import { useCopied } from "@/hooks/useCopied";
 import { useHistoryFeed } from "@/hooks/useHistoryFeed";
 import { useSettings } from "@/hooks/useSettings";

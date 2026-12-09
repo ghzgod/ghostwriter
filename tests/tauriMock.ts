@@ -47,6 +47,7 @@ export const DEFAULT_SETTINGS = {
   overlay_position: "bottom",
   overlay_style: "minimal",
   overlay_color: "#1c1c1e",
+  app_icon_color: "#2c2c2e",
   overlay_opacity: 94,
   cancel_when_nothing_heard: true,
   silence_timeout_enabled: true,

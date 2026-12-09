@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Dreceres blocades per l'entrada segura",
     "language": "Llengua",
     "autoLanguage": "Automàtica",
-    "otherLanguages": "Altres llengües"
+    "otherLanguages": "Altres llengües",
+    "updateTo": "Actualitza a {{version}}",
+    "downloadingUpdate": "S'està baixant l'actualització…"
   },
   "splash": {
     "wordsWritten": "Paraules escrites",
@@ -32,7 +34,9 @@
     "debug": "Depuració",
     "about": "Quant a",
     "dictionary": "Dictionary",
-    "currentModel": "Model actual"
+    "currentModel": "Model actual",
+    "updateAvailable": "Actualització disponible",
+    "updating": "S'està actualitzant…"
   },
   "onboarding": {
     "customModelDescription": "Sense suport oficial",
@@ -412,6 +416,23 @@
           "macos": "Mode de baix consum",
           "windows": "Estalvi d'energia",
           "linux": "Estalvi d'energia"
+        }
+      },
+      "appIcon": {
+        "title": "Icona de l'aplicació",
+        "descriptions": {
+          "mac": "Color de la icona de Ghostwriter aquí i al Dock. El Finder conserva la icona grisa.",
+          "other": "Color de la icona de Ghostwriter en aquesta finestra."
+        },
+        "custom": "Color personalitzat",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Blau",
+          "black": "Negre",
+          "midnight": "Mitjanit",
+          "forest": "Bosc",
+          "plum": "Pruna",
+          "paper": "Paper"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Has trobat un problema?",
         "description": "Obre una incidència ja emplenada a GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Actualització del programari",
+        "available": "La versió {{version}} està disponible",
+        "failed": "No s’ha pogut connectar amb el servidor d’actualitzacions",
+        "upToDate": "Ghostwriter està actualitzat",
+        "auto": "Les actualitzacions es cerquen automàticament",
+        "manual": "La cerca automàtica està desactivada",
+        "install": "Actualitza i reinicia"
       }
     },
     "dictionary": {

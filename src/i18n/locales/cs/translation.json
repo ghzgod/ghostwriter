@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Zkratky blokuje Secure Input",
     "language": "Jazyk",
     "autoLanguage": "Automaticky",
-    "otherLanguages": "Další jazyky"
+    "otherLanguages": "Další jazyky",
+    "updateTo": "Aktualizovat na {{version}}",
+    "downloadingUpdate": "Stahování aktualizace…"
   },
   "splash": {
     "wordsWritten": "Napsaná slova",
@@ -32,7 +34,9 @@
     "debug": "Ladění",
     "about": "O aplikaci",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuální model"
+    "currentModel": "Aktuální model",
+    "updateAvailable": "Dostupná aktualizace",
+    "updating": "Aktualizace…"
   },
   "onboarding": {
     "customModelDescription": "Oficiálně nepodporováno",
@@ -412,6 +416,23 @@
           "macos": "Úsporný režim",
           "windows": "Spořič energie",
           "linux": "Úspora energie"
+        }
+      },
+      "appIcon": {
+        "title": "Ikona aplikace",
+        "descriptions": {
+          "mac": "Barva ikony Ghostwriter tady a v Docku. Finder si ponechá šedou ikonu.",
+          "other": "Barva ikony Ghostwriter v tomto okně."
+        },
+        "custom": "Vlastní barva",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Modrá",
+          "black": "Černá",
+          "midnight": "Půlnoční",
+          "forest": "Les",
+          "plum": "Švestka",
+          "paper": "Papír"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Narazili jste na problém?",
         "description": "Otevře předvyplněné hlášení na GitHubu"
+      },
+      "softwareUpdate": {
+        "title": "Aktualizace softwaru",
+        "available": "Verze {{version}} je k dispozici",
+        "failed": "Nelze se připojit k serveru aktualizací",
+        "upToDate": "Ghostwriter je aktuální",
+        "auto": "Aktualizace se kontrolují automaticky",
+        "manual": "Automatická kontrola je vypnutá",
+        "install": "Aktualizovat a restartovat"
       }
     },
     "dictionary": {

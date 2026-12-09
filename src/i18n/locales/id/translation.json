@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Pintasan diblokir oleh Secure Input",
     "language": "Bahasa",
     "autoLanguage": "Otomatis",
-    "otherLanguages": "Bahasa Lain"
+    "otherLanguages": "Bahasa Lain",
+    "updateTo": "Perbarui ke {{version}}",
+    "downloadingUpdate": "Mengunduh Pembaruan…"
   },
   "splash": {
     "wordsWritten": "Kata yang ditulis",
@@ -32,7 +34,9 @@
     "debug": "Debug",
     "about": "Tentang",
     "dictionary": "Dictionary",
-    "currentModel": "Model saat ini"
+    "currentModel": "Model saat ini",
+    "updateAvailable": "Pembaruan Tersedia",
+    "updating": "Memperbarui…"
   },
   "onboarding": {
     "customModelDescription": "Tidak didukung secara resmi",
@@ -412,6 +416,23 @@
           "macos": "Mode Daya Rendah",
           "windows": "Penghemat Energi",
           "linux": "Penghemat Daya"
+        }
+      },
+      "appIcon": {
+        "title": "Ikon Aplikasi",
+        "descriptions": {
+          "mac": "Warna ikon Ghostwriter di sini dan di Dock. Finder tetap memakai ikon abu-abu.",
+          "other": "Warna ikon Ghostwriter di jendela ini."
+        },
+        "custom": "Warna kustom",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Biru",
+          "black": "Hitam",
+          "midnight": "Tengah Malam",
+          "forest": "Hutan",
+          "plum": "Prem",
+          "paper": "Kertas"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Menemukan masalah?",
         "description": "Membuka isu yang sudah terisi di GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Pembaruan Perangkat Lunak",
+        "available": "Versi {{version}} tersedia",
+        "failed": "Tidak dapat menjangkau server pembaruan",
+        "upToDate": "Ghostwriter sudah terbaru",
+        "auto": "Pembaruan diperiksa secara otomatis",
+        "manual": "Pemeriksaan otomatis nonaktif",
+        "install": "Perbarui dan Mulai Ulang"
       }
     },
     "dictionary": {

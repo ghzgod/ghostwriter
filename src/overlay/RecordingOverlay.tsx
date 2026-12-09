@@ -36,6 +36,7 @@ import {
 } from "./overlayEdit";
 import {
   FLUSH_MS,
+  QUIET_SETTLE_MS,
   WordPacer,
   domHost,
   makeRealClock,
@@ -214,6 +215,8 @@ const RecordingOverlay: React.FC = () => {
   const [noticeWidth, setNoticeWidth] = useState<number>();
   const noticeProbeRef = useRef<HTMLSpanElement>(null);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  /** Settles the last word once the previews go quiet (a pause). */
+  const quietTimerRef = useRef<ReturnType<typeof setTimeout>>();
   // When the last mic-level arrived, to spot a stalled feed while recording.
   const lastLevelAtRef = useRef(0);
 
@@ -378,9 +381,17 @@ const RecordingOverlay: React.FC = () => {
         logDebug(
           `live text: words=${words.length} shown=${pacer.visible.length} waiting=${pacer.pending} head=${Math.round(pacer.head)}/${pacer.length}`,
         );
+        clearTimeout(quietTimerRef.current);
         if (document.hidden) pacer.flushNow();
         // Once recording has stopped this is the final text: show it at once.
         else if (phaseRef.current === "working") pacer.flushWithin(FLUSH_MS);
+        // A pause sends no more previews, so the last word would wait for
+        // the next one; show it once the previews have been quiet a moment.
+        else if (pacer.pending > 0 || pacer.visible.length < words.length)
+          quietTimerRef.current = setTimeout(
+            () => pacer.settleTail(),
+            QUIET_SETTLE_MS,
+          );
       });
 
       const unlistenPhase = await events.streamPhaseEvent.listen((event) => {
@@ -437,6 +448,7 @@ const RecordingOverlay: React.FC = () => {
       unlisteners.forEach((unlisten) => unlisten());
       clearTimeout(modelLoadTimerRef.current);
       clearTimeout(fadeTimerRef.current);
+      clearTimeout(quietTimerRef.current);
     };
   }, [pacer]);
 

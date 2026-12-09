@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Secure Input-ն արգելափակում է դյուրանցումները",
     "language": "Լեզու",
     "autoLanguage": "Ավտոմատ",
-    "otherLanguages": "Այլ լեզուներ"
+    "otherLanguages": "Այլ լեզուներ",
+    "updateTo": "Թարմացնել մինչև {{version}}",
+    "downloadingUpdate": "Թարմացումը ներբեռնվում է…"
   },
   "splash": {
     "wordsWritten": "Գրված բառեր",
@@ -32,7 +34,9 @@
     "debug": "Վրիպազերծում",
     "about": "Ծրագրի մասին",
     "dictionary": "Dictionary",
-    "currentModel": "Ընթացիկ մոդել"
+    "currentModel": "Ընթացիկ մոդել",
+    "updateAvailable": "Թարմացում հասանելի է",
+    "updating": "Թարմացվում է…"
   },
   "onboarding": {
     "customModelDescription": "Պաշտոնապես չի աջակցվում",
@@ -412,6 +416,23 @@
           "macos": "Ցածր սպառման ռեժիմ",
           "windows": "Էներգախնայում",
           "linux": "Էներգախնայում"
+        }
+      },
+      "appIcon": {
+        "title": "Հավելվածի պատկերակ",
+        "descriptions": {
+          "mac": "Ghostwriter-ի պատկերակի գույնն այստեղ և Dock-ում։ Finder-ը պահում է մոխրագույն պատկերակը։",
+          "other": "Ghostwriter-ի պատկերակի գույնը այս պատուհանում։"
+        },
+        "custom": "Սեփական գույն",
+        "options": {
+          "graphite": "Գրաֆիտ",
+          "blue": "Կապույտ",
+          "black": "Սև",
+          "midnight": "Կեսգիշեր",
+          "forest": "Անտառ",
+          "plum": "Սալորագույն",
+          "paper": "Թուղթ"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Խնդիր գտա՞ք",
         "description": "Բացում է նախապես լրացված հաղորդում GitHub-ում"
+      },
+      "softwareUpdate": {
+        "title": "Ծրագրի թարմացում",
+        "available": "{{version}} տարբերակը հասանելի է",
+        "failed": "Չհաջողվեց կապվել թարմացումների սերվերին",
+        "upToDate": "Ghostwriter-ը թարմ է",
+        "auto": "Թարմացումները ստուգվում են ինքնաշխատ",
+        "manual": "Ինքնաշխատ ստուգումն անջատված է",
+        "install": "Թարմացնել և վերագործարկել"
       }
     },
     "dictionary": {

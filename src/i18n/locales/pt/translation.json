@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Atalhos bloqueados pelo Secure Input",
     "language": "Idioma",
     "autoLanguage": "Automático",
-    "otherLanguages": "Outros idiomas"
+    "otherLanguages": "Outros idiomas",
+    "updateTo": "Atualizar para {{version}}",
+    "downloadingUpdate": "Baixando atualização…"
   },
   "splash": {
     "wordsWritten": "Palavras escritas",
@@ -32,7 +34,9 @@
     "debug": "Depuração",
     "about": "Sobre",
     "dictionary": "Dictionary",
-    "currentModel": "Modelo atual"
+    "currentModel": "Modelo atual",
+    "updateAvailable": "Atualização disponível",
+    "updating": "Atualizando…"
   },
   "onboarding": {
     "customModelDescription": "Não suportado oficialmente",
@@ -412,6 +416,23 @@
           "macos": "Modo de Pouca Energia",
           "windows": "Economia de Energia",
           "linux": "Economia de energia"
+        }
+      },
+      "appIcon": {
+        "title": "Ícone do app",
+        "descriptions": {
+          "mac": "Cor do ícone do Ghostwriter aqui e no Dock. O Finder mantém o ícone cinza.",
+          "other": "Cor do ícone do Ghostwriter nesta janela."
+        },
+        "custom": "Cor personalizada",
+        "options": {
+          "graphite": "Grafite",
+          "blue": "Azul",
+          "black": "Preto",
+          "midnight": "Meia-noite",
+          "forest": "Floresta",
+          "plum": "Ameixa",
+          "paper": "Papel"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Encontrou um problema?",
         "description": "Abre uma issue pré-preenchida no GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Atualização de software",
+        "available": "A versão {{version}} está disponível",
+        "failed": "Não foi possível acessar o servidor de atualizações",
+        "upToDate": "O Ghostwriter está atualizado",
+        "auto": "As atualizações são verificadas automaticamente",
+        "manual": "A verificação automática está desativada",
+        "install": "Atualizar e reiniciar"
       }
     },
     "dictionary": {

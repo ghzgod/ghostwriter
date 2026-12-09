@@ -133,6 +133,22 @@ async changeOverlayColorSetting(color: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async changeAppIconColorSetting(color: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_app_icon_color_setting", { color }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async setAppIcon(png: number[] | null) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("set_app_icon", { png }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeOverlayOpacitySetting(opacity: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_overlay_opacity_setting", { opacity }) };
@@ -1570,6 +1586,13 @@ async dismissOverlayNotice() : Promise<void> {
     await TAURI_INVOKE("dismiss_overlay_notice");
 },
 /**
+ * The window reports the update it is offering (or that it has none), so the
+ * menu gets its "Update to" line and the icon its blue dot.
+ */
+async setTrayUpdate(version: string | null, downloading: boolean) : Promise<void> {
+    await TAURI_INVOKE("set_tray_update", { version, downloading });
+},
+/**
  * The id of the latest dictation, so the overlay can tag its edits.
  */
 async getOverlaySession() : Promise<number> {
@@ -1888,6 +1911,10 @@ overlay_style?: OverlayStyle; overlay_position?: OverlayPosition;
  * placement ignores it and stays black.
  */
 overlay_color?: string; 
+/**
+ * Color of the app icon (in-app and macOS Dock), as lowercase `#rrggbb`.
+ */
+app_icon_color?: string; 
 /**
  * How opaque the Ghost Bar background is, in percent (40 to 100).
  */

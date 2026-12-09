@@ -156,7 +156,7 @@ export const TITLE_PATTERNS: RegExp[] = [
   /^modelSelector\.status\.[^.]+$/,
   /^settings\.dictionary\.askPosition[A-Za-z]*$/,
   /^sidebar\.[^.]+$/,
-  /^tray\.(settings|checkUpdates|copyLastTranscript|unloadModel|model|quit|cancel|language|autoLanguage|otherLanguages)$/,
+  /^tray\.(settings|checkUpdates|copyLastTranscript|unloadModel|model|quit|cancel|language|autoLanguage|otherLanguages|downloadingUpdate)$/,
   /^(settings|hfToken|bugReport|appLanguage|theme|whatsNew|hfLink)\..*\.(title|label|heading)$/,
   /^(settings|hfToken|bugReport|appLanguage|theme|whatsNew)\.(title|label|heading)$/,
 ];
@@ -164,6 +164,7 @@ export const TITLE_PATTERNS: RegExp[] = [
 /** Title Case class, by exact key (buttons, row labels, group titles, dialog titles). */
 export const TITLE_KEYS = new Set<string>([
   "settings.advanced.overlay.color.custom",
+  "settings.general.appIcon.custom",
   "splash.wordsWritten",
   "splash.timeSaved",
   "splash.version",
@@ -411,8 +412,11 @@ export const TITLE_KEYS = new Set<string>([
   "settings.postProcessing.prompts.cancel",
   "settings.postProcessing.api.model.refreshModels",
   "footer.updateTo",
+  "tray.updateTo",
   "footer.upToDate",
   "footer.checkForUpdates",
+  "settings.about.softwareUpdate.title",
+  "settings.about.softwareUpdate.install",
   "footer.updateFailed",
   "footer.portableUpdateTitle",
   "footer.portableUpdateButton",
@@ -594,7 +598,7 @@ function groupRows(flat: Record<string, string>, groupKey: string): string[] {
   const dot = groupKey.lastIndexOf(".");
   const parent = dot < 0 ? "" : groupKey.slice(0, dot);
   const rows: string[] = [];
-  for (const [k, v] of Object.entries(flat)) {
+  for (const k of Object.keys(flat)) {
     if (k === groupKey) continue;
     const rel = parent
       ? k.startsWith(`${parent}.`)

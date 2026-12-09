@@ -393,3 +393,8 @@ settings.dictionary.icons.rocket
 settings.advanced.silence.timeout.seconds
 settings.advanced.silence.timeout.minutes
 settings.advanced.silence.timeout.minutesSeconds
+settings.about.softwareUpdate.available
+settings.about.softwareUpdate.failed
+settings.about.softwareUpdate.upToDate
+settings.about.softwareUpdate.auto
+settings.about.softwareUpdate.manual

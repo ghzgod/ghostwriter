@@ -201,6 +201,8 @@ const settingUpdaters: {
   },
   overlay_style: (value) => commands.changeOverlayStyleSetting(value as string),
   overlay_color: (value) => commands.changeOverlayColorSetting(value as string),
+  app_icon_color: (value) =>
+    commands.changeAppIconColorSetting(value as string),
   overlay_opacity: (value) =>
     commands.changeOverlayOpacitySetting(value as number),
   cancel_when_nothing_heard: (value) =>
@@ -256,6 +258,23 @@ const settingUpdaters: {
   language_detection_window_secs: (value) =>
     commands.changeLanguageDetectionWindowSetting(value as number),
 };
+
+/** The settings with one shortcut's key combination changed; unchanged when the shortcut is unknown. */
+function withCurrentBinding(
+  settings: Settings,
+  id: string,
+  current: string,
+): Settings {
+  const existing = settings.bindings?.[id];
+  if (!existing) return settings;
+  return {
+    ...settings,
+    bindings: {
+      ...settings.bindings,
+      [id]: { ...existing, current_binding: current },
+    },
+  };
+}
 
 export const useSettingsStore = create<SettingsStore>()(
   subscribeWithSelector((set, get) => ({
@@ -424,16 +443,7 @@ export const useSettingsStore = create<SettingsStore>()(
         // Optimistic update
         set((state) => ({
           settings: state.settings
-            ? {
-                ...state.settings,
-                bindings: {
-                  ...state.settings.bindings,
-                  [id]: {
-                    ...state.settings.bindings?.[id]!,
-                    current_binding: binding,
-                  },
-                },
-              }
+            ? withCurrentBinding(state.settings, id, binding)
             : null,
         }));
 
@@ -455,16 +465,7 @@ export const useSettingsStore = create<SettingsStore>()(
         if (originalBinding && get().settings) {
           set((state) => ({
             settings: state.settings
-              ? {
-                  ...state.settings,
-                  bindings: {
-                    ...state.settings.bindings,
-                    [id]: {
-                      ...state.settings.bindings?.[id]!,
-                      current_binding: originalBinding,
-                    },
-                  },
-                }
+              ? withCurrentBinding(state.settings, id, originalBinding)
               : null,
           }));
         }

@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Kısayollar Secure Input tarafından engelleniyor",
     "language": "Dil",
     "autoLanguage": "Otomatik",
-    "otherLanguages": "Diğer Diller"
+    "otherLanguages": "Diğer Diller",
+    "updateTo": "{{version}} sürümüne güncelle",
+    "downloadingUpdate": "Güncelleme indiriliyor…"
   },
   "splash": {
     "wordsWritten": "Yazılan kelimeler",
@@ -32,7 +34,9 @@
     "debug": "Hata Ayıklama",
     "about": "Hakkında",
     "dictionary": "Dictionary",
-    "currentModel": "Geçerli model"
+    "currentModel": "Geçerli model",
+    "updateAvailable": "Güncelleme mevcut",
+    "updating": "Güncelleniyor…"
   },
   "onboarding": {
     "customModelDescription": "Resmi olarak desteklenmiyor",
@@ -412,6 +416,23 @@
           "macos": "Düşük Güç Modu",
           "windows": "Enerji Tasarrufu",
           "linux": "Güç Tasarrufu"
+        }
+      },
+      "appIcon": {
+        "title": "Uygulama Simgesi",
+        "descriptions": {
+          "mac": "Ghostwriter simgesinin burada ve Dock'taki rengi. Finder gri simgeyi korur.",
+          "other": "Ghostwriter simgesinin bu penceredeki rengi."
+        },
+        "custom": "Özel renk",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Mavi",
+          "black": "Siyah",
+          "midnight": "Gece Yarısı",
+          "forest": "Orman",
+          "plum": "Erik",
+          "paper": "Kağıt"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Bir sorun mu buldunuz?",
         "description": "GitHub'da önceden doldurulmuş bir konu açar"
+      },
+      "softwareUpdate": {
+        "title": "Yazılım Güncellemesi",
+        "available": "{{version}} sürümü mevcut",
+        "failed": "Güncelleme sunucusuna ulaşılamadı",
+        "upToDate": "Ghostwriter güncel",
+        "auto": "Güncellemeler otomatik olarak denetlenir",
+        "manual": "Otomatik denetim kapalı",
+        "install": "Güncelle ve Yeniden Başlat"
       }
     },
     "dictionary": {

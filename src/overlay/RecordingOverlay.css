@@ -469,6 +469,11 @@ button.xb:active {
   display: inline-block;
   width: 1.5px;
   height: 1.1em;
+  /* The caret is taller than some fonts' ascent (Arial, Liberation Sans), so
+     on its own it would make its line 1px taller and drop the words back when
+     it moves on. This margin keeps its layout box inside the line; it is
+     drawn at full height all the same. */
+  margin-block-start: -0.35em;
   translate: 0 2px;
   margin-inline-start: 1px;
   background: var(--ov-fg);

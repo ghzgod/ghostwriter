@@ -12,9 +12,9 @@ interface GhostProps {
 }
 
 /**
- * The app icon: a sheet ghost whose face is a five-bar voice waveform. Light
- * look is an accent tile with a white ghost; dark look a dark tile with an
- * accent waveform (`--icon-*` in theme.css).
+ * The app icon: a sheet ghost whose face is a five-bar voice waveform, on a
+ * tile. Tile and ghost follow the App Icon setting, the wave the accent
+ * (`--icon-*` in theme.css). `appIcon.ts` draws the same icon for the Dock.
  */
 export const GhostIcon: React.FC<GhostProps> = ({
   className,

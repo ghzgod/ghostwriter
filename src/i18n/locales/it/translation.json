@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Scorciatoie bloccate da Secure Input",
     "language": "Lingua",
     "autoLanguage": "Automatico",
-    "otherLanguages": "Altre lingue"
+    "otherLanguages": "Altre lingue",
+    "updateTo": "Aggiorna a {{version}}",
+    "downloadingUpdate": "Download aggiornamento…"
   },
   "splash": {
     "wordsWritten": "Parole scritte",
@@ -32,7 +34,9 @@
     "debug": "Debug",
     "about": "Informazioni",
     "dictionary": "Dictionary",
-    "currentModel": "Modello attuale"
+    "currentModel": "Modello attuale",
+    "updateAvailable": "Aggiornamento disponibile",
+    "updating": "Aggiornamento…"
   },
   "onboarding": {
     "customModelDescription": "Non ufficialmente supportato",
@@ -412,6 +416,23 @@
           "macos": "Modalità Risparmio Energia",
           "windows": "Risparmio energia",
           "linux": "Risparmio energetico"
+        }
+      },
+      "appIcon": {
+        "title": "Icona dell'app",
+        "descriptions": {
+          "mac": "Colore dell'icona di Ghostwriter qui e nel Dock. Il Finder mantiene l'icona grigia.",
+          "other": "Colore dell'icona di Ghostwriter in questa finestra."
+        },
+        "custom": "Colore personalizzato",
+        "options": {
+          "graphite": "Grafite",
+          "blue": "Blu",
+          "black": "Nero",
+          "midnight": "Mezzanotte",
+          "forest": "Foresta",
+          "plum": "Prugna",
+          "paper": "Carta"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Hai trovato un problema?",
         "description": "Apre una segnalazione precompilata su GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Aggiornamento software",
+        "available": "La versione {{version}} è disponibile",
+        "failed": "Impossibile raggiungere il server degli aggiornamenti",
+        "upToDate": "Ghostwriter è aggiornato",
+        "auto": "Gli aggiornamenti vengono cercati automaticamente",
+        "manual": "La ricerca automatica è disattivata",
+        "install": "Aggiorna e riavvia"
       }
     },
     "dictionary": {
