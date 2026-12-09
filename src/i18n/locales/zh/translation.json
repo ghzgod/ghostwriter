@@ -714,6 +714,13 @@
         "title": "移除语气词",
         "description": "即使 Ghost Edit 已关闭，也会去掉嗯、呃和重复的词"
       },
+      "restartRemoval": {
+        "title": "删除重说",
+        "description": "删除说到一半又重说的词:“if I didn’t, if I wouldn’t be”会变成“if I wouldn’t be”。仅限英语。",
+        "off": "关闭",
+        "careful": "明显重说",
+        "thorough": "所有重说"
+      },
       "chineseScript": {
         "title": "简繁转换",
         "description": "将普通话和粤语的转录结果输出为简体字，或台湾、香港通行的繁体字。其他语言保持不变。",

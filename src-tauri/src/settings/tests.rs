@@ -685,6 +685,7 @@ fn an_empty_object_parses_strictly_with_every_default() {
     );
     assert!(settings.audio_feedback);
     assert!(settings.filler_word_removal_enabled);
+    assert_eq!(settings.restart_removal, RestartRemoval::Careful);
     assert!(settings.long_form_chunking);
     assert_eq!(settings.history_retention, HistoryRetention::Month1);
     assert_eq!(settings.recording_retention, HistoryRetention::Last5);
@@ -852,6 +853,7 @@ fn enum_strings_and_helpers_match_the_recorded_output() {
         json!({
         "language_detection": ([LanguageDetectionMode::WhenNeeded, LanguageDetectionMode::Always].map(ser)),
         "close_match": ([CloseMatchMode::Off, CloseMatchMode::WhenUnsure, CloseMatchMode::Always].map(ser)),
+        "restart_removal": ([RestartRemoval::Off, RestartRemoval::Careful, RestartRemoval::Thorough].map(ser)),
         "alias_replace": ([AliasReplace::Always, AliasReplace::WhenUnsure].map(ser)),
         "alias_replace_for_explicit": alias_modes,
         "ask_sensitivity": ([AskSensitivity::Less, AskSensitivity::Balanced, AskSensitivity::More].map(ser)),
@@ -886,6 +888,7 @@ fn enum_strings_and_helpers_match_the_recorded_output() {
             "vad": ser(VadBackend::default()),
             "lang": ser(LanguageDetectionMode::default()),
             "match": ser(CloseMatchMode::default()),
+            "restart": ser(RestartRemoval::default()),
             "ask": ser(AskSensitivity::default()),
             "card_position": ser(UnsureCardPosition::default()),
             "runs_on": ser(CleanupRunsOn::default()),

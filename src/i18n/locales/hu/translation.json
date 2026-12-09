@@ -714,6 +714,13 @@
         "title": "Töltelékszavak eltávolítása",
         "description": "Kivágja az öö, hm és az ismételt szavakat, akkor is, ha a Ghost Edit ki van kapcsolva"
       },
+      "restartRemoval": {
+        "title": "Újrakezdések eltávolítása",
+        "description": "Törli azokat a szavakat, amelyeket megszakítottál és újra kimondtál: „if I didn’t, if I wouldn’t be” így lesz: „if I wouldn’t be”. Csak angolul.",
+        "off": "Ki",
+        "careful": "Egyértelmű újrakezdések",
+        "thorough": "Minden újrakezdés"
+      },
       "chineseScript": {
         "title": "Kínai írásmód",
         "description": "A mandarin és kantoni átiratokat egyszerűsített írásjegyekkel, vagy a Tajvanon, illetve Hongkongban használt hagyományos írásjegyekkel írja. Más nyelveket nem módosít.",

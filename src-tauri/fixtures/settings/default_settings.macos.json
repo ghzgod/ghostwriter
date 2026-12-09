@@ -196,6 +196,7 @@
   "power_saving": "auto",
   "recording_retention": "last_5",
   "reliable_paste": true,
+  "restart_removal": "careful",
   "selected_channel": null,
   "selected_language": "auto",
   "selected_microphone": null,

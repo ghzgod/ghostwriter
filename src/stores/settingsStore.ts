@@ -16,6 +16,7 @@ import type {
   DictionaryFolder,
   WordMeta,
   CloseMatchMode,
+  RestartRemoval,
   BlockedSwap,
   NumberFormat,
   AskSensitivity,
@@ -150,6 +151,8 @@ const settingUpdaters: {
     commands.updateDictionaryMeta(value as WordMeta[]),
   close_match_mode: (value) =>
     commands.changeCloseMatchModeSetting(value as CloseMatchMode),
+  restart_removal: (value) =>
+    commands.changeRestartRemovalSetting(value as RestartRemoval),
   mark_replaced_words: (value) =>
     commands.changeMarkReplacedWordsSetting(value as boolean),
   number_format: (value) =>

@@ -9,10 +9,13 @@ use super::outcome::panic_payload_message;
 use crate::audio_toolkit::{
     apply_custom_words, apply_spoken_marks, apply_term_spelling, apply_word_aliases,
     detect_output_language, format_numbers, normalize_transcription_output, remove_filler_words,
-    split_merged_words, unsure_word_flags, OutputLanguageEvidence, WordChange, WordConfidence,
+    remove_restarts, split_merged_words, unsure_word_flags, OutputLanguageEvidence, WordChange,
+    WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
-use crate::settings::{AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary};
+use crate::settings::{
+    AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval,
+};
 
 /// Post-processed text and every word the dictionary rewrote in it.
 pub(super) struct PostProcessed {
@@ -241,6 +244,17 @@ pub(super) fn post_process_transcription_text(
             &settings.custom_filler_words,
             settings.filler_word_removal_enabled,
         );
+        // A phrase said twice after a cut-off start. English only.
+        let text = if settings.restart_removal != RestartRemoval::Off
+            && cleanup
+                .number_language(&text, &evidence)
+                .as_deref()
+                .is_some_and(crate::languages::is_english)
+        {
+            remove_restarts(&text, settings.restart_removal)
+        } else {
+            text
+        };
         // Spoken numbers as digits, in the language the text is in.
         let number_language = cleanup.number_language(&text, &evidence);
         let text = match &number_language {

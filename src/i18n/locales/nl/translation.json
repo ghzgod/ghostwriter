@@ -714,6 +714,13 @@
         "title": "Opvulwoorden verwijderen",
         "description": "Haalt eh, uh en herhaalde woorden weg, ook als Ghost Edit uit staat"
       },
+      "restartRemoval": {
+        "title": "Herstarts verwijderen",
+        "description": "Verwijdert woorden die je afbrak en opnieuw zei: “if I didn’t, if I wouldn’t be” wordt “if I wouldn’t be”. Alleen Engels.",
+        "off": "Uit",
+        "careful": "Duidelijke herstarts",
+        "thorough": "Alle herstarts"
+      },
       "chineseScript": {
         "title": "Chinees schrift",
         "description": "Schrijft Mandarijnse en Kantonese transcripties in vereenvoudigde tekens, of in traditionele tekens zoals gebruikt in Taiwan of Hongkong. Andere talen blijven ongewijzigd.",

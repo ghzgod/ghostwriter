@@ -289,6 +289,7 @@
     "match": "when_unsure",
     "paste": "ctrl_v",
     "power": "any",
+    "restart": "careful",
     "runs_on": "built_in",
     "saving": "auto",
     "script": "as_transcribed",
@@ -616,6 +617,11 @@
       "models_endpoint": "/models",
       "supports_structured_output": false
     }
+  ],
+  "restart_removal": [
+    "off",
+    "careful",
+    "thorough"
   ],
   "schema_version": 8,
   "self_update": [

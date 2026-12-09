@@ -714,6 +714,13 @@
         "title": "フィラー語を削除",
         "description": "Ghost Edit がオフでも、えーと、あのー、言い直しを取り除きます"
       },
+      "restartRemoval": {
+        "title": "言い直しを削除",
+        "description": "途中でやめて言い直した部分を削除します:「if I didn’t, if I wouldn’t be」は「if I wouldn’t be」になります。英語のみ。",
+        "off": "オフ",
+        "careful": "明らかな言い直し",
+        "thorough": "すべての言い直し"
+      },
       "chineseScript": {
         "title": "中国語の表記",
         "description": "標準中国語と広東語の文字起こしを、簡体字、または台湾・香港で使われる繁体字で出力します。ほかの言語は変更されません。",

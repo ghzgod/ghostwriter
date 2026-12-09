@@ -8,7 +8,7 @@ use std::sync::OnceLock;
 use strsim::levenshtein;
 use transcribe_cpp::{Token, Word};
 
-use crate::settings::{AliasReplace, BlockedSwap, WordAlias};
+use crate::settings::{AliasReplace, BlockedSwap, RestartRemoval, WordAlias};
 
 /// Common English words (SCOWL size 50, see common_english_words.LICENSE).
 /// The fuzzy pass never replaces a run of these with a dictionary term.
@@ -1284,6 +1284,185 @@ pub fn remove_filler_words(
     }
 
     filtered
+}
+
+const RESTART_AUX: &[&str] = &[
+    "do",
+    "does",
+    "did",
+    "don't",
+    "doesn't",
+    "didn't",
+    "am",
+    "is",
+    "are",
+    "was",
+    "were",
+    "isn't",
+    "aren't",
+    "wasn't",
+    "weren't",
+    "be",
+    "been",
+    "being",
+    "have",
+    "has",
+    "had",
+    "haven't",
+    "hasn't",
+    "hadn't",
+    "will",
+    "would",
+    "won't",
+    "wouldn't",
+    "shall",
+    "should",
+    "shouldn't",
+    "can",
+    "could",
+    "can't",
+    "couldn't",
+    "may",
+    "might",
+    "must",
+    "mustn't",
+    "need",
+    "needs",
+    "gonna",
+    "wanna",
+    "gotta",
+];
+const RESTART_PRONOUNS: &[&str] = &[
+    "i", "you", "he", "she", "it", "we", "they", "me", "him", "her", "us", "them",
+];
+const RESTART_DETERMINERS: &[&str] = &[
+    "the", "a", "an", "this", "that", "these", "those", "my", "your", "his", "her", "its", "our",
+    "their", "some", "any", "no", "every", "each",
+];
+const RESTART_PREPOSITIONS: &[&str] = &[
+    "in", "on", "at", "to", "for", "from", "with", "by", "about", "of", "into", "onto", "over",
+    "under", "after", "before",
+];
+
+/// A word as compared for restarts: lowercase, edge punctuation stripped,
+/// curly apostrophes straightened.
+fn restart_key(word: &str) -> String {
+    word.trim_matches(|c: char| !(c.is_alphanumeric() || c == '_' || c == '\''))
+        .to_lowercase()
+        .replace('\u{2019}', "'")
+}
+
+/// The punctuation mark a word ends with, if any (a trailing line break is
+/// ignored).
+fn restart_trailing_mark(word: &str) -> Option<char> {
+    word.trim_end_matches('\n')
+        .chars()
+        .last()
+        .filter(|c| matches!(c, ',' | '.' | ';' | ':' | '!' | '?'))
+}
+
+fn restart_same_class(a: &str, b: &str) -> bool {
+    [
+        RESTART_AUX,
+        RESTART_PRONOUNS,
+        RESTART_DETERMINERS,
+        RESTART_PREPOSITIONS,
+    ]
+    .iter()
+    .any(|class| class.contains(&a) && class.contains(&b))
+}
+
+/// Deletes a phrase the speaker cut off and said again: "if I didn't, if I
+/// wouldn't be" becomes "if I wouldn't be". The abandoned try and its comma go;
+/// the second try stays. English only, so the caller decides when to run it.
+///
+/// A restart is a comma-ended run of up to six words (the abandoned try, A)
+/// followed by a retry (B, the words up to the next punctuation) that starts
+/// with the same two or more words. `Careful` also needs the abandoned tail to
+/// be at most two words, to swap one word for another of the same kind
+/// (auxiliary or modal, pronoun, determiner, preposition) and the retry to
+/// carry on for two more words, so lists and rhetorical repeats survive.
+/// `Thorough` drops that same-kind test but still keeps parallel lists (a retry
+/// that itself ends in a comma). All other text is left exactly as it was.
+pub fn remove_restarts(text: &str, mode: RestartRemoval) -> String {
+    if mode == RestartRemoval::Off || !text.contains(',') {
+        return text.to_string();
+    }
+    let mut words: Vec<String> = text.split(' ').map(String::from).collect();
+    let mut i = 0;
+    while i < words.len() {
+        if !(words[i].ends_with(',') && i + 1 < words.len()) {
+            i += 1;
+            continue;
+        }
+        let mut retry: Vec<String> = Vec::new();
+        let mut retry_end: Option<char> = None;
+        for word in &words[i + 1..] {
+            retry.push(restart_key(word));
+            if let Some(mark) = restart_trailing_mark(word) {
+                retry_end = Some(mark);
+                break;
+            }
+        }
+        let mut hit: Option<usize> = None;
+        for j in (i.saturating_sub(5)..=i).rev() {
+            if words[j..i]
+                .iter()
+                .any(|word| restart_trailing_mark(word).is_some())
+            {
+                break;
+            }
+            let tried: Vec<String> = words[j..=i].iter().map(|word| restart_key(word)).collect();
+            let mut shared = 0;
+            while shared < tried.len() && shared < retry.len() && tried[shared] == retry[shared] {
+                shared += 1;
+            }
+            let tail = tried.len() - shared;
+            // One shared pronoun, then a different auxiliary: "We should, we could".
+            if shared == 1
+                && tail == 1
+                && retry.len() > 2
+                && RESTART_PRONOUNS.contains(&tried[0].as_str())
+                && RESTART_AUX.contains(&tried[1].as_str())
+                && RESTART_AUX.contains(&retry[1].as_str())
+                && tried[1] != retry[1]
+            {
+                hit = Some(j);
+                continue;
+            }
+            if shared < 2 || tail > 2 || retry.len() - shared < 2 {
+                continue;
+            }
+            let wanted = match mode {
+                RestartRemoval::Careful => {
+                    tail == 0 || restart_same_class(&tried[shared], &retry[shared])
+                }
+                _ => retry_end != Some(','),
+            };
+            if wanted {
+                hit = Some(j);
+            }
+        }
+        let Some(start) = hit else {
+            i += 1;
+            continue;
+        };
+        let starts_sentence = start == 0
+            || matches!(
+                restart_trailing_mark(&words[start - 1]),
+                Some('.' | '!' | '?')
+            );
+        if starts_sentence {
+            let next = words[i + 1].clone();
+            let mut chars = next.chars();
+            if let Some(first) = chars.next() {
+                words[i + 1] = first.to_uppercase().chain(chars).collect();
+            }
+        }
+        words.drain(start..=i);
+        i = start;
+    }
+    words.join(" ")
 }
 
 /// Lead-ins skipped before looking at the first word of a sentence.
@@ -2783,5 +2962,169 @@ mod fragment_period_tests {
     fn a_trailing_space_stays_after_the_text() {
         assert_eq!(strip("Comfy UI. "), "Comfy UI ");
         assert_eq!(strip("I agree. "), "I agree. ");
+    }
+}
+
+#[cfg(test)]
+mod restart_removal_tests {
+    use super::remove_restarts;
+    use crate::settings::RestartRemoval::{Careful, Off, Thorough};
+
+    /// (input, careful output, thorough output)
+    const CASES: &[(&str, &str, &str)] = &[
+        (
+            "I wouldn't share it with you if I didn't, if I wouldn't be willing to accept the PR.",
+            "I wouldn't share it with you if I wouldn't be willing to accept the PR.",
+            "I wouldn't share it with you if I wouldn't be willing to accept the PR.",
+        ),
+        (
+            "If you can, if you want to come, that's great.",
+            "If you can, if you want to come, that's great.",
+            "If you can, if you want to come, that's great.",
+        ),
+        (
+            "I came, I saw, I conquered.",
+            "I came, I saw, I conquered.",
+            "I came, I saw, I conquered.",
+        ),
+        (
+            "Come on, come on, let's go.",
+            "Come on, come on, let's go.",
+            "Come on, come on, let's go.",
+        ),
+        (
+            "I was, I was going to call you.",
+            "I was going to call you.",
+            "I was going to call you.",
+        ),
+        (
+            "We should, we could try it tomorrow.",
+            "We could try it tomorrow.",
+            "We could try it tomorrow.",
+        ),
+        (
+            "Put it in the, in the top drawer.",
+            "Put it in the top drawer.",
+            "Put it in the top drawer.",
+        ),
+        (
+            "It's on the, it's on the left side.",
+            "It's on the left side.",
+            "It's on the left side.",
+        ),
+        (
+            "I think, I think that's right.",
+            "I think that's right.",
+            "I think that's right.",
+        ),
+        ("Yes, yes, yes.", "Yes, yes, yes.", "Yes, yes, yes."),
+        (
+            "For the kids, for the parents, for everyone.",
+            "For the kids, for the parents, for everyone.",
+            "For the kids, for the parents, for everyone.",
+        ),
+        (
+            "If it rains, if it snows, we stay home.",
+            "If it rains, if it snows, we stay home.",
+            "If it rains, if it snows, we stay home.",
+        ),
+        (
+            "I don't know, I don't care.",
+            "I don't know, I don't care.",
+            "I don't know, I don't care.",
+        ),
+        (
+            "You can, you should come with us.",
+            "You should come with us.",
+            "You should come with us.",
+        ),
+        (
+            "She said that, she said it twice.",
+            "She said that, she said it twice.",
+            "She said it twice.",
+        ),
+        (
+            "The more you know, the more you grow.",
+            "The more you know, the more you grow.",
+            "The more you know, the more you grow.",
+        ),
+        (
+            "We went to the, we went to the store yesterday.",
+            "We went to the store yesterday.",
+            "We went to the store yesterday.",
+        ),
+        (
+            "I love you, I love you so much.",
+            "I love you so much.",
+            "I love you so much.",
+        ),
+        (
+            "To be honest, to be fair, it was fine.",
+            "To be honest, to be fair, it was fine.",
+            "To be honest, to be fair, it was fine.",
+        ),
+        (
+            "Not now, not ever.",
+            "Not now, not ever.",
+            "Not now, not ever.",
+        ),
+        (
+            "Let me, let me check that for you.",
+            "Let me check that for you.",
+            "Let me check that for you.",
+        ),
+    ];
+
+    #[test]
+    fn careful_matches_every_case() {
+        for (input, careful, _) in CASES {
+            assert_eq!(remove_restarts(input, Careful), *careful, "{input}");
+        }
+    }
+
+    #[test]
+    fn thorough_matches_every_case() {
+        for (input, _, thorough) in CASES {
+            assert_eq!(remove_restarts(input, Thorough), *thorough, "{input}");
+        }
+    }
+
+    #[test]
+    fn off_returns_the_input_unchanged() {
+        for (input, _, _) in CASES {
+            assert_eq!(remove_restarts(input, Off), *input);
+        }
+    }
+
+    #[test]
+    fn text_without_a_comma_is_unchanged() {
+        let text = "I was I was going to call you.";
+        assert_eq!(remove_restarts(text, Careful), text);
+        assert_eq!(remove_restarts(text, Thorough), text);
+    }
+
+    #[test]
+    fn line_breaks_are_preserved() {
+        let text = "I was, I was going to call you.\nThanks.\nBye.";
+        assert_eq!(
+            remove_restarts(text, Careful),
+            "I was going to call you.\nThanks.\nBye."
+        );
+    }
+
+    #[test]
+    fn the_next_word_is_capitalized_when_the_cut_started_a_sentence() {
+        assert_eq!(
+            remove_restarts("Fine. we should, we could try it tomorrow.", Careful),
+            "Fine. We could try it tomorrow."
+        );
+    }
+
+    #[test]
+    fn curly_apostrophes_match_straight_ones() {
+        assert_eq!(
+            remove_restarts("It\u{2019}s on the, it's on the left side.", Careful),
+            "It's on the left side."
+        );
     }
 }
