@@ -53,6 +53,13 @@ export const VEL_TAU_S = 0.18;
 export const EDGE = 7;
 /** A throttled frame is treated as this long at most, so it does not burst. */
 export const MAX_DT_S = 0.05;
+/**
+ * With no newer preview for this long, the unsettled last word enters the
+ * text: the speaker paused, so no later word or agreeing preview will come to
+ * settle it. Previews arrive up to about a second apart mid-sentence (a slow
+ * decode), so a shorter wait would show half-heard words.
+ */
+export const QUIET_SETTLE_MS = 1000;
 /** The end of a dictation shows what is left within this long. */
 export const FLUSH_MS = 150;
 /** Leaves room for the frame that notices the flush is due. */
@@ -317,6 +324,19 @@ export class WordPacer {
       return;
     }
     this.flushDeadline = this.clock.now() + ms;
+    this.schedule();
+  }
+
+  /**
+   * Lets the unsettled last word in, flowing like any other: the preview went
+   * quiet, so nothing will come to settle it.
+   */
+  settleTail() {
+    if (!this.host) {
+      this.flushNow();
+      return;
+    }
+    this.settleAll();
     this.schedule();
   }
 

@@ -4,7 +4,7 @@
 use super::cleanup::{clamp_cleanup_time_limit, CleanupRunsOn};
 use super::engine::TranscribeAcceleratorSetting;
 use super::interface::{
-    clamp_overlay_opacity, clamp_silence_timeout_secs, normalize_overlay_color, OverlayStyle,
+    clamp_overlay_opacity, clamp_silence_timeout_secs, normalize_hex_color, OverlayStyle,
 };
 use super::output::ChineseScript;
 use super::providers::{self, ORIGINAL_PROMPT_TEXT};
@@ -106,6 +106,7 @@ pub(super) fn upgrade_in_place(settings: &mut AppSettings, raw: &Value) -> bool 
     run.overlay_style_from_position();
     run.recordings_follow_history();
     run.clamp_overlay_look();
+    run.clamp_app_icon_color();
     run.clamp_silence_timeout();
     run.touched
 }
@@ -412,7 +413,7 @@ impl Upgrade<'_> {
     /// default, a mixed-case one is lowercased, and the opacity is kept in
     /// range.
     fn clamp_overlay_look(&mut self) {
-        let color = normalize_overlay_color(&self.settings.overlay_color)
+        let color = normalize_hex_color(&self.settings.overlay_color)
             .unwrap_or_else(super::defaults::overlay_color);
         if color != self.settings.overlay_color {
             self.settings.overlay_color = color;
@@ -421,6 +422,17 @@ impl Upgrade<'_> {
         let opacity = clamp_overlay_opacity(self.settings.overlay_opacity);
         if opacity != self.settings.overlay_opacity {
             self.settings.overlay_opacity = opacity;
+            self.touched = true;
+        }
+    }
+
+    /// A stored app icon color that is not `#rrggbb` goes back to the default,
+    /// and a mixed-case one is lowercased.
+    fn clamp_app_icon_color(&mut self) {
+        let color = normalize_hex_color(&self.settings.app_icon_color)
+            .unwrap_or_else(super::defaults::app_icon_color);
+        if color != self.settings.app_icon_color {
+            self.settings.app_icon_color = color;
             self.touched = true;
         }
     }

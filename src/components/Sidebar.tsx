@@ -4,6 +4,7 @@ import {
   AudioWaveform,
   BookA,
   Bug,
+  CircleArrowDown,
   FileAudio,
   History,
   Info,
@@ -14,6 +15,7 @@ import {
 import { GhostIcon } from "./icons/GhostIcon";
 import ModelSelector from "./model-selector";
 import { useSettings } from "../hooks/useSettings";
+import { useUpdateStore } from "../stores/updateStore";
 import {
   GeneralSettings,
   AdvancedSettings,
@@ -122,10 +124,16 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const { t } = useTranslation();
   const { settings } = useSettings();
+  const updateAvailable = useUpdateStore((state) => state.updateAvailable);
+  const isInstalling = useUpdateStore((state) => state.isInstalling);
+  const showUpdateRow = updateAvailable || isInstalling;
+  const updateLabel = t(
+    isInstalling ? "sidebar.updating" : "sidebar.updateAvailable",
+  );
 
   const availableSections = Object.entries(SECTIONS_CONFIG)
     .filter(
-      ([_, config]) =>
+      ([, config]) =>
         !(config as SectionConfig).hidden && config.enabled(settings),
     )
     .map(([id, config]) => ({ id: id as SidebarSection, ...config }));
@@ -149,6 +157,29 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* eslint-disable-next-line i18next/no-literal-string */}
         <span>Ghostwriter</span>
       </button>
+      {showUpdateRow && (
+        <button
+          type="button"
+          aria-label={updateLabel}
+          className="mb-2 flex h-7 w-full cursor-pointer items-center gap-2 rounded-[5px] px-2 text-start text-text transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
+          onClick={() => onSectionChange("about")}
+        >
+          <span className="grid size-5 flex-none place-items-center text-accent">
+            <CircleArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <p className="truncate text-sm" title={updateLabel}>
+            {updateLabel}
+          </p>
+          {!isInstalling && (
+            <span
+              aria-hidden="true"
+              className="ms-auto box-border h-[18px] min-w-[18px] rounded-[9px] bg-rec px-[5px] text-center text-[11px] leading-[18px] font-semibold text-white tabular-nums"
+            >
+              1
+            </span>
+          )}
+        </button>
+      )}
       {availableSections.map((section) => {
         const Icon = section.icon;
         const isActive = activeSection === section.id;

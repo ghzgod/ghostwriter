@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Secure Input でショートカットがブロック中",
     "language": "言語",
     "autoLanguage": "自動",
-    "otherLanguages": "その他の言語"
+    "otherLanguages": "その他の言語",
+    "updateTo": "{{version}} にアップデート",
+    "downloadingUpdate": "アップデートをダウンロード中…"
   },
   "splash": {
     "wordsWritten": "書いた単語数",
@@ -32,7 +34,9 @@
     "debug": "デバッグ",
     "about": "概要",
     "dictionary": "Dictionary",
-    "currentModel": "現在のモデル"
+    "currentModel": "現在のモデル",
+    "updateAvailable": "アップデートあり",
+    "updating": "アップデート中…"
   },
   "onboarding": {
     "customModelDescription": "公式サポート対象外",
@@ -412,6 +416,23 @@
           "macos": "低電力モード",
           "windows": "省エネ機能",
           "linux": "省電力"
+        }
+      },
+      "appIcon": {
+        "title": "アプリアイコン",
+        "descriptions": {
+          "mac": "ここと Dock に表示される Ghostwriter のアイコンの色です。Finder ではグレーのアイコンのままです。",
+          "other": "このウインドウ内の Ghostwriter のアイコンの色です。"
+        },
+        "custom": "カスタムカラー",
+        "options": {
+          "graphite": "グラファイト",
+          "blue": "ブルー",
+          "black": "ブラック",
+          "midnight": "ミッドナイト",
+          "forest": "フォレスト",
+          "plum": "プラム",
+          "paper": "ペーパー"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "問題が見つかりましたか?",
         "description": "入力済みの Issue を GitHub で開きます"
+      },
+      "softwareUpdate": {
+        "title": "ソフトウェアアップデート",
+        "available": "バージョン {{version}} が利用可能です",
+        "failed": "アップデートサーバーに接続できませんでした",
+        "upToDate": "Ghostwriter は最新です",
+        "auto": "アップデートは自動的に確認されます",
+        "manual": "自動確認はオフです",
+        "install": "アップデートして再起動"
       }
     },
     "dictionary": {

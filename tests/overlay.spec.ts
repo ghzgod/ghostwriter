@@ -226,6 +226,25 @@ test.describe("recording overlay state machine", () => {
     await expect(page.locator(".paced")).toHaveText("hello there general");
   });
 
+  test("a pause shows the last word without waiting for more speech", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await emitTauriEvent(page, "recording-ready");
+    const sent = Date.now();
+    await emitTauriEvent(page, "stream-text-event", {
+      committed: "",
+      tentative: "what's up how you doing",
+    });
+    // The previews go quiet: nothing comes to settle "doing".
+    await expect(page.locator(".paced")).toHaveText("what's up how you");
+    await expect(page.locator(".paced")).toHaveText("what's up how you doing", {
+      timeout: 3000,
+    });
+    expect(Date.now() - sent).toBeGreaterThanOrEqual(500);
+  });
+
   test("live text is one colour, small, and never faded", async ({ page }) => {
     await openOverlay(page);
     await emitTauriEvent(page, "show-overlay", "streaming");

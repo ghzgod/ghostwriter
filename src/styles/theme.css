@@ -54,10 +54,11 @@
     0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 1px 1px rgba(0, 0, 0, 0.04);
   --light-hover-mix: 5%;
   --light-wall: linear-gradient(160deg, #c9d6df, #e9e4da);
-  /* App icon: light look is an accent tile, dark look a dark tile. */
-  --light-icon-tile: var(--accent);
-  --light-icon-ghost: #ffffff;
-  --light-icon-wave: color-mix(in oklab, var(--accent) 72%, #000);
+  /* App icon: one look in light and dark. Tile and ghost follow the App Icon
+     setting (set on the root by the app); the wave is the accent. */
+  --icon-tile: #2c2c2e;
+  --icon-ghost: #f5f5f7;
+  --icon-wave: var(--accent);
 
   --dark-canvas: #1c1c1e;
   --dark-sidebar: #252528;
@@ -88,9 +89,6 @@
   --dark-group-shadow: 0 0 0 1px var(--dark-sep);
   --dark-hover-mix: 7%;
   --dark-wall: linear-gradient(160deg, #1b2530, #2a2420);
-  --dark-icon-tile: #2c2c2e;
-  --dark-icon-ghost: #f5f5f7;
-  --dark-icon-wave: var(--accent);
 
   /* Same in light and dark */
   --on-accent: #ffffff;
@@ -126,9 +124,6 @@
   --switch-off-ring: var(--light-switch-off-ring);
   --hover-mix: var(--light-hover-mix);
   --wall: var(--light-wall);
-  --icon-tile: var(--light-icon-tile);
-  --icon-ghost: var(--light-icon-ghost);
-  --icon-wave: var(--light-icon-wave);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -161,9 +156,6 @@
     --switch-off-ring: var(--dark-switch-off-ring);
     --hover-mix: var(--dark-hover-mix);
     --wall: var(--dark-wall);
-    --icon-tile: var(--dark-icon-tile);
-    --icon-ghost: var(--dark-icon-ghost);
-    --icon-wave: var(--dark-icon-wave);
   }
 }
 
@@ -206,9 +198,6 @@
   --switch-off-ring: var(--light-switch-off-ring);
   --hover-mix: var(--light-hover-mix);
   --wall: var(--light-wall);
-  --icon-tile: var(--light-icon-tile);
-  --icon-ghost: var(--light-icon-ghost);
-  --icon-wave: var(--light-icon-wave);
 }
 
 :root[data-theme="dark"] {
@@ -240,9 +229,6 @@
   --switch-off-ring: var(--dark-switch-off-ring);
   --hover-mix: var(--dark-hover-mix);
   --wall: var(--dark-wall);
-  --icon-tile: var(--dark-icon-tile);
-  --icon-ghost: var(--dark-icon-ghost);
-  --icon-wave: var(--dark-icon-wave);
 }
 
 /* The accent is the operating system's, read live where the engine supports

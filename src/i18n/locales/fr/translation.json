@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Raccourcis bloqués par Secure Input",
     "language": "Langue",
     "autoLanguage": "Automatique",
-    "otherLanguages": "Autres langues"
+    "otherLanguages": "Autres langues",
+    "updateTo": "Mettre à jour vers {{version}}",
+    "downloadingUpdate": "Téléchargement de la mise à jour…"
   },
   "splash": {
     "wordsWritten": "Mots écrits",
@@ -32,7 +34,9 @@
     "debug": "Débogage",
     "about": "À propos",
     "dictionary": "Dictionary",
-    "currentModel": "Modèle actuel"
+    "currentModel": "Modèle actuel",
+    "updateAvailable": "Mise à jour disponible",
+    "updating": "Mise à jour…"
   },
   "onboarding": {
     "customModelDescription": "Non officiellement pris en charge",
@@ -412,6 +416,23 @@
           "macos": "Mode économie d'énergie",
           "windows": "Économiseur d'énergie",
           "linux": "Économie d'énergie"
+        }
+      },
+      "appIcon": {
+        "title": "Icône de l'app",
+        "descriptions": {
+          "mac": "Couleur de l'icône de Ghostwriter ici et dans le Dock. Le Finder garde l'icône grise.",
+          "other": "Couleur de l'icône de Ghostwriter dans cette fenêtre."
+        },
+        "custom": "Couleur personnalisée",
+        "options": {
+          "graphite": "Graphite",
+          "blue": "Bleu",
+          "black": "Noir",
+          "midnight": "Minuit",
+          "forest": "Forêt",
+          "plum": "Prune",
+          "paper": "Papier"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Un problème ?",
         "description": "Ouvre un ticket prérempli sur GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Mise à jour du logiciel",
+        "available": "La version {{version}} est disponible",
+        "failed": "Impossible de joindre le serveur de mises à jour",
+        "upToDate": "Ghostwriter est à jour",
+        "auto": "Les mises à jour sont recherchées automatiquement",
+        "manual": "La recherche automatique est désactivée",
+        "install": "Mettre à jour et redémarrer"
       }
     },
     "dictionary": {

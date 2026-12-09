@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Бързите клавиши са блокирани от Secure Input",
     "language": "Език",
     "autoLanguage": "Автоматично",
-    "otherLanguages": "Други езици"
+    "otherLanguages": "Други езици",
+    "updateTo": "Актуализиране до {{version}}",
+    "downloadingUpdate": "Изтегляне на актуализацията…"
   },
   "splash": {
     "wordsWritten": "Написани думи",
@@ -32,7 +34,9 @@
     "debug": "Отстраняване",
     "about": "За приложението",
     "dictionary": "Dictionary",
-    "currentModel": "Текущ модел"
+    "currentModel": "Текущ модел",
+    "updateAvailable": "Налична е актуализация",
+    "updating": "Актуализиране…"
   },
   "onboarding": {
     "customModelDescription": "Не се поддържа официално",
@@ -412,6 +416,23 @@
           "macos": "Режим на ниска консумация",
           "windows": "Икономия на енергия",
           "linux": "Икономия на енергия"
+        }
+      },
+      "appIcon": {
+        "title": "Икона на приложението",
+        "descriptions": {
+          "mac": "Цвят на иконата на Ghostwriter тук и в Dock. Finder запазва сивата икона.",
+          "other": "Цвят на иконата на Ghostwriter в този прозорец."
+        },
+        "custom": "Собствен цвят",
+        "options": {
+          "graphite": "Графит",
+          "blue": "Синьо",
+          "black": "Черно",
+          "midnight": "Среднощно синьо",
+          "forest": "Горско зелено",
+          "plum": "Сливов",
+          "paper": "Хартия"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Открихте проблем?",
         "description": "Отваря попълнен предварително сигнал в GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Актуализация на софтуера",
+        "available": "Версия {{version}} е налична",
+        "failed": "Сървърът за актуализации не е достъпен",
+        "upToDate": "Ghostwriter е актуален",
+        "auto": "Актуализациите се проверяват автоматично",
+        "manual": "Автоматичната проверка е изключена",
+        "install": "Актуализиране и рестартиране"
       }
     },
     "dictionary": {

@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Комбінації клавіш заблоковано Secure Input",
     "language": "Мова",
     "autoLanguage": "Авто",
-    "otherLanguages": "Інші мови"
+    "otherLanguages": "Інші мови",
+    "updateTo": "Оновити до {{version}}",
+    "downloadingUpdate": "Завантаження оновлення…"
   },
   "splash": {
     "wordsWritten": "Написано слів",
@@ -32,7 +34,9 @@
     "debug": "Дебаг",
     "about": "Інфо",
     "dictionary": "Dictionary",
-    "currentModel": "Поточна модель"
+    "currentModel": "Поточна модель",
+    "updateAvailable": "Доступне оновлення",
+    "updating": "Оновлення…"
   },
   "onboarding": {
     "customModelDescription": "Офіційно не підтримується",
@@ -412,6 +416,23 @@
           "macos": "Режим енергозбереження",
           "windows": "Енергозбереження",
           "linux": "Енергозбереження"
+        }
+      },
+      "appIcon": {
+        "title": "Значок застосунку",
+        "descriptions": {
+          "mac": "Колір значка Ghostwriter тут і в Dock. У Finder значок залишається сірим.",
+          "other": "Колір значка Ghostwriter у цьому вікні."
+        },
+        "custom": "Власний колір",
+        "options": {
+          "graphite": "Графіт",
+          "blue": "Синій",
+          "black": "Чорний",
+          "midnight": "Північ",
+          "forest": "Ліс",
+          "plum": "Слива",
+          "paper": "Папір"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Знайшли проблему?",
         "description": "Відкриває заповнене звернення на GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Оновлення ПЗ",
+        "available": "Доступна версія {{version}}",
+        "failed": "Не вдалося зв’язатися із сервером оновлень",
+        "upToDate": "Ghostwriter оновлено",
+        "auto": "Оновлення перевіряються автоматично",
+        "manual": "Автоматичну перевірку вимкнено",
+        "install": "Оновити й перезапустити"
       }
     },
     "dictionary": {

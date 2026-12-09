@@ -403,7 +403,8 @@ test.describe("live text pacing", () => {
       // motion there is no flow, so everything is.
       if (reduced) expect(await lastLetter()).toBe(1);
       else expect(await lastLetter()).toBeLessThan(1);
-      await page.clock.runFor(1500);
+      // Less than QUIET_SETTLE_MS, so the last word is still unsettled.
+      await page.clock.runFor(500);
       const revised = [...run(0, 5), "foxtrots", "golf"];
       await emitTauriEvent(page, "stream-text-event", asEvent(revised));
       await page.clock.runFor(32);
@@ -503,7 +504,8 @@ test.describe("live text pacing", () => {
       words: document.querySelectorAll(".paced .wt").length,
     }));
     expect(result.short).toBe(true);
-    expect(result.words).toBe(6);
+    // A second with no newer preview lets the tentative last word in too.
+    expect(result.words).toBe(7);
     expect(result.outside).toEqual([]);
   });
 
@@ -657,8 +659,9 @@ test.describe("live text pacing", () => {
         words: document.querySelectorAll(".paced .wt").length,
       };
     });
-    // The last word of the newest update has not settled yet.
-    expect(seen.words).toBe(U5.length - 1);
+    // The previews went quiet for over a second, so the last word of the
+    // newest update has entered the text too.
+    expect(seen.words).toBe(U5.length);
     expect(seen.longTasks.filter((d) => d > 50)).toEqual([]);
     // Words already on a line never move along it.
     expect(seen.moved).toEqual([]);

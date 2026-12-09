@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Skróty zablokowane przez Secure Input",
     "language": "Język",
     "autoLanguage": "Automatycznie",
-    "otherLanguages": "Inne języki"
+    "otherLanguages": "Inne języki",
+    "updateTo": "Zaktualizuj do {{version}}",
+    "downloadingUpdate": "Pobieranie aktualizacji…"
   },
   "splash": {
     "wordsWritten": "Napisane słowa",
@@ -32,7 +34,9 @@
     "debug": "Debugowanie",
     "about": "O programie",
     "dictionary": "Dictionary",
-    "currentModel": "Bieżący model"
+    "currentModel": "Bieżący model",
+    "updateAvailable": "Dostępna aktualizacja",
+    "updating": "Aktualizowanie…"
   },
   "onboarding": {
     "customModelDescription": "Nieoficjalnie wspierane",
@@ -412,6 +416,23 @@
           "macos": "Tryb niskiego zużycia energii",
           "windows": "Oszczędzanie energii",
           "linux": "Oszczędzanie energii"
+        }
+      },
+      "appIcon": {
+        "title": "Ikona aplikacji",
+        "descriptions": {
+          "mac": "Kolor ikony Ghostwriter tutaj i w Docku. Finder zachowuje szarą ikonę.",
+          "other": "Kolor ikony Ghostwriter w tym oknie."
+        },
+        "custom": "Własny kolor",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Niebieski",
+          "black": "Czarny",
+          "midnight": "Północ",
+          "forest": "Las",
+          "plum": "Śliwka",
+          "paper": "Papier"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Znalazłeś(-aś) problem?",
         "description": "Otwiera wstępnie wypełnione zgłoszenie na GitHubie"
+      },
+      "softwareUpdate": {
+        "title": "Aktualizacja oprogramowania",
+        "available": "Wersja {{version}} jest dostępna",
+        "failed": "Nie można połączyć się z serwerem aktualizacji",
+        "upToDate": "Ghostwriter jest aktualny",
+        "auto": "Aktualizacje są sprawdzane automatycznie",
+        "manual": "Automatyczne sprawdzanie jest wyłączone",
+        "install": "Zaktualizuj i uruchom ponownie"
       }
     },
     "dictionary": {

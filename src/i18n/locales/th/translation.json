@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ ปุ่มลัดถูกบล็อกโดย Secure Input",
     "language": "ภาษา",
     "autoLanguage": "อัตโนมัติ",
-    "otherLanguages": "ภาษาอื่น"
+    "otherLanguages": "ภาษาอื่น",
+    "updateTo": "อัปเดตเป็น {{version}}",
+    "downloadingUpdate": "กำลังดาวน์โหลดอัปเดต…"
   },
   "splash": {
     "wordsWritten": "คำที่เขียน",
@@ -32,7 +34,9 @@
     "debug": "ดีบัก",
     "about": "เกี่ยวกับ",
     "dictionary": "Dictionary",
-    "currentModel": "โมเดลปัจจุบัน"
+    "currentModel": "โมเดลปัจจุบัน",
+    "updateAvailable": "มีอัปเดตใหม่",
+    "updating": "กำลังอัปเดต…"
   },
   "onboarding": {
     "customModelDescription": "ไม่รองรับอย่างเป็นทางการ",
@@ -412,6 +416,23 @@
           "macos": "โหมดพลังงานต่ำ",
           "windows": "ตัวประหยัดพลังงาน",
           "linux": "ประหยัดพลังงาน"
+        }
+      },
+      "appIcon": {
+        "title": "ไอคอนแอป",
+        "descriptions": {
+          "mac": "สีของไอคอน Ghostwriter ที่นี่และใน Dock ส่วน Finder ยังคงใช้ไอคอนสีเทา",
+          "other": "สีของไอคอน Ghostwriter ในหน้าต่างนี้"
+        },
+        "custom": "สีกำหนดเอง",
+        "options": {
+          "graphite": "แกรไฟต์",
+          "blue": "น้ำเงิน",
+          "black": "ดำ",
+          "midnight": "เที่ยงคืน",
+          "forest": "ป่า",
+          "plum": "ลูกพลัม",
+          "paper": "กระดาษ"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "พบปัญหาหรือไม่",
         "description": "เปิด Issue ที่กรอกไว้ล่วงหน้าบน GitHub"
+      },
+      "softwareUpdate": {
+        "title": "การอัปเดตซอฟต์แวร์",
+        "available": "มีเวอร์ชัน {{version}} พร้อมใช้งาน",
+        "failed": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์อัปเดตได้",
+        "upToDate": "Ghostwriter เป็นเวอร์ชันล่าสุดแล้ว",
+        "auto": "ตรวจสอบการอัปเดตโดยอัตโนมัติ",
+        "manual": "การตรวจสอบอัตโนมัติปิดอยู่",
+        "install": "อัปเดตและเริ่มใหม่"
       }
     },
     "dictionary": {

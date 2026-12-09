@@ -25,7 +25,10 @@ interface SettingContainerProps {
    */
   control?: "fixed" | "free";
   /** A live state shown as a small glyph right after the title, such as the power source. It explains itself on hover. */
-  status?: React.ReactNode;
+  status?: React.ReactNode /** "negative" shows an inline description as an error. */;
+  descriptionTone?: "default" | "negative";
+  /** Shown under an inline description, such as a progress bar. */
+  detail?: React.ReactNode;
 }
 
 /** True inside a row's trailing control, where push buttons share widths. */
@@ -67,6 +70,8 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   grow = false,
   control = "fixed",
   status,
+  descriptionTone = "default",
+  detail,
 }) => {
   const info = (
     <span className="ms-1.5 inline-flex align-middle opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
@@ -96,8 +101,13 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
       )}
       {descriptionMode === "tooltip" && info}
       {descriptionMode === "inline" && description && (
-        <p className="mt-0.5 text-xs text-text2">{description}</p>
+        <p
+          className={`mt-0.5 text-xs ${descriptionTone === "negative" ? "text-neg" : "text-text2"}`}
+        >
+          {description}
+        </p>
       )}
+      {detail}
     </div>
   );
 

@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ الاختصارات محجوبة بواسطة Secure Input",
     "language": "اللغة",
     "autoLanguage": "تلقائي",
-    "otherLanguages": "لغات أخرى"
+    "otherLanguages": "لغات أخرى",
+    "updateTo": "التحديث إلى {{version}}",
+    "downloadingUpdate": "جارٍ تنزيل التحديث…"
   },
   "splash": {
     "wordsWritten": "الكلمات المكتوبة",
@@ -32,7 +34,9 @@
     "debug": "تصحيح الأخطاء",
     "about": "حول",
     "dictionary": "Dictionary",
-    "currentModel": "النموذج الحالي"
+    "currentModel": "النموذج الحالي",
+    "updateAvailable": "يتوفر تحديث",
+    "updating": "جارٍ التحديث…"
   },
   "onboarding": {
     "customModelDescription": "غير مدعوم رسميًا",
@@ -412,6 +416,23 @@
           "macos": "وضع الطاقة المنخفضة",
           "windows": "توفير الطاقة",
           "linux": "توفير الطاقة"
+        }
+      },
+      "appIcon": {
+        "title": "أيقونة التطبيق",
+        "descriptions": {
+          "mac": "لون أيقونة Ghostwriter هنا وفي Dock. يحتفظ Finder بالأيقونة الرمادية.",
+          "other": "لون أيقونة Ghostwriter في هذه النافذة."
+        },
+        "custom": "لون مخصص",
+        "options": {
+          "graphite": "جرافيت",
+          "blue": "أزرق",
+          "black": "أسود",
+          "midnight": "أزرق منتصف الليل",
+          "forest": "أخضر الغابة",
+          "plum": "برقوقي",
+          "paper": "ورقي"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "هل وجدت مشكلة؟",
         "description": "يفتح بلاغًا معبأً مسبقًا على GitHub"
+      },
+      "softwareUpdate": {
+        "title": "تحديث البرنامج",
+        "available": "الإصدار {{version}} متاح",
+        "failed": "تعذر الوصول إلى خادم التحديثات",
+        "upToDate": "Ghostwriter محدّث",
+        "auto": "يتم البحث عن التحديثات تلقائيًا",
+        "manual": "البحث التلقائي متوقف",
+        "install": "تحديث وإعادة التشغيل"
       }
     },
     "dictionary": {

@@ -10,7 +10,6 @@ mod cleanup;
 pub mod cli;
 mod clipboard;
 mod commands;
-#[cfg(target_os = "macos")]
 mod dock_icon;
 pub mod engine_supervisor;
 mod helpers;
@@ -271,7 +270,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     let initial_theme = tray::get_current_theme(app_handle);
 
     // Choose the appropriate initial icon based on theme
-    let initial_icon_path = tray::get_icon_path(initial_theme, tray::TrayIconState::Idle, false);
+    let initial_icon_path =
+        tray::get_icon_path(initial_theme, tray::TrayIconState::Idle, false, false);
 
     let mut tray_builder = TrayIconBuilder::with_id("ghostwriter")
         .icon(
@@ -336,6 +336,13 @@ fn initialize_core_logic(app_handle: &AppHandle) {
             }
             "notice" => {
                 show_main_window(app);
+            }
+            "install_update" => {
+                let settings = settings::get_settings(app);
+                if settings::update_checks_effectively_enabled(&settings) {
+                    show_main_window(app);
+                    let _ = app.emit("install-update", ());
+                }
             }
             "check_updates" => {
                 let settings = settings::get_settings(app);
@@ -716,6 +723,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::change_overlay_position_setting,
             shortcut::change_overlay_style_setting,
             shortcut::change_overlay_color_setting,
+            shortcut::change_app_icon_color_setting,
+            dock_icon::set_app_icon,
             shortcut::change_overlay_opacity_setting,
             shortcut::change_cancel_when_nothing_heard_setting,
             shortcut::change_silence_timeout_enabled_setting,
@@ -888,6 +897,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             notices::get_active_notices,
             notices::dismiss_notice,
             notices::dismiss_overlay_notice,
+            tray::set_tray_update,
             overlay::get_overlay_session,
             overlay::set_overlay_edit,
             overlay::has_notch,
@@ -1250,8 +1260,7 @@ pub fn run(cli_args: CliArgs) {
                 tray::set_tray_visibility(&app_handle, false);
             }
 
-            // Dock icon follows the system light/dark appearance.
-            #[cfg(target_os = "macos")]
+            // A custom app icon color shows in the Dock before the webview loads.
             dock_icon::init(&app_handle);
 
             // Show main window only if not starting hidden.
@@ -1309,8 +1318,6 @@ pub fn run(cli_args: CliArgs) {
                 log::info!("Theme changed to: {:?}", theme);
                 // Re-apply the current tray state with the new theme's icon set
                 utils::refresh_tray_icon(window.app_handle());
-                #[cfg(target_os = "macos")]
-                dock_icon::refresh(window.app_handle());
             }
             _ => {}
         })

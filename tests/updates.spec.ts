@@ -1,5 +1,11 @@
 import { test, expect, type Page } from "@playwright/test";
-import { collectErrors, installTauriMock, tauriCalls } from "./tauriMock";
+import {
+  collectErrors,
+  emitTauriEvent,
+  installTauriMock,
+  tauriCalls,
+  waitForListener,
+} from "./tauriMock";
 
 const UPDATE = {
   rid: 7,
@@ -153,5 +159,158 @@ test.describe("updates in the footer", () => {
     expect(
       (await tauriCalls(page)).some((c) => c.cmd === "plugin:process|restart"),
     ).toBe(false);
+  });
+});
+
+const openAbout = async (page: Page) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "About" }).first().click();
+  return page.getByTestId("software-update");
+};
+
+test.describe("updates on the About page", () => {
+  test("Check for Updates says Ghostwriter is up to date", async ({ page }) => {
+    await installTauriMock(page, { settings: { update_checks_enabled: true } });
+    const row = await openAbout(page);
+    await expect(
+      row.getByText("Updates are checked automatically"),
+    ).toBeVisible();
+    await row.getByRole("button", { name: "Check for Updates" }).click();
+    await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
+  });
+
+  test("an available update installs from the row", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await controlDownload(page);
+    const row = await openAbout(page);
+    await expect(row.getByText("Version 2.0.1 is available")).toBeVisible();
+    await row.getByRole("button", { name: "Update and Restart" }).click();
+    await expect(footer(page).getByText(/Downloading…/)).toBeVisible();
+  });
+
+  test("a failed check says the server could not be reached", async ({
+    page,
+  }) => {
+    await installTauriMock(page, { settings: { update_checks_enabled: true } });
+    await page.addInitScript(() => {
+      const w = window as unknown as Record<string, unknown>;
+      const internals = w.__TAURI_INTERNALS__ as {
+        invoke: (
+          cmd: string,
+          args?: Record<string, unknown>,
+        ) => Promise<unknown>;
+      };
+      const mocked = internals.invoke;
+      internals.invoke = (cmd, args) =>
+        cmd === "plugin:updater|check"
+          ? Promise.reject("update endpoint did not respond")
+          : mocked(cmd, args);
+    });
+    const row = await openAbout(page);
+    await row.getByRole("button", { name: "Check for Updates" }).click();
+    await expect(
+      row.getByText("Couldn't reach the update server"),
+    ).toBeVisible();
+  });
+
+  test("a click checks even when automatic checks are off", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: false },
+    });
+    const row = await openAbout(page);
+    await expect(row.getByText("Automatic checks are off")).toBeVisible();
+    const checked = async () =>
+      (await tauriCalls(page)).some((c) => c.cmd === "plugin:updater|check");
+    expect(await checked()).toBe(false);
+    await row.getByRole("button", { name: "Check for Updates" }).click();
+    await expect.poll(checked).toBe(true);
+    await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
+  });
+});
+
+const sidebar = (page: Page) => page.locator("nav.sidebar");
+
+const trayUpdateCalls = async (page: Page) =>
+  (await tauriCalls(page))
+    .filter((c) => c.cmd === "set_tray_update")
+    .map((c) => c.args as { version: string | null; downloading: boolean });
+
+test.describe("update alerts in the sidebar and the menu bar", () => {
+  test("the sidebar row opens About, which offers the version", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await page.goto("/");
+
+    const row = sidebar(page).getByRole("button", { name: "Update Available" });
+    await expect(row).toBeVisible();
+    await expect(row.getByText("1", { exact: true })).toBeVisible();
+    await row.click();
+    await expect(page.getByText("Version 2.0.1 is available")).toBeVisible();
+    // It is a shortcut, never the selected section.
+    await expect(row).not.toHaveAttribute("aria-current", "page");
+  });
+
+  test("the tray is told about the offer", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await page.goto("/");
+    await expect(
+      sidebar(page).getByRole("button", { name: "Update Available" }),
+    ).toBeVisible();
+    await expect
+      .poll(async () => (await trayUpdateCalls(page)).at(-1))
+      .toEqual({ version: "2.0.1", downloading: false });
+  });
+
+  test("the menu bar item starts the download", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+    await expect(
+      sidebar(page).getByRole("button", { name: "Update Available" }),
+    ).toBeVisible();
+    await waitForListener(page, "install-update");
+
+    await emitTauriEvent(page, "install-update");
+
+    await expect(footer(page).getByText(/Downloading…\s+40%/)).toBeVisible();
+    const updating = sidebar(page).getByRole("button", { name: "Updating…" });
+    await expect(updating).toBeVisible();
+    await expect(updating.getByText("1", { exact: true })).toHaveCount(0);
+    await expect
+      .poll(async () => (await trayUpdateCalls(page)).at(-1))
+      .toEqual({ version: "2.0.1", downloading: true });
+  });
+
+  test("nothing shows when there is no update", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": null },
+    });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "General" })).toBeVisible();
+    await expect(
+      sidebar(page).getByRole("button", { name: /Update/ }),
+    ).toHaveCount(0);
+    await expect
+      .poll(async () => (await trayUpdateCalls(page)).length)
+      .toBeGreaterThan(0);
+    expect((await trayUpdateCalls(page)).every((c) => c.version === null)).toBe(
+      true,
+    );
   });
 });

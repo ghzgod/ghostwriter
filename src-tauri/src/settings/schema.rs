@@ -317,6 +317,9 @@ pub struct AppSettings {
     /// placement ignores it and stays black.
     #[serde(default = "defaults::overlay_color")]
     pub overlay_color: String,
+    /// Color of the app icon (in-app and macOS Dock), as lowercase `#rrggbb`.
+    #[serde(default = "defaults::app_icon_color")]
+    pub app_icon_color: String,
     /// How opaque the Ghost Bar background is, in percent (40 to 100).
     #[serde(default = "defaults::overlay_opacity")]
     pub overlay_opacity: u8,
@@ -450,6 +453,7 @@ impl AppSettings {
             overlay_style: defaults::overlay_look(),
             overlay_position: defaults::overlay_edge(),
             overlay_color: defaults::overlay_color(),
+            app_icon_color: defaults::app_icon_color(),
             overlay_opacity: defaults::overlay_opacity(),
             theme: defaults::system_theme(),
             show_tray_icon: true,

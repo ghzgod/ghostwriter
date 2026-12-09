@@ -94,6 +94,9 @@ pub enum OverlayStyle {
 /// The Ghost Bar background when none is chosen.
 pub const DEFAULT_OVERLAY_COLOR: &str = "#1c1c1e";
 
+/// The app icon color (graphite), when none is chosen.
+pub const DEFAULT_APP_ICON_COLOR: &str = "#2c2c2e";
+
 /// The Ghost Bar opacity, in percent, when none is chosen.
 pub const DEFAULT_OVERLAY_OPACITY: u8 = 94;
 
@@ -101,7 +104,7 @@ pub const DEFAULT_OVERLAY_OPACITY: u8 = 94;
 pub const MIN_OVERLAY_OPACITY: u8 = 40;
 
 /// A `#rrggbb` color (any case) as lowercase `#rrggbb`; anything else is None.
-pub fn normalize_overlay_color(color: &str) -> Option<String> {
+pub fn normalize_hex_color(color: &str) -> Option<String> {
     let hex = color.strip_prefix('#')?;
     if hex.len() == 6 && hex.bytes().all(|b| b.is_ascii_hexdigit()) {
         Some(format!("#{}", hex.to_ascii_lowercase()))

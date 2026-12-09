@@ -745,6 +745,7 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
         {
             Ok(panel) => {
                 if let Some(window) = app_handle.get_webview_window("recording_overlay") {
+                    prevent_activation(&window);
                     watch_overlay_moves(&window);
                 }
                 panel.hide();
@@ -753,6 +754,40 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
                 log::error!("Failed to create recording overlay panel: {}", e);
             }
         }
+    }
+}
+
+/// Tells the window server the panel never activates Ghostwriter.
+///
+/// The panel is converted from an ordinary window (`object_setClass`), which
+/// skips NSPanel's init, where AppKit sets that tag for a non-activating panel;
+/// `setStyleMask:` does not sync it. Without the tag, while Ghostwriter has a
+/// Dock icon (its window is open), macOS treats the pill as an ordinary app
+/// window and keeps it off another app's full-screen Space. The selector is
+/// private, so it is skipped when AppKit lacks it. Same fix as
+/// https://github.com/ahkohd/tauri-nspanel/pull/139
+#[cfg(target_os = "macos")]
+fn prevent_activation(window: &tauri::webview::WebviewWindow) {
+    use objc2::{msg_send, sel};
+    let applied = with_ns_window(window, |ns_window| {
+        let selector = sel!(_setPreventsActivation:);
+        // SAFETY: called on the main thread during setup with the live panel;
+        // the private method is only sent after the panel says it has it, and
+        // it takes one BOOL and returns nothing.
+        unsafe {
+            let responds: bool = msg_send![ns_window, respondsToSelector: selector];
+            if responds {
+                let _: () = msg_send![ns_window, _setPreventsActivation: true];
+            }
+            responds
+        }
+    });
+    match applied {
+        Some(true) => log::debug!("overlay: panel set to never activate the app"),
+        Some(false) => log::warn!(
+            "overlay: AppKit has no _setPreventsActivation:, the pill may not show over full-screen apps"
+        ),
+        None => log::error!("Failed to reach the overlay panel"),
     }
 }
 
