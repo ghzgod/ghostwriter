@@ -714,6 +714,13 @@
         "title": "Usuń wyrazy wypełniające",
         "description": "Usuwa yyy, eee i powtórzone słowa, nawet gdy Ghost Edit jest wyłączony"
       },
+      "restartRemoval": {
+        "title": "Usuń powtórzone początki",
+        "description": "Usuwa słowa, które urwałeś i powiedziałeś ponownie: „if I didn’t, if I wouldn’t be” zmienia się w „if I wouldn’t be”. Tylko angielski.",
+        "off": "Wyłączone",
+        "careful": "Wyraźne powtórzenia",
+        "thorough": "Wszystkie powtórzenia"
+      },
       "chineseScript": {
         "title": "Pismo chińskie",
         "description": "Zapisuje transkrypcje w języku mandaryńskim i kantońskim znakami uproszczonymi albo tradycyjnymi, w odmianie używanej na Tajwanie lub w Hongkongu. Inne języki pozostają bez zmian.",

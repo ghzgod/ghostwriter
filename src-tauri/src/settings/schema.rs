@@ -10,7 +10,7 @@ use super::cleanup::{
 };
 use super::dictionary::{
     AskSensitivity, BlockedSwap, CardSpot, CloseMatchMode, CustomMark, DictionaryFolder,
-    NumberFormat, UnsureCardPosition, WordAlias, WordMeta,
+    NumberFormat, RestartRemoval, UnsureCardPosition, WordAlias, WordMeta,
 };
 use super::engine::{
     LanguageDetectionMode, ModelUnloadTimeout, TranscribeAcceleratorSetting, VadBackend,
@@ -217,6 +217,9 @@ pub struct AppSettings {
     pub word_correction_threshold: f64,
     #[serde(default = "defaults::yes")]
     pub filler_word_removal_enabled: bool,
+    /// Deletes a phrase the speaker cut off and said again (English only).
+    #[serde(default)]
+    pub restart_removal: RestartRemoval,
     #[serde(default)]
     pub custom_filler_words: Option<Vec<String>>,
 
@@ -414,6 +417,7 @@ impl AppSettings {
             custom_marks: Vec::new(),
             word_correction_threshold: defaults::correction_threshold(),
             filler_word_removal_enabled: true,
+            restart_removal: RestartRemoval::default(),
             custom_filler_words: None,
 
             paste_method: PasteMethod::default(),

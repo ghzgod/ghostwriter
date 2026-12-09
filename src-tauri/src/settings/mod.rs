@@ -28,7 +28,7 @@ pub use cleanup::{
 pub use dictionary::{
     clamp_unsure_answer_secs, clamp_unsure_card_limit_secs, AliasReplace, AskSensitivity,
     BlockedSwap, CardSpot, CloseMatchMode, CustomMark, DictionaryFolder, MarkSpacing, NumberFormat,
-    UnsureCardPosition, WordAlias, WordMeta, WordOrigin, WordPriority,
+    RestartRemoval, UnsureCardPosition, WordAlias, WordMeta, WordOrigin, WordPriority,
 };
 pub use dictionary_rules::{new_conflicts, EffectiveDictionary};
 pub use engine::{

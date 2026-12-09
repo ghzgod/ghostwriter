@@ -714,6 +714,13 @@
         "title": "Rimuovi le parole riempitive",
         "description": "Toglie ehm, uhm e le parole ripetute, anche con Ghost Edit disattivato"
       },
+      "restartRemoval": {
+        "title": "Rimuovi le false partenze",
+        "description": "Elimina le parole che hai interrotto e ripetuto: «if I didn’t, if I wouldn’t be» diventa «if I wouldn’t be». Solo inglese.",
+        "off": "No",
+        "careful": "Partenze chiare",
+        "thorough": "Tutte le partenze"
+      },
       "chineseScript": {
         "title": "Scrittura cinese",
         "description": "Scrive le trascrizioni in mandarino e cantonese in caratteri semplificati, oppure in caratteri tradizionali come si scrivono a Taiwan o a Hong Kong. Le altre lingue restano invariate.",

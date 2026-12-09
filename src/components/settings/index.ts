@@ -21,6 +21,7 @@ export { ShowOverlay } from "./ShowOverlay";
 export { ShortcutInput } from "./ShortcutInput";
 export { TranslateToEnglish } from "./TranslateToEnglish";
 export { FillerWordRemoval } from "./FillerWordRemoval";
+export { RestartRemoval } from "./RestartRemoval";
 export { ChineseScriptSetting } from "./ChineseScript";
 export { PreferredLanguages } from "./PreferredLanguages";
 export { AppDataDirectory } from "./AppDataDirectory";

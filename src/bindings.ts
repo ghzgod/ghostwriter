@@ -594,6 +594,17 @@ async changeCloseMatchModeSetting(mode: CloseMatchMode) : Promise<Result<null, s
 }
 },
 /**
+ * Sets how restarted phrases ("if I didn't, if I wouldn't be") are removed.
+ */
+async changeRestartRemovalSetting(mode: RestartRemoval) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_restart_removal_setting", { mode }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Sets whether replaced words are marked in the app.
  */
 async changeMarkReplacedWordsSetting(enabled: boolean) : Promise<Result<null, string>> {
@@ -1843,7 +1854,12 @@ spoken_punctuation?: boolean;
 /**
  * The person's own spoken marks, in any language.
  */
-custom_marks?: CustomMark[]; word_correction_threshold?: number; filler_word_removal_enabled?: boolean; custom_filler_words?: string[] | null; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; append_trailing_space?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
+custom_marks?: CustomMark[]; word_correction_threshold?: number; filler_word_removal_enabled?: boolean; 
+/**
+ * Deletes a phrase the speaker cut off and said again (English only).
+ */
+restart_removal?: RestartRemoval; 
+custom_filler_words?: string[] | null; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; append_trailing_space?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
  * Debug-gated ("beta") paste that restores the clipboard only once the
  * target app has read the transcript, instead of after a fixed wait (see
@@ -2626,6 +2642,23 @@ export type RecordingPhase =
  */
 "cancelled"
 export type RecordingStateEvent = { phase: RecordingPhase }
+/**
+ * How much of a restarted phrase is deleted ("if I didn't, if I wouldn't be"
+ * becomes "if I wouldn't be"). English only.
+ */
+export type RestartRemoval = 
+/**
+ * Keep every restart.
+ */
+"off" | 
+/**
+ * Delete a restart only when the retry clearly replaces the abandoned try.
+ */
+"careful" | 
+/**
+ * Delete any short repeated opening followed by a comma.
+ */
+"thorough"
 /**
  * A retired ONNX model found on disk.
  */

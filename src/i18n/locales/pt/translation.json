@@ -714,6 +714,13 @@
         "title": "Remover palavras de preenchimento",
         "description": "Remove hum, é e palavras repetidas, mesmo com o Ghost Edit desligado"
       },
+      "restartRemoval": {
+        "title": "Remover recomeços",
+        "description": "Remove palavras que você interrompeu e repetiu: “if I didn’t, if I wouldn’t be” vira “if I wouldn’t be”. Somente em inglês.",
+        "off": "Desativado",
+        "careful": "Recomeços claros",
+        "thorough": "Todos os recomeços"
+      },
       "chineseScript": {
         "title": "Escrita chinesa",
         "description": "Escreve as transcrições em mandarim e cantonês com caracteres simplificados ou com caracteres tradicionais, como são escritos em Taiwan ou Hong Kong. Os outros idiomas não são alterados.",

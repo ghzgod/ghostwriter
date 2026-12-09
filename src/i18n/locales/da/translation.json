@@ -714,6 +714,13 @@
         "title": "Fjern fyldord",
         "description": "Fjerner øh, eh og gentagne ord, selv når Ghost Edit er slået fra"
       },
+      "restartRemoval": {
+        "title": "Fjern genstarter",
+        "description": "Fjerner ord, du afbrød og sagde igen: “if I didn’t, if I wouldn’t be” bliver til “if I wouldn’t be”. Kun engelsk.",
+        "off": "Fra",
+        "careful": "Tydelige genstarter",
+        "thorough": "Alle genstarter"
+      },
       "chineseScript": {
         "title": "Kinesisk skrift",
         "description": "Skriver mandarin- og kantonesiske transskriptioner med forenklede tegn eller med traditionelle tegn, som de skrives i Taiwan eller Hongkong. Andre sprog forbliver uændrede.",

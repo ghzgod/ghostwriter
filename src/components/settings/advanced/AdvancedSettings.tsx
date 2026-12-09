@@ -13,6 +13,7 @@ import { AccelerationSelector } from "../AccelerationSelector";
 import { LazyStreamClose } from "../LazyStreamClose";
 import { AirPodsMode } from "../AirPodsMode";
 import { FillerWordRemoval } from "../FillerWordRemoval";
+import { RestartRemoval } from "../RestartRemoval";
 import { VadBackendSelector } from "../VadBackendSelector";
 import { LanguageDetection } from "../LanguageDetection";
 import { VoiceActivityDetection } from "../VoiceActivityDetection";
@@ -31,6 +32,7 @@ export const AdvancedSettings: React.FC = () => {
         <ClipboardHandlingSetting descriptionMode="inline" grouped={true} />
         <AppendTrailingSpace descriptionMode="tooltip" grouped={true} />
         <FillerWordRemoval descriptionMode="inline" grouped={true} />
+        <RestartRemoval descriptionMode="inline" grouped={true} />
       </SettingsGroup>
 
       <SettingsGroup title={t("settings.advanced.groups.recording")}>

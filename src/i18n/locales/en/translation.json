@@ -714,6 +714,13 @@
         "title": "Remove filler words",
         "description": "Cuts um, uh and repeated words, even when Ghost Edit is off"
       },
+      "restartRemoval": {
+        "title": "Remove Restarts",
+        "description": "Drops words you cut off and said again: “if I didn’t, if I wouldn’t be” becomes “if I wouldn’t be”. English only.",
+        "off": "Off",
+        "careful": "Clear Restarts",
+        "thorough": "All Restarts"
+      },
       "chineseScript": {
         "title": "Chinese Script",
         "description": "Writes Mandarin and Cantonese transcriptions in Simplified characters, or in Traditional characters as written in Taiwan or Hong Kong. Other languages are left unchanged.",

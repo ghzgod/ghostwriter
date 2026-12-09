@@ -23,8 +23,8 @@ use crate::audio_toolkit::clean_custom_marks;
 use crate::settings::{
     self, get_settings, AutoSubmitKey, BlockedSwap, ChineseScript, ClipboardHandling,
     CloseMatchMode, CustomMark, KeyboardImplementation, LLMPrompt, LanguageDetectionMode,
-    NumberFormat, OverlayPosition, OverlayStyle, PasteMethod, ShortcutActivation, ShortcutBinding,
-    SoundTheme, Theme, TypingTool, VadBackend, WordAlias,
+    NumberFormat, OverlayPosition, OverlayStyle, PasteMethod, RestartRemoval, ShortcutActivation,
+    ShortcutBinding, SoundTheme, Theme, TypingTool, VadBackend, WordAlias,
 };
 use crate::tray;
 
@@ -1231,6 +1231,16 @@ pub fn update_dictionary_folders(
 pub fn change_close_match_mode_setting(app: AppHandle, mode: CloseMatchMode) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.close_match_mode = mode;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Sets how restarted phrases ("if I didn't, if I wouldn't be") are removed.
+#[tauri::command]
+#[specta::specta]
+pub fn change_restart_removal_setting(app: AppHandle, mode: RestartRemoval) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.restart_removal = mode;
     settings::write_settings(&app, settings);
     Ok(())
 }

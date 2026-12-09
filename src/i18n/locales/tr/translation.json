@@ -714,6 +714,13 @@
         "title": "Dolgu Sözcüklerini Kaldır",
         "description": "Ghost Edit kapalıyken bile eee, ıııı ve tekrarlanan sözcükleri keser"
       },
+      "restartRemoval": {
+        "title": "Yarım Kalan Başlangıçları Kaldır",
+        "description": "Yarıda kesip yeniden söylediğin sözcükleri siler: “if I didn’t, if I wouldn’t be” ifadesi “if I wouldn’t be” olur. Yalnızca İngilizce.",
+        "off": "Kapalı",
+        "careful": "Net Tekrarlar",
+        "thorough": "Tüm Tekrarlar"
+      },
       "chineseScript": {
         "title": "Çince yazı",
         "description": "Mandarin ve Kantonca transkripsiyonları Basitleştirilmiş karakterlerle veya Tayvan ya da Hong Kong'da yazıldığı şekliyle Geleneksel karakterlerle yazar. Diğer diller değiştirilmez.",
