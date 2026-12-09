@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Genveje blokeret af Secure Input",
     "language": "Sprog",
     "autoLanguage": "Automatisk",
-    "otherLanguages": "Andre sprog"
+    "otherLanguages": "Andre sprog",
+    "updateTo": "Opdater til {{version}}",
+    "downloadingUpdate": "Henter opdatering…"
   },
   "splash": {
     "wordsWritten": "Skrevne ord",
@@ -32,7 +34,9 @@
     "debug": "Fejlfinding",
     "about": "Om",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuel model"
+    "currentModel": "Aktuel model",
+    "updateAvailable": "Opdatering tilgængelig",
+    "updating": "Opdaterer…"
   },
   "onboarding": {
     "customModelDescription": "Ikke officielt understøttet",
@@ -412,6 +416,23 @@
           "macos": "Strømsparetilstand",
           "windows": "Strømsparer",
           "linux": "Strømsparer"
+        }
+      },
+      "appIcon": {
+        "title": "Appikon",
+        "descriptions": {
+          "mac": "Farven på Ghostwriters ikon her og i Dock. Finder beholder det grå ikon.",
+          "other": "Farven på Ghostwriters ikon i dette vindue."
+        },
+        "custom": "Brugerdefineret farve",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Blå",
+          "black": "Sort",
+          "midnight": "Midnat",
+          "forest": "Skov",
+          "plum": "Blomme",
+          "paper": "Papir"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Har du fundet et problem?",
         "description": "Åbner en udfyldt sag på GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Softwareopdatering",
+        "available": "Version {{version}} er tilgængelig",
+        "failed": "Kunne ikke nå opdateringsserveren",
+        "upToDate": "Ghostwriter er opdateret",
+        "auto": "Opdateringer søges automatisk",
+        "manual": "Automatisk søgning er slået fra",
+        "install": "Opdater og genstart"
       }
     },
     "dictionary": {

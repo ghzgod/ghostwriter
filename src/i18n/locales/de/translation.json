@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Tastenkürzel durch Secure Input blockiert",
     "language": "Sprache",
     "autoLanguage": "Automatisch",
-    "otherLanguages": "Weitere Sprachen"
+    "otherLanguages": "Weitere Sprachen",
+    "updateTo": "Auf {{version}} aktualisieren",
+    "downloadingUpdate": "Update wird geladen…"
   },
   "splash": {
     "wordsWritten": "Geschriebene Wörter",
@@ -32,7 +34,9 @@
     "debug": "Debug",
     "about": "Info",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuelles Modell"
+    "currentModel": "Aktuelles Modell",
+    "updateAvailable": "Update verfügbar",
+    "updating": "Wird aktualisiert…"
   },
   "onboarding": {
     "customModelDescription": "Nicht offiziell unterstützt",
@@ -412,6 +416,23 @@
           "macos": "Stromsparmodus",
           "windows": "Energiesparmodus",
           "linux": "Energiesparmodus"
+        }
+      },
+      "appIcon": {
+        "title": "App-Symbol",
+        "descriptions": {
+          "mac": "Farbe des Ghostwriter-Symbols hier und im Dock. Der Finder behält das graue Symbol.",
+          "other": "Farbe des Ghostwriter-Symbols in diesem Fenster."
+        },
+        "custom": "Eigene Farbe",
+        "options": {
+          "graphite": "Graphit",
+          "blue": "Blau",
+          "black": "Schwarz",
+          "midnight": "Mitternacht",
+          "forest": "Wald",
+          "plum": "Pflaume",
+          "paper": "Papier"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Problem gefunden?",
         "description": "Öffnet ein vorausgefülltes Issue auf GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Software-Update",
+        "available": "Version {{version}} ist verfügbar",
+        "failed": "Update-Server nicht erreichbar",
+        "upToDate": "Ghostwriter ist auf dem neuesten Stand",
+        "auto": "Updates werden automatisch gesucht",
+        "manual": "Automatische Suche ist aus",
+        "install": "Aktualisieren und Neustarten"
       }
     },
     "dictionary": {

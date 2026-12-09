@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{mpsc, Arc, OnceLock};
 use std::thread;
-use std::time::{Duration, SystemTime};
+use std::time::{Duration, Instant, SystemTime};
 use tauri::{AppHandle, Manager};
 
 mod pcm;
@@ -153,9 +153,11 @@ fn play_audio_file(
     Ok(())
 }
 
-/// How long the output stream stays open after the last sound. Long enough to
-/// span a dictation, so the start and stop sounds share one stream.
-const IDLE_CLOSE: Duration = Duration::from_secs(120);
+/// How long the output stream stays open after the last sound ends. Short on
+/// purpose: an open stream holds the speaker, and on macOS a second app using
+/// it at the same time (a browser, a call) makes coreaudiod glitch, which is
+/// heard as pops. A 120 s hold meant frequent dictation never let it go.
+const IDLE_CLOSE: Duration = Duration::from_secs(1);
 
 struct PlayRequest {
     path: PathBuf,
@@ -190,9 +192,13 @@ fn output_thread() -> &'static mpsc::Sender<PlayRequest> {
         let (tx, rx) = mpsc::channel::<PlayRequest>();
         thread::spawn(move || {
             let mut open: Option<OpenOutput> = None;
+            // When the last queued sound ends; the stream closes IDLE_CLOSE later.
+            let mut sounding_until = Instant::now();
             loop {
                 let request = if open.is_some() {
-                    match rx.recv_timeout(IDLE_CLOSE) {
+                    let wait =
+                        sounding_until.saturating_duration_since(Instant::now()) + IDLE_CLOSE;
+                    match rx.recv_timeout(wait) {
                         Ok(request) => request,
                         Err(mpsc::RecvTimeoutError::Timeout) => {
                             open = None;
@@ -207,6 +213,9 @@ fn output_thread() -> &'static mpsc::Sender<PlayRequest> {
                     }
                 };
                 let started = start_sound(&mut open, &request).map_err(|e| e.to_string());
+                if let Ok((_, length)) = &started {
+                    sounding_until = sounding_until.max(Instant::now() + *length);
+                }
                 let _ = request.reply.send(started);
             }
         });

@@ -60,6 +60,14 @@ impl TrayIconState {
     }
 }
 
+/// An update the app has offered, as the tray shows it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TrayUpdate {
+    pub version: String,
+    /// The download is running, so the menu item is a greyed-out status line.
+    pub downloading: bool,
+}
+
 /// Everything the tray *menu* (and tooltip) depends on. When two snapshots
 /// compare equal the menu is not rebuilt.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -78,6 +86,8 @@ struct MenuInputs {
     downloaded_models: Vec<(String, String)>,
     locale: String,
     update_checks_enabled: bool,
+    /// The offered update, for the "Update to" line. `None` while busy.
+    update: Option<TrayUpdate>,
     /// The language submenu, when the selected model has languages to pick.
     language: Option<LanguageMenu>,
 }
@@ -108,6 +118,8 @@ struct TrayDesired {
 struct TrayInner {
     /// Intent set by [`set_tray_state`].
     icon_state: TrayIconState,
+    /// The update the app offers, set by [`set_tray_update`].
+    update: Option<TrayUpdate>,
     /// Latest computed snapshot, waiting to be (or just) applied.
     desired: Option<TrayDesired>,
     /// Icon the native tray currently shows. Only updated when `set_icon`
@@ -135,6 +147,7 @@ impl TrayState {
     pub fn new() -> Self {
         Self(Mutex::new(TrayInner {
             icon_state: TrayIconState::Idle,
+            update: None,
             desired: None,
             applied_icon: None,
             applied_menu: None,
@@ -221,7 +234,19 @@ fn windows_taskbar_theme() -> Option<AppTheme> {
 /// `badge` marks the idle icon while something needs attention (a notice, or
 /// macOS Secure Input). Busy states keep their normal icons. The menu line says
 /// what's wrong, so the badge doesn't vary by level.
-pub fn get_icon_path(theme: AppTheme, state: TrayIconState, badge: bool) -> &'static str {
+pub fn get_icon_path(
+    theme: AppTheme,
+    state: TrayIconState,
+    badge: bool,
+    update: bool,
+) -> &'static str {
+    if update && !badge && state == TrayIconState::Idle {
+        return match theme {
+            AppTheme::Dark => "resources/tray/update_on_dark.png",
+            AppTheme::Light => "resources/tray/update_on_light.png",
+            AppTheme::Colored => "resources/tray/colored_update.png",
+        };
+    }
     if badge && state == TrayIconState::Idle {
         return match theme {
             AppTheme::Dark => "resources/tray/warning_on_dark.png",
@@ -251,10 +276,11 @@ pub fn get_icon_path(theme: AppTheme, state: TrayIconState, badge: bool) -> &'st
 
 /// Whether macOS should treat the icon as a template image (tinted by the menu
 /// bar). Only the one-colour icons qualify; the red recording dot, the amber
-/// warning mark and the colored set keep their own colors.
+/// warning mark, the blue update dot and the colored set keep their own colors.
 fn icon_is_template(icon_path: &str) -> bool {
     !(icon_path.contains("recording")
         || icon_path.contains("warning")
+        || icon_path.contains("update")
         || icon_path.contains("colored"))
 }
 
@@ -382,6 +408,11 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
     let secure_input = crate::secure_input::tray_warning_active(app);
     let notice = notices::tray_headline(app);
     let badge = secure_input || notice.is_some();
+    // The Update to line and the blue dot only show at idle, and not at all
+    // when update checks are off.
+    let update = app.state::<TrayState>().lock().update.clone().filter(|_| {
+        settings::update_checks_effectively_enabled(&settings) && !icon_state.is_busy()
+    });
     let tm = app.state::<Arc<TranscriptionManager>>();
     let model_loaded = tm.is_model_loaded();
     let models_locked = tm.job_active();
@@ -412,7 +443,7 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
     };
 
     TrayDesired {
-        icon_path: get_icon_path(theme, icon_state, badge),
+        icon_path: get_icon_path(theme, icon_state, badge, update.is_some()),
         menu: MenuInputs {
             busy: icon_state.is_busy(),
             models_locked,
@@ -423,6 +454,7 @@ fn compute_desired(app: &AppHandle, icon_state: TrayIconState) -> TrayDesired {
             downloaded_models,
             locale: settings.app_language,
             update_checks_enabled: settings.update_checks_enabled,
+            update,
             language,
         },
     }
@@ -654,6 +686,51 @@ fn version_label() -> String {
     }
 }
 
+/// A tray string, or the English one when the locale hasn't translated it
+/// (build.rs emits "" for missing keys).
+fn non_empty_or_english(
+    value: &str,
+    field: impl Fn(&crate::tray_i18n::TrayStrings) -> &String,
+) -> String {
+    if value.is_empty() {
+        field(&get_tray_translations(Some("en".to_string()))).clone()
+    } else {
+        value.to_string()
+    }
+}
+
+/// Whether `version` is safe to show in the menu: 1 to 64 characters of
+/// `[0-9A-Za-z.+-]`.
+fn valid_update_version(version: &str) -> bool {
+    !version.is_empty()
+        && version.len() <= 64
+        && version
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '+' | '-'))
+}
+
+/// The window reports the update it is offering (or that it has none), so the
+/// menu gets its "Update to" line and the icon its blue dot.
+#[tauri::command]
+#[specta::specta]
+pub fn set_tray_update(app: AppHandle, version: Option<String>, downloading: bool) {
+    let update = match version {
+        None => None,
+        Some(version) if valid_update_version(&version) => Some(TrayUpdate {
+            version,
+            downloading,
+        }),
+        Some(version) => {
+            warn!(
+                "Ignoring tray update with an invalid version ({} chars)",
+                version.chars().count()
+            );
+            return;
+        }
+    };
+    sync_tray_with(&app, |inner| inner.update = update);
+}
+
 /// Builds the tray menu and tooltip for the given inputs. Pure with respect
 /// to app state: everything it depends on is in `inputs`, plus the
 /// process-constant `GHOSTWRITER_DISABLE_UPDATER` env flag behind
@@ -802,8 +879,29 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
 
     // Both layouts start with [version, separator, ...]; slot the warnings in
     // right below the version line so they're the first actionable thing seen.
+    // The offered update leads them, in the same slot.
     let mut tooltip = version_label;
     let mut position = 2;
+    if let Some(update) = &inputs.update {
+        if !inputs.busy && !settings::update_checks_forced_disabled() {
+            let (id_label, enabled) = if update.downloading {
+                (
+                    non_empty_or_english(&strings.downloading_update, |s| &s.downloading_update),
+                    false,
+                )
+            } else {
+                (
+                    non_empty_or_english(&strings.update_to, |s| &s.update_to)
+                        .replace("{{version}}", &update.version),
+                    true,
+                )
+            };
+            let update_item =
+                MenuItem::with_id(app, "install_update", id_label, enabled, None::<&str>)?;
+            menu.insert(&update_item, position)?;
+            position += 1;
+        }
+    }
     if let Some(warning_item) = secure_input_warning {
         menu.insert(&warning_item, position)?;
         position += 1;
@@ -896,7 +994,7 @@ pub fn copy_last_transcript(app: &AppHandle) {
 mod tests {
     use super::{
         get_icon_path, icon_is_template, language_menu, last_transcript_text, load_tray_icon,
-        AppTheme, MenuInputs, TrayDesired, TrayIconState,
+        valid_update_version, AppTheme, MenuInputs, TrayDesired, TrayIconState, TrayUpdate,
     };
     use crate::managers::history::HistoryEntry;
     use crate::managers::model::{ModelInfo, ModelSource};
@@ -1022,6 +1120,7 @@ mod tests {
             downloaded_models: vec![("small".to_string(), "Small".to_string())],
             locale: "en".to_string(),
             update_checks_enabled: true,
+            update: None,
             language: None,
         }
     }
@@ -1070,17 +1169,68 @@ mod tests {
     fn the_badge_shows_at_idle_only_and_exists() {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
         for theme in [AppTheme::Dark, AppTheme::Light, AppTheme::Colored] {
-            let badged = get_icon_path(theme.clone(), TrayIconState::Idle, true);
+            let badged = get_icon_path(theme.clone(), TrayIconState::Idle, true, false);
             assert_ne!(
                 badged,
-                get_icon_path(theme.clone(), TrayIconState::Idle, false)
+                get_icon_path(theme.clone(), TrayIconState::Idle, false, false)
             );
             assert!(root.join(badged).is_file(), "{badged} is missing");
             assert_eq!(
-                get_icon_path(theme.clone(), TrayIconState::Recording, true),
-                get_icon_path(theme, TrayIconState::Recording, false)
+                get_icon_path(theme.clone(), TrayIconState::Recording, true, false),
+                get_icon_path(theme, TrayIconState::Recording, false, false)
             );
         }
+    }
+
+    #[test]
+    fn the_update_dot_shows_at_idle_without_a_badge_and_is_not_a_template() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+        for theme in [AppTheme::Dark, AppTheme::Light, AppTheme::Colored] {
+            let dotted = get_icon_path(theme.clone(), TrayIconState::Idle, false, true);
+            assert!(dotted.contains("update"), "{dotted}");
+            assert!(root.join(dotted).is_file(), "{dotted} is missing");
+            assert!(!icon_is_template(dotted), "{dotted}");
+            // A warning badge outranks the update dot.
+            assert_eq!(
+                get_icon_path(theme.clone(), TrayIconState::Idle, true, true),
+                get_icon_path(theme.clone(), TrayIconState::Idle, true, false)
+            );
+            // Busy states keep their own icons.
+            for state in [TrayIconState::Recording, TrayIconState::Transcribing] {
+                assert_eq!(
+                    get_icon_path(theme.clone(), state, false, true),
+                    get_icon_path(theme.clone(), state, false, false)
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn update_versions_are_validated() {
+        for ok in ["2.0.1", "2.0.0-beta.5", "1.2.3+build.7"] {
+            assert!(valid_update_version(ok), "{ok}");
+        }
+        assert!(valid_update_version(&"1".repeat(64)));
+        for bad in ["", "2.0 1", "2.0.1\n", "v<b>", "2.0.1\u{00e9}"] {
+            assert!(!valid_update_version(bad), "{bad:?}");
+        }
+        assert!(!valid_update_version(&"1".repeat(65)));
+    }
+
+    #[test]
+    fn a_changed_update_offer_rebuilds_the_menu() {
+        let mut offered = inputs(false);
+        offered.update = Some(TrayUpdate {
+            version: "2.0.1".to_string(),
+            downloading: false,
+        });
+        let mut downloading = offered.clone();
+        downloading.update = Some(TrayUpdate {
+            version: "2.0.1".to_string(),
+            downloading: true,
+        });
+        assert_ne!(inputs(false), offered);
+        assert_ne!(offered, downloading);
     }
 
     #[test]
@@ -1093,7 +1243,7 @@ mod tests {
                 TrayIconState::Transcribing,
             ] {
                 for badge in [false, true] {
-                    let path = get_icon_path(theme.clone(), state, badge);
+                    let path = get_icon_path(theme.clone(), state, badge, false);
                     assert!(root.join(path).is_file(), "{path} is missing");
                     let mono = theme != AppTheme::Colored
                         && state != TrayIconState::Recording

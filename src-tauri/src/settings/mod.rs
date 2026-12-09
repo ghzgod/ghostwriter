@@ -36,8 +36,9 @@ pub use engine::{
     LANGUAGE_DETECTION_WINDOW_SECS,
 };
 pub use interface::{
-    clamp_overlay_opacity, clamp_silence_timeout_secs, normalize_overlay_color, CloseWindowAction,
+    clamp_overlay_opacity, clamp_silence_timeout_secs, normalize_hex_color, CloseWindowAction,
     LogLevel, OverlayPosition, OverlayStyle, PowerSaving, SoundTheme, Theme,
+    DEFAULT_APP_ICON_COLOR,
 };
 pub use output::{AutoSubmitKey, ChineseScript, ClipboardHandling, PasteMethod, TypingTool};
 pub use retention::HistoryRetention;

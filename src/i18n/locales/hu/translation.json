@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ A Biztonságos bevitel letiltotta a billentyűparancsokat",
     "language": "Nyelv",
     "autoLanguage": "Automatikus",
-    "otherLanguages": "További nyelvek"
+    "otherLanguages": "További nyelvek",
+    "updateTo": "Frissítés erre: {{version}}",
+    "downloadingUpdate": "Frissítés letöltése…"
   },
   "splash": {
     "wordsWritten": "Leírt szavak",
@@ -32,7 +34,9 @@
     "debug": "Hibakeresés",
     "about": "Névjegy",
     "dictionary": "Dictionary",
-    "currentModel": "Jelenlegi modell"
+    "currentModel": "Jelenlegi modell",
+    "updateAvailable": "Frissítés érhető el",
+    "updating": "Frissítés…"
   },
   "onboarding": {
     "customModelDescription": "Hivatalosan nem támogatott",
@@ -412,6 +416,23 @@
           "macos": "Alacsony fogyasztású mód",
           "windows": "Energiatakarékos mód",
           "linux": "Energiatakarékos mód"
+        }
+      },
+      "appIcon": {
+        "title": "Alkalmazásikon",
+        "descriptions": {
+          "mac": "A Ghostwriter ikonjának színe itt és a Dockban. A Finder a szürke ikont tartja meg.",
+          "other": "A Ghostwriter ikonjának színe ebben az ablakban."
+        },
+        "custom": "Egyéni szín",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Kék",
+          "black": "Fekete",
+          "midnight": "Éjfél",
+          "forest": "Erdő",
+          "plum": "Szilva",
+          "paper": "Papír"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Hibát találtál?",
         "description": "Előre kitöltött hibajegyet nyit meg a GitHubon"
+      },
+      "softwareUpdate": {
+        "title": "Szoftverfrissítés",
+        "available": "A(z) {{version}} verzió elérhető",
+        "failed": "A frissítési kiszolgáló nem érhető el",
+        "upToDate": "A Ghostwriter naprakész",
+        "auto": "A frissítéseket automatikusan keresi",
+        "manual": "Az automatikus keresés ki van kapcsolva",
+        "install": "Frissítés és újraindítás"
       }
     },
     "dictionary": {

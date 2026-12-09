@@ -10,7 +10,9 @@
     "secureInputWarning": "⚠ Kortkommandon blockeras av Secure Input",
     "language": "Språk",
     "autoLanguage": "Automatiskt",
-    "otherLanguages": "Andra språk"
+    "otherLanguages": "Andra språk",
+    "updateTo": "Uppdatera till {{version}}",
+    "downloadingUpdate": "Hämtar uppdatering…"
   },
   "splash": {
     "wordsWritten": "Skrivna ord",
@@ -32,7 +34,9 @@
     "debug": "Felsökning",
     "about": "Om",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuell modell"
+    "currentModel": "Aktuell modell",
+    "updateAvailable": "Uppdatering tillgänglig",
+    "updating": "Uppdaterar…"
   },
   "onboarding": {
     "customModelDescription": "Stöds inte officiellt",
@@ -412,6 +416,23 @@
           "macos": "Lågenergiläge",
           "windows": "Energisparläge",
           "linux": "Strömsparläge"
+        }
+      },
+      "appIcon": {
+        "title": "Appikon",
+        "descriptions": {
+          "mac": "Färgen på Ghostwriters ikon här och i Dock. Finder behåller den grå ikonen.",
+          "other": "Färgen på Ghostwriters ikon i det här fönstret."
+        },
+        "custom": "Egen färg",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Blå",
+          "black": "Svart",
+          "midnight": "Midnatt",
+          "forest": "Skog",
+          "plum": "Plommon",
+          "paper": "Papper"
         }
       }
     },
@@ -1119,6 +1140,15 @@
       "reportBug": {
         "title": "Hittat ett problem?",
         "description": "Öppnar ett förifyllt ärende på GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Programuppdatering",
+        "available": "Version {{version}} är tillgänglig",
+        "failed": "Det gick inte att nå uppdateringsservern",
+        "upToDate": "Ghostwriter är uppdaterat",
+        "auto": "Uppdateringar söks automatiskt",
+        "manual": "Automatisk sökning är avstängd",
+        "install": "Uppdatera och starta om"
       }
     },
     "dictionary": {

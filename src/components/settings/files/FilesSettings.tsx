@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Check,
   Copy,
@@ -280,7 +280,7 @@ export const FilesSettings: React.FC = () => {
   const jobs = useTranscriptionJobsStore((state) => state.jobs);
   const reads = useFileReadsStore((state) => state.reads);
   const dragging = useFileDragStore((state) => state.dragging);
-  const { entries, setEntries, loading, sentinelRef, reload } = useHistoryFeed({
+  const { entries, setEntries, sentinelRef, reload } = useHistoryFeed({
     fetchPage: commands.getFileTranscriptions,
     accepts: (entry) => !!entry.source_name,
     reobserveOnGrowth: true,

@@ -45,6 +45,11 @@ export function relativeLuminance([r, g, b]: [number, number, number]) {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
+/** True when a color is light enough that what sits on it must be dark. */
+export function isLightColor(rgb: [number, number, number]): boolean {
+  return relativeLuminance(rgb) > LIGHT_LUMINANCE;
+}
+
 export function overlayLook(color: unknown, opacity: unknown): OverlayLook {
   const rgb =
     parseHexColor(color) ?? (parseHexColor(DEFAULT_OVERLAY_COLOR) as number[]);
@@ -53,6 +58,6 @@ export function overlayLook(color: unknown, opacity: unknown): OverlayLook {
   return {
     background: `rgba(${r}, ${g}, ${b}, ${alpha})`,
     solid: `rgb(${r}, ${g}, ${b})`,
-    light: relativeLuminance([r, g, b]) > LIGHT_LUMINANCE,
+    light: isLightColor([r, g, b]),
   };
 }

@@ -4,6 +4,7 @@ import {
   EDGE,
   FLUSH_MS,
   MIN_CPS,
+  QUIET_SETTLE_MS,
   SETTLE_MS,
   WordPacer,
   inkOpacity,
@@ -116,6 +117,19 @@ describe("WordPacer", () => {
     clock.run(1000);
     expect(host.words).toEqual(["one", "two"]);
     expect(pacer.visible).toEqual(["one", "two"]);
+  });
+
+  test("settleTail lets the last word in after a pause, flowing", () => {
+    const { clock, host, pacer } = setup();
+    pacer.update(["how", "you", "doing"], 0);
+    clock.run(QUIET_SETTLE_MS);
+    expect(host.words).toEqual(["how", "you"]);
+    pacer.settleTail();
+    expect(pacer.head).toBeLessThan(pacer.length);
+    clock.run(1000);
+    expect(host.words).toEqual(["how", "you", "doing"]);
+    expect(pacer.head).toBe(pacer.length);
+    expect(clock.waiting).toBe(0);
   });
 
   test("a word appears once a later word arrives", () => {
