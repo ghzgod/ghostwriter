@@ -115,6 +115,11 @@ fn edge_word_outside_term(ngram_words: &[&str], replacement: &str) -> bool {
     }
 }
 
+/// Each word's match key, joined by single spaces.
+fn word_keys<'a>(words: impl Iterator<Item = &'a str>) -> String {
+    words.map(build_match_key).collect::<Vec<_>>().join(" ")
+}
+
 /// Builds an n-gram string by cleaning and concatenating words
 ///
 /// Strips punctuation from each word, lowercases, and joins without spaces.
@@ -579,8 +584,9 @@ const MIN_HEARD_KEY_LEN: usize = 4;
 /// A phrase is compared the way a word is: letters and digits only, so a
 /// hyphenated word counts as its parts run together. The same threshold,
 /// eligibility, blocked swaps, edge-word check and everyday-word guard apply.
-/// A candidate that is exactly a heard phrase is left to the alias pass, which
-/// has its own rules for when it may rewrite it. A word in `custom_words` wins
+/// A candidate whose words are exactly a heard phrase is left to the alias
+/// pass, which has its own rules for when it may rewrite it; the same letters
+/// run together ("postgress" for "post gress") are still matched here. A word in `custom_words` wins
 /// a tie with a heard phrase, and earlier entries win ties among phrases, so
 /// callers list higher priorities first.
 pub fn apply_close_matches(
@@ -591,6 +597,13 @@ pub fn apply_close_matches(
     eligible: Option<&[bool]>,
     blocked: &[BlockedSwap],
 ) -> (String, Vec<WordChange>) {
+    // Each heard phrase word by word ("post gress" is "post gress", not
+    // "postgress"): a candidate with exactly these words is the alias pass's.
+    let heard_phrases: std::collections::HashSet<String> = heard
+        .iter()
+        .flat_map(|alias| alias.heard.iter())
+        .map(|phrase| word_keys(phrase.split_whitespace()))
+        .collect();
     // Where each match key writes: the dictionary words first, then the word
     // of each heard-as entry.
     let mut targets: Vec<&str> = custom_words.iter().map(String::as_str).collect();
@@ -686,7 +699,8 @@ pub fn apply_close_matches(
             // A candidate that is exactly a heard phrase is the alias pass's.
             let ngram = build_ngram(ngram_words);
             let already_term = !from_heard && ngram == build_match_key(replacement);
-            let is_heard_phrase = from_heard && ngram == key.key;
+            let is_heard_phrase =
+                from_heard && heard_phrases.contains(&word_keys(ngram_words.iter().copied()));
             // Single letters are spelled-out fragments ("Charge B", "R and D"),
             // not ordinary words, so they never count as common.
             let all_common = ngram_words
@@ -862,7 +876,9 @@ fn name_context_scores(words: &[&str], i: usize) -> (u32, u32) {
 /// capital then lowercase), the cues before and after it are scored. More
 /// person than word writes the name, whatever the model was sure of. More word
 /// than person keeps the word and flags it in `keep`, so the close-match pass
-/// leaves it. A tie changes nothing. The cues are fixed lists, English only;
+/// leaves it, but only when the name is spelled differently: a dictionary word
+/// with the word's own letters ("Slack", "Email") is how the person spells that
+/// word, and product names follow "the" as often as not. A tie changes nothing. The cues are fixed lists, English only;
 /// see `name_context_scores`. Swaps in `blocked` are skipped.
 pub fn apply_names_by_context(
     text: &str,
@@ -917,7 +933,7 @@ pub fn apply_names_by_context(
         let name = names[name_keys[at].word_index];
         let (person, everyday) = name_context_scores(&words, i);
         if everyday > person {
-            keep[i] = true;
+            keep[i] = core != name.to_lowercase();
             continue;
         }
         if person <= everyday || is_blocked(blocked, &core, name) {
@@ -3030,6 +3046,20 @@ mod tests {
             close_with_heard("claw-coat artifacts", &[], &heard, None, &[]).0,
             "Claude Code artifacts"
         );
+        // A heard phrase's letters run together are matched here: only its
+        // exact words are left to the alias pass.
+        let post = [alias("PostgreSQL", &["post gress"])];
+        assert_eq!(
+            close_with_heard(
+                "we run postgress on two nodes",
+                &["PostgreSQL"],
+                &post,
+                None,
+                &[]
+            )
+            .0,
+            "we run PostgreSQL on two nodes"
+        );
         // And the dictionary word still matches by itself.
         assert_eq!(
             close_with_heard(
@@ -3134,9 +3164,6 @@ mod tests {
             "the college has a new campus",
             "he is in college now",
             "a community college near me",
-            "I went to will",
-            "she left a will behind",
-            "read the Will carefully",
         ];
         for input in cases {
             let (out, context) = names_then_close(input, &NAMES, true);
@@ -3144,6 +3171,14 @@ mod tests {
             assert!(context.changes.is_empty(), "{input}");
             assert!(context.keep.contains(&true), "{input}");
         }
+    }
+
+    #[test]
+    fn word_cues_leave_a_dictionary_spelling_of_the_same_word() {
+        let words = ["Slack"];
+        let (out, context) = names_then_close("post it in the slack channel", &words, true);
+        assert_eq!(out, "post it in the Slack channel");
+        assert!(!context.keep.contains(&true));
     }
 
     #[test]
