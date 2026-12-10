@@ -714,6 +714,13 @@
         "title": "移除語助詞",
         "description": "即使 Ghost Edit 已關閉，也會去掉嗯、呃和重複的詞"
       },
+      "restartRemoval": {
+        "title": "刪除重說",
+        "description": "刪除說到一半又重說的詞:「if I didn’t, if I wouldn’t be」會變成「if I wouldn’t be」。僅限英文。",
+        "off": "關閉",
+        "careful": "明顯重說",
+        "thorough": "所有重說"
+      },
       "chineseScript": {
         "title": "繁簡轉換",
         "description": "將國語和粵語的轉錄內容以簡體字輸出，或以臺灣或香港使用的繁體字輸出。其他語言不受影響。",

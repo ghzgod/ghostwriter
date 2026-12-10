@@ -714,6 +714,13 @@
         "title": "Odstranit výplňová slova",
         "description": "Odstraní ehm, ééé a opakovaná slova, i když je Ghost Edit vypnutý"
       },
+      "restartRemoval": {
+        "title": "Odstranit opakované začátky",
+        "description": "Odstraní slova, která jste přerušili a řekli znovu: „if I didn’t, if I wouldn’t be“ se změní na „if I wouldn’t be“. Jen angličtina.",
+        "off": "Vypnuto",
+        "careful": "Jasné opakování",
+        "thorough": "Všechna opakování"
+      },
       "chineseScript": {
         "title": "Čínské písmo",
         "description": "Přepisy v mandarínštině a kantonštině se píší zjednodušenými znaky nebo tradičními znaky, jak se píší na Tchaj-wanu či v Hongkongu. Ostatní jazyky zůstanou beze změny.",

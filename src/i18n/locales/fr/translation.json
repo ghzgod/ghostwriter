@@ -714,6 +714,13 @@
         "title": "Supprimer les mots de remplissage",
         "description": "Supprime euh, hum et les mots répétés, même quand Ghost Edit est désactivé"
       },
+      "restartRemoval": {
+        "title": "Supprimer les faux départs",
+        "description": "Supprime les mots que vous avez interrompus puis redits : « if I didn’t, if I wouldn’t be » devient « if I wouldn’t be ». Anglais uniquement.",
+        "off": "Désactivé",
+        "careful": "Faux départs nets",
+        "thorough": "Tous les faux départs"
+      },
       "chineseScript": {
         "title": "Écriture chinoise",
         "description": "Écrit les transcriptions en mandarin et en cantonais en caractères simplifiés, ou en caractères traditionnels tels qu'écrits à Taïwan ou à Hong Kong. Les autres langues ne sont pas modifiées.",

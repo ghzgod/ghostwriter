@@ -714,6 +714,13 @@
         "title": "Loại bỏ từ đệm",
         "description": "Cắt ừm, ờ và các từ lặp, ngay cả khi Ghost Edit tắt"
       },
+      "restartRemoval": {
+        "title": "Xóa phần nói lại",
+        "description": "Xóa những từ bạn nói dở rồi nói lại: “if I didn’t, if I wouldn’t be” thành “if I wouldn’t be”. Chỉ áp dụng cho tiếng Anh.",
+        "off": "Tắt",
+        "careful": "Nói lại rõ ràng",
+        "thorough": "Mọi phần nói lại"
+      },
       "chineseScript": {
         "title": "Chữ Hán giản thể/phồn thể",
         "description": "Ghi bản chép tiếng Quan Thoại và tiếng Quảng Đông bằng chữ Giản thể, hoặc chữ Phồn thể như được viết ở Đài Loan hay Hồng Kông. Các ngôn ngữ khác không bị thay đổi.",

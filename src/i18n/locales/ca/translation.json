@@ -714,6 +714,13 @@
         "title": "Elimina les falques",
         "description": "Treu els eh, mm i les paraules repetides, encara que Ghost Edit estigui desactivat"
       },
+      "restartRemoval": {
+        "title": "Elimina els reinicis",
+        "description": "Elimina les paraules que has deixat a mitges i has tornat a dir: «if I didn’t, if I wouldn’t be» passa a ser «if I wouldn’t be». Només en anglès.",
+        "off": "Desactivat",
+        "careful": "Reinicis clars",
+        "thorough": "Tots els reinicis"
+      },
       "chineseScript": {
         "title": "Escriptura xinesa",
         "description": "Escriu les transcripcions en mandarí i cantonès amb caràcters simplificats, o amb caràcters tradicionals tal com s'escriuen a Taiwan o a Hong Kong. Les altres llengües es deixen tal qual.",
