@@ -17,6 +17,20 @@ pub enum CloseMatchMode {
     Always,
 }
 
+/// How much of a restarted phrase is deleted ("if I didn't, if I wouldn't be"
+/// becomes "if I wouldn't be"). English only.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Type, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum RestartRemoval {
+    /// Keep every restart.
+    Off,
+    /// Delete a restart only when the retry clearly replaces the abandoned try.
+    #[default]
+    Careful,
+    /// Delete any short repeated opening followed by a comma.
+    Thorough,
+}
+
 /// When an alias's "misheard as" phrases are rewritten.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

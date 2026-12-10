@@ -714,6 +714,13 @@
         "title": "Eliminar muletillas",
         "description": "Quita ejem, eh y palabras repetidas, incluso con Ghost Edit desactivado"
       },
+      "restartRemoval": {
+        "title": "Quitar reinicios",
+        "description": "Quita las palabras que cortaste y volviste a decir: «if I didn’t, if I wouldn’t be» pasa a ser «if I wouldn’t be». Solo en inglés.",
+        "off": "Desactivado",
+        "careful": "Reinicios claros",
+        "thorough": "Todos los reinicios"
+      },
       "chineseScript": {
         "title": "Escritura china",
         "description": "Escribe las transcripciones en mandarín y cantonés con caracteres simplificados, o con caracteres tradicionales tal como se escriben en Taiwán o Hong Kong. Los demás idiomas no se modifican.",

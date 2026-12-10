@@ -714,6 +714,13 @@
         "title": "군더더기 표현 제거",
         "description": "Ghost Edit이 꺼져 있어도 음, 어, 반복된 단어를 제거합니다"
       },
+      "restartRemoval": {
+        "title": "말 다시 시작 제거",
+        "description": "말하다 끊고 다시 말한 부분을 지웁니다: “if I didn’t, if I wouldn’t be”는 “if I wouldn’t be”가 됩니다. 영어만 지원합니다.",
+        "off": "끔",
+        "careful": "명확한 경우만",
+        "thorough": "모두"
+      },
       "chineseScript": {
         "title": "중국어 간체/번체",
         "description": "표준 중국어와 광둥어 전사를 간체 또는 대만·홍콩식 번체로 표기합니다. 다른 언어는 변경되지 않습니다.",

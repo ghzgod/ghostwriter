@@ -714,6 +714,13 @@
         "title": "Ta bort utfyllnadsord",
         "description": "Tar bort öh, eh och upprepade ord, även när Ghost Edit är av"
       },
+      "restartRemoval": {
+        "title": "Ta bort omstarter",
+        "description": "Tar bort ord du avbröt och sa igen: “if I didn’t, if I wouldn’t be” blir “if I wouldn’t be”. Endast engelska.",
+        "off": "Av",
+        "careful": "Tydliga omstarter",
+        "thorough": "Alla omstarter"
+      },
       "chineseScript": {
         "title": "Kinesisk skrift",
         "description": "Skriver mandarin- och kantonesiska transkriptioner med förenklade tecken, eller med traditionella tecken som de skrivs i Taiwan eller Hongkong. Andra språk lämnas oförändrade.",

@@ -23,9 +23,9 @@ pub use crate::settings::NumberFormat;
 pub use text::{
     align_confidence_rows, align_confidences, apply_custom_words, apply_term_spelling,
     apply_word_aliases, close_dictionary_guesses, is_everyday_phrase, is_listed_english_word,
-    normalize_transcription_output, remove_filler_words, split_merged_words, strip_fragment_period,
-    unsure_word_flags, word_confidences, ChangeKind, OutputLanguageEvidence, WordChange,
-    WordConfidence, UNSURE_P,
+    normalize_transcription_output, remove_filler_words, remove_restarts, split_merged_words,
+    strip_fragment_period, unsure_word_flags, word_confidences, ChangeKind, OutputLanguageEvidence,
+    WordChange, WordConfidence, UNSURE_P,
 };
 pub(crate) use text::{build_match_key, word_spans};
 pub use utils::get_cpal_host;

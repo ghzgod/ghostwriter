@@ -714,6 +714,13 @@
         "title": "Füllwörter entfernen",
         "description": "Entfernt äh, ähm und Wiederholungen, auch wenn Ghost Edit aus ist"
       },
+      "restartRemoval": {
+        "title": "Neuansätze entfernen",
+        "description": "Entfernt Wörter, die du abgebrochen und noch einmal gesagt hast: „if I didn’t, if I wouldn’t be“ wird zu „if I wouldn’t be“. Nur Englisch.",
+        "off": "Aus",
+        "careful": "Eindeutige Neuansätze",
+        "thorough": "Alle Neuansätze"
+      },
       "chineseScript": {
         "title": "Chinesische Schrift",
         "description": "Schreibt Transkriptionen auf Mandarin und Kantonesisch in vereinfachten Schriftzeichen oder in traditionellen Schriftzeichen, wie sie in Taiwan oder Hongkong geschrieben werden. Andere Sprachen bleiben unverändert.",
