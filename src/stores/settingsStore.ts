@@ -159,6 +159,10 @@ const settingUpdaters: {
     commands.changeNumberFormatSetting(value as NumberFormat),
   spoken_punctuation: (value) =>
     commands.changeSpokenPunctuationSetting(value as boolean),
+  quote_direct_speech: (value) =>
+    commands.changeQuoteDirectSpeechSetting(value as boolean),
+  names_by_context: (value) =>
+    commands.changeNamesByContextSetting(value as boolean),
   custom_marks: (value) => commands.updateCustomMarks(value as CustomMark[]),
   blocked_swaps: (value) => commands.updateBlockedSwaps(value as BlockedSwap[]),
   word_correction_threshold: (value) =>

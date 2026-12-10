@@ -206,14 +206,26 @@ fn find_best_match<'a>(
     custom_word_match_keys: &[CustomWordMatchKey],
     threshold: f64,
 ) -> Option<(&'a String, f64)> {
+    find_best_match_key(candidate, custom_word_match_keys, threshold)
+        .map(|(at, score)| (&custom_words[custom_word_match_keys[at].word_index], score))
+}
+
+/// The scoring behind [`find_best_match`]: the position in
+/// `custom_word_match_keys` of the closest key, and its score. On a tie the
+/// earlier key wins.
+fn find_best_match_key(
+    candidate: &str,
+    custom_word_match_keys: &[CustomWordMatchKey],
+    threshold: f64,
+) -> Option<(usize, f64)> {
     if !is_supported_fuzzy_key(candidate) || candidate.chars().count() > 50 {
         return None;
     }
 
-    let mut best_match: Option<&String> = None;
+    let mut best_match: Option<usize> = None;
     let mut best_score = f64::MAX;
 
-    for custom_word_key in custom_word_match_keys {
+    for (at, custom_word_key) in custom_word_match_keys.iter().enumerate() {
         // Skip if lengths are too different (optimization + prevents over-matching)
         // Use percentage-based check: max 25% length difference (prevents n-grams from
         // matching significantly shorter custom words, e.g., "githubapi" vs "github")
@@ -249,12 +261,12 @@ fn find_best_match<'a>(
 
         // Accept if the score is good enough (configurable threshold)
         if combined_score < threshold && combined_score < best_score {
-            best_match = Some(&custom_words[custom_word_key.word_index]);
+            best_match = Some(at);
             best_score = combined_score;
         }
     }
 
-    best_match.map(|m| (m, best_score))
+    best_match.map(|at| (at, best_score))
 }
 
 /// Dictionary words that sound or look like `heard`, closest first, at most
@@ -552,16 +564,60 @@ pub fn apply_custom_words(
     eligible: Option<&[bool]>,
     blocked: &[BlockedSwap],
 ) -> (String, Vec<WordChange>) {
-    if custom_words.is_empty() {
-        return (text.to_string(), Vec::new());
-    }
+    apply_close_matches(text, custom_words, &[], threshold, eligible, blocked)
+}
 
-    // Pre-compute normalized comparison keys to avoid repeated allocations.
-    let custom_word_match_keys: Vec<CustomWordMatchKey> = custom_words
+/// The fewest letters and digits a "heard as" phrase needs to take part in
+/// close matching. Shorter phrases ("pi", "ai") are too easy to hit by chance.
+const MIN_HEARD_KEY_LEN: usize = 4;
+
+/// [`apply_custom_words`] that also compares every candidate against the
+/// "heard as" phrases of `heard` (the alias entries), writing the entry's word
+/// on a match. So an entry "Claude Code" heard as "claw code" also fixes
+/// "claw-coat".
+///
+/// A phrase is compared the way a word is: letters and digits only, so a
+/// hyphenated word counts as its parts run together. The same threshold,
+/// eligibility, blocked swaps, edge-word check and everyday-word guard apply.
+/// A candidate that is exactly a heard phrase is left to the alias pass, which
+/// has its own rules for when it may rewrite it. A word in `custom_words` wins
+/// a tie with a heard phrase, and earlier entries win ties among phrases, so
+/// callers list higher priorities first.
+pub fn apply_close_matches(
+    text: &str,
+    custom_words: &[String],
+    heard: &[WordAlias],
+    threshold: f64,
+    eligible: Option<&[bool]>,
+    blocked: &[BlockedSwap],
+) -> (String, Vec<WordChange>) {
+    // Where each match key writes: the dictionary words first, then the word
+    // of each heard-as entry.
+    let mut targets: Vec<&str> = custom_words.iter().map(String::as_str).collect();
+    let mut custom_word_match_keys: Vec<CustomWordMatchKey> = custom_words
         .iter()
         .enumerate()
         .flat_map(|(index, word)| build_custom_word_match_keys(word, index))
         .collect();
+    for alias in heard {
+        let word = alias.word.trim();
+        if word.is_empty() {
+            continue;
+        }
+        let own_key = build_match_key(word);
+        let at = targets.len();
+        targets.push(word);
+        for phrase in &alias.heard {
+            for key in build_custom_word_match_keys(phrase, at) {
+                if key.key.chars().count() >= MIN_HEARD_KEY_LEN && key.key != own_key {
+                    custom_word_match_keys.push(key);
+                }
+            }
+        }
+    }
+    if custom_word_match_keys.is_empty() {
+        return (text.to_string(), Vec::new());
+    }
 
     let words: Vec<&str> = text.split_whitespace().collect();
     let is_eligible =
@@ -571,7 +627,8 @@ pub fn apply_custom_words(
     let mut i = 0;
 
     while i < words.len() {
-        let mut best_match: Option<(usize, &String, f64)> = None;
+        // (words in the phrase, match key position, score)
+        let mut best_match: Option<(usize, usize, f64)> = None;
 
         // Consider n-grams up to three words and choose the closest match. A
         // longest-first match can consume a following ordinary word when both
@@ -593,34 +650,53 @@ pub fn apply_custom_words(
             }
             let ngram = build_ngram(ngram_words);
 
-            if let Some((replacement, score)) =
-                find_best_match(&ngram, custom_words, &custom_word_match_keys, threshold)
+            if let Some((at, score)) =
+                find_best_match_key(&ngram, &custom_word_match_keys, threshold)
             {
-                if n > 1 && edge_word_outside_term(ngram_words, replacement) {
-                    continue;
+                let key = &custom_word_match_keys[at];
+                if n > 1 {
+                    // A heard phrase is checked as the phrase it is, a word
+                    // as the word.
+                    let term = if key.word_index < custom_words.len() {
+                        targets[key.word_index]
+                    } else {
+                        key.key.as_str()
+                    };
+                    if edge_word_outside_term(ngram_words, term) {
+                        continue;
+                    }
                 }
                 let is_better = best_match
                     .as_ref()
                     .is_none_or(|(_, _, best_score)| score < *best_score);
                 if is_better {
-                    best_match = Some((n, replacement, score));
+                    best_match = Some((n, at, score));
                 }
             }
         }
 
-        if let Some((n, replacement, _)) = best_match {
+        if let Some((n, at, _)) = best_match {
             let ngram_words = &words[i..i + n];
+            let key = &custom_word_match_keys[at];
+            let replacement = targets[key.word_index];
+            let from_heard = key.word_index >= custom_words.len();
 
             // Ordinary words ("grease", "stand", "cloud") are not misheard
             // terms. Refuse to swap them unless they already spell the term.
-            let already_term = build_ngram(ngram_words) == build_match_key(replacement);
+            // A candidate that is exactly a heard phrase is the alias pass's.
+            let ngram = build_ngram(ngram_words);
+            let already_term = !from_heard && ngram == build_match_key(replacement);
+            let is_heard_phrase = from_heard && ngram == key.key;
             // Single letters are spelled-out fragments ("Charge B", "R and D"),
             // not ordinary words, so they never count as common.
             let all_common = ngram_words
                 .iter()
                 .all(|w| is_common_key(&build_match_key(w)));
             let from = phrase_text(ngram_words);
-            if (!already_term && all_common) || is_blocked(blocked, &from, replacement) {
+            if (!already_term && all_common)
+                || is_heard_phrase
+                || is_blocked(blocked, &from, replacement)
+            {
                 result.push(words[i].to_string());
                 i += 1;
                 continue;
@@ -642,6 +718,242 @@ pub fn apply_custom_words(
         return (text.to_string(), changes);
     }
     (result.join(" "), changes)
+}
+
+/// What [`apply_names_by_context`] decided.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NameContext {
+    /// The text with the names the context chose written in.
+    pub text: String,
+    /// Every word it rewrote.
+    pub changes: Vec<WordChange>,
+    /// One flag per whitespace-separated word of the text: the words around it
+    /// say it is the everyday word, so the close-match pass must not turn it
+    /// into a name.
+    pub keep: Vec<bool>,
+}
+
+/// Words before a name-like word that make it the everyday word ("the
+/// college"). Without a part-of-speech tagger these lists are all there is:
+/// "followed by a noun" cannot be told, so only what comes before counts here.
+const NAME_DETERMINERS: &[&str] = &[
+    "the", "a", "an", "this", "that", "these", "those", "some", "any", "every", "no", "his", "her",
+    "our", "their", "your", "my",
+];
+
+/// Prepositions before the everyday word ("in college", "from college").
+const NAME_PREPOSITIONS: &[&str] = &["in", "at", "from", "into", "of"];
+
+/// Verbs of going: "went to college".
+const NAME_GO_VERBS: &[&str] = &["go", "goes", "went", "going", "gone"];
+
+/// A word before a name that makes it a person, twice as strong as the rest.
+const NAME_BEFORE_STRONG: &[&str] = &["friend", "buddy", "brother", "sister", "cousin", "named"];
+
+/// A word before a name that leans toward a person.
+/// "with" is left out: "with grace", "with will".
+const NAME_BEFORE_WEAK: &[&str] = &["texted", "told", "asked", "call", "called", "met"];
+
+/// A word after a name that makes it a person: "Will said".
+const NAME_AFTER_STRONG: &[&str] = &["said", "says", "texted", "told", "asked"];
+
+/// A name the context pass can choose: one word of at least three plain
+/// letters, a capital first and lowercase after ("Will", "Gollege").
+fn is_context_name(word: &str) -> bool {
+    let mut chars = word.chars();
+    let Some(first) = chars.next() else {
+        return false;
+    };
+    word.chars().count() >= 3 && first.is_ascii_uppercase() && chars.all(|c| c.is_ascii_lowercase())
+}
+
+/// Whether a word ends in a mark that closes a clause or sentence.
+fn closes_with_mark(word: &str) -> bool {
+    word.chars()
+        .next_back()
+        .is_some_and(|c| !c.is_alphanumeric() && c != '\'' && c != '\u{2019}')
+}
+
+/// Whether a word ends a sentence.
+fn ends_with_sentence_mark(word: &str) -> bool {
+    word.ends_with(['.', '?', '!'])
+}
+
+/// The lowercase word `back` places before word `i`, or "" when there is none
+/// or a mark sits between it and the word after it.
+fn word_before(words: &[&str], i: usize, back: usize) -> String {
+    let mut at = i;
+    for _ in 0..back {
+        if at == 0 || closes_with_mark(words[at - 1]) {
+            return String::new();
+        }
+        at -= 1;
+    }
+    lower_word(words[at])
+}
+
+/// How strongly the words around word `i` say it is a person (first) and an
+/// everyday word (second). A verb after it ("College is expensive") and a
+/// trailing "'s" ("college's tuition") are not cues: things are subjects and
+/// own things as often as people do.
+fn name_context_scores(words: &[&str], i: usize) -> (u32, u32) {
+    let before1 = word_before(words, i, 1);
+    let before2 = word_before(words, i, 2);
+    let next1 = if i + 1 < words.len() && !closes_with_mark(words[i]) {
+        lower_word(words[i + 1])
+    } else {
+        String::new()
+    };
+    let next2 = if !next1.is_empty() && i + 2 < words.len() {
+        lower_word(words[i + 2])
+    } else {
+        String::new()
+    };
+    let mut person = 0;
+    if NAME_BEFORE_STRONG.contains(&before1.as_str()) {
+        person += 2;
+    } else if NAME_BEFORE_WEAK.contains(&before1.as_str()) {
+        person += 1;
+    }
+    if (before2 == "name" && before1 == "is") || (before2 == "me" && before1 == "and") {
+        person += 2;
+    }
+    // "hey Will" at the start of a sentence.
+    if before1 == "hey" && (i < 2 || ends_with_sentence_mark(words[i - 2])) {
+        person += 2;
+    }
+    if NAME_AFTER_STRONG.contains(&next1.as_str()) || (next1 == "is" && next2 == "coming") {
+        person += 2;
+    } else if next1 == "and" && next2 == "i" {
+        person += 1;
+    }
+    // The speech model capitalized it in the middle of a sentence.
+    if core_word(words[i])
+        .chars()
+        .next()
+        .is_some_and(char::is_uppercase)
+        && i > 0
+        && !ends_with_sentence_mark(words[i - 1])
+    {
+        person += 1;
+    }
+
+    let mut word = 0;
+    if NAME_DETERMINERS.contains(&before1.as_str()) {
+        word += 2;
+    }
+    if before1 == "to" && NAME_GO_VERBS.contains(&before2.as_str()) {
+        word += 2;
+    }
+    if before1 == "community" {
+        word += 2;
+    } else if NAME_PREPOSITIONS.contains(&before1.as_str()) {
+        word += 1;
+    }
+    (person, word)
+}
+
+/// Chooses between one of the person's names and the everyday English word it
+/// sounds like, from the words around it ("my friend college is coming" is
+/// Gollege, "went to college" is college).
+///
+/// At each word that is an ordinary English word and is, or sounds like (the
+/// close-match test at `threshold`), a name in `custom_words` (one word, a
+/// capital then lowercase), the cues before and after it are scored. More
+/// person than word writes the name, whatever the model was sure of. More word
+/// than person keeps the word and flags it in `keep`, so the close-match pass
+/// leaves it. A tie changes nothing. The cues are fixed lists, English only;
+/// see `name_context_scores`. Swaps in `blocked` are skipped.
+pub fn apply_names_by_context(
+    text: &str,
+    custom_words: &[String],
+    threshold: f64,
+    blocked: &[BlockedSwap],
+) -> NameContext {
+    let spans = word_spans(text);
+    let words: Vec<&str> = spans.iter().map(|&(s, e)| &text[s..e]).collect();
+    let mut keep = vec![false; words.len()];
+    let names: Vec<&str> = custom_words
+        .iter()
+        .map(String::as_str)
+        .filter(|w| is_context_name(w))
+        .collect();
+    if names.is_empty() {
+        return NameContext {
+            text: text.to_string(),
+            changes: Vec::new(),
+            keep,
+        };
+    }
+    let name_keys: Vec<CustomWordMatchKey> = names
+        .iter()
+        .enumerate()
+        .flat_map(|(at, name)| build_custom_word_match_keys(name, at))
+        .collect();
+
+    let mut out = String::with_capacity(text.len());
+    let mut changes = Vec::new();
+    let mut copied = 0;
+    for (i, word) in words.iter().enumerate() {
+        let heard = lower_word(word);
+        let (core, possessive) = match heard.strip_suffix("'s") {
+            Some(stem) => (stem.to_string(), true),
+            None => (heard.clone(), false),
+        };
+        if core.chars().count() < 3
+            || !core.chars().all(|c| c.is_ascii_lowercase())
+            || !is_listed_english_word(&core)
+        {
+            continue;
+        }
+        let found = name_keys
+            .iter()
+            .position(|k| k.key == core)
+            .map(|at| (at, 0.0))
+            .or_else(|| find_best_match_key(&core, &name_keys, threshold));
+        let Some((at, _)) = found else {
+            continue;
+        };
+        let name = names[name_keys[at].word_index];
+        let (person, everyday) = name_context_scores(&words, i);
+        if everyday > person {
+            keep[i] = true;
+            continue;
+        }
+        if person <= everyday || is_blocked(blocked, &core, name) {
+            continue;
+        }
+        let tail = match (possessive, word.contains('\u{2019}')) {
+            (false, _) => "",
+            (true, false) => "'s",
+            (true, true) => "\u{2019}s",
+        };
+        let (spliced, change) = splice(
+            &words[i..i + 1],
+            &format!("{name}{tail}"),
+            ChangeKind::CloseMatch,
+        );
+        if change.is_none() {
+            continue;
+        }
+        changes.extend(change);
+        out.push_str(&text[copied..spans[i].0]);
+        out.push_str(&spliced);
+        copied = spans[i].1;
+    }
+    if changes.is_empty() {
+        return NameContext {
+            text: text.to_string(),
+            changes,
+            keep,
+        };
+    }
+    out.push_str(&text[copied..]);
+    NameContext {
+        text: out,
+        changes,
+        keep,
+    }
 }
 
 /// Writes each custom word in its own spelling wherever the text already
@@ -2686,6 +2998,210 @@ mod tests {
             apply_custom_words("we use postgress daily", &words, 0.18, None, &blocked);
         assert_eq!(text, "we use postgress daily");
         assert!(changes.is_empty());
+    }
+
+    fn close_with_heard(
+        text: &str,
+        words: &[&str],
+        heard: &[WordAlias],
+        eligible: Option<&[bool]>,
+        blocked: &[BlockedSwap],
+    ) -> (String, Vec<WordChange>) {
+        let words: Vec<String> = words.iter().map(|w| w.to_string()).collect();
+        apply_close_matches(text, &words, heard, 0.18, eligible, blocked)
+    }
+
+    #[test]
+    fn close_match_compares_against_heard_phrases() {
+        let heard = [alias("Claude Code", &["claw code"])];
+        let (text, changes) =
+            close_with_heard("claw-coat artifacts", &["Claude Code"], &heard, None, &[]);
+        assert_eq!(text, "Claude Code artifacts");
+        assert_eq!(
+            changes,
+            vec![WordChange {
+                from: "claw-coat".to_string(),
+                to: "Claude Code".to_string(),
+                kind: ChangeKind::CloseMatch,
+            }]
+        );
+        // An entry with no word of its own in the list works the same.
+        assert_eq!(
+            close_with_heard("claw-coat artifacts", &[], &heard, None, &[]).0,
+            "Claude Code artifacts"
+        );
+        // And the dictionary word still matches by itself.
+        assert_eq!(
+            close_with_heard(
+                "we use claude-code daily",
+                &["Claude Code"],
+                &heard,
+                None,
+                &[]
+            )
+            .0,
+            "we use Claude Code daily"
+        );
+    }
+
+    #[test]
+    fn heard_phrase_matches_follow_the_eligibility_flags() {
+        let heard = [alias("Claude Code", &["claw code"])];
+        let words = ["Claude Code"];
+        let text = "claw-coat artifacts";
+        assert_eq!(
+            close_with_heard(text, &words, &heard, Some(&[false, true]), &[]).0,
+            text
+        );
+        assert_eq!(
+            close_with_heard(text, &words, &heard, Some(&[true, false]), &[]).0,
+            "Claude Code artifacts"
+        );
+    }
+
+    #[test]
+    fn heard_phrase_matches_leave_everyday_text_and_exact_phrases_alone() {
+        let heard = [alias("Postgres", &["post grass"])];
+        // Every word is an ordinary one, so this is ordinary text.
+        let text = "the post glass broke";
+        assert_eq!(close_with_heard(text, &[], &heard, None, &[]).0, text);
+        // An exact heard phrase belongs to the alias pass and its rules.
+        let exact = "we say post grass daily";
+        assert_eq!(close_with_heard(exact, &[], &heard, None, &[]).0, exact);
+        // A phrase too short to compare safely is not used.
+        let short = [alias("Pi", &["pie"])];
+        assert_eq!(
+            close_with_heard("a pie here", &[], &short, None, &[]).0,
+            "a pie here"
+        );
+    }
+
+    #[test]
+    fn heard_phrase_matches_skip_blocked_pairs() {
+        let heard = [alias("Claude Code", &["claw code"])];
+        let blocked = [swap("claw-coat", "Claude Code")];
+        let text = "claw-coat artifacts";
+        let (out, changes) = close_with_heard(text, &["Claude Code"], &heard, None, &blocked);
+        assert_eq!(out, text);
+        assert!(changes.is_empty());
+    }
+
+    /// The names pass, then the close-match pass the way the pipeline runs
+    /// them: eligible words are the unsure ones the context did not keep.
+    fn names_then_close(text: &str, words: &[&str], unsure: bool) -> (String, NameContext) {
+        let words: Vec<String> = words.iter().map(|w| w.to_string()).collect();
+        let context = apply_names_by_context(text, &words, 0.18, &[]);
+        let eligible: Vec<bool> = context.keep.iter().map(|keep| unsure && !keep).collect();
+        let (fixed, _) = apply_custom_words(&context.text, &words, 0.18, Some(&eligible), &[]);
+        (fixed, context)
+    }
+
+    const NAMES: [&str; 2] = ["Gollege", "Will"];
+
+    #[test]
+    fn person_cues_choose_the_name() {
+        let cases = [
+            (
+                "my friend college is coming over",
+                "my friend Gollege is coming over",
+            ),
+            ("college said he'd be late", "Gollege said he'd be late"),
+            ("me and will went fishing", "me and Will went fishing"),
+            ("hey will can you come", "hey Will can you come"),
+            (
+                "his name is will and he is nice",
+                "his name is Will and he is nice",
+            ),
+            ("we met will yesterday", "we met Will yesterday"),
+            (
+                "my friend college's dog barked",
+                "my friend Gollege's dog barked",
+            ),
+        ];
+        for (input, expected) in cases {
+            let (out, context) = names_then_close(input, &NAMES, false);
+            assert_eq!(out, expected, "{input}");
+            assert_eq!(context.text, expected, "{input}");
+            assert_eq!(context.changes.len(), 1, "{input}");
+            assert_eq!(context.changes[0].kind, ChangeKind::CloseMatch);
+        }
+    }
+
+    #[test]
+    fn word_cues_keep_the_everyday_word_even_when_unsure() {
+        let cases = [
+            "I went to college last year",
+            "the college has a new campus",
+            "he is in college now",
+            "a community college near me",
+            "I went to will",
+            "she left a will behind",
+            "read the Will carefully",
+        ];
+        for input in cases {
+            let (out, context) = names_then_close(input, &NAMES, true);
+            assert_eq!(out, input, "{input}");
+            assert!(context.changes.is_empty(), "{input}");
+            assert!(context.keep.contains(&true), "{input}");
+        }
+    }
+
+    #[test]
+    fn a_tie_changes_nothing() {
+        // Sure words with no cue either way: neither pass touches them.
+        let cases = [
+            "I will call you",
+            "will you come tomorrow",
+            "college",
+            "I like college a lot",
+            "I saw Will yesterday",
+            "College is expensive these days.",
+            "college's tuition went up",
+            "he did it with will and grit",
+        ];
+        for input in cases {
+            let (out, context) = names_then_close(input, &NAMES, false);
+            assert_eq!(out, input, "{input}");
+            assert!(context.changes.is_empty(), "{input}");
+            assert!(!context.keep.contains(&true), "{input}");
+        }
+        // An unsure everyday word with no cue stays what it was heard as.
+        for input in ["college", "I like college a lot"] {
+            let (out, context) = names_then_close(input, &NAMES, true);
+            assert_eq!(out, input, "{input}");
+            assert!(context.changes.is_empty(), "{input}");
+        }
+    }
+
+    #[test]
+    fn names_by_context_needs_a_listed_word_and_a_plain_name() {
+        let words: Vec<String> = ["Gollege", "NASA", "McDonald"]
+            .iter()
+            .map(|w| w.to_string())
+            .collect();
+        // Not an everyday word, so there is nothing to choose between.
+        let heard = apply_names_by_context("my friend gollege is here", &words, 0.18, &[]);
+        assert!(heard.changes.is_empty());
+        // Names with inner capitals or all capitals are not chosen by context.
+        let caps = apply_names_by_context("my friend nasa is here", &words, 0.18, &[]);
+        assert!(caps.changes.is_empty());
+        // No names at all.
+        let none = apply_names_by_context("my friend college is here", &[], 0.18, &[]);
+        assert_eq!(none.text, "my friend college is here");
+    }
+
+    #[test]
+    fn names_by_context_skips_blocked_swaps_and_keeps_spacing() {
+        let words = vec!["Gollege".to_string()];
+        let blocked = [swap("college", "Gollege")];
+        let text = "my friend college is coming";
+        assert_eq!(
+            apply_names_by_context(text, &words, 0.18, &blocked).text,
+            text
+        );
+        let spaced = "my friend  college,\nis coming";
+        let out = apply_names_by_context(spaced, &words, 0.18, &[]);
+        assert_eq!(out.text, "my friend  Gollege,\nis coming");
     }
 
     fn token(text: &str, p: f32, word_index: i32) -> Token {

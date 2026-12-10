@@ -7,10 +7,10 @@ use log::{debug, error};
 
 use super::outcome::panic_payload_message;
 use crate::audio_toolkit::{
-    apply_custom_words, apply_spoken_marks, apply_term_spelling, apply_word_aliases,
-    detect_output_language, format_numbers, normalize_transcription_output, remove_filler_words,
-    remove_restarts, split_merged_words, unsure_word_flags, OutputLanguageEvidence, WordChange,
-    WordConfidence,
+    apply_close_matches, apply_names_by_context, apply_spoken_marks, apply_term_spelling,
+    apply_word_aliases, detect_output_language, format_numbers, normalize_transcription_output,
+    quote_direct_speech, remove_filler_words, remove_restarts, split_merged_words,
+    unsure_word_flags, OutputLanguageEvidence, WordChange, WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::settings::{
@@ -44,7 +44,9 @@ pub(super) fn close_match_eligibility(
     confidences: &[WordConfidence],
     custom_words_already_prompted: bool,
 ) -> CloseMatchEligibility {
-    if settings.custom_words.is_empty() {
+    // "Heard as" phrases are compared too, so an entry with no word of its own
+    // in the list still counts.
+    if settings.custom_words.is_empty() && settings.word_aliases.is_empty() {
         return CloseMatchEligibility::Skip;
     }
     let flags = match settings.close_match_mode {
@@ -174,17 +176,56 @@ impl Cleanup<'_> {
     }
 
     /// Custom words in their own spelling, whatever the model was sure of,
-    /// then the close-match pass where it is allowed.
-    fn dictionary(&self, text: String, changes: &mut Vec<WordChange>) -> String {
+    /// then the names the words around them choose, then the close-match pass
+    /// where it is allowed. `english` says the text is English.
+    fn dictionary(&self, text: String, english: bool, changes: &mut Vec<WordChange>) -> String {
         let (text, spelled) =
             apply_term_spelling(&text, &self.dictionary.words, &self.settings.blocked_swaps);
         changes.extend(spelled);
-        match close_match_eligibility(self.settings, &text, self.confidences, self.prompted) {
+        let eligibility =
+            close_match_eligibility(self.settings, &text, self.confidences, self.prompted);
+
+        // A name that sounds like an everyday word ("Will", "will"): the
+        // context writes the name, or marks the word to be left as it is.
+        // It rewrites one word for one word, so word positions hold.
+        let mut text = text;
+        let mut kept: Vec<bool> = Vec::new();
+        if english
+            && self.settings.names_by_context
+            && self.settings.close_match_mode != CloseMatchMode::Off
+        {
+            let context = apply_names_by_context(
+                &text,
+                &self.dictionary.words,
+                self.settings.word_correction_threshold,
+                &self.settings.blocked_swaps,
+            );
+            changes.extend(context.changes);
+            kept = context.keep;
+            text = context.text;
+        }
+
+        match eligibility {
             CloseMatchEligibility::Skip => text,
             CloseMatchEligibility::Words(only) => {
-                let (fixed, made) = apply_custom_words(
+                let only = if kept.contains(&true) {
+                    let count = text.split_whitespace().count();
+                    let flags: Vec<bool> = (0..count)
+                        .map(|i| {
+                            let allowed = only
+                                .as_ref()
+                                .is_none_or(|flags| flags.get(i).copied().unwrap_or(false));
+                            allowed && !kept.get(i).copied().unwrap_or(false)
+                        })
+                        .collect();
+                    Some(flags)
+                } else {
+                    only
+                };
+                let (fixed, made) = apply_close_matches(
                     &text,
                     &self.dictionary.words,
+                    &self.dictionary.heard,
                     self.settings.word_correction_threshold,
                     only.as_deref(),
                     &self.settings.blocked_swaps,
@@ -236,7 +277,11 @@ pub(super) fn post_process_transcription_text(
         let text = cleanup.script(raw, &evidence);
         let text = cleanup.aliases(text, &mut word_changes);
         let text = cleanup.unglue(text, &evidence, &mut word_changes);
-        let text = cleanup.dictionary(text, &mut word_changes);
+        let english = cleanup
+            .number_language(&text, &evidence)
+            .as_deref()
+            .is_some_and(crate::languages::is_english);
+        let text = cleanup.dictionary(text, english, &mut word_changes);
 
         let text = remove_filler_words(
             &text,
@@ -270,6 +315,13 @@ pub(super) fn post_process_transcription_text(
             settings.spoken_punctuation && english,
             &settings.custom_marks,
         );
+        // Words repeated from someone, in quote marks. English only, after the
+        // spoken marks so the person's own quotes are already in place.
+        let text = if settings.quote_direct_speech && english {
+            quote_direct_speech(&text)
+        } else {
+            text
+        };
         let text = normalize_transcription_output(&text, number_language.as_deref());
         // Quote cues the user taught by editing the pill. Last, so the live
         // preview and the final text agree and Ghost Edit sees the quotes.

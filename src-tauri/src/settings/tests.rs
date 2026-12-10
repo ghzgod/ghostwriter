@@ -686,6 +686,8 @@ fn an_empty_object_parses_strictly_with_every_default() {
     assert!(settings.audio_feedback);
     assert!(settings.filler_word_removal_enabled);
     assert_eq!(settings.restart_removal, RestartRemoval::Careful);
+    assert!(settings.quote_direct_speech);
+    assert!(settings.names_by_context);
     assert!(settings.long_form_chunking);
     assert_eq!(settings.history_retention, HistoryRetention::Month1);
     assert_eq!(settings.recording_retention, HistoryRetention::Last5);

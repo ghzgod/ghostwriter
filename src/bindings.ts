@@ -738,6 +738,28 @@ async changeSpokenPunctuationSetting(enabled: boolean) : Promise<Result<null, st
 }
 },
 /**
+ * Sets whether words repeated from someone are put in quote marks.
+ */
+async changeQuoteDirectSpeechSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_quote_direct_speech_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Sets whether the words around a name decide between it and an everyday word.
+ */
+async changeNamesByContextSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_names_by_context_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Replaces the list of undone swaps.
  */
 async updateBlockedSwaps(swaps: BlockedSwap[]) : Promise<Result<null, string>> {
@@ -1814,6 +1836,11 @@ dictionary_meta?: WordMeta[];
  */
 close_match_mode?: CloseMatchMode; 
 /**
+ * Lets the words around a name that sounds like an everyday word decide
+ * which one is written (English only).
+ */
+names_by_context?: boolean; 
+/**
  * Swaps the person reverted; they are not made again.
  */
 blocked_swaps?: BlockedSwap[]; 
@@ -1851,6 +1878,11 @@ learn_from_edits?: boolean; number_format?: NumberFormat;
  * unquote") become the marks. English only.
  */
 spoken_punctuation?: boolean; 
+/**
+ * Whether words repeated from someone ("and say, Hey, hold on.") get
+ * quote marks. English only.
+ */
+quote_direct_speech?: boolean; 
 /**
  * The person's own spoken marks, in any language.
  */

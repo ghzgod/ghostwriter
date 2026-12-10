@@ -68,6 +68,7 @@
   "mark_replaced_words": true,
   "model_unload_timeout": "never",
   "mute_while_recording": false,
+  "names_by_context": true,
   "number_format": {
     "enabled": true,
     "money": true,
@@ -194,6 +195,7 @@
   ],
   "post_process_selected_prompt_id": null,
   "power_saving": "auto",
+  "quote_direct_speech": true,
   "recording_retention": "last_5",
   "reliable_paste": true,
   "restart_removal": "careful",

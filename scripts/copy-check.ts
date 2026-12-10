@@ -368,6 +368,8 @@ export const TITLE_KEYS = new Set<string>([
   "settings.dictionary.closeMatchOff",
   "settings.dictionary.closeMatchWhenUnsure",
   "settings.dictionary.closeMatchAlways",
+  "settings.dictionary.namesByContext",
+  "settings.dictionary.marks.quote",
   "settings.advanced.restartRemoval.off",
   "settings.advanced.restartRemoval.careful",
   "settings.advanced.restartRemoval.thorough",

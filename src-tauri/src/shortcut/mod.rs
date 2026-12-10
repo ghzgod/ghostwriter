@@ -1212,6 +1212,26 @@ pub fn change_spoken_punctuation_setting(app: AppHandle, enabled: bool) -> Resul
     Ok(())
 }
 
+/// Sets whether words repeated from someone are put in quote marks.
+#[tauri::command]
+#[specta::specta]
+pub fn change_quote_direct_speech_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.quote_direct_speech = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Sets whether the words around a name decide between it and an everyday word.
+#[tauri::command]
+#[specta::specta]
+pub fn change_names_by_context_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.names_by_context = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
 /// Replaces the dictionary folders (visual grouping only).
 #[tauri::command]
 #[specta::specta]

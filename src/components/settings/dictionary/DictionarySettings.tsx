@@ -821,6 +821,8 @@ export const DictionarySettings: React.FC = () => {
   const isMac = osType() === "macos";
   const numberFormat = getSetting("number_format") ?? DEFAULT_NUMBER_FORMAT;
   const spokenPunctuation = getSetting("spoken_punctuation") ?? true;
+  const quoteDirectSpeech = getSetting("quote_direct_speech") ?? true;
+  const namesByContext = getSetting("names_by_context") ?? true;
   const customMarks = getSetting("custom_marks") ?? [];
   const askEnabled = getSetting("ask_when_unsure") ?? false;
   const askSensitivity = getSetting("ask_sensitivity") ?? "balanced";
@@ -1844,6 +1846,21 @@ export const DictionarySettings: React.FC = () => {
           />
         </SettingContainer>
         <SettingContainer
+          title={t("settings.dictionary.namesByContext")}
+          description={t("settings.dictionary.namesByContextHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          <Switch
+            checked={namesByContext}
+            ariaLabel={t("settings.dictionary.namesByContext")}
+            onChange={(checked) =>
+              void updateSetting("names_by_context", checked)
+            }
+          />
+        </SettingContainer>
+        <SettingContainer
           title={t("settings.dictionary.markReplaced")}
           description={t("settings.dictionary.markReplacedHint")}
           descriptionMode="inline"
@@ -1933,6 +1950,21 @@ export const DictionarySettings: React.FC = () => {
             ariaLabel={t("settings.dictionary.marks.say")}
             onChange={(checked) =>
               void updateSetting("spoken_punctuation", checked)
+            }
+          />
+        </SettingContainer>
+        <SettingContainer
+          title={t("settings.dictionary.marks.quote")}
+          description={t("settings.dictionary.marks.quoteHint")}
+          descriptionMode="inline"
+          grouped
+          control="free"
+        >
+          <Switch
+            checked={quoteDirectSpeech}
+            ariaLabel={t("settings.dictionary.marks.quote")}
+            onChange={(checked) =>
+              void updateSetting("quote_direct_speech", checked)
             }
           />
         </SettingContainer>
