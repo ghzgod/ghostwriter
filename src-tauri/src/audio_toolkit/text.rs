@@ -714,10 +714,14 @@ pub fn apply_close_matches(
                     let key = build_match_key(w);
                     is_common_key(&key) || key == "a" || key == "i"
                 });
+            // A word that already holds the term's letters ("PostgreSQLServer")
+            // is the term and more; a heard phrase would drop the rest.
+            let holds_term = from_heard && ngram.contains(&build_match_key(replacement));
             let from = phrase_text(ngram_words);
             if (!already_term && all_common)
                 || is_heard_phrase
                 || everyday_heard
+                || holds_term
                 || is_blocked(blocked, &from, replacement)
             {
                 result.push(words[i].to_string());
@@ -3107,6 +3111,13 @@ mod tests {
         // An exact heard phrase belongs to the alias pass and its rules.
         let exact = "we say post grass daily";
         assert_eq!(close_with_heard(exact, &[], &heard, None, &[]).0, exact);
+        // Nor a word that already holds the term, which would lose the rest.
+        let sequel = [alias("PostgreSQL", &["postgres sequel"])];
+        let glued = "PostgreSQLServer needs a restart";
+        assert_eq!(
+            apply_close_matches(glued, &[], &sequel, 0.30, None, &[]).0,
+            glued
+        );
         // Nor everyday words close to a phrase, "a" included.
         let grafana = [alias("Grafana", &["graph fauna"])];
         let slide = "the graph on a slide was clear";
