@@ -42,7 +42,8 @@ export const AboutSettings: React.FC = () => {
           ? t("settings.about.softwareUpdate.failed")
           : showUpToDate
             ? t("settings.about.softwareUpdate.upToDate")
-            : settings?.update_checks_enabled
+            : settings?.update_checks_enabled &&
+                settings.update_checks_automatic !== false
               ? t("settings.about.softwareUpdate.auto")
               : t("settings.about.softwareUpdate.manual");
   const showFailure =

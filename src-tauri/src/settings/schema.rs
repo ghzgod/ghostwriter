@@ -57,6 +57,10 @@ pub struct AppSettings {
     pub autostart_enabled: bool,
     #[serde(default = "defaults::yes")]
     pub update_checks_enabled: bool,
+    /// With update checks allowed: true checks at launch and on a schedule,
+    /// false checks only when the user asks.
+    #[serde(default = "defaults::yes")]
+    pub update_checks_automatic: bool,
 
     // ---- shortcuts ----
     /// Empty in a partial store; loading fills in any missing default ones.
@@ -177,6 +181,10 @@ pub struct AppSettings {
     /// Whether and when similar-sounding words are swapped for dictionary words.
     #[serde(default)]
     pub close_match_mode: CloseMatchMode,
+    /// Lets the words around a name that sounds like an everyday word decide
+    /// which one is written (English only).
+    #[serde(default = "defaults::yes")]
+    pub names_by_context: bool,
     /// Swaps the person reverted; they are not made again.
     #[serde(default)]
     pub blocked_swaps: Vec<BlockedSwap>,
@@ -210,6 +218,10 @@ pub struct AppSettings {
     /// unquote") become the marks. English only.
     #[serde(default = "defaults::yes")]
     pub spoken_punctuation: bool,
+    /// Whether words repeated from someone ("and say, Hey, hold on.") get
+    /// quote marks. English only.
+    #[serde(default = "defaults::yes")]
+    pub quote_direct_speech: bool,
     /// The person's own spoken marks, in any language.
     #[serde(default)]
     pub custom_marks: Vec<CustomMark>,
@@ -360,6 +372,7 @@ impl AppSettings {
             start_hidden: false,
             autostart_enabled: false,
             update_checks_enabled: true,
+            update_checks_automatic: true,
 
             bindings: factory_bindings(),
             shortcut_activation: ShortcutActivation::default(),
@@ -403,6 +416,7 @@ impl AppSettings {
             dictionary_folders: Vec::new(),
             dictionary_meta: Vec::new(),
             close_match_mode: CloseMatchMode::default(),
+            names_by_context: true,
             blocked_swaps: Vec::new(),
             ask_when_unsure: false,
             ask_sensitivity: AskSensitivity::default(),
@@ -414,6 +428,7 @@ impl AppSettings {
             learn_from_edits: true,
             number_format: NumberFormat::default(),
             spoken_punctuation: true,
+            quote_direct_speech: true,
             custom_marks: Vec::new(),
             word_correction_threshold: defaults::correction_threshold(),
             filler_word_removal_enabled: true,

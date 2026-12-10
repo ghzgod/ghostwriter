@@ -138,3 +138,53 @@ test.describe("settings controls line up", () => {
     expect(await misfits(page)).toEqual([]);
   });
 });
+
+/**
+ * Runs in the page: rows whose trailing side holds two or more text controls
+ * (pop-ups, push buttons) of different sizes. Side by side they read as a
+ * pair, so they share a width and a height; a lone extra action belongs in an
+ * icon button.
+ */
+const unevenPairs = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = [];
+    const visible = (el: Element) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    };
+    for (const row of document.querySelectorAll('[class~="group/row"]')) {
+      const slot = row.lastElementChild;
+      if (!slot || row.childElementCount < 2) continue;
+      const controls = [...slot.querySelectorAll("button")].filter(
+        (b) => visible(b) && (b.textContent ?? "").trim().length > 0,
+      );
+      if (controls.length < 2) continue;
+      const rects = controls.map((b) => b.getBoundingClientRect());
+      const spread = (k: "width" | "height") =>
+        Math.max(...rects.map((r) => r[k])) -
+        Math.min(...rects.map((r) => r[k]));
+      if (spread("width") > 0.5 || spread("height") > 0.5) {
+        out.push(
+          controls
+            .map(
+              (b, i) =>
+                `"${(b.textContent ?? "").trim().slice(0, 30)}" ${Math.round(rects[i].width)}x${Math.round(rects[i].height)}`,
+            )
+            .join(" beside "),
+        );
+      }
+    }
+    return out;
+  });
+
+test.describe("controls side by side in one row match", () => {
+  for (const label of PAGES) {
+    test(`${label}: no row pairs a short control with a long one`, async ({
+      page,
+    }) => {
+      await open(page, { ask_when_unsure: true });
+      await visit(page, label);
+      expect(await unevenPairs(page)).toEqual([]);
+    });
+  }
+});

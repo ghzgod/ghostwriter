@@ -92,6 +92,8 @@ const settingUpdaters: {
     commands.changeSpokenLanguagesSetting(value as string[]),
   update_checks_enabled: (value) =>
     commands.changeUpdateChecksSetting(value as boolean),
+  update_checks_automatic: (value) =>
+    commands.changeUpdateChecksAutomaticSetting(value as boolean),
   show_whats_new_on_update: (value) =>
     commands.changeShowWhatsNewOnUpdateSetting(value as boolean),
   whats_new_last_seen_version: (value) =>
@@ -159,6 +161,10 @@ const settingUpdaters: {
     commands.changeNumberFormatSetting(value as NumberFormat),
   spoken_punctuation: (value) =>
     commands.changeSpokenPunctuationSetting(value as boolean),
+  quote_direct_speech: (value) =>
+    commands.changeQuoteDirectSpeechSetting(value as boolean),
+  names_by_context: (value) =>
+    commands.changeNamesByContextSetting(value as boolean),
   custom_marks: (value) => commands.updateCustomMarks(value as CustomMark[]),
   blocked_swaps: (value) => commands.updateBlockedSwaps(value as BlockedSwap[]),
   word_correction_threshold: (value) =>

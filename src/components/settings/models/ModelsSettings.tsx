@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ChevronLeft,
   ChevronRight,
   KeyRound,
   LayoutList,
@@ -234,6 +233,7 @@ export const ModelsSettings: React.FC = () => {
             ...spokenList.map((l) => ({ value: l, label: scoreLabel(l) })),
             {
               value: ADD_LANGUAGE,
+              separatorBefore: true,
               label: (
                 <span className="flex items-center gap-2">
                   <Plus className="size-3.5 text-text2" aria-hidden="true" />
@@ -270,23 +270,11 @@ export const ModelsSettings: React.FC = () => {
     const none = !fits.length && !partial.length && !untested.length;
     return (
       <SettingsPage
-        title={
-          <span className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setView("overview")}
-              aria-label={t("settings.models.back")}
-              title={t("settings.models.back")}
-              className="-ms-1 grid size-7 cursor-pointer place-items-center rounded-[5px] text-accent hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
-            >
-              <ChevronLeft
-                className="size-5 rtl:rotate-180"
-                aria-hidden="true"
-              />
-            </button>
-            {t("settings.models.allModels")}
-          </span>
-        }
+        title={t("settings.models.allModels")}
+        back={{
+          label: t("settings.models.back"),
+          onClick: () => setView("overview"),
+        }}
       >
         {scoreRow}
         <div className="flex flex-wrap items-center gap-2">

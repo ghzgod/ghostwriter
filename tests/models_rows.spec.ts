@@ -99,7 +99,7 @@ test.describe("model rows on the Models page", () => {
     expect(box?.height).toBe(24);
     await more.click();
     const items = page.locator("div.fixed.overflow-y-auto button");
-    await expect(items).toHaveText(["Use", "Show in Finder", "Delete…"]);
+    await expect(items).toHaveText(["Use", "Show in Finder", "Delete"]);
     // Level with the button and at least as wide.
     const menu = await page.locator("div.fixed.overflow-y-auto").boundingBox();
     expect(Math.abs(menu!.y - box!.y)).toBeLessThanOrEqual(1);
@@ -184,7 +184,7 @@ test.describe("model rows in Ghost Edit", () => {
     await expect(page.locator("div.fixed.overflow-y-auto button")).toHaveText([
       "Use",
       "Show in Finder",
-      "Delete…",
+      "Delete",
     ]);
     await page.keyboard.press("Escape");
     await expect(row(page, "c-custom").getByText("Not Rated")).toHaveCount(1);
@@ -413,7 +413,9 @@ test("every row's text on the Models page starts at the model names", async ({
   );
   const others = {
     "All N Models": page.getByText(/^All \d+ Models?$/),
-    "Add From Hugging Face": page.getByText("Add From Hugging Face…"),
+    "Add From Hugging Face": page.getByText("Add From Hugging Face", {
+      exact: true,
+    }),
     "Hugging Face Token": page.getByRole("heading", {
       name: "Hugging Face Token",
     }),

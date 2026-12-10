@@ -552,7 +552,7 @@ test.describe("Models: Scores for", () => {
     await expect(
       page.getByRole("button", { name: "English (US)" }).nth(1),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Add Language…" }).click();
+    await page.getByRole("button", { name: "Add Language" }).click();
 
     await page
       .getByRole("textbox", { name: "Search languages" })
@@ -912,6 +912,71 @@ test.describe("Dictionary: folders", () => {
     ]);
   });
 
+  test("a word's Move To menu ends with New Folder, which files the word in it", async ({
+    page,
+  }) => {
+    await open(page, {
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    await page
+      .getByRole("button", { name: "Move Siobhan to a folder" })
+      .click();
+    const items = page.locator("div.fixed.z-\\[60\\] > button");
+    await expect(items).toHaveText(["People", "Not in a Folder", "New Folder"]);
+    await expect(
+      page.locator('div.fixed.z-\\[60\\] > [role="separator"]'),
+    ).toHaveCount(1);
+    await items.last().click();
+    const name = page.getByRole("textbox", { name: "Folder Name" });
+    await expect(name).toBeFocused();
+    await name.fill("Friends");
+    await name.press("Enter");
+    expect((await folderWrites(page)).at(-1)).toEqual([
+      { name: "People", words: [], collapsed: false },
+      { name: "Friends", words: ["Siobhan"], collapsed: false },
+    ]);
+  });
+
+  test("with no folders, Move To for a selection still offers New Folder", async ({
+    page,
+  }) => {
+    await open(page);
+    await page
+      .getByRole("checkbox", { name: "Select Siobhan" })
+      .click({ force: true });
+    await page
+      .getByRole("checkbox", { name: "Select Zed" })
+      .click({ force: true });
+    await page.getByRole("button", { name: "Move To" }).click();
+    const items = page.locator("div.fixed.z-\\[60\\] > button");
+    await expect(items).toHaveText(["New Folder"]);
+    await items.click();
+    await page.getByRole("textbox", { name: "Folder Name" }).fill("Mixed");
+    await page.getByRole("textbox", { name: "Folder Name" }).press("Enter");
+    const last = (await folderWrites(page)).at(-1)!;
+    expect(last).toHaveLength(1);
+    expect(last[0].name).toBe("Mixed");
+    expect([...last[0].words].sort()).toEqual(["Siobhan", "Zed"]);
+  });
+
+  test("cancelling a New Folder from Move To files nothing", async ({
+    page,
+  }) => {
+    await open(page, {
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    await page
+      .getByRole("button", { name: "Move Siobhan to a folder" })
+      .click();
+    await page.locator("div.fixed.z-\\[60\\] > button").last().click();
+    await page.getByRole("textbox", { name: "Folder Name" }).press("Escape");
+    expect(await folderWrites(page)).toEqual([]);
+    // A folder made later with the toolbar button starts empty.
+    await page.getByRole("button", { name: "New Folder", exact: true }).click();
+    await page.getByRole("textbox", { name: "Folder Name" }).press("Enter");
+    expect((await folderWrites(page)).at(-1)?.[1].words).toEqual([]);
+  });
+
   test("Escape cancels creating a folder", async ({ page }) => {
     await open(page);
     await page.getByRole("button", { name: "New Folder" }).click();
@@ -1073,7 +1138,7 @@ test.describe("Add a model from a Hugging Face link", () => {
     await page.goto("/");
     await sidebarItem(page, "Ghost Edit").click();
     await expect(heading(page, "Ghost Edit").first()).toBeVisible();
-    await page.getByRole("button", { name: "Add from Hugging Face…" }).click();
+    await page.getByRole("button", { name: "Add from Hugging Face" }).click();
     const field = page.getByLabel("Hugging Face link");
     await field.fill("https://huggingface.co/owner/model");
     await field.press("Enter");

@@ -25,7 +25,7 @@ import { ThemeSelector } from "../ThemeSelector";
 import { AppIconColor } from "../AppIconColor";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
-import { UpdateChecksToggle } from "../UpdateChecksToggle";
+import { UpdateChecksMode } from "../UpdateChecksMode";
 
 interface GeneralSettingsProps {
   /** Opens the Models page (the Model row drills into it). */
@@ -103,7 +103,7 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <ThemeSelector descriptionMode="tooltip" grouped={true} />
         <AppIconColor descriptionMode="tooltip" grouped={true} />
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
-        <UpdateChecksToggle descriptionMode="tooltip" grouped={true} />
+        <UpdateChecksMode descriptionMode="tooltip" grouped={true} />
         <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
       </SettingsGroup>
     </SettingsPage>

@@ -33,6 +33,7 @@ export const DEFAULT_SETTINGS = {
   start_hidden: false,
   autostart_enabled: false,
   update_checks_enabled: false,
+  update_checks_automatic: true,
   show_whats_new_on_update: false,
   whats_new_last_seen_version: "0.1.0",
   selected_model: "",

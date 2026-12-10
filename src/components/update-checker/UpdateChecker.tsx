@@ -41,6 +41,10 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
   // updater state.
   const updateChecksEnabled =
     (settings?.update_checks_enabled ?? false) && updateChecksLocked === false;
+  // Manual mode keeps the footer button and tray item but runs no checks on
+  // its own.
+  const updateChecksAutomatic =
+    updateChecksEnabled && (settings?.update_checks_automatic ?? true);
 
   useEffect(() => {
     // Wait for settings to load before doing anything
@@ -51,8 +55,22 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
       return;
     }
 
-    // Check at launch, then again on a schedule that retries a failed check
-    // within minutes instead of waiting out the full interval.
+    // Listen for update check events
+    const updateUnlisten = listen("check-for-updates", () => {
+      handleManualUpdateCheck();
+    });
+
+    return () => {
+      updateUnlisten.then((fn) => fn());
+    };
+  }, [settingsLoaded, updateChecksEnabled]);
+
+  // Check at launch, then again on a schedule that retries a failed check
+  // within minutes instead of waiting out the full interval. Runs only in
+  // Automatic mode; leaving it stops the timer.
+  useEffect(() => {
+    if (!settingsLoaded || !updateChecksAutomatic) return;
+
     let recheck: ReturnType<typeof setTimeout> | undefined;
     let stopped = false;
     let failuresInARow = 0;
@@ -64,17 +82,11 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     };
     scheduledCheck();
 
-    // Listen for update check events
-    const updateUnlisten = listen("check-for-updates", () => {
-      handleManualUpdateCheck();
-    });
-
     return () => {
       stopped = true;
       clearTimeout(recheck);
-      updateUnlisten.then((fn) => fn());
     };
-  }, [settingsLoaded, updateChecksEnabled]);
+  }, [settingsLoaded, updateChecksAutomatic]);
 
   // Tell the tray about the offer, so the menu bar shows it too. Cleared when
   // update checks are off.
