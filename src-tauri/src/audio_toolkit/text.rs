@@ -706,9 +706,18 @@ pub fn apply_close_matches(
             let all_common = ngram_words
                 .iter()
                 .all(|w| is_common_key(&build_match_key(w)));
+            // A near miss of a heard phrase made only of everyday words ("graph
+            // on a" for "graph fauna") is ordinary speech; here "a" and "I"
+            // count as words.
+            let everyday_heard = from_heard
+                && ngram_words.iter().all(|w| {
+                    let key = build_match_key(w);
+                    is_common_key(&key) || key == "a" || key == "i"
+                });
             let from = phrase_text(ngram_words);
             if (!already_term && all_common)
                 || is_heard_phrase
+                || everyday_heard
                 || is_blocked(blocked, &from, replacement)
             {
                 result.push(words[i].to_string());
@@ -3098,6 +3107,10 @@ mod tests {
         // An exact heard phrase belongs to the alias pass and its rules.
         let exact = "we say post grass daily";
         assert_eq!(close_with_heard(exact, &[], &heard, None, &[]).0, exact);
+        // Nor everyday words close to a phrase, "a" included.
+        let grafana = [alias("Grafana", &["graph fauna"])];
+        let slide = "the graph on a slide was clear";
+        assert_eq!(close_with_heard(slide, &[], &grafana, None, &[]).0, slide);
         // A phrase too short to compare safely is not used.
         let short = [alias("Pi", &["pie"])];
         assert_eq!(
