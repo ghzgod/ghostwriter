@@ -475,11 +475,11 @@
       "downloadFailed": "Unduhan berhenti. Periksa koneksi Anda dan coba lagi.",
       "retry": "Coba lagi",
       "notRated": "Belum Dinilai",
-      "deleteAction": "Hapus…",
+      "deleteAction": "Hapus",
       "moreActions": "Tindakan lain untuk {{name}}",
       "scoresFor": "Skor untuk",
       "scoresForDescription": "Akurasi dan kecepatan berasal dari rekaman uji yang dibuat di wilayah ini, jadi aksen lain bisa mendapat skor berbeda.",
-      "addScoreLanguage": "Tambah Bahasa…",
+      "addScoreLanguage": "Tambah Bahasa",
       "onThisComputer": "Di komputer ini",
       "recommended": "Disarankan untuk Anda",
       "allModels": "Semua model",
@@ -983,8 +983,11 @@
         "empty": "Belum ada baris log."
       },
       "updateChecks": {
-        "label": "Periksa pembaruan secara otomatis",
-        "description": "Periksa versi baru Ghostwriter secara otomatis",
+        "title": "Periksa pembaruan",
+        "description": "Otomatis memeriksa saat Ghostwriter dibuka dan setiap beberapa jam. Manual memeriksa hanya saat Anda mengeklik “Periksa pembaruan”. Tidak pernah mematikan pemeriksaan pembaruan.",
+        "automatic": "Otomatis",
+        "manual": "Manual",
+        "never": "Tidak pernah",
         "lockedDescription": "Dinonaktifkan oleh konfigurasi sistem (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Tautan Hugging Face",
     "check": "Periksa",
     "checking": "Memeriksa tautan…",
-    "addAction": "Tambah dari Hugging Face…",
+    "addAction": "Tambah dari Hugging Face",
     "files": "File di repositori ini",
     "recommended": "Disarankan",
     "supported": "Didukung",

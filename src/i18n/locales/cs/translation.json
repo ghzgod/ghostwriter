@@ -475,11 +475,11 @@
       "downloadFailed": "Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.",
       "retry": "Zkusit znovu",
       "notRated": "Bez hodnocení",
-      "deleteAction": "Smazat…",
+      "deleteAction": "Smazat",
       "moreActions": "Další akce pro {{name}}",
       "scoresFor": "Skóre pro",
       "scoresForDescription": "Přesnost a rychlost vycházejí z testovacích nahrávek z této oblasti, takže jiné akcenty mohou dopadnout jinak.",
-      "addScoreLanguage": "Přidat jazyk…",
+      "addScoreLanguage": "Přidat jazyk",
       "onThisComputer": "V tomto počítači",
       "recommended": "Doporučeno pro vás",
       "allModels": "Všechny modely",
@@ -983,8 +983,11 @@
         "empty": "Zatím žádné řádky protokolu."
       },
       "updateChecks": {
-        "label": "Automaticky kontrolovat aktualizace",
-        "description": "Automaticky kontrolovat nové verze Ghostwriter",
+        "title": "Zkontrolovat aktualizace",
+        "description": "Automaticky kontroluje při spuštění Ghostwriteru a každých pár hodin. Ručně kontroluje jen po kliknutí na „Zkontrolovat aktualizace“. Nikdy kontrolu aktualizací vypne.",
+        "automatic": "Automaticky",
+        "manual": "Ručně",
+        "never": "Nikdy",
         "lockedDescription": "Zakázáno systémovou konfigurací (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Odkaz na Hugging Face",
     "check": "Zkontrolovat",
     "checking": "Kontroluje se odkaz…",
-    "addAction": "Přidat z Hugging Face…",
+    "addAction": "Přidat z Hugging Face",
     "files": "Soubory v tomto repozitáři",
     "recommended": "Doporučeno",
     "supported": "Podporováno",

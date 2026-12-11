@@ -223,6 +223,7 @@
   "unsure_card_limit_secs": 2,
   "unsure_card_position": "screen_middle",
   "unsure_card_spot": null,
+  "update_checks_automatic": true,
   "update_checks_enabled": true,
   "vad_backend": "silero",
   "vad_enabled": true,

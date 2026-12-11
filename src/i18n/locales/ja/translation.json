@@ -475,11 +475,11 @@
       "downloadFailed": "ダウンロードが停止しました。接続を確認してもう一度お試しください。",
       "retry": "再試行",
       "notRated": "未評価",
-      "deleteAction": "削除…",
+      "deleteAction": "削除",
       "moreActions": "{{name}} のその他の操作",
       "scoresFor": "スコアの対象",
       "scoresForDescription": "精度と速度は、この地域で録音したテスト音声にもとづくため、ほかのアクセントではスコアが変わることがあります。",
-      "addScoreLanguage": "言語を追加…",
+      "addScoreLanguage": "言語を追加",
       "onThisComputer": "このコンピュータ上",
       "recommended": "おすすめ",
       "allModels": "すべてのモデル",
@@ -983,8 +983,11 @@
         "empty": "ログの行はまだありません。"
       },
       "updateChecks": {
-        "label": "アップデートを自動で確認",
-        "description": "Ghostwriter の新しいバージョンを自動的にチェック",
+        "title": "アップデートを確認",
+        "description": "「自動」は Ghostwriter の起動時と数時間ごとに確認します。「手動」は「アップデートを確認」をクリックしたときだけ確認します。「しない」はアップデートの確認をオフにします。",
+        "automatic": "自動",
+        "manual": "手動",
+        "never": "しない",
         "lockedDescription": "システム設定により無効化されています (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face のリンク",
     "check": "確認",
     "checking": "リンクを確認中…",
-    "addAction": "Hugging Face から追加…",
+    "addAction": "Hugging Face から追加",
     "files": "このリポジトリのファイル",
     "recommended": "おすすめ",
     "supported": "対応",

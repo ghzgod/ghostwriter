@@ -475,11 +475,11 @@
       "downloadFailed": "Nedladdningen avbröts. Kontrollera anslutningen och försök igen.",
       "retry": "Försök igen",
       "notRated": "Inte betygsatt",
-      "deleteAction": "Ta bort…",
+      "deleteAction": "Ta bort",
       "moreActions": "Fler åtgärder för {{name}}",
       "scoresFor": "Poäng för",
       "scoresForDescription": "Noggrannhet och hastighet kommer från testinspelningar gjorda i den här regionen, så andra accenter kan få andra poäng.",
-      "addScoreLanguage": "Lägg till språk…",
+      "addScoreLanguage": "Lägg till språk",
       "onThisComputer": "På den här datorn",
       "recommended": "Rekommenderas för dig",
       "allModels": "Alla modeller",
@@ -983,8 +983,11 @@
         "empty": "Inga loggrader än."
       },
       "updateChecks": {
-        "label": "Sök efter uppdateringar automatiskt",
-        "description": "Sök automatiskt efter nya versioner av Ghostwriter",
+        "title": "Sök efter uppdateringar",
+        "description": "Automatiskt söker när Ghostwriter öppnas och med några timmars mellanrum. Manuellt söker bara när du klickar på ”Sök efter uppdateringar”. Aldrig stänger av sökning efter uppdateringar.",
+        "automatic": "Automatiskt",
+        "manual": "Manuellt",
+        "never": "Aldrig",
         "lockedDescription": "Inaktiverad av systemkonfiguration (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face-länk",
     "check": "Kontrollera",
     "checking": "Kontrollerar länken…",
-    "addAction": "Lägg till från Hugging Face…",
+    "addAction": "Lägg till från Hugging Face",
     "files": "Filer i det här arkivet",
     "recommended": "Rekommenderas",
     "supported": "Stöds",

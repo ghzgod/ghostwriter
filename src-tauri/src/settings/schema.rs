@@ -57,6 +57,10 @@ pub struct AppSettings {
     pub autostart_enabled: bool,
     #[serde(default = "defaults::yes")]
     pub update_checks_enabled: bool,
+    /// With update checks allowed: true checks at launch and on a schedule,
+    /// false checks only when the user asks.
+    #[serde(default = "defaults::yes")]
+    pub update_checks_automatic: bool,
 
     // ---- shortcuts ----
     /// Empty in a partial store; loading fills in any missing default ones.
@@ -368,6 +372,7 @@ impl AppSettings {
             start_hidden: false,
             autostart_enabled: false,
             update_checks_enabled: true,
+            update_checks_automatic: true,
 
             bindings: factory_bindings(),
             shortcut_activation: ShortcutActivation::default(),

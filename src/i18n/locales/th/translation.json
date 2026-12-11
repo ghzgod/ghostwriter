@@ -475,11 +475,11 @@
       "downloadFailed": "การดาวน์โหลดหยุดลง ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
       "retry": "ลองอีกครั้ง",
       "notRated": "ยังไม่มีคะแนน",
-      "deleteAction": "ลบ…",
+      "deleteAction": "ลบ",
       "moreActions": "การทำงานเพิ่มเติมสำหรับ {{name}}",
       "scoresFor": "คะแนนสำหรับ",
       "scoresForDescription": "ความแม่นยำและความเร็วมาจากการบันทึกเสียงทดสอบในภูมิภาคนี้ สำเนียงอื่นจึงอาจได้คะแนนต่างออกไป",
-      "addScoreLanguage": "เพิ่มภาษา…",
+      "addScoreLanguage": "เพิ่มภาษา",
       "onThisComputer": "บนคอมพิวเตอร์เครื่องนี้",
       "recommended": "แนะนำสำหรับคุณ",
       "allModels": "โมเดลทั้งหมด",
@@ -983,8 +983,11 @@
         "empty": "ยังไม่มีบรรทัดบันทึก"
       },
       "updateChecks": {
-        "label": "ตรวจสอบอัปเดตอัตโนมัติ",
-        "description": "ตรวจสอบเวอร์ชันใหม่ของ Ghostwriter โดยอัตโนมัติ",
+        "title": "ตรวจสอบอัปเดต",
+        "description": "อัตโนมัติจะตรวจสอบเมื่อเปิด Ghostwriter และทุกไม่กี่ชั่วโมง ด้วยตนเองจะตรวจสอบเฉพาะเมื่อคุณคลิก “ตรวจสอบอัปเดต” ไม่เลยจะปิดการตรวจสอบอัปเดต",
+        "automatic": "อัตโนมัติ",
+        "manual": "ด้วยตนเอง",
+        "never": "ไม่เลย",
         "lockedDescription": "ถูกปิดใช้งานโดยการตั้งค่าระบบ (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "ลิงก์ Hugging Face",
     "check": "ตรวจสอบ",
     "checking": "กำลังตรวจสอบลิงก์…",
-    "addAction": "เพิ่มจาก Hugging Face…",
+    "addAction": "เพิ่มจาก Hugging Face",
     "files": "ไฟล์ในคลังนี้",
     "recommended": "แนะนำ",
     "supported": "รองรับ",

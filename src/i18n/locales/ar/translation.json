@@ -475,11 +475,11 @@
       "downloadFailed": "توقف التنزيل. تحقق من اتصالك وحاول مرة أخرى.",
       "retry": "إعادة المحاولة",
       "notRated": "غير مقيَّم",
-      "deleteAction": "حذف…",
+      "deleteAction": "حذف",
       "moreActions": "المزيد من الإجراءات لـ {{name}}",
       "scoresFor": "النتائج لـ",
       "scoresForDescription": "الدقة والسرعة من تسجيلات اختبار في هذه المنطقة، لذا قد تختلف النتائج مع لهجات أخرى.",
-      "addScoreLanguage": "إضافة لغة…",
+      "addScoreLanguage": "إضافة لغة",
       "onThisComputer": "على هذا الكمبيوتر",
       "recommended": "موصى به لك",
       "allModels": "كل النماذج",
@@ -983,8 +983,11 @@
         "empty": "لا توجد أسطر سجل بعد."
       },
       "updateChecks": {
-        "label": "التحقق من التحديثات تلقائيًا",
-        "description": "التحقق تلقائياً من وجود إصدارات جديدة من Ghostwriter",
+        "title": "التحقق من وجود تحديثات",
+        "description": "تلقائي: يتحقق عند فتح Ghostwriter وكل بضع ساعات. يدوي: يتحقق فقط عند النقر على «التحقق من وجود تحديثات». أبدًا: يوقف التحقق من التحديثات.",
+        "automatic": "تلقائي",
+        "manual": "يدوي",
+        "never": "أبدًا",
         "lockedDescription": "معطّل بواسطة إعدادات النظام (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "رابط Hugging Face",
     "check": "فحص",
     "checking": "جارٍ فحص الرابط…",
-    "addAction": "إضافة من Hugging Face…",
+    "addAction": "إضافة من Hugging Face",
     "files": "الملفات في هذا المستودع",
     "recommended": "موصى به",
     "supported": "مدعوم",

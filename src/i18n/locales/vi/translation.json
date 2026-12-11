@@ -475,11 +475,11 @@
       "downloadFailed": "Quá trình tải đã dừng. Kiểm tra kết nối rồi thử lại.",
       "retry": "Thử lại",
       "notRated": "Chưa đánh giá",
-      "deleteAction": "Xóa…",
+      "deleteAction": "Xóa",
       "moreActions": "Thêm thao tác cho {{name}}",
       "scoresFor": "Điểm cho",
       "scoresForDescription": "Độ chính xác và tốc độ lấy từ các bản ghi thử thực hiện ở khu vực này, nên giọng vùng khác có thể được điểm khác.",
-      "addScoreLanguage": "Thêm ngôn ngữ…",
+      "addScoreLanguage": "Thêm ngôn ngữ",
       "onThisComputer": "Trên máy này",
       "recommended": "Đề xuất cho bạn",
       "allModels": "Tất cả mô hình",
@@ -983,8 +983,11 @@
         "empty": "Chưa có dòng nhật ký nào."
       },
       "updateChecks": {
-        "label": "Tự động kiểm tra bản cập nhật",
-        "description": "Tự động kiểm tra phiên bản mới của Ghostwriter",
+        "title": "Kiểm tra cập nhật",
+        "description": "Tự động kiểm tra khi Ghostwriter mở và vài giờ một lần. Thủ công chỉ kiểm tra khi bạn nhấp “Kiểm tra cập nhật”. Không bao giờ tắt việc kiểm tra cập nhật.",
+        "automatic": "Tự động",
+        "manual": "Thủ công",
+        "never": "Không bao giờ",
         "lockedDescription": "Đã bị vô hiệu hóa bởi cấu hình hệ thống (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Liên kết Hugging Face",
     "check": "Kiểm tra",
     "checking": "Đang kiểm tra liên kết…",
-    "addAction": "Thêm từ Hugging Face…",
+    "addAction": "Thêm từ Hugging Face",
     "files": "Các tệp trong kho này",
     "recommended": "Khuyên dùng",
     "supported": "Được hỗ trợ",

@@ -475,11 +475,11 @@
       "downloadFailed": "Downloaden stoppede. Tjek din forbindelse og prøv igen.",
       "retry": "Prøv igen",
       "notRated": "Ikke vurderet",
-      "deleteAction": "Slet…",
+      "deleteAction": "Slet",
       "moreActions": "Flere handlinger for {{name}}",
       "scoresFor": "Score for",
       "scoresForDescription": "Nøjagtighed og hastighed stammer fra testoptagelser fra denne region, så andre accenter kan score anderledes.",
-      "addScoreLanguage": "Tilføj sprog…",
+      "addScoreLanguage": "Tilføj sprog",
       "onThisComputer": "På denne computer",
       "recommended": "Anbefalet til dig",
       "allModels": "Alle modeller",
@@ -983,8 +983,11 @@
         "empty": "Ingen loglinjer endnu."
       },
       "updateChecks": {
-        "label": "Søg automatisk efter opdateringer",
-        "description": "Tjek automatisk for nye versioner af Ghostwriter",
+        "title": "Tjek for opdateringer",
+        "description": "Automatisk tjekker, når Ghostwriter åbner, og med få timers mellemrum. Manuel tjekker kun, når du klikker på “Tjek for opdateringer”. Aldrig slår opdateringstjek fra.",
+        "automatic": "Automatisk",
+        "manual": "Manuel",
+        "never": "Aldrig",
         "lockedDescription": "Deaktiveret af systemkonfiguration (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face-link",
     "check": "Tjek",
     "checking": "Tjekker linket…",
-    "addAction": "Tilføj fra Hugging Face…",
+    "addAction": "Tilføj fra Hugging Face",
     "files": "Filer i dette arkiv",
     "recommended": "Anbefalet",
     "supported": "Understøttet",

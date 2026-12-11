@@ -180,3 +180,69 @@ test.describe("Dictionary: folders", () => {
     });
   }
 });
+
+test.describe("Dictionary: folder rows share the word rows' columns", () => {
+  /** Left edge of an element's text, or of an input's text. */
+  const textStart = (page: Page, selector: string, text?: string) =>
+    page.evaluate(
+      ([sel, txt]) => {
+        const els = [...document.querySelectorAll(sel)];
+        const el = txt
+          ? els.find((e) => e.textContent?.trim() === txt)
+          : els[0];
+        if (!el) return null;
+        if (el instanceof HTMLInputElement) {
+          const s = getComputedStyle(el);
+          return (
+            el.getBoundingClientRect().left +
+            parseFloat(s.paddingLeft) +
+            parseFloat(s.borderLeftWidth)
+          );
+        }
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().left;
+      },
+      [selector, text] as const,
+    );
+  const centre = async (page: Page, selector: string) => {
+    const b = (await page.locator(selector).first().boundingBox())!;
+    return { left: b.x, mid: b.x + b.width / 2 };
+  };
+  const near = (a: number | null, b: number | null) =>
+    expect(Math.abs((a ?? NaN) - (b ?? NaN))).toBeLessThanOrEqual(1);
+
+  test("chevron over the checkbox, icon over the bars, name over the word", async ({
+    page,
+  }) => {
+    await open(page, {
+      custom_words: ["Kubernetes", "Zed"],
+      dictionary_folders: [
+        { name: "Data", icon: "🤖", words: ["Zed"], collapsed: true },
+      ],
+    });
+    const word = "div[draggable]:not([data-folder] *)";
+    const box = await centre(page, `${word} input[type=checkbox]`);
+    const bars = await centre(page, `${word} button[aria-expanded]`);
+    const text = await textStart(page, "div[draggable] *", "Kubernetes");
+
+    const header = '[data-folder="Data"]';
+    near(
+      (await centre(page, `${header} button[aria-expanded]`)).left,
+      box.left,
+    );
+    near(
+      (await centre(page, `${header} button[aria-label*="icon" i]`)).mid,
+      bars.mid,
+    );
+    near(await textStart(page, `${header} span`, "Data"), text);
+
+    // The row for naming a new folder uses the same columns.
+    await page.getByRole("button", { name: "New Folder", exact: true }).click();
+    const field = page.getByRole("textbox", { name: "Folder Name" });
+    const glyph = field.locator("xpath=..").locator("svg").first();
+    const g = (await glyph.boundingBox())!;
+    near(g.x + g.width / 2, bars.mid);
+    near(await textStart(page, 'input[aria-label="Folder Name"]'), text);
+  });
+});

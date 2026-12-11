@@ -475,11 +475,11 @@
       "downloadFailed": "下載已停止。請檢查網路連線後重試。",
       "retry": "重試",
       "notRated": "未評級",
-      "deleteAction": "刪除…",
+      "deleteAction": "刪除",
       "moreActions": "{{name}} 的更多操作",
       "scoresFor": "分數適用於",
       "scoresForDescription": "準確度與速度來自在此地區錄製的測試錄音，因此其他口音的分數可能不同。",
-      "addScoreLanguage": "新增語言…",
+      "addScoreLanguage": "新增語言",
       "onThisComputer": "在此電腦上",
       "recommended": "為你推薦",
       "allModels": "所有模型",
@@ -983,8 +983,11 @@
         "empty": "還沒有記錄行。"
       },
       "updateChecks": {
-        "label": "自動檢查更新",
-        "description": "自動檢查 Ghostwriter 的新版本",
+        "title": "檢查更新",
+        "description": "「自動」會在 Ghostwriter 開啟時和每隔幾小時檢查一次。「手動」僅在你點擊「檢查更新」時檢查。「永不」會關閉更新檢查。",
+        "automatic": "自動",
+        "manual": "手動",
+        "never": "永不",
         "lockedDescription": "已被系統設定停用 (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face 連結",
     "check": "檢查",
     "checking": "正在檢查連結…",
-    "addAction": "從 Hugging Face 新增…",
+    "addAction": "從 Hugging Face 新增",
     "files": "此儲存庫中的檔案",
     "recommended": "建議",
     "supported": "支援",

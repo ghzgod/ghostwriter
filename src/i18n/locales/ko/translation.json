@@ -475,11 +475,11 @@
       "downloadFailed": "다운로드가 중단되었습니다. 연결을 확인하고 다시 시도하세요.",
       "retry": "다시 시도",
       "notRated": "평가 없음",
-      "deleteAction": "삭제…",
+      "deleteAction": "삭제",
       "moreActions": "{{name}} 추가 작업",
       "scoresFor": "점수 대상",
       "scoresForDescription": "정확도와 속도는 이 지역에서 녹음한 테스트 음성을 기준으로 하므로, 다른 억양은 점수가 다를 수 있습니다.",
-      "addScoreLanguage": "언어 추가…",
+      "addScoreLanguage": "언어 추가",
       "onThisComputer": "이 컴퓨터에서",
       "recommended": "추천",
       "allModels": "모든 모델",
@@ -983,8 +983,11 @@
         "empty": "아직 로그 줄이 없습니다."
       },
       "updateChecks": {
-        "label": "업데이트 자동 확인",
-        "description": "Ghostwriter의 새 버전을 자동으로 확인합니다",
+        "title": "업데이트 확인",
+        "description": "자동은 Ghostwriter를 열 때와 몇 시간마다 확인합니다. 수동은 “업데이트 확인”를 클릭할 때만 확인합니다. 안 함은 업데이트 확인을 끕니다.",
+        "automatic": "자동",
+        "manual": "수동",
+        "never": "안 함",
         "lockedDescription": "시스템 구성에 의해 비활성화됨 (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face 링크",
     "check": "확인",
     "checking": "링크를 확인하는 중…",
-    "addAction": "Hugging Face에서 추가…",
+    "addAction": "Hugging Face에서 추가",
     "files": "이 저장소의 파일",
     "recommended": "권장",
     "supported": "지원됨",

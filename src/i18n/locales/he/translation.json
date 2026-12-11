@@ -475,11 +475,11 @@
       "downloadFailed": "ההורדה נעצרה. בדוק את החיבור ונסה שוב.",
       "retry": "נסה שוב",
       "notRated": "ללא דירוג",
-      "deleteAction": "מחיקה…",
+      "deleteAction": "מחיקה",
       "moreActions": "פעולות נוספות עבור {{name}}",
       "scoresFor": "ציונים עבור",
       "scoresForDescription": "הדיוק והמהירות מבוססים על הקלטות בדיקה מהאזור הזה, ולכן במבטאים אחרים הציונים עשויים להיות שונים.",
-      "addScoreLanguage": "הוספת שפה…",
+      "addScoreLanguage": "הוספת שפה",
       "onThisComputer": "במחשב הזה",
       "recommended": "מומלצים עבורך",
       "allModels": "כל המודלים",
@@ -983,8 +983,11 @@
         "empty": "עדיין אין שורות יומן."
       },
       "updateChecks": {
-        "label": "בדוק עדכונים אוטומטית",
-        "description": "בדוק אוטומטית אם קיימות גרסאות חדשות של Ghostwriter",
+        "title": "בדוק עדכונים",
+        "description": "אוטומטי בודק בעת פתיחת Ghostwriter וכל כמה שעות. ידני בודק רק כשלוחצים על \"בדוק עדכונים\". לעולם לא מכבה את בדיקות העדכונים.",
+        "automatic": "אוטומטי",
+        "manual": "ידני",
+        "never": "לעולם לא",
         "lockedDescription": "מושבת על ידי תצורת המערכת (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "קישור Hugging Face",
     "check": "בדיקה",
     "checking": "בודק את הקישור…",
-    "addAction": "הוספה מ-Hugging Face…",
+    "addAction": "הוספה מ-Hugging Face",
     "files": "קבצים במאגר הזה",
     "recommended": "מומלץ",
     "supported": "נתמך",

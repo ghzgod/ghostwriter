@@ -475,11 +475,11 @@
       "downloadFailed": "O download parou. Verifique sua conexão e tente novamente.",
       "retry": "Tentar novamente",
       "notRated": "Sem avaliação",
-      "deleteAction": "Excluir…",
+      "deleteAction": "Excluir",
       "moreActions": "Mais ações para {{name}}",
       "scoresFor": "Pontuações para",
       "scoresForDescription": "A precisão e a velocidade vêm de gravações de teste feitas nesta região, então outros sotaques podem pontuar de forma diferente.",
-      "addScoreLanguage": "Adicionar idioma…",
+      "addScoreLanguage": "Adicionar idioma",
       "onThisComputer": "Neste computador",
       "recommended": "Recomendados para você",
       "allModels": "Todos os modelos",
@@ -983,8 +983,11 @@
         "empty": "Nenhuma linha de log ainda."
       },
       "updateChecks": {
-        "label": "Verificar atualizações automaticamente",
-        "description": "Verificar automaticamente novas versões do Ghostwriter",
+        "title": "Verificar atualizações",
+        "description": "Automático verifica quando o Ghostwriter abre e a cada poucas horas. Manual verifica apenas quando você clica em “Verificar atualizações”. Nunca desativa a verificação de atualizações.",
+        "automatic": "Automático",
+        "manual": "Manual",
+        "never": "Nunca",
         "lockedDescription": "Desativado pela configuração do sistema (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Link do Hugging Face",
     "check": "Verificar",
     "checking": "Verificando o link…",
-    "addAction": "Adicionar do Hugging Face…",
+    "addAction": "Adicionar do Hugging Face",
     "files": "Arquivos deste repositório",
     "recommended": "Recomendado",
     "supported": "Compatível",

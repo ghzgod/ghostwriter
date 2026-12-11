@@ -475,11 +475,11 @@
       "downloadFailed": "A letöltés leállt. Ellenőrizze a kapcsolatot, és próbálja újra.",
       "retry": "Újra",
       "notRated": "Nem értékelt",
-      "deleteAction": "Törlés…",
+      "deleteAction": "Törlés",
       "moreActions": "További műveletek: {{name}}",
       "scoresFor": "Pontszámok ehhez",
       "scoresForDescription": "A pontosság és a sebesség az ebben a régióban készült tesztfelvételekből származik, ezért más akcentusoknál eltérhetnek a pontszámok.",
-      "addScoreLanguage": "Nyelv hozzáadása…",
+      "addScoreLanguage": "Nyelv hozzáadása",
       "onThisComputer": "Ezen a számítógépen",
       "recommended": "Ajánlott Önnek",
       "allModels": "Összes modell",
@@ -983,8 +983,11 @@
         "empty": "Még nincsenek naplósorok."
       },
       "updateChecks": {
-        "label": "Frissítések automatikus keresése",
-        "description": "A Ghostwriter új verzióinak automatikus keresése",
+        "title": "Frissítések keresése",
+        "description": "Az Automatikus a Ghostwriter megnyitásakor és néhány óránként keres. A Kézi csak akkor keres, ha a(z) „Frissítések keresése” gombra kattintasz. A Soha kikapcsolja a frissítések keresését.",
+        "automatic": "Automatikus",
+        "manual": "Kézi",
+        "never": "Soha",
         "lockedDescription": "A rendszerkonfiguráció letiltotta (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face-hivatkozás",
     "check": "Ellenőrzés",
     "checking": "Hivatkozás ellenőrzése…",
-    "addAction": "Hozzáadás a Hugging Face-ről…",
+    "addAction": "Hozzáadás a Hugging Face-ről",
     "files": "Az adattár fájljai",
     "recommended": "Ajánlott",
     "supported": "Támogatott",

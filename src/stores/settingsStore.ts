@@ -92,6 +92,8 @@ const settingUpdaters: {
     commands.changeSpokenLanguagesSetting(value as string[]),
   update_checks_enabled: (value) =>
     commands.changeUpdateChecksSetting(value as boolean),
+  update_checks_automatic: (value) =>
+    commands.changeUpdateChecksAutomaticSetting(value as boolean),
   show_whats_new_on_update: (value) =>
     commands.changeShowWhatsNewOnUpdateSetting(value as boolean),
   whats_new_last_seen_version: (value) =>

@@ -475,11 +475,11 @@
       "downloadFailed": "Pobieranie zatrzymane. Sprawdź połączenie i spróbuj ponownie.",
       "retry": "Spróbuj ponownie",
       "notRated": "Brak oceny",
-      "deleteAction": "Usuń…",
+      "deleteAction": "Usuń",
       "moreActions": "Więcej działań dla {{name}}",
       "scoresFor": "Wyniki dla",
       "scoresForDescription": "Dokładność i szybkość pochodzą z nagrań testowych z tego regionu, więc inne akcenty mogą dostać inne wyniki.",
-      "addScoreLanguage": "Dodaj język…",
+      "addScoreLanguage": "Dodaj język",
       "onThisComputer": "Na tym komputerze",
       "recommended": "Polecane dla Ciebie",
       "allModels": "Wszystkie modele",
@@ -983,8 +983,11 @@
         "empty": "Brak wierszy dziennika."
       },
       "updateChecks": {
-        "label": "Sprawdzaj aktualizacje automatycznie",
-        "description": "Automatycznie sprawdzaj nowe wersje Ghostwriter",
+        "title": "Sprawdź aktualizacje",
+        "description": "Automatycznie sprawdza po otwarciu Ghostwritera i co kilka godzin. Ręcznie sprawdza tylko po kliknięciu „Sprawdź aktualizacje”. Nigdy wyłącza sprawdzanie aktualizacji.",
+        "automatic": "Automatycznie",
+        "manual": "Ręcznie",
+        "never": "Nigdy",
         "lockedDescription": "Wyłączone przez konfigurację systemową (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Link do Hugging Face",
     "check": "Sprawdź",
     "checking": "Sprawdzanie linku…",
-    "addAction": "Dodaj z Hugging Face…",
+    "addAction": "Dodaj z Hugging Face",
     "files": "Pliki w tym repozytorium",
     "recommended": "Zalecany",
     "supported": "Obsługiwany",

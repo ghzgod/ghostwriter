@@ -369,6 +369,10 @@ mod tests {
                 "They were like, \"We should go!\" It was late.",
             ),
             (
+                "When they put a face on it, people are like, How do I use this? So they send an engineer.",
+                "When they put a face on it, people are like, \"How do I use this?\" So they send an engineer.",
+            ),
+            (
                 "He told me, Please call back soon. Okay.",
                 "He told me, \"Please call back soon.\" Okay.",
             ),

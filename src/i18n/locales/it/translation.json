@@ -475,11 +475,11 @@
       "downloadFailed": "Download interrotto. Controlla la connessione e riprova.",
       "retry": "Riprova",
       "notRated": "Non valutato",
-      "deleteAction": "Elimina…",
+      "deleteAction": "Elimina",
       "moreActions": "Altre azioni per {{name}}",
       "scoresFor": "Punteggi per",
       "scoresForDescription": "Precisione e velocità derivano da registrazioni di prova fatte in questa regione, quindi altri accenti possono ottenere punteggi diversi.",
-      "addScoreLanguage": "Aggiungi lingua…",
+      "addScoreLanguage": "Aggiungi lingua",
       "onThisComputer": "Su questo computer",
       "recommended": "Consigliati per te",
       "allModels": "Tutti i modelli",
@@ -983,8 +983,11 @@
         "empty": "Ancora nessuna riga di log."
       },
       "updateChecks": {
-        "label": "Controlla gli aggiornamenti automaticamente",
-        "description": "Controlla automaticamente la disponibilità di nuove versioni di Ghostwriter",
+        "title": "Controlla aggiornamenti",
+        "description": "Automatico controlla all'apertura di Ghostwriter e ogni poche ore. Manuale controlla solo quando fai clic su «Controlla aggiornamenti». Mai disattiva il controllo degli aggiornamenti.",
+        "automatic": "Automatico",
+        "manual": "Manuale",
+        "never": "Mai",
         "lockedDescription": "Disabilitato dalla configurazione di sistema (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Link di Hugging Face",
     "check": "Controlla",
     "checking": "Controllo del link…",
-    "addAction": "Aggiungi da Hugging Face…",
+    "addAction": "Aggiungi da Hugging Face",
     "files": "File di questo repository",
     "recommended": "Consigliato",
     "supported": "Supportato",

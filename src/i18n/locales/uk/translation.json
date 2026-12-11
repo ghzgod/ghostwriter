@@ -475,11 +475,11 @@
       "downloadFailed": "Завантаження зупинилося. Перевірте з'єднання й спробуйте ще раз.",
       "retry": "Повторити",
       "notRated": "Без оцінки",
-      "deleteAction": "Видалити…",
+      "deleteAction": "Видалити",
       "moreActions": "Інші дії для {{name}}",
       "scoresFor": "Бали для",
       "scoresForDescription": "Точність і швидкість беруться з тестових записів з цього регіону, тож для інших акцентів оцінки можуть відрізнятися.",
-      "addScoreLanguage": "Додати мову…",
+      "addScoreLanguage": "Додати мову",
       "onThisComputer": "На цьому комп'ютері",
       "recommended": "Рекомендовано вам",
       "allModels": "Усі моделі",
@@ -983,8 +983,11 @@
         "empty": "Рядків журналу поки немає."
       },
       "updateChecks": {
-        "label": "Перевіряти оновлення автоматично",
-        "description": "Автоматично перевіряти наявність нових версій Ghostwriter",
+        "title": "Перевірити оновлення",
+        "description": "Автоматично перевіряє під час запуску Ghostwriter і кожні кілька годин. Вручну перевіряє лише після натискання «Перевірити оновлення». Ніколи вимикає перевірку оновлень.",
+        "automatic": "Автоматично",
+        "manual": "Вручну",
+        "never": "Ніколи",
         "lockedDescription": "Вимкнено системною конфігурацією (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Посилання на Hugging Face",
     "check": "Перевірити",
     "checking": "Перевірка посилання…",
-    "addAction": "Додати з Hugging Face…",
+    "addAction": "Додати з Hugging Face",
     "files": "Файли в цьому репозиторії",
     "recommended": "Рекомендовано",
     "supported": "Підтримується",

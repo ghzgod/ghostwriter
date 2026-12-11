@@ -475,11 +475,11 @@
       "downloadFailed": "İndirme durdu. Bağlantınızı kontrol edip yeniden deneyin.",
       "retry": "Yeniden dene",
       "notRated": "Derecelendirilmedi",
-      "deleteAction": "Sil…",
+      "deleteAction": "Sil",
       "moreActions": "{{name}} için diğer eylemler",
       "scoresFor": "Puanlar için",
       "scoresForDescription": "Doğruluk ve hız, bu bölgede yapılan test kayıtlarından gelir; başka aksanlar farklı puan alabilir.",
-      "addScoreLanguage": "Dil Ekle…",
+      "addScoreLanguage": "Dil Ekle",
       "onThisComputer": "Bu bilgisayarda",
       "recommended": "Sizin için önerilenler",
       "allModels": "Tüm modeller",
@@ -983,8 +983,11 @@
         "empty": "Henüz günlük satırı yok."
       },
       "updateChecks": {
-        "label": "Güncellemeleri otomatik denetle",
-        "description": "Ghostwriter için yeni sürümleri otomatik olarak kontrol eder",
+        "title": "Güncellemeleri kontrol et",
+        "description": "Otomatik, Ghostwriter açılırken ve birkaç saatte bir kontrol eder. Manuel, yalnızca “Güncellemeleri kontrol et” düğmesine tıkladığınızda kontrol eder. Asla, güncelleme kontrolünü kapatır.",
+        "automatic": "Otomatik",
+        "manual": "Manuel",
+        "never": "Asla",
         "lockedDescription": "Sistem yapılandırması tarafından devre dışı bırakıldı (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face bağlantısı",
     "check": "Kontrol et",
     "checking": "Bağlantı kontrol ediliyor…",
-    "addAction": "Hugging Face'ten ekle…",
+    "addAction": "Hugging Face'ten ekle",
     "files": "Bu depodaki dosyalar",
     "recommended": "Önerilen",
     "supported": "Destekleniyor",

@@ -475,11 +475,11 @@
       "downloadFailed": "La baixada s'ha aturat. Comprova la connexió i torna-ho a provar.",
       "retry": "Torna-ho a provar",
       "notRated": "Sense valoració",
-      "deleteAction": "Suprimeix…",
+      "deleteAction": "Suprimeix",
       "moreActions": "Més accions per a {{name}}",
       "scoresFor": "Puntuacions per a",
       "scoresForDescription": "La precisió i la velocitat vénen d'enregistraments de prova fets en aquesta regió, així que altres accents poden puntuar diferent.",
-      "addScoreLanguage": "Afegeix un idioma…",
+      "addScoreLanguage": "Afegeix un idioma",
       "onThisComputer": "En aquest ordinador",
       "recommended": "Recomanats per a tu",
       "allModels": "Tots els models",
@@ -983,8 +983,11 @@
         "empty": "Encara no hi ha línies de registre."
       },
       "updateChecks": {
-        "label": "Cerca actualitzacions automàticament",
-        "description": "Comprova automàticament si hi ha versions noves del Ghostwriter",
+        "title": "Comprova si hi ha actualitzacions",
+        "description": "Automàtic comprova en obrir Ghostwriter i cada poques hores. Manual comprova només quan fas clic a «Comprova si hi ha actualitzacions». Mai desactiva les comprovacions d'actualitzacions.",
+        "automatic": "Automàtic",
+        "manual": "Manual",
+        "never": "Mai",
         "lockedDescription": "Desactivat per la configuració del sistema (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Enllaç de Hugging Face",
     "check": "Comprova",
     "checking": "Comprovant l'enllaç…",
-    "addAction": "Afegeix des de Hugging Face…",
+    "addAction": "Afegeix des de Hugging Face",
     "files": "Fitxers d'aquest repositori",
     "recommended": "Recomanat",
     "supported": "Compatible",

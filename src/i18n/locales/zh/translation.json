@@ -475,11 +475,11 @@
       "downloadFailed": "下载已停止。请检查网络连接后重试。",
       "retry": "重试",
       "notRated": "未评级",
-      "deleteAction": "删除…",
+      "deleteAction": "删除",
       "moreActions": "{{name}} 的更多操作",
       "scoresFor": "得分适用于",
       "scoresForDescription": "准确度和速度来自在此地区录制的测试录音，因此其他口音的得分可能不同。",
-      "addScoreLanguage": "添加语言…",
+      "addScoreLanguage": "添加语言",
       "onThisComputer": "在此电脑上",
       "recommended": "为你推荐",
       "allModels": "所有模型",
@@ -983,8 +983,11 @@
         "empty": "还没有日志行。"
       },
       "updateChecks": {
-        "label": "自动检查更新",
-        "description": "自动检查 Ghostwriter 的新版本",
+        "title": "检查更新",
+        "description": "“自动”会在 Ghostwriter 打开时和每隔几小时检查一次。“手动”仅在你点击“检查更新”时检查。“从不”会关闭更新检查。",
+        "automatic": "自动",
+        "manual": "手动",
+        "never": "从不",
         "lockedDescription": "已被系统配置禁用 (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face 链接",
     "check": "检查",
     "checking": "正在检查链接…",
-    "addAction": "从 Hugging Face 添加…",
+    "addAction": "从 Hugging Face 添加",
     "files": "此仓库中的文件",
     "recommended": "推荐",
     "supported": "支持",

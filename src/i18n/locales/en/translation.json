@@ -475,11 +475,11 @@
       "downloadFailed": "Download stopped. Check your connection and try again.",
       "retry": "Retry",
       "notRated": "Not Rated",
-      "deleteAction": "Delete…",
+      "deleteAction": "Delete",
       "moreActions": "More actions for {{name}}",
       "scoresFor": "Scores For",
       "scoresForDescription": "Accuracy and speed come from test recordings made in this region, so other accents may score differently.",
-      "addScoreLanguage": "Add Language…",
+      "addScoreLanguage": "Add Language",
       "onThisComputer": "On This Computer",
       "recommended": "Recommended for You",
       "allModels": "All Models",
@@ -983,8 +983,11 @@
         "empty": "No log lines yet."
       },
       "updateChecks": {
-        "label": "Check for updates automatically",
-        "description": "Automatically check for new versions of Ghostwriter",
+        "title": "Check for Updates",
+        "description": "Looks for new versions when Ghostwriter opens and every few hours, only when you ask (manual), or not at all (never).",
+        "automatic": "Automatic",
+        "manual": "Manual",
+        "never": "Never",
         "lockedDescription": "Disabled by system configuration (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face Link",
     "check": "Check",
     "checking": "Checking the link…",
-    "addAction": "Add From Hugging Face…",
+    "addAction": "Add From Hugging Face",
     "files": "Files in This Repository",
     "recommended": "Recommended",
     "supported": "Supported",

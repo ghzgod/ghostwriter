@@ -7,6 +7,8 @@ import {
   CircleCheck,
   CircleDot,
   CircleHelp,
+  Eye,
+  Plus,
   Folder as FolderGlyph,
   FolderInput,
   FolderPlus,
@@ -99,6 +101,8 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_WORD_LENGTH = 50;
 /** The Move To choice that takes words out of their folder. */
 const NO_FOLDER = "\u0000none";
+/** The Move To menu's last item: a new folder for the words. */
+const NEW_FOLDER = "\u0000new";
 /** The folder priority choice that leaves each word to its own. */
 const NO_PRIORITY = "\u0000none";
 
@@ -610,7 +614,7 @@ const FolderNameInput: React.FC<{
     <Input
       type="text"
       autoFocus
-      className="min-w-0 flex-1"
+      className="-ms-2 min-w-0 flex-1"
       value={text}
       maxLength={MAX_WORD_LENGTH}
       aria-label={t("settings.dictionary.folderNameLabel")}
@@ -690,7 +694,7 @@ const FolderHeader: React.FC<{
               : "settings.dictionary.expandFolder",
             { name: folder.name },
           )}
-          className="grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-text2 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent rtl:-scale-x-100"
+          className="me-2 grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-text2 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent rtl:-scale-x-100"
         >
           <ChevronRight
             size={14}
@@ -701,11 +705,13 @@ const FolderHeader: React.FC<{
             }`}
           />
         </button>
-        <FolderIconPicker
-          name={folder.name}
-          icon={folder.icon}
-          onIcon={onIcon}
-        />
+        <span className="me-1 grid w-6 shrink-0 place-items-center">
+          <FolderIconPicker
+            name={folder.name}
+            icon={folder.icon}
+            onIcon={onIcon}
+          />
+        </span>
         {renaming ? (
           <FolderNameInput
             initial={folder.name}
@@ -803,6 +809,9 @@ export const DictionarySettings: React.FC = () => {
   const [learned, setLearned] = useState<LearnedEntry[]>([]);
   // Folders only group the list. `creatingFolder` holds the proposed name.
   const [creatingFolder, setCreatingFolder] = useState<string | null>(null);
+  // The words that go into the folder being named, when it was asked for
+  // from a Move To menu.
+  const [creatingFor, setCreatingFor] = useState<string[]>([]);
   const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
   const [dragWords, setDragWords] = useState<string[] | null>(null);
   const [dropOver, setDropOver] = useState<string | null>(null);
@@ -1232,12 +1241,37 @@ export const DictionarySettings: React.FC = () => {
   );
   const moveOptions: DropdownOption[] = [
     ...sortedFolders.map((f) => ({ value: f.name, label: f.name })),
-    { value: NO_FOLDER, label: t("settings.dictionary.notInFolder") },
+    ...(folders.length > 0
+      ? [{ value: NO_FOLDER, label: t("settings.dictionary.notInFolder") }]
+      : []),
+    {
+      value: NEW_FOLDER,
+      // Drawn like the Scores For menu's Add Language.
+      label: (
+        <span className="flex items-center gap-2">
+          <Plus className="size-3.5 text-text2" aria-hidden="true" />
+          {t("settings.dictionary.newFolder")}
+        </span>
+      ),
+      separatorBefore: folders.length > 0,
+      disabled: creatingFolder !== null,
+    },
   ];
-  const moveTo = (words: string[], target: string) =>
+  const startNewFolder = (words: string[]) => {
+    setCreatingFor(words);
+    setCreatingFolder(
+      uniqueFolderName(currentFolders(), t("settings.dictionary.newFolder")),
+    );
+  };
+  const moveTo = (words: string[], target: string) => {
+    if (target === NEW_FOLDER) {
+      startNewFolder(words);
+      return;
+    }
     editFolders((f) =>
       moveWordsToFolder(f, words, target === NO_FOLDER ? null : target),
     );
+  };
 
   const startDrag = (e: React.DragEvent, word: string) => {
     const words = selected.has(word) ? [...selected] : [word];
@@ -1461,12 +1495,12 @@ export const DictionarySettings: React.FC = () => {
           {/* Usable while the feature is off: the sample is how a person
               sees the card before turning it on, and it pastes nothing. */}
           <div className="flex items-center gap-2">
-            <Button
-              variant="secondary"
+            <IconButton
+              title={t("settings.dictionary.askShowSample")}
               onClick={() => void commands.showSampleUnsureQuestion()}
             >
-              {t("settings.dictionary.askShowSample")}
-            </Button>
+              <Eye size={16} />
+            </IconButton>
             <Dropdown
               options={cardPositionOptions}
               selectedValue={cardPosition}
@@ -1586,14 +1620,7 @@ export const DictionarySettings: React.FC = () => {
               <IconButton
                 title={t("settings.dictionary.newFolder")}
                 disabled={creatingFolder !== null}
-                onClick={() =>
-                  setCreatingFolder(
-                    uniqueFolderName(
-                      currentFolders(),
-                      t("settings.dictionary.newFolder"),
-                    ),
-                  )
-                }
+                onClick={() => startNewFolder([])}
               >
                 <FolderPlus size={16} />
               </IconButton>
@@ -1623,15 +1650,13 @@ export const DictionarySettings: React.FC = () => {
                   </span>
                 </label>
                 <div className="flex items-center gap-2 self-center">
-                  {folders.length > 0 && (
-                    <Dropdown
-                      className="shrink-0"
-                      options={moveOptions}
-                      selectedValue={null}
-                      triggerLabel={t("settings.dictionary.moveTo")}
-                      onSelect={(value) => moveTo(selectedWords, value)}
-                    />
-                  )}
+                  <Dropdown
+                    className="shrink-0"
+                    options={moveOptions}
+                    selectedValue={null}
+                    triggerLabel={t("settings.dictionary.moveTo")}
+                    onSelect={(value) => moveTo(selectedWords, value)}
+                  />
                   <Dropdown
                     className="shrink-0"
                     options={priorityOptions}
@@ -1720,22 +1745,35 @@ export const DictionarySettings: React.FC = () => {
           {creatingFolder !== null && (
             <div className="px-1.5 py-0.5">
               <div className="flex h-8 items-center gap-1.5 rounded-[5px] px-2.5">
-                <span className="size-4 shrink-0" aria-hidden="true" />
-                <FolderGlyph
-                  size={16}
-                  strokeWidth={1.75}
-                  className="shrink-0 text-text2"
-                  aria-hidden="true"
-                />
+                <span className="me-2 size-4 shrink-0" aria-hidden="true" />
+                <span className="me-1 grid w-6 shrink-0 place-items-center">
+                  <FolderGlyph
+                    size={16}
+                    strokeWidth={1.75}
+                    className="text-text2"
+                    aria-hidden="true"
+                  />
+                </span>
                 <FolderNameInput
                   initial={creatingFolder}
                   onCommit={(name) => {
                     setCreatingFolder(null);
+                    const words = creatingFor;
+                    setCreatingFor([]);
                     if (name.trim()) {
-                      editFolders((f) => createFolder(f, name));
+                      editFolders((f) => {
+                        const made = uniqueFolderName(f, name.trim());
+                        const added = createFolder(f, name);
+                        return words.length > 0
+                          ? moveWordsToFolder(added, words, made)
+                          : added;
+                      });
                     }
                   }}
-                  onCancel={() => setCreatingFolder(null)}
+                  onCancel={() => {
+                    setCreatingFolder(null);
+                    setCreatingFor([]);
+                  }}
                 />
               </div>
             </div>

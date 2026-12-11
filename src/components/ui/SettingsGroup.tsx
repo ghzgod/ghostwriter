@@ -6,6 +6,7 @@ import React, {
   useState,
 } from "react";
 import { createPortal } from "react-dom";
+import { ChevronLeft } from "lucide-react";
 
 /**
  * True while the page this group sits on is switched off. Rows dim to 60% and
@@ -126,20 +127,40 @@ export const SettingsPage: React.FC<{
   aside?: React.ReactNode;
   /** The title is for assistive tech only (About draws its own header). */
   hideTitle?: boolean;
+  /**
+   * A sub-page's way back. The arrow hangs in the gutter before the title, so
+   * the title starts where every other page's title starts.
+   */
+  back?: { label: string; onClick: () => void };
   children: React.ReactNode;
-}> = ({ title, aside, hideTitle = false, children }) => {
+}> = ({ title, aside, hideTitle = false, back, children }) => {
   const toolbar = useContext(ToolbarSlotContext);
   const header = (
     <>
-      <h1
-        className={
-          toolbar
-            ? "pointer-events-none text-[15px] font-semibold"
-            : "settings-page-title font-semibold"
-        }
-      >
-        {title}
-      </h1>
+      <div className="relative min-w-0">
+        {back && (
+          // Outside the h1: on macOS the title ignores the pointer so the
+          // window drags through it, and a button inside would too.
+          <button
+            type="button"
+            onClick={back.onClick}
+            aria-label={back.label}
+            title={back.label}
+            className="absolute end-full top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-[5px] text-accent hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
+          >
+            <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+          </button>
+        )}
+        <h1
+          className={
+            toolbar
+              ? "pointer-events-none text-[15px] font-semibold"
+              : "settings-page-title font-semibold"
+          }
+        >
+          {title}
+        </h1>
+      </div>
       {aside}
     </>
   );

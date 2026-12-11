@@ -881,6 +881,14 @@ async changeUpdateChecksSetting(enabled: boolean) : Promise<Result<null, string>
     else return { status: "error", error: e  as any };
 }
 },
+async changeUpdateChecksAutomaticSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_update_checks_automatic_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeShowWhatsNewOnUpdateSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_show_whats_new_on_update_setting", { enabled }) };
@@ -1749,7 +1757,7 @@ settings_schema_version?: number; onboarding_completed?: boolean; show_whats_new
  * starts at the running version; an upgrade from before the key existed
  * is blanked by the upgrade step so the current notes show once.
  */
-whats_new_last_seen_version?: string; start_hidden?: boolean; autostart_enabled?: boolean; update_checks_enabled?: boolean; 
+whats_new_last_seen_version?: string; start_hidden?: boolean; autostart_enabled?: boolean; update_checks_enabled?: boolean; update_checks_automatic?: boolean;
 /**
  * Empty in a partial store; loading fills in any missing default ones.
  */

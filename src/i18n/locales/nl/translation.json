@@ -475,11 +475,11 @@
       "downloadFailed": "Download gestopt. Controleer je verbinding en probeer het opnieuw.",
       "retry": "Opnieuw proberen",
       "notRated": "Niet beoordeeld",
-      "deleteAction": "Verwijder…",
+      "deleteAction": "Verwijder",
       "moreActions": "Meer acties voor {{name}}",
       "scoresFor": "Scores voor",
       "scoresForDescription": "Nauwkeurigheid en snelheid komen uit testopnames in deze regio, dus andere accenten kunnen anders scoren.",
-      "addScoreLanguage": "Taal toevoegen…",
+      "addScoreLanguage": "Taal toevoegen",
       "onThisComputer": "Op deze computer",
       "recommended": "Aanbevolen voor jou",
       "allModels": "Alle modellen",
@@ -983,8 +983,11 @@
         "empty": "Nog geen logregels."
       },
       "updateChecks": {
-        "label": "Automatisch op updates controleren",
-        "description": "Automatisch controleren op nieuwe versies van Ghostwriter",
+        "title": "Controleren op updates",
+        "description": "Automatisch controleert bij het openen van Ghostwriter en om de paar uur. Handmatig controleert alleen als je op “Controleren op updates” klikt. Nooit zet het controleren op updates uit.",
+        "automatic": "Automatisch",
+        "manual": "Handmatig",
+        "never": "Nooit",
         "lockedDescription": "Uitgeschakeld door systeemconfiguratie (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face-link",
     "check": "Controleren",
     "checking": "Link wordt gecontroleerd…",
-    "addAction": "Toevoegen vanaf Hugging Face…",
+    "addAction": "Toevoegen vanaf Hugging Face",
     "files": "Bestanden in deze repository",
     "recommended": "Aanbevolen",
     "supported": "Ondersteund",

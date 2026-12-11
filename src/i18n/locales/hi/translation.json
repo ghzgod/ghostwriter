@@ -475,11 +475,11 @@
       "downloadFailed": "डाउनलोड रुक गया। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
       "retry": "फिर कोशिश करें",
       "notRated": "रेटिंग नहीं",
-      "deleteAction": "हटाएँ…",
+      "deleteAction": "हटाएँ",
       "moreActions": "{{name}} के लिए और क्रियाएँ",
       "scoresFor": "इसके लिए स्कोर",
       "scoresForDescription": "सटीकता और गति इस क्षेत्र में की गई टेस्ट रिकॉर्डिंग से आती हैं, इसलिए दूसरे लहजों का स्कोर अलग हो सकता है।",
-      "addScoreLanguage": "भाषा जोड़ें…",
+      "addScoreLanguage": "भाषा जोड़ें",
       "onThisComputer": "इस कंप्यूटर पर",
       "recommended": "आपके लिए सुझाए गए",
       "allModels": "सभी मॉडल",
@@ -983,8 +983,11 @@
         "empty": "अभी तक कोई लॉग पंक्ति नहीं।"
       },
       "updateChecks": {
-        "label": "अपडेट अपने आप जाँचें",
-        "description": "Ghostwriter के नए वर्शन की अपने आप जांच करें",
+        "title": "अपडेट जांचें",
+        "description": "स्वचालित: Ghostwriter खुलने पर और हर कुछ घंटों में जांच करता है। मैन्युअल: केवल तब जांच करता है जब आप “अपडेट जांचें” पर क्लिक करते हैं। कभी नहीं: अपडेट की जांच बंद कर देता है।",
+        "automatic": "स्वचालित",
+        "manual": "मैन्युअल",
+        "never": "कभी नहीं",
         "lockedDescription": "सिस्टम कॉन्फ़िगरेशन द्वारा अक्षम (GHOSTWRITER_DISABLE_UPDATER)"
       },
       "whatsNewPreview": {
@@ -1528,7 +1531,7 @@
     "urlLabel": "Hugging Face लिंक",
     "check": "जाँचें",
     "checking": "लिंक जाँचा जा रहा है…",
-    "addAction": "Hugging Face से जोड़ें…",
+    "addAction": "Hugging Face से जोड़ें",
     "files": "इस रिपॉजिटरी की फ़ाइलें",
     "recommended": "सुझाया गया",
     "supported": "समर्थित",
