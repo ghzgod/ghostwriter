@@ -1136,6 +1136,10 @@
         "description": "Modellen, geschiedenis en instellingen",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Versiegeschiedenis",
+        "installed": "Geïnstalleerd"
+      },
       "acknowledgments": {
         "title": "Dankbetuigingen",
         "ggml": {

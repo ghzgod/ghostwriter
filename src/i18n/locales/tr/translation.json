@@ -1136,6 +1136,10 @@
         "description": "Modeller, geçmiş ve ayarlar",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Sürüm Geçmişi",
+        "installed": "Yüklü"
+      },
       "acknowledgments": {
         "title": "Teşekkürler",
         "ggml": {

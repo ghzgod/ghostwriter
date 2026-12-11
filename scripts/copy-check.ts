@@ -450,6 +450,7 @@ export const TITLE_KEYS = new Set<string>([
   "footer.checkForUpdates",
   "settings.about.softwareUpdate.title",
   "settings.about.softwareUpdate.install",
+  "settings.about.versionHistory.installed",
   "footer.updateFailed",
   "footer.portableUpdateTitle",
   "footer.portableUpdateButton",
@@ -543,7 +544,7 @@ export const GROUP_KEY_PATTERNS: RegExp[] = [
   /^settings\.cleanup\.(models|service|server|fail|prompt)\.title$/,
   /^settings\.files\.recent$/,
   /^settings\.models\.huggingFace$/,
-  /^settings\.about\.acknowledgments\.title$/,
+  /^settings\.about\.(acknowledgments|versionHistory)\.title$/,
 ];
 
 /** Keys where a draft-sounding pattern is deliberate (a sample with a doubled word, a link fragment). */

@@ -1136,6 +1136,10 @@
         "description": "मॉडल, इतिहास और सेटिंग",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "संस्करण इतिहास",
+        "installed": "इंस्टॉल किया गया"
+      },
       "acknowledgments": {
         "title": "आभार",
         "ggml": {

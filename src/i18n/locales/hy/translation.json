@@ -1136,6 +1136,10 @@
         "description": "Մոդելներ, պատմություն և կարգավորումներ",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Տարբերակների պատմություն",
+        "installed": "Տեղադրված է"
+      },
       "acknowledgments": {
         "title": "Շնորհակալություններ",
         "ggml": {

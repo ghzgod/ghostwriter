@@ -1136,6 +1136,10 @@
         "description": "Model, riwayat, dan pengaturan",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Riwayat Versi",
+        "installed": "Terpasang"
+      },
       "acknowledgments": {
         "title": "Ucapan Terima Kasih",
         "ggml": {

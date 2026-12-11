@@ -35,7 +35,7 @@ export const DEFAULT_SETTINGS = {
   update_checks_enabled: false,
   update_checks_automatic: true,
   show_whats_new_on_update: false,
-  whats_new_last_seen_version: "0.1.0",
+  whats_new_last_seen_version: "2.0.0-beta.1",
   selected_model: "",
   onboarding_completed: true,
   always_on_microphone: false,

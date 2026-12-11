@@ -1136,6 +1136,10 @@
         "description": "모델, 기록, 설정",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "버전 기록",
+        "installed": "설치됨"
+      },
       "acknowledgments": {
         "title": "감사의 말",
         "ggml": {

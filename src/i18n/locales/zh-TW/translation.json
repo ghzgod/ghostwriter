@@ -1136,6 +1136,10 @@
         "description": "模型、記錄和設定",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "版本記錄",
+        "installed": "已安裝"
+      },
       "acknowledgments": {
         "title": "致謝",
         "ggml": {

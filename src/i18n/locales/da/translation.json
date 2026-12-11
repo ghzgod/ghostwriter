@@ -1136,6 +1136,10 @@
         "description": "Modeller, historik og indstillinger",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Versionshistorik",
+        "installed": "Installeret"
+      },
       "acknowledgments": {
         "title": "Anerkendelser",
         "ggml": {

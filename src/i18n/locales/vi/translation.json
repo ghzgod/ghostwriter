@@ -1136,6 +1136,10 @@
         "description": "Mô hình, lịch sử và cài đặt",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Lịch sử phiên bản",
+        "installed": "Đã cài đặt"
+      },
       "acknowledgments": {
         "title": "Lời cảm ơn",
         "ggml": {

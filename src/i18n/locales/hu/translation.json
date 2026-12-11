@@ -1136,6 +1136,10 @@
         "description": "Modellek, előzmények és beállítások",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Verziótörténet",
+        "installed": "Telepítve"
+      },
       "acknowledgments": {
         "title": "Köszönetnyilvánítás",
         "ggml": {

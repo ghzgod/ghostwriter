@@ -1136,6 +1136,10 @@
         "description": "النماذج والسجل والإعدادات",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "سجل الإصدارات",
+        "installed": "مثبّت"
+      },
       "acknowledgments": {
         "title": "شكر وتقدير",
         "ggml": {

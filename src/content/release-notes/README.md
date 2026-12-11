@@ -4,7 +4,11 @@ Add user-facing release notes as Markdown files named by app version:
 
 ```text
 src/content/release-notes/0.8.4.md
+src/content/release-notes/2.0.0-beta.7.md
 ```
+
+Prereleases use the full version, and order follows semver: `2.0.0-beta.2`,
+`2.0.0-beta.10`, then `2.0.0`.
 
 To show a note on one platform only, add the platform after the version, for
 example `0.8.4.linux.md` (also `macos` or `windows`). On that platform it is
@@ -25,3 +29,6 @@ Markdown with absolute paths:
 ```md
 ![Streaming transcription preview](/release-notes/0.9.0/streaming-transcription.webp)
 ```
+
+The About page lists every bundled note for the platform, newest first and not
+newer than the running version, under Version History.

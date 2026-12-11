@@ -1136,6 +1136,10 @@
         "description": "โมเดล ประวัติ และการตั้งค่า",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "ประวัติเวอร์ชัน",
+        "installed": "ติดตั้งแล้ว"
+      },
       "acknowledgments": {
         "title": "กิตติกรรมประกาศ",
         "ggml": {

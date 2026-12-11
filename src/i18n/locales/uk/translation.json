@@ -1136,6 +1136,10 @@
         "description": "Моделі, історія й налаштування",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Історія версій",
+        "installed": "Установлено"
+      },
       "acknowledgments": {
         "title": "Подяки",
         "ggml": {

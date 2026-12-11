@@ -1136,6 +1136,10 @@
         "description": "Models, historial i ajustos",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "Historial de versions",
+        "installed": "Instal·lada"
+      },
       "acknowledgments": {
         "title": "Agraïments",
         "ggml": {

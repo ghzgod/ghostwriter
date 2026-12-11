@@ -410,7 +410,16 @@ impl CleanupManager {
                 format!("{}{raw}", model.user_prefix),
                 builtin_chat_options(raw),
             )
-            .await?
+            .await
+            // The size of what was asked for is the only evidence left of a
+            // run-on once the log rolls over, so it travels with the error.
+            .map_err(|e| {
+                format!(
+                    "{e} ({} characters in, {} tokens allowed)",
+                    raw.chars().count(),
+                    native::max_new_tokens(raw)
+                )
+            })?
             .ok_or_else(|| "The Proofreading model sent no text".to_string()),
         }
     }

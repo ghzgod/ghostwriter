@@ -1136,6 +1136,10 @@
         "description": "מודלים, היסטוריה והגדרות",
         "showLabel": "Show app data folder in Finder"
       },
+      "versionHistory": {
+        "title": "היסטוריית גרסאות",
+        "installed": "מותקנת"
+      },
       "acknowledgments": {
         "title": "תודות",
         "ggml": {
