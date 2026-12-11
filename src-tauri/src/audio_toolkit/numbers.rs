@@ -1,18 +1,22 @@
 //! Writes spoken numbers as digits (inverse text normalization).
 //!
 //! The number words themselves are found by `text2num`, which supports en, da,
-//! de, es, fr, it, nl and pt. English gets extra rules on top (money, percent,
-//! times, years, phone numbers, thousands separators, "2 million"); every other
-//! supported language gets cardinals, decimals and ordinals only.
+//! de, es, fr, it, nl and pt. English gets the full set of rules on top (money,
+//! percent, times, years, phone numbers, "2 million"). The other languages get
+//! cardinals, decimals, ordinals, money (euro, dollar, pound) and percent;
+//! times, years and phone numbers stay English-only. Every language follows the
+//! chosen grouping and decimal style, the spell-out limit, the person's own
+//! phrases and their said-to-typed rules.
 
 use std::borrow::Cow;
+use std::cmp::Reverse;
 
 use once_cell::sync::Lazy;
 use regex::Regex;
 use text2num::{find_numbers, get_interpreter_for, BasicAnnotate, LangInterpreter, Token};
 
-use super::text::{build_match_key, lower_word};
-use crate::settings::NumberFormat;
+use super::text::{build_match_key, lower_word, word_spans};
+use crate::settings::{ClockStyle, NumberFormat, NumberRule, NumberStyle, PhoneStyle};
 
 /// One word or separator of the input, with its byte range.
 struct Tok {
@@ -108,15 +112,23 @@ fn find<L: LangInterpreter>(tokens: &[Tok], lang: &L, threshold: f64) -> Vec<Occ
 }
 
 /// Rewrites spoken numbers in `text` as digits. `language` is an ISO 639-1
-/// code ("en", "de", ...); unsupported languages come back unchanged.
+/// code ("en", "de", ...); unsupported languages come back unchanged, apart
+/// from the person's said-to-typed rules.
 pub fn format_numbers(text: &str, language: &str, format: &NumberFormat) -> String {
     if !format.enabled || text.is_empty() {
         return text.to_string();
     }
+    let (shielded, held) = shield_rules(text, &format.rules);
+    let out = convert(&shielded, language, format);
+    unshield(out, &held)
+}
+
+fn convert(text: &str, language: &str, format: &NumberFormat) -> String {
     let code = crate::languages::primary_subtag(language).to_ascii_lowercase();
     let Some(lang) = get_interpreter_for(&code) else {
         return text.to_string();
     };
+    let marks = Marks::new(format.style, &code);
     let mut tokens = tokenize(text);
     // "oh" reads as zero ("three oh five"); the library decides, from the
     // neighbours, whether a given "o" is really a digit.
@@ -127,19 +139,203 @@ pub fn format_numbers(text: &str, language: &str, format: &NumberFormat) -> Stri
     }
     lang.basic_annotate(&mut tokens);
     if code == "en" {
-        english(text, &tokens, &lang, format)
+        english(text, &tokens, &lang, format, &marks)
     } else {
-        let threshold = if format.small_as_words { 10.0 } else { 0.0 };
-        let reps: Vec<Rep> = find(&tokens, &lang, threshold)
-            .into_iter()
-            .filter(|o| format.ordinals || !o.ordinal)
-            .map(|o| Rep {
-                start: tokens[o.s].start,
-                end: tokens[o.e - 1].end,
-                text: o.text,
-            })
-            .collect();
-        apply(text, reps)
+        other(text, &tokens, &lang, &code, format, &marks)
+    }
+}
+
+// ------------------------------------------------------------- Said rules
+
+/// The word that stands in for a rule's typed text while numbers convert. It
+/// is letters only, so the library sees an ordinary word that breaks a run of
+/// numbers, and the digits inside the typed text are never touched.
+fn placeholder(index: usize) -> String {
+    let code: String = index
+        .to_string()
+        .bytes()
+        .map(|b| char::from(b - b'0' + b'a'))
+        .collect();
+    format!("gwrule{code}z")
+}
+
+/// Swaps each rule's phrase for a placeholder. Phrases match as whole words
+/// without regard to case or the punctuation the model put on them, and the
+/// longest phrase wins. Punctuation around the match is kept. Returns the new
+/// text and each placeholder with the text to put back.
+fn shield_rules(text: &str, rules: &[NumberRule]) -> (String, Vec<(String, String)>) {
+    let mut table: Vec<(Vec<String>, &str)> = rules
+        .iter()
+        .filter_map(|r| {
+            let said: Vec<String> = r.said.split_whitespace().map(lower_word).collect();
+            let usable = !said.is_empty() && said.iter().all(|w| !w.is_empty());
+            (usable && !r.typed.is_empty()).then_some((said, r.typed.as_str()))
+        })
+        .collect();
+    if table.is_empty() {
+        return (text.to_string(), Vec::new());
+    }
+    table.sort_by_key(|(said, _)| Reverse(said.len()));
+    let spans = word_spans(text);
+    let cores: Vec<String> = spans
+        .iter()
+        .map(|&(s, e)| lower_word(&text[s..e]))
+        .collect();
+    let mut out = String::with_capacity(text.len());
+    let mut held: Vec<(String, String)> = Vec::new();
+    let mut cursor = 0;
+    let mut i = 0;
+    while i < spans.len() {
+        let hit = table
+            .iter()
+            .find(|(said, _)| cores[i..].starts_with(said.as_slice()));
+        let Some((said, typed)) = hit else {
+            i += 1;
+            continue;
+        };
+        let last = i + said.len() - 1;
+        let first_word = &text[spans[i].0..spans[i].1];
+        let last_word = &text[spans[last].0..spans[last].1];
+        let lead = &first_word[..first_word.len()
+            - first_word
+                .trim_start_matches(|c: char| !c.is_alphanumeric())
+                .len()];
+        let trail = &last_word[last_word
+            .trim_end_matches(|c: char| !c.is_alphanumeric())
+            .len()..];
+        let ph = placeholder(held.len());
+        out.push_str(&text[cursor..spans[i].0]);
+        out.push_str(lead);
+        out.push_str(&ph);
+        out.push_str(trail);
+        held.push((ph, (*typed).to_string()));
+        cursor = spans[last].1;
+        i = last + 1;
+    }
+    out.push_str(&text[cursor..]);
+    (out, held)
+}
+
+fn unshield(text: String, held: &[(String, String)]) -> String {
+    held.iter()
+        .fold(text, |acc, (ph, typed)| acc.replace(ph.as_str(), typed))
+}
+
+// ------------------------------------------------------------ Number style
+
+/// Grouping and decimal mark for one language and style.
+struct Marks {
+    group: Option<&'static str>,
+    decimal: char,
+}
+
+impl Marks {
+    fn new(style: NumberStyle, code: &str) -> Self {
+        let style = if style == NumberStyle::Language {
+            match code {
+                "fr" => NumberStyle::SpaceComma,
+                "de" | "da" | "nl" | "es" | "it" | "pt" => NumberStyle::DotComma,
+                _ => NumberStyle::CommaDot,
+            }
+        } else {
+            style
+        };
+        match style {
+            NumberStyle::DotComma => Marks {
+                group: Some("."),
+                decimal: ',',
+            },
+            // A narrow no-break space, so a figure never splits across lines.
+            NumberStyle::SpaceComma => Marks {
+                group: Some("\u{202F}"),
+                decimal: ',',
+            },
+            // No grouping; the decimal mark is still the language's own.
+            NumberStyle::Plain => Marks {
+                group: None,
+                decimal: if code == "en" { '.' } else { ',' },
+            },
+            NumberStyle::CommaDot | NumberStyle::Language => Marks {
+                group: Some(","),
+                decimal: '.',
+            },
+        }
+    }
+}
+
+fn group_digits(digits: &str, sep: &str) -> String {
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3 * sep.len());
+    for (i, c) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push_str(sep);
+        }
+        out.push(c);
+    }
+    out
+}
+
+/// "12500" -> "12,500", "1234.5678" -> "1,234.5678" (or the other styles).
+/// The input is digits with at most one "." or ",". Only an integer part of
+/// `group_from` digits or more is grouped, and not one that starts with 0.
+/// Anything that is not plain digits passes through.
+fn localize(text: &str, marks: &Marks, group_from: usize) -> String {
+    let (int, frac) = match text.split_once(['.', ',']) {
+        Some((i, f)) => (i, Some(f)),
+        None => (text, None),
+    };
+    let digits = |t: &str| !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
+    if !digits(int) || frac.is_some_and(|f| !digits(f)) {
+        return text.to_string();
+    }
+    let int = match marks.group {
+        Some(sep) if int.len() >= group_from && !int.starts_with('0') => group_digits(int, sep),
+        _ => int.to_string(),
+    };
+    match frac {
+        Some(f) => format!("{int}{}{f}", marks.decimal),
+        None => int,
+    }
+}
+
+/// Does a number this small stand as a word when it is alone? Whole numbers
+/// and ordinals up to the limit do; "05" and "3.5" are figures.
+fn stays_word(limit: u32, o: &Occ) -> bool {
+    if limit == 0 || o.value > f64::from(limit) {
+        return false;
+    }
+    o.ordinal
+        || (!o.text.is_empty()
+            && o.text.bytes().all(|b| b.is_ascii_digit())
+            && (o.text == "0" || !o.text.starts_with('0')))
+}
+
+/// 12 or 24 hour text for a time. `hour` is the digits as spoken.
+fn clock_text(style: ClockStyle, hour: &str, minutes: Option<&str>, pm: bool) -> String {
+    match style {
+        ClockStyle::Twelve => {
+            let t = match minutes {
+                Some(m) => format!("{hour}:{m}"),
+                None => hour.to_string(),
+            };
+            format!("{t} {}", if pm { "PM" } else { "AM" })
+        }
+        ClockStyle::TwentyFour => {
+            let h: u32 = hour.parse().unwrap_or(0);
+            let h = match (pm, h) {
+                (true, 1..=11) => h + 12,
+                (false, 12) => 0,
+                _ => h,
+            };
+            format!("{h:02}:{}", minutes.unwrap_or("00"))
+        }
+    }
+}
+
+fn phone_sep(style: PhoneStyle) -> &'static str {
+    match style {
+        PhoneStyle::Dash => "-",
+        PhoneStyle::Space => " ",
+        PhoneStyle::Dot => ".",
     }
 }
 
@@ -172,6 +368,7 @@ struct En<'a> {
     text: &'a str,
     toks: &'a [Tok],
     f: &'a NumberFormat,
+    marks: &'a Marks,
 }
 
 fn is_blank(t: &Tok) -> bool {
@@ -189,10 +386,6 @@ fn is_digit_run(o: &Occ) -> bool {
         && (o.text.len() == 1 || (o.text.len() == 2 && o.text.starts_with('0')))
 }
 
-fn is_single_digit(o: &Occ) -> bool {
-    !o.ordinal && o.text.len() == 1 && o.text.bytes().all(|b| b.is_ascii_digit())
-}
-
 /// The second half of a spoken pair: "thirty" or "oh five", as two digits.
 fn pair_tail(o: &Occ) -> Option<&str> {
     let ok = is_integer(o)
@@ -204,34 +397,6 @@ fn pair_tail(o: &Occ) -> Option<&str> {
 
 fn is_integer(o: &Occ) -> bool {
     !o.ordinal && !o.text.contains('.')
-}
-
-fn group_thousands(digits: &str) -> String {
-    let mut out = String::with_capacity(digits.len() + digits.len() / 3);
-    for (i, c) in digits.chars().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            out.push(',');
-        }
-        out.push(c);
-    }
-    out
-}
-
-/// "12500" -> "12,500", "1234.5678" -> "1,234.5678".
-fn with_separator(text: &str) -> String {
-    let (int, frac) = match text.split_once('.') {
-        Some((i, f)) => (i, Some(f)),
-        None => (text, None),
-    };
-    let int = if int.len() >= 4 && !int.starts_with('0') {
-        group_thousands(int)
-    } else {
-        int.to_string()
-    };
-    match frac {
-        Some(f) => format!("{int}.{f}"),
-        None => int,
-    }
 }
 
 /// Shifts the decimal point right: ("3.5", 9) -> "3500000000".
@@ -263,11 +428,7 @@ impl En<'_> {
     }
 
     fn plain(&self, text: &str) -> String {
-        if self.f.thousands_separator {
-            with_separator(text)
-        } else {
-            text.to_string()
-        }
+        localize(text, self.marks, 4)
     }
 
     /// The word directly after token `i` (whitespace between only).
@@ -408,10 +569,11 @@ impl En<'_> {
         (is_integer(a) && (10.0..=20.0).contains(&a.value)).then(|| format!("{}{tail}", a.text))
     }
 
-    fn time_from_pair(a: &Occ, b: &Occ) -> Option<String> {
+    /// The hour and minutes of a spoken pair, as digits.
+    fn time_from_pair(a: &Occ, b: &Occ) -> Option<(String, String)> {
         let tail = pair_tail(b)?;
         let ok = is_integer(a) && (1.0..=12.0).contains(&a.value) && b.value < 60.0;
-        ok.then(|| format!("{}:{tail}", a.text))
+        ok.then(|| (a.text.clone(), tail.to_string()))
     }
 
     fn run(&self, occs: &[Occ]) -> String {
@@ -495,10 +657,10 @@ impl En<'_> {
                 out = Some(("24/7".to_string(), end_b));
             }
             if out.is_none() && f.times && (meridiem.is_some() || at) && group.len() == 2 {
-                if let Some(t) = Self::time_from_pair(&group[0], &group[1]) {
+                if let Some((hour, mins)) = Self::time_from_pair(&group[0], &group[1]) {
                     out = Some(match meridiem {
-                        Some((pm, end)) => (format!("{t} {}", if pm { "PM" } else { "AM" }), end),
-                        None => (t, end_b),
+                        Some((pm, end)) => (clock_text(f.clock, &hour, Some(&mins), pm), end),
+                        None => (format!("{hour}:{mins}"), end_b),
                     });
                 }
             }
@@ -512,9 +674,15 @@ impl En<'_> {
                 if digits.len() < 3 {
                     continue;
                 }
+                let sep = phone_sep(f.phone_style);
                 let s = match digits.len() {
-                    7 => format!("{}-{}", &digits[..3], &digits[3..]),
-                    10 => format!("{}-{}-{}", &digits[..3], &digits[3..6], &digits[6..]),
+                    7 => format!("{}{sep}{}", &digits[..3], &digits[3..]),
+                    10 => format!(
+                        "{}{sep}{}{sep}{}",
+                        &digits[..3],
+                        &digits[3..6],
+                        &digits[6..]
+                    ),
                     _ => digits,
                 };
                 out = Some((s, end_b));
@@ -541,7 +709,7 @@ impl En<'_> {
         let mk = |start: usize, end: usize, text: String| Rep { start, end, text };
         // A sentence never opens with a digit when small numbers are words, and
         // never when the number is below 100.
-        let initial_words = self.is_initial(o.s) && (o.value < 100.0 || f.small_as_words);
+        let initial_words = self.is_initial(o.s) && (o.value < 100.0 || f.spell_out_up_to > 0);
 
         if o.ordinal {
             if !f.ordinals {
@@ -554,7 +722,7 @@ impl En<'_> {
                     return None;
                 }
             }
-            if (f.small_as_words && o.value < 10.0) || initial_words {
+            if stays_word(f.spell_out_up_to, o) || initial_words {
                 return None;
             }
             return Some(mk(start_b, end_b, o.text.clone()));
@@ -607,7 +775,7 @@ impl En<'_> {
                     let mut end = self.toks[w].end;
                     let mut amount = self.cardinal_text(o);
                     if let Some((cents, cend)) = self.cents_after(w, occs) {
-                        amount = format!("{}.{cents:02}", self.plain(&o.text));
+                        amount = format!("{}{}{cents:02}", self.plain(&o.text), self.marks.decimal);
                         end = cend;
                     }
                     *consumed_to = end;
@@ -620,11 +788,7 @@ impl En<'_> {
         if f.times && is_integer(o) && (1.0..=12.0).contains(&o.value) {
             if let Some((pm, end)) = self.meridiem_after(end_b) {
                 *consumed_to = end;
-                return Some(mk(
-                    start,
-                    end,
-                    format!("{} {}", o.text, if pm { "PM" } else { "AM" }),
-                ));
+                return Some(mk(start, end, clock_text(f.clock, &o.text, None, pm)));
             }
             if let Some(w) = self.next_word(o.e - 1) {
                 if self.lower(w) == "o'clock" {
@@ -666,7 +830,7 @@ impl En<'_> {
         }
         let digits_anyway =
             forced || self.unit_after(o) || self.age_after(o) || self.label_before(o);
-        if is_single_digit(o) && f.small_as_words && !digits_anyway {
+        if stays_word(f.spell_out_up_to, o) && !digits_anyway {
             return None;
         }
         if initial_words && !forced {
@@ -924,11 +1088,54 @@ const FIXED_PHRASES: &[&str] = &[
     "everyone",
 ];
 
-/// Marks every token that sits inside one of the [`FIXED_PHRASES`].
-fn protected_tokens(toks: &[Tok]) -> Vec<bool> {
+/// The built-in phrases whose numbers stay words, for the list where the
+/// person can turn each one off.
+pub fn builtin_number_phrases() -> Vec<String> {
+    FIXED_PHRASES.iter().map(|p| (*p).to_string()).collect()
+}
+
+/// A phrase as compared: the match key of each word, so case and punctuation
+/// do not matter.
+fn phrase_key(phrase: &str) -> String {
+    let keys: Vec<String> = phrase
+        .split_whitespace()
+        .map(build_match_key)
+        .filter(|k| !k.is_empty())
+        .collect();
+    keys.join(" ")
+}
+
+/// The phrases whose numbers stay words: the built-ins the person has not
+/// turned off (English only), then their own.
+fn protected_phrases(f: &NumberFormat, builtin: bool) -> Vec<Vec<String>> {
+    let words = |p: &str| -> Vec<String> {
+        p.split_whitespace()
+            .map(lower_word)
+            .filter(|w| !w.is_empty())
+            .collect()
+    };
+    let removed: Vec<String> = f.removed_phrases.iter().map(|p| phrase_key(p)).collect();
+    let mut out: Vec<Vec<String>> = Vec::new();
+    if builtin {
+        for p in FIXED_PHRASES {
+            if !removed.contains(&phrase_key(p)) {
+                out.push(words(*p));
+            }
+        }
+    }
+    for p in &f.keep_as_words {
+        let w = words(p);
+        if !w.is_empty() {
+            out.push(w);
+        }
+    }
+    out
+}
+
+/// Marks every token that sits inside one of the `phrases`.
+fn protected_tokens(toks: &[Tok], phrases: &[Vec<String>]) -> Vec<bool> {
     let mut prot = vec![false; toks.len()];
-    for phrase in FIXED_PHRASES {
-        let words: Vec<&str> = phrase.split(' ').collect();
+    for words in phrases {
         for start in 0..toks.len() {
             let mut idx = start;
             let mut covered = Vec::new();
@@ -1040,7 +1247,7 @@ const QUANTITY_WORDS: &[&str] = &[
 ];
 
 /// Rules for figures the model already wrote as digits (English only).
-fn digit_rules(text: String, f: &NumberFormat) -> String {
+fn digit_rules(text: String, f: &NumberFormat, marks: &Marks) -> String {
     let mut out = text;
     out = RE_24_7
         .replace_all(&out, |c: &regex::Captures| {
@@ -1062,18 +1269,10 @@ fn digit_rules(text: String, f: &NumberFormat) -> String {
                 let meridiem = m4.as_str().to_lowercase();
                 let pm = meridiem.starts_with('p');
                 let hour: u32 = c[2].parse().unwrap_or(0);
-                let time = match c.get(3) {
-                    Some(m) => format!("{hour}:{}", m.as_str()),
-                    None => hour.to_string(),
-                };
+                let time = clock_text(f.clock, &hour.to_string(), c.get(3).map(|m| m.as_str()), pm);
                 let dotted = meridiem.ends_with('.');
                 let keep_dot = dotted && src[whole.end()..].trim().is_empty();
-                format!(
-                    "{}{time} {}{}",
-                    &c[1],
-                    if pm { "PM" } else { "AM" },
-                    if keep_dot { "." } else { "" }
-                )
+                format!("{}{time}{}", &c[1], if keep_dot { "." } else { "" })
             })
             .into_owned();
     }
@@ -1092,7 +1291,7 @@ fn digit_rules(text: String, f: &NumberFormat) -> String {
     }
 
     if f.phone_numbers {
-        out = format_phone_runs(&out);
+        out = format_phone_runs(&out, phone_sep(f.phone_style));
     }
 
     if !f.round_large {
@@ -1100,11 +1299,7 @@ fn digit_rules(text: String, f: &NumberFormat) -> String {
             .replace_all(&out, |c: &regex::Captures| {
                 let zeros = scale_zeros(&c[4].to_lowercase()).unwrap_or(0);
                 let n = shift_decimal(&c[3], zeros);
-                let n = if f.thousands_separator {
-                    with_separator(&n)
-                } else {
-                    n
-                };
+                let n = localize(&n, marks, 4);
                 format!("{}{}{n}", &c[1], &c[2])
             })
             .into_owned();
@@ -1113,7 +1308,7 @@ fn digit_rules(text: String, f: &NumberFormat) -> String {
 }
 
 /// One-run phone numbers: "4155551234" -> "415-555-1234".
-fn format_phone_runs(text: &str) -> String {
+fn format_phone_runs(text: &str, sep: &str) -> String {
     let mut out = String::with_capacity(text.len() + 4);
     let mut cursor = 0;
     for m in RE_RUN.find_iter(text) {
@@ -1129,9 +1324,9 @@ fn format_phone_runs(text: &str) -> String {
             continue;
         }
         let formatted = match run.len() {
-            10 => format!("{}-{}-{}", &run[..3], &run[3..6], &run[6..]),
+            10 => format!("{}{sep}{}{sep}{}", &run[..3], &run[3..6], &run[6..]),
             11 if run.starts_with('1') => {
-                format!("1-{}-{}-{}", &run[1..4], &run[4..7], &run[7..])
+                format!("1{sep}{}{sep}{}{sep}{}", &run[1..4], &run[4..7], &run[7..])
             }
             7 => {
                 let context = text[..m.start()].split_whitespace().rev().take(4).any(|w| {
@@ -1141,7 +1336,7 @@ fn format_phone_runs(text: &str) -> String {
                 if !context {
                     continue;
                 }
-                format!("{}-{}", &run[..3], &run[3..])
+                format!("{}{sep}{}", &run[..3], &run[3..])
             }
             _ => continue,
         };
@@ -1163,14 +1358,21 @@ fn format_phone_runs(text: &str) -> String {
     out
 }
 
-fn english(text: &str, tokens: &[Tok], lang: &impl LangInterpreter, f: &NumberFormat) -> String {
+fn english(
+    text: &str,
+    tokens: &[Tok],
+    lang: &impl LangInterpreter,
+    f: &NumberFormat,
+    marks: &Marks,
+) -> String {
     let mut occs = find(tokens, lang, 0.0);
     let en = En {
         text,
         toks: tokens,
         f,
+        marks,
     };
-    let prot = protected_tokens(tokens);
+    let prot = protected_tokens(tokens, &protected_phrases(f, true));
     occs.retain(|o| {
         // "second" outside "the second" is a unit of time, never "2nd".
         let unit_second = o.ordinal
@@ -1179,7 +1381,270 @@ fn english(text: &str, tokens: &[Tok], lang: &impl LangInterpreter, f: &NumberFo
             && !en.prev_word(o.s).is_some_and(|p| en.lower(p) == "the");
         !unit_second && !prot[o.s..o.e].iter().any(|&p| p)
     });
-    digit_rules(en.run(&occs), f)
+    digit_rules(en.run(&occs), f, marks)
+}
+
+// ------------------------------------------------------- Other languages
+
+/// The words of one language that turn a number into money or a percentage.
+struct Words {
+    /// "percent", "por ciento".
+    percent: &'static [&'static str],
+    /// Put a no-break space between the figure and "%". German, French,
+    /// Spanish and Danish write "50 %"; Italian, Portuguese and Dutch write
+    /// "50%".
+    percent_space: bool,
+    /// Currency words, longest first, and the symbol each one writes.
+    currencies: &'static [(&'static str, char)],
+    /// The small unit spoken after the main one ("fifty cent").
+    cents: &'static [&'static str],
+    /// What joins the two ("twenty euros and fifty cents").
+    and: &'static [&'static str],
+}
+
+static DE: Words = Words {
+    percent: &["prozent"],
+    percent_space: true,
+    currencies: &[("pfund sterling", '£'), ("euro", '€'), ("dollar", '$')],
+    cents: &["cent"],
+    and: &["und"],
+};
+static DA: Words = Words {
+    percent: &["procent"],
+    percent_space: true,
+    currencies: &[
+        ("pund sterling", '£'),
+        ("euro", '€'),
+        ("dollar", '$'),
+        ("dollars", '$'),
+    ],
+    cents: &["cent", "øre"],
+    and: &["og"],
+};
+static NL: Words = Words {
+    percent: &["procent"],
+    percent_space: false,
+    currencies: &[
+        ("pond sterling", '£'),
+        ("euro", '€'),
+        ("euro's", '€'),
+        ("dollar", '$'),
+        ("dollars", '$'),
+    ],
+    cents: &["cent", "cents"],
+    and: &["en"],
+};
+static ES: Words = Words {
+    percent: &["por ciento", "por cien", "porciento"],
+    percent_space: true,
+    currencies: &[
+        ("libras esterlinas", '£'),
+        ("libra esterlina", '£'),
+        ("euros", '€'),
+        ("euro", '€'),
+        ("dólares", '$'),
+        ("dólar", '$'),
+        ("dolares", '$'),
+        ("dolar", '$'),
+    ],
+    cents: &["céntimos", "céntimo", "centavos", "centavo"],
+    and: &["con", "y"],
+};
+static IT: Words = Words {
+    percent: &["per cento", "percento"],
+    percent_space: false,
+    currencies: &[
+        ("sterline", '£'),
+        ("sterlina", '£'),
+        ("euro", '€'),
+        ("dollari", '$'),
+        ("dollaro", '$'),
+    ],
+    cents: &["centesimi", "centesimo", "cent"],
+    and: &["e"],
+};
+static PT: Words = Words {
+    percent: &["por cento", "porcento"],
+    percent_space: false,
+    currencies: &[
+        ("libras esterlinas", '£'),
+        ("libra esterlina", '£'),
+        ("euros", '€'),
+        ("euro", '€'),
+        ("dólares", '$'),
+        ("dólar", '$'),
+        ("dolares", '$'),
+        ("dolar", '$'),
+    ],
+    cents: &["cêntimos", "cêntimo", "centavos", "centavo"],
+    and: &["e"],
+};
+static FR: Words = Words {
+    percent: &["pour cent", "pourcent"],
+    percent_space: true,
+    currencies: &[
+        ("livres sterling", '£'),
+        ("livre sterling", '£'),
+        ("euros", '€'),
+        ("euro", '€'),
+        ("dollars", '$'),
+        ("dollar", '$'),
+    ],
+    cents: &["centimes", "centime", "cents", "cent"],
+    and: &["et"],
+};
+
+fn words_for(code: &str) -> Option<&'static Words> {
+    match code {
+        "de" => Some(&DE),
+        "da" => Some(&DA),
+        "nl" => Some(&NL),
+        "es" => Some(&ES),
+        "it" => Some(&IT),
+        "pt" => Some(&PT),
+        "fr" => Some(&FR),
+        _ => None,
+    }
+}
+
+/// The last token of `phrase` ("por ciento") when it stands right after token
+/// `after`, with only blanks between its words.
+fn phrase_after(toks: &[Tok], after: usize, phrase: &str) -> Option<usize> {
+    let mut idx = after;
+    for w in phrase.split(' ') {
+        idx += 1;
+        while idx < toks.len() && is_blank(&toks[idx]) {
+            idx += 1;
+        }
+        if !(idx < toks.len() && is_word(&toks[idx]) && toks[idx].lower == w) {
+            return None;
+        }
+    }
+    Some(idx)
+}
+
+/// Whether the library would have kept numbers `a` and `b` in one run: only
+/// linking words, or no words at all, between them.
+fn joined(toks: &[Tok], a: &Occ, b: &Occ, lang: &impl LangInterpreter) -> bool {
+    let breaks = |t: &Tok| {
+        let plain = t.text.chars().all(|c| !c.is_alphabetic()) && t.text.trim() != ".";
+        !(plain || lang.is_linking(&t.text))
+    };
+    a.ordinal == b.ordinal && a.e <= b.s && !toks[a.e..b.s].iter().any(breaks)
+}
+
+/// Cents spoken after a currency word that ends at token `from`: ("and")
+/// fifty "cents". Returns the value and the last token.
+fn cents_after(toks: &[Tok], occs: &[Occ], from: usize, w: &Words) -> Option<(u32, usize)> {
+    let mut j = from + 1;
+    while j < toks.len() && is_blank(&toks[j]) {
+        j += 1;
+    }
+    if j < toks.len() && w.and.contains(&toks[j].lower.as_str()) {
+        j += 1;
+        while j < toks.len() && is_blank(&toks[j]) {
+            j += 1;
+        }
+    }
+    let c = occs.iter().find(|o| o.s == j)?;
+    if c.ordinal || c.value >= 100.0 || c.text.contains(['.', ',']) {
+        return None;
+    }
+    let end = w
+        .cents
+        .iter()
+        .find_map(|p| phrase_after(toks, c.e - 1, p))?;
+    Some((c.value as u32, end))
+}
+
+/// The text and last token of a percentage or an amount of money that the
+/// number `o` begins, in the language's usual typography: the figure, a
+/// no-break space, then the symbol, with the language's decimal mark.
+fn unit_after(
+    toks: &[Tok],
+    occs: &[Occ],
+    o: &Occ,
+    w: &Words,
+    f: &NumberFormat,
+    marks: &Marks,
+) -> Option<(String, usize)> {
+    if f.percent {
+        if let Some(end) = w
+            .percent
+            .iter()
+            .find_map(|p| phrase_after(toks, o.e - 1, p))
+        {
+            let gap = if w.percent_space { "\u{A0}" } else { "" };
+            return Some((format!("{}{gap}%", localize(&o.text, marks, 4)), end));
+        }
+    }
+    if f.money {
+        let (symbol, end) = w
+            .currencies
+            .iter()
+            .find_map(|&(p, sym)| phrase_after(toks, o.e - 1, p).map(|e| (sym, e)))?;
+        let whole = !o.text.contains(['.', ',']);
+        if let (true, Some((cents, cend))) = (whole, cents_after(toks, occs, end, w)) {
+            let amount = format!("{}{}{cents:02}", localize(&o.text, marks, 4), marks.decimal);
+            return Some((format!("{amount}\u{A0}{symbol}"), cend));
+        }
+        return Some((
+            format!("{}\u{A0}{symbol}", localize(&o.text, marks, 4)),
+            end,
+        ));
+    }
+    None
+}
+
+/// Every supported language but English: cardinals, decimals, ordinals, and
+/// money and percent where the language has the words for them.
+fn other(
+    text: &str,
+    tokens: &[Tok],
+    lang: &impl LangInterpreter,
+    code: &str,
+    f: &NumberFormat,
+    marks: &Marks,
+) -> String {
+    // Everything is found; small isolated numbers are dropped here so that
+    // "five percent" can still become 5 %.
+    let occs = find(tokens, lang, 0.0);
+    let prot = protected_tokens(tokens, &protected_phrases(f, false));
+    let words = words_for(code);
+    let mut reps: Vec<Rep> = Vec::new();
+    for (i, o) in occs.iter().enumerate() {
+        if prot[o.s..o.e].iter().any(|&p| p) || (o.ordinal && !f.ordinals) {
+            continue;
+        }
+        let start = tokens[o.s].start;
+        let end = tokens[o.e - 1].end;
+        if !o.ordinal {
+            if let Some((text, last)) =
+                words.and_then(|w| unit_after(tokens, &occs, o, w, f, marks))
+            {
+                reps.push(Rep {
+                    start,
+                    end: tokens[last].end,
+                    text,
+                });
+                continue;
+            }
+        }
+        let with_prev = i > 0 && joined(tokens, &occs[i - 1], o, lang);
+        let with_next = occs.get(i + 1).is_some_and(|n| joined(tokens, o, n, lang));
+        if stays_word(f.spell_out_up_to, o) && !with_prev && !with_next {
+            continue;
+        }
+        // Ordinals keep the library's own text ("21.", "1er"). Without a
+        // way to tell a year from a quantity, 4-digit figures stay bare.
+        let text = if o.ordinal {
+            o.text.clone()
+        } else {
+            localize(&o.text, marks, 5)
+        };
+        reps.push(Rep { start, end, text });
+    }
+    apply(text, reps)
 }
 
 #[cfg(test)]
@@ -1261,17 +1726,14 @@ mod tests {
     }
 
     #[test]
-    fn small_as_words_toggle() {
+    fn spell_out_limit_toggle() {
         assert_eq!(
             en("two things, but twenty five people"),
             "two things, but 25 people"
         );
+        assert_eq!(en_with("two things", |f| f.spell_out_up_to = 0), "2 things");
         assert_eq!(
-            en_with("two things", |f| f.small_as_words = false),
-            "2 things"
-        );
-        assert_eq!(
-            en_with("the first time", |f| f.small_as_words = false),
+            en_with("the first time", |f| f.spell_out_up_to = 0),
             "the 1st time"
         );
         assert_eq!(en("Five people came."), "Five people came.");
@@ -1310,7 +1772,7 @@ mod tests {
             "the twenty first century"
         );
         assert_eq!(
-            en_with("the second option", |f| f.small_as_words = false),
+            en_with("the second option", |f| f.spell_out_up_to = 0),
             "the 2nd option"
         );
     }
@@ -1319,11 +1781,11 @@ mod tests {
     fn second_guards() {
         assert_eq!(en("wait a second please"), "wait a second please");
         assert_eq!(
-            en_with("give me one second", |f| f.small_as_words = false),
+            en_with("give me one second", |f| f.spell_out_up_to = 0),
             "give me one second"
         );
         assert_eq!(
-            en_with("give me two seconds", |f| f.small_as_words = false),
+            en_with("give me two seconds", |f| f.spell_out_up_to = 0),
             "give me 2 seconds"
         );
         assert_eq!(en("it took thirty seconds"), "it took 30 seconds");
@@ -1331,7 +1793,7 @@ mod tests {
 
     #[test]
     fn one_idioms_with_small_off() {
-        let off = |s: &str| en_with(s, |f| f.small_as_words = false);
+        let off = |s: &str| en_with(s, |f| f.spell_out_up_to = 0);
         for s in [
             "one of them",
             "no one came",
@@ -1422,8 +1884,8 @@ mod tests {
             "call five five five one two three four"
         );
         assert_eq!(
-            en_with("five five five one two three four", |f| f.small_as_words =
-                true),
+            en_with("five five five one two three four", |f| f.spell_out_up_to =
+                9),
             "555-1234"
         );
     }
@@ -1431,8 +1893,8 @@ mod tests {
     #[test]
     fn thousands_and_large() {
         assert_eq!(
-            en_with("twelve thousand five hundred", |f| f.thousands_separator =
-                false),
+            en_with("twelve thousand five hundred", |f| f.style =
+                NumberStyle::Plain),
             "12500"
         );
         assert_eq!(
@@ -1466,7 +1928,7 @@ mod tests {
         let f = d();
         assert_eq!(
             format_numbers("ich habe fünfundzwanzig Euro", "de", &f),
-            "ich habe 25 Euro"
+            "ich habe 25\u{A0}€"
         );
         assert_eq!(
             format_numbers("tengo veinticinco años", "es", &f),
@@ -1514,7 +1976,7 @@ mod tests {
             "am zwanzigsten Mai"
         );
         let mut all = d();
-        all.small_as_words = false;
+        all.spell_out_up_to = 0;
         assert_eq!(format_numbers("tengo dos años", "es", &all), "tengo 2 años");
         assert_eq!(
             format_numbers("ich habe fünf Katzen", "de-DE", &all),
@@ -1577,7 +2039,7 @@ mod tests {
             "she is number one",
             "someone, anyone, everyone",
         ]);
-        let off = |s: &str| en_with(s, |f| f.small_as_words = false);
+        let off = |s: &str| en_with(s, |f| f.spell_out_up_to = 0);
         for s in [
             "I work a nine to five job",
             "at first it worked",
@@ -1671,11 +2133,11 @@ mod tests {
             "We left. Twenty people came."
         );
         assert_eq!(
-            en_with("Two hundred people came.", |f| f.small_as_words = false),
+            en_with("Two hundred people came.", |f| f.spell_out_up_to = 0),
             "200 people came."
         );
         assert_eq!(
-            en_with("Twenty people came.", |f| f.small_as_words = false),
+            en_with("Twenty people came.", |f| f.spell_out_up_to = 0),
             "Twenty people came."
         );
         assert_cases(&[
@@ -1768,5 +2230,305 @@ mod tests {
             assert_eq!(en(i), w, "input: {i}");
         }
         assert_eq!(en_with("30 dollars", |f| f.money = false), "30 dollars");
+    }
+
+    fn lang_with(s: &str, code: &str, change: impl FnOnce(&mut NumberFormat)) -> String {
+        let mut f = d();
+        change(&mut f);
+        format_numbers(s, code, &f)
+    }
+
+    fn rule(said: &str, typed: &str) -> NumberRule {
+        NumberRule {
+            said: said.to_string(),
+            typed: typed.to_string(),
+        }
+    }
+
+    #[test]
+    fn spell_out_limit_values() {
+        let at = |limit: u32, s: &str| en_with(s, |f| f.spell_out_up_to = limit);
+        // 0: never spelled out.
+        assert_eq!(at(0, "two things"), "2 things");
+        assert_eq!(at(0, "the first time"), "the 1st time");
+        // 9: the default.
+        assert_eq!(at(9, "two things"), "two things");
+        assert_eq!(at(9, "ten things"), "10 things");
+        assert_eq!(at(9, "the ninth time"), "the ninth time");
+        assert_eq!(at(9, "the tenth time"), "the 10th time");
+        // 10: ten and tenth join the words.
+        assert_eq!(at(10, "ten things"), "ten things");
+        assert_eq!(at(10, "eleven things"), "11 things");
+        assert_eq!(at(10, "the tenth time"), "the tenth time");
+        assert_eq!(at(10, "the eleventh hour"), "the 11th hour");
+        // 100: everything up to one hundred.
+        assert_eq!(at(100, "twenty five people"), "twenty five people");
+        assert_eq!(at(100, "one hundred people"), "one hundred people");
+        assert_eq!(at(100, "one hundred and one people"), "101 people");
+        assert_eq!(at(100, "two hundred people"), "200 people");
+        // Money and percent are figures whatever the limit.
+        assert_eq!(at(100, "fifty percent"), "50%");
+        assert_eq!(at(100, "twenty dollars"), "$20");
+        // Another language follows the same limit.
+        let de = |limit: u32, s: &str| lang_with(s, "de", |f| f.spell_out_up_to = limit);
+        assert_eq!(de(9, "ich habe fünf Katzen"), "ich habe fünf Katzen");
+        assert_eq!(de(0, "ich habe fünf Katzen"), "ich habe 5 Katzen");
+        assert_eq!(
+            de(100, "ich habe zwanzig Katzen"),
+            "ich habe zwanzig Katzen"
+        );
+        assert_eq!(de(9, "ich habe zwanzig Katzen"), "ich habe 20 Katzen");
+    }
+
+    #[test]
+    fn styles_in_english() {
+        let say = "twelve thousand five hundred";
+        let with = |style: NumberStyle, s: &str| en_with(s, |f| f.style = style);
+        assert_eq!(with(NumberStyle::Language, say), "12,500");
+        assert_eq!(with(NumberStyle::CommaDot, say), "12,500");
+        assert_eq!(with(NumberStyle::DotComma, say), "12.500");
+        assert_eq!(with(NumberStyle::SpaceComma, say), "12\u{202F}500");
+        assert_eq!(with(NumberStyle::Plain, say), "12500");
+        assert_eq!(with(NumberStyle::CommaDot, "three point five"), "3.5");
+        assert_eq!(with(NumberStyle::DotComma, "three point five"), "3,5");
+        assert_eq!(with(NumberStyle::Plain, "three point five"), "3.5");
+        assert_eq!(
+            with(NumberStyle::DotComma, "three point five percent"),
+            "3,5%"
+        );
+        assert_eq!(
+            with(NumberStyle::DotComma, "twenty dollars fifty"),
+            "$20,50"
+        );
+        assert_eq!(
+            with(NumberStyle::DotComma, "two million three hundred thousand"),
+            "2.300.000"
+        );
+        // Years are never grouped.
+        assert_eq!(with(NumberStyle::DotComma, "nineteen eighty four"), "1984");
+    }
+
+    #[test]
+    fn styles_in_german_and_french() {
+        let de = |style: NumberStyle, s: &str| lang_with(s, "de", |f| f.style = style);
+        let say = "vierzehntausend";
+        assert_eq!(de(NumberStyle::Language, say), "14.000");
+        assert_eq!(de(NumberStyle::CommaDot, say), "14,000");
+        assert_eq!(de(NumberStyle::SpaceComma, say), "14\u{202F}000");
+        assert_eq!(de(NumberStyle::Plain, say), "14000");
+        assert_eq!(de(NumberStyle::Language, "drei Komma fünf"), "3,5");
+        assert_eq!(de(NumberStyle::CommaDot, "drei Komma fünf"), "3.5");
+        let fr = |style: NumberStyle, s: &str| lang_with(s, "fr", |f| f.style = style);
+        let say = "soixante quinze mille";
+        assert_eq!(fr(NumberStyle::Language, say), "75\u{202F}000");
+        assert_eq!(fr(NumberStyle::DotComma, say), "75.000");
+        assert_eq!(fr(NumberStyle::CommaDot, say), "75,000");
+        assert_eq!(fr(NumberStyle::Plain, say), "75000");
+        // Four digits stay bare outside English.
+        assert_eq!(lang_with("eintausendzweihundert", "de", |_| {}), "1200");
+    }
+
+    #[test]
+    fn clock_styles() {
+        let h24 = |s: &str| en_with(s, |f| f.clock = ClockStyle::TwentyFour);
+        assert_eq!(h24("meet at three thirty pm"), "meet at 15:30");
+        assert_eq!(h24("at five pm"), "at 17:00");
+        assert_eq!(h24("at five am"), "at 05:00");
+        assert_eq!(h24("at eleven a.m."), "at 11:00.");
+        assert_eq!(h24("3.30pm"), "15:30");
+        assert_eq!(h24("7:05am"), "07:05");
+        // No am/pm: the figure is the same either way.
+        assert_eq!(h24("be there at five thirty"), "be there at 5:30");
+        assert_eq!(en("meet at three thirty pm"), "meet at 3:30 PM");
+        assert_eq!(en("3.30pm"), "3:30 PM");
+    }
+
+    #[test]
+    fn phone_styles() {
+        let say = "five five five one two three four five six seven";
+        let with = |style: PhoneStyle, s: &str| en_with(s, |f| f.phone_style = style);
+        assert_eq!(with(PhoneStyle::Dash, say), "555-123-4567");
+        assert_eq!(with(PhoneStyle::Space, say), "555 123 4567");
+        assert_eq!(with(PhoneStyle::Dot, say), "555.123.4567");
+        let seven = "five five five one two three four";
+        assert_eq!(with(PhoneStyle::Space, seven), "555 1234");
+        assert_eq!(with(PhoneStyle::Dot, seven), "555.1234");
+        assert_eq!(
+            with(PhoneStyle::Space, "Call 4155551234."),
+            "Call 415 555 1234."
+        );
+        assert_eq!(
+            with(PhoneStyle::Dot, "Call 4155551234."),
+            "Call 415.555.1234."
+        );
+    }
+
+    #[test]
+    fn a_removed_built_in_phrase_is_converted() {
+        let s = "I work a nine to five job";
+        assert_eq!(en_with(s, |f| f.spell_out_up_to = 0), s);
+        assert_eq!(
+            en_with(s, |f| {
+                f.spell_out_up_to = 0;
+                f.removed_phrases = vec!["Nine To Five".to_string()];
+            }),
+            "I work a 9 to 5 job"
+        );
+        // Other built-ins stay.
+        assert_eq!(
+            en_with("on cloud nine", |f| {
+                f.spell_out_up_to = 0;
+                f.removed_phrases = vec!["nine to five".to_string()];
+            }),
+            "on cloud nine"
+        );
+        assert!(builtin_number_phrases().contains(&"nine to five".to_string()));
+    }
+
+    #[test]
+    fn a_kept_phrase_stays_words() {
+        let s = "let us play twenty questions";
+        assert_eq!(en(s), "let us play 20 questions");
+        assert_eq!(
+            en_with(s, |f| f.keep_as_words =
+                vec!["Twenty Questions".to_string()]),
+            s
+        );
+        let de = "die drei Musketiere";
+        assert_eq!(
+            lang_with(de, "de", |f| f.spell_out_up_to = 0),
+            "die 3 Musketiere"
+        );
+        assert_eq!(
+            lang_with(de, "de", |f| {
+                f.spell_out_up_to = 0;
+                f.keep_as_words = vec!["drei musketiere".to_string()];
+            }),
+            de
+        );
+    }
+
+    #[test]
+    fn rules_type_the_text_as_given() {
+        let nine = |s: &str| en_with(s, |f| f.rules = vec![rule("nine one one", "911")]);
+        assert_eq!(nine("call nine one one now"), "call 911 now");
+        assert_eq!(nine("Call Nine One One."), "Call 911.");
+        assert_eq!(nine("call nine, one, one."), "call 911.");
+        // A rule beats the year reading of "twenty twenty".
+        assert_eq!(en("I have twenty twenty vision"), "I have 2020 vision");
+        assert_eq!(
+            en_with("I have twenty twenty vision", |f| {
+                f.rules = vec![rule("twenty twenty", "20/20")]
+            }),
+            "I have 20/20 vision"
+        );
+        // The typed text is not converted again.
+        assert_eq!(
+            en_with("the answer to everything is it", |f| {
+                f.rules = vec![rule("answer to everything", "forty two")]
+            }),
+            "the forty two is it"
+        );
+        // The longest phrase wins.
+        assert_eq!(
+            en_with("call nine one one", |f| {
+                f.rules = vec![rule("one one", "11"), rule("nine one one", "911")]
+            }),
+            "call 911"
+        );
+        // Rules wait for the master switch.
+        assert_eq!(
+            en_with("call nine one one", |f| {
+                f.enabled = false;
+                f.rules = vec![rule("nine one one", "911")]
+            }),
+            "call nine one one"
+        );
+        // Any language, and one that has no number words at all.
+        let de = lang_with("ruf eins eins zwei an", "de", |f| {
+            f.rules = vec![rule("eins eins zwei", "112")]
+        });
+        assert_eq!(de, "ruf 112 an");
+        let xx = lang_with("ring nine one one", "xx", |f| {
+            f.rules = vec![rule("nine one one", "911")]
+        });
+        assert_eq!(xx, "ring 911");
+    }
+
+    #[test]
+    fn old_keys_migrate_without_being_written_back() {
+        let load = |v: serde_json::Value| serde_json::from_value::<NumberFormat>(v).unwrap();
+        let old = load(serde_json::json!({
+            "small_as_words": false,
+            "thousands_separator": false
+        }));
+        assert_eq!(old.spell_out_up_to, 0);
+        assert_eq!(old.style, NumberStyle::Plain);
+        let kept = load(serde_json::json!({
+            "small_as_words": true,
+            "thousands_separator": true
+        }));
+        assert_eq!(kept, d());
+        // A new key beats the old one.
+        let both = load(serde_json::json!({
+            "small_as_words": false,
+            "spell_out_up_to": 10,
+            "thousands_separator": false,
+            "style": "dot_comma"
+        }));
+        assert_eq!(both.spell_out_up_to, 10);
+        assert_eq!(both.style, NumberStyle::DotComma);
+        let written = serde_json::to_value(&old).unwrap();
+        assert!(written.get("small_as_words").is_none());
+        assert!(written.get("thousands_separator").is_none());
+        assert_eq!(written["style"], "plain");
+        assert_eq!(written["spell_out_up_to"], 0);
+        assert_eq!(load(written), old);
+        assert_eq!(load(serde_json::json!({})), d());
+    }
+
+    #[test]
+    fn percent_and_money_in_german() {
+        let de = |s: &str| format_numbers(s, "de", &d());
+        assert_eq!(de("zwanzig Prozent mehr"), "20\u{A0}% mehr");
+        assert_eq!(de("nur fünf Prozent"), "nur 5\u{A0}%");
+        assert_eq!(de("drei Komma fünf Prozent"), "3,5\u{A0}%");
+        assert_eq!(de("ich habe zwanzig Euro"), "ich habe 20\u{A0}€");
+        assert_eq!(de("das kostet drei Dollar"), "das kostet 3\u{A0}$");
+        assert_eq!(
+            de("das kostet zwanzig Euro und fünfzig Cent"),
+            "das kostet 20,50\u{A0}€"
+        );
+        assert_eq!(de("vierzehntausend Euro"), "14.000\u{A0}€");
+        let off = |s: &str, change: fn(&mut NumberFormat)| lang_with(s, "de", change);
+        assert_eq!(off("zwanzig Prozent", |f| f.percent = false), "20 Prozent");
+        assert_eq!(
+            off("ich habe zwanzig Euro", |f| f.money = false),
+            "ich habe 20 Euro"
+        );
+    }
+
+    #[test]
+    fn percent_and_money_in_french_and_spanish() {
+        let fr = |s: &str| format_numbers(s, "fr", &d());
+        assert_eq!(fr("vingt euros"), "20\u{A0}€");
+        assert_eq!(fr("trente pour cent"), "30\u{A0}%");
+        let es = |s: &str| format_numbers(s, "es", &d());
+        assert_eq!(es("cincuenta por ciento"), "50\u{A0}%");
+        assert_eq!(es("veinte euros"), "20\u{A0}€");
+        assert_eq!(es("veinte dólares"), "20\u{A0}$");
+        assert_eq!(es("tengo cinco euros"), "tengo 5\u{A0}€");
+        assert_eq!(es("tengo dos gatos"), "tengo dos gatos");
+        assert_eq!(
+            lang_with("vingt euros", "fr", |f| f.money = false),
+            "20 euros"
+        );
+    }
+
+    #[test]
+    fn percent_without_a_space_where_the_language_has_none() {
+        assert_eq!(format_numbers("vinte por cento", "pt", &d()), "20%");
+        assert_eq!(format_numbers("venti per cento", "it", &d()), "20%");
+        assert_eq!(format_numbers("twintig procent", "nl", &d()), "20%");
     }
 }

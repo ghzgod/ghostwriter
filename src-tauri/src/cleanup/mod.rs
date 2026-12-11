@@ -292,7 +292,7 @@ impl CleanupManager {
             "settings-changed",
             serde_json::json!({ "setting": "post_process_enabled", "value": false }),
         );
-        info!("Ghost Edit turned off: no model is downloaded");
+        info!("Proofreading turned off: no model is downloaded");
         true
     }
 
@@ -342,7 +342,7 @@ impl CleanupManager {
             result
         });
         task.await
-            .map_err(|e| format!("The Ghost Edit engine task failed: {e}"))?
+            .map_err(|e| format!("The Proofreading engine task failed: {e}"))?
     }
 
     /// Brings the engine in line with the settings: up when wanted, else stopped.
@@ -382,11 +382,11 @@ impl CleanupManager {
         raw: &str,
     ) -> Result<String, String> {
         if !engine::is_installed(&self.engine_root) {
-            return Err("The Ghost Edit engine is not downloaded".to_string());
+            return Err("The Proofreading engine is not downloaded".to_string());
         }
         let model = self
             .selected_model(settings)
-            .ok_or_else(|| "No Ghost Edit model is downloaded".to_string())?;
+            .ok_or_else(|| "No Proofreading model is downloaded".to_string())?;
         let endpoint = self.ensure_engine(model).await?;
         match model.format {
             PromptFormat::Native => {
@@ -411,7 +411,7 @@ impl CleanupManager {
                 builtin_chat_options(raw),
             )
             .await?
-            .ok_or_else(|| "The Ghost Edit model sent no text".to_string()),
+            .ok_or_else(|| "The Proofreading model sent no text".to_string()),
         }
     }
 
@@ -428,7 +428,8 @@ impl CleanupManager {
     /// Downloads a cleanup model, and the engine first when it is missing. The
     /// two report as one progress: bytes done and total across both.
     pub async fn download_model(self: &Arc<Self>, id: &str) -> Result<(), String> {
-        let model = catalog::find(id).ok_or_else(|| format!("Unknown Ghost Edit model '{id}'"))?;
+        let model =
+            catalog::find(id).ok_or_else(|| format!("Unknown Proofreading model '{id}'"))?;
         let token = CancellationToken::new();
         {
             let mut downloads = self
@@ -490,7 +491,7 @@ impl CleanupManager {
             None
         } else {
             Some(engine::current_archive().ok_or_else(|| {
-                "The Ghost Edit engine is not available for this computer".to_string()
+                "The Proofreading engine is not available for this computer".to_string()
             })?)
         };
         let engine_bytes = engine_archive.map_or(0, |a| a.size);
@@ -582,7 +583,8 @@ impl CleanupManager {
     }
 
     pub fn delete_model(self: &Arc<Self>, id: &str) -> Result<(), String> {
-        let model = catalog::find(id).ok_or_else(|| format!("Unknown Ghost Edit model '{id}'"))?;
+        let model =
+            catalog::find(id).ok_or_else(|| format!("Unknown Proofreading model '{id}'"))?;
         self.cancel_download(id);
         for path in [self.model_path(model), self.partial_path(model)] {
             match std::fs::remove_file(&path) {
@@ -615,7 +617,8 @@ impl CleanupManager {
     }
 
     pub fn set_model(self: &Arc<Self>, id: &str) -> Result<(), String> {
-        let model = catalog::find(id).ok_or_else(|| format!("Unknown Ghost Edit model '{id}'"))?;
+        let model =
+            catalog::find(id).ok_or_else(|| format!("Unknown Proofreading model '{id}'"))?;
         if !self.is_downloaded(model) {
             return Err("Download this model first".to_string());
         }
@@ -765,7 +768,7 @@ pub(crate) async fn run_cleanup(
         CleanupRunsOn::Provider => clean_on_provider(settings, raw).await?,
         CleanupRunsOn::BuiltIn => match builtin {
             Some(manager) => manager.clean_builtin(settings, raw).await?,
-            None => return Err("Ghost Edit is not available".to_string()),
+            None => return Err("Proofreading is not available".to_string()),
         },
     };
     let cleaned = strip_invisible_chars(strip_think_block(&text));

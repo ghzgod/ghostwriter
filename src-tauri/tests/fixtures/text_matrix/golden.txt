@@ -532,7 +532,7 @@
   "coma esto es una prueba punto"  {all}
 == 197 [nonenglish] "ich habe zwanzig Euro und fünf Cent"
   "ich habe zwanzig Euro und fünf Cent"  {otherwise}
-  "ich habe 20 Euro und fünf Cent"  {3,5,9,21,24,30,31}
+  "ich habe 20,05\u{a0}€"  {3,5,9,21,24,30,31}
   "ich habe zwanzig Euro und fünf 100"  {13,19,26,28,29}
 == 198 [nonenglish] "j'ai vingt et un ans"
   "j'ai vingt et un ans"  {otherwise}

@@ -77,11 +77,11 @@ pub fn random_key() -> Result<String, String> {
 
 pub fn pick_free_port() -> Result<u16, String> {
     let listener = std::net::TcpListener::bind(("127.0.0.1", 0))
-        .map_err(|e| format!("No free port for the Ghost Edit engine: {e}"))?;
+        .map_err(|e| format!("No free port for the Proofreading engine: {e}"))?;
     listener
         .local_addr()
         .map(|a| a.port())
-        .map_err(|e| format!("No free port for the Ghost Edit engine: {e}"))
+        .map_err(|e| format!("No free port for the Proofreading engine: {e}"))
 }
 
 pub fn format_pid_file(pid: u32, exe: &Path) -> String {
@@ -285,7 +285,7 @@ pub async fn start(
 
     let mut child = command
         .spawn()
-        .map_err(|e| format!("Could not start the Ghost Edit engine: {e}"))?;
+        .map_err(|e| format!("Could not start the Proofreading engine: {e}"))?;
     let tail = Arc::new(Mutex::new(VecDeque::new()));
     if let Some(out) = child.stdout.take() {
         pump(out, None);
@@ -294,7 +294,7 @@ pub async fn start(
         pump(err, Some(Arc::clone(&tail)));
     }
     if let Err(e) = std::fs::write(&pid_file, format_pid_file(child.id(), server_binary)) {
-        debug!("Could not write the Ghost Edit engine pid file: {e}");
+        debug!("Could not write the Proofreading engine pid file: {e}");
     }
 
     let mut handle = ServerHandle {
@@ -314,7 +314,7 @@ pub async fn start(
             let detail = handle.tail();
             let _ = std::fs::remove_file(&pid_file);
             return Err(format!(
-                "The Ghost Edit engine exited while starting: {detail}"
+                "The Proofreading engine exited while starting: {detail}"
             ));
         }
         if let Ok(200) = crate::llm_client::get_status(
@@ -332,7 +332,7 @@ pub async fn start(
             handle.kill();
             let _ = std::fs::remove_file(&pid_file);
             return Err(format!(
-                "The Ghost Edit engine was not ready after {} seconds: {detail}",
+                "The Proofreading engine was not ready after {} seconds: {detail}",
                 READY_TIMEOUT.as_secs()
             ));
         }
@@ -361,7 +361,7 @@ impl CleanupServer {
             if handle.model_id == model_id && handle.alive() {
                 return Ok(handle.endpoint.clone());
             }
-            debug!("Restarting the Ghost Edit engine");
+            debug!("Restarting the Proofreading engine");
         }
         *state = None; // drops (kills) any old one
         let handle = start(root, server_binary, model_path, model_id).await?;

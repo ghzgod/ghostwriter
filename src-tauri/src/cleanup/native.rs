@@ -179,7 +179,7 @@ pub async fn complete(
         .get("content")
         .and_then(|c| c.as_str())
         .map(|c| c.trim().to_string())
-        .ok_or_else(|| "The Ghost Edit engine sent no text".to_string())
+        .ok_or_else(|| "The Proofreading engine sent no text".to_string())
 }
 
 #[cfg(test)]

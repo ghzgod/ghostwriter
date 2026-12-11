@@ -2,7 +2,7 @@ use crate::audio_feedback::{play_feedback_sound, play_feedback_sound_blocking, S
 use crate::audio_toolkit::VadPolicy;
 use crate::cleanup::{self, CleanupManager};
 use crate::managers::audio::{recording_notice_code, AudioRecordingManager};
-use crate::managers::history::HistoryManager;
+use crate::managers::history::{HistoryManager, HistoryOutcome};
 use crate::managers::model::ModelManager;
 use crate::managers::transcription::policy::{live_decode, LiveDecode, ModelTraits};
 use crate::managers::transcription::StreamWorkKind;
@@ -1025,6 +1025,7 @@ impl ShortcutAction for TranscribeAction {
                                             None,
                                             language,
                                             word_changes,
+                                            None,
                                         ) {
                                             error!("Failed to save history entry: {}", err);
                                         }
@@ -1076,6 +1077,13 @@ impl ShortcutAction for TranscribeAction {
                                 };
                             let final_text = edited_text.clone().unwrap_or(final_text);
 
+                            // Why the row will have no text, if it will not.
+                            let outcome = match (final_text.is_empty(), input_silent) {
+                                (false, _) => None,
+                                (true, true) => Some(HistoryOutcome::NoAudio),
+                                (true, false) => Some(HistoryOutcome::NothingHeard),
+                            };
+
                             paste_then_save(
                                 || {
                                     if final_text.is_empty() {
@@ -1122,6 +1130,7 @@ impl ShortcutAction for TranscribeAction {
                                         processed.post_process_prompt.clone(),
                                         language,
                                         word_changes,
+                                        outcome,
                                     ) {
                                         error!("Failed to save history entry: {}", err);
                                     }
@@ -1180,6 +1189,7 @@ impl ShortcutAction for TranscribeAction {
                                         None,
                                         None,
                                         Vec::new(),
+                                        Some(HistoryOutcome::Failed),
                                     ) {
                                         error!("Failed to save failed history entry: {}", save_err);
                                     }

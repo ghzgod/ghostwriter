@@ -925,6 +925,9 @@ async changeKeyboardImplementationSetting(implementation: string) : Promise<Resu
 async getKeyboardImplementation() : Promise<string> {
     return await TAURI_INVOKE("get_keyboard_implementation");
 },
+async getBuiltinNumberPhrases() : Promise<string[]> {
+    return await TAURI_INVOKE("get_builtin_number_phrases");
+},
 async changeShowTrayIconSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_show_tray_icon_setting", { enabled }) };
@@ -2241,9 +2244,30 @@ language: string | null;
  */
 language_source: LanguageSource | null; 
 /**
+ * Why there is no text; `None` when text was typed or for older rows.
+ */
+outcome?: HistoryOutcome | null; 
+/**
  * Audio length in milliseconds, filled in on read from the WAV header.
  */
 duration_ms: number | null }
+/**
+ * Why a dictation row has no text. `None` on a row means text was typed, or
+ * the row predates this column.
+ */
+export type HistoryOutcome = 
+/**
+ * Transcription itself failed.
+ */
+"failed" | 
+/**
+ * The microphone sent only digital silence.
+ */
+"no_audio" | 
+/**
+ * There was sound, but no words came out of it.
+ */
+"nothing_heard"
 /**
  * One choice covering four ideas: keep the latest N, keep for a span of
  * time, keep everything, or save nothing. Starred entries and transcribed
@@ -2549,50 +2573,14 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
+export type NumberStyle = "language" | "comma_dot" | "dot_comma" | "space_comma" | "plain"
+export type ClockStyle = "twelve" | "twenty_four"
+export type PhoneStyle = "dash" | "space" | "dot"
+export type NumberRule = { said: string; typed: string }
 /**
  * Which spoken numbers are written as digits, and how.
  */
-export type NumberFormat = { 
-/**
- * Master switch for writing numbers as digits.
- */
-enabled: boolean; 
-/**
- * Leave one to nine (and first to ninth) as words when standing alone.
- */
-small_as_words: boolean; 
-/**
- * "twenty first" becomes 21st.
- */
-ordinals: boolean; 
-/**
- * "$20.50", "$5", "€30".
- */
-money: boolean; 
-/**
- * "50%".
- */
-percent: boolean; 
-/**
- * "3:30 PM".
- */
-times: boolean; 
-/**
- * "1984", "2026".
- */
-years: boolean; 
-/**
- * Runs of single digits, "555-1234".
- */
-phone_numbers: boolean; 
-/**
- * "12,500" rather than "12500".
- */
-thousands_separator: boolean; 
-/**
- * "2 million" rather than "2,000,000".
- */
-round_large: boolean }
+export type NumberFormat = { enabled: boolean; spell_out_up_to: number; ordinals: boolean; money: boolean; percent: boolean; times: boolean; years: boolean; phone_numbers: boolean; style: NumberStyle; clock: ClockStyle; phone_style: PhoneStyle; round_large: boolean; keep_as_words: string[]; removed_phrases: string[]; rules: NumberRule[] }
 export type OverlayPosition = "top" | "bottom" | 
 /**
  * Under the notch on a Mac that has one. Anywhere else it acts like Top.

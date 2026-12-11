@@ -1378,6 +1378,14 @@ pub fn change_number_format_setting(app: AppHandle, format: NumberFormat) -> Res
     Ok(())
 }
 
+/// The built-in phrases whose numbers stay words ("nine to five"), for the
+/// list where the person can turn each one off.
+#[tauri::command]
+#[specta::specta]
+pub fn get_builtin_number_phrases() -> Vec<String> {
+    crate::audio_toolkit::builtin_number_phrases()
+}
+
 /// Replaces the list of undone swaps.
 #[tauri::command]
 #[specta::specta]
