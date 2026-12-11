@@ -28,5 +28,5 @@ export { AppDataDirectory } from "./AppDataDirectory";
 export { ModelUnloadTimeoutSetting } from "./ModelUnloadTimeout";
 export { HistoryRetention } from "./HistoryRetention";
 export { AutostartToggle } from "./AutostartToggle";
-export { UpdateChecksToggle } from "./UpdateChecksToggle";
+export { UpdateChecksMode } from "./UpdateChecksMode";
 export { ShowWhatsNewOnUpdate } from "./ShowWhatsNewOnUpdate";

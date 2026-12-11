@@ -1094,6 +1094,31 @@ pub fn change_update_checks_setting(app: AppHandle, enabled: bool) -> Result<(),
 
 #[tauri::command]
 #[specta::specta]
+pub fn change_update_checks_automatic_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    if settings::update_checks_forced_disabled() {
+        return Err(
+            "Update checks are disabled by system configuration (GHOSTWRITER_DISABLE_UPDATER)"
+                .into(),
+        );
+    }
+
+    let mut settings = settings::get_settings(&app);
+    settings.update_checks_automatic = enabled;
+    settings::write_settings(&app, settings);
+
+    let _ = app.emit(
+        "settings-changed",
+        serde_json::json!({
+            "setting": "update_checks_automatic",
+            "value": enabled
+        }),
+    );
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
 pub fn change_show_whats_new_on_update_setting(
     app: AppHandle,
     enabled: bool,
@@ -1208,6 +1233,26 @@ pub fn update_custom_marks(app: AppHandle, marks: Vec<CustomMark>) -> Result<(),
 pub fn change_spoken_punctuation_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.spoken_punctuation = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Sets whether words repeated from someone are put in quote marks.
+#[tauri::command]
+#[specta::specta]
+pub fn change_quote_direct_speech_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.quote_direct_speech = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Sets whether the words around a name decide between it and an everyday word.
+#[tauri::command]
+#[specta::specta]
+pub fn change_names_by_context_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.names_by_context = enabled;
     settings::write_settings(&app, settings);
     Ok(())
 }

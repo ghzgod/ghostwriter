@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "../ui/Button";
+import { Play } from "lucide-react";
+import { IconButton } from "../ui/IconButton";
 import { Dropdown, DropdownOption } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 import { useSettingsStore } from "../../stores/settingsStore";
@@ -69,9 +70,13 @@ export const SoundPicker: React.FC<SettingRowProps> = ({
       control="free"
     >
       <div className="flex items-center gap-2">
-        <Button variant="secondary" size="sm" onClick={play} disabled={!on}>
-          {t("settings.sound.play")}
-        </Button>
+        <IconButton
+          title={t("settings.sound.play")}
+          onClick={() => void play()}
+          disabled={!on}
+        >
+          <Play size={16} />
+        </IconButton>
         <Dropdown
           selectedValue={on ? theme : OFF}
           onSelect={pick}

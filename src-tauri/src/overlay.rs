@@ -723,10 +723,17 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
             .corner_radius(0.0)
             .style_mask(StyleMask::empty().borderless().nonactivating_panel())
             .with_window(|w| {
+                // Built hidden: the panel's first time on screen must be as a
+                // configured panel. A window that is shown once as an ordinary
+                // window before the conversion is kept off other apps'
+                // full-screen Spaces whenever Ghostwriter has a Dock icon (its
+                // settings window is open), so the pill never appeared there.
+                //
                 // A click that lands while the panel is not key (it is shown
                 // without making it key) must still reach the page, or the
                 // first press on the cancel button or a drag start is lost.
-                w.decorations(false)
+                w.visible(false)
+                    .decorations(false)
                     .transparent(true)
                     .focusable(false)
                     .accept_first_mouse(true)

@@ -16,6 +16,9 @@ export interface DropdownOption {
   label: React.ReactNode;
   description?: string;
   disabled?: boolean;
+  /** Draws a separator line above the option, as a menu sets off an action
+   *  ("New Folder…") from the choices before it. */
+  separatorBefore?: boolean;
 }
 
 interface DropdownProps {
@@ -147,6 +150,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           title={ariaLabel}
           aria-label={ariaLabel}
           aria-expanded={isOpen}
+          aria-haspopup="menu"
           disabled={disabled}
           onClick={handleToggle}
           className="grid size-6 cursor-pointer place-items-center rounded-[5px] text-text2 transition-colors duration-150 hover:bg-hover hover:text-text focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
@@ -171,6 +175,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           onClick={handleToggle}
           disabled={disabled}
           aria-expanded={isOpen}
+          aria-haspopup="menu"
         >
           <span className="min-w-0 flex-1 truncate">
             {triggerLabel ??
@@ -229,49 +234,56 @@ export const Dropdown: React.FC<DropdownProps> = ({
               options.map((option) => {
                 const isChosen = selectedValue === option.value;
                 return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    data-chosen={isChosen || undefined}
-                    className={`flex w-full items-center gap-2 rounded-[5px] px-2 text-sm text-start transition-colors duration-150 ${
-                      option.description ? "py-2" : "py-1.5"
-                    } ${isChosen ? chosen : hover} ${
-                      option.disabled ? "opacity-50 cursor-not-allowed" : ""
-                    }`}
-                    onClick={() => handleSelect(option.value)}
-                    disabled={option.disabled}
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={`block whitespace-normal break-words ${
-                          isChosen ? "font-medium" : ""
-                        }`}
-                      >
-                        {option.label}
-                      </span>
-                      {option.description && (
-                        <span className="mt-0.5 block whitespace-normal text-xs font-normal text-text2">
-                          {option.description}
-                        </span>
-                      )}
-                    </span>
-                    {isChosen && (
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2.2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
-                        className="shrink-0 text-accent"
-                      >
-                        <path d="M5 12.5l4.5 4.5L19 7.5" />
-                      </svg>
+                  <React.Fragment key={option.value}>
+                    {option.separatorBefore && (
+                      <div
+                        role="separator"
+                        className="mx-2 my-1 h-px bg-edge"
+                      />
                     )}
-                  </button>
+                    <button
+                      type="button"
+                      data-chosen={isChosen || undefined}
+                      className={`flex w-full items-center gap-2 rounded-[5px] px-2 text-sm text-start transition-colors duration-150 ${
+                        option.description ? "py-2" : "py-1.5"
+                      } ${isChosen ? chosen : hover} ${
+                        option.disabled ? "opacity-50 cursor-not-allowed" : ""
+                      }`}
+                      onClick={() => handleSelect(option.value)}
+                      disabled={option.disabled}
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span
+                          className={`block whitespace-normal break-words ${
+                            isChosen ? "font-medium" : ""
+                          }`}
+                        >
+                          {option.label}
+                        </span>
+                        {option.description && (
+                          <span className="mt-0.5 block whitespace-normal text-xs font-normal text-text2">
+                            {option.description}
+                          </span>
+                        )}
+                      </span>
+                      {isChosen && (
+                        <svg
+                          width="16"
+                          height="16"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2.2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                          className="shrink-0 text-accent"
+                        >
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                      )}
+                    </button>
+                  </React.Fragment>
                 );
               })
             )}
