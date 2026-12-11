@@ -415,7 +415,14 @@ pub fn create_unsure_window(app: &AppHandle) {
         .hides_on_deactivate(false)
         .corner_radius(0.0)
         .style_mask(StyleMask::empty().borderless().nonactivating_panel())
-        .with_window(|w| w.decorations(false).transparent(true).skip_taskbar(true))
+        // Built hidden, like the Ghost Bar (see `overlay::create_recording_overlay`):
+        // shown once before it is a panel, it stays off full-screen Spaces.
+        .with_window(|w| {
+            w.visible(false)
+                .decorations(false)
+                .transparent(true)
+                .skip_taskbar(true)
+        })
         .collection_behavior(
             CollectionBehavior::new()
                 .can_join_all_spaces()

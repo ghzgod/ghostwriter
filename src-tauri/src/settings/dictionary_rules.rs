@@ -155,6 +155,10 @@ pub struct EffectiveDictionary {
     /// The "heard as" entries, minus phrases that lose a conflict, each
     /// written in the winning spelling of its word.
     pub aliases: Vec<WordAlias>,
+    /// The "heard as" entries Fix Close Matches also compares against: the
+    /// aliases of every word that is not Low, High first, so on a tie the
+    /// higher priority wins.
+    pub heard: Vec<WordAlias>,
 }
 
 impl AppSettings {
@@ -248,7 +252,7 @@ impl AppSettings {
         // Stable, so equal priorities keep their listed order.
         words.sort_by_key(|w| priority(w).rank());
 
-        let aliases = self
+        let aliases: Vec<WordAlias> = self
             .word_aliases
             .iter()
             .map(|alias| {
@@ -279,7 +283,17 @@ impl AppSettings {
                 }
             })
             .collect();
-        EffectiveDictionary { words, aliases }
+        let mut heard: Vec<WordAlias> = aliases
+            .iter()
+            .filter(|alias| priority(&alias.word) != WordPriority::Low)
+            .cloned()
+            .collect();
+        heard.sort_by_key(|alias| priority(&alias.word).rank());
+        EffectiveDictionary {
+            words,
+            aliases,
+            heard,
+        }
     }
 }
 
@@ -472,6 +486,27 @@ mod tests {
         let dictionary = s.effective_dictionary();
         assert_eq!(dictionary.words, vec!["Sun Dial"]);
         assert_eq!(dictionary.aliases[0].word, "Sun Dial");
+    }
+
+    #[test]
+    fn heard_phrases_for_close_matches_are_high_first_and_leave_low_out() {
+        let mut s = get_default_settings();
+        s.word_aliases = vec![
+            alias("Midway", &["mid way"]),
+            alias("Lowly", &["lowley"]),
+            alias("Topmost", &["top most"]),
+        ];
+        s.dictionary_meta = vec![
+            meta("Lowly", WordPriority::Low),
+            meta("Topmost", WordPriority::High),
+        ];
+        let heard: Vec<String> = s
+            .effective_dictionary()
+            .heard
+            .into_iter()
+            .map(|alias| alias.word)
+            .collect();
+        assert_eq!(heard, vec!["Topmost", "Midway"]);
     }
 
     #[test]

@@ -102,6 +102,58 @@ pub(crate) fn writing() -> bool {
     std::env::var_os("GW_WRITE_FIXTURES").is_some()
 }
 
+/// For a file of cases that each start with a "== " line: every case whose
+/// lines changed, was added or was removed, matched by that line, so one
+/// changed case does not shift every line after it. Empty for other files or
+/// when only the order differs.
+fn case_report(expected: &str, rendered: &str) -> String {
+    fn cases(text: &str) -> Vec<(&str, Vec<&str>)> {
+        let mut out: Vec<(&str, Vec<&str>)> = Vec::new();
+        for line in text.lines() {
+            if line.starts_with("== ") {
+                out.push((line, Vec::new()));
+            } else if let Some(case) = out.last_mut() {
+                case.1.push(line);
+            }
+        }
+        out
+    }
+    let (golden, live) = (cases(expected), cases(rendered));
+    let live_by: std::collections::HashMap<&str, &Vec<&str>> =
+        live.iter().map(|(head, body)| (*head, body)).collect();
+    let golden_heads: std::collections::HashSet<&str> =
+        golden.iter().map(|(head, _)| *head).collect();
+    let mut report = String::new();
+    let mut shown = 0;
+    for (head, body) in &golden {
+        if shown == 40 {
+            break;
+        }
+        match live_by.get(head) {
+            Some(now) if *now == body => {}
+            Some(now) => {
+                report.push_str(&format!(
+                    "{head}\n  golden:\n    {}\n  live:\n    {}\n",
+                    body.join("\n    "),
+                    now.join("\n    ")
+                ));
+                shown += 1;
+            }
+            None => {
+                report.push_str(&format!("{head}\n  only in the golden\n"));
+                shown += 1;
+            }
+        }
+    }
+    for (head, _) in &live {
+        if shown < 40 && !golden_heads.contains(head) {
+            report.push_str(&format!("{head}\n  only in the live output\n"));
+            shown += 1;
+        }
+    }
+    report
+}
+
 /// Compares `rendered` with the stored file, or rewrites it when
 /// `GW_WRITE_FIXTURES` is set. A mismatch panics with the first differing lines.
 pub(crate) fn check_golden(name: &str, rendered: &str) {
@@ -120,10 +172,13 @@ pub(crate) fn check_golden(name: &str, rendered: &str) {
     if expected == rendered {
         return;
     }
-    let mut report = String::new();
+    let mut report = case_report(&expected, rendered);
     let mut shown = 0;
     let (a, b): (Vec<&str>, Vec<&str>) = (expected.lines().collect(), rendered.lines().collect());
     for i in 0..a.len().max(b.len()) {
+        if !report.is_empty() {
+            break;
+        }
         let (x, y) = (a.get(i).copied(), b.get(i).copied());
         if x != y {
             report.push_str(&format!(
