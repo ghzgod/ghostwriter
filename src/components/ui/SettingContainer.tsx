@@ -1,7 +1,7 @@
 import React, { createContext } from "react";
 import { InfoTooltip } from "./InfoTooltip";
 import { ResetButton } from "./ResetButton";
-import { useRowReset, type SettingKey } from "./settingsReset";
+import { useRowReset, type SettingPath } from "./settingsReset";
 import { useTranslation } from "react-i18next";
 
 /** The two props every settings row component takes from its page. */
@@ -37,7 +37,7 @@ interface SettingContainerProps {
    * a reset arrow left of its control and takes part in its page's Restore
    * Defaults. Leave it off for anything that holds the user's own data.
    */
-  settingKeys?: readonly SettingKey[];
+  settingKeys?: readonly SettingPath[];
   /** False when the row's control draws its own reset (a slider). */
   resetButton?: boolean;
 }

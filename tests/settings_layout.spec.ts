@@ -289,3 +289,77 @@ test.describe("Restore Defaults", () => {
     }
   });
 });
+
+test.describe("Dictionary Numbers and Punctuation reset", () => {
+  const numbersChanged = {
+    number_format: {
+      ...DEFAULT_SETTINGS.number_format,
+      style: "plain",
+      rules: [{ said: "x", typed: "y" }],
+    },
+  };
+  const savedFormats = async (page: Page) =>
+    (await tauriCalls(page))
+      .filter((c) => c.cmd === "change_number_format_setting")
+      .map((c) => (c.args as { format: Record<string, unknown> }).format);
+  const restore = (page: Page) =>
+    page.getByRole("button", { name: "Restore Defaults…" });
+
+  test("Number Style row resets one field and keeps the rules", async ({
+    page,
+  }) => {
+    await start(page, numbersChanged);
+    await open(page, "Dictionary");
+    await page.getByRole("tab", { name: "Numbers" }).click();
+    const reset = row(page, "Number Style").getByRole("button", {
+      name: "Reset to Default",
+    });
+    await expect(reset).toBeVisible();
+    await reset.click();
+    await expect(reset).toHaveCount(0);
+    const last = (await savedFormats(page)).at(-1);
+    expect(last?.style).toBe("language");
+    expect(last?.rules).toEqual([{ said: "x", typed: "y" }]);
+  });
+
+  test("Restore Defaults on Numbers lists changed rows and keeps rules", async ({
+    page,
+  }) => {
+    await start(page, numbersChanged);
+    await open(page, "Dictionary");
+    await page.getByRole("tab", { name: "Numbers" }).click();
+    await expect(restore(page)).toBeEnabled();
+    await restore(page).click();
+    const dialog = page.getByRole("dialog", { name: "Restore Defaults?" });
+    await expect(dialog.getByText("Number Style")).toBeVisible();
+    await expect(dialog.getByText("Spell Out Up To")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Restore Defaults" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(restore(page)).toBeDisabled();
+    const saves = await savedFormats(page);
+    expect(saves).toHaveLength(1);
+    expect(saves[0].style).toBe("language");
+    expect(saves[0].rules).toEqual([{ said: "x", typed: "y" }]);
+  });
+
+  test("Punctuation tab resets Say punctuation", async ({ page }) => {
+    await start(page, { spoken_punctuation: false });
+    await open(page, "Dictionary");
+    await page.getByRole("tab", { name: "Punctuation" }).click();
+    await expect(
+      row(page, "Say punctuation").getByRole("button", {
+        name: "Reset to Default",
+      }),
+    ).toBeVisible();
+    await expect(restore(page)).toBeEnabled();
+    await restore(page).click();
+    const dialog = page.getByRole("dialog", { name: "Restore Defaults?" });
+    await dialog.getByRole("button", { name: "Restore Defaults" }).click();
+    await expect(dialog).toHaveCount(0);
+    const calls = (await tauriCalls(page)).filter(
+      (c) => c.cmd === "change_spoken_punctuation_setting",
+    );
+    expect(calls.at(-1)?.args).toEqual({ enabled: true });
+    await expect(restore(page)).toBeDisabled();
+  });
+});

@@ -11,10 +11,12 @@ import type { AppSettings } from "@/bindings";
 import { useSettingsStore } from "@/stores/settingsStore";
 
 export type SettingKey = keyof AppSettings;
+/** A setting key, or `key.field` for one field inside an object setting. */
+export type SettingPath = SettingKey | `${SettingKey}.${string}`;
 
 interface RowEntry {
   label: string;
-  keys: readonly SettingKey[];
+  keys: readonly SettingPath[];
 }
 
 interface PageRegistry {
@@ -29,23 +31,55 @@ export const PageRegistryContext = createContext<PageRegistry | null>(null);
 const sameValue = (a: unknown, b: unknown) =>
   JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
 
-/** The keys among `keys` whose value is not the default (none until defaults load). */
+const splitPath = (path: SettingPath): [SettingKey, string | undefined] => {
+  const dot = path.indexOf(".");
+  return dot < 0
+    ? [path as SettingKey, undefined]
+    : [path.slice(0, dot) as SettingKey, path.slice(dot + 1)];
+};
+
+const valueAt = (settings: AppSettings, path: SettingPath): unknown => {
+  const [key, field] = splitPath(path);
+  const top = settings[key] as unknown;
+  return field === undefined
+    ? top
+    : (top as Record<string, unknown> | null | undefined)?.[field];
+};
+
+/** The paths among `keys` whose value is not the default (none until defaults load). */
 export const changedKeys = (
   settings: AppSettings | null,
   defaults: AppSettings | null,
-  keys: readonly SettingKey[],
-): SettingKey[] => {
+  keys: readonly SettingPath[],
+): SettingPath[] => {
   if (!settings || !defaults) return [];
-  return keys.filter(
-    (key) =>
-      defaults[key] !== undefined && !sameValue(settings[key], defaults[key]),
-  );
+  return keys.filter((path) => {
+    const def = valueAt(defaults, path);
+    return def !== undefined && !sameValue(valueAt(settings, path), def);
+  });
 };
 
-/** Sets each key back to its default through the store's own per-key updater. */
-export const restoreKeys = async (keys: readonly SettingKey[]) => {
-  const { resetSetting } = useSettingsStore.getState();
-  for (const key of keys) await resetSetting(key);
+/**
+ * Sets each path back to its default. Plain keys go through the store's
+ * resetSetting; dotted paths are grouped by object and saved in one update
+ * that changes only the named fields.
+ */
+export const restoreKeys = async (keys: readonly SettingPath[]) => {
+  const { resetSetting, updateSetting } = useSettingsStore.getState();
+  const fields = new Map<SettingKey, string[]>();
+  for (const path of keys) {
+    const [key, field] = splitPath(path);
+    if (field === undefined) await resetSetting(key);
+    else fields.set(key, [...(fields.get(key) ?? []), field]);
+  }
+  for (const [key, names] of fields) {
+    const { settings, defaultSettings } = useSettingsStore.getState();
+    const def = defaultSettings?.[key] as Record<string, unknown> | undefined;
+    if (!def) continue;
+    const next = { ...(settings?.[key] as Record<string, unknown>) };
+    for (const name of names) next[name] = def[name];
+    await updateSetting(key, next as never);
+  }
 };
 
 export const PageRegistryProvider: React.FC<{ children: React.ReactNode }> = ({
@@ -80,7 +114,7 @@ export const PageRegistryProvider: React.FC<{ children: React.ReactNode }> = ({
  */
 export const useRowReset = (
   label: string,
-  settingKeys: readonly SettingKey[] | undefined,
+  settingKeys: readonly SettingPath[] | undefined,
 ) => {
   const page = useContext(PageRegistryContext);
   const id = useId();
@@ -92,7 +126,7 @@ export const useRowReset = (
   const unregister = page?.unregister;
   useEffect(() => {
     if (!register || !unregister || !keyList) return;
-    register(id, { label, keys: keyList.split(",") as SettingKey[] });
+    register(id, { label, keys: keyList.split(",") as SettingPath[] });
     return () => unregister(id);
   }, [register, unregister, id, label, keyList]);
 
@@ -101,7 +135,7 @@ export const useRowReset = (
       changedKeys(
         settings,
         defaults,
-        keyList ? (keyList.split(",") as SettingKey[]) : [],
+        keyList ? (keyList.split(",") as SettingPath[]) : [],
       ),
     [settings, defaults, keyList],
   );

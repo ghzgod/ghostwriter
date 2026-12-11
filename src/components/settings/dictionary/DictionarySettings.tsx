@@ -1875,7 +1875,7 @@ export const DictionarySettings: React.FC = () => {
         {section === "numbers" && <NumbersSection />}
         {section === "punctuation" && <PunctuationSection />}
       </div>
-      {section === "words" && <RestoreDefaults />}
+      <RestoreDefaults />
     </SettingsPage>
   );
 };

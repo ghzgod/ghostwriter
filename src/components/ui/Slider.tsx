@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { SettingContainer } from "./SettingContainer";
 import { ResetButton } from "./ResetButton";
-import type { SettingKey } from "./settingsReset";
+import type { SettingPath } from "./settingsReset";
 
 interface SliderProps {
   value: number;
@@ -26,7 +26,7 @@ interface SliderProps {
   /** Glyphs at the low and high ends of the track, in place of a reading. */
   icons?: [React.ReactNode, React.ReactNode];
   /** The settings this slider controls, for its page's Restore Defaults. */
-  settingKeys?: readonly SettingKey[];
+  settingKeys?: readonly SettingPath[];
 }
 
 export const Slider: React.FC<SliderProps> = ({

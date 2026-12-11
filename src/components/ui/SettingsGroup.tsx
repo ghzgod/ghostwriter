@@ -110,7 +110,7 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
         <div className="rounded-[10px] bg-group shadow-[var(--group-shadow)]">
           {/* Dividers start at the row text, as in System Settings. */}
           <div
-            className={`inset-rows${lock ? " [&>*]:opacity-70" : ""}`}
+            className={`inset-rows${lock ? " [&>*]:opacity-50" : ""}`}
             {...(lock ? { inert: "" } : {})}
           >
             {children}

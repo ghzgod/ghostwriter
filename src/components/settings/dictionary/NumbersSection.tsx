@@ -330,6 +330,7 @@ export const NumbersSection: React.FC = () => {
           description={t("settings.dictionary.numbers.enabledHint")}
           descriptionMode="inline"
           grouped
+          settingKeys={["number_format.enabled"]}
           control="free"
         >
           <Switch
@@ -348,6 +349,7 @@ export const NumbersSection: React.FC = () => {
               description={t("settings.dictionary.numbers.spellOutUpToHint")}
               descriptionMode="inline"
               grouped
+              settingKeys={["number_format.spell_out_up_to"]}
             >
               <Dropdown
                 options={spellOptions}
@@ -362,6 +364,7 @@ export const NumbersSection: React.FC = () => {
               description={t("settings.dictionary.numbers.numberStyleHint")}
               descriptionMode="inline"
               grouped
+              settingKeys={["number_format.style"]}
             >
               <Dropdown
                 options={styleOptions}
@@ -374,6 +377,7 @@ export const NumbersSection: React.FC = () => {
               description={t("settings.dictionary.numbers.timesHint")}
               descriptionMode="inline"
               grouped
+              settingKeys={["number_format.times", "number_format.clock"]}
             >
               <Dropdown
                 options={timeOptions}
@@ -392,6 +396,10 @@ export const NumbersSection: React.FC = () => {
               description={t("settings.dictionary.numbers.phoneNumbersHint")}
               descriptionMode="inline"
               grouped
+              settingKeys={[
+                "number_format.phone_numbers",
+                "number_format.phone_style",
+              ]}
             >
               <Dropdown
                 options={phoneOptions}
@@ -415,6 +423,7 @@ export const NumbersSection: React.FC = () => {
               description={t("settings.dictionary.numbers.largeNumbersHint")}
               descriptionMode="inline"
               grouped
+              settingKeys={["number_format.round_large"]}
             >
               <Dropdown
                 options={largeOptions}
@@ -434,6 +443,7 @@ export const NumbersSection: React.FC = () => {
                 description={t(`settings.dictionary.numbers.${name}Hint`)}
                 descriptionMode="inline"
                 grouped
+                settingKeys={[`number_format.${key}`]}
                 control="free"
               >
                 <Switch
