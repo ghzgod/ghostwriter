@@ -26,13 +26,14 @@ const STEPS: [&str; 4] = [
 
 /// Nullable text columns appended after the numbered steps, in this order.
 /// `recording_key` holds the hex key of an encrypted recording and is never
-/// selected into an entry.
-const LATE_COLUMNS: [&str; 5] = [
+/// selected into an entry. `outcome` says why a row has no text.
+const LATE_COLUMNS: [&str; 6] = [
     "source_name",
     "language",
     "language_source",
     "word_changes",
     "recording_key",
+    "outcome",
 ];
 
 pub const USAGE_TOTALS_DDL: &str = "CREATE TABLE usage_totals (

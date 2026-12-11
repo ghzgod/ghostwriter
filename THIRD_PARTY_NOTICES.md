@@ -42,7 +42,7 @@ The one bundled model is the Silero VAD voice detector
 (`src-tauri/resources/models/`), MIT, Copyright 2020-present Silero Team; its
 license is in
 [silero_vad/LICENSE](src-tauri/crates/transcribe-cpp-sys/src/third_party/silero_vad/LICENSE).
-Speech and Ghost Edit models are not part of this repository. The app downloads
+Speech and Proofreading models are not part of this repository. The app downloads
 them on first use, and each keeps its own license.
-The default Ghost Edit model, S1-mini, is Apache-2.0 and is downloaded from
+The default Proofreading model, S1-mini, is Apache-2.0 and is downloaded from
 <https://huggingface.co/superwhisper/s1-mini-GGUF>.

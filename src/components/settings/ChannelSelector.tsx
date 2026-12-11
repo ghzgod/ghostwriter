@@ -64,6 +64,7 @@ export const ChannelSelector: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["selected_channel"]}
         title={t("settings.sound.channel.title")}
         description={t("settings.sound.channel.description")}
         descriptionMode={descriptionMode}

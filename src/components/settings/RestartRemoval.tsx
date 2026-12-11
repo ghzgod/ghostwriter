@@ -27,6 +27,7 @@ export const RestartRemoval: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["restart_removal"]}
         title={t("settings.advanced.restartRemoval.title")}
         description={t("settings.advanced.restartRemoval.description")}
         descriptionMode={descriptionMode}

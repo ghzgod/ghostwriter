@@ -4,7 +4,7 @@ import { installTauriMock, tauriCalls } from "./tauriMock";
 const sidebarItem = (page: Page, label: string) =>
   page.locator(`p[title="${label}"]`);
 
-// The Remove Restarts row sits in Advanced, Typing, right under filler words.
+// The Remove Restarts row sits on the Dictionary page, right under filler words.
 const row = (page: Page) =>
   page
     .locator("div", { has: page.getByText("Remove Restarts", { exact: true }) })
@@ -17,7 +17,7 @@ test.describe("Remove Restarts", () => {
   }) => {
     await installTauriMock(page);
     await page.goto("/");
-    await sidebarItem(page, "Advanced").click();
+    await sidebarItem(page, "Dictionary").click();
 
     const trigger = row(page).locator("button[aria-expanded]");
     await expect(trigger).toHaveText("Clear Restarts");
@@ -34,7 +34,7 @@ test.describe("Remove Restarts", () => {
   }) => {
     await installTauriMock(page);
     await page.goto("/");
-    await sidebarItem(page, "Advanced").click();
+    await sidebarItem(page, "Dictionary").click();
 
     await row(page).locator("button[aria-expanded]").click();
     await page.getByRole("button", { name: "All Restarts" }).click();
@@ -54,7 +54,7 @@ test.describe("Remove Restarts", () => {
   test("reads Off when the saved setting is off", async ({ page }) => {
     await installTauriMock(page, { settings: { restart_removal: "off" } });
     await page.goto("/");
-    await sidebarItem(page, "Advanced").click();
+    await sidebarItem(page, "Dictionary").click();
     await expect(row(page).locator("button[aria-expanded]")).toHaveText("Off");
   });
 });

@@ -65,6 +65,7 @@ export const SilenceSettings: React.FC<SettingRowProps> = ({
           description={t("settings.advanced.silence.timeout.description")}
           descriptionMode={descriptionMode}
           grouped={grouped}
+          settingKeys={["silence_timeout_secs"]}
           valueWidth={84}
           formatValue={formatTimeout}
           onReset={() =>

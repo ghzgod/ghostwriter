@@ -18,9 +18,9 @@ Models: pick a speech model and download it once.
 
 Dictionary: teach Ghostwriter your names and terms, with a priority for each.
 
-![The Ghost Edit page](docs/images/ghost_edit.png)
+![The Proofreading page](docs/images/ghost_edit.png)
 
-Ghost Edit: drops filler words and applies your corrections.
+Proofreading: drops filler words and applies your corrections.
 
 ![The History page](docs/images/history.png)
 

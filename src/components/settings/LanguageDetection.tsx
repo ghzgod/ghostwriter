@@ -36,6 +36,7 @@ export const LanguageDetection: React.FC<SettingRowProps> = ({
 
   return (
     <SettingContainer
+      settingKeys={["language_detection"]}
       title={label}
       description={t("settings.advanced.languageDetection.description")}
       descriptionMode={descriptionMode}

@@ -128,6 +128,7 @@ fn entry(ts: i64, text: &str) -> HistoryEntry {
         source_name: None,
         language: None,
         language_source: None,
+        outcome: None,
         word_changes: Vec::new(),
         duration_ms: None,
     }
@@ -351,6 +352,7 @@ fn migrations_are_four_and_the_extra_columns_leave_the_version_alone() {
         "language_source",
         "word_changes",
         "recording_key",
+        "outcome",
     ] {
         assert!(seam::has_column(&conn, c), "{c}");
     }
@@ -704,6 +706,67 @@ fn unknown_language_source_reads_as_none_and_known_ones_round_trip() {
     )
     .unwrap();
     assert_eq!(seam::latest_any(&conn).unwrap().language_source, None);
+}
+
+#[test]
+fn outcome_column_is_added_and_every_outcome_round_trips() {
+    use crate::managers::history::HistoryOutcome;
+
+    // A database from before the column gains it, and its rows read as None.
+    let mut legacy = Connection::open_in_memory().unwrap();
+    legacy
+        .execute_batch(
+            "CREATE TABLE transcription_history (
+                id INTEGER PRIMARY KEY AUTOINCREMENT, file_name TEXT NOT NULL, timestamp INTEGER NOT NULL,
+                saved BOOLEAN NOT NULL DEFAULT 0, title TEXT NOT NULL, transcription_text TEXT NOT NULL,
+                post_processed_text TEXT, post_process_prompt TEXT,
+                post_process_requested BOOLEAN NOT NULL DEFAULT 0);
+             PRAGMA user_version = 4;
+             INSERT INTO transcription_history (file_name, timestamp, title, transcription_text)
+                VALUES ('a.wav', 5, 't', '');",
+        )
+        .unwrap();
+    assert!(!seam::has_column(&legacy, "outcome"));
+    seam::migrate_only(&mut legacy);
+    assert!(seam::has_column(&legacy, "outcome"));
+    assert_eq!(seam::latest_any(&legacy).unwrap().outcome, None);
+
+    let mut conn = Connection::open_in_memory().unwrap();
+    seam::migrate_only(&mut conn);
+    for (ts, outcome) in [
+        (1, Some(HistoryOutcome::Failed)),
+        (2, Some(HistoryOutcome::NoAudio)),
+        (3, Some(HistoryOutcome::NothingHeard)),
+        (4, None),
+    ] {
+        let mut e = entry(ts, "");
+        e.outcome = outcome;
+        seam::insert(&conn, &e, None);
+        assert_eq!(seam::latest_any(&conn).unwrap().outcome, outcome);
+    }
+    let stored: Vec<Option<String>> = conn
+        .prepare("SELECT outcome FROM transcription_history ORDER BY id")
+        .unwrap()
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .collect::<std::result::Result<_, _>>()
+        .unwrap();
+    assert_eq!(
+        stored,
+        vec![
+            Some("failed".to_string()),
+            Some("no_audio".to_string()),
+            Some("nothing_heard".to_string()),
+            None
+        ]
+    );
+
+    conn.execute(
+        "UPDATE transcription_history SET outcome = 'from_the_future'",
+        [],
+    )
+    .unwrap();
+    assert_eq!(seam::latest_any(&conn).unwrap().outcome, None);
 }
 
 #[test]

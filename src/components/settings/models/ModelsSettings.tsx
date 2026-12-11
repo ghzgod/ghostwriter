@@ -17,6 +17,9 @@ import {
 import { Dropdown } from "@/components/ui/Dropdown";
 import { Input } from "@/components/ui/Input";
 import { SettingsGroup, SettingsPage } from "@/components/ui/SettingsGroup";
+import { MoreOptions } from "@/components/ui/MoreOptions";
+import { RestoreDefaults } from "@/components/ui/RestoreDefaults";
+import { ModelUnloadTimeoutSetting } from "../ModelUnloadTimeout";
 import { HfTokenField, useHfToken } from "@/components/shared/HfTokenField";
 import { AddFromHuggingFace } from "@/components/shared/AddFromHuggingFace";
 import { LanguageFlag } from "@/components/shared/LanguageFlag";
@@ -440,6 +443,10 @@ export const ModelsSettings: React.FC = () => {
       <SettingsGroup title={t("settings.models.huggingFace")}>
         <HfTokenField hf={hf} variant="row" lead={<Lead icon={KeyRound} />} />
       </SettingsGroup>
+      <MoreOptions pageId="models">
+        <ModelUnloadTimeoutSetting descriptionMode="inline" grouped={true} />
+      </MoreOptions>
+      <RestoreDefaults />
       {hfDialog}
     </SettingsPage>
   );

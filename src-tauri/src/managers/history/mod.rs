@@ -10,7 +10,8 @@ mod usage;
 mod words;
 
 pub use model::{
-    HistoryEntry, HistoryUpdatePayload, PaginatedHistory, RecentWordChange, UsageTotals, WordCount,
+    HistoryEntry, HistoryOutcome, HistoryUpdatePayload, PaginatedHistory, RecentWordChange,
+    UsageTotals, WordCount,
 };
 
 use crate::audio_toolkit::WordChange;
@@ -131,6 +132,7 @@ impl HistoryManager {
         post_process_prompt: Option<String>,
         language: Option<LanguageDecision>,
         word_changes: Vec<WordChange>,
+        outcome: Option<HistoryOutcome>,
     ) -> Result<HistoryEntry> {
         let (language, language_source) = entries::language_columns(language);
         let draft = HistoryEntry {
@@ -141,6 +143,7 @@ impl HistoryManager {
             language,
             language_source,
             word_changes,
+            outcome,
             duration_ms,
             ..HistoryEntry::draft(audio.file_name)
         };

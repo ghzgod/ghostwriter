@@ -136,12 +136,12 @@ pub fn verify_archive_sha256(path: &Path, expected: &str) -> Result<()> {
         Ok(actual) if actual.eq_ignore_ascii_case(expected) => Ok(()),
         Ok(_) => {
             let _ = fs::remove_file(path);
-            bail!("The Ghost Edit engine download is corrupt (checksum mismatch). Try again.")
+            bail!("The Proofreading engine download is corrupt (checksum mismatch). Try again.")
         }
         Err(e) => {
             let _ = fs::remove_file(path);
             Err(anyhow!(
-                "Could not check the Ghost Edit engine download: {e}"
+                "Could not check the Proofreading engine download: {e}"
             ))
         }
     }
@@ -227,7 +227,7 @@ fn extract_tar_gz(archive: &Path, dest_dir: &Path) -> Result<()> {
         let raw = entry.path_bytes().into_owned();
         let raw = String::from_utf8_lossy(&raw).into_owned();
         let parts = safe_entry_components(&raw)
-            .ok_or_else(|| anyhow!("The Ghost Edit engine archive has an unsafe path"))?;
+            .ok_or_else(|| anyhow!("The Proofreading engine archive has an unsafe path"))?;
         let kind = entry.header().entry_type();
         if kind.is_dir() {
             continue;
@@ -244,9 +244,9 @@ fn extract_tar_gz(archive: &Path, dest_dir: &Path) -> Result<()> {
                     .map(|l| l.to_string_lossy().into_owned())
                     .unwrap_or_default();
                 let link_parts = safe_entry_components(&link)
-                    .ok_or_else(|| anyhow!("The Ghost Edit engine archive has an unsafe link"))?;
+                    .ok_or_else(|| anyhow!("The Proofreading engine archive has an unsafe link"))?;
                 if link_parts.len() != 1 {
-                    bail!("The Ghost Edit engine archive has an unsafe link");
+                    bail!("The Proofreading engine archive has an unsafe link");
                 }
                 std::os::unix::fs::symlink(&link_parts[0], dest_dir.join(&name))?;
             }
@@ -267,10 +267,10 @@ fn extract_zip(archive: &Path, dest_dir: &Path) -> Result<()> {
         let mut entry = zip.by_index(i)?;
         let entry_name = entry
             .name()
-            .map_err(|_| anyhow!("The Ghost Edit engine archive has an unreadable path"))?
+            .map_err(|_| anyhow!("The Proofreading engine archive has an unreadable path"))?
             .to_string();
         let parts = safe_entry_components(&entry_name)
-            .ok_or_else(|| anyhow!("The Ghost Edit engine archive has an unsafe path"))?;
+            .ok_or_else(|| anyhow!("The Proofreading engine archive has an unsafe path"))?;
         if entry.is_dir() {
             continue;
         }
@@ -305,7 +305,7 @@ pub fn install_archive(archive_path: &Path, archive: &EngineArchive, root: &Path
         if !staging.join(server_binary_name()).is_file() {
             let _ = fs::remove_dir_all(&staging);
             bail!(
-                "The Ghost Edit engine archive has no {}",
+                "The Proofreading engine archive has no {}",
                 server_binary_name()
             );
         }

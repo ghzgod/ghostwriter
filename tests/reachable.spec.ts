@@ -143,6 +143,19 @@ const visit = async (page: Page, label: string) => {
   await page.waitForTimeout(150);
 };
 
+/** The names of the page's tabs, if it has a tablist. */
+const tabNames = (page: Page) =>
+  page
+    .locator('[role="tablist"] [role="tab"]')
+    .evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ""));
+
+/** Opens a tab by name and lets it settle. */
+const openTab = async (page: Page, name: string) => {
+  await page.getByRole("tab", { name, exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+};
+
 const openAllModels = async (page: Page) => {
   await visit(page, "Models");
   await page.getByRole("button", { name: /^All \d+ Models?/ }).click();
@@ -213,6 +226,17 @@ for (const platform of PLATFORMS) {
           ),
         );
         problems.push(...(await menuProblems(page, label)));
+        // A tabbed page: every other tab is drawn and checked the same way.
+        for (const tab of (await tabNames(page)).slice(1)) {
+          await openTab(page, tab);
+          const where = `${label} / ${tab}`;
+          problems.push(
+            ...(await page.evaluate(unreachable, false)).map(
+              (f) => `${where}: ${f}`,
+            ),
+          );
+          problems.push(...(await menuProblems(page, where)));
+        }
       }
       await openAllModels(page);
       problems.push(

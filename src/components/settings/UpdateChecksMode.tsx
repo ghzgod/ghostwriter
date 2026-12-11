@@ -47,6 +47,7 @@ export const UpdateChecksMode: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["update_checks_enabled", "update_checks_automatic"]}
         title={t("settings.debug.updateChecks.title")}
         description={
           updateChecksLocked

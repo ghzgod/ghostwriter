@@ -28,6 +28,7 @@ export const MicrophoneSelector: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["selected_microphone"]}
         title={t("settings.sound.microphone.input")}
         description={t("settings.sound.microphone.description")}
         descriptionMode={descriptionMode}

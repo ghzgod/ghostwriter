@@ -18,6 +18,7 @@ export const RecordingBuffer: React.FC<SettingRowProps> = ({
 
   return (
     <Slider
+      settingKeys={["extra_recording_buffer_ms"]}
       value={settings?.extra_recording_buffer_ms ?? 0}
       onChange={handleBufferChange}
       onReset={() => resetSetting("extra_recording_buffer_ms")}

@@ -1,6 +1,9 @@
 // Settings section components
 export { GeneralSettings } from "./general/GeneralSettings";
-export { AdvancedSettings } from "./advanced/AdvancedSettings";
+export { RecordingSettings } from "./recording/RecordingSettings";
+export { TypingSettings } from "./typing/TypingSettings";
+export { AppearanceSettings } from "./appearance/AppearanceSettings";
+export { BetaSettings } from "./beta/BetaSettings";
 export { DebugSettings } from "./debug/DebugSettings";
 export { HistorySettings } from "./history/HistorySettings";
 export { FilesSettings } from "./files/FilesSettings";

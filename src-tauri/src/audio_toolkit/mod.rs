@@ -17,7 +17,7 @@ pub use audio::{
 };
 pub use direct_speech::quote_direct_speech;
 pub use lang_id::detect_output_language;
-pub use numbers::format_numbers;
+pub use numbers::{builtin_number_phrases, format_numbers};
 pub use pauses::{cap_pauses, cap_pauses_counted, MAX_PAUSE_MS};
 pub use spoken_marks::{apply_spoken_marks, clean_custom_marks};
 // For examples that run the formatter outside the app.

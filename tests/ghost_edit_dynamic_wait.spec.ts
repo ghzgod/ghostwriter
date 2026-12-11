@@ -11,7 +11,7 @@ test("Dynamic Wait renders under the time limit and saves", async ({
     },
   });
   await page.goto("/");
-  await page.locator('p[title="Ghost Edit"]').click();
+  await page.locator('p[title="Proofreading"]').click();
 
   const row = page.getByText("Dynamic Wait", { exact: true });
   await expect(row).toBeVisible();

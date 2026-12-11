@@ -30,6 +30,7 @@ export const VadBackendSelector: React.FC<SettingRowProps> = ({
 
   return (
     <SettingContainer
+      settingKeys={["vad_backend"]}
       title={t("settings.advanced.vadBackend.title")}
       description={t("settings.advanced.vadBackend.description")}
       descriptionMode={descriptionMode}

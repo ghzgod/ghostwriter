@@ -32,6 +32,7 @@ export const CloseWindowAction: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["close_window_action"]}
         title={t("settings.advanced.closeWindowAction.label")}
         description={t("settings.advanced.closeWindowAction.description")}
         descriptionMode={descriptionMode}

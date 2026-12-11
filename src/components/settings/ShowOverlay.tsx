@@ -77,6 +77,7 @@ export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
     return (
       <>
         <SettingContainer
+          settingKeys={["overlay_style"]}
           title={t("settings.advanced.overlay.style.title")}
           description={t("settings.advanced.overlay.style.description")}
           descriptionMode={descriptionMode}
@@ -94,6 +95,7 @@ export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
 
         {selectedStyle !== "none" && (
           <SettingContainer
+            settingKeys={["overlay_position"]}
             title={t("settings.advanced.overlay.position.title")}
             description={t("settings.advanced.overlay.position.description")}
             descriptionMode={descriptionMode}

@@ -28,7 +28,7 @@ const openGhostEdit = async (page: Page) => {
   await page.setViewportSize({ width: 1100, height: 900 });
   await installModelApp(page);
   await page.goto("/");
-  await sidebarItem(page, "Ghost Edit").click();
+  await sidebarItem(page, "Proofreading").click();
   await expect(row(page, "c-use")).toBeVisible();
 };
 
@@ -160,7 +160,7 @@ test.describe("model rows on the Models page", () => {
   });
 });
 
-test.describe("model rows in Ghost Edit", () => {
+test.describe("model rows in Proofreading", () => {
   test("use the same row: check, Use on hover, menu, Not Rated", async ({
     page,
   }) => {
@@ -265,7 +265,7 @@ test.describe("review fixes", () => {
     await page.goto("/");
     for (const [label, rowId] of [
       ["Models", IN_USE_ID()],
-      ["Ghost Edit", "c-use"],
+      ["Proofreading", "c-use"],
     ] as const) {
       await sidebarItem(page, label).click();
       const r = row(page, rowId);
@@ -365,13 +365,14 @@ test.describe("review fixes", () => {
     expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
   });
 
-  test("Debug slider values sit on the slider's line at a fixed width", async ({
+  test("More Options slider values sit on the slider's line at a fixed width", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1100, height: 900 });
     await installModelApp(page);
     await page.goto("/");
-    await sidebarItem(page, "Debug").click();
+    await sidebarItem(page, "General").click();
+    await page.getByRole("button", { name: "More Options" }).click();
     const slider = page.getByRole("slider", { name: "Hold Threshold" });
     const input = (await slider.boundingBox())!;
     const value = page

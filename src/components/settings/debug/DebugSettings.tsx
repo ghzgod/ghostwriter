@@ -1,16 +1,9 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { WordCorrectionThreshold } from "./WordCorrectionThreshold";
 import { LogLevelSelector } from "./LogLevelSelector";
 import { LiveLogViewer } from "./LiveLogViewer";
-import { PasteDelay } from "./PasteDelay";
-import { HoldThreshold } from "./HoldThreshold";
-import { ReliablePasteToggle } from "./ReliablePaste";
-import { RecordingBuffer } from "./RecordingBuffer";
 import { LanguageDetectionWindow } from "./LanguageDetectionWindow";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
-import { AlwaysOnMicrophone } from "../AlwaysOnMicrophone";
-import { ClamshellMicrophoneSelector } from "../ClamshellMicrophoneSelector";
 import { WhatsNewPreview } from "./WhatsNewPreview";
 import { KeyboardDiagnostic } from "./KeyboardDiagnostic";
 import { useOsType } from "../../../hooks/useOsType";
@@ -53,23 +46,7 @@ export const DebugSettings: React.FC<DebugSettingsProps> = ({
           grouped={true}
         />
       </SettingsGroup>
-      <SettingsGroup title={t("settings.debug.groups.timing")}>
-        <WordCorrectionThreshold descriptionMode="inline" grouped={true} />
-        <PasteDelay descriptionMode="inline" grouped={true} />
-        <PasteDelay
-          descriptionMode="inline"
-          grouped={true}
-          settingKey="paste_delay_after_ms"
-          labelKey="settings.debug.pasteDelayAfter.title"
-          descriptionKey="settings.debug.pasteDelayAfter.description"
-        />
-        <ReliablePasteToggle descriptionMode="inline" grouped={true} />
-        <HoldThreshold descriptionMode="inline" grouped={true} />
-      </SettingsGroup>
       <SettingsGroup title={t("settings.debug.groups.recording")}>
-        <AlwaysOnMicrophone descriptionMode="inline" grouped={true} />
-        <ClamshellMicrophoneSelector descriptionMode="tooltip" grouped={true} />
-        <RecordingBuffer descriptionMode="inline" grouped={true} />
         <LanguageDetectionWindow descriptionMode="inline" grouped={true} />
       </SettingsGroup>
       {osType === "macos" && (

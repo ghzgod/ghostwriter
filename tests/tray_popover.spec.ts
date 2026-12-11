@@ -84,7 +84,7 @@ test.describe("menu bar popover", () => {
     await emitTauriEvent(page, "tray-status", "transcribing");
     await expect(status).toContainText("Transcribing");
     await emitTauriEvent(page, "show-overlay", "processing");
-    await expect(status).toContainText("Ghost Editing");
+    await expect(status).toContainText("Proofreading");
     await emitTauriEvent(page, "tray-status", "idle");
     await expect(status).toHaveAttribute("data-tone", "ready");
   });

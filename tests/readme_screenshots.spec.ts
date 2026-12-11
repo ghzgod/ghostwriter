@@ -32,7 +32,7 @@ const shot = async (page: Page, name: string) => {
 };
 
 // The Ghost Bar as it runs: a dictation played through the real overlay in
-// front of a made-up terminal app, from live text through Ghost Edit to the
+// front of a made-up terminal app, from live text through Proofreading to the
 // paste. Captured at 2x and encoded as a looping animated WebP. Needs ffmpeg
 // and img2webp (libwebp) on PATH.
 const SCENE = { width: 900, height: 540 };
@@ -215,7 +215,7 @@ test("overlay_live", async ({ page }) => {
 
     // What the recognizer reports as it hears more: settled words, then a
     // guess for the last few that it may still revise ("test" becomes
-    // "tests"). The speaker corrects themselves partway; Ghost Edit applies
+    // "tests"). The speaker corrects themselves partway; Proofreading applies
     // the correction before the paste.
     const spoken =
       "Rename the fetch user helper to load profile, no wait, load account, and update the tests.";
@@ -257,7 +257,7 @@ test("overlay_live", async ({ page }) => {
     // Hold on the finished sentence long enough to read it.
     await wait(1400);
     loud = 0.05;
-    // Key up: the final pass, then Ghost Edit, then the bar goes and the
+    // Key up: the final pass, then Proofreading, then the bar goes and the
     // edited text is pasted where the cursor was.
     emit("stream-phase-event", { phase: "working", kind: "transcribing" });
     emit("stream-text-event", { committed: spoken, tentative: "" });
@@ -396,7 +396,7 @@ test("ghost_edit", async ({ page }) => {
   await page.setViewportSize(WINDOW);
   await installModelApp(page, { settings: { debug_mode: false } });
   await page.goto("/");
-  await sidebarItem(page, "Ghost Edit").click();
+  await sidebarItem(page, "Proofreading").click();
   await expect(page.locator('[data-row="c-use"]')).toBeVisible();
   await shot(page, "ghost_edit");
 });
