@@ -27,8 +27,7 @@
     "home": "Domovská stránka Ghostwriter",
     "general": "Obecné",
     "models": "Modely",
-    "advanced": "Pokročilé",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Korektura",
     "history": "Historie",
     "files": "Transcribe files",
     "debug": "Ladění",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Aktuální model",
     "updateAvailable": "Dostupná aktualizace",
-    "updating": "Aktualizace…"
+    "updating": "Aktualizace…",
+    "recording": "Nahrávání",
+    "typing": "Psaní",
+    "appearance": "Vzhled",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Oficiálně nepodporováno",
@@ -375,7 +378,9 @@
         "title": "Jazyky, kterými mluvíte",
         "description": "Jazyky, kterými mluvíte. Ghostwriter podle nich doporučuje modely.",
         "noMatch": "Žádný jazyk neodpovídá „{{query}}“",
-        "weak": "Zatím žádný model dobře nerozpoznává: {{languages}}."
+        "weak": "Zatím žádný model dobře nerozpoznává: {{languages}}.",
+        "unsupported": "{{model}} tento jazyk přepisovat neumí. Vyberte pro něj model na stránce Modely.",
+        "unsupportedPicked": "{{model}} neumí přepisovat: {{languages}}."
       },
       "shortcutActivation": {
         "title": "Jak zkratka funguje",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Napájení",
         "title": "Úspora energie",
-        "description": "Dělá méně práce na pozadí, aby diktování spotřebovalo méně energie a nezpomalilo vkládání. Na baterii se živý náhled aktualizuje méně často a mikrofon se mezi diktováními nenechává otevřený. Při nabití 20 % a méně nebo při zapnutém režimu {{saver}} se živý náhled zastaví, Ghost Edit se předem nepřipravuje a diktáty do 15 slov Ghost Edit přeskočí. Možnost „Vždy“ šetří energii i při připojení k síti.",
+        "description": "Dělá méně práce na pozadí, aby diktování spotřebovalo méně energie a nezpomalilo vkládání. Na baterii se živý náhled aktualizuje méně často a mikrofon se mezi diktováními nenechává otevřený. Při nabití 20 % a méně nebo při zapnutém režimu {{saver}} se živý náhled zastaví, Korektura se předem nepřipravuje a diktáty do 15 slov Korektura přeskočí. Možnost „Vždy“ šetří energii i při připojení k síti.",
         "options": {
           "auto": "Automaticky",
           "always": "Vždy",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Aplikace",
-        "typing": "Psaní",
-        "recording": "Nahrávání",
-        "whileDictating": "Na obrazovce",
-        "beta": "Beta"
+        "app": "Aplikace"
       },
       "lazyStreamClose": {
         "label": "Nechat mikrofon otevřený mezi diktáty",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Odstranit výplňová slova",
-        "description": "Odstraní ehm, ééé a opakovaná slova, i když je Ghost Edit vypnutý"
+        "description": "Odstraní ehm, ééé a opakovaná slova, i když je Korektura vypnutý"
       },
       "restartRemoval": {
         "title": "Odstranit opakované začátky",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Používat Ghost Edit",
+        "label": "Používat Korektura",
         "description": "Odstraní vycpávková slova, použije opravy jako „pátek, ne, pondělí“ a opraví interpunkci a čísla"
       },
       "runsOn": {
-        "label": "Spustit Ghost Edit na",
+        "label": "Spustit Korektura na",
         "built_in": "Tento počítač",
         "own_server": "Váš vlastní server",
         "provider": "Online služba"
       },
       "power": {
         "label": "Zdroj napájení",
-        "description": "Ghost Edit se při druhém zdroji napájení přeskočí a diktát se vloží tak, jak byl řečen",
+        "description": "Korektura se při druhém zdroji napájení přeskočí a diktát se vloží tak, jak byl řečen",
         "any": "Jakékoli napájení",
         "plugged_in": "Jen při připojení k napájení",
         "battery": "Jen na baterii"
       },
       "test": {
-        "label": "Otestovat Ghost Edit",
-        "description": "Spustí Ghost Edit na text níže s těmito nastaveními",
+        "label": "Otestovat Korektura",
+        "description": "Spustí Korektura na text níže s těmito nastaveními",
         "run": "Vyzkoušet",
         "running": "Zkouším",
         "passed": "Úspěšné",
@@ -826,16 +827,16 @@
         "reset": "Obnovit",
         "sample": "no takže schůzka je v pátek ne počkej v pondělí ve ve tři",
         "reason": {
-          "noModel": "Není stažený žádný model Ghost Edit",
+          "noModel": "Není stažený žádný model Korektura",
           "downloading": "Model se stále stahuje, hotovo {{percent}} %",
-          "engineFailed": "Modul Ghost Edit se nespustil",
+          "engineFailed": "Modul Korektura se nespustil",
           "noText": "Model nevrátil žádný text",
-          "timedOut": "Ghost Edit překročil časový limit",
+          "timedOut": "Korektura překročil časový limit",
           "requestFailed": "Server vrátil chybu"
         }
       },
       "models": {
-        "title": "Modely Ghost Edit",
+        "title": "Modely Korektura",
         "note": "Přesnost porovnává výstup každého modelu s pečlivou ruční úpravou a rychlost říká, jak rychle upraví typické diktování. Skóre je z 10. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
         "downloadFailed": "Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.",
         "partial": "{{size}}, staženo {{percent}} %",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Služba",
         "provider": "Služba",
-        "sent": "Vše, co nadiktujete, se pro Ghost Edit odešle na {{name}}.",
-        "sentCustom": "Vše, co nadiktujete, se pro Ghost Edit odešle na výše uvedenou adresu.",
+        "sent": "Vše, co nadiktujete, se pro Korektura odešle na {{name}}.",
+        "sentCustom": "Vše, co nadiktujete, se pro Korektura odešle na výše uvedenou adresu.",
         "keyPlaceholder": "Vložte svůj klíč"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Volitelné",
-        "sent": "Vše, co nadiktujete, se pro Ghost Edit odešle na tento server."
+        "sent": "Vše, co nadiktujete, se pro Korektura odešle na tento server."
       },
       "address": "Adresa",
       "speaks": "Formát API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Nové pokyny",
         "name": "Název",
         "text": "Pokyny",
-        "textPlaceholder": "Řekněte Ghost Edit, jak má diktování upravit",
+        "textPlaceholder": "Řekněte Korektura, jak má diktování upravit",
         "tip": "Napište ${output} tam, kam má přijít váš diktát.",
         "builtInPlaceholder": "Vestavěné pokyny se používají, dokud nenapíšete vlastní",
         "useBuiltIn": "Použít vestavěné",
@@ -881,7 +882,7 @@
         "deleteAsk": "Smazat {{name}}?"
       },
       "fail": {
-        "title": "Když je Ghost Edit pomalý nebo selže",
+        "title": "Když je Korektura pomalý nebo selže",
         "waitUpTo": "Čekat nejvýše",
         "seconds_one": "{{count}} sekunda",
         "seconds_other": "{{count}} sekund",
@@ -892,8 +893,8 @@
         "type_nothing": "Nepsat nic"
       },
       "download": {
-        "title": "Stáhnout model Ghost Edit?",
-        "body": "Ghost Edit běží na tomto počítači a potřebuje model. {{name}} má {{size}}."
+        "title": "Stáhnout model Korektura?",
+        "body": "Korektura běží na tomto počítači a potřebuje model. {{name}} má {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Přepisuji…",
       "transcriptionFailed": "Přepis se nezdařil. Zvolte Přepsat znovu a zkuste to znovu.",
       "transcriptionFailedNoAudio": "Přepis selhal a nebyla uchována žádná nahrávka.",
+      "noAudioDetected": "Nebyl zjištěn žádný zvuk",
+      "nothingHeard": "Nebylo slyšet nic rozpoznatelného",
       "mediaFiles": "Zvuk a video",
       "fileUnsupported": "Ze souboru {{name}} se nepodařilo načíst zvuk.",
       "transcribeFailed": "Přepis se nezdařil. Zkuste to prosím znovu.",
@@ -1040,10 +1043,6 @@
         "months3": "3 měsíce",
         "year1": "1 rok"
       },
-      "alwaysOnMicrophone": {
-        "label": "Vždy zapnutý mikrofon",
-        "description": "Nechává mikrofon otevřený, aby diktování začalo okamžitě. macOS po celou dobu zobrazuje indikátor mikrofonu."
-      },
       "clamshellMicrophone": {
         "title": "Mikrofon při zavřeném víku",
         "description": "Mikrofon, který se použije při zavřeném víku notebooku"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Úvodní nastavení a aktualizace",
         "sounds": "Zvuky",
-        "timing": "Psaní a časování",
         "recording": "Nahrávání",
         "keyboard": "Klávesnice",
         "logs": "Protokoly"
@@ -1276,8 +1274,6 @@
         "title": "Čísla",
         "enabled": "Zapisovat čísla číslicemi",
         "enabledHint": "twenty five se změní na 25",
-        "smallAsWords": "Ponechat jedna až devět slovy",
-        "smallAsWordsHint": "two things, ale 25 people",
         "ordinals": "Řadové číslovky",
         "ordinalsHint": "twenty first se změní na 21st",
         "money": "Peníze",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four se změní na 1984",
         "phoneNumbers": "Telefonní čísla",
         "phoneNumbersHint": "five five five one two three four se změní na 555-1234",
-        "thousandsSeparator": "Oddělovač tisíců",
-        "thousandsSeparatorHint": "12,500 místo 12500",
-        "roundLarge": "Miliony slovy",
-        "roundLargeHint": "2 million místo 2,000,000"
+        "styleTitle": "Styl",
+        "spellOutUpTo": "Psát slovy do",
+        "spellOutUpToHint": "Malá samostatná čísla zůstávají slovy, třeba „two things“, ale „25 people“.",
+        "spellNever": "Nikdy",
+        "spellNine": "Devět",
+        "spellTen": "Deset",
+        "spellHundred": "Sto",
+        "numberStyle": "Styl čísel",
+        "numberStyleHint": "Jak se píší tisíce a desetinná místa. „Podle jazyka“ použije obvyklý styl jazyka diktování.",
+        "styleLanguage": "Podle jazyka",
+        "off": "Vypnuto",
+        "largeNumbers": "Velká čísla",
+        "largeNumbersHint": "Zda se miliony a miliardy píší slovy, nebo celé.",
+        "digitsTitle": "Psát číslicemi",
+        "rulesTitle": "Vaše pravidla pro čísla",
+        "ruleAdd": "Přidat pravidlo",
+        "ruleDialogTitle": "Přidat pravidlo pro čísla",
+        "ruleSaidLabel": "Když řeknete",
+        "ruleTypedLabel": "Napsat",
+        "remove": "Odebrat",
+        "keepTitle": "Ponechat jako slova",
+        "keepNote": "Čísla v těchto frázích se nikdy nepřevedou na číslice.",
+        "keepAdd": "Přidat frázi",
+        "keepRestore": "Obnovit vestavěné fráze",
+        "keepDialogTitle": "Přidat frázi",
+        "keepLabel": "Fráze",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Číslice fungují v angličtině, dánštině, nizozemštině, francouzštině, němčině, italštině, portugalštině a španělštině. Časy, roky a telefonní čísla zatím fungují jen v angličtině."
       },
       "marks": {
         "title": "Mluvená interpunkce",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Sekce slovníku",
+        "words": "Slova",
+        "numbers": "Čísla",
+        "punctuation": "Interpunkce"
+      },
+      "cleanupTitle": "Úprava řeči"
+    },
+    "recording": {
+      "listening": "Poslech",
+      "instantStart": {
+        "label": "Okamžitý start",
+        "description": "Mikrofon zůstává připravený, takže se první slovo nikdy neusekne. Spotřebuje o něco víc energie."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Jde o experimenty. Mohou se změnit nebo zmizet."
+    },
+    "moreOptions": {
+      "title": "Další možnosti"
+    },
+    "restore": {
+      "button": "Obnovit výchozí hodnoty…",
+      "title": "Obnovit výchozí hodnoty?",
+      "body": "Tato nastavení se vrátí na výchozí hodnoty:",
+      "cancel": "Zrušit",
+      "confirm": "Obnovit výchozí hodnoty",
+      "resetRow": "Obnovit výchozí hodnotu"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Text nebylo možné vložit do aktivní aplikace.",
     "pasteBlockedElevatedTitle": "Nelze vložit do aplikace správce",
     "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Ghostwriter nemůže vkládat. Přepis můžete zkopírovat z Historie.",
-    "postProcessFailedTitle": "Vloženo bez Ghost Edit",
-    "postProcessFailed": "Ghost Edit nedoběhl včas nebo selhal, takže se přepis vložil tak, jak zazněl.",
-    "filePostProcessFailedTitle": "Přepsáno bez Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit nedoběhl včas nebo selhal, takže se přepis uložil tak, jak zazněl.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit selhal, nic nenapsáno",
-    "cleanupEngineFailedTitle": "Modul Ghost Edit selhal",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit přeskočen, stahování",
+    "postProcessFailedTitle": "Vloženo bez Korektura",
+    "postProcessFailed": "Korektura nedoběhl včas nebo selhal, takže se přepis vložil tak, jak zazněl.",
+    "filePostProcessFailedTitle": "Přepsáno bez Korektura",
+    "filePostProcessFailed": "Korektura nedoběhl včas nebo selhal, takže se přepis uložil tak, jak zazněl.",
+    "cleanupFailedNothingTypedTitle": "Korektura selhal, nic nenapsáno",
+    "cleanupEngineFailedTitle": "Modul Korektura selhal",
+    "cleanupSkippedDownloadingTitle": "Korektura přeskočen, stahování",
     "micTooQuietTitle": "Mikrofon je příliš tichý",
     "micClippingTitle": "Mikrofon zkresluje",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",
     "transcriptionFailedTitle": "Přepis selhal",
-    "cleanupSkippedPercent": "Ghost Edit přeskočen: staženo {{percent}} %"
+    "cleanupSkippedPercent": "Korektura přeskočen: staženo {{percent}} %"
   },
   "notices": {
     "errorOne": "{{n}} chyba",
@@ -1448,7 +1502,7 @@
     "description": "Změňte jazyk rozhraní Ghostwriter"
   },
   "theme": {
-    "title": "Vzhled",
+    "title": "Motiv",
     "description": "Zvolte, zda má Ghostwriter sledovat motiv systému, nebo zůstat světlý či tmavý",
     "options": {
       "system": "Systém",
@@ -1460,7 +1514,7 @@
     "transcribing": "Přepisuji…",
     "cancelling": "Ruším…",
     "listening": "Poslouchá",
-    "processing": "Ghost Edit běží…",
+    "processing": "Korektura běží…",
     "loadingModel": "Načítání modelu…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Přidat řečový model z Hugging Face",
-      "cleanup": "Přidat model Ghost Edit z Hugging Face"
+      "cleanup": "Přidat model Korektura z Hugging Face"
     },
     "description": "Vložte odkaz na model na Hugging Face. Ghostwriter ho zkontroluje, než se cokoli stáhne.",
     "placeholder": "https://huggingface.co/owner/model",

@@ -18,6 +18,7 @@ export const WordCorrectionThreshold: React.FC<SettingRowProps> = ({
 
   return (
     <Slider
+      settingKeys={["word_correction_threshold"]}
       value={settings?.word_correction_threshold ?? 0.18}
       onChange={handleThresholdChange}
       onReset={() => resetSetting("word_correction_threshold")}

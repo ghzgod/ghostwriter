@@ -35,6 +35,7 @@ export const ChineseScriptSetting: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["chinese_script"]}
         title={t("settings.advanced.chineseScript.title")}
         description={t("settings.advanced.chineseScript.description")}
         descriptionMode={descriptionMode}

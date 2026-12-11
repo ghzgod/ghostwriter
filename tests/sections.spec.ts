@@ -29,11 +29,14 @@ const SECTIONS: Section[] = [
   },
   { label: "Dictionary", expectVisible: (p) => heading(p, "Dictionary") },
   { label: "Models", expectVisible: (p) => heading(p, "Models") },
-  { label: "Advanced", expectVisible: (p) => heading(p, "Typing") },
+  { label: "Recording", expectVisible: (p) => heading(p, "Recording") },
+  { label: "Typing", expectVisible: (p) => heading(p, "Typing") },
+  { label: "Appearance", expectVisible: (p) => heading(p, "Appearance") },
+  { label: "Beta", expectVisible: (p) => heading(p, "Beta") },
   {
-    label: "Ghost Edit",
+    label: "Proofreading",
     settings: { post_process_enabled: true },
-    expectVisible: (p) => heading(p, "Ghost Edit"),
+    expectVisible: (p) => heading(p, "Proofreading"),
   },
   {
     label: "Debug",
@@ -59,13 +62,13 @@ test.describe("settings sections render", () => {
     });
   }
 
-  test("sidebar always lists Ghost Edit and hides Debug until it is on", async ({
+  test("sidebar always lists Proofreading and hides Debug until it is on", async ({
     page,
   }) => {
     await installTauriMock(page);
     await page.goto("/");
     await expect(sidebarItem(page, "General")).toBeVisible();
-    await expect(sidebarItem(page, "Ghost Edit")).toBeVisible();
+    await expect(sidebarItem(page, "Proofreading")).toBeVisible();
     await expect(sidebarItem(page, "Debug")).toHaveCount(0);
   });
 });
@@ -77,15 +80,17 @@ test.describe("keep a copy on the clipboard", () => {
       .getByRole("checkbox")
       .first();
 
-  test("is a switch in Advanced Typing, off by default, and not in General", async ({
+  test("is a switch in the Typing page, off by default, and not in General", async ({
     page,
   }) => {
     await installTauriMock(page);
     await page.goto("/");
     await expect(page.getByText("Keep a copy on the clipboard")).toHaveCount(0);
 
-    await sidebarItem(page, "Advanced").click();
-    await expect(heading(page, "Typing")).toBeVisible();
+    await sidebarItem(page, "Typing").click();
+    await expect(
+      page.getByRole("heading", { name: "Typing", level: 1 }),
+    ).toBeVisible();
     await expect(page.getByText("Keep a copy on the clipboard")).toBeVisible();
     await expect(toggle(page)).not.toBeChecked();
     await expect(page.getByText("Clipboard Handling")).toHaveCount(0);
@@ -96,7 +101,7 @@ test.describe("keep a copy on the clipboard", () => {
   }) => {
     await installTauriMock(page);
     await page.goto("/");
-    await sidebarItem(page, "Advanced").click();
+    await sidebarItem(page, "Typing").click();
     await toggle(page).check({ force: true });
     await expect(toggle(page)).toBeChecked();
 
@@ -119,7 +124,7 @@ test.describe("keep a copy on the clipboard", () => {
       settings: { clipboard_handling: "copy_to_clipboard" },
     });
     await page.goto("/");
-    await sidebarItem(page, "Advanced").click();
+    await sidebarItem(page, "Typing").click();
     await expect(toggle(page)).toBeChecked();
   });
 });
@@ -206,7 +211,7 @@ test.describe("power saving", () => {
   });
 });
 
-test.describe("Ghost Edit asks before downloading a model", () => {
+test.describe("Proofreading asks before downloading a model", () => {
   const model = (id: string, extra: Record<string, unknown> = {}) => ({
     id,
     name: id,
@@ -246,15 +251,15 @@ test.describe("Ghost Edit asks before downloading a model", () => {
       },
     });
     await page.goto("/");
-    await sidebarItem(page, "Ghost Edit").click();
-    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+    await sidebarItem(page, "Proofreading").click();
+    await expect(heading(page, "Proofreading").first()).toBeVisible();
   };
 
   const toggle = (page: Page) =>
     page.getByRole("checkbox").first().click({ force: true });
 
   const dialog = (page: Page) =>
-    page.getByRole("dialog", { name: "Download a Ghost Edit model?" });
+    page.getByRole("dialog", { name: "Download a Proofreading model?" });
 
   const none = () => [model("small"), model("big", { is_default: true })];
 
@@ -265,7 +270,7 @@ test.describe("Ghost Edit asks before downloading a model", () => {
     await toggle(page);
     await expect(dialog(page)).toBeVisible();
     await expect(dialog(page)).toContainText(
-      "Ghost Edit runs on this computer and needs a model. big is",
+      "Proofreading runs on this computer and needs a model. big is",
     );
     expect(await downloads(page)).toEqual([]);
   });
@@ -347,8 +352,8 @@ test.describe("Test cleanup row", () => {
       settings: { post_process_enabled: true, cleanup_runs_on: "built_in" },
     });
     await page.goto("/");
-    await sidebarItem(page, "Ghost Edit").click();
-    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+    await sidebarItem(page, "Proofreading").click();
+    await expect(heading(page, "Proofreading").first()).toBeVisible();
     await page.getByRole("button", { name: "Test", exact: true }).click();
   };
 
@@ -432,7 +437,7 @@ test.describe("Test cleanup row", () => {
   });
 });
 
-test.describe("Ghost Edit power row", () => {
+test.describe("Proofreading power row", () => {
   const power = (has_battery: boolean) => ({
     has_battery,
     on_battery: false,
@@ -462,11 +467,11 @@ test.describe("Ghost Edit power row", () => {
       },
     });
     await page.goto("/");
-    await sidebarItem(page, "Ghost Edit").click();
-    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
-    // The Run Ghost Edit On row is always there, so the page has settled.
+    await sidebarItem(page, "Proofreading").click();
+    await expect(heading(page, "Proofreading").first()).toBeVisible();
+    // The Run Proofreading On row is always there, so the page has settled.
     await expect(
-      page.getByText("Run Ghost Edit On", { exact: true }),
+      page.getByText("Run Proofreading On", { exact: true }),
     ).toBeVisible();
   };
 
@@ -622,27 +627,24 @@ test.describe("Dictionary: Ask when unsure", () => {
     await expect(page.getByRole("button", { name: /Balanced/ })).toBeDisabled();
   });
 
-  test("shows Answer Time, Card Position and Card Load Limit with their values", async ({
+  test("shows Answer Time and Card Load Limit with their values", async ({
     page,
   }) => {
     await openDictionary(page);
     await expect(page.getByText("Answer Time")).toBeVisible();
-    await expect(page.getByText("Card Position")).toBeVisible();
+    await expect(page.getByText("Card Position")).toHaveCount(0);
     await expect(page.getByText("Card Load Limit")).toBeVisible();
     await expect(page.getByRole("button", { name: /30 s/ })).toBeEnabled();
-    await expect(page.getByRole("button", { name: /Centered/ })).toBeEnabled();
     await expect(page.getByRole("button", { name: /2 s/ })).toBeEnabled();
-    await expect(
-      page.getByRole("button", { name: "Show Sample" }),
-    ).toBeEnabled();
   });
 
-  test("with the toggle off, timing rows are disabled but the card can still be previewed and placed", async ({
+  test("with the toggle off, timing rows are disabled but the card can still be previewed and placed on Appearance", async ({
     page,
   }) => {
     await openDictionary(page, { settings: { ask_when_unsure: false } });
     await expect(page.getByRole("button", { name: /30 s/ })).toBeDisabled();
     await expect(page.getByRole("button", { name: /2 s/ })).toBeDisabled();
+    await sidebarItem(page, "Appearance").click();
     await expect(page.getByRole("button", { name: /Centered/ })).toBeEnabled();
     await page.getByRole("button", { name: "Show Sample" }).click();
     await expect
@@ -679,6 +681,7 @@ test.describe("Dictionary: Ask when unsure", () => {
       .poll(() => calls("change_unsure_card_limit_secs_setting"))
       .toEqual([{ seconds: 5 }]);
 
+    await sidebarItem(page, "Appearance").click();
     await page.getByRole("button", { name: /Centered/ }).click();
     await expect(menuItems(page)).toHaveText([
       "Centered",
@@ -694,6 +697,7 @@ test.describe("Dictionary: Ask when unsure", () => {
 
   test("Show Sample asks the backend for the sample card", async ({ page }) => {
     await openDictionary(page);
+    await sidebarItem(page, "Appearance").click();
     await page.getByRole("button", { name: "Show Sample" }).click();
     await expect
       .poll(async () =>
@@ -735,11 +739,18 @@ test.describe("Dictionary: Ask when unsure", () => {
     const calls = async (page: Page, cmd: string) =>
       (await tauriCalls(page)).filter((c) => c.cmd === cmd).map((c) => c.args);
     const smiley = { said: "smiley", typed: ":)", spacing: "spaced" };
+    const openPunctuation = async (
+      page: Page,
+      options: Parameters<typeof installTauriMock>[1] = {},
+    ) => {
+      await openDictionary(page, options);
+      await page.getByRole("tab", { name: "Punctuation" }).click();
+    };
 
     test("the group renders with the switch on by default", async ({
       page,
     }) => {
-      await openDictionary(page);
+      await openPunctuation(page);
       await expect(heading(page, "Spoken Punctuation")).toBeVisible();
       await expect(
         page.getByRole("checkbox", { name: "Say punctuation" }),
@@ -755,7 +766,7 @@ test.describe("Dictionary: Ask when unsure", () => {
     });
 
     test("the switch writes the setting", async ({ page }) => {
-      await openDictionary(page);
+      await openPunctuation(page);
       await page
         .getByRole("checkbox", { name: "Say punctuation" })
         .click({ force: true });
@@ -767,7 +778,7 @@ test.describe("Dictionary: Ask when unsure", () => {
     test("adding a mark through the dialog writes the list", async ({
       page,
     }) => {
-      await openDictionary(page);
+      await openPunctuation(page);
       await page.getByRole("button", { name: "Add Your Own" }).click();
       const add = page
         .getByRole("dialog")
@@ -788,7 +799,7 @@ test.describe("Dictionary: Ask when unsure", () => {
     test("a phrase that is already listed cannot be added again", async ({
       page,
     }) => {
-      await openDictionary(page, { settings: { custom_marks: [smiley] } });
+      await openPunctuation(page, { settings: { custom_marks: [smiley] } });
       await page.getByRole("button", { name: "Add Your Own" }).click();
       await page.getByPlaceholder("smiley").fill("  Smiley ");
       await page.getByPlaceholder(":)").fill(":-)");
@@ -803,7 +814,7 @@ test.describe("Dictionary: Ask when unsure", () => {
       page,
     }) => {
       const brk = { said: "break", typed: "\n", spacing: "before" };
-      await openDictionary(page, {
+      await openPunctuation(page, {
         settings: { custom_marks: [smiley, brk] },
       });
       await expect(page.getByText("smiley", { exact: true })).toBeVisible();
@@ -1068,6 +1079,8 @@ test.describe("Dictionary: folders", () => {
   });
 
   test("drag a word onto a folder", async ({ page }) => {
+    // The tabs above the list push the folder to the window's edge at 720px.
+    await page.setViewportSize({ width: 1280, height: 900 });
     await open(page, {
       dictionary_folders: [{ name: "People", words: [], collapsed: false }],
     });
@@ -1136,8 +1149,8 @@ test.describe("Add a model from a Hugging Face link", () => {
       settings: { post_process_enabled: true, cleanup_runs_on: "built_in" },
     });
     await page.goto("/");
-    await sidebarItem(page, "Ghost Edit").click();
-    await expect(heading(page, "Ghost Edit").first()).toBeVisible();
+    await sidebarItem(page, "Proofreading").click();
+    await expect(heading(page, "Proofreading").first()).toBeVisible();
     await page.getByRole("button", { name: "Add from Hugging Face" }).click();
     const field = page.getByLabel("Hugging Face link");
     await field.fill("https://huggingface.co/owner/model");

@@ -56,6 +56,7 @@ export const AppLanguageSelector: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["app_language"]}
         title={t("appLanguage.title")}
         description={t("appLanguage.description")}
         descriptionMode={descriptionMode}

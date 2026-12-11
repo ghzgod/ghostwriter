@@ -12,8 +12,11 @@ const PAGES = [
   "Transcribe Files",
   "Dictionary",
   "Models",
-  "Ghost Edit",
-  "Advanced",
+  "Proofreading",
+  "Recording",
+  "Typing",
+  "Appearance",
+  "Beta",
   "Debug",
   "About",
 ];

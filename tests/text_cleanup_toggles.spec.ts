@@ -1,24 +1,29 @@
 import { test, expect, type Page } from "@playwright/test";
 import { installTauriMock, tauriCalls } from "./tauriMock";
 
-const open = async (page: Page, settings: Record<string, unknown> = {}) => {
+const open = async (
+  page: Page,
+  settings: Record<string, unknown> = {},
+  tab?: string,
+) => {
   await installTauriMock(page, { settings });
   await page.goto("/");
   await page.locator('p[title="Dictionary"]').click();
   await expect(
     page.getByRole("heading", { name: "Dictionary", exact: true }),
   ).toBeVisible();
+  if (tab) await page.getByRole("tab", { name: tab }).click();
 };
 
 const calls = async (page: Page, cmd: string) =>
   (await tauriCalls(page)).filter((c) => c.cmd === cmd).map((c) => c.args);
 
-test.describe("Quote What People Say", () => {
+test.describe("Quote what people say", () => {
   test("is on by default, in Spoken Punctuation under Say punctuation", async ({
     page,
   }) => {
-    await open(page);
-    const quote = page.getByRole("checkbox", { name: "Quote What People Say" });
+    await open(page, {}, "Punctuation");
+    const quote = page.getByRole("checkbox", { name: "Quote what people say" });
     await expect(quote).toBeChecked();
     await expect(
       page.getByText(
@@ -28,15 +33,15 @@ test.describe("Quote What People Say", () => {
 
     const say = await page.getByText("Say punctuation").boundingBox();
     const title = await page
-      .getByText("Quote What People Say", { exact: true })
+      .getByText("Quote what people say", { exact: true })
       .boundingBox();
     expect(say && title && title.y > say.y).toBe(true);
   });
 
   test("turning it off writes the setting", async ({ page }) => {
-    await open(page);
+    await open(page, {}, "Punctuation");
     await page
-      .getByRole("checkbox", { name: "Quote What People Say" })
+      .getByRole("checkbox", { name: "Quote what people say" })
       .click({ force: true });
     await expect
       .poll(() => calls(page, "change_quote_direct_speech_setting"))
@@ -44,18 +49,18 @@ test.describe("Quote What People Say", () => {
   });
 
   test("reads off when the saved setting is off", async ({ page }) => {
-    await open(page, { quote_direct_speech: false });
+    await open(page, { quote_direct_speech: false }, "Punctuation");
     await expect(
-      page.getByRole("checkbox", { name: "Quote What People Say" }),
+      page.getByRole("checkbox", { name: "Quote what people say" }),
     ).not.toBeChecked();
   });
 });
 
-test.describe("Choose Names by Context", () => {
+test.describe("Choose names by context", () => {
   test("is on by default, under Fix Close Matches", async ({ page }) => {
     await open(page);
     const names = page.getByRole("checkbox", {
-      name: "Choose Names by Context",
+      name: "Choose names by context",
     });
     await expect(names).toBeChecked();
     await expect(
@@ -68,7 +73,7 @@ test.describe("Choose Names by Context", () => {
       .getByText("Fix Close Matches", { exact: true })
       .boundingBox();
     const title = await page
-      .getByText("Choose Names by Context", { exact: true })
+      .getByText("Choose names by context", { exact: true })
       .boundingBox();
     expect(close && title && title.y > close.y).toBe(true);
   });
@@ -76,7 +81,7 @@ test.describe("Choose Names by Context", () => {
   test("turning it off writes the setting", async ({ page }) => {
     await open(page);
     await page
-      .getByRole("checkbox", { name: "Choose Names by Context" })
+      .getByRole("checkbox", { name: "Choose names by context" })
       .click({ force: true });
     await expect
       .poll(() => calls(page, "change_names_by_context_setting"))
@@ -86,7 +91,7 @@ test.describe("Choose Names by Context", () => {
   test("reads off when the saved setting is off", async ({ page }) => {
     await open(page, { names_by_context: false });
     await expect(
-      page.getByRole("checkbox", { name: "Choose Names by Context" }),
+      page.getByRole("checkbox", { name: "Choose names by context" }),
     ).not.toBeChecked();
   });
 });

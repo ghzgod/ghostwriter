@@ -27,8 +27,7 @@
     "home": "Ghostwriter kezdőlap",
     "general": "Általános",
     "models": "Modellek",
-    "advanced": "Speciális",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Lektorálás",
     "history": "Előzmények",
     "files": "Transcribe files",
     "debug": "Hibakeresés",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Jelenlegi modell",
     "updateAvailable": "Frissítés érhető el",
-    "updating": "Frissítés…"
+    "updating": "Frissítés…",
+    "recording": "Felvétel",
+    "typing": "Gépelés",
+    "appearance": "Megjelenés",
+    "beta": "Béta"
   },
   "onboarding": {
     "customModelDescription": "Hivatalosan nem támogatott",
@@ -375,7 +378,9 @@
         "title": "Beszélt nyelveid",
         "description": "A nyelvek, amelyeken beszélsz. A Ghostwriter ezek alapján ajánl modelleket.",
         "noMatch": "Nincs találat erre: „{{query}}”",
-        "weak": "Ezt egyik modell sem ismeri fel még jól: {{languages}}."
+        "weak": "Ezt egyik modell sem ismeri fel még jól: {{languages}}.",
+        "unsupported": "A(z) {{model}} nem tudja leírni ezt a nyelvet. Válassz hozzá modellt a Modellek oldalon.",
+        "unsupportedPicked": "A(z) {{model}} nem tudja leírni ezt: {{languages}}."
       },
       "shortcutActivation": {
         "title": "A gyorsbillentyű működése",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Energiatakarékosság",
-        "description": "Kevesebb háttérmunkát végez, így a diktálás kevesebb töltést használ, a beillesztés lassítása nélkül. Akkumulátoros működéskor az élő előnézet ritkábban frissül, és a mikrofon nem marad nyitva a diktálások között. 20%-os vagy alacsonyabb töltöttségnél, illetve bekapcsolt {{saver}} esetén az élő előnézet leáll, a Ghost Edit nem melegszik be előre, és a 15 szónál rövidebb diktálások kihagyják a Ghost Editet. A „Mindig” hálózati tápellátás mellett is energiát takarít meg.",
+        "description": "Kevesebb háttérmunkát végez, így a diktálás kevesebb töltést használ, a beillesztés lassítása nélkül. Akkumulátoros működéskor az élő előnézet ritkábban frissül, és a mikrofon nem marad nyitva a diktálások között. 20%-os vagy alacsonyabb töltöttségnél, illetve bekapcsolt {{saver}} esetén az élő előnézet leáll, a Lektorálás nem melegszik be előre, és a 15 szónál rövidebb diktálások kihagyják a Lektoráláset. A „Mindig” hálózati tápellátás mellett is energiát takarít meg.",
         "options": {
           "auto": "Automatikus",
           "always": "Mindig",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Alkalmazás",
-        "typing": "Gépelés",
-        "recording": "Felvétel",
-        "whileDictating": "A képernyőn",
-        "beta": "Béta"
+        "app": "Alkalmazás"
       },
       "lazyStreamClose": {
         "label": "Mikrofon nyitva tartása diktálások között",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Töltelékszavak eltávolítása",
-        "description": "Kivágja az öö, hm és az ismételt szavakat, akkor is, ha a Ghost Edit ki van kapcsolva"
+        "description": "Kivágja az öö, hm és az ismételt szavakat, akkor is, ha a Lektorálás ki van kapcsolva"
       },
       "restartRemoval": {
         "title": "Újrakezdések eltávolítása",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Ghost Edit használata",
+        "label": "Lektorálás használata",
         "description": "Eltávolítja a töltelékszavakat, alkalmazza a javításokat, például „péntek, nem, hétfő”, és helyesbíti az írásjeleket és a számokat"
       },
       "runsOn": {
-        "label": "A Ghost Edit futtatása itt",
+        "label": "A Lektorálás futtatása itt",
         "built_in": "Ez a számítógép",
         "own_server": "Saját szerver",
         "provider": "Online szolgáltatás"
       },
       "power": {
         "label": "Áramforrás",
-        "description": "A Ghost Edit kimarad a másik áramforrásnál, és a diktálás úgy kerül beillesztésre, ahogy elhangzott",
+        "description": "A Lektorálás kimarad a másik áramforrásnál, és a diktálás úgy kerül beillesztésre, ahogy elhangzott",
         "any": "Bármilyen áramforrás",
         "plugged_in": "Csak töltőre csatlakoztatva",
         "battery": "Csak akkumulátoron"
       },
       "test": {
-        "label": "Ghost Edit tesztelése",
-        "description": "Lefuttatja a Ghost Editet a lenti szövegen ezekkel a beállításokkal",
+        "label": "Lektorálás tesztelése",
+        "description": "Lefuttatja a Lektoráláset a lenti szövegen ezekkel a beállításokkal",
         "run": "Teszt",
         "running": "Tesztelés",
         "passed": "Sikeres",
@@ -826,16 +827,16 @@
         "reset": "Visszaállítás",
         "sample": "öö szóval a megbeszélés pénteken nem várj hétfőn három három órakor van",
         "reason": {
-          "noModel": "Nincs letöltött Ghost Edit modell",
+          "noModel": "Nincs letöltött Lektorálás modell",
           "downloading": "A modell még töltődik le, {{percent}}% kész",
-          "engineFailed": "A Ghost Edit motor nem indult el",
+          "engineFailed": "A Lektorálás motor nem indult el",
           "noText": "A modell nem adott vissza szöveget",
-          "timedOut": "A Ghost Edit időtúllépés miatt leállt",
+          "timedOut": "A Lektorálás időtúllépés miatt leállt",
           "requestFailed": "A szerver hibát adott vissza"
         }
       },
       "models": {
-        "title": "Ghost Edit modellek",
+        "title": "Lektorálás modellek",
         "note": "A pontosság az egyes modellek kimenetét egy gondos kézi szerkesztéshez hasonlítja, a sebesség pedig azt mutatja, milyen gyorsan szerkeszt egy tipikus diktálást. A pontszámok 10-ből értendők. A zöld 8 vagy több, a narancs 4 és 7,9 között, a piros 4 alatt van.",
         "downloadFailed": "A letöltés megszakadt. Ellenőrizd a kapcsolatot, és próbáld újra.",
         "partial": "{{size}}, {{percent}}% letöltve",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Szolgáltatás",
         "provider": "Szolgáltatás",
-        "sent": "Minden, amit diktálsz, a Ghost Edit miatt a(z) {{name}} szolgáltatásnak lesz elküldve.",
-        "sentCustom": "Minden, amit diktálsz, a Ghost Edit miatt a fenti címre lesz elküldve.",
+        "sent": "Minden, amit diktálsz, a Lektorálás miatt a(z) {{name}} szolgáltatásnak lesz elküldve.",
+        "sentCustom": "Minden, amit diktálsz, a Lektorálás miatt a fenti címre lesz elküldve.",
         "keyPlaceholder": "Illeszd be a kulcsot"
       },
       "server": {
         "title": "Szerver",
         "keyPlaceholder": "Nem kötelező",
-        "sent": "Minden, amit diktálsz, a Ghost Edit miatt erre a szerverre lesz elküldve."
+        "sent": "Minden, amit diktálsz, a Lektorálás miatt erre a szerverre lesz elküldve."
       },
       "address": "Cím",
       "speaks": "API-formátum",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Új utasítások",
         "name": "Név",
         "text": "Utasítások",
-        "textPlaceholder": "Mondd meg a Ghost Editnek, hogyan szerkessze a diktálásodat",
+        "textPlaceholder": "Mondd meg a Lektorálásnek, hogyan szerkessze a diktálásodat",
         "tip": "Írd ide: ${output}, ahová a diktálásnak kerülnie kell.",
         "builtInPlaceholder": "A beépített utasításokat használja, amíg nem írsz sajátot",
         "useBuiltIn": "Beépített használata",
@@ -881,7 +882,7 @@
         "deleteAsk": "Törlöd ezt: {{name}}?"
       },
       "fail": {
-        "title": "Ha a Ghost Edit lassú vagy hibázik",
+        "title": "Ha a Lektorálás lassú vagy hibázik",
         "waitUpTo": "Várakozás legfeljebb",
         "seconds_one": "{{count}} másodperc",
         "seconds_other": "{{count}} másodperc",
@@ -892,8 +893,8 @@
         "type_nothing": "Ne írjon be semmit"
       },
       "download": {
-        "title": "Letöltsz egy Ghost Edit modellt?",
-        "body": "A Ghost Edit ezen a számítógépen fut, és modellre van szüksége. A(z) {{name}} mérete {{size}}."
+        "title": "Letöltsz egy Lektorálás modellt?",
+        "body": "A Lektorálás ezen a számítógépen fut, és modellre van szüksége. A(z) {{name}} mérete {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Átírás…",
       "transcriptionFailed": "Az átírás sikertelen. Válaszd az Átírás újra lehetőséget az újrapróbáláshoz.",
       "transcriptionFailedNoAudio": "Az átirat sikertelen volt, és nem maradt meg felvétel.",
+      "noAudioDetected": "Nem észlelhető hang",
+      "nothingHeard": "Semmi felismerhetőt nem lehetett hallani",
       "mediaFiles": "Hang és videó",
       "fileUnsupported": "Nem sikerült hangot beolvasni innen: {{name}}.",
       "transcribeFailed": "Az átírás sikertelen. Próbáld újra.",
@@ -1040,10 +1043,6 @@
         "months3": "3 hónap",
         "year1": "1 év"
       },
-      "alwaysOnMicrophone": {
-        "label": "Mindig bekapcsolt mikrofon",
-        "description": "Nyitva tartja a mikrofont, így a diktálás azonnal elindul. A macOS végig mutatja a mikrofonjelzőt."
-      },
       "clamshellMicrophone": {
         "title": "Mikrofon lecsukott fedélnél",
         "description": "A laptop lecsukott fedele mellett használt mikrofon"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Bevezetés és frissítések",
         "sounds": "Hangok",
-        "timing": "Gépelés és időzítés",
         "recording": "Felvétel",
         "keyboard": "Billentyűzet",
         "logs": "Naplók"
@@ -1276,8 +1274,6 @@
         "title": "Számok",
         "enabled": "Számok írása számjegyekkel",
         "enabledHint": "twenty five lesz 25",
-        "smallAsWords": "Egytől kilencig maradjon szóval",
-        "smallAsWordsHint": "two things, de 25 people",
         "ordinals": "Sorszámnevek",
         "ordinalsHint": "twenty first lesz 21st",
         "money": "Pénz",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four lesz 1984",
         "phoneNumbers": "Telefonszámok",
         "phoneNumbersHint": "five five five one two three four lesz 555-1234",
-        "thousandsSeparator": "Ezres elválasztó",
-        "thousandsSeparatorHint": "12,500 helyett 12500",
-        "roundLarge": "Milliók szóval",
-        "roundLargeHint": "2 million helyett 2,000,000"
+        "styleTitle": "Stílus",
+        "spellOutUpTo": "Betűvel írás eddig",
+        "spellOutUpToHint": "A kis, önálló számok szavak maradnak, például „two things”, de „25 people”.",
+        "spellNever": "Soha",
+        "spellNine": "Kilenc",
+        "spellTen": "Tíz",
+        "spellHundred": "Száz",
+        "numberStyle": "Számstílus",
+        "numberStyleHint": "Hogyan íródnak az ezresek és a tizedesek. A „Nyelv követése” a diktálás nyelvének szokásos stílusát használja.",
+        "styleLanguage": "Nyelv követése",
+        "off": "Ki",
+        "largeNumbers": "Nagy számok",
+        "largeNumbersHint": "A milliók és milliárdok szóval vagy teljes egészében íródnak.",
+        "digitsTitle": "Számjegyek írása",
+        "rulesTitle": "Saját számszabályaid",
+        "ruleAdd": "Szabály hozzáadása",
+        "ruleDialogTitle": "Számszabály hozzáadása",
+        "ruleSaidLabel": "Ha azt mondod",
+        "ruleTypedLabel": "Írd be",
+        "remove": "Eltávolítás",
+        "keepTitle": "Maradjon szó",
+        "keepNote": "Az ezekben a kifejezésekben szereplő számokból sosem lesz számjegy.",
+        "keepAdd": "Kifejezés hozzáadása",
+        "keepRestore": "Beépített kifejezések visszaállítása",
+        "keepDialogTitle": "Kifejezés hozzáadása",
+        "keepLabel": "Kifejezés",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "A számjegyek angolul, dánul, hollandul, franciául, németül, olaszul, portugálul és spanyolul működnek. Az időpontok, évszámok és telefonszámok egyelőre csak angolul."
       },
       "marks": {
         "title": "Kimondott írásjelek",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Szótár szakaszai",
+        "words": "Szavak",
+        "numbers": "Számok",
+        "punctuation": "Központozás"
+      },
+      "cleanupTitle": "Beszéd tisztítása"
+    },
+    "recording": {
+      "listening": "Hallgatás",
+      "instantStart": {
+        "label": "Azonnali indítás",
+        "description": "A mikrofon végig készenlétben marad, így az első szó soha nem vágódik le. Kicsit több energiát használ."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Ezek kísérletek. Megváltozhatnak vagy megszűnhetnek."
+    },
+    "moreOptions": {
+      "title": "További beállítások"
+    },
+    "restore": {
+      "button": "Alapértékek visszaállítása…",
+      "title": "Visszaállítja az alapértékeket?",
+      "body": "Ezek a beállítások visszaállnak az alapértékre:",
+      "cancel": "Mégse",
+      "confirm": "Alapértékek visszaállítása",
+      "resetRow": "Visszaállítás alapértékre"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "A szöveget nem sikerült beilleszteni az aktív alkalmazásba.",
     "pasteBlockedElevatedTitle": "Rendszergazdai alkalmazásba nem lehet beilleszteni",
     "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Ghostwriter nem tud beilleszteni bele. Az átiratot az Előzményekből másolhatod ki.",
-    "postProcessFailedTitle": "Beillesztve Ghost Edit nélkül",
-    "postProcessFailed": "A Ghost Edit nem készült el időben vagy hibázott, ezért az átirat úgy lett beillesztve, ahogy elhangzott.",
-    "filePostProcessFailedTitle": "Átírva Ghost Edit nélkül",
-    "filePostProcessFailed": "A Ghost Edit nem készült el időben vagy hibázott, ezért az átirat úgy lett mentve, ahogy elhangzott.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit hiba, nincs bevitel",
-    "cleanupEngineFailedTitle": "A Ghost Edit motor hibázott",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit kihagyva, letöltés",
+    "postProcessFailedTitle": "Beillesztve Lektorálás nélkül",
+    "postProcessFailed": "A Lektorálás nem készült el időben vagy hibázott, ezért az átirat úgy lett beillesztve, ahogy elhangzott.",
+    "filePostProcessFailedTitle": "Átírva Lektorálás nélkül",
+    "filePostProcessFailed": "A Lektorálás nem készült el időben vagy hibázott, ezért az átirat úgy lett mentve, ahogy elhangzott.",
+    "cleanupFailedNothingTypedTitle": "Lektorálás hiba, nincs bevitel",
+    "cleanupEngineFailedTitle": "A Lektorálás motor hibázott",
+    "cleanupSkippedDownloadingTitle": "Lektorálás kihagyva, letöltés",
     "micTooQuietTitle": "A mikrofon túl halk",
     "micClippingTitle": "A mikrofon torzít",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
     "transcriptionFailedTitle": "Az átírás sikertelen",
-    "cleanupSkippedPercent": "Ghost Edit kihagyva: {{percent}}% letöltve"
+    "cleanupSkippedPercent": "Lektorálás kihagyva: {{percent}}% letöltve"
   },
   "notices": {
     "errorOne": "{{n}} hiba",
@@ -1448,7 +1502,7 @@
     "description": "A Ghostwriter felületének nyelve"
   },
   "theme": {
-    "title": "Megjelenés",
+    "title": "Téma",
     "description": "Válaszd ki, hogy a Ghostwriter kövesse a rendszer témáját, vagy maradjon világos vagy sötét",
     "options": {
       "system": "Rendszer",
@@ -1460,7 +1514,7 @@
     "transcribing": "Átírás…",
     "cancelling": "Megszakítás…",
     "listening": "Figyel",
-    "processing": "Ghost Edit fut…",
+    "processing": "Lektorálás fut…",
     "loadingModel": "Modell betöltése…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Beszédmodell hozzáadása a Hugging Face-ről",
-      "cleanup": "Ghost Edit modell hozzáadása a Hugging Face-ről"
+      "cleanup": "Lektorálás modell hozzáadása a Hugging Face-ről"
     },
     "description": "Illessz be egy Hugging Face-modellre mutató hivatkozást. A Ghostwriter letöltés előtt ellenőrzi.",
     "placeholder": "https://huggingface.co/owner/model",

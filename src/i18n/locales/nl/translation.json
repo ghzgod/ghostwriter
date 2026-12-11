@@ -27,8 +27,7 @@
     "home": "Ghostwriter-startpagina",
     "general": "Algemeen",
     "models": "Modellen",
-    "advanced": "Geavanceerd",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Nalezen",
     "history": "Geschiedenis",
     "files": "Transcribe files",
     "debug": "Probleemoplossing",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Huidig model",
     "updateAvailable": "Update beschikbaar",
-    "updating": "Bijwerken…"
+    "updating": "Bijwerken…",
+    "recording": "Opnemen",
+    "typing": "Typen",
+    "appearance": "Weergave",
+    "beta": "Bèta"
   },
   "onboarding": {
     "customModelDescription": "Niet officieel ondersteund",
@@ -375,7 +378,9 @@
         "title": "Talen die je spreekt",
         "description": "De talen die je spreekt. Ghostwriter gebruikt ze om modellen aan te bevelen.",
         "noMatch": "Geen taal gevonden voor „{{query}}”",
-        "weak": "Geen enkel model herkent {{languages}} al goed."
+        "weak": "Geen enkel model herkent {{languages}} al goed.",
+        "unsupported": "{{model}} kan deze taal niet transcriberen. Kies ervoor een model op de pagina Modellen.",
+        "unsupportedPicked": "{{model}} kan {{languages}} niet transcriberen."
       },
       "shortcutActivation": {
         "title": "Hoe de snelkoppeling werkt",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Energie",
         "title": "Energie besparen",
-        "description": "Doet minder achtergrondwerk, zodat dicteren minder stroom verbruikt zonder het plakken te vertragen. Op de accu wordt de live voorvertoning minder vaak bijgewerkt en blijft de microfoon tussen dictaten niet open staan. Bij 20% lading of minder, of als {{saver}} aan staat, stopt de live voorvertoning, wordt Ghost Edit niet vooraf opgewarmd en slaan dictaten van minder dan 15 woorden Ghost Edit over. Altijd bespaart energie, ook als de laptop aan het lichtnet hangt.",
+        "description": "Doet minder achtergrondwerk, zodat dicteren minder stroom verbruikt zonder het plakken te vertragen. Op de accu wordt de live voorvertoning minder vaak bijgewerkt en blijft de microfoon tussen dictaten niet open staan. Bij 20% lading of minder, of als {{saver}} aan staat, stopt de live voorvertoning, wordt Nalezen niet vooraf opgewarmd en slaan dictaten van minder dan 15 woorden Nalezen over. Altijd bespaart energie, ook als de laptop aan het lichtnet hangt.",
         "options": {
           "auto": "Automatisch",
           "always": "Altijd",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "App",
-        "typing": "Typen",
-        "recording": "Opnemen",
-        "whileDictating": "Op het scherm",
-        "beta": "Beta"
+        "app": "App"
       },
       "lazyStreamClose": {
         "label": "Houd de microfoon open tussen dictaten",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Opvulwoorden verwijderen",
-        "description": "Haalt eh, uh en herhaalde woorden weg, ook als Ghost Edit uit staat"
+        "description": "Haalt eh, uh en herhaalde woorden weg, ook als Nalezen uit staat"
       },
       "restartRemoval": {
         "title": "Herstarts verwijderen",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Ghost Edit gebruiken",
+        "label": "Nalezen gebruiken",
         "description": "Verwijdert stopwoorden, past correcties toe zoals “vrijdag, nee, maandag” en verbetert interpunctie en cijfers"
       },
       "runsOn": {
-        "label": "Ghost Edit uitvoeren op",
+        "label": "Nalezen uitvoeren op",
         "built_in": "Deze computer",
         "own_server": "Je eigen server",
         "provider": "Onlinedienst"
       },
       "power": {
         "label": "Stroombron",
-        "description": "Ghost Edit wordt overgeslagen op de andere stroombron en je dictaat wordt geplakt zoals je het sprak",
+        "description": "Nalezen wordt overgeslagen op de andere stroombron en je dictaat wordt geplakt zoals je het sprak",
         "any": "Elke stroombron",
         "plugged_in": "Alleen aangesloten op stroom",
         "battery": "Alleen op accu"
       },
       "test": {
-        "label": "Ghost Edit testen",
-        "description": "Voert Ghost Edit met deze instellingen uit op de tekst hieronder",
+        "label": "Nalezen testen",
+        "description": "Voert Nalezen met deze instellingen uit op de tekst hieronder",
         "run": "Testen",
         "running": "Bezig met testen",
         "passed": "Geslaagd",
@@ -826,16 +827,16 @@
         "reset": "Herstel",
         "sample": "eh dus de vergadering is is op vrijdag nee wacht maandag om drie uur",
         "reason": {
-          "noModel": "Er is geen Ghost Edit-model gedownload",
+          "noModel": "Er is geen Nalezen-model gedownload",
           "downloading": "Het model wordt nog gedownload, {{percent}}% klaar",
-          "engineFailed": "De Ghost Edit-engine is niet gestart",
+          "engineFailed": "De Nalezen-engine is niet gestart",
           "noText": "Het model gaf geen tekst terug",
-          "timedOut": "Ghost Edit had te weinig tijd",
+          "timedOut": "Nalezen had te weinig tijd",
           "requestFailed": "De server gaf een fout terug"
         }
       },
       "models": {
-        "title": "Ghost Edit-modellen",
+        "title": "Nalezen-modellen",
         "note": "Nauwkeurigheid vergelijkt de uitvoer van elk model met een zorgvuldige handmatige bewerking, en snelheid is hoe snel het een gemiddeld dictaat bewerkt. De scores lopen tot 10. Groen is 8 of hoger, oranje 4 tot 7,9, rood onder 4.",
         "downloadFailed": "Het downloaden is gestopt. Controleer je verbinding en probeer het opnieuw.",
         "partial": "{{size}}, {{percent}}% gedownload",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Dienst",
         "provider": "Dienst",
-        "sent": "Alles wat je dicteert wordt voor Ghost Edit naar {{name}} gestuurd.",
-        "sentCustom": "Alles wat je dicteert wordt voor Ghost Edit naar het adres hierboven gestuurd.",
+        "sent": "Alles wat je dicteert wordt voor Nalezen naar {{name}} gestuurd.",
+        "sentCustom": "Alles wat je dicteert wordt voor Nalezen naar het adres hierboven gestuurd.",
         "keyPlaceholder": "Plak je sleutel"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Optioneel",
-        "sent": "Alles wat je dicteert wordt voor Ghost Edit naar deze server gestuurd."
+        "sent": "Alles wat je dicteert wordt voor Nalezen naar deze server gestuurd."
       },
       "address": "Adres",
       "speaks": "API-formaat",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Nieuwe instructies",
         "name": "Naam",
         "text": "Instructies",
-        "textPlaceholder": "Vertel Ghost Edit hoe je dictaat bewerkt moet worden",
+        "textPlaceholder": "Vertel Nalezen hoe je dictaat bewerkt moet worden",
         "tip": "Zet ${output} waar je dictaat moet komen.",
         "builtInPlaceholder": "De ingebouwde instructies worden gebruikt tot je je eigen schrijft",
         "useBuiltIn": "Ingebouwde gebruiken",
@@ -881,7 +882,7 @@
         "deleteAsk": "{{name}} verwijderen?"
       },
       "fail": {
-        "title": "Als Ghost Edit traag is of mislukt",
+        "title": "Als Nalezen traag is of mislukt",
         "waitUpTo": "Wacht maximaal",
         "seconds_one": "{{count}} seconde",
         "seconds_other": "{{count}} seconden",
@@ -892,8 +893,8 @@
         "type_nothing": "Niets typen"
       },
       "download": {
-        "title": "Een Ghost Edit-model downloaden?",
-        "body": "Ghost Edit draait op deze computer en heeft een model nodig. {{name}} is {{size}}."
+        "title": "Een Nalezen-model downloaden?",
+        "body": "Nalezen draait op deze computer en heeft een model nodig. {{name}} is {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Transcriberen…",
       "transcriptionFailed": "Transcriberen mislukt. Kies Opnieuw transcriberen om het nog eens te proberen.",
       "transcriptionFailedNoAudio": "Transcriptie mislukt en er is geen opname bewaard.",
+      "noAudioDetected": "Geen audio gedetecteerd",
+      "nothingHeard": "Er was niets herkenbaars te horen",
       "mediaFiles": "Audio en video",
       "fileUnsupported": "Kon geen audio lezen uit {{name}}.",
       "transcribeFailed": "Transcriptie mislukt. Probeer het opnieuw.",
@@ -1040,10 +1043,6 @@
         "months3": "3 maanden",
         "year1": "1 jaar"
       },
-      "alwaysOnMicrophone": {
-        "label": "Microfoon altijd aan",
-        "description": "Houdt de microfoon open zodat dicteren meteen begint. macOS toont de hele tijd de microfoonindicator."
-      },
       "clamshellMicrophone": {
         "title": "Clamshell-microfoon",
         "description": "Microfoon die gebruikt moet worden wanneer het laptopscherm gesloten is"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Introductie en updates",
         "sounds": "Geluiden",
-        "timing": "Typen en timing",
         "recording": "Opnemen",
         "keyboard": "Toetsenbord",
         "logs": "Logboeken"
@@ -1276,8 +1274,6 @@
         "title": "Getallen",
         "enabled": "Getallen als cijfers schrijven",
         "enabledHint": "twenty five wordt 25",
-        "smallAsWords": "Eén tot negen als woorden houden",
-        "smallAsWordsHint": "two things, maar 25 people",
         "ordinals": "Rangtelwoorden",
         "ordinalsHint": "twenty first wordt 21st",
         "money": "Geld",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four wordt 1984",
         "phoneNumbers": "Telefoonnummers",
         "phoneNumbersHint": "five five five one two three four wordt 555-1234",
-        "thousandsSeparator": "Duizendtalscheiding",
-        "thousandsSeparatorHint": "12,500 in plaats van 12500",
-        "roundLarge": "Miljoenen als woorden",
-        "roundLargeHint": "2 million in plaats van 2,000,000"
+        "styleTitle": "Stijl",
+        "spellOutUpTo": "Voluit schrijven tot",
+        "spellOutUpToHint": "Kleine losse getallen blijven woorden, zoals “two things”, maar “25 people”.",
+        "spellNever": "Nooit",
+        "spellNine": "Negen",
+        "spellTen": "Tien",
+        "spellHundred": "Honderd",
+        "numberStyle": "Getalstijl",
+        "numberStyleHint": "Hoe duizendtallen en decimalen worden geschreven. “Taal volgen” gebruikt de gebruikelijke stijl van de dicteertaal.",
+        "styleLanguage": "Taal volgen",
+        "off": "Uit",
+        "largeNumbers": "Grote getallen",
+        "largeNumbersHint": "Of miljoenen en miljarden als woorden of voluit worden geschreven.",
+        "digitsTitle": "Als cijfers schrijven",
+        "rulesTitle": "Je getalregels",
+        "ruleAdd": "Regel toevoegen",
+        "ruleDialogTitle": "Getalregel toevoegen",
+        "ruleSaidLabel": "Wanneer je zegt",
+        "ruleTypedLabel": "Typ",
+        "remove": "Verwijder",
+        "keepTitle": "Als woorden houden",
+        "keepNote": "De getallen in deze zinnen worden nooit cijfers.",
+        "keepAdd": "Zin toevoegen",
+        "keepRestore": "Ingebouwde zinnen herstellen",
+        "keepDialogTitle": "Zin toevoegen",
+        "keepLabel": "Zin",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Cijfers werken in het Engels, Deens, Nederlands, Frans, Duits, Italiaans, Portugees en Spaans. Tijden, jaartallen en telefoonnummers werken voorlopig alleen in het Engels."
       },
       "marks": {
         "title": "Gesproken leestekens",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Woordenboeksecties",
+        "words": "Woorden",
+        "numbers": "Getallen",
+        "punctuation": "Leestekens"
+      },
+      "cleanupTitle": "Spraak opschonen"
+    },
+    "recording": {
+      "listening": "Luisteren",
+      "instantStart": {
+        "label": "Direct starten",
+        "description": "De microfoon blijft klaarstaan zodat je eerste woord nooit wordt afgekapt. Gebruikt iets meer stroom."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Dit zijn experimenten. Ze kunnen veranderen of verdwijnen."
+    },
+    "moreOptions": {
+      "title": "Meer opties"
+    },
+    "restore": {
+      "button": "Standaardwaarden herstellen…",
+      "title": "Standaardwaarden herstellen?",
+      "body": "Deze instellingen gaan terug naar hun standaardwaarden:",
+      "cancel": "Annuleren",
+      "confirm": "Standaardwaarden herstellen",
+      "resetRow": "Standaardwaarde herstellen"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Tekst kon niet worden geplakt in de actieve applicatie.",
     "pasteBlockedElevatedTitle": "Kan niet plakken in admin-apps",
     "pasteBlockedElevated": "De actieve applicatie draait als administrator, dus Ghostwriter kan er niet in plakken. Je kunt de transcriptie kopiëren vanuit Geschiedenis.",
-    "postProcessFailedTitle": "Geplakt zonder Ghost Edit",
-    "postProcessFailed": "Ghost Edit was niet op tijd klaar of mislukte, dus het transcript is geplakt zoals het klonk.",
-    "filePostProcessFailedTitle": "Getranscribeerd zonder Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit was niet op tijd klaar of mislukte, dus het transcript is opgeslagen zoals het klonk.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit mislukt, niets getypt",
-    "cleanupEngineFailedTitle": "Ghost Edit-engine mislukt",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit overgeslagen, laadt",
+    "postProcessFailedTitle": "Geplakt zonder Nalezen",
+    "postProcessFailed": "Nalezen was niet op tijd klaar of mislukte, dus het transcript is geplakt zoals het klonk.",
+    "filePostProcessFailedTitle": "Getranscribeerd zonder Nalezen",
+    "filePostProcessFailed": "Nalezen was niet op tijd klaar of mislukte, dus het transcript is opgeslagen zoals het klonk.",
+    "cleanupFailedNothingTypedTitle": "Nalezen mislukt, niets getypt",
+    "cleanupEngineFailedTitle": "Nalezen-engine mislukt",
+    "cleanupSkippedDownloadingTitle": "Nalezen overgeslagen, laadt",
     "micTooQuietTitle": "Microfoon te zacht",
     "micClippingTitle": "Microfoon vervormt",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
     "transcriptionFailedTitle": "Transcriptie mislukt",
-    "cleanupSkippedPercent": "Ghost Edit overgeslagen, {{percent}}%"
+    "cleanupSkippedPercent": "Nalezen overgeslagen, {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} fout",
@@ -1448,7 +1502,7 @@
     "description": "Wijzig de taal van de Ghostwriter-interface"
   },
   "theme": {
-    "title": "Weergave",
+    "title": "Thema",
     "description": "Kies of Ghostwriter het systeemthema volgt of licht of donker blijft",
     "options": {
       "system": "Systeem",
@@ -1460,7 +1514,7 @@
     "transcribing": "Transcriberen…",
     "cancelling": "Annuleren…",
     "listening": "Luistert",
-    "processing": "Ghost Edit bezig…",
+    "processing": "Nalezen bezig…",
     "loadingModel": "Model laden…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Spraakmodel toevoegen vanaf Hugging Face",
-      "cleanup": "Ghost Edit-model toevoegen vanaf Hugging Face"
+      "cleanup": "Nalezen-model toevoegen vanaf Hugging Face"
     },
     "description": "Plak de link naar een model op Hugging Face. Ghostwriter controleert hem voordat er iets wordt gedownload.",
     "placeholder": "https://huggingface.co/owner/model",

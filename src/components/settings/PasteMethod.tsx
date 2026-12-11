@@ -78,6 +78,7 @@ export const PasteMethodSetting: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["paste_method"]}
         title={t("settings.advanced.pasteMethod.title")}
         description={
           osType === "macos"

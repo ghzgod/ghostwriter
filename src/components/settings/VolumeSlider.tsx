@@ -13,6 +13,7 @@ export const VolumeSlider: React.FC<{ disabled?: boolean }> = ({
 
   return (
     <Slider
+      settingKeys={["audio_feedback_volume"]}
       value={audioFeedbackVolume}
       onChange={(value: number) =>
         updateSetting("audio_feedback_volume", value)

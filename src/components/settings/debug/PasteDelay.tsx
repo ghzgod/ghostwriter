@@ -30,6 +30,7 @@ export const PasteDelay: React.FC<PasteDelayProps> = ({
 
   return (
     <Slider
+      settingKeys={[settingKey]}
       value={settings?.[settingKey] ?? 60}
       onChange={handleDelayChange}
       onReset={() => resetSetting(settingKey)}

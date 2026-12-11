@@ -27,8 +27,7 @@
     "home": "Начало на Ghostwriter",
     "general": "Общи",
     "models": "Модели",
-    "advanced": "Разширени",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Коректура",
     "history": "История",
     "files": "Transcribe files",
     "debug": "Отстраняване",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Текущ модел",
     "updateAvailable": "Налична е актуализация",
-    "updating": "Актуализиране…"
+    "updating": "Актуализиране…",
+    "recording": "Запис",
+    "typing": "Писане",
+    "appearance": "Външен вид",
+    "beta": "Бета"
   },
   "onboarding": {
     "customModelDescription": "Не се поддържа официално",
@@ -375,7 +378,9 @@
         "title": "Езици, на които говорите",
         "description": "Езиците, на които говорите. Ghostwriter ги използва, за да препоръчва модели.",
         "noMatch": "Няма език, който съвпада с „{{query}}“",
-        "weak": "Все още няма модел, който разпознава добре {{languages}}."
+        "weak": "Все още няма модел, който разпознава добре {{languages}}.",
+        "unsupported": "{{model}} не може да транскрибира този език. Изберете модел за него на страницата Модели.",
+        "unsupportedPicked": "{{model}} не може да транскрибира {{languages}}."
       },
       "shortcutActivation": {
         "title": "Как работи прекият път",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Захранване",
         "title": "Икономия на енергия",
-        "description": "Върши по-малко фонова работа, за да харчи диктуването по-малко заряд, без да забавя поставянето. На батерия живият преглед се обновява по-рядко, а микрофонът не остава отворен между диктовките. При заряд 20% или по-нисък, или при включен {{saver}}, живият преглед спира, Ghost Edit не се подготвя предварително, а диктовките под 15 думи пропускат Ghost Edit. „Винаги“ пести енергия дори при зареждане.",
+        "description": "Върши по-малко фонова работа, за да харчи диктуването по-малко заряд, без да забавя поставянето. На батерия живият преглед се обновява по-рядко, а микрофонът не остава отворен между диктовките. При заряд 20% или по-нисък, или при включен {{saver}}, живият преглед спира, Коректура не се подготвя предварително, а диктовките под 15 думи пропускат Коректура. „Винаги“ пести енергия дори при зареждане.",
         "options": {
           "auto": "Автоматично",
           "always": "Винаги",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Приложение",
-        "typing": "Писане",
-        "recording": "Запис",
-        "whileDictating": "На екрана",
-        "beta": "Бета"
+        "app": "Приложение"
       },
       "lazyStreamClose": {
         "label": "Дръж микрофона отворен между диктовките",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Премахване на думи паразити",
-        "description": "Премахва «ъъ», «ем» и повторени думи, дори когато Ghost Edit е изключен"
+        "description": "Премахва «ъъ», «ем» и повторени думи, дори когато Коректура е изключен"
       },
       "restartRemoval": {
         "title": "Премахване на повторните начала",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Използване на Ghost Edit",
+        "label": "Използване на Коректура",
         "description": "Премахва думите-пълнеж, прилага поправки като „петък, не, понеделник“ и коригира пунктуацията и числата"
       },
       "runsOn": {
-        "label": "Изпълнение на Ghost Edit на",
+        "label": "Изпълнение на Коректура на",
         "built_in": "Този компютър",
         "own_server": "Ваш собствен сървър",
         "provider": "Онлайн услуга"
       },
       "power": {
         "label": "Захранване",
-        "description": "Ghost Edit се пропуска при другия източник на захранване, а диктовката се поставя така, както е изречена",
+        "description": "Коректура се пропуска при другия източник на захранване, а диктовката се поставя така, както е изречена",
         "any": "Всяко захранване",
         "plugged_in": "Само при зареждане от мрежата",
         "battery": "Само на батерия"
       },
       "test": {
-        "label": "Тест на Ghost Edit",
-        "description": "Пуска Ghost Edit върху текста по-долу с тези настройки",
+        "label": "Тест на Коректура",
+        "description": "Пуска Коректура върху текста по-долу с тези настройки",
         "run": "Тест",
         "running": "Тестване",
         "passed": "Успешно",
@@ -826,16 +827,16 @@
         "reset": "Нулиране",
         "sample": "ами срещата е в петък не чакай в понеделник в в три часа",
         "reason": {
-          "noModel": "Няма изтеглен модел за Ghost Edit",
+          "noModel": "Няма изтеглен модел за Коректура",
           "downloading": "Моделът все още се изтегля, готово {{percent}}%",
-          "engineFailed": "Механизмът на Ghost Edit не стартира",
+          "engineFailed": "Механизмът на Коректура не стартира",
           "noText": "Моделът не върна текст",
-          "timedOut": "Ghost Edit изчерпа времето си",
+          "timedOut": "Коректура изчерпа времето си",
           "requestFailed": "Сървърът върна грешка"
         }
       },
       "models": {
-        "title": "Модели за Ghost Edit",
+        "title": "Модели за Коректура",
         "note": "Точността сравнява резултата на всеки модел с внимателна ръчна редакция, а скоростта показва колко бързо редактира типично диктуване. Оценките са от 10. Зеленото е 8 или повече, оранжевото от 4 до 7,9, червеното под 4.",
         "downloadFailed": "Изтеглянето спря. Проверете връзката си и опитайте отново.",
         "partial": "{{size}}, изтеглени {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Услуга",
         "provider": "Услуга",
-        "sent": "Всичко, което диктувате, се изпраща до {{name}} за Ghost Edit.",
-        "sentCustom": "Всичко, което диктувате, се изпраща на адреса по-горе за Ghost Edit.",
+        "sent": "Всичко, което диктувате, се изпраща до {{name}} за Коректура.",
+        "sentCustom": "Всичко, което диктувате, се изпраща на адреса по-горе за Коректура.",
         "keyPlaceholder": "Поставете ключа си"
       },
       "server": {
         "title": "Сървър",
         "keyPlaceholder": "По избор",
-        "sent": "Всичко, което диктувате, се изпраща до този сървър за Ghost Edit."
+        "sent": "Всичко, което диктувате, се изпраща до този сървър за Коректура."
       },
       "address": "Адрес",
       "speaks": "Формат на API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Нови инструкции",
         "name": "Име",
         "text": "Инструкции",
-        "textPlaceholder": "Кажете на Ghost Edit как да редактира диктуването ви",
+        "textPlaceholder": "Кажете на Коректура как да редактира диктуването ви",
         "tip": "Напишете ${output} там, където трябва да отиде диктовката ви.",
         "builtInPlaceholder": "Докато не напишете свои, се използват вградените инструкции",
         "useBuiltIn": "Използвай вградените",
@@ -881,7 +882,7 @@
         "deleteAsk": "Да се изтрие ли {{name}}?"
       },
       "fail": {
-        "title": "Ако Ghost Edit е бавен или се провали",
+        "title": "Ако Коректура е бавен или се провали",
         "waitUpTo": "Изчакване до",
         "seconds_one": "{{count}} секунда",
         "seconds_other": "{{count}} секунди",
@@ -892,8 +893,8 @@
         "type_nothing": "Не въвеждай нищо"
       },
       "download": {
-        "title": "Да се изтегли ли модел за Ghost Edit?",
-        "body": "Ghost Edit работи на този компютър и се нуждае от модел. {{name}} е {{size}}."
+        "title": "Да се изтегли ли модел за Коректура?",
+        "body": "Коректура работи на този компютър и се нуждае от модел. {{name}} е {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Транскрибиране…",
       "transcriptionFailed": "Транскрипцията не успя. Изберете Транскрибирай отново, за да опитате пак.",
       "transcriptionFailedNoAudio": "Транскрипцията неуспешна и не е запазен запис.",
+      "noAudioDetected": "Не е открит звук",
+      "nothingHeard": "Не беше чуто нищо разпознаваемо",
       "mediaFiles": "Аудио и видео",
       "fileUnsupported": "Не може да се прочете аудио от {{name}}.",
       "transcribeFailed": "Транскрипцията не бе успешна. Моля, опитайте отново.",
@@ -1040,10 +1043,6 @@
         "months3": "3 месеца",
         "year1": "1 година"
       },
-      "alwaysOnMicrophone": {
-        "label": "Постоянно активен микрофон",
-        "description": "Държи микрофона отворен, за да започва диктовката веднага. macOS показва индикатора на микрофона през цялото време."
-      },
       "clamshellMicrophone": {
         "title": "Микрофон при затворен капак",
         "description": "Микрофон за използване, когато капакът на лаптопа е затворен"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Начална настройка и актуализации",
         "sounds": "Звуци",
-        "timing": "Писане и време",
         "recording": "Запис",
         "keyboard": "Клавиатура",
         "logs": "Дневници"
@@ -1276,8 +1274,6 @@
         "title": "Числа",
         "enabled": "Писане на числата с цифри",
         "enabledHint": "twenty five става 25",
-        "smallAsWords": "Едно до девет като думи",
-        "smallAsWordsHint": "two things, но 25 people",
         "ordinals": "Редни числителни",
         "ordinalsHint": "twenty first става 21st",
         "money": "Пари",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four става 1984",
         "phoneNumbers": "Телефонни номера",
         "phoneNumbersHint": "five five five one two three four става 555-1234",
-        "thousandsSeparator": "Разделител за хиляди",
-        "thousandsSeparatorHint": "12,500 вместо 12500",
-        "roundLarge": "Милиони с думи",
-        "roundLargeHint": "2 million вместо 2,000,000"
+        "styleTitle": "Стил",
+        "spellOutUpTo": "Изписвай с думи до",
+        "spellOutUpToHint": "Малките самостоятелни числа остават думи, например „two things“, но „25 people“.",
+        "spellNever": "Никога",
+        "spellNine": "Девет",
+        "spellTen": "Десет",
+        "spellHundred": "Сто",
+        "numberStyle": "Стил на числата",
+        "numberStyleHint": "Как се пишат хилядите и десетичните дроби. „По езика“ използва обичайния стил на езика за диктуване.",
+        "styleLanguage": "По езика",
+        "off": "Изкл.",
+        "largeNumbers": "Големи числа",
+        "largeNumbersHint": "Дали милионите и милиардите се пишат с думи, или изцяло.",
+        "digitsTitle": "Пиши с цифри",
+        "rulesTitle": "Вашите правила за числа",
+        "ruleAdd": "Добави правило",
+        "ruleDialogTitle": "Добавяне на правило за число",
+        "ruleSaidLabel": "Когато кажете",
+        "ruleTypedLabel": "Напиши",
+        "remove": "Премахни",
+        "keepTitle": "Запази като думи",
+        "keepNote": "Числата в тези фрази никога не стават цифри.",
+        "keepAdd": "Добави фраза",
+        "keepRestore": "Върни вградените фрази",
+        "keepDialogTitle": "Добави фраза",
+        "keepLabel": "Фраза",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Цифрите работят на английски, датски, нидерландски, френски, немски, италиански, португалски и испански. Часовете, годините и телефонните номера засега работят само на английски."
       },
       "marks": {
         "title": "Изговорена пунктуация",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Раздели на речника",
+        "words": "Думи",
+        "numbers": "Числа",
+        "punctuation": "Пунктуация"
+      },
+      "cleanupTitle": "Изчистване на речта"
+    },
+    "recording": {
+      "listening": "Слушане",
+      "instantStart": {
+        "label": "Незабавен старт",
+        "description": "Микрофонът остава готов, така че първата дума никога да не се отрязва. Използва малко повече енергия."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Това са експерименти. Може да се променят или да изчезнат."
+    },
+    "moreOptions": {
+      "title": "Още опции"
+    },
+    "restore": {
+      "button": "Възстановяване на стандартните…",
+      "title": "Да се възстановят ли стандартните?",
+      "body": "Тези настройки ще се върнат към стандартните си стойности:",
+      "cancel": "Отказ",
+      "confirm": "Възстановяване на стандартните",
+      "resetRow": "Връщане към стандартното"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Текстът не можа да бъде поставен в активното приложение.",
     "pasteBlockedElevatedTitle": "Поставянето е блокирано",
     "pasteBlockedElevated": "Активното приложение работи като администратор, затова Ghostwriter не може да поставя в него. Можете да копирате транскрипцията от История.",
-    "postProcessFailedTitle": "Поставено без Ghost Edit",
-    "postProcessFailed": "Ghost Edit не приключи навреме или се провали, затова преписът е поставен както е чут.",
-    "filePostProcessFailedTitle": "Транскрибирано без Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit не приключи навреме или се провали, затова преписът е запазен както е чут.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit се провали, няма текст",
-    "cleanupEngineFailedTitle": "Ghost Edit: механизмът се провали",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit пропуснат, тегли се",
+    "postProcessFailedTitle": "Поставено без Коректура",
+    "postProcessFailed": "Коректура не приключи навреме или се провали, затова преписът е поставен както е чут.",
+    "filePostProcessFailedTitle": "Транскрибирано без Коректура",
+    "filePostProcessFailed": "Коректура не приключи навреме или се провали, затова преписът е запазен както е чут.",
+    "cleanupFailedNothingTypedTitle": "Коректура се провали, няма текст",
+    "cleanupEngineFailedTitle": "Коректура: механизмът се провали",
+    "cleanupSkippedDownloadingTitle": "Коректура пропуснат, тегли се",
     "micTooQuietTitle": "Микрофонът е твърде тих",
     "micClippingTitle": "Микрофонът изкривява звука",
     "fileTranscriptionFailedTitle": "Неуспешна транскрипция на файла",
     "transcriptionFailedTitle": "Неуспешна транскрипция",
-    "cleanupSkippedPercent": "Ghost Edit пропуснат: {{percent}}%"
+    "cleanupSkippedPercent": "Коректура пропуснат: {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} грешка",
@@ -1448,7 +1502,7 @@
     "description": "Промяна на езика на интерфейса на Ghostwriter"
   },
   "theme": {
-    "title": "Облик",
+    "title": "Тема",
     "description": "Изберете дали Ghostwriter да следва системната тема, или да остане светла или тъмна",
     "options": {
       "system": "Системна",
@@ -1460,7 +1514,7 @@
     "transcribing": "Транскрибиране…",
     "cancelling": "Отменяне…",
     "listening": "Слуша",
-    "processing": "Ghost Edit работи…",
+    "processing": "Коректура работи…",
     "loadingModel": "Зареждане на модела…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Добавяне на речеви модел от Hugging Face",
-      "cleanup": "Добавяне на модел Ghost Edit от Hugging Face"
+      "cleanup": "Добавяне на модел Коректура от Hugging Face"
     },
     "description": "Поставете връзка към модел в Hugging Face. Ghostwriter я проверява, преди да изтегли каквото и да е.",
     "placeholder": "https://huggingface.co/owner/model",

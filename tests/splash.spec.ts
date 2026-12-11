@@ -47,9 +47,9 @@ test.describe("splash page", () => {
     await mock(page);
     await page.goto("/");
     await expect(page.locator('p[title="Home"]')).toHaveCount(0);
-    // The brand, then General, History, Transcribe Files, Dictionary, Models,
-    // Ghost Edit, Advanced, About.
-    await expect(page.locator("nav.sidebar > button")).toHaveCount(9);
+    // The brand, then History, Transcribe Files, General, Recording, Models,
+    // Dictionary, Proofreading, Typing, Appearance, Beta, About.
+    await expect(page.locator("nav.sidebar > button")).toHaveCount(12);
   });
 
   test("other sections still open, and leaving drops the active state", async ({

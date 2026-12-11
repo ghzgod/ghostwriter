@@ -78,6 +78,7 @@ export const FIXED_CASING = new Set([
 
 /** Proper nouns that may be capitalized inside a sentence-case string. */
 const PROPER_NOUNS = new Set([
+  "Proofreading",
   "Ghostwriter",
   "Ghost",
   "Edit",
@@ -163,6 +164,13 @@ export const TITLE_PATTERNS: RegExp[] = [
 
 /** Title Case class, by exact key (buttons, row labels, group titles, dialog titles). */
 export const TITLE_KEYS = new Set<string>([
+  "settings.dictionary.cleanupTitle",
+  "settings.recording.listening",
+  "settings.appearance.ghostBar",
+  "settings.restore.button",
+  "settings.restore.cancel",
+  "settings.restore.confirm",
+  "settings.restore.resetRow",
   "settings.advanced.overlay.color.custom",
   "settings.general.appIcon.custom",
   "splash.wordsWritten",
@@ -368,8 +376,6 @@ export const TITLE_KEYS = new Set<string>([
   "settings.dictionary.closeMatchOff",
   "settings.dictionary.closeMatchWhenUnsure",
   "settings.dictionary.closeMatchAlways",
-  "settings.dictionary.namesByContext",
-  "settings.dictionary.marks.quote",
   "settings.advanced.restartRemoval.off",
   "settings.advanced.restartRemoval.careful",
   "settings.advanced.restartRemoval.thorough",
@@ -385,8 +391,27 @@ export const TITLE_KEYS = new Set<string>([
   "settings.dictionary.numbers.times",
   "settings.dictionary.numbers.years",
   "settings.dictionary.numbers.phoneNumbers",
-  "settings.dictionary.numbers.thousandsSeparator",
-  "settings.dictionary.numbers.roundLarge",
+  "settings.dictionary.numbers.styleTitle",
+  "settings.dictionary.numbers.spellNever",
+  "settings.dictionary.numbers.spellNine",
+  "settings.dictionary.numbers.spellTen",
+  "settings.dictionary.numbers.spellHundred",
+  "settings.dictionary.numbers.numberStyle",
+  "settings.dictionary.numbers.styleLanguage",
+  "settings.dictionary.numbers.off",
+  "settings.dictionary.numbers.largeNumbers",
+  "settings.dictionary.numbers.digitsTitle",
+  "settings.dictionary.numbers.rulesTitle",
+  "settings.dictionary.numbers.ruleAdd",
+  "settings.dictionary.numbers.ruleDialogTitle",
+  "settings.dictionary.numbers.ruleSaidLabel",
+  "settings.dictionary.numbers.ruleTypedLabel",
+  "settings.dictionary.numbers.remove",
+  "settings.dictionary.numbers.keepTitle",
+  "settings.dictionary.numbers.keepAdd",
+  "settings.dictionary.numbers.keepRestore",
+  "settings.dictionary.numbers.keepDialogTitle",
+  "settings.dictionary.numbers.keepLabel",
   "settings.dictionary.marks.remove",
   "settings.dictionary.marks.lineBreak",
   "settings.dictionary.marks.spacingBefore",
@@ -472,6 +497,9 @@ export const SENTENCE_KEYS = new Set<string>([
  * pop-up, button, menu item and title is Title Case.
  */
 export const SWITCH_KEYS = new Set<string>([
+  "settings.advanced.silence.cancelWhenNothingHeard.label",
+  "settings.advanced.silence.stopWhenSilent.label",
+  "settings.recording.instantStart.label",
   "settings.advanced.voiceActivityDetection.title",
   "settings.debug.pauseMediaWhileRecording.label",
   "settings.debug.muteWhileRecording.label",
@@ -488,8 +516,9 @@ export const SWITCH_KEYS = new Set<string>([
   "settings.dictionary.markReplaced",
   "settings.dictionary.learnEdits",
   "settings.dictionary.numbers.enabled",
-  "settings.dictionary.numbers.smallAsWords",
   "settings.dictionary.marks.say",
+  "settings.dictionary.marks.quote",
+  "settings.dictionary.namesByContext",
 ]);
 
 /** Sentence case class: the last key segment names hints, descriptions and the like. */
@@ -508,7 +537,7 @@ export const GROUP_KEY_PATTERNS: RegExp[] = [
   /\.(groups|sections)\.[^.]+$/,
   /\.heading$/,
   /Heading$/,
-  /^settings\.dictionary\.(askTitle|automatic|recent|numbers\.title|marks\.title)$/,
+  /^settings\.dictionary\.(askTitle|automatic|recent|numbers\.(title|styleTitle|digitsTitle|rulesTitle|keepTitle)|marks\.title)$/,
   /^settings\.sound\.soundsTitle$/,
   /^settings\.general\.speech$/,
   /^settings\.cleanup\.(models|service|server|fail|prompt)\.title$/,
@@ -522,6 +551,7 @@ export const DRAFT_EXEMPT_KEYS = new Set<string>([
   "settings.cleanup.test.sample",
   "settings.history.fixedNoteBefore",
   "settings.dictionary.numbers.phoneNumbersHint",
+  "settings.dictionary.numbers.ruleSaidPlaceholder",
 ]);
 
 export function flatten(

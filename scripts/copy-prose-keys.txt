@@ -292,6 +292,8 @@ settings.general.powerSaving.status.onBattery
 settings.general.powerSaving.status.pluggedIn
 settings.general.powerSaving.status.saving
 settings.general.preferredLanguages.noMatch
+settings.general.preferredLanguages.unsupported
+settings.general.preferredLanguages.unsupportedPicked
 settings.general.preferredLanguages.weak
 settings.general.shortcut.loading
 settings.general.shortcut.none
@@ -309,7 +311,9 @@ settings.history.fixedNoteLink
 settings.history.fixedWordTitle
 settings.history.loading
 settings.history.mediaFiles
+settings.history.noAudioDetected
 settings.history.noMatches
+settings.history.nothingHeard
 settings.history.readingFile
 settings.history.save
 settings.history.transcribeFailed
@@ -398,3 +402,6 @@ settings.about.softwareUpdate.failed
 settings.about.softwareUpdate.upToDate
 settings.about.softwareUpdate.auto
 settings.about.softwareUpdate.manual
+settings.dictionary.numbers.largeWords
+settings.dictionary.numbers.coverage
+settings.dictionary.numbers.spellOutUpTo

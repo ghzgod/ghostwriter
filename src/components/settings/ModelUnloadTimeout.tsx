@@ -1,7 +1,7 @@
 import React, { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSettings } from "../../hooks/useSettings";
-import { commands, type ModelUnloadTimeout } from "@/bindings";
+import { type ModelUnloadTimeout } from "@/bindings";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 
@@ -63,8 +63,7 @@ export const ModelUnloadTimeoutSetting: React.FC<SettingRowProps> = ({
     const newTimeout = event.target.value as ModelUnloadTimeout;
 
     try {
-      await commands.setModelUnloadTimeout(newTimeout);
-      updateSetting("model_unload_timeout", newTimeout);
+      await updateSetting("model_unload_timeout", newTimeout);
     } catch (error) {
       console.error("Failed to update model unload timeout:", error);
     }
@@ -78,6 +77,7 @@ export const ModelUnloadTimeoutSetting: React.FC<SettingRowProps> = ({
 
   return (
     <SettingContainer
+      settingKeys={["model_unload_timeout"]}
       title={t("settings.advanced.modelUnload.title")}
       description={t("settings.advanced.modelUnload.description")}
       descriptionMode={descriptionMode}

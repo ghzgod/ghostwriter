@@ -27,8 +27,7 @@
     "home": "Ghostwriter 主页",
     "general": "通用",
     "models": "模型",
-    "advanced": "高级",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "校对",
     "history": "历史记录",
     "files": "Transcribe files",
     "debug": "调试",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "当前模型",
     "updateAvailable": "有可用更新",
-    "updating": "正在更新…"
+    "updating": "正在更新…",
+    "recording": "录音",
+    "typing": "输入",
+    "appearance": "外观",
+    "beta": "测试版"
   },
   "onboarding": {
     "customModelDescription": "非官方支持",
@@ -375,7 +378,9 @@
         "title": "你使用的语言",
         "description": "您会说的语言。Ghostwriter 会据此推荐模型。",
         "noMatch": "没有与“{{query}}”匹配的语言",
-        "weak": "目前还没有模型能很好地识别{{languages}}。"
+        "weak": "目前还没有模型能很好地识别{{languages}}。",
+        "unsupported": "{{model}} 无法转写这种语言。请在“模型”页面为它选择一个模型。",
+        "unsupportedPicked": "{{model}} 无法转写{{languages}}。"
       },
       "shortcutActivation": {
         "title": "快捷键的工作方式",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "电源",
         "title": "省电",
-        "description": "减少后台工作，让听写更省电，也不会拖慢粘贴。使用电池时，实时预览的更新频率较低，听写之间也不会一直开着麦克风。电量在 20% 及以下，或“{{saver}}”开启时，实时预览会停止，Ghost Edit 不会提前预热，不足 15 个词的听写也会跳过 Ghost Edit。选择“始终”时，即使接通电源也会节省电量。",
+        "description": "减少后台工作，让听写更省电，也不会拖慢粘贴。使用电池时，实时预览的更新频率较低，听写之间也不会一直开着麦克风。电量在 20% 及以下，或“{{saver}}”开启时，实时预览会停止，校对 不会提前预热，不足 15 个词的听写也会跳过 校对。选择“始终”时，即使接通电源也会节省电量。",
         "options": {
           "auto": "自动",
           "always": "始终",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "应用",
-        "typing": "输入",
-        "recording": "录音",
-        "whileDictating": "屏幕显示",
-        "beta": "测试版"
+        "app": "应用"
       },
       "lazyStreamClose": {
         "label": "听写之间保持麦克风开启",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "移除语气词",
-        "description": "即使 Ghost Edit 已关闭，也会去掉嗯、呃和重复的词"
+        "description": "即使 校对 已关闭，也会去掉嗯、呃和重复的词"
       },
       "restartRemoval": {
         "title": "删除重说",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "使用 Ghost Edit",
+        "label": "使用 校对",
         "description": "去掉口头语，应用“周五，不，周一”这类更正，并修正标点和数字"
       },
       "runsOn": {
-        "label": "Ghost Edit 运行位置",
+        "label": "校对 运行位置",
         "built_in": "这台电脑",
         "own_server": "你自己的服务器",
         "provider": "在线服务"
       },
       "power": {
         "label": "电源",
-        "description": "使用另一种电源时会跳过 Ghost Edit，听写内容将按原话粘贴",
+        "description": "使用另一种电源时会跳过 校对，听写内容将按原话粘贴",
         "any": "任意电源",
         "plugged_in": "仅接通电源时",
         "battery": "仅使用电池时"
       },
       "test": {
-        "label": "测试 Ghost Edit",
-        "description": "用这些设置对下方文字运行 Ghost Edit",
+        "label": "测试 校对",
+        "description": "用这些设置对下方文字运行 校对",
         "run": "测试",
         "running": "正在测试",
         "passed": "通过",
@@ -826,16 +827,16 @@
         "reset": "重置",
         "sample": "呃 那个会议是星期五 不对 等一下 星期一 三点 三点",
         "reason": {
-          "noModel": "尚未下载 Ghost Edit 模型",
+          "noModel": "尚未下载 校对 模型",
           "downloading": "模型仍在下载，已完成 {{percent}}%",
-          "engineFailed": "Ghost Edit 引擎未能启动",
+          "engineFailed": "校对 引擎未能启动",
           "noText": "模型没有返回文本",
-          "timedOut": "Ghost Edit 已超时",
+          "timedOut": "校对 已超时",
           "requestFailed": "服务器返回了错误"
         }
       },
       "models": {
-        "title": "Ghost Edit 模型",
+        "title": "校对 模型",
         "note": "准确度将每个模型的输出与细致的人工编辑对比，速度则是编辑一段典型听写的快慢。分数满分为 10。绿色为 8 分及以上，橙色为 4 到 7.9，红色低于 4。",
         "downloadFailed": "下载已中断。请检查网络连接后重试。",
         "partial": "{{size}}，已下载 {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "服务",
         "provider": "服务",
-        "sent": "你听写的所有内容都会发送到 {{name}} 供 Ghost Edit 使用。",
-        "sentCustom": "你听写的所有内容都会发送到上方地址供 Ghost Edit 使用。",
+        "sent": "你听写的所有内容都会发送到 {{name}} 供 校对 使用。",
+        "sentCustom": "你听写的所有内容都会发送到上方地址供 校对 使用。",
         "keyPlaceholder": "粘贴你的密钥"
       },
       "server": {
         "title": "服务器",
         "keyPlaceholder": "可选",
-        "sent": "你听写的所有内容都会发送到此服务器供 Ghost Edit 使用。"
+        "sent": "你听写的所有内容都会发送到此服务器供 校对 使用。"
       },
       "address": "地址",
       "speaks": "接口格式",
@@ -873,7 +874,7 @@
         "newPlaceholder": "新指令",
         "name": "名称",
         "text": "指令",
-        "textPlaceholder": "告诉 Ghost Edit 如何编辑你的听写内容",
+        "textPlaceholder": "告诉 校对 如何编辑你的听写内容",
         "tip": "在听写文本应出现的位置写上 ${output}。",
         "builtInPlaceholder": "在你写出自己的指令之前，将使用内置指令",
         "useBuiltIn": "使用内置",
@@ -881,7 +882,7 @@
         "deleteAsk": "要删除 {{name}} 吗？"
       },
       "fail": {
-        "title": "如果 Ghost Edit 很慢或失败",
+        "title": "如果 校对 很慢或失败",
         "waitUpTo": "最长等待",
         "seconds_one": "{{count}} 秒",
         "seconds_other": "{{count}} 秒",
@@ -892,8 +893,8 @@
         "type_nothing": "什么都不输入"
       },
       "download": {
-        "title": "下载 Ghost Edit 模型？",
-        "body": "Ghost Edit 在这台电脑上运行，需要一个模型。{{name}} 大小为 {{size}}。"
+        "title": "下载 校对 模型？",
+        "body": "校对 在这台电脑上运行，需要一个模型。{{name}} 大小为 {{size}}。"
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "转录中…",
       "transcriptionFailed": "转录失败。选择“重新转录”即可重试。",
       "transcriptionFailedNoAudio": "转写失败,且没有保留录音。",
+      "noAudioDetected": "未检测到音频",
+      "nothingHeard": "没有听到可识别的内容",
       "mediaFiles": "音频和视频",
       "fileUnsupported": "无法读取 {{name}} 中的音频。",
       "transcribeFailed": "转录失败，请重试。",
@@ -1040,10 +1043,6 @@
         "months3": "3 个月",
         "year1": "1 年"
       },
-      "alwaysOnMicrophone": {
-        "label": "麦克风常开",
-        "description": "保持麦克风开启，使听写立即开始。macOS 会始终显示麦克风指示灯。"
-      },
       "clamshellMicrophone": {
         "title": "合盖麦克风",
         "description": "笔记本电脑盖子关闭时使用的麦克风"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "引导和更新",
         "sounds": "声音",
-        "timing": "输入和时序",
         "recording": "录音",
         "keyboard": "键盘",
         "logs": "日志"
@@ -1276,8 +1274,6 @@
         "title": "数字",
         "enabled": "将数字写成阿拉伯数字",
         "enabledHint": "twenty five 变成 25",
-        "smallAsWords": "一到九保留为文字",
-        "smallAsWordsHint": "two things, 但 25 people",
         "ordinals": "序数",
         "ordinalsHint": "twenty first 变成 21st",
         "money": "金额",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four 变成 1984",
         "phoneNumbers": "电话号码",
         "phoneNumbersHint": "five five five one two three four 变成 555-1234",
-        "thousandsSeparator": "千位分隔符",
-        "thousandsSeparatorHint": "12,500 而不是 12500",
-        "roundLarge": "百万用文字表示",
-        "roundLargeHint": "2 million 而不是 2,000,000"
+        "styleTitle": "样式",
+        "spellOutUpTo": "用文字书写的上限",
+        "spellOutUpToHint": "单独出现的小数字保持为文字，如 “two things”，但写作 “25 people”。",
+        "spellNever": "从不",
+        "spellNine": "9",
+        "spellTen": "10",
+        "spellHundred": "100",
+        "numberStyle": "数字样式",
+        "numberStyleHint": "千位和小数的写法。“跟随语言”使用听写语言的常见样式。",
+        "styleLanguage": "跟随语言",
+        "off": "关闭",
+        "largeNumbers": "大数字",
+        "largeNumbersHint": "百万和十亿用文字写还是写完整数字。",
+        "digitsTitle": "写成数字",
+        "rulesTitle": "你的数字规则",
+        "ruleAdd": "添加规则",
+        "ruleDialogTitle": "添加数字规则",
+        "ruleSaidLabel": "当你说",
+        "ruleTypedLabel": "输入",
+        "remove": "移除",
+        "keepTitle": "保持为文字",
+        "keepNote": "这些短语中的数字不会被转成数字。",
+        "keepAdd": "添加短语",
+        "keepRestore": "恢复内置短语",
+        "keepDialogTitle": "添加短语",
+        "keepLabel": "短语",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "数字可用于英语、丹麦语、荷兰语、法语、德语、意大利语、葡萄牙语和西班牙语。时间、年份和电话号码目前仅支持英语。"
       },
       "marks": {
         "title": "语音标点",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "词典分区",
+        "words": "词语",
+        "numbers": "数字",
+        "punctuation": "标点"
+      },
+      "cleanupTitle": "整理语音"
+    },
+    "recording": {
+      "listening": "聆听",
+      "instantStart": {
+        "label": "即时启动",
+        "description": "麦克风保持待命,首个字词不会被截断。耗电略多。"
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "这些是实验功能,可能会更改或移除。"
+    },
+    "moreOptions": {
+      "title": "更多选项"
+    },
+    "restore": {
+      "button": "恢复默认设置…",
+      "title": "恢复默认设置?",
+      "body": "这些设置将恢复为默认值:",
+      "cancel": "取消",
+      "confirm": "恢复默认设置",
+      "resetRow": "重置为默认值"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "无法将文本粘贴到当前活动的应用程序中。",
     "pasteBlockedElevatedTitle": "无法粘贴到管理员应用",
     "pasteBlockedElevated": "当前活动的应用程序以管理员身份运行，因此 Ghostwriter 无法粘贴到其中。可以从历史记录中复制转录内容。",
-    "postProcessFailedTitle": "未经 Ghost Edit 粘贴",
-    "postProcessFailed": "Ghost Edit 未及时完成或失败，因此转录文本已按原样粘贴。",
-    "filePostProcessFailedTitle": "未经 Ghost Edit 转录",
-    "filePostProcessFailed": "Ghost Edit 未及时完成或失败，因此转录文本已按原样保存。",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit 失败，未输入任何内容",
-    "cleanupEngineFailedTitle": "Ghost Edit 引擎失败",
-    "cleanupSkippedDownloadingTitle": "已跳过 Ghost Edit，模型下载中",
+    "postProcessFailedTitle": "未经 校对 粘贴",
+    "postProcessFailed": "校对 未及时完成或失败，因此转录文本已按原样粘贴。",
+    "filePostProcessFailedTitle": "未经 校对 转录",
+    "filePostProcessFailed": "校对 未及时完成或失败，因此转录文本已按原样保存。",
+    "cleanupFailedNothingTypedTitle": "校对 失败，未输入任何内容",
+    "cleanupEngineFailedTitle": "校对 引擎失败",
+    "cleanupSkippedDownloadingTitle": "已跳过 校对，模型下载中",
     "micTooQuietTitle": "麦克风音量过低",
     "micClippingTitle": "麦克风声音失真",
     "fileTranscriptionFailedTitle": "文件转录失败",
     "transcriptionFailedTitle": "转录失败",
-    "cleanupSkippedPercent": "已跳过 Ghost Edit：已下载 {{percent}}%"
+    "cleanupSkippedPercent": "已跳过 校对：已下载 {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} 个错误",
@@ -1448,7 +1502,7 @@
     "description": "更改 Ghostwriter 界面的语言"
   },
   "theme": {
-    "title": "外观",
+    "title": "主题",
     "description": "选择 Ghostwriter 跟随系统主题，还是保持浅色或深色",
     "options": {
       "system": "跟随系统",
@@ -1460,7 +1514,7 @@
     "transcribing": "正在转录…",
     "cancelling": "正在取消…",
     "listening": "正在聆听",
-    "processing": "Ghost Edit 进行中…",
+    "processing": "校对 进行中…",
     "loadingModel": "正在加载模型…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "从 Hugging Face 添加语音模型",
-      "cleanup": "从 Hugging Face 添加 Ghost Edit 模型"
+      "cleanup": "从 Hugging Face 添加 校对 模型"
     },
     "description": "粘贴 Hugging Face 上模型的链接。下载前，Ghostwriter 会先检查。",
     "placeholder": "https://huggingface.co/owner/model",

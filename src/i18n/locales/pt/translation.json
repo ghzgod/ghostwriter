@@ -27,8 +27,7 @@
     "home": "Início do Ghostwriter",
     "general": "Geral",
     "models": "Modelos",
-    "advanced": "Avançado",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Revisão",
     "history": "Histórico",
     "files": "Transcribe files",
     "debug": "Depuração",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Modelo atual",
     "updateAvailable": "Atualização disponível",
-    "updating": "Atualizando…"
+    "updating": "Atualizando…",
+    "recording": "Gravação",
+    "typing": "Digitação",
+    "appearance": "Aparência",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Não suportado oficialmente",
@@ -375,7 +378,9 @@
         "title": "Idiomas que você fala",
         "description": "Os idiomas que você fala. O Ghostwriter os usa para recomendar modelos.",
         "noMatch": "Nenhum idioma corresponde a “{{query}}”",
-        "weak": "Nenhum modelo reconhece bem {{languages}} ainda."
+        "weak": "Nenhum modelo reconhece bem {{languages}} ainda.",
+        "unsupported": "{{model}} não consegue transcrever este idioma. Escolha um modelo para ele na página Modelos.",
+        "unsupportedPicked": "{{model}} não consegue transcrever {{languages}}."
       },
       "shortcutActivation": {
         "title": "Como o atalho funciona",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Economia de energia",
-        "description": "Faz menos trabalho em segundo plano para que o ditado gaste menos bateria, sem deixar a colagem mais lenta. Na bateria, a prévia ao vivo é atualizada com menos frequência e o microfone não fica aberto entre os ditados. Com 20% de carga ou menos, ou com {{saver}} ativado, a prévia ao vivo é interrompida, o Ghost Edit não é aquecido com antecedência e os ditados com menos de 15 palavras pulam o Ghost Edit. Sempre economiza energia mesmo com o cabo conectado.",
+        "description": "Faz menos trabalho em segundo plano para que o ditado gaste menos bateria, sem deixar a colagem mais lenta. Na bateria, a prévia ao vivo é atualizada com menos frequência e o microfone não fica aberto entre os ditados. Com 20% de carga ou menos, ou com {{saver}} ativado, a prévia ao vivo é interrompida, o Revisão não é aquecido com antecedência e os ditados com menos de 15 palavras pulam o Revisão. Sempre economiza energia mesmo com o cabo conectado.",
         "options": {
           "auto": "Automático",
           "always": "Sempre",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Aplicativo",
-        "typing": "Digitação",
-        "recording": "Gravação",
-        "whileDictating": "Na tela",
-        "beta": "Beta"
+        "app": "Aplicativo"
       },
       "lazyStreamClose": {
         "label": "Manter o microfone aberto entre ditados",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Remover palavras de preenchimento",
-        "description": "Remove hum, é e palavras repetidas, mesmo com o Ghost Edit desligado"
+        "description": "Remove hum, é e palavras repetidas, mesmo com o Revisão desligado"
       },
       "restartRemoval": {
         "title": "Remover recomeços",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Usar o Ghost Edit",
+        "label": "Usar o Revisão",
         "description": "Remove palavras de preenchimento, aplica correções como “sexta, não, segunda” e corrige pontuação e números"
       },
       "runsOn": {
-        "label": "Executar o Ghost Edit em",
+        "label": "Executar o Revisão em",
         "built_in": "Este computador",
         "own_server": "Seu próprio servidor",
         "provider": "Serviço online"
       },
       "power": {
         "label": "Fonte de energia",
-        "description": "O Ghost Edit é ignorado na outra fonte de energia e o seu ditado é colado como foi falado",
+        "description": "O Revisão é ignorado na outra fonte de energia e o seu ditado é colado como foi falado",
         "any": "Qualquer energia",
         "plugged_in": "Só na tomada",
         "battery": "Só na bateria"
       },
       "test": {
-        "label": "Testar o Ghost Edit",
-        "description": "Executa o Ghost Edit no texto abaixo com estas configurações",
+        "label": "Testar o Revisão",
+        "description": "Executa o Revisão no texto abaixo com estas configurações",
         "run": "Testar",
         "running": "Testando",
         "passed": "Aprovado",
@@ -826,16 +827,16 @@
         "reset": "Redefinir",
         "sample": "hum então a reunião é na sexta não espera na segunda às às três",
         "reason": {
-          "noModel": "Nenhum modelo do Ghost Edit foi baixado",
+          "noModel": "Nenhum modelo do Revisão foi baixado",
           "downloading": "O modelo ainda está sendo baixado, {{percent}}% concluído",
-          "engineFailed": "O motor do Ghost Edit não iniciou",
+          "engineFailed": "O motor do Revisão não iniciou",
           "noText": "O modelo não devolveu texto",
-          "timedOut": "O Ghost Edit ficou sem tempo",
+          "timedOut": "O Revisão ficou sem tempo",
           "requestFailed": "O servidor devolveu um erro"
         }
       },
       "models": {
-        "title": "Modelos do Ghost Edit",
+        "title": "Modelos do Revisão",
         "note": "A precisão compara a saída de cada modelo com uma edição manual cuidadosa, e a velocidade mostra a rapidez com que ele edita um ditado típico. As notas vão até 10. Verde é 8 ou mais, laranja de 4 a 7,9 e vermelho abaixo de 4.",
         "downloadFailed": "O download parou. Verifique sua conexão e tente de novo.",
         "partial": "{{size}}, {{percent}}% baixado",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Serviço",
         "provider": "Serviço",
-        "sent": "Tudo o que você dita é enviado para {{name}} para o Ghost Edit.",
-        "sentCustom": "Tudo o que você dita é enviado para o endereço acima para o Ghost Edit.",
+        "sent": "Tudo o que você dita é enviado para {{name}} para o Revisão.",
+        "sentCustom": "Tudo o que você dita é enviado para o endereço acima para o Revisão.",
         "keyPlaceholder": "Cole sua chave"
       },
       "server": {
         "title": "Servidor",
         "keyPlaceholder": "Opcional",
-        "sent": "Tudo o que você dita é enviado para este servidor para o Ghost Edit."
+        "sent": "Tudo o que você dita é enviado para este servidor para o Revisão."
       },
       "address": "Endereço",
       "speaks": "Formato da API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Novas instruções",
         "name": "Nome",
         "text": "Instruções",
-        "textPlaceholder": "Diga ao Ghost Edit como editar o seu ditado",
+        "textPlaceholder": "Diga ao Revisão como editar o seu ditado",
         "tip": "Coloque ${output} onde o seu ditado deve entrar.",
         "builtInPlaceholder": "As instruções integradas são usadas até você escrever as suas",
         "useBuiltIn": "Usar integradas",
@@ -881,7 +882,7 @@
         "deleteAsk": "Excluir {{name}}?"
       },
       "fail": {
-        "title": "Se o Ghost Edit estiver lento ou falhar",
+        "title": "Se o Revisão estiver lento ou falhar",
         "waitUpTo": "Esperar até",
         "seconds_one": "{{count}} segundo",
         "seconds_other": "{{count}} segundos",
@@ -892,8 +893,8 @@
         "type_nothing": "Não digitar nada"
       },
       "download": {
-        "title": "Baixar um modelo do Ghost Edit?",
-        "body": "O Ghost Edit roda neste computador e precisa de um modelo. {{name}} tem {{size}}."
+        "title": "Baixar um modelo do Revisão?",
+        "body": "O Revisão roda neste computador e precisa de um modelo. {{name}} tem {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Transcrevendo…",
       "transcriptionFailed": "A transcrição falhou. Escolha Transcrever de novo para tentar outra vez.",
       "transcriptionFailedNoAudio": "A transcrição falhou e nenhuma gravação foi mantida.",
+      "noAudioDetected": "Nenhum áudio detectado",
+      "nothingHeard": "Nada reconhecível foi ouvido",
       "mediaFiles": "Áudio e vídeo",
       "fileUnsupported": "Não foi possível ler o áudio de {{name}}.",
       "transcribeFailed": "A transcrição falhou. Tente novamente.",
@@ -1040,10 +1043,6 @@
         "months3": "3 meses",
         "year1": "1 ano"
       },
-      "alwaysOnMicrophone": {
-        "label": "Microfone Sempre Ativo",
-        "description": "Mantém o microfone aberto para o ditado começar na hora. O macOS mostra o indicador do microfone o tempo todo."
-      },
       "clamshellMicrophone": {
         "title": "Microfone em Modo Fechado",
         "description": "Microfone a usar quando a tampa do laptop está fechada"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Introdução e atualizações",
         "sounds": "Sons",
-        "timing": "Digitação e tempos",
         "recording": "Gravação",
         "keyboard": "Teclado",
         "logs": "Registros"
@@ -1276,8 +1274,6 @@
         "title": "Números",
         "enabled": "Escrever números como dígitos",
         "enabledHint": "twenty five vira 25",
-        "smallAsWords": "Manter de um a nove por extenso",
-        "smallAsWordsHint": "two things, mas 25 people",
         "ordinals": "Ordinais",
         "ordinalsHint": "twenty first vira 21st",
         "money": "Dinheiro",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four vira 1984",
         "phoneNumbers": "Números de telefone",
         "phoneNumbersHint": "five five five one two three four vira 555-1234",
-        "thousandsSeparator": "Separador de milhares",
-        "thousandsSeparatorHint": "12,500 em vez de 12500",
-        "roundLarge": "Milhões por extenso",
-        "roundLargeHint": "2 million em vez de 2,000,000"
+        "styleTitle": "Estilo",
+        "spellOutUpTo": "Escrever por extenso até",
+        "spellOutUpToHint": "Números pequenos isolados ficam em palavras, como “two things”, mas “25 people”.",
+        "spellNever": "Nunca",
+        "spellNine": "Nove",
+        "spellTen": "Dez",
+        "spellHundred": "Cem",
+        "numberStyle": "Estilo dos números",
+        "numberStyleHint": "Como milhares e decimais são escritos. “Seguir o idioma” usa o estilo habitual do idioma do ditado.",
+        "styleLanguage": "Seguir o idioma",
+        "off": "Desligado",
+        "largeNumbers": "Números grandes",
+        "largeNumbersHint": "Se milhões e bilhões são escritos em palavras ou por inteiro.",
+        "digitsTitle": "Escrever em dígitos",
+        "rulesTitle": "Suas regras de números",
+        "ruleAdd": "Adicionar regra",
+        "ruleDialogTitle": "Adicionar regra de número",
+        "ruleSaidLabel": "Quando você disser",
+        "ruleTypedLabel": "Escrever",
+        "remove": "Remover",
+        "keepTitle": "Manter como palavras",
+        "keepNote": "Os números destas frases nunca viram dígitos.",
+        "keepAdd": "Adicionar frase",
+        "keepRestore": "Restaurar frases integradas",
+        "keepDialogTitle": "Adicionar frase",
+        "keepLabel": "Frase",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Os dígitos funcionam em inglês, dinamarquês, holandês, francês, alemão, italiano, português e espanhol. Horas, anos e telefones só funcionam em inglês por enquanto."
       },
       "marks": {
         "title": "Pontuação falada",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Seções do dicionário",
+        "words": "Palavras",
+        "numbers": "Números",
+        "punctuation": "Pontuação"
+      },
+      "cleanupTitle": "Limpar a fala"
+    },
+    "recording": {
+      "listening": "Escuta",
+      "instantStart": {
+        "label": "Início instantâneo",
+        "description": "O microfone fica pronto para que a primeira palavra nunca seja cortada. Usa um pouco mais de energia."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "São experimentos. Podem mudar ou desaparecer."
+    },
+    "moreOptions": {
+      "title": "Mais opções"
+    },
+    "restore": {
+      "button": "Restaurar padrões…",
+      "title": "Restaurar padrões?",
+      "body": "Estas configurações voltarão aos valores padrão:",
+      "cancel": "Cancelar",
+      "confirm": "Restaurar padrões",
+      "resetRow": "Restaurar o padrão"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Não foi possível colar o texto no aplicativo ativo.",
     "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
     "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o Ghostwriter não consegue colar nele. Você pode copiar a transcrição do Histórico.",
-    "postProcessFailedTitle": "Colado sem o Ghost Edit",
-    "postProcessFailed": "O Ghost Edit não terminou a tempo ou falhou, então a transcrição foi colada como foi ouvida.",
-    "filePostProcessFailedTitle": "Transcrito sem o Ghost Edit",
-    "filePostProcessFailed": "O Ghost Edit não terminou a tempo ou falhou, então a transcrição foi salva como foi ouvida.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit falhou, nada digitado",
-    "cleanupEngineFailedTitle": "Falha no motor do Ghost Edit",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit ignorado, baixando",
+    "postProcessFailedTitle": "Colado sem o Revisão",
+    "postProcessFailed": "O Revisão não terminou a tempo ou falhou, então a transcrição foi colada como foi ouvida.",
+    "filePostProcessFailedTitle": "Transcrito sem o Revisão",
+    "filePostProcessFailed": "O Revisão não terminou a tempo ou falhou, então a transcrição foi salva como foi ouvida.",
+    "cleanupFailedNothingTypedTitle": "Revisão falhou, nada digitado",
+    "cleanupEngineFailedTitle": "Falha no motor do Revisão",
+    "cleanupSkippedDownloadingTitle": "Revisão ignorado, baixando",
     "micTooQuietTitle": "Microfone muito baixo",
     "micClippingTitle": "Microfone distorcendo",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
     "transcriptionFailedTitle": "Falha na transcrição",
-    "cleanupSkippedPercent": "Ghost Edit ignorado: {{percent}}% baixado"
+    "cleanupSkippedPercent": "Revisão ignorado: {{percent}}% baixado"
   },
   "notices": {
     "errorOne": "{{n}} erro",
@@ -1448,7 +1502,7 @@
     "description": "Alterar o idioma da interface do Ghostwriter"
   },
   "theme": {
-    "title": "Aparência",
+    "title": "Tema",
     "description": "Escolha se o Ghostwriter segue o tema do sistema ou permanece claro ou escuro",
     "options": {
       "system": "Sistema",
@@ -1460,7 +1514,7 @@
     "transcribing": "Transcrevendo…",
     "cancelling": "Cancelando…",
     "listening": "Ouvindo",
-    "processing": "Ghost Edit em andamento…",
+    "processing": "Revisão em andamento…",
     "loadingModel": "Carregando modelo…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Adicionar modelo de fala do Hugging Face",
-      "cleanup": "Adicionar modelo do Ghost Edit do Hugging Face"
+      "cleanup": "Adicionar modelo do Revisão do Hugging Face"
     },
     "description": "Cole o link de um modelo no Hugging Face. O Ghostwriter verifica o link antes de baixar qualquer coisa.",
     "placeholder": "https://huggingface.co/owner/model",

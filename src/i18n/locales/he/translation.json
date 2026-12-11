@@ -27,8 +27,7 @@
     "home": "דף הבית של Ghostwriter",
     "general": "כללי",
     "models": "מודלים",
-    "advanced": "מתקדם",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "הגהה",
     "history": "היסטוריה",
     "files": "Transcribe files",
     "debug": "ניפוי שגיאות",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "המודל הנוכחי",
     "updateAvailable": "עדכון זמין",
-    "updating": "מעדכן…"
+    "updating": "מעדכן…",
+    "recording": "הקלטה",
+    "typing": "הקלדה",
+    "appearance": "מראה",
+    "beta": "בטא"
   },
   "onboarding": {
     "customModelDescription": "לא נתמך באופן רשמי",
@@ -375,7 +378,9 @@
         "title": "שפות שאתה מדבר",
         "description": "השפות שאתה מדבר. Ghostwriter משתמש בהן כדי להמליץ על מודלים.",
         "noMatch": "אין שפה שתואמת ל„{{query}}”",
-        "weak": "עדיין אין מודל שמזהה היטב את {{languages}}."
+        "weak": "עדיין אין מודל שמזהה היטב את {{languages}}.",
+        "unsupported": "{{model}} לא יכול לתמלל שפה זו. בחרו לה מודל בעמוד המודלים.",
+        "unsupportedPicked": "{{model}} לא יכול לתמלל {{languages}}."
       },
       "shortcutActivation": {
         "title": "איך קיצור הדרך עובד",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "צריכת חשמל",
         "title": "חיסכון באנרגיה",
-        "description": "מבצע פחות עבודת רקע כדי שהכתבה תצרוך פחות סוללה, בלי להאט את ההדבקה. בעבודה על סוללה, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה יותר והמיקרופון לא נשאר פתוח בין הכתבות. בטעינה של 20% ומטה, או כש{{saver}} פועל, התצוגה המקדימה החיה נעצרת, Ghost Edit לא מוכן מראש, והכתבות של פחות מ-15 מילים מדלגות על Ghost Edit. האפשרות ״תמיד״ חוסכת אנרגיה גם כשהמחשב מחובר לחשמל.",
+        "description": "מבצע פחות עבודת רקע כדי שהכתבה תצרוך פחות סוללה, בלי להאט את ההדבקה. בעבודה על סוללה, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה יותר והמיקרופון לא נשאר פתוח בין הכתבות. בטעינה של 20% ומטה, או כש{{saver}} פועל, התצוגה המקדימה החיה נעצרת, הגהה לא מוכן מראש, והכתבות של פחות מ-15 מילים מדלגות על הגהה. האפשרות ״תמיד״ חוסכת אנרגיה גם כשהמחשב מחובר לחשמל.",
         "options": {
           "auto": "אוטומטי",
           "always": "תמיד",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "אפליקציה",
-        "typing": "הקלדה",
-        "recording": "הקלטה",
-        "whileDictating": "על המסך",
-        "beta": "בטא"
+        "app": "אפליקציה"
       },
       "lazyStreamClose": {
         "label": "להשאיר את המיקרופון פתוח בין הכתבות",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "הסרת מילות מילוי",
-        "description": "מסיר אממ, אה וחזרות על מילים, גם כש-Ghost Edit כבוי"
+        "description": "מסיר אממ, אה וחזרות על מילים, גם כש-הגהה כבוי"
       },
       "restartRemoval": {
         "title": "הסרת התחלות חוזרות",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "שימוש ב-Ghost Edit",
+        "label": "שימוש ב-הגהה",
         "description": "מסיר מילות מילוי, מיישם תיקונים כמו ״שישי, לא, שני״ ומתקן פיסוק ומספרים"
       },
       "runsOn": {
-        "label": "הרצת Ghost Edit על",
+        "label": "הרצת הגהה על",
         "built_in": "המחשב הזה",
         "own_server": "השרת שלך",
         "provider": "שירות מקוון"
       },
       "power": {
         "label": "מקור חשמל",
-        "description": "Ghost Edit מדולג במקור החשמל השני, וההכתבה שלך מודבקת כפי שנאמרה",
+        "description": "הגהה מדולג במקור החשמל השני, וההכתבה שלך מודבקת כפי שנאמרה",
         "any": "כל מקור חשמל",
         "plugged_in": "רק כשמחובר לחשמל",
         "battery": "רק על סוללה"
       },
       "test": {
-        "label": "בדיקת Ghost Edit",
-        "description": "מריץ את Ghost Edit על הטקסט שלמטה עם ההגדרות האלה",
+        "label": "בדיקת הגהה",
+        "description": "מריץ את הגהה על הטקסט שלמטה עם ההגדרות האלה",
         "run": "בדיקה",
         "running": "בודק",
         "passed": "עבר",
@@ -826,16 +827,16 @@
         "reset": "איפוס",
         "sample": "אה אז הפגישה ביום שישי לא רגע ביום שני בשעה שלוש שלוש",
         "reason": {
-          "noModel": "לא הורד מודל של Ghost Edit",
+          "noModel": "לא הורד מודל של הגהה",
           "downloading": "המודל עדיין בהורדה, {{percent}}% הושלמו",
-          "engineFailed": "המנוע של Ghost Edit לא הופעל",
+          "engineFailed": "המנוע של הגהה לא הופעל",
           "noText": "המודל לא החזיר טקסט",
-          "timedOut": "הזמן של Ghost Edit נגמר",
+          "timedOut": "הזמן של הגהה נגמר",
           "requestFailed": "השרת החזיר שגיאה"
         }
       },
       "models": {
-        "title": "מודלים של Ghost Edit",
+        "title": "מודלים של הגהה",
         "note": "הדיוק משווה את הפלט של כל מודל לעריכה ידנית קפדנית, והמהירות היא כמה מהר הוא עורך הכתבה טיפוסית. הציונים הם מתוך 10. ירוק הוא 8 ומעלה, כתום 4 עד 7.9, אדום מתחת ל-4.",
         "downloadFailed": "ההורדה נעצרה. בדוק את החיבור ונסה שוב.",
         "partial": "{{size}}, {{percent}}% הורדו",
@@ -845,14 +846,14 @@
       "service": {
         "title": "שירות",
         "provider": "שירות",
-        "sent": "כל מה שמוכתב נשלח אל {{name}} עבור Ghost Edit.",
-        "sentCustom": "כל מה שמוכתב נשלח אל הכתובת שלמעלה עבור Ghost Edit.",
+        "sent": "כל מה שמוכתב נשלח אל {{name}} עבור הגהה.",
+        "sentCustom": "כל מה שמוכתב נשלח אל הכתובת שלמעלה עבור הגהה.",
         "keyPlaceholder": "הדבק את המפתח שלך"
       },
       "server": {
         "title": "שרת",
         "keyPlaceholder": "אופציונלי",
-        "sent": "כל מה שמוכתב נשלח אל השרת הזה עבור Ghost Edit."
+        "sent": "כל מה שמוכתב נשלח אל השרת הזה עבור הגהה."
       },
       "address": "כתובת",
       "speaks": "פורמט API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "הוראות חדשות",
         "name": "שם",
         "text": "הוראות",
-        "textPlaceholder": "ספרו ל-Ghost Edit איך לערוך את ההכתבה שלכם",
+        "textPlaceholder": "ספרו ל-הגהה איך לערוך את ההכתבה שלכם",
         "tip": "כתוב ${output} במקום שבו ההכתבה שלך צריכה להופיע.",
         "builtInPlaceholder": "ההוראות המובנות בשימוש עד שתכתוב הוראות משלך",
         "useBuiltIn": "השתמש במובנות",
@@ -881,7 +882,7 @@
         "deleteAsk": "למחוק את {{name}}?"
       },
       "fail": {
-        "title": "אם Ghost Edit איטי או נכשל",
+        "title": "אם הגהה איטי או נכשל",
         "waitUpTo": "המתנה של עד",
         "seconds_one": "שנייה {{count}}",
         "seconds_other": "{{count}} שניות",
@@ -892,8 +893,8 @@
         "type_nothing": "אל תקליד דבר"
       },
       "download": {
-        "title": "להוריד מודל של Ghost Edit?",
-        "body": "Ghost Edit פועל במחשב הזה וצריך מודל. {{name}} הוא בגודל {{size}}."
+        "title": "להוריד מודל של הגהה?",
+        "body": "הגהה פועל במחשב הזה וצריך מודל. {{name}} הוא בגודל {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "מתמלל…",
       "transcriptionFailed": "התמלול נכשל. בחר ״תמלל מחדש״ כדי לנסות שוב.",
       "transcriptionFailedNoAudio": "התמלול נכשל ולא נשמרה הקלטה.",
+      "noAudioDetected": "לא זוהה שמע",
+      "nothingHeard": "לא נשמע דבר שניתן לזהות",
       "mediaFiles": "שמע ווידאו",
       "fileUnsupported": "לא ניתן לקרוא שמע מ-{{name}}.",
       "transcribeFailed": "התמלול נכשל. נסו שוב.",
@@ -1040,10 +1043,6 @@
         "months3": "3 חודשים",
         "year1": "שנה אחת"
       },
-      "alwaysOnMicrophone": {
-        "label": "מיקרופון תמיד פעיל",
-        "description": "משאיר את המיקרופון פתוח כדי שההכתבה תתחיל מיד. macOS מציג את חיווי המיקרופון כל הזמן."
-      },
       "clamshellMicrophone": {
         "title": "מיקרופון במצב clamshell",
         "description": "המיקרופון שישמש כשהמחשב הנייד סגור"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "הפעלה ראשונה ועדכונים",
         "sounds": "צלילים",
-        "timing": "הקלדה ותזמון",
         "recording": "הקלטה",
         "keyboard": "מקלדת",
         "logs": "יומנים"
@@ -1276,8 +1274,6 @@
         "title": "מספרים",
         "enabled": "כתיבת מספרים כספרות",
         "enabledHint": "twenty five הופך ל 25",
-        "smallAsWords": "השארת אחד עד תשע במילים",
-        "smallAsWordsHint": "two things, אבל 25 people",
         "ordinals": "מספרים סודרים",
         "ordinalsHint": "twenty first הופך ל 21st",
         "money": "כסף",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four הופך ל 1984",
         "phoneNumbers": "מספרי טלפון",
         "phoneNumbersHint": "five five five one two three four הופך ל 555-1234",
-        "thousandsSeparator": "מפריד אלפים",
-        "thousandsSeparatorHint": "12,500 במקום 12500",
-        "roundLarge": "מיליונים במילים",
-        "roundLargeHint": "2 million במקום 2,000,000"
+        "styleTitle": "סגנון",
+        "spellOutUpTo": "כתיבה במילים עד",
+        "spellOutUpToHint": "מספרים קטנים העומדים לבדם נשארים מילים, כמו “two things”, אבל “25 people”.",
+        "spellNever": "אף פעם",
+        "spellNine": "תשע",
+        "spellTen": "עשר",
+        "spellHundred": "מאה",
+        "numberStyle": "סגנון מספרים",
+        "numberStyleHint": "איך נכתבים אלפים ושברים עשרוניים. “לפי השפה” משתמש בסגנון הרגיל של שפת ההכתבה.",
+        "styleLanguage": "לפי השפה",
+        "off": "כבוי",
+        "largeNumbers": "מספרים גדולים",
+        "largeNumbersHint": "האם מיליונים ומיליארדים נכתבים במילים או במלואם.",
+        "digitsTitle": "כתיבה כספרות",
+        "rulesTitle": "כללי המספרים שלך",
+        "ruleAdd": "הוספת כלל",
+        "ruleDialogTitle": "הוספת כלל מספר",
+        "ruleSaidLabel": "כשאתה אומר",
+        "ruleTypedLabel": "הקלד",
+        "remove": "הסרה",
+        "keepTitle": "השארה כמילים",
+        "keepNote": "מספרים בביטויים האלה לא הופכים לספרות לעולם.",
+        "keepAdd": "הוספת ביטוי",
+        "keepRestore": "שחזור ביטויים מובנים",
+        "keepDialogTitle": "הוספת ביטוי",
+        "keepLabel": "ביטוי",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "ספרות עובדות באנגלית, דנית, הולנדית, צרפתית, גרמנית, איטלקית, פורטוגזית וספרדית. שעות, שנים ומספרי טלפון עובדים כרגע באנגלית בלבד."
       },
       "marks": {
         "title": "פיסוק מדובר",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "חלקי המילון",
+        "words": "מילים",
+        "numbers": "מספרים",
+        "punctuation": "פיסוק"
+      },
+      "cleanupTitle": "ניקוי דיבור"
+    },
+    "recording": {
+      "listening": "האזנה",
+      "instantStart": {
+        "label": "התחלה מיידית",
+        "description": "המיקרופון נשאר מוכן כך שהמילה הראשונה לא נחתכת לעולם. צורך מעט יותר חשמל."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "אלה ניסויים. הם עשויים להשתנות או להיעלם."
+    },
+    "moreOptions": {
+      "title": "אפשרויות נוספות"
+    },
+    "restore": {
+      "button": "שחזור ברירות מחדל…",
+      "title": "לשחזר ברירות מחדל?",
+      "body": "ההגדרות האלה יחזרו לברירת המחדל:",
+      "cancel": "ביטול",
+      "confirm": "שחזור ברירות מחדל",
+      "resetRow": "איפוס לברירת מחדל"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "לא ניתן היה להדביק את הטקסט ביישום הפעיל.",
     "pasteBlockedElevatedTitle": "לא ניתן להדביק ביישומי מנהל",
     "pasteBlockedElevated": "היישום הפעיל רץ כמנהל מערכת, ולכן Ghostwriter לא יכול להדביק בו. אפשר להעתיק את התמלול מההיסטוריה.",
-    "postProcessFailedTitle": "הודבק בלי Ghost Edit",
-    "postProcessFailed": "Ghost Edit לא סיים בזמן או נכשל, ולכן התמלול הודבק כפי שנשמע.",
-    "filePostProcessFailedTitle": "תומלל בלי Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit לא סיים בזמן או נכשל, ולכן התמלול נשמר כפי שנשמע.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit נכשל, לא הוקלד דבר",
-    "cleanupEngineFailedTitle": "המנוע של Ghost Edit נכשל",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit דולג, המודל בהורדה",
+    "postProcessFailedTitle": "הודבק בלי הגהה",
+    "postProcessFailed": "הגהה לא סיים בזמן או נכשל, ולכן התמלול הודבק כפי שנשמע.",
+    "filePostProcessFailedTitle": "תומלל בלי הגהה",
+    "filePostProcessFailed": "הגהה לא סיים בזמן או נכשל, ולכן התמלול נשמר כפי שנשמע.",
+    "cleanupFailedNothingTypedTitle": "הגהה נכשל, לא הוקלד דבר",
+    "cleanupEngineFailedTitle": "המנוע של הגהה נכשל",
+    "cleanupSkippedDownloadingTitle": "הגהה דולג, המודל בהורדה",
     "micTooQuietTitle": "המיקרופון שקט מדי",
     "micClippingTitle": "המיקרופון מעוות את הקול",
     "fileTranscriptionFailedTitle": "תמלול הקובץ נכשל",
     "transcriptionFailedTitle": "התמלול נכשל",
-    "cleanupSkippedPercent": "Ghost Edit דולג: {{percent}}% הורדו"
+    "cleanupSkippedPercent": "הגהה דולג: {{percent}}% הורדו"
   },
   "notices": {
     "errorOne": "{{n}} שגיאה",
@@ -1448,7 +1502,7 @@
     "description": "שנה את שפת הממשק של Ghostwriter"
   },
   "theme": {
-    "title": "מראה",
+    "title": "ערכת נושא",
     "description": "בחר אם Ghostwriter יעקוב אחר ערכת הנושא של המערכת או יישאר בהיר או כהה",
     "options": {
       "system": "מערכת",
@@ -1460,7 +1514,7 @@
     "transcribing": "מתמלל…",
     "cancelling": "מבטל…",
     "listening": "מקשיב",
-    "processing": "Ghost Edit פועל…",
+    "processing": "הגהה פועל…",
     "loadingModel": "טוען מודל…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "הוספת מודל דיבור מ-Hugging Face",
-      "cleanup": "הוספת מודל Ghost Edit מ-Hugging Face"
+      "cleanup": "הוספת מודל הגהה מ-Hugging Face"
     },
     "description": "הדביקו קישור למודל ב-Hugging Face. Ghostwriter בודק אותו לפני שמורידים משהו.",
     "placeholder": "https://huggingface.co/owner/model",

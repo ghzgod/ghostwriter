@@ -27,8 +27,7 @@
     "home": "Ghostwriter होम",
     "general": "सामान्य",
     "models": "मॉडल",
-    "advanced": "ऐडवांस",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "प्रूफ़रीडिंग",
     "history": "इतिहास",
     "files": "Transcribe files",
     "debug": "डिबग",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "मौजूदा मॉडल",
     "updateAvailable": "अपडेट उपलब्ध है",
-    "updating": "अपडेट हो रहा है…"
+    "updating": "अपडेट हो रहा है…",
+    "recording": "रिकॉर्डिंग",
+    "typing": "टाइपिंग",
+    "appearance": "दिखावट",
+    "beta": "बीटा"
   },
   "onboarding": {
     "customModelDescription": "आधिकारिक रूप से समर्थित नहीं",
@@ -375,7 +378,9 @@
         "title": "आप जो भाषाएँ बोलते हैं",
         "description": "वे भाषाएं जो आप बोलते हैं. Ghostwriter इनके आधार पर मॉडल सुझाता है.",
         "noMatch": "“{{query}}” से कोई भाषा मेल नहीं खाती",
-        "weak": "कोई मॉडल {{languages}} को अभी अच्छी तरह नहीं पहचानता."
+        "weak": "कोई मॉडल {{languages}} को अभी अच्छी तरह नहीं पहचानता.",
+        "unsupported": "{{model}} इस भाषा को ट्रांसक्राइब नहीं कर सकता। इसके लिए मॉडल पेज पर कोई मॉडल चुनें।",
+        "unsupportedPicked": "{{model}} {{languages}} को ट्रांसक्राइब नहीं कर सकता।"
       },
       "shortcutActivation": {
         "title": "शॉर्टकट कैसे काम करता है",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "बिजली",
         "title": "बिजली की बचत",
-        "description": "बैकग्राउंड में कम काम करता है, ताकि डिक्टेशन में कम चार्ज खर्च हो और पेस्ट धीमा न पड़े। बैटरी पर लाइव प्रीव्यू कम बार अपडेट होता है और डिक्टेशन के बीच माइक्रोफ़ोन खुला नहीं रखा जाता। 20% या उससे कम चार्ज पर, या {{saver}} चालू होने पर, लाइव प्रीव्यू रुक जाता है, Ghost Edit पहले से तैयार नहीं किया जाता और 15 शब्दों से छोटे डिक्टेशन में Ghost Edit छोड़ दिया जाता है। «हमेशा» विकल्प प्लग इन होने पर भी बिजली बचाता है।",
+        "description": "बैकग्राउंड में कम काम करता है, ताकि डिक्टेशन में कम चार्ज खर्च हो और पेस्ट धीमा न पड़े। बैटरी पर लाइव प्रीव्यू कम बार अपडेट होता है और डिक्टेशन के बीच माइक्रोफ़ोन खुला नहीं रखा जाता। 20% या उससे कम चार्ज पर, या {{saver}} चालू होने पर, लाइव प्रीव्यू रुक जाता है, प्रूफ़रीडिंग पहले से तैयार नहीं किया जाता और 15 शब्दों से छोटे डिक्टेशन में प्रूफ़रीडिंग छोड़ दिया जाता है। «हमेशा» विकल्प प्लग इन होने पर भी बिजली बचाता है।",
         "options": {
           "auto": "स्वचालित",
           "always": "हमेशा",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "ऐप",
-        "typing": "टाइपिंग",
-        "recording": "रिकॉर्डिंग",
-        "whileDictating": "स्क्रीन पर",
-        "beta": "बीटा"
+        "app": "ऐप"
       },
       "lazyStreamClose": {
         "label": "डिक्टेशन के बीच माइक खुला रखें",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "फिलर शब्द हटाएं",
-        "description": "Ghost Edit बंद होने पर भी अम्म, उह और दोहराए शब्द हटा देता है"
+        "description": "प्रूफ़रीडिंग बंद होने पर भी अम्म, उह और दोहराए शब्द हटा देता है"
       },
       "restartRemoval": {
         "title": "दोहराई शुरुआत हटाएँ",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Ghost Edit इस्तेमाल करें",
+        "label": "प्रूफ़रीडिंग इस्तेमाल करें",
         "description": "फ़िलर शब्द हटाता है, “शुक्रवार, नहीं, सोमवार” जैसे सुधार लागू करता है और विराम चिह्न व संख्याएँ ठीक करता है"
       },
       "runsOn": {
-        "label": "Ghost Edit यहाँ चलाएँ",
+        "label": "प्रूफ़रीडिंग यहाँ चलाएँ",
         "built_in": "यह कंप्यूटर",
         "own_server": "आपका अपना सर्वर",
         "provider": "ऑनलाइन सेवा"
       },
       "power": {
         "label": "पावर स्रोत",
-        "description": "दूसरे पावर स्रोत पर Ghost Edit छोड़ दिया जाता है, और आपका बोला हुआ टेक्स्ट जैसा है वैसा ही चिपका दिया जाता है",
+        "description": "दूसरे पावर स्रोत पर प्रूफ़रीडिंग छोड़ दिया जाता है, और आपका बोला हुआ टेक्स्ट जैसा है वैसा ही चिपका दिया जाता है",
         "any": "कोई भी पावर",
         "plugged_in": "सिर्फ़ चार्जर से जुड़े होने पर",
         "battery": "सिर्फ़ बैटरी पर"
       },
       "test": {
-        "label": "Ghost Edit आज़माएँ",
-        "description": "इन सेटिंग्स के साथ नीचे दिए टेक्स्ट पर Ghost Edit चलाता है",
+        "label": "प्रूफ़रीडिंग आज़माएँ",
+        "description": "इन सेटिंग्स के साथ नीचे दिए टेक्स्ट पर प्रूफ़रीडिंग चलाता है",
         "run": "जाँचें",
         "running": "जाँच हो रही है",
         "passed": "सफल",
@@ -826,16 +827,16 @@
         "reset": "रीसेट करें",
         "sample": "उम तो मीटिंग शुक्रवार को नहीं रुको सोमवार को तीन तीन बजे है",
         "reason": {
-          "noModel": "Ghost Edit का कोई मॉडल डाउनलोड नहीं है",
+          "noModel": "प्रूफ़रीडिंग का कोई मॉडल डाउनलोड नहीं है",
           "downloading": "मॉडल अभी डाउनलोड हो रहा है, {{percent}}% पूरा",
-          "engineFailed": "Ghost Edit इंजन शुरू नहीं हुआ",
+          "engineFailed": "प्रूफ़रीडिंग इंजन शुरू नहीं हुआ",
           "noText": "मॉडल ने कोई टेक्स्ट नहीं लौटाया",
-          "timedOut": "Ghost Edit का समय समाप्त हो गया",
+          "timedOut": "प्रूफ़रीडिंग का समय समाप्त हो गया",
           "requestFailed": "सर्वर ने त्रुटि लौटाई"
         }
       },
       "models": {
-        "title": "Ghost Edit मॉडल",
+        "title": "प्रूफ़रीडिंग मॉडल",
         "note": "सटीकता हर मॉडल के आउटपुट की तुलना सावधानी से किए गए हाथ के संपादन से करती है, और गति बताती है कि वह एक सामान्य डिक्टेशन को कितनी तेज़ी से संपादित करता है। स्कोर 10 में से हैं। हरा 8 या अधिक, नारंगी 4 से 7.9, लाल 4 से कम है।",
         "downloadFailed": "डाउनलोड रुक गया। अपना कनेक्शन जाँचें और फिर कोशिश करें।",
         "partial": "{{size}}, {{percent}}% डाउनलोड हुआ",
@@ -845,14 +846,14 @@
       "service": {
         "title": "सेवा",
         "provider": "सेवा",
-        "sent": "आप जो भी बोलते हैं वह Ghost Edit के लिए {{name}} को भेजा जाता है।",
-        "sentCustom": "आप जो भी बोलते हैं वह Ghost Edit के लिए ऊपर दिए पते पर भेजा जाता है।",
+        "sent": "आप जो भी बोलते हैं वह प्रूफ़रीडिंग के लिए {{name}} को भेजा जाता है।",
+        "sentCustom": "आप जो भी बोलते हैं वह प्रूफ़रीडिंग के लिए ऊपर दिए पते पर भेजा जाता है।",
         "keyPlaceholder": "अपनी कुंजी पेस्ट करें"
       },
       "server": {
         "title": "सर्वर",
         "keyPlaceholder": "वैकल्पिक",
-        "sent": "आप जो भी बोलते हैं वह Ghost Edit के लिए इस सर्वर को भेजा जाता है।"
+        "sent": "आप जो भी बोलते हैं वह प्रूफ़रीडिंग के लिए इस सर्वर को भेजा जाता है।"
       },
       "address": "पता",
       "speaks": "API फ़ॉर्मैट",
@@ -873,7 +874,7 @@
         "newPlaceholder": "नए निर्देश",
         "name": "नाम",
         "text": "निर्देश",
-        "textPlaceholder": "Ghost Edit को बताएँ कि आपके डिक्टेशन को कैसे संपादित करना है",
+        "textPlaceholder": "प्रूफ़रीडिंग को बताएँ कि आपके डिक्टेशन को कैसे संपादित करना है",
         "tip": "जहाँ आपका डिक्टेशन आना चाहिए वहाँ ${output} लिखें।",
         "builtInPlaceholder": "जब तक आप अपने निर्देश नहीं लिखते, अंतर्निहित निर्देश इस्तेमाल होते हैं",
         "useBuiltIn": "अंतर्निहित इस्तेमाल करें",
@@ -881,7 +882,7 @@
         "deleteAsk": "{{name}} हटाएँ?"
       },
       "fail": {
-        "title": "अगर Ghost Edit धीमा हो या विफल हो जाए",
+        "title": "अगर प्रूफ़रीडिंग धीमा हो या विफल हो जाए",
         "waitUpTo": "ज़्यादा से ज़्यादा इतना इंतज़ार",
         "seconds_one": "{{count}} सेकंड",
         "seconds_other": "{{count}} सेकंड",
@@ -892,8 +893,8 @@
         "type_nothing": "कुछ टाइप न करें"
       },
       "download": {
-        "title": "Ghost Edit मॉडल डाउनलोड करें?",
-        "body": "Ghost Edit इस कंप्यूटर पर चलता है और उसे एक मॉडल चाहिए। {{name}} का आकार {{size}} है।"
+        "title": "प्रूफ़रीडिंग मॉडल डाउनलोड करें?",
+        "body": "प्रूफ़रीडिंग इस कंप्यूटर पर चलता है और उसे एक मॉडल चाहिए। {{name}} का आकार {{size}} है।"
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "ट्रांसक्राइब हो रहा है…",
       "transcriptionFailed": "ट्रांसक्रिप्शन विफल रहा। दोबारा कोशिश के लिए “फिर से ट्रांसक्राइब करें” चुनें।",
       "transcriptionFailedNoAudio": "ट्रांसक्रिप्शन विफल रहा और कोई रिकॉर्डिंग नहीं रखी गई।",
+      "noAudioDetected": "कोई ऑडियो नहीं मिला",
+      "nothingHeard": "पहचानने लायक कुछ भी नहीं सुना गया",
       "mediaFiles": "ऑडियो और वीडियो",
       "fileUnsupported": "{{name}} से ऑडियो नहीं पढ़ा जा सका।",
       "transcribeFailed": "ट्रांसक्रिप्शन विफल रहा। कृपया फिर से प्रयास करें।",
@@ -1040,10 +1043,6 @@
         "months3": "3 महीने",
         "year1": "1 वर्ष"
       },
-      "alwaysOnMicrophone": {
-        "label": "हमेशा चालू माइक्रोफ़ोन",
-        "description": "माइक्रोफ़ोन को खुला रखता है ताकि डिक्टेशन तुरंत शुरू हो। macOS हर समय माइक संकेतक दिखाता है।"
-      },
       "clamshellMicrophone": {
         "title": "क्लैमशेल माइक्रोफ़ोन",
         "description": "लैपटॉप का ढक्कन बंद होने पर इस्तेमाल होने वाला माइक्रोफ़ोन"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "शुरुआती सेटअप और अपडेट",
         "sounds": "आवाज़ें",
-        "timing": "टाइपिंग और समय",
         "recording": "रिकॉर्डिंग",
         "keyboard": "कीबोर्ड",
         "logs": "लॉग"
@@ -1276,8 +1274,6 @@
         "title": "संख्याएँ",
         "enabled": "संख्याओं को अंकों में लिखें",
         "enabledHint": "twenty five → 25",
-        "smallAsWords": "एक से नौ को शब्दों में रखें",
-        "smallAsWordsHint": "two things, लेकिन 25 people",
         "ordinals": "क्रमसूचक",
         "ordinalsHint": "twenty first → 21st",
         "money": "पैसे",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four → 1984",
         "phoneNumbers": "फ़ोन नंबर",
         "phoneNumbersHint": "five five five one two three four → 555-1234",
-        "thousandsSeparator": "हज़ार विभाजक",
-        "thousandsSeparatorHint": "12,500 की जगह 12500",
-        "roundLarge": "मिलियन शब्दों में",
-        "roundLargeHint": "2 million की जगह 2,000,000"
+        "styleTitle": "शैली",
+        "spellOutUpTo": "शब्दों में लिखें, इस संख्या तक",
+        "spellOutUpToHint": "अकेली छोटी संख्याएँ शब्द ही रहती हैं, जैसे “two things”, पर “25 people”।",
+        "spellNever": "कभी नहीं",
+        "spellNine": "नौ",
+        "spellTen": "दस",
+        "spellHundred": "सौ",
+        "numberStyle": "संख्या शैली",
+        "numberStyleHint": "हज़ार और दशमलव कैसे लिखे जाते हैं। “भाषा के अनुसार” डिक्टेशन भाषा की सामान्य शैली अपनाता है।",
+        "styleLanguage": "भाषा के अनुसार",
+        "off": "बंद",
+        "largeNumbers": "बड़ी संख्याएँ",
+        "largeNumbersHint": "लाखों और अरबों को शब्दों में लिखा जाए या पूरा।",
+        "digitsTitle": "अंकों में लिखें",
+        "rulesTitle": "आपके संख्या नियम",
+        "ruleAdd": "नियम जोड़ें",
+        "ruleDialogTitle": "संख्या नियम जोड़ें",
+        "ruleSaidLabel": "जब आप कहें",
+        "ruleTypedLabel": "टाइप करें",
+        "remove": "हटाएँ",
+        "keepTitle": "शब्दों में रखें",
+        "keepNote": "इन वाक्यांशों की संख्याएँ कभी अंकों में नहीं बदलतीं।",
+        "keepAdd": "वाक्यांश जोड़ें",
+        "keepRestore": "अंतर्निहित वाक्यांश बहाल करें",
+        "keepDialogTitle": "वाक्यांश जोड़ें",
+        "keepLabel": "वाक्यांश",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "अंक अंग्रेज़ी, डेनिश, डच, फ़्रेंच, जर्मन, इतालवी, पुर्तगाली और स्पेनिश में काम करते हैं। समय, वर्ष और फ़ोन नंबर अभी केवल अंग्रेज़ी में काम करते हैं।"
       },
       "marks": {
         "title": "बोले गए विराम चिह्न",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "शब्दकोश अनुभाग",
+        "words": "शब्द",
+        "numbers": "संख्याएँ",
+        "punctuation": "विराम चिह्न"
+      },
+      "cleanupTitle": "बोली को साफ़ करें"
+    },
+    "recording": {
+      "listening": "सुनना",
+      "instantStart": {
+        "label": "तुरंत शुरू",
+        "description": "माइक्रोफ़ोन तैयार रहता है ताकि आपका पहला शब्द कभी न कटे। थोड़ी ज़्यादा बिजली लगती है।"
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "ये प्रयोग हैं। ये बदल सकते हैं या हट सकते हैं।"
+    },
+    "moreOptions": {
+      "title": "और विकल्प"
+    },
+    "restore": {
+      "button": "डिफ़ॉल्ट बहाल करें…",
+      "title": "डिफ़ॉल्ट बहाल करें?",
+      "body": "ये सेटिंग अपने डिफ़ॉल्ट पर लौट जाएँगी:",
+      "cancel": "रद्द करें",
+      "confirm": "डिफ़ॉल्ट बहाल करें",
+      "resetRow": "डिफ़ॉल्ट पर रीसेट करें"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "खुले हुए ऐप्लिकेशन में टेक्स्ट पेस्ट नहीं किया जा सका.",
     "pasteBlockedElevatedTitle": "एडमिन ऐप में पेस्ट नहीं हो सकता",
     "pasteBlockedElevated": "खुला हुआ ऐप्लिकेशन एडमिनिस्ट्रेटर के रूप में चल रहा है, इसलिए Ghostwriter उसमें पेस्ट नहीं कर सकता। आप इतिहास से ट्रांसक्रिप्ट कॉपी कर सकते हैं।",
-    "postProcessFailedTitle": "Ghost Edit के बिना पेस्ट किया गया",
-    "postProcessFailed": "Ghost Edit समय पर पूरा नहीं हुआ या विफल रहा, इसलिए ट्रांसक्रिप्ट जैसी सुनी गई वैसी पेस्ट की गई।",
-    "filePostProcessFailedTitle": "Ghost Edit के बिना ट्रांसक्राइब किया गया",
-    "filePostProcessFailed": "Ghost Edit समय पर पूरा नहीं हुआ या विफल रहा, इसलिए ट्रांसक्रिप्ट जैसी सुनी गई वैसी सहेजी गई।",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit विफल, कुछ टाइप नहीं हुआ",
-    "cleanupEngineFailedTitle": "Ghost Edit इंजन विफल",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit छोड़ा, मॉडल डाउनलोड हो रहा",
+    "postProcessFailedTitle": "प्रूफ़रीडिंग के बिना पेस्ट किया गया",
+    "postProcessFailed": "प्रूफ़रीडिंग समय पर पूरा नहीं हुआ या विफल रहा, इसलिए ट्रांसक्रिप्ट जैसी सुनी गई वैसी पेस्ट की गई।",
+    "filePostProcessFailedTitle": "प्रूफ़रीडिंग के बिना ट्रांसक्राइब किया गया",
+    "filePostProcessFailed": "प्रूफ़रीडिंग समय पर पूरा नहीं हुआ या विफल रहा, इसलिए ट्रांसक्रिप्ट जैसी सुनी गई वैसी सहेजी गई।",
+    "cleanupFailedNothingTypedTitle": "प्रूफ़रीडिंग विफल, कुछ टाइप नहीं हुआ",
+    "cleanupEngineFailedTitle": "प्रूफ़रीडिंग इंजन विफल",
+    "cleanupSkippedDownloadingTitle": "प्रूफ़रीडिंग छोड़ा, मॉडल डाउनलोड हो रहा",
     "micTooQuietTitle": "माइक्रोफ़ोन बहुत धीमा है",
     "micClippingTitle": "माइक्रोफ़ोन आवाज़ बिगाड़ रहा है",
     "fileTranscriptionFailedTitle": "फ़ाइल का ट्रांसक्रिप्शन नहीं हो सका",
     "transcriptionFailedTitle": "ट्रांसक्रिप्शन नहीं हो सका",
-    "cleanupSkippedPercent": "Ghost Edit छोड़ा गया: {{percent}}% डाउनलोड"
+    "cleanupSkippedPercent": "प्रूफ़रीडिंग छोड़ा गया: {{percent}}% डाउनलोड"
   },
   "notices": {
     "errorOne": "{{n}} त्रुटि",
@@ -1448,7 +1502,7 @@
     "description": "Ghostwriter इंटरफ़ेस की भाषा बदलें"
   },
   "theme": {
-    "title": "दिखावट",
+    "title": "थीम",
     "description": "चुनें कि Ghostwriter आपकी सिस्टम थीम के हिसाब से चले या हमेशा लाइट या डार्क रहे",
     "options": {
       "system": "सिस्टम",
@@ -1460,7 +1514,7 @@
     "transcribing": "ट्रांसक्राइब हो रहा है…",
     "cancelling": "रद्द किया जा रहा है…",
     "listening": "सुन रहा है",
-    "processing": "Ghost Edit चल रहा है…",
+    "processing": "प्रूफ़रीडिंग चल रहा है…",
     "loadingModel": "मॉडल लोड हो रहा है…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Hugging Face से स्पीच मॉडल जोड़ें",
-      "cleanup": "Hugging Face से Ghost Edit मॉडल जोड़ें"
+      "cleanup": "Hugging Face से प्रूफ़रीडिंग मॉडल जोड़ें"
     },
     "description": "Hugging Face पर किसी मॉडल का लिंक चिपकाएँ। कुछ भी डाउनलोड होने से पहले Ghostwriter उसे जाँचता है।",
     "placeholder": "https://huggingface.co/owner/model",

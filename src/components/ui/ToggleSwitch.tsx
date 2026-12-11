@@ -1,6 +1,7 @@
 import React from "react";
 import { SettingContainer } from "./SettingContainer";
 import { Switch } from "./Switch";
+import type { SettingKey } from "./settingsReset";
 
 interface ToggleSwitchProps {
   checked: boolean;
@@ -12,6 +13,7 @@ interface ToggleSwitchProps {
   descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
   tooltipPosition?: "top" | "bottom";
+  settingKeys?: readonly SettingKey[];
 }
 
 export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
@@ -24,6 +26,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   descriptionMode = "tooltip",
   grouped = false,
   tooltipPosition = "top",
+  settingKeys,
 }) => {
   return (
     <SettingContainer
@@ -34,6 +37,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       disabled={disabled}
       tooltipPosition={tooltipPosition}
       control="free"
+      settingKeys={settingKeys}
     >
       <Switch
         checked={checked}

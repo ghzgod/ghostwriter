@@ -27,8 +27,7 @@
     "home": "الصفحة الرئيسية لـ Ghostwriter",
     "general": "عام",
     "models": "النماذج",
-    "advanced": "متقدم",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "التدقيق اللغوي",
     "history": "السجل",
     "files": "Transcribe files",
     "debug": "تصحيح الأخطاء",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "النموذج الحالي",
     "updateAvailable": "يتوفر تحديث",
-    "updating": "جارٍ التحديث…"
+    "updating": "جارٍ التحديث…",
+    "recording": "التسجيل",
+    "typing": "الكتابة",
+    "appearance": "المظهر",
+    "beta": "تجريبي"
   },
   "onboarding": {
     "customModelDescription": "غير مدعوم رسميًا",
@@ -375,7 +378,9 @@
         "title": "اللغات التي تتحدثها",
         "description": "اللغات التي تتحدثها. يستخدمها Ghostwriter للتوصية بالنماذج.",
         "noMatch": "لا توجد لغة تطابق «{{query}}»",
-        "weak": "لا يوجد نموذج يتعرف على {{languages}} جيدًا بعد."
+        "weak": "لا يوجد نموذج يتعرف على {{languages}} جيدًا بعد.",
+        "unsupported": "لا يستطيع {{model}} تفريغ هذه اللغة. اختر نموذجًا لها في صفحة النماذج.",
+        "unsupportedPicked": "لا يستطيع {{model}} تفريغ {{languages}}."
       },
       "shortcutActivation": {
         "title": "طريقة عمل الاختصار",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "الطاقة",
         "title": "توفير الطاقة",
-        "description": "يقلّل العمل في الخلفية ليستهلك الإملاء شحنًا أقل دون إبطاء اللصق. عند العمل على البطارية، تتحدّث المعاينة المباشرة بوتيرة أقل ولا يبقى الميكروفون مفتوحًا بين عمليات الإملاء. عند شحن 20% أو أقل، أو عند تشغيل {{saver}}، تتوقف المعاينة المباشرة ولا يجري تجهيز Ghost Edit مسبقًا وتتخطى عمليات الإملاء الأقل من 15 كلمة Ghost Edit. يوفّر خيار «دائماً» الطاقة حتى أثناء الشحن.",
+        "description": "يقلّل العمل في الخلفية ليستهلك الإملاء شحنًا أقل دون إبطاء اللصق. عند العمل على البطارية، تتحدّث المعاينة المباشرة بوتيرة أقل ولا يبقى الميكروفون مفتوحًا بين عمليات الإملاء. عند شحن 20% أو أقل، أو عند تشغيل {{saver}}، تتوقف المعاينة المباشرة ولا يجري تجهيز التدقيق اللغوي مسبقًا وتتخطى عمليات الإملاء الأقل من 15 كلمة التدقيق اللغوي. يوفّر خيار «دائماً» الطاقة حتى أثناء الشحن.",
         "options": {
           "auto": "تلقائي",
           "always": "دائماً",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "التطبيق",
-        "typing": "الكتابة",
-        "recording": "التسجيل",
-        "whileDictating": "على الشاشة",
-        "beta": "تجريبي"
+        "app": "التطبيق"
       },
       "lazyStreamClose": {
         "label": "إبقاء الميكروفون مفتوحًا بين عمليات الإملاء",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "إزالة كلمات الحشو",
-        "description": "يحذف «أمم» و«إيه» والكلمات المكررة حتى عندما يكون Ghost Edit متوقفاً"
+        "description": "يحذف «أمم» و«إيه» والكلمات المكررة حتى عندما يكون التدقيق اللغوي متوقفاً"
       },
       "restartRemoval": {
         "title": "إزالة التكرارات",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "استخدام Ghost Edit",
+        "label": "استخدام التدقيق اللغوي",
         "description": "يحذف كلمات الحشو، ويطبّق التصحيحات مثل «الجمعة، لا، الاثنين»، ويصحّح علامات الترقيم والأرقام"
       },
       "runsOn": {
-        "label": "تشغيل Ghost Edit على",
+        "label": "تشغيل التدقيق اللغوي على",
         "built_in": "هذا الكمبيوتر",
         "own_server": "خادمك الخاص",
         "provider": "خدمة عبر الإنترنت"
       },
       "power": {
         "label": "مصدر الطاقة",
-        "description": "يتم تخطي Ghost Edit عند مصدر الطاقة الآخر، ويُلصق إملاؤك كما نُطق",
+        "description": "يتم تخطي التدقيق اللغوي عند مصدر الطاقة الآخر، ويُلصق إملاؤك كما نُطق",
         "any": "أي مصدر طاقة",
         "plugged_in": "عند الاتصال بالشاحن فقط",
         "battery": "عند العمل على البطارية فقط"
       },
       "test": {
-        "label": "اختبار Ghost Edit",
-        "description": "يشغّل Ghost Edit على النص أدناه بهذه الإعدادات",
+        "label": "اختبار التدقيق اللغوي",
+        "description": "يشغّل التدقيق اللغوي على النص أدناه بهذه الإعدادات",
         "run": "اختبار",
         "running": "جارٍ الاختبار",
         "passed": "نجح",
@@ -826,16 +827,16 @@
         "reset": "إعادة ضبط",
         "sample": "يعني الاجتماع يوم الجمعة لا لحظة يوم الاثنين الساعة الساعة ثلاثة",
         "reason": {
-          "noModel": "لم يتم تنزيل أي نموذج لـ Ghost Edit",
+          "noModel": "لم يتم تنزيل أي نموذج لـ التدقيق اللغوي",
           "downloading": "النموذج لا يزال قيد التنزيل، اكتمل {{percent}}%",
-          "engineFailed": "لم يبدأ محرك Ghost Edit",
+          "engineFailed": "لم يبدأ محرك التدقيق اللغوي",
           "noText": "لم يُرجع النموذج أي نص",
-          "timedOut": "انتهى وقت Ghost Edit",
+          "timedOut": "انتهى وقت التدقيق اللغوي",
           "requestFailed": "أرجع الخادم خطأً"
         }
       },
       "models": {
-        "title": "نماذج Ghost Edit",
+        "title": "نماذج التدقيق اللغوي",
         "note": "تقارن الدقة مخرجات كل نموذج بتحرير يدوي دقيق، والسرعة هي مدى سرعة تحريره لإملاء نموذجي. الدرجات من 10. الأخضر 8 أو أكثر، والبرتقالي من 4 إلى 7.9، والأحمر أقل من 4.",
         "downloadFailed": "توقف التنزيل. تحقق من اتصالك وحاول مرة أخرى.",
         "partial": "{{size}}، تم تنزيل {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "الخدمة",
         "provider": "الخدمة",
-        "sent": "كل ما تمليه يُرسل إلى {{name}} من أجل Ghost Edit.",
-        "sentCustom": "كل ما تمليه يُرسل إلى العنوان أعلاه من أجل Ghost Edit.",
+        "sent": "كل ما تمليه يُرسل إلى {{name}} من أجل التدقيق اللغوي.",
+        "sentCustom": "كل ما تمليه يُرسل إلى العنوان أعلاه من أجل التدقيق اللغوي.",
         "keyPlaceholder": "الصق مفتاحك"
       },
       "server": {
         "title": "الخادم",
         "keyPlaceholder": "اختياري",
-        "sent": "كل ما تمليه يُرسل إلى هذا الخادم من أجل Ghost Edit."
+        "sent": "كل ما تمليه يُرسل إلى هذا الخادم من أجل التدقيق اللغوي."
       },
       "address": "العنوان",
       "speaks": "صيغة API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "تعليمات جديدة",
         "name": "الاسم",
         "text": "التعليمات",
-        "textPlaceholder": "أخبر Ghost Edit كيف يحرر إملاءك",
+        "textPlaceholder": "أخبر التدقيق اللغوي كيف يحرر إملاءك",
         "tip": "اكتب ${output} في المكان الذي يجب أن تظهر فيه إملاءاتك.",
         "builtInPlaceholder": "تُستخدم التعليمات المدمجة إلى أن تكتب تعليماتك الخاصة",
         "useBuiltIn": "استخدام المدمجة",
@@ -881,7 +882,7 @@
         "deleteAsk": "حذف {{name}}؟"
       },
       "fail": {
-        "title": "إذا كان Ghost Edit بطيئاً أو فشل",
+        "title": "إذا كان التدقيق اللغوي بطيئاً أو فشل",
         "waitUpTo": "الانتظار حتى",
         "seconds_one": "{{count}} ثانية",
         "seconds_other": "{{count}} ثوانٍ",
@@ -892,8 +893,8 @@
         "type_nothing": "عدم كتابة شيء"
       },
       "download": {
-        "title": "تنزيل نموذج Ghost Edit؟",
-        "body": "يعمل Ghost Edit على هذا الكمبيوتر ويحتاج إلى نموذج. حجم {{name}} هو {{size}}."
+        "title": "تنزيل نموذج التدقيق اللغوي؟",
+        "body": "يعمل التدقيق اللغوي على هذا الكمبيوتر ويحتاج إلى نموذج. حجم {{name}} هو {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "جارٍ النسخ…",
       "transcriptionFailed": "فشل النسخ. اختر إعادة النسخ للمحاولة مرة أخرى.",
       "transcriptionFailedNoAudio": "فشل النسخ ولم يتم الاحتفاظ بتسجيل.",
+      "noAudioDetected": "لم يتم اكتشاف أي صوت",
+      "nothingHeard": "لم يُسمع أي كلام يمكن التعرف عليه",
       "mediaFiles": "الصوت والفيديو",
       "fileUnsupported": "تعذّرت قراءة الصوت من {{name}}.",
       "transcribeFailed": "فشل النسخ. يرجى المحاولة مرة أخرى.",
@@ -1040,10 +1043,6 @@
         "months3": "3 أشهر",
         "year1": "سنة واحدة"
       },
-      "alwaysOnMicrophone": {
-        "label": "ميكروفون يعمل دائماً",
-        "description": "يُبقي الميكروفون مفتوحًا ليبدأ الإملاء فورًا. يعرض macOS مؤشر الميكروفون طوال الوقت."
-      },
       "clamshellMicrophone": {
         "title": "ميكروفون وضع الإغلاق",
         "description": "الميكروفون المراد استخدامه عندما يكون غطاء المحمول مغلقاً"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "التهيئة والتحديثات",
         "sounds": "الأصوات",
-        "timing": "الكتابة والتوقيت",
         "recording": "التسجيل",
         "keyboard": "لوحة المفاتيح",
         "logs": "السجلات"
@@ -1276,8 +1274,6 @@
         "title": "الأرقام",
         "enabled": "كتابة الأرقام كأرقام",
         "enabledHint": "twenty five تصبح 25",
-        "smallAsWords": "إبقاء الأرقام من واحد إلى تسعة كلمات",
-        "smallAsWordsHint": "two things, لكن 25 people",
         "ordinals": "الأعداد الترتيبية",
         "ordinalsHint": "twenty first تصبح 21st",
         "money": "المال",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four تصبح 1984",
         "phoneNumbers": "أرقام الهاتف",
         "phoneNumbersHint": "five five five one two three four تصبح 555-1234",
-        "thousandsSeparator": "فاصل الآلاف",
-        "thousandsSeparatorHint": "12,500 بدلاً من 12500",
-        "roundLarge": "الملايين ككلمات",
-        "roundLargeHint": "2 million بدلاً من 2,000,000"
+        "styleTitle": "النمط",
+        "spellOutUpTo": "الكتابة بالحروف حتى",
+        "spellOutUpToHint": "تبقى الأرقام الصغيرة المنفردة كلمات مثل “two things”، لكن “25 people”.",
+        "spellNever": "أبدًا",
+        "spellNine": "تسعة",
+        "spellTen": "عشرة",
+        "spellHundred": "مئة",
+        "numberStyle": "نمط الأرقام",
+        "numberStyleHint": "كيفية كتابة الآلاف والكسور العشرية. “اتباع اللغة” يستخدم النمط المعتاد للغة الإملاء.",
+        "styleLanguage": "اتباع اللغة",
+        "off": "إيقاف",
+        "largeNumbers": "الأرقام الكبيرة",
+        "largeNumbersHint": "هل تُكتب الملايين والمليارات بالكلمات أم كاملة.",
+        "digitsTitle": "الكتابة بالأرقام",
+        "rulesTitle": "قواعد الأرقام الخاصة بك",
+        "ruleAdd": "إضافة قاعدة",
+        "ruleDialogTitle": "إضافة قاعدة رقم",
+        "ruleSaidLabel": "عندما تقول",
+        "ruleTypedLabel": "اكتب",
+        "remove": "إزالة",
+        "keepTitle": "إبقاؤها كلمات",
+        "keepNote": "لا تتحول الأرقام في هذه العبارات إلى أرقام أبدًا.",
+        "keepAdd": "إضافة عبارة",
+        "keepRestore": "استعادة العبارات المدمجة",
+        "keepDialogTitle": "إضافة عبارة",
+        "keepLabel": "العبارة",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "تعمل الأرقام مع الإنجليزية والدنماركية والهولندية والفرنسية والألمانية والإيطالية والبرتغالية والإسبانية. الأوقات والسنوات وأرقام الهواتف بالإنجليزية فقط حاليًا."
       },
       "marks": {
         "title": "علامات الترقيم المنطوقة",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "أقسام القاموس",
+        "words": "الكلمات",
+        "numbers": "الأرقام",
+        "punctuation": "علامات الترقيم"
+      },
+      "cleanupTitle": "تنقية الكلام"
+    },
+    "recording": {
+      "listening": "الاستماع",
+      "instantStart": {
+        "label": "بدء فوري",
+        "description": "يبقى الميكروفون جاهزًا حتى لا تُقطع أول كلمة أبدًا. يستهلك طاقة أكثر قليلًا."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "هذه تجارب. قد تتغير أو تختفي."
+    },
+    "moreOptions": {
+      "title": "خيارات إضافية"
+    },
+    "restore": {
+      "button": "استعادة الإعدادات الافتراضية…",
+      "title": "استعادة الإعدادات الافتراضية؟",
+      "body": "ستعود هذه الإعدادات إلى قيمها الافتراضية:",
+      "cancel": "إلغاء",
+      "confirm": "استعادة الإعدادات الافتراضية",
+      "resetRow": "إعادة التعيين إلى الافتراضي"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "تعذر لصق النص في التطبيق النشط.",
     "pasteBlockedElevatedTitle": "تعذر اللصق في تطبيقات المسؤول",
     "pasteBlockedElevated": "التطبيق النشط يعمل بصلاحيات المسؤول، لذا لا يستطيع Ghostwriter اللصق فيه. يمكنك نسخ النص من السجل.",
-    "postProcessFailedTitle": "لُصق بدون Ghost Edit",
-    "postProcessFailed": "لم ينتهِ Ghost Edit في الوقت المناسب أو فشل، لذلك لُصق النص كما سُمع.",
-    "filePostProcessFailedTitle": "نُسخ بدون Ghost Edit",
-    "filePostProcessFailed": "لم ينتهِ Ghost Edit في الوقت المناسب أو فشل، لذلك حُفظ النص كما سُمع.",
-    "cleanupFailedNothingTypedTitle": "فشل Ghost Edit، لم يُكتب شيء",
-    "cleanupEngineFailedTitle": "فشل محرك Ghost Edit",
-    "cleanupSkippedDownloadingTitle": "تخطي Ghost Edit، النموذج قيد التنزيل",
+    "postProcessFailedTitle": "لُصق بدون التدقيق اللغوي",
+    "postProcessFailed": "لم ينتهِ التدقيق اللغوي في الوقت المناسب أو فشل، لذلك لُصق النص كما سُمع.",
+    "filePostProcessFailedTitle": "نُسخ بدون التدقيق اللغوي",
+    "filePostProcessFailed": "لم ينتهِ التدقيق اللغوي في الوقت المناسب أو فشل، لذلك حُفظ النص كما سُمع.",
+    "cleanupFailedNothingTypedTitle": "فشل التدقيق اللغوي، لم يُكتب شيء",
+    "cleanupEngineFailedTitle": "فشل محرك التدقيق اللغوي",
+    "cleanupSkippedDownloadingTitle": "تخطي التدقيق اللغوي، النموذج قيد التنزيل",
     "micTooQuietTitle": "الميكروفون هادئ جدًا",
     "micClippingTitle": "الميكروفون يشوّه الصوت",
     "fileTranscriptionFailedTitle": "فشل التفريغ النصي للملف",
     "transcriptionFailedTitle": "فشل التفريغ النصي",
-    "cleanupSkippedPercent": "تخطي Ghost Edit: تم تنزيل {{percent}}%"
+    "cleanupSkippedPercent": "تخطي التدقيق اللغوي: تم تنزيل {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} خطأ",
@@ -1448,7 +1502,7 @@
     "description": "تغيير لغة واجهة Ghostwriter"
   },
   "theme": {
-    "title": "المظهر",
+    "title": "السمة",
     "description": "اختر ما إذا كان Ghostwriter يتبع مظهر النظام أو يبقى فاتحًا أو داكنًا",
     "options": {
       "system": "النظام",
@@ -1460,7 +1514,7 @@
     "transcribing": "جاري التفريغ…",
     "cancelling": "جارٍ الإلغاء…",
     "listening": "يستمع",
-    "processing": "Ghost Edit قيد التنفيذ…",
+    "processing": "التدقيق اللغوي قيد التنفيذ…",
     "loadingModel": "جارٍ تحميل النموذج…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "إضافة نموذج كلام من Hugging Face",
-      "cleanup": "إضافة نموذج Ghost Edit من Hugging Face"
+      "cleanup": "إضافة نموذج التدقيق اللغوي من Hugging Face"
     },
     "description": "الصق رابط نموذج على Hugging Face. يفحصه Ghostwriter قبل تنزيل أي شيء.",
     "placeholder": "https://huggingface.co/owner/model",

@@ -27,8 +27,7 @@
     "home": "Ghostwriter startsida",
     "general": "Allmänt",
     "models": "Modeller",
-    "advanced": "Avancerat",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Korrektur",
     "history": "Historik",
     "files": "Transcribe files",
     "debug": "Felsökning",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Aktuell modell",
     "updateAvailable": "Uppdatering tillgänglig",
-    "updating": "Uppdaterar…"
+    "updating": "Uppdaterar…",
+    "recording": "Inspelning",
+    "typing": "Skrivning",
+    "appearance": "Utseende",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Stöds inte officiellt",
@@ -375,7 +378,9 @@
         "title": "Språk du talar",
         "description": "Språken du talar. Ghostwriter använder dem för att rekommendera modeller.",
         "noMatch": "Inget språk matchar ”{{query}}”",
-        "weak": "Ingen modell känner igen {{languages}} bra ännu."
+        "weak": "Ingen modell känner igen {{languages}} bra ännu.",
+        "unsupported": "{{model}} kan inte transkribera det här språket. Välj en modell för det på sidan Modeller.",
+        "unsupportedPicked": "{{model}} kan inte transkribera {{languages}}."
       },
       "shortcutActivation": {
         "title": "Så fungerar genvägen",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Ström",
         "title": "Strömsparande",
-        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström, utan att göra inklistringen långsammare. På batteri uppdateras liveförhandsgranskningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, stoppas liveförhandsgranskningen, Ghost Edit värms inte upp i förväg och dikteringar under 15 ord hoppar över Ghost Edit. Alltid sparar ström även när datorn är ansluten till elnätet.",
+        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström, utan att göra inklistringen långsammare. På batteri uppdateras liveförhandsgranskningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, stoppas liveförhandsgranskningen, Korrektur värms inte upp i förväg och dikteringar under 15 ord hoppar över Korrektur. Alltid sparar ström även när datorn är ansluten till elnätet.",
         "options": {
           "auto": "Automatiskt",
           "always": "Alltid",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "App",
-        "typing": "Skrivning",
-        "recording": "Inspelning",
-        "whileDictating": "På skärmen",
-        "beta": "Beta"
+        "app": "App"
       },
       "lazyStreamClose": {
         "label": "Håll mikrofonen öppen mellan diktat",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Ta bort utfyllnadsord",
-        "description": "Tar bort öh, eh och upprepade ord, även när Ghost Edit är av"
+        "description": "Tar bort öh, eh och upprepade ord, även när Korrektur är av"
       },
       "restartRemoval": {
         "title": "Ta bort omstarter",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Använd Ghost Edit",
+        "label": "Använd Korrektur",
         "description": "Tar bort utfyllnadsord, tillämpar rättelser som ”fredag, nej, måndag” och rättar skiljetecken och siffror"
       },
       "runsOn": {
-        "label": "Kör Ghost Edit på",
+        "label": "Kör Korrektur på",
         "built_in": "Den här datorn",
         "own_server": "Din egen server",
         "provider": "Onlinetjänst"
       },
       "power": {
         "label": "Strömkälla",
-        "description": "Ghost Edit hoppas över på den andra strömkällan, och ditt tal klistras in som det sades",
+        "description": "Korrektur hoppas över på den andra strömkällan, och ditt tal klistras in som det sades",
         "any": "Valfri strömkälla",
         "plugged_in": "Bara ansluten till nätet",
         "battery": "Bara på batteri"
       },
       "test": {
-        "label": "Testa Ghost Edit",
-        "description": "Kör Ghost Edit på texten nedan med de här inställningarna",
+        "label": "Testa Korrektur",
+        "description": "Kör Korrektur på texten nedan med de här inställningarna",
         "run": "Testa",
         "running": "Testar",
         "passed": "Godkänt",
@@ -826,16 +827,16 @@
         "reset": "Återställ",
         "sample": "öh så mötet är är på fredag nej vänta måndag klockan tre",
         "reason": {
-          "noModel": "Ingen Ghost Edit-modell är nedladdad",
+          "noModel": "Ingen Korrektur-modell är nedladdad",
           "downloading": "Modellen laddas fortfarande ned, {{percent}} % klart",
-          "engineFailed": "Ghost Edit-motorn startade inte",
+          "engineFailed": "Korrektur-motorn startade inte",
           "noText": "Modellen skickade tillbaka ingen text",
-          "timedOut": "Ghost Edit fick slut på tid",
+          "timedOut": "Korrektur fick slut på tid",
           "requestFailed": "Servern returnerade ett fel"
         }
       },
       "models": {
-        "title": "Ghost Edit-modeller",
+        "title": "Korrektur-modeller",
         "note": "Noggrannhet jämför varje modells resultat med en noggrann handredigering, och hastighet är hur snabbt den redigerar ett typiskt diktat. Poängen är av 10. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
         "downloadFailed": "Nedladdningen stoppades. Kontrollera anslutningen och försök igen.",
         "partial": "{{size}}, {{percent}} % nedladdat",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Tjänst",
         "provider": "Tjänst",
-        "sent": "Allt du dikterar skickas till {{name}} för Ghost Edit.",
-        "sentCustom": "Allt du dikterar skickas till adressen ovan för Ghost Edit.",
+        "sent": "Allt du dikterar skickas till {{name}} för Korrektur.",
+        "sentCustom": "Allt du dikterar skickas till adressen ovan för Korrektur.",
         "keyPlaceholder": "Klistra in din nyckel"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Valfritt",
-        "sent": "Allt du dikterar skickas till den här servern för Ghost Edit."
+        "sent": "Allt du dikterar skickas till den här servern för Korrektur."
       },
       "address": "Adress",
       "speaks": "API-format",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Nya instruktioner",
         "name": "Namn",
         "text": "Instruktioner",
-        "textPlaceholder": "Berätta för Ghost Edit hur ditt diktat ska redigeras",
+        "textPlaceholder": "Berätta för Korrektur hur ditt diktat ska redigeras",
         "tip": "Skriv ${output} där din diktering ska hamna.",
         "builtInPlaceholder": "De inbyggda instruktionerna används tills du skriver egna",
         "useBuiltIn": "Använd inbyggda",
@@ -881,7 +882,7 @@
         "deleteAsk": "Ta bort {{name}}?"
       },
       "fail": {
-        "title": "Om Ghost Edit är långsam eller misslyckas",
+        "title": "Om Korrektur är långsam eller misslyckas",
         "waitUpTo": "Vänta upp till",
         "seconds_one": "{{count}} sekund",
         "seconds_other": "{{count}} sekunder",
@@ -892,8 +893,8 @@
         "type_nothing": "Skriv ingenting"
       },
       "download": {
-        "title": "Ladda ned en Ghost Edit-modell?",
-        "body": "Ghost Edit körs på den här datorn och behöver en modell. {{name}} är {{size}}."
+        "title": "Ladda ned en Korrektur-modell?",
+        "body": "Korrektur körs på den här datorn och behöver en modell. {{name}} är {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Transkriberar…",
       "transcriptionFailed": "Transkriberingen misslyckades. Välj Transkribera igen för att försöka på nytt.",
       "transcriptionFailedNoAudio": "Transkriberingen misslyckades och ingen inspelning sparades.",
+      "noAudioDetected": "Inget ljud upptäcktes",
+      "nothingHeard": "Inget igenkännbart hördes",
       "mediaFiles": "Ljud och video",
       "fileUnsupported": "Kunde inte läsa ljud från {{name}}.",
       "transcribeFailed": "Transkriberingen misslyckades. Försök igen.",
@@ -1040,10 +1043,6 @@
         "months3": "3 månader",
         "year1": "1 år"
       },
-      "alwaysOnMicrophone": {
-        "label": "Alltid påslagen mikrofon",
-        "description": "Håller mikrofonen öppen så att dikteringen startar direkt. macOS visar mikrofonindikatorn hela tiden."
-      },
       "clamshellMicrophone": {
         "title": "Clamshell-mikrofon",
         "description": "Mikrofon som ska användas när bärbara datorns lock är stängt"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Introduktion och uppdateringar",
         "sounds": "Ljud",
-        "timing": "Skrivning och timing",
         "recording": "Inspelning",
         "keyboard": "Tangentbord",
         "logs": "Loggar"
@@ -1276,8 +1274,6 @@
         "title": "Siffror",
         "enabled": "Skriv tal som siffror",
         "enabledHint": "twenty five blir 25",
-        "smallAsWords": "Behåll ett till nio som ord",
-        "smallAsWordsHint": "two things, men 25 people",
         "ordinals": "Ordningstal",
         "ordinalsHint": "twenty first blir 21st",
         "money": "Pengar",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four blir 1984",
         "phoneNumbers": "Telefonnummer",
         "phoneNumbersHint": "five five five one two three four blir 555-1234",
-        "thousandsSeparator": "Tusentalsavgränsare",
-        "thousandsSeparatorHint": "12,500 i stället för 12500",
-        "roundLarge": "Miljoner som ord",
-        "roundLargeHint": "2 million i stället för 2,000,000"
+        "styleTitle": "Stil",
+        "spellOutUpTo": "Skriv ut med ord upp till",
+        "spellOutUpToHint": "Små fristående tal förblir ord, som “two things”, men “25 people”.",
+        "spellNever": "Aldrig",
+        "spellNine": "Nio",
+        "spellTen": "Tio",
+        "spellHundred": "Hundra",
+        "numberStyle": "Talstil",
+        "numberStyleHint": "Hur tusental och decimaler skrivs. “Följ språket” använder den vanliga stilen för dikteringsspråket.",
+        "styleLanguage": "Följ språket",
+        "off": "Av",
+        "largeNumbers": "Stora tal",
+        "largeNumbersHint": "Om miljoner och miljarder skrivs som ord eller fullt ut.",
+        "digitsTitle": "Skriv som siffror",
+        "rulesTitle": "Dina talregler",
+        "ruleAdd": "Lägg till regel",
+        "ruleDialogTitle": "Lägg till talregel",
+        "ruleSaidLabel": "När du säger",
+        "ruleTypedLabel": "Skriv",
+        "remove": "Ta bort",
+        "keepTitle": "Behåll som ord",
+        "keepNote": "Talen i dessa fraser blir aldrig siffror.",
+        "keepAdd": "Lägg till fras",
+        "keepRestore": "Återställ inbyggda fraser",
+        "keepDialogTitle": "Lägg till fras",
+        "keepLabel": "Fras",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Siffror fungerar på engelska, danska, nederländska, franska, tyska, italienska, portugisiska och spanska. Klockslag, årtal och telefonnummer fungerar bara på engelska än så länge."
       },
       "marks": {
         "title": "Talade skiljetecken",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Ordlistans avsnitt",
+        "words": "Ord",
+        "numbers": "Tal",
+        "punctuation": "Skiljetecken"
+      },
+      "cleanupTitle": "Städa upp tal"
+    },
+    "recording": {
+      "listening": "Lyssning",
+      "instantStart": {
+        "label": "Direktstart",
+        "description": "Mikrofonen är redo hela tiden så att första ordet aldrig klipps. Använder lite mer ström."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Det här är experiment. De kan ändras eller försvinna."
+    },
+    "moreOptions": {
+      "title": "Fler alternativ"
+    },
+    "restore": {
+      "button": "Återställ standardvärden…",
+      "title": "Återställa standardvärden?",
+      "body": "Dessa inställningar återgår till standardvärdena:",
+      "cancel": "Avbryt",
+      "confirm": "Återställ standardvärden",
+      "resetRow": "Återställ till standard"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
     "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
     "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Du kan kopiera transkriptionen från Historik.",
-    "postProcessFailedTitle": "Inklistrat utan Ghost Edit",
-    "postProcessFailed": "Ghost Edit blev inte klar i tid eller misslyckades, så utskriften klistrades in som den lät.",
-    "filePostProcessFailedTitle": "Transkriberat utan Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit blev inte klar i tid eller misslyckades, så utskriften sparades som den lät.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit misslyckades, ingen text",
-    "cleanupEngineFailedTitle": "Ghost Edit-motorn misslyckades",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit hoppades över, laddar",
+    "postProcessFailedTitle": "Inklistrat utan Korrektur",
+    "postProcessFailed": "Korrektur blev inte klar i tid eller misslyckades, så utskriften klistrades in som den lät.",
+    "filePostProcessFailedTitle": "Transkriberat utan Korrektur",
+    "filePostProcessFailed": "Korrektur blev inte klar i tid eller misslyckades, så utskriften sparades som den lät.",
+    "cleanupFailedNothingTypedTitle": "Korrektur misslyckades, ingen text",
+    "cleanupEngineFailedTitle": "Korrektur-motorn misslyckades",
+    "cleanupSkippedDownloadingTitle": "Korrektur hoppades över, laddar",
     "micTooQuietTitle": "Mikrofonen är för svag",
     "micClippingTitle": "Mikrofonen förvränger",
     "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
     "transcriptionFailedTitle": "Transkriptionen misslyckades",
-    "cleanupSkippedPercent": "Ghost Edit hoppades över, {{percent}} %"
+    "cleanupSkippedPercent": "Korrektur hoppades över, {{percent}} %"
   },
   "notices": {
     "errorOne": "{{n}} fel",
@@ -1448,7 +1502,7 @@
     "description": "Ändra språket i Ghostwriter-gränssnittet"
   },
   "theme": {
-    "title": "Utseende",
+    "title": "Tema",
     "description": "Välj om Ghostwriter ska följa systemets tema eller förbli ljust eller mörkt",
     "options": {
       "system": "System",
@@ -1460,7 +1514,7 @@
     "transcribing": "Transkriberar…",
     "cancelling": "Avbryter…",
     "listening": "Lyssnar",
-    "processing": "Ghost Edit pågår…",
+    "processing": "Korrektur pågår…",
     "loadingModel": "Laddar modell…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Lägg till talmodell från Hugging Face",
-      "cleanup": "Lägg till Ghost Edit-modell från Hugging Face"
+      "cleanup": "Lägg till Korrektur-modell från Hugging Face"
     },
     "description": "Klistra in en länk till en modell på Hugging Face. Ghostwriter kontrollerar den innan något laddas ned.",
     "placeholder": "https://huggingface.co/owner/model",

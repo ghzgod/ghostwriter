@@ -27,8 +27,7 @@
     "home": "Головна Ghostwriter",
     "general": "Загальні",
     "models": "Моделі",
-    "advanced": "Розширені",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Коректура",
     "history": "Історія",
     "files": "Transcribe files",
     "debug": "Дебаг",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Поточна модель",
     "updateAvailable": "Доступне оновлення",
-    "updating": "Оновлення…"
+    "updating": "Оновлення…",
+    "recording": "Запис",
+    "typing": "Введення",
+    "appearance": "Вигляд",
+    "beta": "Бета"
   },
   "onboarding": {
     "customModelDescription": "Офіційно не підтримується",
@@ -375,7 +378,9 @@
         "title": "Мови, якими ви говорите",
         "description": "Мови, якими ви говорите. Ghostwriter використовує їх, щоб рекомендувати моделі.",
         "noMatch": "Жодна мова не відповідає «{{query}}»",
-        "weak": "Жодна модель поки що не розпізнає добре: {{languages}}."
+        "weak": "Жодна модель поки що не розпізнає добре: {{languages}}.",
+        "unsupported": "{{model}} не може розшифрувати цю мову. Виберіть для неї модель на сторінці «Моделі».",
+        "unsupportedPicked": "{{model}} не може розшифрувати: {{languages}}."
       },
       "shortcutActivation": {
         "title": "Як працює скорочення",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Живлення",
         "title": "Енергозбереження",
-        "description": "Менше працює у фоні, тож диктування витрачає менше заряду й не сповільнює вставлення. Від батареї живий попередній перегляд оновлюється рідше, а мікрофон не залишається відкритим між диктуваннями. За заряду 20% і нижче або з увімкненим режимом «{{saver}}» живий попередній перегляд зупиняється, Ghost Edit не прогрівається заздалегідь, а диктування коротші за 15 слів обходяться без Ghost Edit. Варіант «Завжди» економить енергію, навіть коли пристрій підключено до мережі.",
+        "description": "Менше працює у фоні, тож диктування витрачає менше заряду й не сповільнює вставлення. Від батареї живий попередній перегляд оновлюється рідше, а мікрофон не залишається відкритим між диктуваннями. За заряду 20% і нижче або з увімкненим режимом «{{saver}}» живий попередній перегляд зупиняється, Коректура не прогрівається заздалегідь, а диктування коротші за 15 слів обходяться без Коректура. Варіант «Завжди» економить енергію, навіть коли пристрій підключено до мережі.",
         "options": {
           "auto": "Автоматично",
           "always": "Завжди",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Додаток",
-        "typing": "Введення",
-        "recording": "Запис",
-        "whileDictating": "На екрані",
-        "beta": "Бета"
+        "app": "Додаток"
       },
       "lazyStreamClose": {
         "label": "Тримати мікрофон відкритим між диктуваннями",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Видаляти слова-паразити",
-        "description": "Прибирає «е», «ем» і повтори слів, навіть коли Ghost Edit вимкнено"
+        "description": "Прибирає «е», «ем» і повтори слів, навіть коли Коректура вимкнено"
       },
       "restartRemoval": {
         "title": "Прибирати повторні початки",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Використовувати Ghost Edit",
+        "label": "Використовувати Коректура",
         "description": "Прибирає слова-паразити, застосовує виправлення на кшталт «у п’ятницю, ні, у понеділок» і виправляє пунктуацію та числа"
       },
       "runsOn": {
-        "label": "Запускати Ghost Edit на",
+        "label": "Запускати Коректура на",
         "built_in": "Цьому комп’ютері",
         "own_server": "Вашому сервері",
         "provider": "Онлайн-сервісі"
       },
       "power": {
         "label": "Джерело живлення",
-        "description": "Ghost Edit пропускається при іншому джерелі живлення, а надиктований текст вставляється як є",
+        "description": "Коректура пропускається при іншому джерелі живлення, а надиктований текст вставляється як є",
         "any": "Будь-яке живлення",
         "plugged_in": "Лише від мережі",
         "battery": "Лише від батареї"
       },
       "test": {
-        "label": "Перевірити Ghost Edit",
-        "description": "Запускає Ghost Edit на тексті нижче з цими налаштуваннями",
+        "label": "Перевірити Коректура",
+        "description": "Запускає Коректура на тексті нижче з цими налаштуваннями",
         "run": "Перевірити",
         "running": "Перевірка",
         "passed": "Успішно",
@@ -826,16 +827,16 @@
         "reset": "Скинути",
         "sample": "ну отже зустріч у п’ятницю ні зачекай у понеділок о о третій",
         "reason": {
-          "noModel": "Модель Ghost Edit не завантажено",
+          "noModel": "Модель Коректура не завантажено",
           "downloading": "Модель ще завантажується, готово {{percent}}%",
-          "engineFailed": "Рушій Ghost Edit не запустився",
+          "engineFailed": "Рушій Коректура не запустився",
           "noText": "Модель не повернула текст",
-          "timedOut": "Ghost Edit не вклався в час",
+          "timedOut": "Коректура не вклався в час",
           "requestFailed": "Сервер повернув помилку"
         }
       },
       "models": {
-        "title": "Моделі Ghost Edit",
+        "title": "Моделі Коректура",
         "note": "Точність порівнює результат кожної моделі з акуратним ручним редагуванням, а швидкість показує, як швидко вона редагує типове диктування. Оцінки з 10. Зелений означає 8 і більше, помаранчевий від 4 до 7,9, червоний менше 4.",
         "downloadFailed": "Завантаження зупинилося. Перевірте з’єднання й повторіть спробу.",
         "partial": "{{size}}, завантажено {{percent}} %",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Сервіс",
         "provider": "Сервіс",
-        "sent": "Усе, що ви диктуєте, надсилається до {{name}} для Ghost Edit.",
-        "sentCustom": "Усе, що ви диктуєте, надсилається на адресу вище для Ghost Edit.",
+        "sent": "Усе, що ви диктуєте, надсилається до {{name}} для Коректура.",
+        "sentCustom": "Усе, що ви диктуєте, надсилається на адресу вище для Коректура.",
         "keyPlaceholder": "Вставте ключ"
       },
       "server": {
         "title": "Сервер",
         "keyPlaceholder": "Необов’язково",
-        "sent": "Усе, що ви диктуєте, надсилається на цей сервер для Ghost Edit."
+        "sent": "Усе, що ви диктуєте, надсилається на цей сервер для Коректура."
       },
       "address": "Адреса",
       "speaks": "Формат API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Нові інструкції",
         "name": "Назва",
         "text": "Інструкції",
-        "textPlaceholder": "Розкажіть Ghost Edit, як редагувати ваше диктування",
+        "textPlaceholder": "Розкажіть Коректура, як редагувати ваше диктування",
         "tip": "Напишіть ${output} там, куди має потрапити ваше диктування.",
         "builtInPlaceholder": "Доки ви не напишете власні інструкції, використовуються вбудовані",
         "useBuiltIn": "Використовувати вбудовані",
@@ -881,7 +882,7 @@
         "deleteAsk": "Видалити {{name}}?"
       },
       "fail": {
-        "title": "Якщо Ghost Edit повільний або дає збій",
+        "title": "Якщо Коректура повільний або дає збій",
         "waitUpTo": "Чекати не довше",
         "seconds_one": "{{count}} секунда",
         "seconds_other": "{{count}} секунд",
@@ -892,8 +893,8 @@
         "type_nothing": "Нічого не друкувати"
       },
       "download": {
-        "title": "Завантажити модель Ghost Edit?",
-        "body": "Ghost Edit працює на цьому комп'ютері й потребує моделі. {{name}} займає {{size}}."
+        "title": "Завантажити модель Коректура?",
+        "body": "Коректура працює на цьому комп'ютері й потребує моделі. {{name}} займає {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Транскрибування…",
       "transcriptionFailed": "Не вдалося транскрибувати. Виберіть «Транскрибувати знову», щоб повторити.",
       "transcriptionFailedNoAudio": "Не вдалося розпізнати мовлення, а запис не збережено.",
+      "noAudioDetected": "Звук не виявлено",
+      "nothingHeard": "Нічого впізнаваного не почуто",
       "mediaFiles": "Аудіо та відео",
       "fileUnsupported": "Не вдалося прочитати аудіо з {{name}}.",
       "transcribeFailed": "Не вдалося розшифрувати. Спробуйте ще раз.",
@@ -1040,10 +1043,6 @@
         "months3": "3 місяці",
         "year1": "1 рік"
       },
-      "alwaysOnMicrophone": {
-        "label": "Постійно активний мікрофон",
-        "description": "Тримає мікрофон відкритим, щоб диктування починалося миттєво. macOS увесь час показує індикатор мікрофона."
-      },
       "clamshellMicrophone": {
         "title": "Мікрофон у закритому режимі",
         "description": "Мікрофон для використання при закритій кришці ноутбука"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Знайомство й оновлення",
         "sounds": "Звуки",
-        "timing": "Введення й таймінги",
         "recording": "Запис",
         "keyboard": "Клавіатура",
         "logs": "Журнали"
@@ -1276,8 +1274,6 @@
         "title": "Числа",
         "enabled": "Записувати числа цифрами",
         "enabledHint": "twenty five стає 25",
-        "smallAsWords": "Залишати від одного до дев’яти словами",
-        "smallAsWordsHint": "two things, але 25 people",
         "ordinals": "Порядкові числівники",
         "ordinalsHint": "twenty first стає 21st",
         "money": "Гроші",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four стає 1984",
         "phoneNumbers": "Номери телефонів",
         "phoneNumbersHint": "five five five one two three four стає 555-1234",
-        "thousandsSeparator": "Роздільник тисяч",
-        "thousandsSeparatorHint": "12,500 замість 12500",
-        "roundLarge": "Мільйони словами",
-        "roundLargeHint": "2 million замість 2,000,000"
+        "styleTitle": "Стиль",
+        "spellOutUpTo": "Писати словами до",
+        "spellOutUpToHint": "Невеликі окремі числа лишаються словами, наприклад «two things», але «25 people».",
+        "spellNever": "Ніколи",
+        "spellNine": "Дев’ять",
+        "spellTen": "Десять",
+        "spellHundred": "Сто",
+        "numberStyle": "Стиль чисел",
+        "numberStyleHint": "Як пишуться тисячі й десяткові дроби. «За мовою» використовує звичайний стиль мови диктування.",
+        "styleLanguage": "За мовою",
+        "off": "Вимк.",
+        "largeNumbers": "Великі числа",
+        "largeNumbersHint": "Чи писати мільйони й мільярди словами, чи повністю.",
+        "digitsTitle": "Писати цифрами",
+        "rulesTitle": "Ваші правила для чисел",
+        "ruleAdd": "Додати правило",
+        "ruleDialogTitle": "Додати правило для числа",
+        "ruleSaidLabel": "Коли ви кажете",
+        "ruleTypedLabel": "Друкувати",
+        "remove": "Вилучити",
+        "keepTitle": "Лишати словами",
+        "keepNote": "Числа в цих фразах ніколи не стають цифрами.",
+        "keepAdd": "Додати фразу",
+        "keepRestore": "Відновити вбудовані фрази",
+        "keepDialogTitle": "Додати фразу",
+        "keepLabel": "Фраза",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Цифри працюють англійською, данською, нідерландською, французькою, німецькою, італійською, португальською та іспанською. Час, роки й телефонні номери поки що працюють лише англійською."
       },
       "marks": {
         "title": "Промовлена пунктуація",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Розділи словника",
+        "words": "Слова",
+        "numbers": "Числа",
+        "punctuation": "Пунктуація"
+      },
+      "cleanupTitle": "Очищення мовлення"
+    },
+    "recording": {
+      "listening": "Прослуховування",
+      "instantStart": {
+        "label": "Миттєвий старт",
+        "description": "Мікрофон залишається напоготові, тому перше слово ніколи не обрізається. Споживає трохи більше енергії."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Це експерименти. Вони можуть змінитися або зникнути."
+    },
+    "moreOptions": {
+      "title": "Додатково"
+    },
+    "restore": {
+      "button": "Відновити типові значення…",
+      "title": "Відновити типові значення?",
+      "body": "Ці налаштування повернуться до типових значень:",
+      "cancel": "Скасувати",
+      "confirm": "Відновити типові значення",
+      "resetRow": "Скинути до типового значення"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Не вдалося вставити текст до активної програми.",
     "pasteBlockedElevatedTitle": "Вставлення заблоковано",
     "pasteBlockedElevated": "Активна програма запущена від імені адміністратора, тому Ghostwriter не може вставити в неї текст. Розшифровку можна скопіювати з Історії.",
-    "postProcessFailedTitle": "Вставлено без Ghost Edit",
-    "postProcessFailed": "Ghost Edit не встиг або дав збій, тому розшифровку вставлено як є.",
-    "filePostProcessFailedTitle": "Розшифровано без Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit не встиг або дав збій, тому розшифровку збережено як є.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit дав збій, тексту немає",
-    "cleanupEngineFailedTitle": "Збій рушія Ghost Edit",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit пропущено, завантаж.",
+    "postProcessFailedTitle": "Вставлено без Коректура",
+    "postProcessFailed": "Коректура не встиг або дав збій, тому розшифровку вставлено як є.",
+    "filePostProcessFailedTitle": "Розшифровано без Коректура",
+    "filePostProcessFailed": "Коректура не встиг або дав збій, тому розшифровку збережено як є.",
+    "cleanupFailedNothingTypedTitle": "Коректура дав збій, тексту немає",
+    "cleanupEngineFailedTitle": "Збій рушія Коректура",
+    "cleanupSkippedDownloadingTitle": "Коректура пропущено, завантаж.",
     "micTooQuietTitle": "Мікрофон занадто тихий",
     "micClippingTitle": "Мікрофон спотворює звук",
     "fileTranscriptionFailedTitle": "Помилка транскрипції файлу",
     "transcriptionFailedTitle": "Помилка транскрипції",
-    "cleanupSkippedPercent": "Ghost Edit пропущено: {{percent}}%"
+    "cleanupSkippedPercent": "Коректура пропущено: {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} помилка",
@@ -1448,7 +1502,7 @@
     "description": "Змінити мову інтерфейсу Ghostwriter"
   },
   "theme": {
-    "title": "Вигляд",
+    "title": "Тема",
     "description": "Виберіть, чи має Ghostwriter слідувати темі системи, чи залишатися світлою або темною",
     "options": {
       "system": "Системна",
@@ -1460,7 +1514,7 @@
     "transcribing": "Обробка…",
     "cancelling": "Скасування…",
     "listening": "Слухає",
-    "processing": "Ghost Edit працює…",
+    "processing": "Коректура працює…",
     "loadingModel": "Завантаження моделі…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Додати модель мовлення з Hugging Face",
-      "cleanup": "Додати модель Ghost Edit з Hugging Face"
+      "cleanup": "Додати модель Коректура з Hugging Face"
     },
     "description": "Вставте посилання на модель на Hugging Face. Ghostwriter перевірить його, перш ніж щось завантажувати.",
     "placeholder": "https://huggingface.co/owner/model",

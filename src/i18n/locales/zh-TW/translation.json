@@ -27,8 +27,7 @@
     "home": "Ghostwriter 首頁",
     "general": "一般",
     "models": "模型",
-    "advanced": "進階",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "校對",
     "history": "歷史紀錄",
     "files": "Transcribe files",
     "debug": "偵錯",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "目前模型",
     "updateAvailable": "有可用更新",
-    "updating": "正在更新…"
+    "updating": "正在更新…",
+    "recording": "錄音",
+    "typing": "輸入",
+    "appearance": "外觀",
+    "beta": "測試版"
   },
   "onboarding": {
     "customModelDescription": "官方不支援",
@@ -375,7 +378,9 @@
         "title": "你使用的語言",
         "description": "您所說的語言。Ghostwriter 會依據這些語言推薦模型。",
         "noMatch": "找不到符合「{{query}}」的語言",
-        "weak": "目前還沒有模型能把{{languages}}辨識得很準。"
+        "weak": "目前還沒有模型能把{{languages}}辨識得很準。",
+        "unsupported": "{{model}} 無法轉寫這種語言。請在「模型」頁面為它選擇一個模型。",
+        "unsupportedPicked": "{{model}} 無法轉寫{{languages}}。"
       },
       "shortcutActivation": {
         "title": "快速鍵的運作方式",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "電源",
         "title": "省電",
-        "description": "減少背景工作，讓聽寫耗電更少，也不會拖慢貼上。使用電池時，即時預覽的更新頻率較低，聽寫之間也不會一直開著麥克風。電量在 20% 以下，或「{{saver}}」開啟時，即時預覽會停止，Ghost Edit 不會預先暖機，少於 15 個字的聽寫也會略過 Ghost Edit。選擇「一律」時，即使接上電源也會節省電力。",
+        "description": "減少背景工作，讓聽寫耗電更少，也不會拖慢貼上。使用電池時，即時預覽的更新頻率較低，聽寫之間也不會一直開著麥克風。電量在 20% 以下，或「{{saver}}」開啟時，即時預覽會停止，校對 不會預先暖機，少於 15 個字的聽寫也會略過 校對。選擇「一律」時，即使接上電源也會節省電力。",
         "options": {
           "auto": "自動",
           "always": "一律",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "應用程式",
-        "typing": "輸入",
-        "recording": "錄音",
-        "whileDictating": "螢幕顯示",
-        "beta": "測試版"
+        "app": "應用程式"
       },
       "lazyStreamClose": {
         "label": "聽寫之間保持麥克風開啟",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "移除語助詞",
-        "description": "即使 Ghost Edit 已關閉，也會去掉嗯、呃和重複的詞"
+        "description": "即使 校對 已關閉，也會去掉嗯、呃和重複的詞"
       },
       "restartRemoval": {
         "title": "刪除重說",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "使用 Ghost Edit",
+        "label": "使用 校對",
         "description": "移除贅詞，套用「週五，不對，週一」這類更正，並修正標點與數字"
       },
       "runsOn": {
-        "label": "Ghost Edit 執行位置",
+        "label": "校對 執行位置",
         "built_in": "這部電腦",
         "own_server": "你自己的伺服器",
         "provider": "線上服務"
       },
       "power": {
         "label": "電源",
-        "description": "使用另一種電源時會跳過 Ghost Edit，聽寫內容會依原話貼上",
+        "description": "使用另一種電源時會跳過 校對，聽寫內容會依原話貼上",
         "any": "任何電源",
         "plugged_in": "僅接上電源時",
         "battery": "僅使用電池時"
       },
       "test": {
-        "label": "測試 Ghost Edit",
-        "description": "用這些設定對下方文字執行 Ghost Edit",
+        "label": "測試 校對",
+        "description": "用這些設定對下方文字執行 校對",
         "run": "測試",
         "running": "正在測試",
         "passed": "通過",
@@ -826,16 +827,16 @@
         "reset": "重設",
         "sample": "呃 那個會議是星期五 不對 等一下 星期一 三點 三點",
         "reason": {
-          "noModel": "尚未下載 Ghost Edit 模型",
+          "noModel": "尚未下載 校對 模型",
           "downloading": "模型仍在下載，已完成 {{percent}}%",
-          "engineFailed": "Ghost Edit 引擎未能啟動",
+          "engineFailed": "校對 引擎未能啟動",
           "noText": "模型沒有回傳文字",
-          "timedOut": "Ghost Edit 已逾時",
+          "timedOut": "校對 已逾時",
           "requestFailed": "伺服器回傳了錯誤"
         }
       },
       "models": {
-        "title": "Ghost Edit 模型",
+        "title": "校對 模型",
         "note": "準確度會將每個模型的輸出與細心的人工編輯比較，速度則是編輯一段典型聽寫的快慢。分數滿分為 10。綠色為 8 分以上，橘色為 4 到 7.9，紅色低於 4。",
         "downloadFailed": "下載已中斷。請檢查網路連線後再試一次。",
         "partial": "{{size}}，已下載 {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "服務",
         "provider": "服務",
-        "sent": "你聽寫的所有內容都會傳送到 {{name}} 供 Ghost Edit 使用。",
-        "sentCustom": "你聽寫的所有內容都會傳送到上方位址供 Ghost Edit 使用。",
+        "sent": "你聽寫的所有內容都會傳送到 {{name}} 供 校對 使用。",
+        "sentCustom": "你聽寫的所有內容都會傳送到上方位址供 校對 使用。",
         "keyPlaceholder": "貼上你的金鑰"
       },
       "server": {
         "title": "伺服器",
         "keyPlaceholder": "選填",
-        "sent": "你聽寫的所有內容都會傳送到此伺服器供 Ghost Edit 使用。"
+        "sent": "你聽寫的所有內容都會傳送到此伺服器供 校對 使用。"
       },
       "address": "位址",
       "speaks": "介面格式",
@@ -873,7 +874,7 @@
         "newPlaceholder": "新指令",
         "name": "名稱",
         "text": "指令",
-        "textPlaceholder": "告訴 Ghost Edit 如何編輯你的聽寫內容",
+        "textPlaceholder": "告訴 校對 如何編輯你的聽寫內容",
         "tip": "在聽寫文字應出現的位置寫上 ${output}。",
         "builtInPlaceholder": "在你寫出自己的指令之前，會使用內建指令",
         "useBuiltIn": "使用內建",
@@ -881,7 +882,7 @@
         "deleteAsk": "要刪除 {{name}} 嗎？"
       },
       "fail": {
-        "title": "如果 Ghost Edit 很慢或失敗",
+        "title": "如果 校對 很慢或失敗",
         "waitUpTo": "最長等待",
         "seconds_one": "{{count}} 秒",
         "seconds_other": "{{count}} 秒",
@@ -892,8 +893,8 @@
         "type_nothing": "什麼都不輸入"
       },
       "download": {
-        "title": "下載 Ghost Edit 模型？",
-        "body": "Ghost Edit 在這台電腦上執行，需要一個模型。{{name}} 大小為 {{size}}。"
+        "title": "下載 校對 模型？",
+        "body": "校對 在這台電腦上執行，需要一個模型。{{name}} 大小為 {{size}}。"
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "轉錄中…",
       "transcriptionFailed": "轉錄失敗。選擇「重新轉錄」即可再試一次。",
       "transcriptionFailedNoAudio": "轉寫失敗,且沒有保留錄音。",
+      "noAudioDetected": "未偵測到音訊",
+      "nothingHeard": "沒有聽到可辨識的內容",
       "mediaFiles": "音訊和影片",
       "fileUnsupported": "無法讀取 {{name}} 中的音訊。",
       "transcribeFailed": "轉錄失敗，請重試。",
@@ -1040,10 +1043,6 @@
         "months3": "3 個月",
         "year1": "1 年"
       },
-      "alwaysOnMicrophone": {
-        "label": "麥克風常開",
-        "description": "保持麥克風開啟，讓聽寫立即開始。macOS 會一直顯示麥克風指示燈。"
-      },
       "clamshellMicrophone": {
         "title": "闔蓋麥克風",
         "description": "筆記型電腦闔蓋時使用的麥克風"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "引導與更新",
         "sounds": "聲音",
-        "timing": "輸入與時序",
         "recording": "錄音",
         "keyboard": "鍵盤",
         "logs": "記錄檔"
@@ -1276,8 +1274,6 @@
         "title": "數字",
         "enabled": "將數字寫成阿拉伯數字",
         "enabledHint": "twenty five 變成 25",
-        "smallAsWords": "一到九保留為文字",
-        "smallAsWordsHint": "two things, 但 25 people",
         "ordinals": "序數",
         "ordinalsHint": "twenty first 變成 21st",
         "money": "金額",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four 變成 1984",
         "phoneNumbers": "電話號碼",
         "phoneNumbersHint": "five five five one two three four 變成 555-1234",
-        "thousandsSeparator": "千位分隔符號",
-        "thousandsSeparatorHint": "12,500 而不是 12500",
-        "roundLarge": "百萬用文字表示",
-        "roundLargeHint": "2 million 而不是 2,000,000"
+        "styleTitle": "樣式",
+        "spellOutUpTo": "以文字書寫的上限",
+        "spellOutUpToHint": "單獨出現的小數字保持為文字，如 “two things”，但寫作 “25 people”。",
+        "spellNever": "從不",
+        "spellNine": "9",
+        "spellTen": "10",
+        "spellHundred": "100",
+        "numberStyle": "數字樣式",
+        "numberStyleHint": "千位與小數的寫法。「跟隨語言」使用聽寫語言的常見樣式。",
+        "styleLanguage": "跟隨語言",
+        "off": "關閉",
+        "largeNumbers": "大數字",
+        "largeNumbersHint": "百萬與十億用文字寫還是寫完整數字。",
+        "digitsTitle": "寫成數字",
+        "rulesTitle": "你的數字規則",
+        "ruleAdd": "新增規則",
+        "ruleDialogTitle": "新增數字規則",
+        "ruleSaidLabel": "當你說",
+        "ruleTypedLabel": "輸入",
+        "remove": "移除",
+        "keepTitle": "保持為文字",
+        "keepNote": "這些片語中的數字不會被轉成數字。",
+        "keepAdd": "新增片語",
+        "keepRestore": "還原內建片語",
+        "keepDialogTitle": "新增片語",
+        "keepLabel": "片語",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "數字可用於英語、丹麥語、荷蘭語、法語、德語、義大利語、葡萄牙語與西班牙語。時間、年份與電話號碼目前僅支援英語。"
       },
       "marks": {
         "title": "語音標點",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "字典分區",
+        "words": "詞語",
+        "numbers": "數字",
+        "punctuation": "標點"
+      },
+      "cleanupTitle": "整理語音"
+    },
+    "recording": {
+      "listening": "聆聽",
+      "instantStart": {
+        "label": "即時啟動",
+        "description": "麥克風保持待命，第一個字不會被截斷。耗電略多。"
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "這些是實驗功能，可能會變更或移除。"
+    },
+    "moreOptions": {
+      "title": "更多選項"
+    },
+    "restore": {
+      "button": "還原預設值…",
+      "title": "還原預設值？",
+      "body": "這些設定將還原為預設值：",
+      "cancel": "取消",
+      "confirm": "還原預設值",
+      "resetRow": "重設為預設值"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "無法將文字貼上至目前作用中的應用程式。",
     "pasteBlockedElevatedTitle": "無法貼上到系統管理員應用程式",
     "pasteBlockedElevated": "目前作用中的應用程式以系統管理員身分執行，因此 Ghostwriter 無法貼上到其中。可以從歷史紀錄中複製轉錄內容。",
-    "postProcessFailedTitle": "未經 Ghost Edit 貼上",
-    "postProcessFailed": "Ghost Edit 未及時完成或失敗，因此逐字稿已照原樣貼上。",
-    "filePostProcessFailedTitle": "未經 Ghost Edit 轉錄",
-    "filePostProcessFailed": "Ghost Edit 未及時完成或失敗，因此逐字稿已照原樣儲存。",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit 失敗，未輸入任何內容",
-    "cleanupEngineFailedTitle": "Ghost Edit 引擎失敗",
-    "cleanupSkippedDownloadingTitle": "已略過 Ghost Edit，模型下載中",
+    "postProcessFailedTitle": "未經 校對 貼上",
+    "postProcessFailed": "校對 未及時完成或失敗，因此逐字稿已照原樣貼上。",
+    "filePostProcessFailedTitle": "未經 校對 轉錄",
+    "filePostProcessFailed": "校對 未及時完成或失敗，因此逐字稿已照原樣儲存。",
+    "cleanupFailedNothingTypedTitle": "校對 失敗，未輸入任何內容",
+    "cleanupEngineFailedTitle": "校對 引擎失敗",
+    "cleanupSkippedDownloadingTitle": "已略過 校對，模型下載中",
     "micTooQuietTitle": "麥克風音量過低",
     "micClippingTitle": "麥克風聲音失真",
     "fileTranscriptionFailedTitle": "檔案轉錄失敗",
     "transcriptionFailedTitle": "轉錄失敗",
-    "cleanupSkippedPercent": "已略過 Ghost Edit：已下載 {{percent}}%"
+    "cleanupSkippedPercent": "已略過 校對：已下載 {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} 個錯誤",
@@ -1448,7 +1502,7 @@
     "description": "變更 Ghostwriter 介面的語言"
   },
   "theme": {
-    "title": "外觀",
+    "title": "主題",
     "description": "選擇 Ghostwriter 跟隨系統主題，或維持淺色或深色",
     "options": {
       "system": "跟隨系統",
@@ -1460,7 +1514,7 @@
     "transcribing": "正在轉錄…",
     "cancelling": "正在取消…",
     "listening": "正在聆聽",
-    "processing": "Ghost Edit 進行中…",
+    "processing": "校對 進行中…",
     "loadingModel": "正在載入模型…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "從 Hugging Face 新增語音模型",
-      "cleanup": "從 Hugging Face 新增 Ghost Edit 模型"
+      "cleanup": "從 Hugging Face 新增 校對 模型"
     },
     "description": "貼上 Hugging Face 上模型的連結。下載前，Ghostwriter 會先檢查。",
     "placeholder": "https://huggingface.co/owner/model",

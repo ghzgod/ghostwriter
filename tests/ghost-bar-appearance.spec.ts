@@ -8,12 +8,14 @@ import {
   type TauriMockOptions,
 } from "./tauriMock";
 
-async function openAdvanced(page: Page, options: TauriMockOptions = {}) {
+async function openAppearance(page: Page, options: TauriMockOptions = {}) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await installTauriMock(page, options);
   await page.goto("/");
-  await page.getByRole("button", { name: "Advanced" }).first().click();
-  await expect(page.getByText("Ghost Bar", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Appearance" }).first().click();
+  await expect(
+    page.getByRole("heading", { name: "Ghost Bar", level: 2 }),
+  ).toBeVisible();
 }
 
 async function showOverlay(page: Page, options: TauriMockOptions = {}) {
@@ -27,11 +29,15 @@ async function showOverlay(page: Page, options: TauriMockOptions = {}) {
 test.describe("Ghost Bar appearance settings", () => {
   test("picking Paper saves the color", async ({ page }) => {
     const errors = collectErrors(page);
-    await openAdvanced(page);
-    const paper = page.getByRole("button", { name: "Paper", exact: true });
+    await openAppearance(page);
+    // The App Icon Color row sits on the same page with swatches of its own.
+    const barColor = page
+      .locator("div.group\\/row", { hasText: "Ghost Bar Color" })
+      .first();
+    const paper = barColor.getByRole("button", { name: "Paper", exact: true });
     await expect(paper).toHaveAttribute("aria-pressed", "false");
     await expect(
-      page.getByRole("button", { name: "Graphite", exact: true }),
+      barColor.getByRole("button", { name: "Graphite", exact: true }),
     ).toHaveAttribute("aria-pressed", "true");
     await expect(
       page.getByRole("slider", { name: "Ghost Bar Opacity" }),
@@ -49,7 +55,7 @@ test.describe("Ghost Bar appearance settings", () => {
   });
 
   test("the rows are hidden while the bar is off", async ({ page }) => {
-    await openAdvanced(page, { settings: { overlay_style: "none" } });
+    await openAppearance(page, { settings: { overlay_style: "none" } });
     await expect(page.getByText("Ghost Bar Color")).toHaveCount(0);
     await expect(page.getByText("Ghost Bar Opacity")).toHaveCount(0);
   });

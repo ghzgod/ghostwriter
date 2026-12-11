@@ -41,6 +41,7 @@ export const AppIconColor: React.FC<SettingRowProps> = ({
 
   return (
     <SettingContainer
+      settingKeys={["app_icon_color"]}
       title={t("settings.general.appIcon.title")}
       description={description}
       descriptionMode={descriptionMode}

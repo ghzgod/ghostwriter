@@ -27,8 +27,7 @@
     "home": "Ghostwriter Home",
     "general": "General",
     "models": "Models",
-    "advanced": "Advanced",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Proofreading",
     "history": "History",
     "files": "Transcribe Files",
     "debug": "Debug",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Current Model",
     "updateAvailable": "Update Available",
-    "updating": "Updating…"
+    "updating": "Updating…",
+    "recording": "Recording",
+    "typing": "Typing",
+    "appearance": "Appearance",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Not officially supported",
@@ -375,7 +378,9 @@
         "title": "Languages You Speak",
         "description": "The languages you speak. Ghostwriter uses them to recommend models.",
         "noMatch": "No language matches “{{query}}”",
-        "weak": "No model recognizes {{languages}} well yet."
+        "weak": "No model recognizes {{languages}} well yet.",
+        "unsupported": "{{model}} can't transcribe this. Pick a model for it on the Models page.",
+        "unsupportedPicked": "{{model}} can't transcribe {{languages}}."
       },
       "shortcutActivation": {
         "title": "How the Shortcut Works",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Power",
         "title": "Power Saving",
-        "description": "Does less background work so dictation uses less charge, without slowing your paste. On battery, the live preview updates less often and the microphone isn't kept open between dictations. At 20% charge or below, or with {{saver}} on, the live preview stops, Ghost Edit doesn't warm up ahead of time, and dictations under 15 words skip Ghost Edit. Always saves power even when plugged in.",
+        "description": "Does less background work so dictation uses less charge, without slowing your paste. On battery, the live preview updates less often and the microphone isn't kept open between dictations. At 20% charge or below, or with {{saver}} on, the live preview stops, Proofreading doesn't warm up ahead of time, and dictations under 15 words skip Proofreading. Always saves power even when plugged in.",
         "options": {
           "auto": "Automatic",
           "always": "Always",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "App",
-        "typing": "Typing",
-        "recording": "Recording",
-        "whileDictating": "On Screen",
-        "beta": "Beta"
+        "app": "App"
       },
       "lazyStreamClose": {
         "label": "Keep the mic open between dictations",
@@ -556,11 +557,11 @@
       },
       "silence": {
         "cancelWhenNothingHeard": {
-          "label": "Cancel If Nothing Is Heard",
+          "label": "Cancel if nothing is heard",
           "description": "Stopping a dictation you never spoke into cancels it instead of transcribing."
         },
         "stopWhenSilent": {
-          "label": "Stop When Silent",
+          "label": "Stop when silent",
           "description": "Cancels a dictation when you haven’t said anything since it started."
         },
         "timeout": {
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Remove filler words",
-        "description": "Cuts um, uh and repeated words, even when Ghost Edit is off"
+        "description": "Cuts um, uh and repeated words, even when Proofreading is off"
       },
       "restartRemoval": {
         "title": "Remove Restarts",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Use Ghost Edit",
+        "label": "Use Proofreading",
         "description": "Drops filler words, applies corrections like “Friday, no, Monday”, and fixes punctuation and numbers"
       },
       "runsOn": {
-        "label": "Run Ghost Edit On",
+        "label": "Run Proofreading On",
         "built_in": "This Computer",
         "own_server": "Your Own Server",
         "provider": "Online Service"
       },
       "power": {
         "label": "Power Source",
-        "description": "Ghost Edit is skipped on the other power source, and your dictation is pasted as spoken",
+        "description": "Proofreading is skipped on the other power source, and your dictation is pasted as spoken",
         "any": "Any Power",
         "plugged_in": "Plugged in Only",
         "battery": "Battery Only"
       },
       "test": {
-        "label": "Test Ghost Edit",
-        "description": "Runs Ghost Edit on the text below with these settings",
+        "label": "Test Proofreading",
+        "description": "Runs Proofreading on the text below with these settings",
         "run": "Test",
         "running": "Testing",
         "passed": "Passed",
@@ -826,16 +827,16 @@
         "reset": "Reset",
         "sample": "um so the the meeting is on friday no wait monday at three",
         "reason": {
-          "noModel": "No Ghost Edit model is downloaded",
+          "noModel": "No Proofreading model is downloaded",
           "downloading": "The model is still downloading, {{percent}}% done",
-          "engineFailed": "The Ghost Edit engine didn't start",
+          "engineFailed": "The Proofreading engine didn't start",
           "noText": "The model sent back no text",
-          "timedOut": "Ghost Edit ran out of time",
+          "timedOut": "Proofreading ran out of time",
           "requestFailed": "The server returned an error"
         }
       },
       "models": {
-        "title": "Ghost Edit Models",
+        "title": "Proofreading Models",
         "note": "Accuracy compares each model’s output with a careful hand edit, and speed is how fast it edits a typical dictation. Scores are out of 10. Green is 8 or more, orange 4 to 7.9, red under 4.",
         "downloadFailed": "Download stopped. Check your connection and try again.",
         "partial": "{{size}}, {{percent}}% downloaded",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Service",
         "provider": "Provider",
-        "sent": "Everything you dictate is sent to {{name}} for Ghost Edit.",
-        "sentCustom": "Everything you dictate is sent to the address above for Ghost Edit.",
+        "sent": "Everything you dictate is sent to {{name}} for Proofreading.",
+        "sentCustom": "Everything you dictate is sent to the address above for Proofreading.",
         "keyPlaceholder": "Paste your key"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Optional",
-        "sent": "Everything you dictate is sent to this server for Ghost Edit."
+        "sent": "Everything you dictate is sent to this server for Proofreading."
       },
       "address": "Address",
       "speaks": "API Format",
@@ -867,13 +868,13 @@
       "modelPlaceholder": "Type a model name",
       "refresh": "Refresh Models",
       "prompt": {
-        "title": "Ghost Edit Instructions",
+        "title": "Proofreading Instructions",
         "saved": "Saved Instructions",
         "new": "New",
         "newPlaceholder": "New instructions",
         "name": "Name",
         "text": "Instructions",
-        "textPlaceholder": "Tell Ghost Edit how to edit your dictation",
+        "textPlaceholder": "Tell the proofreader how to edit your dictation",
         "tip": "Put ${output} where your dictation should go",
         "builtInPlaceholder": "The built-in instructions are used until you write your own",
         "useBuiltIn": "Use Built-In",
@@ -881,7 +882,7 @@
         "deleteAsk": "Delete {{name}}?"
       },
       "fail": {
-        "title": "If Ghost Edit Is Slow or Fails",
+        "title": "If Proofreading Is Slow or Fails",
         "waitUpTo": "Maximum Wait",
         "seconds_one": "{{count}} Second",
         "seconds_other": "{{count}} Seconds",
@@ -892,8 +893,8 @@
         "type_nothing": "Type Nothing"
       },
       "download": {
-        "title": "Download a Ghost Edit Model?",
-        "body": "Ghost Edit runs on this computer and needs a model. {{name}} is {{size}}."
+        "title": "Download a Proofreading Model?",
+        "body": "Proofreading runs on this computer and needs a model. {{name}} is {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Transcribing…",
       "transcriptionFailed": "Transcription failed. Choose Transcribe again to retry.",
       "transcriptionFailedNoAudio": "Transcription failed, and no recording was kept.",
+      "noAudioDetected": "No audio detected",
+      "nothingHeard": "Nothing recognizable was heard",
       "mediaFiles": "Audio and video",
       "fileUnsupported": "Couldn't read audio from {{name}}.",
       "transcribeFailed": "Transcription failed. Please try again.",
@@ -1040,10 +1043,6 @@
         "months3": "3 Months",
         "year1": "1 Year"
       },
-      "alwaysOnMicrophone": {
-        "label": "Always-On Microphone",
-        "description": "Keeps the microphone open so dictation starts instantly. macOS shows the mic indicator the whole time."
-      },
       "clamshellMicrophone": {
         "title": "Clamshell Microphone",
         "description": "Microphone to use when laptop lid is closed"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Onboarding and Updates",
         "sounds": "Sounds",
-        "timing": "Typing and Timing",
         "recording": "Recording",
         "keyboard": "Keyboard",
         "logs": "Logs"
@@ -1255,7 +1253,7 @@
       "automatic": "Automatic Corrections",
       "closeMatch": "Fix Close Matches",
       "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
-      "namesByContext": "Choose Names by Context",
+      "namesByContext": "Choose names by context",
       "namesByContextHint": "When one of your names sounds like an everyday word, like Will and will, the words around it decide which one is written",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "When Uncertain",
@@ -1276,8 +1274,6 @@
         "title": "Numbers",
         "enabled": "Write numbers as digits",
         "enabledHint": "“twenty five” becomes 25",
-        "smallAsWords": "Keep one to nine as words",
-        "smallAsWordsHint": "“two things”, but “25 people”",
         "ordinals": "Ordinals",
         "ordinalsHint": "“twenty first” becomes 21st",
         "money": "Money",
@@ -1290,16 +1286,43 @@
         "yearsHint": "“nineteen eighty four” becomes 1984",
         "phoneNumbers": "Phone Numbers",
         "phoneNumbersHint": "“five five five one two three four” becomes 555-1234",
-        "thousandsSeparator": "Thousands Separator",
-        "thousandsSeparatorHint": "12,500 instead of 12500",
-        "roundLarge": "Millions as Words",
-        "roundLargeHint": "2 million instead of 2,000,000"
+        "styleTitle": "Style",
+        "spellOutUpTo": "Spell Out Up To",
+        "spellOutUpToHint": "Small standalone numbers stay words, like “two things”, but “25 people”.",
+        "spellNever": "Never",
+        "spellNine": "Nine",
+        "spellTen": "Ten",
+        "spellHundred": "One Hundred",
+        "numberStyle": "Number Style",
+        "numberStyleHint": "How thousands and decimals are written. Follow Language uses the usual style for your dictation language.",
+        "styleLanguage": "Follow Language",
+        "off": "Off",
+        "largeNumbers": "Large Numbers",
+        "largeNumbersHint": "Whether millions and billions are written as words or in full.",
+        "digitsTitle": "Write as Digits",
+        "rulesTitle": "Your Number Rules",
+        "ruleAdd": "Add Rule",
+        "ruleDialogTitle": "Add Number Rule",
+        "ruleSaidLabel": "When You Say",
+        "ruleTypedLabel": "Type",
+        "remove": "Remove",
+        "keepTitle": "Keep as Words",
+        "keepNote": "The numbers in these phrases are never turned into digits.",
+        "keepAdd": "Add Phrase",
+        "keepRestore": "Restore Built-In Phrases",
+        "keepDialogTitle": "Add Phrase",
+        "keepLabel": "Phrase",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Digits work in English, Danish, Dutch, French, German, Italian, Portuguese and Spanish. Times, years and phone numbers are English only for now."
       },
       "marks": {
         "title": "Spoken Punctuation",
         "say": "Say punctuation",
         "sayHint": "Say comma, period, question mark or new line, or put quote and unquote around words, and the mark is typed. After a word like \"a\" or \"the\" it stays a word, so \"add a comma\" is left alone.",
-        "quote": "Quote What People Say",
+        "quote": "Quote what people say",
         "quoteHint": "Puts quote marks around words you repeat from someone, like: and say, “Hey, can I have some money?”",
         "remove": "Remove",
         "lineBreak": "Line Break",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Dictionary Sections",
+        "words": "Words",
+        "numbers": "Numbers",
+        "punctuation": "Punctuation"
+      },
+      "cleanupTitle": "Speech Cleanup"
+    },
+    "recording": {
+      "listening": "Listening",
+      "instantStart": {
+        "label": "Instant start",
+        "description": "The microphone stays ready so your first word is never cut off. Uses a little more power."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "These are experiments. They may change or go away."
+    },
+    "moreOptions": {
+      "title": "More Options"
+    },
+    "restore": {
+      "button": "Restore Defaults…",
+      "title": "Restore Defaults?",
+      "body": "These settings will go back to their defaults:",
+      "cancel": "Cancel",
+      "confirm": "Restore Defaults",
+      "resetRow": "Reset to Default"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Text could not be pasted into the active application.",
     "pasteBlockedElevatedTitle": "Can't Paste Into Admin Apps",
     "pasteBlockedElevated": "The active application is running as administrator, so Ghostwriter can't paste into it. You can copy the dictation from History.",
-    "postProcessFailedTitle": "Pasted Without Ghost Edit",
-    "postProcessFailed": "Ghost Edit didn't finish in time or failed, so the dictation was pasted as heard.",
-    "filePostProcessFailedTitle": "Transcribed Without Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit didn't finish in time or failed, so the transcript was saved as heard.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit Failed, Nothing Typed",
-    "cleanupEngineFailedTitle": "Ghost Edit Engine Failed",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit Skipped, Downloading",
+    "postProcessFailedTitle": "Pasted Without Proofreading",
+    "postProcessFailed": "Proofreading didn't finish in time or failed, so the dictation was pasted as heard.",
+    "filePostProcessFailedTitle": "Transcribed Without Proofreading",
+    "filePostProcessFailed": "Proofreading didn't finish in time or failed, so the transcript was saved as heard.",
+    "cleanupFailedNothingTypedTitle": "Proofreading Failed, Nothing Typed",
+    "cleanupEngineFailedTitle": "Proofreading Engine Failed",
+    "cleanupSkippedDownloadingTitle": "Proofreading Skipped, Downloading",
     "micTooQuietTitle": "Microphone Too Quiet",
     "micClippingTitle": "Microphone Distorting",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
     "transcriptionFailedTitle": "Transcription Failed",
-    "cleanupSkippedPercent": "Ghost Edit Skipped: Model at {{percent}}%"
+    "cleanupSkippedPercent": "Proofreading Skipped: Model at {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1448,7 +1502,7 @@
     "description": "Change the language of the Ghostwriter interface"
   },
   "theme": {
-    "title": "Appearance",
+    "title": "Theme",
     "description": "Choose whether Ghostwriter follows your system theme or stays light or dark",
     "options": {
       "system": "System",
@@ -1460,7 +1514,7 @@
     "transcribing": "Transcribing…",
     "cancelling": "Cancelling…",
     "listening": "Listening",
-    "processing": "Ghost Editing…",
+    "processing": "Proofreading…",
     "loadingModel": "Loading Model…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Add Speech Model From Hugging Face",
-      "cleanup": "Add Ghost Edit Model From Hugging Face"
+      "cleanup": "Add Proofreading Model From Hugging Face"
     },
     "description": "Paste a link to a model on Hugging Face. Ghostwriter checks it before anything is downloaded.",
     "placeholder": "https://huggingface.co/owner/model",

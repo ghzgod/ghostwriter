@@ -27,8 +27,7 @@
     "home": "Strona główna Ghostwriter",
     "general": "Ogólne",
     "models": "Modele",
-    "advanced": "Zaawansowane",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Korekta",
     "history": "Historia",
     "files": "Transcribe files",
     "debug": "Debugowanie",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Bieżący model",
     "updateAvailable": "Dostępna aktualizacja",
-    "updating": "Aktualizowanie…"
+    "updating": "Aktualizowanie…",
+    "recording": "Nagrywanie",
+    "typing": "Pisanie",
+    "appearance": "Wygląd",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Nieoficjalnie wspierane",
@@ -375,7 +378,9 @@
         "title": "Języki, którymi mówisz",
         "description": "Języki, którymi mówisz. Ghostwriter używa ich do polecania modeli.",
         "noMatch": "Żaden język nie pasuje do „{{query}}”",
-        "weak": "Żaden model nie rozpoznaje jeszcze dobrze: {{languages}}."
+        "weak": "Żaden model nie rozpoznaje jeszcze dobrze: {{languages}}.",
+        "unsupported": "{{model}} nie potrafi transkrybować tego języka. Wybierz dla niego model na stronie Modele.",
+        "unsupportedPicked": "{{model}} nie potrafi transkrybować: {{languages}}."
       },
       "shortcutActivation": {
         "title": "Jak działa skrót",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Zasilanie",
         "title": "Oszczędzanie energii",
-        "description": "Wykonuje mniej pracy w tle, dzięki czemu dyktowanie zużywa mniej energii, a wklejanie nie zwalnia. Na baterii podgląd na żywo odświeża się rzadziej, a mikrofon nie pozostaje otwarty między dyktowaniami. Przy naładowaniu 20% lub niższym albo przy włączonym trybie „{{saver}}” podgląd na żywo zatrzymuje się, Ghost Edit nie jest przygotowywany z wyprzedzeniem, a dyktowania krótsze niż 15 słów pomijają Ghost Edit. Opcja „Zawsze” oszczędza energię nawet przy podłączonym zasilaniu.",
+        "description": "Wykonuje mniej pracy w tle, dzięki czemu dyktowanie zużywa mniej energii, a wklejanie nie zwalnia. Na baterii podgląd na żywo odświeża się rzadziej, a mikrofon nie pozostaje otwarty między dyktowaniami. Przy naładowaniu 20% lub niższym albo przy włączonym trybie „{{saver}}” podgląd na żywo zatrzymuje się, Korekta nie jest przygotowywany z wyprzedzeniem, a dyktowania krótsze niż 15 słów pomijają Korekta. Opcja „Zawsze” oszczędza energię nawet przy podłączonym zasilaniu.",
         "options": {
           "auto": "Automatycznie",
           "always": "Zawsze",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Aplikacja",
-        "typing": "Pisanie",
-        "recording": "Nagrywanie",
-        "whileDictating": "Na ekranie",
-        "beta": "Beta"
+        "app": "Aplikacja"
       },
       "lazyStreamClose": {
         "label": "Trzymaj mikrofon otwarty między dyktowaniami",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Usuń wyrazy wypełniające",
-        "description": "Usuwa yyy, eee i powtórzone słowa, nawet gdy Ghost Edit jest wyłączony"
+        "description": "Usuwa yyy, eee i powtórzone słowa, nawet gdy Korekta jest wyłączony"
       },
       "restartRemoval": {
         "title": "Usuń powtórzone początki",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Używaj Ghost Edit",
+        "label": "Używaj Korekta",
         "description": "Usuwa wtrącenia, stosuje poprawki typu „piątek, nie, poniedziałek” oraz poprawia interpunkcję i liczby"
       },
       "runsOn": {
-        "label": "Uruchom Ghost Edit na",
+        "label": "Uruchom Korekta na",
         "built_in": "Ten komputer",
         "own_server": "Twój własny serwer",
         "provider": "Usługa online"
       },
       "power": {
         "label": "Źródło zasilania",
-        "description": "Ghost Edit jest pomijany przy drugim źródle zasilania, a dyktowany tekst jest wklejany tak, jak został wypowiedziany",
+        "description": "Korekta jest pomijany przy drugim źródle zasilania, a dyktowany tekst jest wklejany tak, jak został wypowiedziany",
         "any": "Dowolne zasilanie",
         "plugged_in": "Tylko po podłączeniu do zasilania",
         "battery": "Tylko na baterii"
       },
       "test": {
-        "label": "Testuj Ghost Edit",
-        "description": "Uruchamia Ghost Edit na tekście poniżej z tymi ustawieniami",
+        "label": "Testuj Korekta",
+        "description": "Uruchamia Korekta na tekście poniżej z tymi ustawieniami",
         "run": "Testuj",
         "running": "Testowanie",
         "passed": "Zaliczono",
@@ -826,16 +827,16 @@
         "reset": "Przywróć",
         "sample": "yyy więc spotkanie jest w piątek nie czekaj w poniedziałek o o trzeciej",
         "reason": {
-          "noModel": "Nie pobrano żadnego modelu Ghost Edit",
+          "noModel": "Nie pobrano żadnego modelu Korekta",
           "downloading": "Model wciąż się pobiera, gotowe {{percent}}%",
-          "engineFailed": "Silnik Ghost Edit nie wystartował",
+          "engineFailed": "Silnik Korekta nie wystartował",
           "noText": "Model nie zwrócił tekstu",
-          "timedOut": "Ghost Edit przekroczył limit czasu",
+          "timedOut": "Korekta przekroczył limit czasu",
           "requestFailed": "Serwer zwrócił błąd"
         }
       },
       "models": {
-        "title": "Modele Ghost Edit",
+        "title": "Modele Korekta",
         "note": "Dokładność porównuje wynik każdego modelu z staranną ręczną edycją, a szybkość to czas edycji typowego dyktowania. Wyniki są w skali do 10. Zielony to 8 lub więcej, pomarańczowy od 4 do 7,9, czerwony poniżej 4.",
         "downloadFailed": "Pobieranie zostało przerwane. Sprawdź połączenie i spróbuj ponownie.",
         "partial": "{{size}}, pobrano {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Usługa",
         "provider": "Usługa",
-        "sent": "Wszystko, co podyktujesz, jest wysyłane do {{name}} na potrzeby Ghost Edit.",
-        "sentCustom": "Wszystko, co podyktujesz, jest wysyłane pod powyższy adres na potrzeby Ghost Edit.",
+        "sent": "Wszystko, co podyktujesz, jest wysyłane do {{name}} na potrzeby Korekta.",
+        "sentCustom": "Wszystko, co podyktujesz, jest wysyłane pod powyższy adres na potrzeby Korekta.",
         "keyPlaceholder": "Wklej swój klucz"
       },
       "server": {
         "title": "Serwer",
         "keyPlaceholder": "Opcjonalnie",
-        "sent": "Wszystko, co podyktujesz, jest wysyłane na ten serwer na potrzeby Ghost Edit."
+        "sent": "Wszystko, co podyktujesz, jest wysyłane na ten serwer na potrzeby Korekta."
       },
       "address": "Adres",
       "speaks": "Format API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Nowe instrukcje",
         "name": "Nazwa",
         "text": "Instrukcje",
-        "textPlaceholder": "Powiedz Ghost Edit, jak edytować twoje dyktowanie",
+        "textPlaceholder": "Powiedz Korekta, jak edytować twoje dyktowanie",
         "tip": "Wpisz ${output} tam, gdzie ma trafić Twoje dyktando.",
         "builtInPlaceholder": "Wbudowane instrukcje są używane, dopóki nie napiszesz własnych",
         "useBuiltIn": "Użyj wbudowanych",
@@ -881,7 +882,7 @@
         "deleteAsk": "Usunąć {{name}}?"
       },
       "fail": {
-        "title": "Gdy Ghost Edit działa wolno lub zawodzi",
+        "title": "Gdy Korekta działa wolno lub zawodzi",
         "waitUpTo": "Czekaj najwyżej",
         "seconds_one": "{{count}} sekunda",
         "seconds_other": "{{count}} sekund",
@@ -892,8 +893,8 @@
         "type_nothing": "Nie wpisuj nic"
       },
       "download": {
-        "title": "Pobrać model Ghost Edit?",
-        "body": "Ghost Edit działa na tym komputerze i potrzebuje modelu. {{name}} zajmuje {{size}}."
+        "title": "Pobrać model Korekta?",
+        "body": "Korekta działa na tym komputerze i potrzebuje modelu. {{name}} zajmuje {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Transkrybuję…",
       "transcriptionFailed": "Transkrypcja się nie powiodła. Wybierz Transkrybuj ponownie, aby spróbować jeszcze raz.",
       "transcriptionFailedNoAudio": "Transkrypcja nie powiodła się i nie zachowano nagrania.",
+      "noAudioDetected": "Nie wykryto dźwięku",
+      "nothingHeard": "Nie usłyszano niczego rozpoznawalnego",
       "mediaFiles": "Audio i wideo",
       "fileUnsupported": "Nie udało się odczytać dźwięku z {{name}}.",
       "transcribeFailed": "Transkrypcja nie powiodła się. Spróbuj ponownie.",
@@ -1040,10 +1043,6 @@
         "months3": "3 miesiące",
         "year1": "1 rok"
       },
-      "alwaysOnMicrophone": {
-        "label": "Mikrofon zawsze aktywny",
-        "description": "Utrzymuje mikrofon otwarty, aby dyktowanie startowało natychmiast. macOS cały czas pokazuje wskaźnik mikrofonu."
-      },
       "clamshellMicrophone": {
         "title": "Mikrofon przy zamkniętej pokrywie",
         "description": "Mikrofon używany, gdy pokrywa laptopa jest zamknięta"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Wprowadzenie i aktualizacje",
         "sounds": "Dźwięki",
-        "timing": "Pisanie i czasy",
         "recording": "Nagrywanie",
         "keyboard": "Klawiatura",
         "logs": "Dzienniki"
@@ -1276,8 +1274,6 @@
         "title": "Liczby",
         "enabled": "Zapisuj liczby cyframi",
         "enabledHint": "twenty five zmienia się w 25",
-        "smallAsWords": "Zostaw od jednego do dziewięciu słowami",
-        "smallAsWordsHint": "two things, ale 25 people",
         "ordinals": "Liczebniki porządkowe",
         "ordinalsHint": "twenty first zmienia się w 21st",
         "money": "Pieniądze",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four zmienia się w 1984",
         "phoneNumbers": "Numery telefonów",
         "phoneNumbersHint": "five five five one two three four zmienia się w 555-1234",
-        "thousandsSeparator": "Separator tysięcy",
-        "thousandsSeparatorHint": "12,500 zamiast 12500",
-        "roundLarge": "Miliony słowami",
-        "roundLargeHint": "2 million zamiast 2,000,000"
+        "styleTitle": "Styl",
+        "spellOutUpTo": "Zapisuj słowami do",
+        "spellOutUpToHint": "Małe pojedyncze liczby zostają słowami, jak „two things”, ale „25 people”.",
+        "spellNever": "Nigdy",
+        "spellNine": "Dziewięć",
+        "spellTen": "Dziesięć",
+        "spellHundred": "Sto",
+        "numberStyle": "Styl liczb",
+        "numberStyleHint": "Jak zapisywane są tysiące i ułamki dziesiętne. „Zgodnie z językiem” używa zwykłego stylu języka dyktowania.",
+        "styleLanguage": "Zgodnie z językiem",
+        "off": "Wyłączone",
+        "largeNumbers": "Duże liczby",
+        "largeNumbersHint": "Czy miliony i miliardy są zapisywane słowami, czy w całości.",
+        "digitsTitle": "Zapisuj cyframi",
+        "rulesTitle": "Twoje reguły liczb",
+        "ruleAdd": "Dodaj regułę",
+        "ruleDialogTitle": "Dodaj regułę liczby",
+        "ruleSaidLabel": "Gdy powiesz",
+        "ruleTypedLabel": "Wpisz",
+        "remove": "Usuń",
+        "keepTitle": "Zachowaj jako słowa",
+        "keepNote": "Liczby w tych frazach nigdy nie zamieniają się w cyfry.",
+        "keepAdd": "Dodaj frazę",
+        "keepRestore": "Przywróć wbudowane frazy",
+        "keepDialogTitle": "Dodaj frazę",
+        "keepLabel": "Fraza",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Cyfry działają po angielsku, duńsku, niderlandzku, francusku, niemiecku, włosku, portugalsku i hiszpańsku. Godziny, lata i numery telefonów na razie działają tylko po angielsku."
       },
       "marks": {
         "title": "Mówiona interpunkcja",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Sekcje słownika",
+        "words": "Słowa",
+        "numbers": "Liczby",
+        "punctuation": "Interpunkcja"
+      },
+      "cleanupTitle": "Porządkowanie mowy"
+    },
+    "recording": {
+      "listening": "Słuchanie",
+      "instantStart": {
+        "label": "Szybki start",
+        "description": "Mikrofon pozostaje gotowy, więc pierwsze słowo nigdy nie zostanie ucięte. Zużywa trochę więcej energii."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "To eksperymenty. Mogą się zmienić lub zniknąć."
+    },
+    "moreOptions": {
+      "title": "Więcej opcji"
+    },
+    "restore": {
+      "button": "Przywróć ustawienia domyślne…",
+      "title": "Przywrócić ustawienia domyślne?",
+      "body": "Te ustawienia wrócą do wartości domyślnych:",
+      "cancel": "Anuluj",
+      "confirm": "Przywróć ustawienia domyślne",
+      "resetRow": "Przywróć domyślne"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Nie można było wkleić tekstu do aktywnej aplikacji.",
     "pasteBlockedElevatedTitle": "Nie można wkleić do aplikacji admina",
     "pasteBlockedElevated": "Aktywna aplikacja działa jako administrator, więc Ghostwriter nie może do niej wklejać. Transkrypcję możesz skopiować z Historii.",
-    "postProcessFailedTitle": "Wklejono bez Ghost Edit",
-    "postProcessFailed": "Ghost Edit nie zdążył lub zawiódł, więc transkrypcję wklejono bez zmian.",
-    "filePostProcessFailedTitle": "Transkrypcja bez Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit nie zdążył lub zawiódł, więc transkrypcję zapisano bez zmian.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit zawiódł, nic nie wpisano",
-    "cleanupEngineFailedTitle": "Silnik Ghost Edit zawiódł",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit pominięty, pobieranie",
+    "postProcessFailedTitle": "Wklejono bez Korekta",
+    "postProcessFailed": "Korekta nie zdążył lub zawiódł, więc transkrypcję wklejono bez zmian.",
+    "filePostProcessFailedTitle": "Transkrypcja bez Korekta",
+    "filePostProcessFailed": "Korekta nie zdążył lub zawiódł, więc transkrypcję zapisano bez zmian.",
+    "cleanupFailedNothingTypedTitle": "Korekta zawiódł, nic nie wpisano",
+    "cleanupEngineFailedTitle": "Silnik Korekta zawiódł",
+    "cleanupSkippedDownloadingTitle": "Korekta pominięty, pobieranie",
     "micTooQuietTitle": "Mikrofon jest za cichy",
     "micClippingTitle": "Mikrofon zniekształca dźwięk",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
     "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
-    "cleanupSkippedPercent": "Pominięto Ghost Edit: pobrano {{percent}}%"
+    "cleanupSkippedPercent": "Pominięto Korekta: pobrano {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} błąd",
@@ -1448,7 +1502,7 @@
     "description": "Zmień język interfejsu Ghostwriter"
   },
   "theme": {
-    "title": "Wygląd",
+    "title": "Motyw",
     "description": "Wybierz, czy Ghostwriter ma podążać za motywem systemu, czy pozostać jasny lub ciemny",
     "options": {
       "system": "System",
@@ -1460,7 +1514,7 @@
     "transcribing": "Transkrypcja…",
     "cancelling": "Anulowanie…",
     "listening": "Słucha",
-    "processing": "Ghost Edit w toku…",
+    "processing": "Korekta w toku…",
     "loadingModel": "Wczytywanie modelu…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Dodaj model mowy z Hugging Face",
-      "cleanup": "Dodaj model Ghost Edit z Hugging Face"
+      "cleanup": "Dodaj model Korekta z Hugging Face"
     },
     "description": "Wklej link do modelu na Hugging Face. Ghostwriter sprawdzi go przed pobraniem czegokolwiek.",
     "placeholder": "https://huggingface.co/owner/model",

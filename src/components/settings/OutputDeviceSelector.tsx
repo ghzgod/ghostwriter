@@ -15,6 +15,7 @@ export const OutputDeviceSelector: React.FC<OutputDeviceSelectorProps> =
       const { t } = useTranslation();
       return (
         <SettingContainer
+          settingKeys={["selected_output_device"]}
           title={t("settings.sound.outputDevice.title")}
           description={t("settings.sound.outputDevice.description")}
           descriptionMode={descriptionMode}

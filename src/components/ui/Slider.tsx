@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { SettingContainer } from "./SettingContainer";
 import { ResetButton } from "./ResetButton";
+import type { SettingKey } from "./settingsReset";
 
 interface SliderProps {
   value: number;
@@ -24,6 +25,8 @@ interface SliderProps {
   atDefault?: boolean;
   /** Glyphs at the low and high ends of the track, in place of a reading. */
   icons?: [React.ReactNode, React.ReactNode];
+  /** The settings this slider controls, for its page's Restore Defaults. */
+  settingKeys?: readonly SettingKey[];
 }
 
 export const Slider: React.FC<SliderProps> = ({
@@ -44,6 +47,7 @@ export const Slider: React.FC<SliderProps> = ({
   isResetting = false,
   atDefault = false,
   icons,
+  settingKeys,
 }) => {
   const { t } = useTranslation();
   const fraction = Math.min(1, Math.max(0, (value - min) / (max - min)));
@@ -59,6 +63,8 @@ export const Slider: React.FC<SliderProps> = ({
       grouped={grouped}
       layout="horizontal"
       disabled={disabled}
+      settingKeys={settingKeys}
+      resetButton={!onReset}
     >
       {/* One line: track, then the reading at a fixed width so the track never
           shifts, all centred on the row's label. */}

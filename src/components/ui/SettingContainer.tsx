@@ -1,5 +1,8 @@
 import React, { createContext } from "react";
 import { InfoTooltip } from "./InfoTooltip";
+import { ResetButton } from "./ResetButton";
+import { useRowReset, type SettingKey } from "./settingsReset";
+import { useTranslation } from "react-i18next";
 
 /** The two props every settings row component takes from its page. */
 export interface SettingRowProps {
@@ -29,6 +32,14 @@ interface SettingContainerProps {
   descriptionTone?: "default" | "negative";
   /** Shown under an inline description, such as a progress bar. */
   detail?: React.ReactNode;
+  /**
+   * The settings this row controls. A row that differs from its defaults shows
+   * a reset arrow left of its control and takes part in its page's Restore
+   * Defaults. Leave it off for anything that holds the user's own data.
+   */
+  settingKeys?: readonly SettingKey[];
+  /** False when the row's control draws its own reset (a slider). */
+  resetButton?: boolean;
 }
 
 /** True inside a row's trailing control, where push buttons share widths. */
@@ -72,7 +83,11 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   status,
   descriptionTone = "default",
   detail,
+  settingKeys,
+  resetButton = true,
 }) => {
+  const { t } = useTranslation();
+  const { isChanged, reset } = useRowReset(title, settingKeys);
   const info = (
     <span className="ms-1.5 inline-flex align-middle opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
       <InfoTooltip
@@ -134,6 +149,15 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
             : "relative flex shrink-0 items-center justify-end"
         }
       >
+        {resetButton && isChanged && (
+          // Hangs in the gap before the control, so the control never moves.
+          <ResetButton
+            onClick={() => void reset()}
+            ariaLabel={t("settings.restore.resetRow")}
+            className="absolute end-full top-1/2 me-1 -translate-y-1/2"
+            title={t("settings.restore.resetRow")}
+          />
+        )}
         {control === "fixed" && !grow ? (
           <TrailingControl>{children}</TrailingControl>
         ) : (

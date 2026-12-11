@@ -27,8 +27,7 @@
     "home": "Ghostwriter ana sayfa",
     "general": "Genel",
     "models": "Modeller",
-    "advanced": "Gelişmiş",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Düzeltme",
     "history": "Geçmiş",
     "files": "Transcribe files",
     "debug": "Hata Ayıklama",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Geçerli model",
     "updateAvailable": "Güncelleme mevcut",
-    "updating": "Güncelleniyor…"
+    "updating": "Güncelleniyor…",
+    "recording": "Kayıt",
+    "typing": "Yazma",
+    "appearance": "Görünüm",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Resmi olarak desteklenmiyor",
@@ -375,7 +378,9 @@
         "title": "Konuştuğunuz diller",
         "description": "Konuştuğunuz diller. Ghostwriter bunları model önermek için kullanır.",
         "noMatch": "“{{query}}” ile eşleşen dil yok",
-        "weak": "Henüz hiçbir model {{languages}} dilini iyi tanımıyor."
+        "weak": "Henüz hiçbir model {{languages}} dilini iyi tanımıyor.",
+        "unsupported": "{{model}} bu dili yazıya dökemiyor. Bunun için Modeller sayfasında bir model seçin.",
+        "unsupportedPicked": "{{model}} şu dilleri yazıya dökemiyor: {{languages}}."
       },
       "shortcutActivation": {
         "title": "Kısayol nasıl çalışır",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Güç",
         "title": "Güç tasarrufu",
-        "description": "Arka planda daha az iş yapar; böylece dikte daha az şarj harcar ve yapıştırma yavaşlamaz. Pilde çalışırken canlı önizleme daha seyrek güncellenir ve mikrofon diktelerin arasında açık tutulmaz. Şarj %20 veya altındayken ya da {{saver}} açıkken canlı önizleme durur, Ghost Edit önceden hazırlanmaz ve 15 kelimeden kısa diktelerde Ghost Edit atlanır. Her zaman seçeneği, cihaz prize takılıyken bile güç tasarrufu yapar.",
+        "description": "Arka planda daha az iş yapar; böylece dikte daha az şarj harcar ve yapıştırma yavaşlamaz. Pilde çalışırken canlı önizleme daha seyrek güncellenir ve mikrofon diktelerin arasında açık tutulmaz. Şarj %20 veya altındayken ya da {{saver}} açıkken canlı önizleme durur, Düzeltme önceden hazırlanmaz ve 15 kelimeden kısa diktelerde Düzeltme atlanır. Her zaman seçeneği, cihaz prize takılıyken bile güç tasarrufu yapar.",
         "options": {
           "auto": "Otomatik",
           "always": "Her zaman",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Uygulama",
-        "typing": "Yazma",
-        "recording": "Kayıt",
-        "whileDictating": "Ekranda",
-        "beta": "Beta"
+        "app": "Uygulama"
       },
       "lazyStreamClose": {
         "label": "Dikteler arasında mikrofonu açık tut",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Dolgu Sözcüklerini Kaldır",
-        "description": "Ghost Edit kapalıyken bile eee, ıııı ve tekrarlanan sözcükleri keser"
+        "description": "Düzeltme kapalıyken bile eee, ıııı ve tekrarlanan sözcükleri keser"
       },
       "restartRemoval": {
         "title": "Yarım Kalan Başlangıçları Kaldır",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Ghost Edit kullan",
+        "label": "Düzeltme kullan",
         "description": "Dolgu sözcüklerini atar, “cuma, hayır, pazartesi” gibi düzeltmeleri uygular ve noktalama ile sayıları düzeltir"
       },
       "runsOn": {
-        "label": "Ghost Edit’i Çalıştır",
+        "label": "Düzeltme’i Çalıştır",
         "built_in": "Bu bilgisayar",
         "own_server": "Kendi sunucunuz",
         "provider": "Çevrimiçi hizmet"
       },
       "power": {
         "label": "Güç kaynağı",
-        "description": "Ghost Edit diğer güç kaynağında atlanır ve dikte ettiğin metin söylendiği gibi yapıştırılır",
+        "description": "Düzeltme diğer güç kaynağında atlanır ve dikte ettiğin metin söylendiği gibi yapıştırılır",
         "any": "Herhangi bir güç kaynağı",
         "plugged_in": "Yalnızca prize takılıyken",
         "battery": "Yalnızca pildeyken"
       },
       "test": {
-        "label": "Ghost Edit'i dene",
-        "description": "Ghost Edit'i bu ayarlarla aşağıdaki metin üzerinde çalıştırır",
+        "label": "Düzeltme'i dene",
+        "description": "Düzeltme'i bu ayarlarla aşağıdaki metin üzerinde çalıştırır",
         "run": "Dene",
         "running": "Deneniyor",
         "passed": "Başarılı",
@@ -826,16 +827,16 @@
         "reset": "Sıfırla",
         "sample": "şey yani toplantı cuma hayır dur pazartesi saat saat üçte",
         "reason": {
-          "noModel": "İndirilmiş bir Ghost Edit modeli yok",
+          "noModel": "İndirilmiş bir Düzeltme modeli yok",
           "downloading": "Model hâlâ iniyor, %{{percent}} tamamlandı",
-          "engineFailed": "Ghost Edit motoru başlamadı",
+          "engineFailed": "Düzeltme motoru başlamadı",
           "noText": "Model metin döndürmedi",
-          "timedOut": "Ghost Edit'in süresi doldu",
+          "timedOut": "Düzeltme'in süresi doldu",
           "requestFailed": "Sunucu bir hata döndürdü"
         }
       },
       "models": {
-        "title": "Ghost Edit modelleri",
+        "title": "Düzeltme modelleri",
         "note": "Doğruluk, her modelin çıktısını titiz bir elle düzenlemeyle karşılaştırır; hız ise tipik bir diktenin ne kadar hızlı düzenlendiğidir. Puanlar 10 üzerindendir. Yeşil 8 ve üzeri, turuncu 4 ile 7,9 arası, kırmızı 4'ün altıdır.",
         "downloadFailed": "İndirme durdu. Bağlantınızı kontrol edip yeniden deneyin.",
         "partial": "{{size}}, %{{percent}} indirildi",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Hizmet",
         "provider": "Hizmet",
-        "sent": "Dikte ettiğin her şey Ghost Edit için {{name}} hizmetine gönderilir.",
-        "sentCustom": "Dikte ettiğin her şey Ghost Edit için yukarıdaki adrese gönderilir.",
+        "sent": "Dikte ettiğin her şey Düzeltme için {{name}} hizmetine gönderilir.",
+        "sentCustom": "Dikte ettiğin her şey Düzeltme için yukarıdaki adrese gönderilir.",
         "keyPlaceholder": "Anahtarınızı yapıştırın"
       },
       "server": {
         "title": "Sunucu",
         "keyPlaceholder": "İsteğe bağlı",
-        "sent": "Dikte ettiğin her şey Ghost Edit için bu sunucuya gönderilir."
+        "sent": "Dikte ettiğin her şey Düzeltme için bu sunucuya gönderilir."
       },
       "address": "Adres",
       "speaks": "API biçimi",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Yeni yönergeler",
         "name": "Ad",
         "text": "Yönergeler",
-        "textPlaceholder": "Ghost Edit'e diktenin nasıl düzenleneceğini söyle",
+        "textPlaceholder": "Düzeltme'e diktenin nasıl düzenleneceğini söyle",
         "tip": "Diktenizin gideceği yere ${output} yazın.",
         "builtInPlaceholder": "Kendinizinkini yazana kadar yerleşik yönergeler kullanılır",
         "useBuiltIn": "Yerleşiği kullan",
@@ -881,7 +882,7 @@
         "deleteAsk": "{{name}} silinsin mi?"
       },
       "fail": {
-        "title": "Ghost Edit yavaşsa veya başarısız olursa",
+        "title": "Düzeltme yavaşsa veya başarısız olursa",
         "waitUpTo": "En fazla bekle",
         "seconds_one": "{{count}} saniye",
         "seconds_other": "{{count}} saniye",
@@ -892,8 +893,8 @@
         "type_nothing": "Hiçbir şey yazma"
       },
       "download": {
-        "title": "Bir Ghost Edit modeli indirilsin mi?",
-        "body": "Ghost Edit bu bilgisayarda çalışır ve bir modele ihtiyaç duyar. {{name}} {{size}} boyutundadır."
+        "title": "Bir Düzeltme modeli indirilsin mi?",
+        "body": "Düzeltme bu bilgisayarda çalışır ve bir modele ihtiyaç duyar. {{name}} {{size}} boyutundadır."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Transkribe ediliyor…",
       "transcriptionFailed": "Transkripsiyon başarısız oldu. Yeniden denemek için Yeniden transkribe et’i seçin.",
       "transcriptionFailedNoAudio": "Yazıya dökme başarısız oldu ve hiçbir kayıt saklanmadı.",
+      "noAudioDetected": "Ses algılanmadı",
+      "nothingHeard": "Tanınabilir hiçbir şey duyulmadı",
       "mediaFiles": "Ses ve video",
       "fileUnsupported": "{{name}} dosyasından ses okunamadı.",
       "transcribeFailed": "Yazıya dökme başarısız oldu. Lütfen tekrar deneyin.",
@@ -1040,10 +1043,6 @@
         "months3": "3 ay",
         "year1": "1 yıl"
       },
-      "alwaysOnMicrophone": {
-        "label": "Mikrofon Her Zaman Açık",
-        "description": "Dikte anında başlasın diye mikrofonu açık tutar. macOS mikrofon göstergesini sürekli gösterir."
-      },
       "clamshellMicrophone": {
         "title": "Kapalı Kapak Mikrofonu",
         "description": "Dizüstü bilgisayar kapağı kapalıyken kullanılacak mikrofon"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Tanıtım ve güncellemeler",
         "sounds": "Sesler",
-        "timing": "Yazma ve zamanlama",
         "recording": "Kayıt",
         "keyboard": "Klavye",
         "logs": "Günlükler"
@@ -1276,8 +1274,6 @@
         "title": "Sayılar",
         "enabled": "Sayıları rakamla yaz",
         "enabledHint": "twenty five → 25",
-        "smallAsWords": "Birden dokuza kadar olanları yazıyla bırak",
-        "smallAsWordsHint": "two things, ama 25 people",
         "ordinals": "Sıra sayıları",
         "ordinalsHint": "twenty first → 21st",
         "money": "Para",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four → 1984",
         "phoneNumbers": "Telefon numaraları",
         "phoneNumbersHint": "five five five one two three four → 555-1234",
-        "thousandsSeparator": "Binlik ayracı",
-        "thousandsSeparatorHint": "12500 yerine 12,500",
-        "roundLarge": "Milyonları yazıyla",
-        "roundLargeHint": "2,000,000 yerine 2 million"
+        "styleTitle": "Stil",
+        "spellOutUpTo": "Yazıyla Yazma Sınırı",
+        "spellOutUpToHint": "Küçük tek başına sayılar “two things” gibi kelime kalır, ama “25 people”.",
+        "spellNever": "Hiçbir Zaman",
+        "spellNine": "Dokuz",
+        "spellTen": "On",
+        "spellHundred": "Yüz",
+        "numberStyle": "Sayı Stili",
+        "numberStyleHint": "Binlik ve ondalıkların nasıl yazıldığı. “Dili Takip Et”, dikte dilinin olağan stilini kullanır.",
+        "styleLanguage": "Dili Takip Et",
+        "off": "Kapalı",
+        "largeNumbers": "Büyük Sayılar",
+        "largeNumbersHint": "Milyon ve milyarların kelimeyle mi tam olarak mı yazılacağı.",
+        "digitsTitle": "Rakamla Yaz",
+        "rulesTitle": "Sayı Kurallarınız",
+        "ruleAdd": "Kural Ekle",
+        "ruleDialogTitle": "Sayı Kuralı Ekle",
+        "ruleSaidLabel": "Şunu Dediğinizde",
+        "ruleTypedLabel": "Yaz",
+        "remove": "Kaldır",
+        "keepTitle": "Kelime Olarak Tut",
+        "keepNote": "Bu ifadelerdeki sayılar asla rakama çevrilmez.",
+        "keepAdd": "İfade Ekle",
+        "keepRestore": "Yerleşik İfadeleri Geri Yükle",
+        "keepDialogTitle": "İfade Ekle",
+        "keepLabel": "İfade",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Rakamlar İngilizce, Danca, Felemenkçe, Fransızca, Almanca, İtalyanca, Portekizce ve İspanyolcada çalışır. Saatler, yıllar ve telefon numaraları şimdilik yalnızca İngilizcede çalışır."
       },
       "marks": {
         "title": "Söylenen noktalama",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Sözlük Bölümleri",
+        "words": "Kelimeler",
+        "numbers": "Sayılar",
+        "punctuation": "Noktalama"
+      },
+      "cleanupTitle": "Konuşmayı Temizle"
+    },
+    "recording": {
+      "listening": "Dinleme",
+      "instantStart": {
+        "label": "Anında Başlat",
+        "description": "Mikrofon hazır bekler, böylece ilk kelime asla kesilmez. Biraz daha fazla güç kullanır."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Bunlar deneylerdir. Değişebilir veya kaldırılabilir."
+    },
+    "moreOptions": {
+      "title": "Diğer Seçenekler"
+    },
+    "restore": {
+      "button": "Varsayılanları Geri Yükle…",
+      "title": "Varsayılanlar Geri Yüklensin mi?",
+      "body": "Bu ayarlar varsayılan değerlerine dönecek:",
+      "cancel": "İptal",
+      "confirm": "Varsayılanları Geri Yükle",
+      "resetRow": "Varsayılana Sıfırla"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Metin etkin uygulamaya yapıştırılamadı.",
     "pasteBlockedElevatedTitle": "Yapıştırma engellendi",
     "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Ghostwriter içine yapıştıramıyor. Metni Geçmiş'ten kopyalayabilirsiniz.",
-    "postProcessFailedTitle": "Ghost Edit olmadan yapıştırıldı",
-    "postProcessFailed": "Ghost Edit zamanında bitmedi veya başarısız oldu, bu yüzden döküm duyulduğu gibi yapıştırıldı.",
-    "filePostProcessFailedTitle": "Ghost Edit olmadan yazıya döküldü",
-    "filePostProcessFailed": "Ghost Edit zamanında bitmedi veya başarısız oldu, bu yüzden döküm duyulduğu gibi kaydedildi.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit başarısız, yazılmadı",
-    "cleanupEngineFailedTitle": "Ghost Edit motoru başarısız oldu",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit atlandı, model iniyor",
+    "postProcessFailedTitle": "Düzeltme olmadan yapıştırıldı",
+    "postProcessFailed": "Düzeltme zamanında bitmedi veya başarısız oldu, bu yüzden döküm duyulduğu gibi yapıştırıldı.",
+    "filePostProcessFailedTitle": "Düzeltme olmadan yazıya döküldü",
+    "filePostProcessFailed": "Düzeltme zamanında bitmedi veya başarısız oldu, bu yüzden döküm duyulduğu gibi kaydedildi.",
+    "cleanupFailedNothingTypedTitle": "Düzeltme başarısız, yazılmadı",
+    "cleanupEngineFailedTitle": "Düzeltme motoru başarısız oldu",
+    "cleanupSkippedDownloadingTitle": "Düzeltme atlandı, model iniyor",
     "micTooQuietTitle": "Mikrofon Çok Kısık",
     "micClippingTitle": "Mikrofon Ses Bozuyor",
     "fileTranscriptionFailedTitle": "Dosya transkripsiyonu başarısız oldu",
     "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
-    "cleanupSkippedPercent": "Ghost Edit atlandı: %{{percent}} indi"
+    "cleanupSkippedPercent": "Düzeltme atlandı: %{{percent}} indi"
   },
   "notices": {
     "errorOne": "{{n}} hata",
@@ -1448,7 +1502,7 @@
     "description": "Ghostwriter arayüzünün dilini değiştirin"
   },
   "theme": {
-    "title": "Görünüm",
+    "title": "Tema",
     "description": "Ghostwriter'nin sistem temasını izlemesini ya da açık veya koyu kalmasını seçin",
     "options": {
       "system": "Sistem",
@@ -1460,7 +1514,7 @@
     "transcribing": "Transkribe ediliyor…",
     "cancelling": "İptal ediliyor…",
     "listening": "Dinliyor",
-    "processing": "Ghost Edit çalışıyor…",
+    "processing": "Düzeltme çalışıyor…",
     "loadingModel": "Model yükleniyor…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Hugging Face'ten konuşma modeli ekle",
-      "cleanup": "Hugging Face'ten Ghost Edit modeli ekle"
+      "cleanup": "Hugging Face'ten Düzeltme modeli ekle"
     },
     "description": "Hugging Face'teki bir modelin bağlantısını yapıştırın. Ghostwriter, bir şey indirmeden önce kontrol eder.",
     "placeholder": "https://huggingface.co/owner/model",

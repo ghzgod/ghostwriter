@@ -13,6 +13,7 @@ export const ClipboardHandlingSetting: React.FC<SettingRowProps> = React.memo(
 
     return (
       <ToggleSwitch
+        settingKeys={["clipboard_handling"]}
         checked={enabled}
         onChange={(checked) =>
           updateSetting(

@@ -8,13 +8,13 @@ import {
   type TauriMockOptions,
 } from "./tauriMock";
 
-async function openAdvanced(page: Page, options: TauriMockOptions = {}) {
+async function openRecording(page: Page, options: TauriMockOptions = {}) {
   await page.setViewportSize({ width: 1280, height: 900 });
   await installTauriMock(page, options);
   await page.goto("/");
-  await page.getByRole("button", { name: "Advanced" }).first().click();
+  await page.getByRole("button", { name: "Recording" }).first().click();
   await expect(
-    page.getByText("Cancel If Nothing Is Heard", { exact: true }),
+    page.getByText("Cancel if nothing is heard", { exact: true }),
   ).toBeVisible();
 }
 
@@ -22,11 +22,11 @@ const callsTo = async (page: Page, cmd: string) =>
   (await tauriCalls(page)).filter((c) => c.cmd === cmd);
 
 test.describe("silence settings", () => {
-  test("Cancel If Nothing Is Heard saves the switch", async ({ page }) => {
+  test("Cancel if nothing is heard saves the switch", async ({ page }) => {
     const errors = collectErrors(page);
-    await openAdvanced(page);
+    await openRecording(page);
     const toggle = page.getByRole("checkbox", {
-      name: "Cancel If Nothing Is Heard",
+      name: "Cancel if nothing is heard",
     });
     await expect(toggle).toBeChecked();
     await toggle.click({ force: true });
@@ -41,11 +41,11 @@ test.describe("silence settings", () => {
     expect(errors).toEqual([]);
   });
 
-  test("Stop When Silent saves the switch and hides the timeout", async ({
+  test("Stop when silent saves the switch and hides the timeout", async ({
     page,
   }) => {
-    await openAdvanced(page);
-    const toggle = page.getByRole("checkbox", { name: "Stop When Silent" });
+    await openRecording(page);
+    const toggle = page.getByRole("checkbox", { name: "Stop when silent" });
     await expect(toggle).toBeChecked();
     await expect(
       page.getByRole("slider", { name: "Silence Timeout" }),
@@ -65,12 +65,12 @@ test.describe("silence settings", () => {
     ).toHaveCount(0);
   });
 
-  test("the timeout is hidden while Stop When Silent starts off", async ({
+  test("the timeout is hidden while Stop when silent starts off", async ({
     page,
   }) => {
-    await openAdvanced(page, { settings: { silence_timeout_enabled: false } });
+    await openRecording(page, { settings: { silence_timeout_enabled: false } });
     await expect(
-      page.getByRole("checkbox", { name: "Stop When Silent" }),
+      page.getByRole("checkbox", { name: "Stop when silent" }),
     ).not.toBeChecked();
     await expect(page.getByText("Silence Timeout")).toHaveCount(0);
   });
@@ -78,7 +78,7 @@ test.describe("silence settings", () => {
   test("the timeout slider reads in seconds and minutes and saves", async ({
     page,
   }) => {
-    await openAdvanced(page);
+    await openRecording(page);
     const slider = page.getByRole("slider", { name: "Silence Timeout" });
     await expect(slider).toHaveAttribute("min", "10");
     await expect(slider).toHaveAttribute("max", "300");

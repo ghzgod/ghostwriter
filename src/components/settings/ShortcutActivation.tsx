@@ -39,6 +39,7 @@ export const ShortcutActivationSetting: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["shortcut_activation"]}
         title={t("settings.general.shortcutActivation.title")}
         description={t("settings.general.shortcutActivation.description")}
         descriptionMode={descriptionMode}

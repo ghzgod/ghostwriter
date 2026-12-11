@@ -27,8 +27,7 @@
     "home": "Trang chủ Ghostwriter",
     "general": "Chung",
     "models": "Mô hình",
-    "advanced": "Nâng cao",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Hiệu đính",
     "history": "Lịch sử",
     "files": "Transcribe files",
     "debug": "Gỡ lỗi",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Mô hình hiện tại",
     "updateAvailable": "Có bản cập nhật",
-    "updating": "Đang cập nhật…"
+    "updating": "Đang cập nhật…",
+    "recording": "Ghi âm",
+    "typing": "Gõ chữ",
+    "appearance": "Giao diện",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Không được hỗ trợ chính thức",
@@ -375,7 +378,9 @@
         "title": "Ngôn ngữ bạn nói",
         "description": "Các ngôn ngữ bạn nói. Ghostwriter dùng chúng để đề xuất mô hình.",
         "noMatch": "Không có ngôn ngữ nào khớp với “{{query}}”",
-        "weak": "Chưa có mô hình nào nhận dạng tốt {{languages}}."
+        "weak": "Chưa có mô hình nào nhận dạng tốt {{languages}}.",
+        "unsupported": "{{model}} không thể phiên âm ngôn ngữ này. Hãy chọn một mô hình cho nó ở trang Mô hình.",
+        "unsupportedPicked": "{{model}} không thể phiên âm {{languages}}."
       },
       "shortcutActivation": {
         "title": "Cách phím tắt hoạt động",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Nguồn điện",
         "title": "Tiết kiệm điện",
-        "description": "Giảm công việc chạy nền để đọc chính tả tốn ít pin hơn mà không làm chậm thao tác dán. Khi dùng pin, bản xem trước trực tiếp cập nhật thưa hơn và micrô không được giữ mở giữa các lần đọc chính tả. Khi pin còn từ 20% trở xuống hoặc khi {{saver}} đang bật, bản xem trước trực tiếp sẽ dừng, Ghost Edit không được khởi động trước và các lần đọc chính tả dưới 15 từ sẽ bỏ qua Ghost Edit. Tùy chọn “Luôn bật” tiết kiệm điện ngay cả khi đang cắm sạc.",
+        "description": "Giảm công việc chạy nền để đọc chính tả tốn ít pin hơn mà không làm chậm thao tác dán. Khi dùng pin, bản xem trước trực tiếp cập nhật thưa hơn và micrô không được giữ mở giữa các lần đọc chính tả. Khi pin còn từ 20% trở xuống hoặc khi {{saver}} đang bật, bản xem trước trực tiếp sẽ dừng, Hiệu đính không được khởi động trước và các lần đọc chính tả dưới 15 từ sẽ bỏ qua Hiệu đính. Tùy chọn “Luôn bật” tiết kiệm điện ngay cả khi đang cắm sạc.",
         "options": {
           "auto": "Tự động",
           "always": "Luôn bật",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Ứng dụng",
-        "typing": "Nhập liệu",
-        "recording": "Ghi âm",
-        "whileDictating": "Trên màn hình",
-        "beta": "Beta"
+        "app": "Ứng dụng"
       },
       "lazyStreamClose": {
         "label": "Giữ mic mở giữa các lần đọc",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Loại bỏ từ đệm",
-        "description": "Cắt ừm, ờ và các từ lặp, ngay cả khi Ghost Edit tắt"
+        "description": "Cắt ừm, ờ và các từ lặp, ngay cả khi Hiệu đính tắt"
       },
       "restartRemoval": {
         "title": "Xóa phần nói lại",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Dùng Ghost Edit",
+        "label": "Dùng Hiệu đính",
         "description": "Bỏ từ đệm, áp dụng các chỉnh sửa như “thứ Sáu, không, thứ Hai” và sửa dấu câu, số"
       },
       "runsOn": {
-        "label": "Chạy Ghost Edit trên",
+        "label": "Chạy Hiệu đính trên",
         "built_in": "Máy tính này",
         "own_server": "Máy chủ của riêng bạn",
         "provider": "Dịch vụ trực tuyến"
       },
       "power": {
         "label": "Nguồn điện",
-        "description": "Ghost Edit bị bỏ qua khi dùng nguồn điện còn lại, và nội dung bạn đọc được dán nguyên như đã nói",
+        "description": "Hiệu đính bị bỏ qua khi dùng nguồn điện còn lại, và nội dung bạn đọc được dán nguyên như đã nói",
         "any": "Mọi nguồn điện",
         "plugged_in": "Chỉ khi đang cắm sạc",
         "battery": "Chỉ khi dùng pin"
       },
       "test": {
-        "label": "Thử Ghost Edit",
-        "description": "Chạy Ghost Edit trên đoạn văn bản bên dưới với các cài đặt này",
+        "label": "Thử Hiệu đính",
+        "description": "Chạy Hiệu đính trên đoạn văn bản bên dưới với các cài đặt này",
         "run": "Thử",
         "running": "Đang thử",
         "passed": "Đạt",
@@ -826,16 +827,16 @@
         "reset": "Đặt lại",
         "sample": "ừm thì cuộc họp là thứ sáu à không đợi đã thứ hai lúc lúc ba giờ",
         "reason": {
-          "noModel": "Chưa tải mô hình Ghost Edit nào",
+          "noModel": "Chưa tải mô hình Hiệu đính nào",
           "downloading": "Mô hình vẫn đang tải, xong {{percent}}%",
-          "engineFailed": "Công cụ Ghost Edit không khởi động",
+          "engineFailed": "Công cụ Hiệu đính không khởi động",
           "noText": "Mô hình không trả về văn bản",
-          "timedOut": "Ghost Edit hết thời gian",
+          "timedOut": "Hiệu đính hết thời gian",
           "requestFailed": "Máy chủ trả về lỗi"
         }
       },
       "models": {
-        "title": "Mô hình Ghost Edit",
+        "title": "Mô hình Hiệu đính",
         "note": "Độ chính xác so sánh kết quả của từng mô hình với bản chỉnh tay cẩn thận, còn tốc độ là mức nhanh khi chỉnh một đoạn đọc điển hình. Điểm trên thang 10. Xanh lá là 8 trở lên, cam từ 4 đến 7,9, đỏ dưới 4.",
         "downloadFailed": "Quá trình tải xuống đã dừng. Hãy kiểm tra kết nối và thử lại.",
         "partial": "{{size}}, đã tải {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Dịch vụ",
         "provider": "Dịch vụ",
-        "sent": "Mọi thứ bạn đọc được gửi tới {{name}} cho Ghost Edit.",
-        "sentCustom": "Mọi thứ bạn đọc được gửi tới địa chỉ ở trên cho Ghost Edit.",
+        "sent": "Mọi thứ bạn đọc được gửi tới {{name}} cho Hiệu đính.",
+        "sentCustom": "Mọi thứ bạn đọc được gửi tới địa chỉ ở trên cho Hiệu đính.",
         "keyPlaceholder": "Dán khóa của bạn"
       },
       "server": {
         "title": "Máy chủ",
         "keyPlaceholder": "Tùy chọn",
-        "sent": "Mọi thứ bạn đọc được gửi tới máy chủ này cho Ghost Edit."
+        "sent": "Mọi thứ bạn đọc được gửi tới máy chủ này cho Hiệu đính."
       },
       "address": "Địa chỉ",
       "speaks": "Định dạng API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Hướng dẫn mới",
         "name": "Tên",
         "text": "Hướng dẫn",
-        "textPlaceholder": "Cho Ghost Edit biết cách chỉnh bản đọc của bạn",
+        "textPlaceholder": "Cho Hiệu đính biết cách chỉnh bản đọc của bạn",
         "tip": "Viết ${output} ở chỗ nội dung bạn đọc sẽ xuất hiện.",
         "builtInPlaceholder": "Hướng dẫn tích hợp sẵn được dùng cho đến khi bạn viết hướng dẫn riêng",
         "useBuiltIn": "Dùng bản tích hợp sẵn",
@@ -881,7 +882,7 @@
         "deleteAsk": "Xóa {{name}}?"
       },
       "fail": {
-        "title": "Nếu Ghost Edit chậm hoặc lỗi",
+        "title": "Nếu Hiệu đính chậm hoặc lỗi",
         "waitUpTo": "Chờ tối đa",
         "seconds_one": "{{count}} giây",
         "seconds_other": "{{count}} giây",
@@ -892,8 +893,8 @@
         "type_nothing": "Không gõ gì"
       },
       "download": {
-        "title": "Tải mô hình Ghost Edit?",
-        "body": "Ghost Edit chạy trên máy tính này và cần một mô hình. {{name}} nặng {{size}}."
+        "title": "Tải mô hình Hiệu đính?",
+        "body": "Hiệu đính chạy trên máy tính này và cần một mô hình. {{name}} nặng {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Đang phiên âm…",
       "transcriptionFailed": "Phiên âm thất bại. Chọn Phiên âm lại để thử lại.",
       "transcriptionFailedNoAudio": "Chép lời không thành công và không có bản ghi âm nào được giữ lại.",
+      "noAudioDetected": "Không phát hiện âm thanh",
+      "nothingHeard": "Không nghe thấy gì nhận dạng được",
       "mediaFiles": "Âm thanh và video",
       "fileUnsupported": "Không thể đọc âm thanh từ {{name}}.",
       "transcribeFailed": "Chép lời thất bại. Vui lòng thử lại.",
@@ -1040,10 +1043,6 @@
         "months3": "3 tháng",
         "year1": "1 năm"
       },
-      "alwaysOnMicrophone": {
-        "label": "Micrô luôn bật",
-        "description": "Giữ micrô luôn mở để bản đọc chính tả bắt đầu ngay lập tức. macOS hiển thị chỉ báo micrô suốt thời gian đó."
-      },
       "clamshellMicrophone": {
         "title": "Micrô chế độ gập",
         "description": "Micrô sử dụng khi nắp laptop được đóng"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Giới thiệu và cập nhật",
         "sounds": "Âm thanh",
-        "timing": "Nhập liệu và thời gian",
         "recording": "Ghi âm",
         "keyboard": "Bàn phím",
         "logs": "Nhật ký"
@@ -1276,8 +1274,6 @@
         "title": "Số",
         "enabled": "Viết số bằng chữ số",
         "enabledHint": "twenty five thành 25",
-        "smallAsWords": "Giữ từ một đến chín bằng chữ",
-        "smallAsWordsHint": "two things, nhưng 25 people",
         "ordinals": "Số thứ tự",
         "ordinalsHint": "twenty first thành 21st",
         "money": "Tiền",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four thành 1984",
         "phoneNumbers": "Số điện thoại",
         "phoneNumbersHint": "five five five one two three four thành 555-1234",
-        "thousandsSeparator": "Dấu phân cách hàng nghìn",
-        "thousandsSeparatorHint": "12,500 thay vì 12500",
-        "roundLarge": "Triệu bằng chữ",
-        "roundLargeHint": "2 million thay vì 2,000,000"
+        "styleTitle": "Kiểu",
+        "spellOutUpTo": "Viết thành chữ đến",
+        "spellOutUpToHint": "Số nhỏ đứng riêng vẫn là chữ, như “two things”, nhưng “25 people”.",
+        "spellNever": "Không bao giờ",
+        "spellNine": "Chín",
+        "spellTen": "Mười",
+        "spellHundred": "Một trăm",
+        "numberStyle": "Kiểu số",
+        "numberStyleHint": "Cách viết hàng nghìn và số thập phân. “Theo ngôn ngữ” dùng kiểu thông thường của ngôn ngữ đọc chính tả.",
+        "styleLanguage": "Theo ngôn ngữ",
+        "off": "Tắt",
+        "largeNumbers": "Số lớn",
+        "largeNumbersHint": "Triệu và tỷ được viết bằng chữ hay đầy đủ.",
+        "digitsTitle": "Viết bằng chữ số",
+        "rulesTitle": "Quy tắc số của bạn",
+        "ruleAdd": "Thêm quy tắc",
+        "ruleDialogTitle": "Thêm quy tắc số",
+        "ruleSaidLabel": "Khi bạn nói",
+        "ruleTypedLabel": "Gõ",
+        "remove": "Xóa",
+        "keepTitle": "Giữ dạng chữ",
+        "keepNote": "Các số trong những cụm này không bao giờ bị đổi thành chữ số.",
+        "keepAdd": "Thêm cụm từ",
+        "keepRestore": "Khôi phục cụm từ tích hợp",
+        "keepDialogTitle": "Thêm cụm từ",
+        "keepLabel": "Cụm từ",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Chữ số hoạt động với tiếng Anh, Đan Mạch, Hà Lan, Pháp, Đức, Ý, Bồ Đào Nha và Tây Ban Nha. Giờ, năm và số điện thoại hiện chỉ hoạt động với tiếng Anh."
       },
       "marks": {
         "title": "Dấu câu bằng giọng nói",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Các mục từ điển",
+        "words": "Từ",
+        "numbers": "Số",
+        "punctuation": "Dấu câu"
+      },
+      "cleanupTitle": "Dọn dẹp lời nói"
+    },
+    "recording": {
+      "listening": "Lắng nghe",
+      "instantStart": {
+        "label": "Bắt đầu tức thì",
+        "description": "Micro luôn sẵn sàng nên từ đầu tiên không bao giờ bị cắt. Tốn thêm một chút điện."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Đây là các thử nghiệm. Chúng có thể thay đổi hoặc biến mất."
+    },
+    "moreOptions": {
+      "title": "Tùy chọn khác"
+    },
+    "restore": {
+      "button": "Khôi phục mặc định…",
+      "title": "Khôi phục mặc định?",
+      "body": "Các cài đặt này sẽ trở về giá trị mặc định:",
+      "cancel": "Hủy",
+      "confirm": "Khôi phục mặc định",
+      "resetRow": "Đặt lại về mặc định"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Không thể dán văn bản vào ứng dụng đang hoạt động.",
     "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng admin",
     "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Ghostwriter không thể dán vào đó. Bạn có thể sao chép bản chép lời từ Lịch sử.",
-    "postProcessFailedTitle": "Đã dán không qua Ghost Edit",
-    "postProcessFailed": "Ghost Edit không xong kịp hoặc bị lỗi nên bản chép lời được dán nguyên trạng.",
-    "filePostProcessFailedTitle": "Đã chép lời không qua Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit không xong kịp hoặc bị lỗi nên bản chép lời được lưu nguyên trạng.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit lỗi, không gõ gì",
-    "cleanupEngineFailedTitle": "Công cụ Ghost Edit lỗi",
-    "cleanupSkippedDownloadingTitle": "Bỏ qua Ghost Edit, mô hình đang tải",
+    "postProcessFailedTitle": "Đã dán không qua Hiệu đính",
+    "postProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản chép lời được dán nguyên trạng.",
+    "filePostProcessFailedTitle": "Đã chép lời không qua Hiệu đính",
+    "filePostProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản chép lời được lưu nguyên trạng.",
+    "cleanupFailedNothingTypedTitle": "Hiệu đính lỗi, không gõ gì",
+    "cleanupEngineFailedTitle": "Công cụ Hiệu đính lỗi",
+    "cleanupSkippedDownloadingTitle": "Bỏ qua Hiệu đính, mô hình đang tải",
     "micTooQuietTitle": "Micro quá nhỏ",
     "micClippingTitle": "Micro bị méo tiếng",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
     "transcriptionFailedTitle": "Phiên âm thất bại",
-    "cleanupSkippedPercent": "Bỏ qua Ghost Edit: đã tải {{percent}}%"
+    "cleanupSkippedPercent": "Bỏ qua Hiệu đính: đã tải {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} lỗi",
@@ -1460,7 +1514,7 @@
     "transcribing": "Đang chuyển đổi…",
     "cancelling": "Đang hủy…",
     "listening": "Đang nghe",
-    "processing": "Ghost Edit đang chạy…",
+    "processing": "Hiệu đính đang chạy…",
     "loadingModel": "Đang tải mô hình…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Thêm mô hình giọng nói từ Hugging Face",
-      "cleanup": "Thêm mô hình Ghost Edit từ Hugging Face"
+      "cleanup": "Thêm mô hình Hiệu đính từ Hugging Face"
     },
     "description": "Dán liên kết tới một mô hình trên Hugging Face. Ghostwriter sẽ kiểm tra trước khi tải bất cứ thứ gì.",
     "placeholder": "https://huggingface.co/owner/model",

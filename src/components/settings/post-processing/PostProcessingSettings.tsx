@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/SettingsGroup";
 import { ToggleSwitch } from "@/components/ui/ToggleSwitch";
 import { useSettings } from "@/hooks/useSettings";
+import { RestoreDefaults } from "@/components/ui/RestoreDefaults";
 import { formatBytes } from "@/lib/utils/format";
 import { notify } from "@/stores/noticeStore";
 import { CleanupModels } from "./CleanupModels";
@@ -31,7 +32,7 @@ import { useApply } from "./useApply";
 const RUNS_ON: CleanupRunsOn[] = ["built_in", "own_server", "provider"];
 const POWER: CleanupPower[] = ["any", "plugged_in", "battery"];
 
-/** The Ghost Edit page: on or off, where it runs, how it is told what to do, and what happens on failure. */
+/** The Proofreading page: on or off, where it runs, how it is told what to do, and what happens on failure. */
 export const PostProcessingSettings: React.FC = () => {
   const { t } = useTranslation();
   const { getSetting, updateSetting, isUpdating } = useSettings();
@@ -89,6 +90,7 @@ export const PostProcessingSettings: React.FC = () => {
       <SettingsGroup>
         <ToggleSwitch
           grouped
+          settingKeys={["post_process_enabled"]}
           checked={enabled}
           onChange={(v) => void toggle(v)}
           isUpdating={isUpdating("post_process_enabled")}
@@ -97,6 +99,7 @@ export const PostProcessingSettings: React.FC = () => {
           descriptionMode="inline"
         />
         <SettingContainer
+          settingKeys={["cleanup_runs_on"]}
           title={t("settings.cleanup.runsOn.label")}
           description=""
           descriptionMode="inline"
@@ -119,6 +122,7 @@ export const PostProcessingSettings: React.FC = () => {
         </SettingContainer>
         {runsOn === "built_in" && hasBattery && (
           <SettingContainer
+            settingKeys={["cleanup_power"]}
             title={t("settings.cleanup.power.label")}
             description={t("settings.cleanup.power.description")}
             descriptionMode="tooltip"
@@ -181,6 +185,7 @@ export const PostProcessingSettings: React.FC = () => {
           </p>
         )}
       </Dialog>
+      <RestoreDefaults />
     </SettingsPage>
   );
 };

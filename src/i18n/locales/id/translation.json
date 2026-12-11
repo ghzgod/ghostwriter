@@ -27,8 +27,7 @@
     "home": "Beranda Ghostwriter",
     "general": "Umum",
     "models": "Model",
-    "advanced": "Lanjutan",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Pemeriksaan teks",
     "history": "Riwayat",
     "files": "Transcribe files",
     "debug": "Debug",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Model saat ini",
     "updateAvailable": "Pembaruan Tersedia",
-    "updating": "Memperbarui…"
+    "updating": "Memperbarui…",
+    "recording": "Perekaman",
+    "typing": "Pengetikan",
+    "appearance": "Tampilan",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Tidak didukung secara resmi",
@@ -375,7 +378,9 @@
         "title": "Bahasa yang Anda ucapkan",
         "description": "Bahasa yang Anda gunakan. Ghostwriter memakainya untuk merekomendasikan model.",
         "noMatch": "Tidak ada bahasa yang cocok dengan “{{query}}”",
-        "weak": "Belum ada model yang mengenali {{languages}} dengan baik."
+        "weak": "Belum ada model yang mengenali {{languages}} dengan baik.",
+        "unsupported": "{{model}} tidak dapat mentranskripsi bahasa ini. Pilih model untuknya di halaman Model.",
+        "unsupportedPicked": "{{model}} tidak dapat mentranskripsi {{languages}}."
       },
       "shortcutActivation": {
         "title": "Cara kerja pintasan",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Daya",
         "title": "Hemat daya",
-        "description": "Mengurangi pekerjaan di latar belakang agar dikte memakai lebih sedikit daya, tanpa memperlambat penempelan. Saat memakai baterai, pratinjau langsung diperbarui lebih jarang dan mikrofon tidak dibiarkan terbuka di antara dikte. Pada daya 20% atau kurang, atau saat {{saver}} aktif, pratinjau langsung berhenti, Ghost Edit tidak dipanaskan lebih dulu, dan dikte di bawah 15 kata melewati Ghost Edit. Selalu menghemat daya meski perangkat tercolok ke listrik.",
+        "description": "Mengurangi pekerjaan di latar belakang agar dikte memakai lebih sedikit daya, tanpa memperlambat penempelan. Saat memakai baterai, pratinjau langsung diperbarui lebih jarang dan mikrofon tidak dibiarkan terbuka di antara dikte. Pada daya 20% atau kurang, atau saat {{saver}} aktif, pratinjau langsung berhenti, Pemeriksaan teks tidak dipanaskan lebih dulu, dan dikte di bawah 15 kata melewati Pemeriksaan teks. Selalu menghemat daya meski perangkat tercolok ke listrik.",
         "options": {
           "auto": "Otomatis",
           "always": "Selalu",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Aplikasi",
-        "typing": "Pengetikan",
-        "recording": "Perekaman",
-        "whileDictating": "Di layar",
-        "beta": "Beta"
+        "app": "Aplikasi"
       },
       "lazyStreamClose": {
         "label": "Biarkan mikrofon terbuka di antara dikte",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Hapus Kata Pengisi",
-        "description": "Menghapus eh, em, dan kata berulang, bahkan saat Ghost Edit mati"
+        "description": "Menghapus eh, em, dan kata berulang, bahkan saat Pemeriksaan teks mati"
       },
       "restartRemoval": {
         "title": "Hapus Awalan Ulang",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Gunakan Ghost Edit",
+        "label": "Gunakan Pemeriksaan teks",
         "description": "Membuang kata pengisi, menerapkan koreksi seperti “Jumat, eh, Senin”, dan memperbaiki tanda baca serta angka"
       },
       "runsOn": {
-        "label": "Jalankan Ghost Edit di",
+        "label": "Jalankan Pemeriksaan teks di",
         "built_in": "Komputer ini",
         "own_server": "Server Anda sendiri",
         "provider": "Layanan online"
       },
       "power": {
         "label": "Sumber daya",
-        "description": "Ghost Edit dilewati pada sumber daya yang lain, dan dikte Anda ditempel apa adanya",
+        "description": "Pemeriksaan teks dilewati pada sumber daya yang lain, dan dikte Anda ditempel apa adanya",
         "any": "Sumber daya apa pun",
         "plugged_in": "Hanya saat tersambung ke listrik",
         "battery": "Hanya saat memakai baterai"
       },
       "test": {
-        "label": "Uji Ghost Edit",
-        "description": "Menjalankan Ghost Edit pada teks di bawah dengan pengaturan ini",
+        "label": "Uji Pemeriksaan teks",
+        "description": "Menjalankan Pemeriksaan teks pada teks di bawah dengan pengaturan ini",
         "run": "Uji",
         "running": "Menguji",
         "passed": "Lulus",
@@ -826,16 +827,16 @@
         "reset": "Atur ulang",
         "sample": "um jadi rapatnya hari jumat eh tunggu senin jam jam tiga",
         "reason": {
-          "noModel": "Belum ada model Ghost Edit yang diunduh",
+          "noModel": "Belum ada model Pemeriksaan teks yang diunduh",
           "downloading": "Model masih diunduh, {{percent}}% selesai",
-          "engineFailed": "Mesin Ghost Edit tidak mulai",
+          "engineFailed": "Mesin Pemeriksaan teks tidak mulai",
           "noText": "Model tidak mengirim teks",
-          "timedOut": "Waktu Ghost Edit habis",
+          "timedOut": "Waktu Pemeriksaan teks habis",
           "requestFailed": "Server mengembalikan galat"
         }
       },
       "models": {
-        "title": "Model Ghost Edit",
+        "title": "Model Pemeriksaan teks",
         "note": "Akurasi membandingkan keluaran tiap model dengan suntingan manual yang cermat, dan kecepatan adalah seberapa cepat model menyunting dikte biasa. Skor dari 10. Hijau 8 atau lebih, oranye 4 sampai 7,9, merah di bawah 4.",
         "downloadFailed": "Pengunduhan berhenti. Periksa koneksi Anda lalu coba lagi.",
         "partial": "{{size}}, {{percent}}% terunduh",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Layanan",
         "provider": "Layanan",
-        "sent": "Semua yang Anda diktekan dikirim ke {{name}} untuk Ghost Edit.",
-        "sentCustom": "Semua yang Anda diktekan dikirim ke alamat di atas untuk Ghost Edit.",
+        "sent": "Semua yang Anda diktekan dikirim ke {{name}} untuk Pemeriksaan teks.",
+        "sentCustom": "Semua yang Anda diktekan dikirim ke alamat di atas untuk Pemeriksaan teks.",
         "keyPlaceholder": "Tempel kunci Anda"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Opsional",
-        "sent": "Semua yang Anda diktekan dikirim ke server ini untuk Ghost Edit."
+        "sent": "Semua yang Anda diktekan dikirim ke server ini untuk Pemeriksaan teks."
       },
       "address": "Alamat",
       "speaks": "Format API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Instruksi baru",
         "name": "Nama",
         "text": "Instruksi",
-        "textPlaceholder": "Beri tahu Ghost Edit cara menyunting dikte Anda",
+        "textPlaceholder": "Beri tahu Pemeriksaan teks cara menyunting dikte Anda",
         "tip": "Tulis ${output} di tempat dikte Anda harus muncul.",
         "builtInPlaceholder": "Instruksi bawaan dipakai sampai Anda menulis sendiri",
         "useBuiltIn": "Pakai bawaan",
@@ -881,7 +882,7 @@
         "deleteAsk": "Hapus {{name}}?"
       },
       "fail": {
-        "title": "Jika Ghost Edit lambat atau gagal",
+        "title": "Jika Pemeriksaan teks lambat atau gagal",
         "waitUpTo": "Tunggu hingga",
         "seconds_one": "{{count}} detik",
         "seconds_other": "{{count}} detik",
@@ -892,8 +893,8 @@
         "type_nothing": "Jangan ketik apa pun"
       },
       "download": {
-        "title": "Unduh model Ghost Edit?",
-        "body": "Ghost Edit berjalan di komputer ini dan butuh model. {{name}} berukuran {{size}}."
+        "title": "Unduh model Pemeriksaan teks?",
+        "body": "Pemeriksaan teks berjalan di komputer ini dan butuh model. {{name}} berukuran {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "Mentranskripsikan…",
       "transcriptionFailed": "Transkripsi gagal. Pilih Transkripsikan ulang untuk mencoba lagi.",
       "transcriptionFailedNoAudio": "Transkripsi gagal, dan tidak ada rekaman yang disimpan.",
+      "noAudioDetected": "Tidak ada audio terdeteksi",
+      "nothingHeard": "Tidak ada yang dapat dikenali yang terdengar",
       "mediaFiles": "Audio dan video",
       "fileUnsupported": "Tidak dapat membaca audio dari {{name}}.",
       "transcribeFailed": "Transkripsi gagal. Silakan coba lagi.",
@@ -1040,10 +1043,6 @@
         "months3": "3 bulan",
         "year1": "1 tahun"
       },
-      "alwaysOnMicrophone": {
-        "label": "Mikrofon Selalu Aktif",
-        "description": "Menjaga mikrofon tetap terbuka agar dikte langsung mulai. macOS menampilkan indikator mikrofon sepanjang waktu."
-      },
       "clamshellMicrophone": {
         "title": "Mikrofon Saat Laptop Ditutup",
         "description": "Mikrofon yang digunakan saat laptop ditutup"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Orientasi dan pembaruan",
         "sounds": "Suara",
-        "timing": "Pengetikan dan waktu",
         "recording": "Perekaman",
         "keyboard": "Papan ketik",
         "logs": "Log"
@@ -1276,8 +1274,6 @@
         "title": "Angka",
         "enabled": "Tulis angka sebagai digit",
         "enabledHint": "twenty five menjadi 25",
-        "smallAsWords": "Tetap tulis satu sampai sembilan dengan kata",
-        "smallAsWordsHint": "two things, tetapi 25 people",
         "ordinals": "Bilangan tingkat",
         "ordinalsHint": "twenty first menjadi 21st",
         "money": "Uang",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four menjadi 1984",
         "phoneNumbers": "Nomor telepon",
         "phoneNumbersHint": "five five five one two three four menjadi 555-1234",
-        "thousandsSeparator": "Pemisah ribuan",
-        "thousandsSeparatorHint": "12,500 bukan 12500",
-        "roundLarge": "Jutaan dengan kata",
-        "roundLargeHint": "2 million bukan 2,000,000"
+        "styleTitle": "Gaya",
+        "spellOutUpTo": "Tulis dengan Kata Hingga",
+        "spellOutUpToHint": "Angka kecil yang berdiri sendiri tetap berupa kata, seperti “two things”, tetapi “25 people”.",
+        "spellNever": "Tidak Pernah",
+        "spellNine": "Sembilan",
+        "spellTen": "Sepuluh",
+        "spellHundred": "Seratus",
+        "numberStyle": "Gaya Angka",
+        "numberStyleHint": "Cara ribuan dan desimal ditulis. “Ikuti Bahasa” memakai gaya umum bahasa dikte.",
+        "styleLanguage": "Ikuti Bahasa",
+        "off": "Mati",
+        "largeNumbers": "Angka Besar",
+        "largeNumbersHint": "Apakah jutaan dan miliaran ditulis dengan kata atau lengkap.",
+        "digitsTitle": "Tulis sebagai Angka",
+        "rulesTitle": "Aturan Angka Anda",
+        "ruleAdd": "Tambah Aturan",
+        "ruleDialogTitle": "Tambah Aturan Angka",
+        "ruleSaidLabel": "Saat Anda Mengucapkan",
+        "ruleTypedLabel": "Ketik",
+        "remove": "Hapus",
+        "keepTitle": "Tetap sebagai Kata",
+        "keepNote": "Angka dalam frasa ini tidak pernah diubah menjadi digit.",
+        "keepAdd": "Tambah Frasa",
+        "keepRestore": "Pulihkan Frasa Bawaan",
+        "keepDialogTitle": "Tambah Frasa",
+        "keepLabel": "Frasa",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Angka digit berfungsi dalam bahasa Inggris, Denmark, Belanda, Prancis, Jerman, Italia, Portugis, dan Spanyol. Waktu, tahun, dan nomor telepon hanya berfungsi dalam bahasa Inggris untuk saat ini."
       },
       "marks": {
         "title": "Tanda baca yang diucapkan",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Bagian Kamus",
+        "words": "Kata",
+        "numbers": "Angka",
+        "punctuation": "Tanda Baca"
+      },
+      "cleanupTitle": "Rapikan Ucapan"
+    },
+    "recording": {
+      "listening": "Mendengarkan",
+      "instantStart": {
+        "label": "Mulai Instan",
+        "description": "Mikrofon tetap siaga sehingga kata pertama tidak pernah terpotong. Memakai sedikit lebih banyak daya."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Ini adalah eksperimen. Bisa berubah atau dihapus."
+    },
+    "moreOptions": {
+      "title": "Opsi Lainnya"
+    },
+    "restore": {
+      "button": "Pulihkan Default…",
+      "title": "Pulihkan Default?",
+      "body": "Pengaturan ini akan kembali ke nilai default:",
+      "cancel": "Batal",
+      "confirm": "Pulihkan Default",
+      "resetRow": "Setel Ulang ke Default"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "Teks tidak dapat ditempelkan ke aplikasi aktif.",
     "pasteBlockedElevatedTitle": "Gagal Tempel ke Aplikasi Admin",
     "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, jadi Ghostwriter tidak dapat menempel ke dalamnya. Anda dapat menyalin transkrip dari Riwayat.",
-    "postProcessFailedTitle": "Ditempel tanpa Ghost Edit",
-    "postProcessFailed": "Ghost Edit tidak selesai tepat waktu atau gagal, jadi transkrip ditempel apa adanya.",
-    "filePostProcessFailedTitle": "Ditranskripsi tanpa Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit tidak selesai tepat waktu atau gagal, jadi transkrip disimpan apa adanya.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit gagal, tidak mengetik",
-    "cleanupEngineFailedTitle": "Mesin Ghost Edit gagal",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit dilewati, model diunduh",
+    "postProcessFailedTitle": "Ditempel tanpa Pemeriksaan teks",
+    "postProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi transkrip ditempel apa adanya.",
+    "filePostProcessFailedTitle": "Ditranskripsi tanpa Pemeriksaan teks",
+    "filePostProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi transkrip disimpan apa adanya.",
+    "cleanupFailedNothingTypedTitle": "Pemeriksaan teks gagal, tidak mengetik",
+    "cleanupEngineFailedTitle": "Mesin Pemeriksaan teks gagal",
+    "cleanupSkippedDownloadingTitle": "Pemeriksaan teks dilewati, model diunduh",
     "micTooQuietTitle": "Mikrofon Terlalu Pelan",
     "micClippingTitle": "Mikrofon Menyebabkan Distorsi",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
     "transcriptionFailedTitle": "Transkripsi Gagal",
-    "cleanupSkippedPercent": "Ghost Edit dilewati: {{percent}}% terunduh"
+    "cleanupSkippedPercent": "Pemeriksaan teks dilewati: {{percent}}% terunduh"
   },
   "notices": {
     "errorOne": "{{n}} kesalahan",
@@ -1448,7 +1502,7 @@
     "description": "Ubah bahasa antarmuka Ghostwriter"
   },
   "theme": {
-    "title": "Tampilan",
+    "title": "Tema",
     "description": "Pilih apakah Ghostwriter mengikuti tema sistem atau selalu menggunakan tema terang atau gelap",
     "options": {
       "system": "Sistem",
@@ -1460,7 +1514,7 @@
     "transcribing": "Mentranskripsikan…",
     "cancelling": "Membatalkan…",
     "listening": "Mendengarkan",
-    "processing": "Ghost Edit berjalan…",
+    "processing": "Pemeriksaan teks berjalan…",
     "loadingModel": "Memuat model…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Tambah model ucapan dari Hugging Face",
-      "cleanup": "Tambah model Ghost Edit dari Hugging Face"
+      "cleanup": "Tambah model Pemeriksaan teks dari Hugging Face"
     },
     "description": "Tempel tautan model di Hugging Face. Ghostwriter memeriksanya sebelum mengunduh apa pun.",
     "placeholder": "https://huggingface.co/owner/model",

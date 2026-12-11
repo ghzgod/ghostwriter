@@ -27,8 +27,7 @@
     "home": "หน้าแรก Ghostwriter",
     "general": "ทั่วไป",
     "models": "โมเดล",
-    "advanced": "ขั้นสูง",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "การตรวจแก้",
     "history": "ประวัติ",
     "files": "Transcribe files",
     "debug": "ดีบัก",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "โมเดลปัจจุบัน",
     "updateAvailable": "มีอัปเดตใหม่",
-    "updating": "กำลังอัปเดต…"
+    "updating": "กำลังอัปเดต…",
+    "recording": "การบันทึก",
+    "typing": "การพิมพ์",
+    "appearance": "รูปลักษณ์",
+    "beta": "เบต้า"
   },
   "onboarding": {
     "customModelDescription": "ไม่รองรับอย่างเป็นทางการ",
@@ -375,7 +378,9 @@
         "title": "ภาษาที่คุณพูด",
         "description": "ภาษาที่คุณพูด Ghostwriter จะใช้ข้อมูลนี้เพื่อแนะนำโมเดล",
         "noMatch": "ไม่พบภาษาที่ตรงกับ “{{query}}”",
-        "weak": "ยังไม่มีโมเดลใดที่รู้จำ {{languages}} ได้ดี"
+        "weak": "ยังไม่มีโมเดลใดที่รู้จำ {{languages}} ได้ดี",
+        "unsupported": "{{model}} ถอดเสียงภาษานี้ไม่ได้ เลือกโมเดลสำหรับภาษานี้ได้ที่หน้าโมเดล",
+        "unsupportedPicked": "{{model}} ถอดเสียง {{languages}} ไม่ได้"
       },
       "shortcutActivation": {
         "title": "วิธีทำงานของทางลัด",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "พลังงาน",
         "title": "ประหยัดพลังงาน",
-        "description": "ทำงานเบื้องหลังน้อยลง เพื่อให้การบอกให้พิมพ์ใช้พลังงานน้อยลงโดยไม่ทำให้การวางช้าลง เมื่อใช้แบตเตอรี่ ตัวอย่างสดจะอัปเดตไม่บ่อยนัก และไมโครโฟนจะไม่เปิดค้างไว้ระหว่างการบอกให้พิมพ์ เมื่อแบตเตอรี่เหลือ 20% หรือต่ำกว่า หรือเมื่อเปิด{{saver}} ตัวอย่างสดจะหยุดทำงาน Ghost Edit จะไม่ถูกอุ่นเครื่องล่วงหน้า และการบอกให้พิมพ์ที่สั้นกว่า 15 คำจะข้าม Ghost Edit ตัวเลือก “เสมอ” ประหยัดพลังงานแม้เสียบปลั๊กอยู่",
+        "description": "ทำงานเบื้องหลังน้อยลง เพื่อให้การบอกให้พิมพ์ใช้พลังงานน้อยลงโดยไม่ทำให้การวางช้าลง เมื่อใช้แบตเตอรี่ ตัวอย่างสดจะอัปเดตไม่บ่อยนัก และไมโครโฟนจะไม่เปิดค้างไว้ระหว่างการบอกให้พิมพ์ เมื่อแบตเตอรี่เหลือ 20% หรือต่ำกว่า หรือเมื่อเปิด{{saver}} ตัวอย่างสดจะหยุดทำงาน การตรวจแก้ จะไม่ถูกอุ่นเครื่องล่วงหน้า และการบอกให้พิมพ์ที่สั้นกว่า 15 คำจะข้าม การตรวจแก้ ตัวเลือก “เสมอ” ประหยัดพลังงานแม้เสียบปลั๊กอยู่",
         "options": {
           "auto": "อัตโนมัติ",
           "always": "เสมอ",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "แอป",
-        "typing": "การพิมพ์",
-        "recording": "การบันทึก",
-        "whileDictating": "บนหน้าจอ",
-        "beta": "เบต้า"
+        "app": "แอป"
       },
       "lazyStreamClose": {
         "label": "เปิดไมค์ค้างไว้ระหว่างการพูด",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "ลบคำติดปาก",
-        "description": "ตัดเสียงเออ เอ่อ และคำซ้ำ แม้ Ghost Edit จะปิดอยู่"
+        "description": "ตัดเสียงเออ เอ่อ และคำซ้ำ แม้ การตรวจแก้ จะปิดอยู่"
       },
       "restartRemoval": {
         "title": "ลบการเริ่มพูดใหม่",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "ใช้ Ghost Edit",
+        "label": "ใช้ การตรวจแก้",
         "description": "ตัดคำฟุ่มเฟือย ใช้การแก้คำอย่าง “วันศุกร์ ไม่ใช่ วันจันทร์” และแก้เครื่องหมายวรรคตอนกับตัวเลข"
       },
       "runsOn": {
-        "label": "เรียกใช้ Ghost Edit บน",
+        "label": "เรียกใช้ การตรวจแก้ บน",
         "built_in": "คอมพิวเตอร์เครื่องนี้",
         "own_server": "เซิร์ฟเวอร์ของคุณเอง",
         "provider": "บริการออนไลน์"
       },
       "power": {
         "label": "แหล่งพลังงาน",
-        "description": "Ghost Edit จะถูกข้ามเมื่อใช้แหล่งพลังงานอีกแบบ และข้อความที่คุณพูดจะถูกวางตามที่พูดจริง",
+        "description": "การตรวจแก้ จะถูกข้ามเมื่อใช้แหล่งพลังงานอีกแบบ และข้อความที่คุณพูดจะถูกวางตามที่พูดจริง",
         "any": "แหล่งพลังงานใดก็ได้",
         "plugged_in": "เฉพาะตอนเสียบปลั๊ก",
         "battery": "เฉพาะตอนใช้แบตเตอรี่"
       },
       "test": {
-        "label": "ทดสอบ Ghost Edit",
-        "description": "รัน Ghost Edit กับข้อความด้านล่างด้วยการตั้งค่านี้",
+        "label": "ทดสอบ การตรวจแก้",
+        "description": "รัน การตรวจแก้ กับข้อความด้านล่างด้วยการตั้งค่านี้",
         "run": "ทดสอบ",
         "running": "กำลังทดสอบ",
         "passed": "ผ่าน",
@@ -826,16 +827,16 @@
         "reset": "รีเซ็ต",
         "sample": "เอ่อ คือประชุมวัน วันศุกร์ ไม่ใช่ๆ เดี๋ยว วันจันทร์ ตอนสามโมง",
         "reason": {
-          "noModel": "ยังไม่ได้ดาวน์โหลดโมเดล Ghost Edit",
+          "noModel": "ยังไม่ได้ดาวน์โหลดโมเดล การตรวจแก้",
           "downloading": "โมเดลยังโหลดอยู่ เสร็จแล้ว {{percent}}%",
-          "engineFailed": "เอนจิน Ghost Edit ไม่เริ่มทำงาน",
+          "engineFailed": "เอนจิน การตรวจแก้ ไม่เริ่มทำงาน",
           "noText": "โมเดลไม่ส่งข้อความกลับมา",
-          "timedOut": "Ghost Edit หมดเวลา",
+          "timedOut": "การตรวจแก้ หมดเวลา",
           "requestFailed": "เซิร์ฟเวอร์ส่งข้อผิดพลาดกลับมา"
         }
       },
       "models": {
-        "title": "โมเดล Ghost Edit",
+        "title": "โมเดล การตรวจแก้",
         "note": "ความแม่นยำเทียบผลลัพธ์ของแต่ละโมเดลกับการแก้ด้วยมืออย่างละเอียด และความเร็วคือความเร็วในการแก้ข้อความที่พูดทั่วไป คะแนนเต็ม 10 สีเขียวคือ 8 ขึ้นไป สีส้ม 4 ถึง 7.9 สีแดงต่ำกว่า 4",
         "downloadFailed": "การดาวน์โหลดหยุดลง ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
         "partial": "{{size}} ดาวน์โหลดแล้ว {{percent}}%",
@@ -845,14 +846,14 @@
       "service": {
         "title": "บริการ",
         "provider": "บริการ",
-        "sent": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่ {{name}} สำหรับ Ghost Edit",
-        "sentCustom": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่ที่อยู่ด้านบนสำหรับ Ghost Edit",
+        "sent": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่ {{name}} สำหรับ การตรวจแก้",
+        "sentCustom": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่ที่อยู่ด้านบนสำหรับ การตรวจแก้",
         "keyPlaceholder": "วางคีย์ของคุณ"
       },
       "server": {
         "title": "เซิร์ฟเวอร์",
         "keyPlaceholder": "ไม่บังคับ",
-        "sent": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่เซิร์ฟเวอร์นี้สำหรับ Ghost Edit"
+        "sent": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่เซิร์ฟเวอร์นี้สำหรับ การตรวจแก้"
       },
       "address": "ที่อยู่",
       "speaks": "รูปแบบ API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "คำสั่งใหม่",
         "name": "ชื่อ",
         "text": "คำสั่ง",
-        "textPlaceholder": "บอก Ghost Edit ว่าจะแก้ข้อความที่คุณพูดอย่างไร",
+        "textPlaceholder": "บอก การตรวจแก้ ว่าจะแก้ข้อความที่คุณพูดอย่างไร",
         "tip": "เขียน ${output} ตรงที่ข้อความที่คุณพูดควรไปอยู่",
         "builtInPlaceholder": "ระบบจะใช้คำสั่งในตัวจนกว่าคุณจะเขียนเอง",
         "useBuiltIn": "ใช้คำสั่งในตัว",
@@ -881,7 +882,7 @@
         "deleteAsk": "ลบ {{name}} ไหม"
       },
       "fail": {
-        "title": "ถ้า Ghost Edit ช้าหรือล้มเหลว",
+        "title": "ถ้า การตรวจแก้ ช้าหรือล้มเหลว",
         "waitUpTo": "รอสูงสุด",
         "seconds_one": "{{count}} วินาที",
         "seconds_other": "{{count}} วินาที",
@@ -892,8 +893,8 @@
         "type_nothing": "ไม่พิมพ์อะไร"
       },
       "download": {
-        "title": "ดาวน์โหลดโมเดล Ghost Edit ไหม",
-        "body": "Ghost Edit ทำงานบนคอมพิวเตอร์เครื่องนี้และต้องใช้โมเดล {{name}} ขนาด {{size}}"
+        "title": "ดาวน์โหลดโมเดล การตรวจแก้ ไหม",
+        "body": "การตรวจแก้ ทำงานบนคอมพิวเตอร์เครื่องนี้และต้องใช้โมเดล {{name}} ขนาด {{size}}"
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "กำลังถอดเสียง…",
       "transcriptionFailed": "ถอดเสียงไม่สำเร็จ เลือก ถอดเสียงอีกครั้ง เพื่อลองใหม่",
       "transcriptionFailedNoAudio": "การถอดเสียงล้มเหลว และไม่มีการเก็บการบันทึกเสียงไว้",
+      "noAudioDetected": "ไม่พบเสียง",
+      "nothingHeard": "ไม่ได้ยินสิ่งที่จดจำได้",
       "mediaFiles": "เสียงและวิดีโอ",
       "fileUnsupported": "ไม่สามารถอ่านเสียงจาก {{name}} ได้",
       "transcribeFailed": "ถอดเสียงไม่สำเร็จ โปรดลองอีกครั้ง",
@@ -1040,10 +1043,6 @@
         "months3": "3 เดือน",
         "year1": "1 ปี"
       },
-      "alwaysOnMicrophone": {
-        "label": "เปิดไมโครโฟนตลอดเวลา",
-        "description": "เปิดไมโครโฟนค้างไว้เพื่อให้การพูดเริ่มทันที macOS จะแสดงตัวบ่งชี้ไมโครโฟนตลอดเวลา"
-      },
       "clamshellMicrophone": {
         "title": "ไมโครโฟนเมื่อพับฝาเครื่อง",
         "description": "ไมโครโฟนที่จะใช้เมื่อพับฝาแล็ปท็อป"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "การเริ่มต้นและการอัปเดต",
         "sounds": "เสียง",
-        "timing": "การพิมพ์และจังหวะเวลา",
         "recording": "การบันทึก",
         "keyboard": "แป้นพิมพ์",
         "logs": "บันทึกเหตุการณ์"
@@ -1276,8 +1274,6 @@
         "title": "ตัวเลข",
         "enabled": "เขียนตัวเลขเป็นหลัก",
         "enabledHint": "twenty five กลายเป็น 25",
-        "smallAsWords": "คงหนึ่งถึงเก้าเป็นคำ",
-        "smallAsWordsHint": "two things, แต่ 25 people",
         "ordinals": "เลขลำดับ",
         "ordinalsHint": "twenty first กลายเป็น 21st",
         "money": "เงิน",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four กลายเป็น 1984",
         "phoneNumbers": "หมายเลขโทรศัพท์",
         "phoneNumbersHint": "five five five one two three four กลายเป็น 555-1234",
-        "thousandsSeparator": "ตัวคั่นหลักพัน",
-        "thousandsSeparatorHint": "12,500 แทนที่จะเป็น 12500",
-        "roundLarge": "ล้านเป็นคำ",
-        "roundLargeHint": "2 million แทนที่จะเป็น 2,000,000"
+        "styleTitle": "รูปแบบ",
+        "spellOutUpTo": "เขียนเป็นคำถึง",
+        "spellOutUpToHint": "ตัวเลขเล็กที่อยู่ลำพังยังคงเป็นคำ เช่น “two things” แต่ “25 people”",
+        "spellNever": "ไม่เลย",
+        "spellNine": "เก้า",
+        "spellTen": "สิบ",
+        "spellHundred": "หนึ่งร้อย",
+        "numberStyle": "รูปแบบตัวเลข",
+        "numberStyleHint": "วิธีเขียนหลักพันและทศนิยม “ตามภาษา” ใช้รูปแบบปกติของภาษาที่พูด",
+        "styleLanguage": "ตามภาษา",
+        "off": "ปิด",
+        "largeNumbers": "ตัวเลขขนาดใหญ่",
+        "largeNumbersHint": "เขียนล้านและพันล้านเป็นคำหรือเต็มตัวเลข",
+        "digitsTitle": "เขียนเป็นตัวเลข",
+        "rulesTitle": "กฎตัวเลขของคุณ",
+        "ruleAdd": "เพิ่มกฎ",
+        "ruleDialogTitle": "เพิ่มกฎตัวเลข",
+        "ruleSaidLabel": "เมื่อคุณพูดว่า",
+        "ruleTypedLabel": "พิมพ์",
+        "remove": "ลบ",
+        "keepTitle": "คงไว้เป็นคำ",
+        "keepNote": "ตัวเลขในวลีเหล่านี้จะไม่ถูกเปลี่ยนเป็นตัวเลขอารบิก",
+        "keepAdd": "เพิ่มวลี",
+        "keepRestore": "คืนค่าวลีที่มีมาในตัว",
+        "keepDialogTitle": "เพิ่มวลี",
+        "keepLabel": "วลี",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "ตัวเลขใช้ได้กับอังกฤษ เดนมาร์ก ดัตช์ ฝรั่งเศส เยอรมัน อิตาลี โปรตุเกส และสเปน เวลา ปี และหมายเลขโทรศัพท์ใช้ได้เฉพาะภาษาอังกฤษในตอนนี้"
       },
       "marks": {
         "title": "เครื่องหมายวรรคตอนที่พูด",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "ส่วนของพจนานุกรม",
+        "words": "คำ",
+        "numbers": "ตัวเลข",
+        "punctuation": "เครื่องหมายวรรคตอน"
+      },
+      "cleanupTitle": "จัดระเบียบคำพูด"
+    },
+    "recording": {
+      "listening": "การฟัง",
+      "instantStart": {
+        "label": "เริ่มทันที",
+        "description": "ไมโครโฟนพร้อมอยู่เสมอ คำแรกจึงไม่ถูกตัดหาย ใช้พลังงานมากขึ้นเล็กน้อย"
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "ส่วนนี้เป็นการทดลอง อาจเปลี่ยนแปลงหรือถูกนำออก"
+    },
+    "moreOptions": {
+      "title": "ตัวเลือกเพิ่มเติม"
+    },
+    "restore": {
+      "button": "คืนค่าเริ่มต้น…",
+      "title": "คืนค่าเริ่มต้นหรือไม่",
+      "body": "การตั้งค่าเหล่านี้จะกลับเป็นค่าเริ่มต้น:",
+      "cancel": "ยกเลิก",
+      "confirm": "คืนค่าเริ่มต้น",
+      "resetRow": "รีเซ็ตเป็นค่าเริ่มต้น"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "ไม่สามารถวางข้อความลงในแอปที่กำลังใช้งานอยู่ได้",
     "pasteBlockedElevatedTitle": "ไม่สามารถวางลงในแอปที่ใช้สิทธิ์ผู้ดูแลระบบ",
     "pasteBlockedElevated": "แอปที่กำลังใช้งานทำงานด้วยสิทธิ์ผู้ดูแลระบบ Ghostwriter จึงไม่สามารถวางข้อความลงไปได้ คุณสามารถคัดลอกข้อความที่ถอดได้จากประวัติ",
-    "postProcessFailedTitle": "วางโดยไม่ผ่าน Ghost Edit",
-    "postProcessFailed": "Ghost Edit ไม่เสร็จทันเวลาหรือล้มเหลว จึงวางข้อความถอดเสียงตามที่ได้ยิน",
-    "filePostProcessFailedTitle": "ถอดเสียงโดยไม่ผ่าน Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit ไม่เสร็จทันเวลาหรือล้มเหลว จึงบันทึกข้อความถอดเสียงตามที่ได้ยิน",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit ล้มเหลว ไม่ได้พิมพ์อะไร",
-    "cleanupEngineFailedTitle": "เอนจิน Ghost Edit ล้มเหลว",
-    "cleanupSkippedDownloadingTitle": "ข้าม Ghost Edit โมเดลกำลังโหลด",
+    "postProcessFailedTitle": "วางโดยไม่ผ่าน การตรวจแก้",
+    "postProcessFailed": "การตรวจแก้ ไม่เสร็จทันเวลาหรือล้มเหลว จึงวางข้อความถอดเสียงตามที่ได้ยิน",
+    "filePostProcessFailedTitle": "ถอดเสียงโดยไม่ผ่าน การตรวจแก้",
+    "filePostProcessFailed": "การตรวจแก้ ไม่เสร็จทันเวลาหรือล้มเหลว จึงบันทึกข้อความถอดเสียงตามที่ได้ยิน",
+    "cleanupFailedNothingTypedTitle": "การตรวจแก้ ล้มเหลว ไม่ได้พิมพ์อะไร",
+    "cleanupEngineFailedTitle": "เอนจิน การตรวจแก้ ล้มเหลว",
+    "cleanupSkippedDownloadingTitle": "ข้าม การตรวจแก้ โมเดลกำลังโหลด",
     "micTooQuietTitle": "ไมโครโฟนเสียงเบาเกินไป",
     "micClippingTitle": "ไมโครโฟนเสียงเพี้ยน",
     "fileTranscriptionFailedTitle": "ถอดเสียงไฟล์ไม่สำเร็จ",
     "transcriptionFailedTitle": "ถอดเสียงไม่สำเร็จ",
-    "cleanupSkippedPercent": "ข้าม Ghost Edit: โหลดแล้ว {{percent}}%"
+    "cleanupSkippedPercent": "ข้าม การตรวจแก้: โหลดแล้ว {{percent}}%"
   },
   "notices": {
     "errorOne": "ข้อผิดพลาด {{n}} รายการ",
@@ -1448,7 +1502,7 @@
     "description": "เปลี่ยนภาษาของอินเทอร์เฟซ Ghostwriter"
   },
   "theme": {
-    "title": "รูปลักษณ์",
+    "title": "ธีม",
     "description": "เลือกว่าจะให้ Ghostwriter ใช้ธีมตามระบบ หรือใช้ธีมสว่างหรือธีมมืด",
     "options": {
       "system": "ตามระบบ",
@@ -1460,7 +1514,7 @@
     "transcribing": "กำลังถอดเสียง…",
     "cancelling": "กำลังยกเลิก…",
     "listening": "กำลังฟัง",
-    "processing": "Ghost Edit กำลังทำงาน…",
+    "processing": "การตรวจแก้ กำลังทำงาน…",
     "loadingModel": "กำลังโหลดโมเดล…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "เพิ่มโมเดลเสียงจาก Hugging Face",
-      "cleanup": "เพิ่มโมเดล Ghost Edit จาก Hugging Face"
+      "cleanup": "เพิ่มโมเดล การตรวจแก้ จาก Hugging Face"
     },
     "description": "วางลิงก์โมเดลบน Hugging Face Ghostwriter จะตรวจสอบก่อนดาวน์โหลดอะไรทั้งนั้น",
     "placeholder": "https://huggingface.co/owner/model",

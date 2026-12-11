@@ -27,8 +27,7 @@
     "home": "Inici de Ghostwriter",
     "general": "General",
     "models": "Models",
-    "advanced": "Avançat",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "Revisió",
     "history": "Historial",
     "files": "Transcribe files",
     "debug": "Depuració",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "Model actual",
     "updateAvailable": "Actualització disponible",
-    "updating": "S'està actualitzant…"
+    "updating": "S'està actualitzant…",
+    "recording": "Enregistrament",
+    "typing": "Escriptura",
+    "appearance": "Aparença",
+    "beta": "Beta"
   },
   "onboarding": {
     "customModelDescription": "Sense suport oficial",
@@ -375,7 +378,9 @@
         "title": "Idiomes que parles",
         "description": "Les llengües que parleu. El Ghostwriter les utilitza per recomanar models.",
         "noMatch": "Cap llengua coincideix amb «{{query}}»",
-        "weak": "Cap model reconeix bé {{languages}} encara."
+        "weak": "Cap model reconeix bé {{languages}} encara.",
+        "unsupported": "{{model}} no pot transcriure aquest idioma. Tria un model per a ell a la pàgina Models.",
+        "unsupportedPicked": "{{model}} no pot transcriure {{languages}}."
       },
       "shortcutActivation": {
         "title": "Com funciona la drecera",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Estalvi d'energia",
-        "description": "Fa menys feina en segon pla perquè el dictat gasti menys càrrega, sense alentir l'enganxament. Amb bateria, la previsualització en directe s'actualitza amb menys freqüència i el micròfon no es manté obert entre dictats. Amb una càrrega del 20% o inferior, o amb {{saver}} activat, la previsualització en directe s'atura, Ghost Edit no s'escalfa per endavant i els dictats de menys de 15 paraules se salten Ghost Edit. «Sempre» estalvia energia fins i tot amb el carregador connectat.",
+        "description": "Fa menys feina en segon pla perquè el dictat gasti menys càrrega, sense alentir l'enganxament. Amb bateria, la previsualització en directe s'actualitza amb menys freqüència i el micròfon no es manté obert entre dictats. Amb una càrrega del 20% o inferior, o amb {{saver}} activat, la previsualització en directe s'atura, Revisió no s'escalfa per endavant i els dictats de menys de 15 paraules se salten Revisió. «Sempre» estalvia energia fins i tot amb el carregador connectat.",
         "options": {
           "auto": "Automàtic",
           "always": "Sempre",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "Aplicació",
-        "typing": "Escriptura",
-        "recording": "Enregistrament",
-        "whileDictating": "A la pantalla",
-        "beta": "Beta"
+        "app": "Aplicació"
       },
       "lazyStreamClose": {
         "label": "Mantén el micròfon obert entre dictats",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "Elimina les falques",
-        "description": "Treu els eh, mm i les paraules repetides, encara que Ghost Edit estigui desactivat"
+        "description": "Treu els eh, mm i les paraules repetides, encara que Revisió estigui desactivat"
       },
       "restartRemoval": {
         "title": "Elimina els reinicis",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Utilitza Ghost Edit",
+        "label": "Utilitza Revisió",
         "description": "Elimina les paraules de farciment, aplica correccions com «divendres, no, dilluns» i corregeix la puntuació i els números"
       },
       "runsOn": {
-        "label": "Executa Ghost Edit a",
+        "label": "Executa Revisió a",
         "built_in": "Aquest ordinador",
         "own_server": "El teu propi servidor",
         "provider": "Servei en línia"
       },
       "power": {
         "label": "Font d’alimentació",
-        "description": "Ghost Edit s’omet amb l’altra font d’alimentació, i el dictat s’enganxa tal com l’has dit",
+        "description": "Revisió s’omet amb l’altra font d’alimentació, i el dictat s’enganxa tal com l’has dit",
         "any": "Qualsevol alimentació",
         "plugged_in": "Només endollat",
         "battery": "Només amb bateria"
       },
       "test": {
-        "label": "Prova Ghost Edit",
-        "description": "Executa Ghost Edit sobre el text de sota amb aquests ajustos",
+        "label": "Prova Revisió",
+        "description": "Executa Revisió sobre el text de sota amb aquests ajustos",
         "run": "Prova",
         "running": "S’està provant",
         "passed": "Correcte",
@@ -826,16 +827,16 @@
         "reset": "Restableix",
         "sample": "doncs la reunió és el divendres no espera el dilluns a les les tres",
         "reason": {
-          "noModel": "No hi ha cap model de Ghost Edit baixat",
+          "noModel": "No hi ha cap model de Revisió baixat",
           "downloading": "El model encara s'està baixant, {{percent}} % completat",
-          "engineFailed": "El motor de Ghost Edit no s'ha iniciat",
+          "engineFailed": "El motor de Revisió no s'ha iniciat",
           "noText": "El model no ha retornat text",
-          "timedOut": "Ghost Edit s'ha quedat sense temps",
+          "timedOut": "Revisió s'ha quedat sense temps",
           "requestFailed": "El servidor ha retornat un error"
         }
       },
       "models": {
-        "title": "Models de Ghost Edit",
+        "title": "Models de Revisió",
         "note": "La precisió compara la sortida de cada model amb una edició manual acurada, i la velocitat és com de ràpid edita un dictat típic. Les puntuacions són sobre 10. El verd és 8 o més, el taronja de 4 a 7,9 i el vermell menys de 4.",
         "downloadFailed": "La baixada s’ha aturat. Comprova la connexió i torna-ho a provar.",
         "partial": "{{size}}, {{percent}} % baixat",
@@ -845,14 +846,14 @@
       "service": {
         "title": "Servei",
         "provider": "Servei",
-        "sent": "Tot el que dictis s'envia a {{name}} per a Ghost Edit.",
-        "sentCustom": "Tot el que dictis s'envia a l'adreça de dalt per a Ghost Edit.",
+        "sent": "Tot el que dictis s'envia a {{name}} per a Revisió.",
+        "sentCustom": "Tot el que dictis s'envia a l'adreça de dalt per a Revisió.",
         "keyPlaceholder": "Enganxa la teva clau"
       },
       "server": {
         "title": "Servidor",
         "keyPlaceholder": "Opcional",
-        "sent": "Tot el que dictis s'envia a aquest servidor per a Ghost Edit."
+        "sent": "Tot el que dictis s'envia a aquest servidor per a Revisió."
       },
       "address": "Adreça",
       "speaks": "Format d’API",
@@ -873,7 +874,7 @@
         "newPlaceholder": "Instruccions noves",
         "name": "Nom",
         "text": "Instruccions",
-        "textPlaceholder": "Digues a Ghost Edit com ha d'editar el teu dictat",
+        "textPlaceholder": "Digues a Revisió com ha d'editar el teu dictat",
         "tip": "Escriu ${output} on hagi d’anar el teu dictat.",
         "builtInPlaceholder": "S’usen les instruccions integrades fins que n’escriguis de pròpies",
         "useBuiltIn": "Usa les integrades",
@@ -881,7 +882,7 @@
         "deleteAsk": "Vols suprimir {{name}}?"
       },
       "fail": {
-        "title": "Si Ghost Edit és lent o falla",
+        "title": "Si Revisió és lent o falla",
         "waitUpTo": "Espera fins a",
         "seconds_one": "{{count}} segon",
         "seconds_other": "{{count}} segons",
@@ -892,8 +893,8 @@
         "type_nothing": "No escriguis res"
       },
       "download": {
-        "title": "Vols baixar un model de Ghost Edit?",
-        "body": "Ghost Edit s'executa en aquest ordinador i necessita un model. {{name}} ocupa {{size}}."
+        "title": "Vols baixar un model de Revisió?",
+        "body": "Revisió s'executa en aquest ordinador i necessita un model. {{name}} ocupa {{size}}."
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "S'està transcrivint…",
       "transcriptionFailed": "La transcripció ha fallat. Tria Transcriu de nou per tornar-ho a provar.",
       "transcriptionFailedNoAudio": "La transcripció ha fallat i no s'ha conservat cap enregistrament.",
+      "noAudioDetected": "No s'ha detectat cap àudio",
+      "nothingHeard": "No s'ha sentit res reconeixible",
       "mediaFiles": "Àudio i vídeo",
       "fileUnsupported": "No s'ha pogut llegir l'àudio de {{name}}.",
       "transcribeFailed": "La transcripció ha fallat. Torna-ho a provar.",
@@ -1040,10 +1043,6 @@
         "months3": "3 mesos",
         "year1": "1 any"
       },
-      "alwaysOnMicrophone": {
-        "label": "Micròfon sempre actiu",
-        "description": "Manté el micròfon obert perquè el dictat comenci a l’instant. El macOS mostra l’indicador del micròfon tot el temps."
-      },
       "clamshellMicrophone": {
         "title": "Micròfon amb la tapa tancada",
         "description": "Micròfon que s'utilitzarà quan la tapa del portàtil estigui tancada"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "Primera configuració i actualitzacions",
         "sounds": "Sons",
-        "timing": "Escriptura i temps",
         "recording": "Enregistrament",
         "keyboard": "Teclat",
         "logs": "Registres"
@@ -1276,8 +1274,6 @@
         "title": "Números",
         "enabled": "Escriu els números amb xifres",
         "enabledHint": "twenty five esdevé 25",
-        "smallAsWords": "Deixa de l’u al nou en paraules",
-        "smallAsWordsHint": "two things, però 25 people",
         "ordinals": "Ordinals",
         "ordinalsHint": "twenty first esdevé 21st",
         "money": "Diners",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four esdevé 1984",
         "phoneNumbers": "Números de telèfon",
         "phoneNumbersHint": "five five five one two three four esdevé 555-1234",
-        "thousandsSeparator": "Separador de milers",
-        "thousandsSeparatorHint": "12,500 en lloc de 12500",
-        "roundLarge": "Milions en paraules",
-        "roundLargeHint": "2 million en lloc de 2,000,000"
+        "styleTitle": "Estil",
+        "spellOutUpTo": "Escriu amb lletres fins a",
+        "spellOutUpToHint": "Els números petits sols continuen en paraules, com “two things”, però “25 people”.",
+        "spellNever": "Mai",
+        "spellNine": "Nou",
+        "spellTen": "Deu",
+        "spellHundred": "Cent",
+        "numberStyle": "Estil dels números",
+        "numberStyleHint": "Com s’escriuen els milers i els decimals. “Segueix l’idioma” fa servir l’estil habitual de l’idioma de dictat.",
+        "styleLanguage": "Segueix l’idioma",
+        "off": "Desactivat",
+        "largeNumbers": "Números grans",
+        "largeNumbersHint": "Si els milions i els bilions s’escriuen amb paraules o complets.",
+        "digitsTitle": "Escriu amb dígits",
+        "rulesTitle": "Les teves regles de números",
+        "ruleAdd": "Afegeix una regla",
+        "ruleDialogTitle": "Afegeix una regla de número",
+        "ruleSaidLabel": "Quan dius",
+        "ruleTypedLabel": "Escriu",
+        "remove": "Treu",
+        "keepTitle": "Mantén com a paraules",
+        "keepNote": "Els números d’aquestes frases mai es converteixen en dígits.",
+        "keepAdd": "Afegeix una frase",
+        "keepRestore": "Restaura les frases integrades",
+        "keepDialogTitle": "Afegeix una frase",
+        "keepLabel": "Frase",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Els dígits funcionen en anglès, danès, neerlandès, francès, alemany, italià, portuguès i espanyol. Les hores, els anys i els telèfons només funcionen en anglès de moment."
       },
       "marks": {
         "title": "Puntuació parlada",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "Seccions del diccionari",
+        "words": "Paraules",
+        "numbers": "Números",
+        "punctuation": "Puntuació"
+      },
+      "cleanupTitle": "Neteja la parla"
+    },
+    "recording": {
+      "listening": "Escolta",
+      "instantStart": {
+        "label": "Inici instantani",
+        "description": "El micròfon es manté a punt perquè la primera paraula no es talli mai. Fa servir una mica més d'energia."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Són experiments. Poden canviar o desaparèixer."
+    },
+    "moreOptions": {
+      "title": "Més opcions"
+    },
+    "restore": {
+      "button": "Restaura els valors per defecte…",
+      "title": "Voleu restaurar els valors per defecte?",
+      "body": "Aquests ajustos tornaran als valors per defecte:",
+      "cancel": "Cancel·la",
+      "confirm": "Restaura els valors per defecte",
+      "resetRow": "Restableix el valor per defecte"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "No s'ha pogut enganxar el text a l'aplicació activa.",
     "pasteBlockedElevatedTitle": "No es pot enganxar en apps admin",
     "pasteBlockedElevated": "L'aplicació activa s'executa com a administrador, així que Ghostwriter no hi pot enganxar. Pots copiar la transcripció des d'Historial.",
-    "postProcessFailedTitle": "Enganxat sense Ghost Edit",
-    "postProcessFailed": "Ghost Edit no ha acabat a temps o ha fallat, així que la transcripció s'ha enganxat tal com sonava.",
-    "filePostProcessFailedTitle": "Transcrit sense Ghost Edit",
-    "filePostProcessFailed": "Ghost Edit no ha acabat a temps o ha fallat, així que la transcripció s'ha desat tal com sonava.",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit ha fallat, res escrit",
-    "cleanupEngineFailedTitle": "Ha fallat el motor de Ghost Edit",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit omès, model baixant-se",
+    "postProcessFailedTitle": "Enganxat sense Revisió",
+    "postProcessFailed": "Revisió no ha acabat a temps o ha fallat, així que la transcripció s'ha enganxat tal com sonava.",
+    "filePostProcessFailedTitle": "Transcrit sense Revisió",
+    "filePostProcessFailed": "Revisió no ha acabat a temps o ha fallat, així que la transcripció s'ha desat tal com sonava.",
+    "cleanupFailedNothingTypedTitle": "Revisió ha fallat, res escrit",
+    "cleanupEngineFailedTitle": "Ha fallat el motor de Revisió",
+    "cleanupSkippedDownloadingTitle": "Revisió omès, model baixant-se",
     "micTooQuietTitle": "Micròfon massa baix",
     "micClippingTitle": "Micròfon amb distorsió",
     "fileTranscriptionFailedTitle": "La transcripció del fitxer ha fallat",
     "transcriptionFailedTitle": "La transcripció ha fallat",
-    "cleanupSkippedPercent": "Ghost Edit omès: {{percent}} % baixat"
+    "cleanupSkippedPercent": "Revisió omès: {{percent}} % baixat"
   },
   "notices": {
     "errorOne": "{{n}} error",
@@ -1448,7 +1502,7 @@
     "description": "Canvia la llengua de la interfície del Ghostwriter"
   },
   "theme": {
-    "title": "Aspecte",
+    "title": "Tema",
     "description": "Tria si el Ghostwriter segueix el tema del sistema o es manté en mode clar o fosc",
     "options": {
       "system": "Sistema",
@@ -1460,7 +1514,7 @@
     "transcribing": "S'està transcrivint…",
     "cancelling": "Cancel·lant…",
     "listening": "Escoltant",
-    "processing": "Ghost Edit en curs…",
+    "processing": "Revisió en curs…",
     "loadingModel": "S'està carregant el model…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Afegeix un model de veu des de Hugging Face",
-      "cleanup": "Afegeix un model de Ghost Edit des de Hugging Face"
+      "cleanup": "Afegeix un model de Revisió des de Hugging Face"
     },
     "description": "Enganxa l'enllaç d'un model de Hugging Face. Ghostwriter el comprova abans de descarregar res.",
     "placeholder": "https://huggingface.co/owner/model",

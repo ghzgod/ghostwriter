@@ -27,8 +27,7 @@
     "home": "Ghostwriter ホーム",
     "general": "一般",
     "models": "モデル",
-    "advanced": "詳細設定",
-    "postProcessing": "Ghost Edit",
+    "postProcessing": "校正",
     "history": "履歴",
     "files": "Transcribe files",
     "debug": "デバッグ",
@@ -36,7 +35,11 @@
     "dictionary": "Dictionary",
     "currentModel": "現在のモデル",
     "updateAvailable": "アップデートあり",
-    "updating": "アップデート中…"
+    "updating": "アップデート中…",
+    "recording": "録音",
+    "typing": "入力",
+    "appearance": "外観",
+    "beta": "ベータ"
   },
   "onboarding": {
     "customModelDescription": "公式サポート対象外",
@@ -375,7 +378,9 @@
         "title": "話す言語",
         "description": "あなたが話す言語です。Ghostwriter はこれをもとにモデルをおすすめします。",
         "noMatch": "「{{query}}」に一致する言語はありません",
-        "weak": "{{languages}}をうまく認識できるモデルはまだありません。"
+        "weak": "{{languages}}をうまく認識できるモデルはまだありません。",
+        "unsupported": "{{model}} はこの言語を文字起こしできません。モデルのページでこの言語に対応するモデルを選んでください。",
+        "unsupportedPicked": "{{model}} は {{languages}} を文字起こしできません。"
       },
       "shortcutActivation": {
         "title": "ショートカットの動作",
@@ -400,7 +405,7 @@
       "powerSaving": {
         "heading": "電源",
         "title": "省電力",
-        "description": "バックグラウンドの処理を減らし、貼り付けを遅くすることなく、音声入力の消費電力を抑えます。バッテリー駆動中は、ライブプレビューの更新頻度が下がり、音声入力の合間にマイクを開いたままにしません。充電残量が20%以下の場合、または{{saver}}がオンの場合は、ライブプレビューが停止し、Ghost Editの事前準備を行わず、15語未満の音声入力ではGhost Editをスキップします。「常にオン」を選ぶと、電源に接続中でも電力を節約します。",
+        "description": "バックグラウンドの処理を減らし、貼り付けを遅くすることなく、音声入力の消費電力を抑えます。バッテリー駆動中は、ライブプレビューの更新頻度が下がり、音声入力の合間にマイクを開いたままにしません。充電残量が20%以下の場合、または{{saver}}がオンの場合は、ライブプレビューが停止し、校正の事前準備を行わず、15語未満の音声入力では校正をスキップします。「常にオン」を選ぶと、電源に接続中でも電力を節約します。",
         "options": {
           "auto": "自動",
           "always": "常にオン",
@@ -544,11 +549,7 @@
     },
     "advanced": {
       "groups": {
-        "app": "アプリ",
-        "typing": "入力",
-        "recording": "録音",
-        "whileDictating": "画面表示",
-        "beta": "ベータ"
+        "app": "アプリ"
       },
       "lazyStreamClose": {
         "label": "音声入力の合間もマイクを開いたままにする",
@@ -712,7 +713,7 @@
       },
       "fillerWordRemoval": {
         "title": "フィラー語を削除",
-        "description": "Ghost Edit がオフでも、えーと、あのー、言い直しを取り除きます"
+        "description": "校正 がオフでも、えーと、あのー、言い直しを取り除きます"
       },
       "restartRemoval": {
         "title": "言い直しを削除",
@@ -797,25 +798,25 @@
     },
     "cleanup": {
       "enable": {
-        "label": "Ghost Edit を使う",
+        "label": "校正 を使う",
         "description": "つなぎ言葉を取り除き、「金曜、いや月曜」のような言い直しを反映し、句読点と数字を直します"
       },
       "runsOn": {
-        "label": "Ghost Edit の実行場所",
+        "label": "校正 の実行場所",
         "built_in": "このコンピューター",
         "own_server": "自分のサーバー",
         "provider": "オンラインサービス"
       },
       "power": {
         "label": "電源",
-        "description": "もう一方の電源では Ghost Edit をスキップし、音声入力は話したとおりに貼り付けられます",
+        "description": "もう一方の電源では 校正 をスキップし、音声入力は話したとおりに貼り付けられます",
         "any": "どちらの電源でも",
         "plugged_in": "電源接続時のみ",
         "battery": "バッテリー駆動時のみ"
       },
       "test": {
-        "label": "Ghost Edit をテスト",
-        "description": "この設定で下のテキストに Ghost Edit を実行します",
+        "label": "校正 をテスト",
+        "description": "この設定で下のテキストに 校正 を実行します",
         "run": "テスト",
         "running": "テスト中",
         "passed": "合格",
@@ -826,16 +827,16 @@
         "reset": "リセット",
         "sample": "えーと会議は金曜日の、あ違う月曜日の三時三時です",
         "reason": {
-          "noModel": "Ghost Edit のモデルがダウンロードされていません",
+          "noModel": "校正 のモデルがダウンロードされていません",
           "downloading": "モデルはまだダウンロード中です、{{percent}}% 完了",
-          "engineFailed": "Ghost Edit エンジンが起動しませんでした",
+          "engineFailed": "校正 エンジンが起動しませんでした",
           "noText": "モデルがテキストを返しませんでした",
-          "timedOut": "Ghost Edit が時間切れになりました",
+          "timedOut": "校正 が時間切れになりました",
           "requestFailed": "サーバーがエラーを返しました"
         }
       },
       "models": {
-        "title": "Ghost Edit モデル",
+        "title": "校正 モデル",
         "note": "精度は各モデルの出力を丁寧な手作業の編集と比べたもので、速度は一般的な音声入力をどれだけ速く編集できるかです。スコアは10点満点です。緑は8以上、オレンジは4から7.9、赤は4未満です。",
         "downloadFailed": "ダウンロードが中断されました。接続を確認して、もう一度お試しください。",
         "partial": "{{size}}、{{percent}}% ダウンロード済み",
@@ -845,14 +846,14 @@
       "service": {
         "title": "サービス",
         "provider": "サービス",
-        "sent": "音声入力した内容はすべて Ghost Edit のために {{name}} に送信されます。",
-        "sentCustom": "音声入力した内容はすべて Ghost Edit のために上のアドレスに送信されます。",
+        "sent": "音声入力した内容はすべて 校正 のために {{name}} に送信されます。",
+        "sentCustom": "音声入力した内容はすべて 校正 のために上のアドレスに送信されます。",
         "keyPlaceholder": "キーを貼り付け"
       },
       "server": {
         "title": "サーバー",
         "keyPlaceholder": "任意",
-        "sent": "音声入力した内容はすべて Ghost Edit のためにこのサーバーに送信されます。"
+        "sent": "音声入力した内容はすべて 校正 のためにこのサーバーに送信されます。"
       },
       "address": "アドレス",
       "speaks": "API 形式",
@@ -873,7 +874,7 @@
         "newPlaceholder": "新しい指示",
         "name": "名前",
         "text": "指示",
-        "textPlaceholder": "音声入力をどう編集するか Ghost Edit に指示してください",
+        "textPlaceholder": "音声入力をどう編集するか 校正 に指示してください",
         "tip": "音声入力したテキストを入れる場所に ${output} と書いてください。",
         "builtInPlaceholder": "自分の指示を書くまでは、内蔵の指示が使われます",
         "useBuiltIn": "内蔵を使用",
@@ -881,7 +882,7 @@
         "deleteAsk": "{{name}} を削除しますか?"
       },
       "fail": {
-        "title": "Ghost Edit が遅い、または失敗したとき",
+        "title": "校正 が遅い、または失敗したとき",
         "waitUpTo": "待つ時間の上限",
         "seconds_one": "{{count}} 秒",
         "seconds_other": "{{count}} 秒",
@@ -892,8 +893,8 @@
         "type_nothing": "何も入力しない"
       },
       "download": {
-        "title": "Ghost Edit のモデルをダウンロードしますか?",
-        "body": "Ghost Edit はこのコンピューターで動作し、モデルが必要です。{{name}} は {{size}} です。"
+        "title": "校正 のモデルをダウンロードしますか?",
+        "body": "校正 はこのコンピューターで動作し、モデルが必要です。{{name}} は {{size}} です。"
       }
     },
     "history": {
@@ -912,6 +913,8 @@
       "transcribing": "文字起こし中…",
       "transcriptionFailed": "文字起こしに失敗しました。「もう一度文字起こし」を選んで再試行してください。",
       "transcriptionFailedNoAudio": "文字起こしに失敗し、録音も保存されませんでした。",
+      "noAudioDetected": "音声が検出されませんでした",
+      "nothingHeard": "認識できる音声は聞き取れませんでした",
       "mediaFiles": "音声と動画",
       "fileUnsupported": "{{name}} から音声を読み込めませんでした。",
       "transcribeFailed": "文字起こしに失敗しました。もう一度お試しください。",
@@ -1040,10 +1043,6 @@
         "months3": "3か月",
         "year1": "1年"
       },
-      "alwaysOnMicrophone": {
-        "label": "マイク常時オン",
-        "description": "マイクを開いたままにして、音声入力をすぐ始められるようにします。macOS では常にマイクのインジケータが表示されます。"
-      },
       "clamshellMicrophone": {
         "title": "クラムシェルマイク",
         "description": "ノートパソコンの蓋を閉じたときに使用するマイク"
@@ -1117,7 +1116,6 @@
       "groups": {
         "onboarding": "オンボーディングとアップデート",
         "sounds": "サウンド",
-        "timing": "入力とタイミング",
         "recording": "録音",
         "keyboard": "キーボード",
         "logs": "ログ"
@@ -1276,8 +1274,6 @@
         "title": "数字",
         "enabled": "数字を算用数字で書く",
         "enabledHint": "twenty five → 25",
-        "smallAsWords": "1から9は言葉のままにする",
-        "smallAsWordsHint": "two things, ただし 25 people",
         "ordinals": "序数",
         "ordinalsHint": "twenty first → 21st",
         "money": "金額",
@@ -1290,10 +1286,37 @@
         "yearsHint": "nineteen eighty four → 1984",
         "phoneNumbers": "電話番号",
         "phoneNumbersHint": "five five five one two three four → 555-1234",
-        "thousandsSeparator": "桁区切り",
-        "thousandsSeparatorHint": "12500 ではなく 12,500",
-        "roundLarge": "百万を言葉で表す",
-        "roundLargeHint": "2,000,000 ではなく 2 million"
+        "styleTitle": "スタイル",
+        "spellOutUpTo": "言葉で書く上限",
+        "spellOutUpToHint": "単独の小さい数は two things のように言葉のままで、25 people のように大きい数は数字になります。",
+        "spellNever": "しない",
+        "spellNine": "9",
+        "spellTen": "10",
+        "spellHundred": "100",
+        "numberStyle": "数字のスタイル",
+        "numberStyleHint": "千の位や小数の書き方です。「言語に合わせる」は音声入力の言語の通常のスタイルを使います。",
+        "styleLanguage": "言語に合わせる",
+        "off": "オフ",
+        "largeNumbers": "大きな数",
+        "largeNumbersHint": "百万や十億を言葉で書くか、そのまま書くかを選びます。",
+        "digitsTitle": "数字で書く",
+        "rulesTitle": "自分の数字ルール",
+        "ruleAdd": "ルールを追加",
+        "ruleDialogTitle": "数字ルールを追加",
+        "ruleSaidLabel": "こう言ったとき",
+        "ruleTypedLabel": "入力する内容",
+        "remove": "削除",
+        "keepTitle": "言葉のままにする",
+        "keepNote": "これらのフレーズ内の数は数字に変換されません。",
+        "keepAdd": "フレーズを追加",
+        "keepRestore": "組み込みフレーズを元に戻す",
+        "keepDialogTitle": "フレーズを追加",
+        "keepLabel": "フレーズ",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "数字は英語、デンマーク語、オランダ語、フランス語、ドイツ語、イタリア語、ポルトガル語、スペイン語で使えます。時刻、年、電話番号は今のところ英語のみです。"
       },
       "marks": {
         "title": "音声の句読点",
@@ -1367,7 +1390,38 @@
       "keepNamed": "Keep “{{word}}”",
       "originYou": "Added by you, {{date}}",
       "originEdits": "Learned from your edits, {{date}}",
-      "originAsk": "Learned from Ask When Unsure, {{date}}"
+      "originAsk": "Learned from Ask When Unsure, {{date}}",
+      "sections": {
+        "label": "辞書のセクション",
+        "words": "単語",
+        "numbers": "数字",
+        "punctuation": "句読点"
+      },
+      "cleanupTitle": "音声の整理"
+    },
+    "recording": {
+      "listening": "聞き取り",
+      "instantStart": {
+        "label": "即時スタート",
+        "description": "マイクを待機状態に保つので、最初の一語が途切れません。消費電力がわずかに増えます。"
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "これらは実験的な機能です。変更または削除される場合があります。"
+    },
+    "moreOptions": {
+      "title": "その他のオプション"
+    },
+    "restore": {
+      "button": "初期設定に戻す…",
+      "title": "初期設定に戻しますか?",
+      "body": "次の設定が初期値に戻ります:",
+      "cancel": "キャンセル",
+      "confirm": "初期設定に戻す",
+      "resetRow": "初期値に戻す"
     }
   },
   "footer": {
@@ -1423,18 +1477,18 @@
     "pasteFailed": "アクティブなアプリにテキストを貼り付けられませんでした。",
     "pasteBlockedElevatedTitle": "管理者アプリに貼り付けできません",
     "pasteBlockedElevated": "アクティブなアプリが管理者として実行されているため、Ghostwriter は貼り付けできません。文字起こしは履歴からコピーできます。",
-    "postProcessFailedTitle": "Ghost Edit なしで貼り付けました",
-    "postProcessFailed": "Ghost Edit が時間内に終わらないか失敗したため、文字起こしをそのまま貼り付けました。",
-    "filePostProcessFailedTitle": "Ghost Edit なしで文字起こししました",
-    "filePostProcessFailed": "Ghost Edit が時間内に終わらないか失敗したため、文字起こしをそのまま保存しました。",
-    "cleanupFailedNothingTypedTitle": "Ghost Edit 失敗、入力なし",
-    "cleanupEngineFailedTitle": "Ghost Edit エンジン失敗",
-    "cleanupSkippedDownloadingTitle": "Ghost Edit をスキップ、モデル取得中",
+    "postProcessFailedTitle": "校正 なしで貼り付けました",
+    "postProcessFailed": "校正 が時間内に終わらないか失敗したため、文字起こしをそのまま貼り付けました。",
+    "filePostProcessFailedTitle": "校正 なしで文字起こししました",
+    "filePostProcessFailed": "校正 が時間内に終わらないか失敗したため、文字起こしをそのまま保存しました。",
+    "cleanupFailedNothingTypedTitle": "校正 失敗、入力なし",
+    "cleanupEngineFailedTitle": "校正 エンジン失敗",
+    "cleanupSkippedDownloadingTitle": "校正 をスキップ、モデル取得中",
     "micTooQuietTitle": "マイクの音量が小さすぎます",
     "micClippingTitle": "マイクの音が歪んでいます",
     "fileTranscriptionFailedTitle": "ファイルの文字起こしに失敗しました",
     "transcriptionFailedTitle": "文字起こしに失敗しました",
-    "cleanupSkippedPercent": "Ghost Edit をスキップ: {{percent}}% 取得済み"
+    "cleanupSkippedPercent": "校正 をスキップ: {{percent}}% 取得済み"
   },
   "notices": {
     "errorOne": "エラー {{n}} 件",
@@ -1448,7 +1502,7 @@
     "description": "Ghostwriter インターフェースの言語を変更"
   },
   "theme": {
-    "title": "外観",
+    "title": "テーマ",
     "description": "Ghostwriter をシステムのテーマに合わせるか、ライトまたはダークで固定するかを選択します",
     "options": {
       "system": "システム",
@@ -1460,7 +1514,7 @@
     "transcribing": "文字起こし中…",
     "cancelling": "キャンセル中…",
     "listening": "聞き取り中",
-    "processing": "Ghost Edit 実行中…",
+    "processing": "校正 実行中…",
     "loadingModel": "モデルを読み込み中…"
   },
   "secureInput": {
@@ -1524,7 +1578,7 @@
   "hfLink": {
     "title": {
       "speech": "Hugging Face から音声モデルを追加",
-      "cleanup": "Hugging Face から Ghost Edit モデルを追加"
+      "cleanup": "Hugging Face から 校正 モデルを追加"
     },
     "description": "Hugging Face 上のモデルへのリンクを貼り付けてください。ダウンロードの前に Ghostwriter が確認します。",
     "placeholder": "https://huggingface.co/owner/model",

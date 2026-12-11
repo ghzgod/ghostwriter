@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft } from "lucide-react";
+import { PageRegistryProvider } from "./settingsReset";
 
 /**
  * True while the page this group sits on is switched off. Rows dim to 60% and
@@ -165,25 +166,27 @@ export const SettingsPage: React.FC<{
     </>
   );
   return (
-    <div className="settings-page">
-      {toolbar ? (
-        hideTitle ? (
-          <h1 className="sr-only">{title}</h1>
+    <PageRegistryProvider>
+      <div className="settings-page">
+        {toolbar ? (
+          hideTitle ? (
+            <h1 className="sr-only">{title}</h1>
+          ) : (
+            createPortal(header, toolbar)
+          )
         ) : (
-          createPortal(header, toolbar)
-        )
-      ) : (
-        <div
-          className={
-            hideTitle
-              ? "sr-only"
-              : "mb-5 flex min-h-7 items-center justify-between"
-          }
-        >
-          {header}
-        </div>
-      )}
-      <div className="flex flex-col gap-5">{children}</div>
-    </div>
+          <div
+            className={
+              hideTitle
+                ? "sr-only"
+                : "mb-5 flex min-h-7 items-center justify-between"
+            }
+          >
+            {header}
+          </div>
+        )}
+        <div className="flex flex-col gap-5">{children}</div>
+      </div>
+    </PageRegistryProvider>
   );
 };
