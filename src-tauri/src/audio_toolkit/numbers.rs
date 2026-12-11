@@ -1598,6 +1598,18 @@ fn unit_after(
 
 /// Every supported language but English: cardinals, decimals, ordinals, and
 /// money and percent where the language has the words for them.
+/// A scale noun on its own: "Million", "Millionen", "milliard", "billion".
+/// These languages put a number in front of one ("zwei Millionen", "un
+/// million"); with only an article ("eine Million") or English around it
+/// ("one million" under German) it stays a word, as "a million" does in English.
+fn lone_scale(tokens: &[Tok], o: &Occ) -> bool {
+    !o.ordinal
+        && o.text.len() > 6
+        && o.text.starts_with('1')
+        && o.text[1..].bytes().all(|b| b == b'0')
+        && tokens[o.s..o.e].iter().filter(|t| is_word(t)).count() == 1
+}
+
 fn other(
     text: &str,
     tokens: &[Tok],
@@ -1613,7 +1625,8 @@ fn other(
     let words = words_for(code);
     let mut reps: Vec<Rep> = Vec::new();
     for (i, o) in occs.iter().enumerate() {
-        if prot[o.s..o.e].iter().any(|&p| p) || (o.ordinal && !f.ordinals) {
+        if prot[o.s..o.e].iter().any(|&p| p) || (o.ordinal && !f.ordinals) || lone_scale(tokens, o)
+        {
             continue;
         }
         let start = tokens[o.s].start;
@@ -1963,6 +1976,22 @@ mod tests {
         assert_eq!(en("five thirty"), "five thirty");
         assert_eq!(en("page one hundred and one"), "page 101");
         assert_eq!(en("fifty one percent"), "51%");
+    }
+
+    #[test]
+    fn lone_scale_nouns_stay_words() {
+        let f = d();
+        for (text, code) in [
+            ("one million two hundred thousand requests per day", "de"),
+            ("one million two hundred thousand requests per day", "fr"),
+            ("eine Million Menschen", "de"),
+            ("Millionen Menschen", "de"),
+            ("le million", "fr"),
+        ] {
+            assert_eq!(format_numbers(text, code, &f), text, "{code}: {text}");
+        }
+        // A number in front still makes it a figure.
+        assert!(format_numbers("zwei Millionen Menschen", "de", &f).starts_with('2'));
     }
 
     #[test]
