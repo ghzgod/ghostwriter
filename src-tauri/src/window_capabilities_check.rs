@@ -94,3 +94,41 @@ fn every_window_has_a_capability() {
         "no file in src-tauri/capabilities/ lists these windows, so their pages get no IPC: {missing:?}"
     );
 }
+
+/// `PanelBuilder` builds an ordinary window, shows it unless told otherwise,
+/// and only then turns it into a panel. A window shown once before that is
+/// kept off other apps' full-screen Spaces whenever Ghostwriter has a Dock
+/// icon, so the Ghost Bar and the Ask When Unsure card went missing there.
+/// Every panel has to pass `visible(false)` to its window builder.
+#[test]
+fn every_panel_is_built_hidden() {
+    let builder = Regex::new(r"PanelBuilder::<[^>]*>::new\(").unwrap();
+    let hidden = Regex::new(r"\.with_window\(\s*\|(\w+)\|[^;]*?\b\w+\.visible\(false\)").unwrap();
+    let mut files = Vec::new();
+    rust_files(
+        &Path::new(env!("CARGO_MANIFEST_DIR")).join("src"),
+        &mut files,
+    );
+
+    let mut panels = 0;
+    let mut shown = Vec::new();
+    for file in files {
+        let text = fs::read_to_string(&file).unwrap();
+        for start in builder.find_iter(&text) {
+            panels += 1;
+            // The builder chain runs to its `.build()`.
+            let rest = &text[start.start()..];
+            let chain = &rest[..rest.find(".build()").unwrap_or(rest.len())];
+            if !hidden.is_match(chain) {
+                let line = text[..start.start()].lines().count() + 1;
+                shown.push(format!("{}:{line}", file.display()));
+            }
+        }
+    }
+    // Guards the scan: the Ghost Bar and the unsure card are both panels.
+    assert!(panels >= 2, "scan found {panels} PanelBuilder calls");
+    assert!(
+        shown.is_empty(),
+        "these panels are shown before they are panels; add .visible(false) in .with_window: {shown:?}"
+    );
+}
