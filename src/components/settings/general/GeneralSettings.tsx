@@ -2,8 +2,6 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import { osType } from "@/lib/utils/os";
-import { MicrophoneSelector } from "../MicrophoneSelector";
-import { ChannelSelector } from "../ChannelSelector";
 import { ShortcutInput } from "../ShortcutInput";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
 import { OutputDeviceSelector } from "../OutputDeviceSelector";
@@ -11,21 +9,19 @@ import { ShortcutActivationSetting } from "../ShortcutActivation";
 import { SoundPicker } from "../SoundPicker";
 import { useSettings } from "../../../hooks/useSettings";
 import { VolumeSlider } from "../VolumeSlider";
-import { MuteWhileRecording } from "../MuteWhileRecording";
-import { PauseMediaWhileRecording } from "../PauseMediaWhileRecording";
 import { ModelSettingsCard, useCurrentModelName } from "./ModelSettingsCard";
 import { PreferredLanguages } from "../PreferredLanguages";
 import { ChineseScriptSetting } from "../ChineseScript";
 import { PowerSavingSetting } from "../PowerSavingSetting";
 import { isChinese } from "@/lib/utils/languageSuggestions";
 import { AutostartToggle } from "../AutostartToggle";
-import { ShowTrayIcon } from "../ShowTrayIcon";
 import { CloseWindowAction } from "../CloseWindowAction";
-import { ThemeSelector } from "../ThemeSelector";
-import { AppIconColor } from "../AppIconColor";
 import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
 import { UpdateChecksMode } from "../UpdateChecksMode";
+import { HoldThreshold } from "../debug/HoldThreshold";
+import { MoreOptions } from "../../ui/MoreOptions";
+import { RestoreDefaults } from "../../ui/RestoreDefaults";
 
 interface GeneralSettingsProps {
   /** Opens the Models page (the Model row drills into it). */
@@ -78,12 +74,6 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
           </span>
         </button>
       </SettingsGroup>
-      <SettingsGroup title={t("settings.sound.microphone.title")}>
-        <MicrophoneSelector descriptionMode="tooltip" grouped={true} />
-        <ChannelSelector descriptionMode="tooltip" grouped={true} />
-        <MuteWhileRecording descriptionMode="tooltip" grouped={true} />
-        <PauseMediaWhileRecording descriptionMode="tooltip" grouped={true} />
-      </SettingsGroup>
       <SettingsGroup title={t("settings.general.powerSaving.heading")}>
         <PowerSavingSetting grouped={true} />
       </SettingsGroup>
@@ -98,14 +88,15 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
       </SettingsGroup>
       <SettingsGroup title={t("settings.advanced.groups.app")}>
         <AutostartToggle descriptionMode="tooltip" grouped={true} />
-        <ShowTrayIcon descriptionMode="tooltip" grouped={true} />
         <CloseWindowAction descriptionMode="tooltip" grouped={true} />
-        <ThemeSelector descriptionMode="tooltip" grouped={true} />
-        <AppIconColor descriptionMode="tooltip" grouped={true} />
         <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
         <UpdateChecksMode descriptionMode="tooltip" grouped={true} />
         <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
       </SettingsGroup>
+      <MoreOptions pageId="general">
+        <HoldThreshold descriptionMode="inline" grouped={true} />
+      </MoreOptions>
+      <RestoreDefaults />
     </SettingsPage>
   );
 };

@@ -334,6 +334,19 @@ async function scanMenus(
   return out;
 }
 
+/** The names of the page's tabs, if it has a tablist. */
+const tabNames = (page: Page) =>
+  page
+    .locator('[role="tablist"] [role="tab"]')
+    .evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ""));
+
+/** Opens a tab by name and lets it settle. */
+const openTab = async (page: Page, name: string) => {
+  await page.getByRole("tab", { name, exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+};
+
 test.describe("layout alignment", () => {
   for (const vp of VIEWPORTS) {
     for (const scheme of SCHEMES) {
@@ -352,6 +365,14 @@ test.describe("layout alignment", () => {
             ...(await report(page, label, vp.name, scheme, "closed")),
           );
           problems.push(...(await scanMenus(page, label, vp.name, scheme)));
+          for (const tab of (await tabNames(page)).slice(1)) {
+            await openTab(page, tab);
+            const where = `${label} / ${tab}`;
+            problems.push(
+              ...(await report(page, where, vp.name, scheme, "closed")),
+            );
+            problems.push(...(await scanMenus(page, where, vp.name, scheme)));
+          }
         }
         expect(problems, problems.join("\n")).toEqual([]);
       });
@@ -365,7 +386,7 @@ test("a pop-up menu opens with its top edge level with its button", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   await installTauriMock(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Advanced" }).first().click();
+  await page.getByRole("button", { name: "Typing" }).first().click();
   const trigger = page.getByRole("button", { name: "Paste", exact: true });
   await trigger.scrollIntoViewIfNeeded();
   const before = await trigger.boundingBox();
@@ -448,6 +469,12 @@ test("push buttons hug their label and pop-ups never clip theirs, on every page"
     await page.waitForTimeout(250);
     for (const p of await page.evaluate(scanControls)) {
       problems.push(`${label}: ${p}`);
+    }
+    for (const tab of (await tabNames(page)).slice(1)) {
+      await openTab(page, tab);
+      for (const p of await page.evaluate(scanControls)) {
+        problems.push(`${label} / ${tab}: ${p}`);
+      }
     }
   }
   expect(problems, problems.join("\n")).toEqual([]);

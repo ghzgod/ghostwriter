@@ -793,6 +793,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             unsure::get_learned_entries,
             unsure::forget_learned,
             shortcut::change_number_format_setting,
+            shortcut::get_builtin_number_phrases,
             shortcut::change_spoken_punctuation_setting,
             shortcut::update_blocked_swaps,
             shortcut::suspend_all_bindings,
@@ -1248,7 +1249,7 @@ pub fn run(cli_args: CliArgs) {
             // and compiles it when the system shader cache does not have it yet, so it
             // stays off the startup path. get_available_accelerators then enumerates
             // ORT execution providers and transcribe-cpp compute devices; without this
-            // the cost is paid synchronously when the user first opens Advanced
+            // the cost is paid synchronously when the user first opens Beta
             // settings, freezing the UI. The device list is kept by the
             // transcription engine and refreshed by every worker it starts that may
             // use the GPU (CPU-only workers can't see it).

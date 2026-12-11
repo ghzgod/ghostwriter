@@ -55,8 +55,43 @@ pub struct HistoryEntry {
     pub language: Option<String>,
     /// How that language was picked; `None` for older rows.
     pub language_source: Option<LanguageSource>,
+    /// Why there is no text; `None` when text was typed or for older rows.
+    #[serde(default)]
+    pub outcome: Option<HistoryOutcome>,
     /// Audio length in milliseconds, filled in on read from the WAV header.
     pub duration_ms: Option<i64>,
+}
+
+/// Why a dictation row has no text. `None` on a row means text was typed, or
+/// the row predates this column.
+#[derive(Type, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum HistoryOutcome {
+    /// Transcription itself failed.
+    Failed,
+    /// The microphone sent only digital silence.
+    NoAudio,
+    /// There was sound, but no words came out of it.
+    NothingHeard,
+}
+
+impl HistoryOutcome {
+    /// How it is stored in history.
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Failed => "failed",
+            Self::NoAudio => "no_audio",
+            Self::NothingHeard => "nothing_heard",
+        }
+    }
+
+    /// Reads [`as_str`](Self::as_str); `None` for anything else (a newer
+    /// Ghostwriter's value).
+    pub fn parse(value: &str) -> Option<Self> {
+        [Self::Failed, Self::NoAudio, Self::NothingHeard]
+            .into_iter()
+            .find(|outcome| outcome.as_str() == value)
+    }
 }
 
 /// A page of entries and whether older ones remain.
@@ -116,6 +151,7 @@ impl HistoryEntry {
             source_name: None,
             language: None,
             language_source: None,
+            outcome: None,
             duration_ms: None,
         }
     }

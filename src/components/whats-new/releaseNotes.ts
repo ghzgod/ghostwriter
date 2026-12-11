@@ -1,3 +1,4 @@
+import { compareVersions, parseVersion } from "./versionOrder";
 import { desktopOs, osType } from "@/lib/utils/os";
 
 export interface ReleaseNote {
@@ -35,17 +36,9 @@ interface ReleaseNoteParts {
 // after the shared note when there is one.
 const releaseNotePartsByVersion = new Map<string, ReleaseNoteParts>();
 
-const parseVersion = (version: string): [number, number, number] | null => {
-  const normalized = version.trim().replace(/^v/i, "");
-  const match = normalized.match(/^(\d+)\.(\d+)\.(\d+)/);
-  if (!match) return null;
-
-  return [Number(match[1]), Number(match[2]), Number(match[3])];
-};
-
 for (const [path, markdown] of Object.entries(releaseNoteModules)) {
   const match = path.match(
-    /release-notes\/(\d+\.\d+\.\d+)(?:\.(linux|macos|windows))?\.md$/,
+    /release-notes\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*?)?)(?:\.(linux|macos|windows))?\.md$/,
   );
   if (!match) continue;
 
@@ -89,21 +82,6 @@ const releaseNotesForPlatform = (): ReleaseNoteRecord[] => {
   return notes;
 };
 
-const compareVersions = (a: string, b: string) => {
-  const parsedA = parseVersion(a);
-  const parsedB = parseVersion(b);
-
-  if (!parsedA || !parsedB) return 0;
-
-  for (let index = 0; index < parsedA.length; index += 1) {
-    if (parsedA[index] !== parsedB[index]) {
-      return parsedA[index] - parsedB[index];
-    }
-  }
-
-  return 0;
-};
-
 export const findReleaseNoteToShow = ({
   currentVersion,
   lastSeenVersion,
@@ -133,4 +111,13 @@ export const findLatestReleaseNote = (): ReleaseNote | null => {
   if (!candidate) return null;
 
   return candidate;
+};
+
+/** Every note for this platform, newest first, none newer than `currentVersion`. */
+export const findReleaseNotesUpTo = (currentVersion: string): ReleaseNote[] => {
+  if (!parseVersion(currentVersion)) return [];
+
+  return releaseNotesForPlatform()
+    .filter((note) => compareVersions(note.version, currentVersion) <= 0)
+    .sort((a, b) => compareVersions(b.version, a.version));
 };

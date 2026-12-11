@@ -187,11 +187,14 @@ export const useLanguagePicker = ({
   onChange,
   keepOne = false,
   suggestion = null,
+  blocked,
 }: {
   languages: string[];
   onChange: (next: string[]) => void;
   keepOne?: boolean;
   suggestion?: string | null;
+  /** Languages that can't be added (picked ones stay removable). */
+  blocked?: (code: string) => boolean;
 }) => {
   const { i18n } = useTranslation();
   const ui = i18n.language;
@@ -206,10 +209,13 @@ export const useLanguagePicker = ({
       ...found.filter((l) => l.code !== suggestion),
     ];
   }, [query, ui, suggestion]);
-  const available = matches.filter((l) => !languages.includes(l.code));
+  const available = matches.filter(
+    (l) => !languages.includes(l.code) && !blocked?.(l.code),
+  );
   const removable = !keepOne || languages.length > 1;
 
   const toggle = (code: string) => {
+    if (!languages.includes(code) && blocked?.(code)) return;
     const next = languages.includes(code)
       ? languages.filter((c) => c !== code)
       : [...languages, code];

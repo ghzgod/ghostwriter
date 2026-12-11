@@ -12,8 +12,11 @@ const PAGES = [
   "Transcribe Files",
   "Dictionary",
   "Models",
-  "Ghost Edit",
-  "Advanced",
+  "Proofreading",
+  "Recording",
+  "Typing",
+  "Appearance",
+  "Beta",
   "Debug",
   "About",
 ];
@@ -113,12 +116,29 @@ const visit = async (page: Page, label: string) => {
   await page.waitForTimeout(300);
 };
 
+/** The names of the page's tabs, if it has a tablist. */
+const tabNames = (page: Page) =>
+  page
+    .locator('[role="tablist"] [role="tab"]')
+    .evaluateAll((els) => els.map((e) => e.textContent?.trim() ?? ""));
+
+/** Opens a tab by name and lets it settle. */
+const openTab = async (page: Page, name: string) => {
+  await page.getByRole("tab", { name, exact: true }).click();
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+};
+
 test.describe("settings controls line up", () => {
   for (const label of PAGES) {
     test(`${label}: shared edges in every group`, async ({ page }) => {
       await open(page);
       await visit(page, label);
       expect(await misfits(page)).toEqual([]);
+      for (const tab of (await tabNames(page)).slice(1)) {
+        await openTab(page, tab);
+        expect(await misfits(page), tab).toEqual([]);
+      }
     });
   }
 
@@ -185,6 +205,10 @@ test.describe("controls side by side in one row match", () => {
       await open(page, { ask_when_unsure: true });
       await visit(page, label);
       expect(await unevenPairs(page)).toEqual([]);
+      for (const tab of (await tabNames(page)).slice(1)) {
+        await openTab(page, tab);
+        expect(await unevenPairs(page), tab).toEqual([]);
+      }
     });
   }
 });

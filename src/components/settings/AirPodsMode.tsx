@@ -19,6 +19,7 @@ export const AirPodsMode: React.FC<SettingRowProps> = React.memo(
 
     return (
       <ToggleSwitch
+        settingKeys={["airpods_mode"]}
         checked={enabled}
         onChange={(enabled) => updateSetting("airpods_mode", enabled)}
         isUpdating={isUpdating("airpods_mode")}

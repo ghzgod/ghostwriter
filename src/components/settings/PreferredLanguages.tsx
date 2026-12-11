@@ -10,7 +10,8 @@ import { useSettings } from "../../hooks/useSettings";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { LanguageFlag } from "../shared/LanguageFlag";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
-import { languageList } from "../../lib/constants/languages";
+import { languageList, supportsLanguage } from "../../lib/constants/languages";
+import { useModelStore } from "@/stores/modelStore";
 
 export type Picker = ReturnType<typeof useLanguagePicker>;
 
@@ -111,7 +112,12 @@ export const LanguageMenu: React.FC<{
   /** Highlight the first addable even with nothing typed (it's the suggestion). */
   highlightFirst: boolean;
   menuRef: React.RefObject<HTMLDivElement>;
-}> = ({ picker, pinned, highlightFirst, menuRef }) => {
+  /**
+   * Why a language can't be picked, if it can't: that row is muted, can't be
+   * added, and shows the reason as its tooltip. Picked rows stay removable.
+   */
+  unavailable?: (code: string) => string | undefined;
+}> = ({ picker, pinned, highlightFirst, menuRef, unavailable }) => {
   const { t } = useTranslation();
   const { inputRef, query, languages, matches } = picker;
   // Picked ones in the chips' order, then the rest in search order.
@@ -119,7 +125,9 @@ export const LanguageMenu: React.FC<{
     ...pinned.flatMap((code) => matches.filter((l) => l.code === code)),
     ...matches.filter((l) => !pinned.includes(l.code)),
   ];
-  const firstAddable = rows.find((l) => !languages.includes(l.code))?.code;
+  const firstAddable = rows.find(
+    (l) => !languages.includes(l.code) && !unavailable?.(l.code),
+  )?.code;
 
   return createPortal(
     <div
@@ -155,6 +163,7 @@ export const LanguageMenu: React.FC<{
           const name = picker.nameOf(l.code);
           const picked = languages.includes(l.code);
           const locked = picked && !picker.removable;
+          const reason = picked ? undefined : unavailable?.(l.code);
           const highlighted =
             (!!query || highlightFirst) && l.code === firstAddable;
           return (
@@ -162,11 +171,14 @@ export const LanguageMenu: React.FC<{
               key={l.code}
               type="button"
               aria-pressed={picked}
-              disabled={locked}
+              disabled={locked || !!reason}
+              title={reason}
               onClick={() => picker.toggle(l.code)}
               // Picked rows are only ticked: unlike Dropdown's one choice,
               // several fills would stack into stripes.
               className={`flex w-full cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm transition-colors disabled:cursor-default ${
+                reason ? "text-ink-3" : ""
+              } ${
                 highlighted
                   ? "bg-wash"
                   : "hover:bg-wash disabled:hover:bg-transparent"
@@ -223,9 +235,22 @@ export const PreferredLanguages: React.FC<SettingRowProps> = ({
 
   // Nothing picked yet (onboarded before this setting): suggest their language.
   const suggestion = languages.length ? null : suggestedLanguages()[0];
+  // Languages the current model can't transcribe are listed but can't be added.
+  const { currentModel, models } = useModelStore();
+  const model = models.find((m) => m.id === currentModel);
+  const supported = model?.supported_languages;
+  const unsupported = (code: string) =>
+    !!model && !!supported?.length && !supportsLanguage(supported, code);
+  const unavailable = (code: string) =>
+    unsupported(code)
+      ? t("settings.general.preferredLanguages.unsupported", {
+          model: model?.name,
+        })
+      : undefined;
   const picker = useLanguagePicker({
     languages,
     onChange: (next) => updateSetting("spoken_languages", next),
+    blocked: unsupported,
     // At least one language, once there is one.
     keepOne: true,
     suggestion,
@@ -281,6 +306,8 @@ export const PreferredLanguages: React.FC<SettingRowProps> = ({
     "inline-flex h-[26px] shrink-0 items-center rounded-md px-2 text-xs font-medium tabular-nums";
 
   const weak = languages.filter(isWeakLanguage);
+  // Picked earlier, or under another model: they stay, and say so.
+  const unsupportedPicked = languages.filter(unsupported);
 
   return (
     <div>
@@ -368,6 +395,7 @@ export const PreferredLanguages: React.FC<SettingRowProps> = ({
               pinned={pinned}
               highlightFirst={!!suggestion}
               menuRef={menuRef}
+              unavailable={unavailable}
             />
           )}
         </div>
@@ -377,6 +405,14 @@ export const PreferredLanguages: React.FC<SettingRowProps> = ({
         <p className="-mt-1 mb-0 px-4 pb-2 text-end text-xs text-ink-3">
           {t("settings.general.preferredLanguages.weak", {
             languages: languageList(weak, ui),
+          })}
+        </p>
+      )}
+      {unsupportedPicked.length > 0 && (
+        <p className="-mt-1 mb-0 px-4 pb-2 text-end text-xs text-ink-3">
+          {t("settings.general.preferredLanguages.unsupportedPicked", {
+            model: model?.name,
+            languages: languageList(unsupportedPicked, ui),
           })}
         </p>
       )}

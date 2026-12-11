@@ -241,7 +241,7 @@ export const ModelRow: React.FC<ModelRowProps> = ({
       data-row={id}
       data-place={place}
       className={`group/mrow flex min-h-11 items-center gap-2 px-4 py-2${
-        disabled ? " opacity-70" : ""
+        disabled ? " opacity-50" : ""
       }`}
       {...(disabled ? { inert: "" } : {})}
     >

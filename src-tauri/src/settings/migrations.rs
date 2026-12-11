@@ -37,6 +37,13 @@ pub(super) fn read_stored(raw: &Value) -> (AppSettings, bool) {
         .iter()
         .any(|key| raw.get(*key).is_some());
 
+    // The two number-format switches the spelling limit and the style replaced.
+    rewrite |= raw.get("number_format").is_some_and(|stored| {
+        ["small_as_words", "thousands_separator"]
+            .iter()
+            .any(|key| stored.get(*key).is_some())
+    });
+
     for (id, binding) in factory_bindings() {
         if let Entry::Vacant(slot) = settings.bindings.entry(id) {
             debug!("Adding missing binding: {}", slot.key());

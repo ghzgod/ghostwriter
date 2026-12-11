@@ -42,6 +42,7 @@ export const SettingToggle: React.FC<SettingToggleProps> = React.memo(
         descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition={tooltipPosition}
+        settingKeys={[settingKey]}
       />
     );
   },

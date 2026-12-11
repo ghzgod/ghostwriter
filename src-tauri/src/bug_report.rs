@@ -245,7 +245,7 @@ fn render(snap: &Snapshot, log_lines: &[String]) -> String {
     out.push_str(&field("Accelerator setting", &snap.accelerator_setting));
     out.push_str(&field("Backend in use", &snap.backend_in_use));
     out.push_str(&field("Speech model", &snap.speech_model));
-    out.push_str(&field("Ghost Edit", &snap.ghost_edit));
+    out.push_str(&field("Proofreading", &snap.ghost_edit));
     out.push_str(&field("Overlay position", &snap.overlay_position));
     out.push_str(&field("Language", &snap.language));
     out.push_str(&field("App locale", &snap.ui_locale));

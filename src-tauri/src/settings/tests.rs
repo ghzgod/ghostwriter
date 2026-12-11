@@ -591,6 +591,36 @@ fn load_scenarios() -> Vec<(&'static str, Value)> {
             ),
         ),
         (
+            "number_format_old_keys_off",
+            with_extra(
+                full_store(),
+                json!({ "number_format": {
+                    "money": false, "small_as_words": false, "thousands_separator": false
+                } }),
+            ),
+        ),
+        (
+            "number_format_old_keys_on",
+            with_extra(
+                full_store(),
+                json!({ "number_format": { "small_as_words": true, "thousands_separator": true } }),
+            ),
+        ),
+        (
+            "number_format_new_keys_win_over_old",
+            with_extra(
+                full_store(),
+                json!({ "number_format": {
+                    "small_as_words": false, "spell_out_up_to": 10,
+                    "thousands_separator": false, "style": "dot_comma",
+                    "clock": "twenty_four", "phone_style": "dot",
+                    "keep_as_words": ["twenty questions"],
+                    "removed_phrases": ["nine to five"],
+                    "rules": [{ "said": "nine one one", "typed": "911" }]
+                } }),
+            ),
+        ),
+        (
             "chinese_traditional_alias_value",
             with_extra(full_store(), json!({ "chinese_script": "traditional" })),
         ),

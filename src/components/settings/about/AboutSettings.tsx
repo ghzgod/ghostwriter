@@ -10,6 +10,7 @@ import { GhostIcon } from "../../icons/GhostIcon";
 import { LogDirectory } from "../debug";
 import { useBugReportStore } from "@/stores/bugReportStore";
 import { installStatusText, useUpdateStore } from "@/stores/updateStore";
+import { VersionHistory } from "./VersionHistory";
 import { useSettings } from "@/hooks/useSettings";
 
 const GGML_LICENSE_URL = "https://github.com/ggml-org/ggml/blob/master/LICENSE";
@@ -143,6 +144,8 @@ export const AboutSettings: React.FC = () => {
           </Button>
         </SettingContainer>
       </SettingsGroup>
+
+      <VersionHistory version={version} />
 
       <SettingsGroup title={t("settings.about.acknowledgments.title")}>
         <SettingContainer

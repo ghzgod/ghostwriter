@@ -24,6 +24,7 @@ export const FailureGroup: React.FC = () => {
   return (
     <SettingsGroup title={t("settings.cleanup.fail.title")}>
       <SettingContainer
+        settingKeys={["cleanup_time_limit_secs"]}
         title={t("settings.cleanup.fail.waitUpTo")}
         description=""
         descriptionMode="inline"
@@ -42,6 +43,7 @@ export const FailureGroup: React.FC = () => {
       </SettingContainer>
       <ToggleSwitch
         grouped
+        settingKeys={["cleanup_dynamic_wait"]}
         checked={dynamicWait}
         onChange={(v) =>
           void apply(commands.changeCleanupDynamicWaitSetting(v))
@@ -51,6 +53,7 @@ export const FailureGroup: React.FC = () => {
         descriptionMode="inline"
       />
       <SettingContainer
+        settingKeys={["cleanup_fallback"]}
         title={t("settings.cleanup.fail.whatToType")}
         description=""
         descriptionMode="inline"

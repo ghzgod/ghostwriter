@@ -1,6 +1,6 @@
 //! Dictionary, word swapping and number formatting.
 
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize};
 use specta::Type;
 
 /// How the close-match pass treats a word that sounds like a dictionary word.
@@ -230,14 +230,68 @@ pub struct BlockedSwap {
     pub word: String,
 }
 
+/// How thousands and decimals are written.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NumberStyle {
+    /// The dictation language's own habit: 1,234.5 in English, 1.234,5 in
+    /// German and the like, 1 234,5 in French.
+    #[default]
+    Language,
+    /// 1,234.5
+    CommaDot,
+    /// 1.234,5
+    DotComma,
+    /// 1 234,5, with a narrow no-break space.
+    SpaceComma,
+    /// 1234.5 or 1234,5 (the language's decimal mark), never grouped.
+    Plain,
+}
+
+/// How a time of day is written.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ClockStyle {
+    /// "3:30 PM".
+    #[default]
+    Twelve,
+    /// "15:30".
+    TwentyFour,
+}
+
+/// What goes between the groups of a phone number.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PhoneStyle {
+    /// "555-123-4567".
+    #[default]
+    Dash,
+    /// "555 123 4567".
+    Space,
+    /// "555.123.4567".
+    Dot,
+}
+
+/// Words the person says and the digits typed in their place, like "nine one
+/// one" for "911".
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct NumberRule {
+    /// The phrase to catch, matched as whole words without regard to case.
+    pub said: String,
+    /// The text that replaces it, left as written.
+    pub typed: String,
+}
+
 /// Which spoken numbers are written as digits, and how.
-#[derive(Clone, Debug, PartialEq, Type, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Type, Serialize)]
 #[serde(default)]
 pub struct NumberFormat {
     /// Master switch for writing numbers as digits.
     pub enabled: bool,
-    /// Leave one to nine (and first to ninth) as words when standing alone.
-    pub small_as_words: bool,
+    /// Numbers up to this stay words when they stand alone: 0 never spells
+    /// out, 9 is the usual style-guide rule, 10 and 100 are the other
+    /// common ones. Matching ordinals (first, tenth) follow it.
+    pub spell_out_up_to: u32,
     /// "twenty first" becomes 21st.
     pub ordinals: bool,
     /// "$20.50", "$5", "€30".
@@ -250,10 +304,20 @@ pub struct NumberFormat {
     pub years: bool,
     /// Runs of single digits, "555-1234".
     pub phone_numbers: bool,
-    /// "12,500" rather than "12500".
-    pub thousands_separator: bool,
+    /// Grouping and decimal mark.
+    pub style: NumberStyle,
+    /// 12 or 24 hour times.
+    pub clock: ClockStyle,
+    /// Separator inside a phone number.
+    pub phone_style: PhoneStyle,
     /// "2 million" rather than "2,000,000".
     pub round_large: bool,
+    /// The person's own phrases whose numbers stay words.
+    pub keep_as_words: Vec<String>,
+    /// Built-in fixed phrases ("nine to five") the person turned off.
+    pub removed_phrases: Vec<String>,
+    /// Said phrases typed as given, applied before numbers are converted.
+    pub rules: Vec<NumberRule>,
 }
 
 impl Default for NumberFormat {
@@ -261,15 +325,104 @@ impl Default for NumberFormat {
         let on = true;
         Self {
             enabled: on,
-            small_as_words: on,
+            spell_out_up_to: 9,
             ordinals: on,
             money: on,
             percent: on,
             times: on,
             years: on,
             phone_numbers: on,
-            thousands_separator: on,
+            style: NumberStyle::default(),
+            clock: ClockStyle::default(),
+            phone_style: PhoneStyle::default(),
             round_large: on,
+            keep_as_words: Vec::new(),
+            removed_phrases: Vec::new(),
+            rules: Vec::new(),
         }
+    }
+}
+
+fn on() -> bool {
+    true
+}
+
+/// What a store holds: the current fields, plus the two older switches that
+/// the spelling limit and the style replaced.
+#[derive(Deserialize)]
+struct StoredNumberFormat {
+    #[serde(default = "on")]
+    enabled: bool,
+    spell_out_up_to: Option<u32>,
+    #[serde(default = "on")]
+    ordinals: bool,
+    #[serde(default = "on")]
+    money: bool,
+    #[serde(default = "on")]
+    percent: bool,
+    #[serde(default = "on")]
+    times: bool,
+    #[serde(default = "on")]
+    years: bool,
+    #[serde(default = "on")]
+    phone_numbers: bool,
+    style: Option<NumberStyle>,
+    #[serde(default)]
+    clock: ClockStyle,
+    #[serde(default)]
+    phone_style: PhoneStyle,
+    #[serde(default = "on")]
+    round_large: bool,
+    #[serde(default)]
+    keep_as_words: Vec<String>,
+    #[serde(default)]
+    removed_phrases: Vec<String>,
+    #[serde(default)]
+    rules: Vec<NumberRule>,
+    /// Old: false meant no word limit.
+    small_as_words: Option<bool>,
+    /// Old: false meant no grouping.
+    thousands_separator: Option<bool>,
+}
+
+/// An old switch is read only while its replacement is missing, and the
+/// old keys are not written back.
+impl From<StoredNumberFormat> for NumberFormat {
+    fn from(s: StoredNumberFormat) -> Self {
+        let spell_out_up_to = s
+            .spell_out_up_to
+            .unwrap_or(if s.small_as_words == Some(false) {
+                0
+            } else {
+                9
+            });
+        let style = s.style.unwrap_or(if s.thousands_separator == Some(false) {
+            NumberStyle::Plain
+        } else {
+            NumberStyle::Language
+        });
+        Self {
+            enabled: s.enabled,
+            spell_out_up_to,
+            ordinals: s.ordinals,
+            money: s.money,
+            percent: s.percent,
+            times: s.times,
+            years: s.years,
+            phone_numbers: s.phone_numbers,
+            style,
+            clock: s.clock,
+            phone_style: s.phone_style,
+            round_large: s.round_large,
+            keep_as_words: s.keep_as_words,
+            removed_phrases: s.removed_phrases,
+            rules: s.rules,
+        }
+    }
+}
+
+impl<'de> Deserialize<'de> for NumberFormat {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        StoredNumberFormat::deserialize(deserializer).map(Self::from)
     }
 }
