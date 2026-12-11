@@ -26,6 +26,7 @@ export const ThemeSelector: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["theme"]}
         title={t("theme.title")}
         description={t("theme.description")}
         descriptionMode={descriptionMode}

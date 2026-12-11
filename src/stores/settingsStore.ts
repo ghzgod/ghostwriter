@@ -22,6 +22,10 @@ import type {
   AskSensitivity,
   UnsureCardPosition,
   PowerSaving,
+  ModelUnloadTimeout,
+  CleanupRunsOn,
+  CleanupPower,
+  CleanupFallback,
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
@@ -136,6 +140,38 @@ const settingUpdaters: {
     commands.changeSelectedLanguageSetting(value as string),
   overlay_position: (value) =>
     commands.changeOverlayPositionSetting(value as string),
+  cleanup_runs_on: async (value) => {
+    const result = await commands.changeCleanupRunsOnSetting(
+      value as CleanupRunsOn,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  cleanup_power: async (value) => {
+    const result = await commands.changeCleanupPowerSetting(
+      value as CleanupPower,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  cleanup_time_limit_secs: async (value) => {
+    const result = await commands.changeCleanupTimeLimitSetting(
+      value as number,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  cleanup_dynamic_wait: async (value) => {
+    const result = await commands.changeCleanupDynamicWaitSetting(
+      value as boolean,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  cleanup_fallback: async (value) => {
+    const result = await commands.changeCleanupFallbackSetting(
+      value as CleanupFallback,
+    );
+    if (result.status === "error") throw new Error(result.error);
+  },
+  model_unload_timeout: (value) =>
+    commands.setModelUnloadTimeout(value as ModelUnloadTimeout),
   debug_mode: (value) => commands.changeDebugModeSetting(value as boolean),
   // The backend refuses a change that would make two entries conflict; the
   // throw rolls the list back to what it was.

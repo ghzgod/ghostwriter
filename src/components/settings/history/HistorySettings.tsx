@@ -322,6 +322,15 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   // Recordings can be off or already erased; the entry keeps its text.
   const hasRecording = entry.file_name.length > 0;
   const folded = hasTranscription && !retrying && !expanded;
+  // A row with no text says why: only an old row or a failure reads as one.
+  const emptyLabel =
+    entry.outcome === "no_audio"
+      ? t("settings.history.noAudioDetected")
+      : entry.outcome === "nothing_heard"
+        ? t("settings.history.nothingHeard")
+        : hasRecording
+          ? t("settings.history.transcriptionFailed")
+          : t("settings.history.transcriptionFailedNoAudio");
 
   // Offer "Show more" only when the folded text is actually cut off.
   useLayoutEffect(() => {
@@ -450,13 +459,7 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
           }
         >
           {retrying && <TranscribePulseKeyframes />}
-          {retrying
-            ? progressText
-            : hasTranscription
-              ? shownText
-              : hasRecording
-                ? t("settings.history.transcriptionFailed")
-                : t("settings.history.transcriptionFailedNoAudio")}
+          {retrying ? progressText : hasTranscription ? shownText : emptyLabel}
         </p>
         {hasTranscription && !retrying && (expanded || overflows) && (
           <button

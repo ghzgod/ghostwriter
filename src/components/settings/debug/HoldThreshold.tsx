@@ -18,6 +18,7 @@ export const HoldThreshold: React.FC<SettingRowProps> = ({
 
   return (
     <Slider
+      settingKeys={["hold_threshold_ms"]}
       value={settings?.hold_threshold_ms ?? 300}
       onChange={(value) => updateSetting("hold_threshold_ms", value)}
       onReset={() => resetSetting("hold_threshold_ms")}

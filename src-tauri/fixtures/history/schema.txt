@@ -43,7 +43,7 @@ table|transcription_history|transcription_history|CREATE TABLE transcription_his
             saved BOOLEAN NOT NULL DEFAULT 0,
             title TEXT NOT NULL,
             transcription_text TEXT NOT NULL
-        , post_processed_text TEXT, post_process_prompt TEXT, post_process_requested BOOLEAN NOT NULL DEFAULT 0, source_name TEXT, language TEXT, language_source TEXT, word_changes TEXT, recording_key TEXT)
+        , post_processed_text TEXT, post_process_prompt TEXT, post_process_requested BOOLEAN NOT NULL DEFAULT 0, source_name TEXT, language TEXT, language_source TEXT, word_changes TEXT, recording_key TEXT, outcome TEXT)
 table|usage_totals|usage_totals|CREATE TABLE usage_totals (
     id INTEGER PRIMARY KEY CHECK (id = 1),
     words INTEGER NOT NULL DEFAULT 0,

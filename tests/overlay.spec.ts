@@ -82,7 +82,7 @@ test.describe("recording overlay state machine", () => {
   test("processing shows its own label", async ({ page }) => {
     await openOverlay(page);
     await emitTauriEvent(page, "show-overlay", "processing");
-    await expect(page.locator(".wlabel")).toHaveText("Ghost Editing…");
+    await expect(page.locator(".wlabel")).toHaveText("Proofreading…");
   });
 
   test("a slow model load changes the working label", async ({ page }) => {
@@ -219,7 +219,7 @@ test.describe("recording overlay state machine", () => {
       phase: "working",
       kind: "polishing",
     });
-    await expect(page.locator(".wlabel")).toHaveText("Ghost Editing…");
+    await expect(page.locator(".wlabel")).toHaveText("Proofreading…");
     await expect(card(page)).not.toHaveClass(/open/);
     await expect(card(page)).toHaveClass(/working/);
     // The end of the dictation shows the last word too.

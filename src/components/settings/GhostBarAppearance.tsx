@@ -41,6 +41,7 @@ export const GhostBarAppearance: React.FC<SettingRowProps> = ({
   return (
     <>
       <SettingContainer
+        settingKeys={["overlay_color"]}
         title={t("settings.advanced.overlay.color.title")}
         description={t("settings.advanced.overlay.color.description")}
         descriptionMode={descriptionMode}
@@ -66,6 +67,7 @@ export const GhostBarAppearance: React.FC<SettingRowProps> = ({
         description={t("settings.advanced.overlay.opacity.description")}
         descriptionMode={descriptionMode}
         grouped={grouped}
+        settingKeys={["overlay_opacity"]}
         formatValue={(value) => `${value}%`}
         onReset={() => updateSetting("overlay_opacity", DEFAULT_OPACITY)}
         atDefault={opacity === DEFAULT_OPACITY}

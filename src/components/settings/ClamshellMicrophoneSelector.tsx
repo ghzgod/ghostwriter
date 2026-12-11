@@ -34,6 +34,7 @@ export const ClamshellMicrophoneSelector: React.FC<SettingRowProps> =
 
     return (
       <SettingContainer
+        settingKeys={["clamshell_microphone"]}
         title={t("settings.debug.clamshellMicrophone.title")}
         description={t("settings.debug.clamshellMicrophone.description")}
         descriptionMode={descriptionMode}

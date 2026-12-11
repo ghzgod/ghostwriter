@@ -1,13 +1,13 @@
 //! Row-level access to `transcription_history`.
 
-use super::model::{HistoryEntry, PaginatedHistory};
+use super::model::{HistoryEntry, HistoryOutcome, PaginatedHistory};
 use super::words;
 use crate::language_detection::{LanguageDecision, LanguageSource};
 use anyhow::Result;
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 /// Columns read into an entry, in the order `from_row` expects them.
-const FIELDS: [&str; 13] = [
+const FIELDS: [&str; 14] = [
     "id",
     "file_name",
     "timestamp",
@@ -21,6 +21,7 @@ const FIELDS: [&str; 13] = [
     "language",
     "language_source",
     "word_changes",
+    "outcome",
 ];
 
 fn select_list() -> String {
@@ -29,6 +30,7 @@ fn select_list() -> String {
 
 fn from_row(row: &Row<'_>) -> rusqlite::Result<HistoryEntry> {
     let source: Option<String> = row.get(11)?;
+    let outcome: Option<String> = row.get(13)?;
     Ok(HistoryEntry {
         id: row.get(0)?,
         file_name: row.get(1)?,
@@ -43,6 +45,7 @@ fn from_row(row: &Row<'_>) -> rusqlite::Result<HistoryEntry> {
         language: row.get(10)?,
         language_source: source.as_deref().and_then(LanguageSource::parse),
         word_changes: words::decode(row.get(12)?),
+        outcome: outcome.as_deref().and_then(HistoryOutcome::parse),
         duration_ms: None,
     })
 }
@@ -56,7 +59,7 @@ pub fn language_columns(
 
 /// Columns written for a new row; `recording_key` is the only one that is
 /// never read back into an entry.
-const WRITTEN: [&str; 13] = [
+const WRITTEN: [&str; 14] = [
     "file_name",
     "timestamp",
     "saved",
@@ -70,6 +73,7 @@ const WRITTEN: [&str; 13] = [
     "language_source",
     "word_changes",
     "recording_key",
+    "outcome",
 ];
 
 pub fn insert(conn: &Connection, e: &HistoryEntry, key: Option<&str>) -> Result<i64> {
@@ -83,6 +87,7 @@ pub fn insert(conn: &Connection, e: &HistoryEntry, key: Option<&str>) -> Result<
     );
     let source = e.language_source.map(LanguageSource::as_str);
     let changes = words::encode(&e.word_changes);
+    let outcome = e.outcome.map(HistoryOutcome::as_str);
     conn.execute(
         &sql,
         params![
@@ -99,6 +104,7 @@ pub fn insert(conn: &Connection, e: &HistoryEntry, key: Option<&str>) -> Result<
             source,
             changes,
             key,
+            outcome,
         ],
     )?;
     Ok(conn.last_insert_rowid())

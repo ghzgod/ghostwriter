@@ -10,15 +10,17 @@ interface FooterProps {
 
 const Footer: React.FC<FooterProps> = ({ onShowHistory }) => {
   return (
-    <div className="w-full border-t border-sep bg-canvas pt-3">
+    // Hidden while every slot is empty (updates off, no notice, no job), so no
+    // bare hairline sits under the page.
+    <div className="hidden w-full border-t border-sep bg-canvas pt-3 has-[[data-footer-slot]:not(:empty)]:block">
       {/* The same column as the groups: the page's own gutter and clamp. */}
       <div className="content-gutter">
         <div className="settings-page flex justify-between items-center text-xs pb-3 text-text2">
-          <div className="flex min-w-0 items-center gap-4">
+          <div data-footer-slot className="flex min-w-0 items-center gap-4">
             <TranscriptionStatus onShowHistory={onShowHistory} />
           </div>
 
-          <div className="flex items-center gap-3">
+          <div data-footer-slot className="flex items-center gap-3">
             <UpdateChecker />
             <NoticeChip />
           </div>

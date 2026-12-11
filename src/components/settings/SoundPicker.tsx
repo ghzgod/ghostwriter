@@ -62,6 +62,7 @@ export const SoundPicker: React.FC<SettingRowProps> = ({
 
   return (
     <SettingContainer
+      settingKeys={["sound_theme", "audio_feedback"]}
       title={t("settings.sound.audioFeedback.label")}
       description={t("settings.sound.audioFeedback.description")}
       descriptionMode={descriptionMode}

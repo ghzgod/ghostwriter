@@ -6,10 +6,13 @@ import {
   Bug,
   CircleArrowDown,
   FileAudio,
+  FlaskConical,
   History,
   Info,
+  Keyboard,
+  Mic,
+  Palette,
   Settings,
-  SlidersHorizontal,
   SpellCheck,
 } from "lucide-react";
 import { GhostIcon } from "./icons/GhostIcon";
@@ -18,7 +21,10 @@ import { useSettings } from "../hooks/useSettings";
 import { useUpdateStore } from "../stores/updateStore";
 import {
   GeneralSettings,
-  AdvancedSettings,
+  RecordingSettings,
+  TypingSettings,
+  AppearanceSettings,
+  BetaSettings,
   HistorySettings,
   FilesSettings,
   DictionarySettings,
@@ -46,6 +52,8 @@ interface SectionConfig {
   enabled: (settings: any) => boolean;
   /** Reachable, but not listed as a row (Home, opened from the brand). */
   hidden?: boolean;
+  /** Rows of one group sit together; a hairline separates the groups. */
+  group?: "tools" | "settings" | "system";
 }
 
 export const SECTIONS_CONFIG = {
@@ -56,60 +64,90 @@ export const SECTIONS_CONFIG = {
     enabled: () => true,
     hidden: true,
   },
-  general: {
-    labelKey: "sidebar.general",
-    icon: Settings,
-    component: GeneralSettings,
-    enabled: () => true,
-  },
   history: {
     labelKey: "sidebar.history",
     icon: History,
     component: HistorySettings,
     enabled: () => true,
+    group: "tools",
   },
   files: {
     labelKey: "sidebar.files",
     icon: FileAudio,
     component: FilesSettings,
     enabled: () => true,
+    group: "tools",
   },
-  dictionary: {
-    labelKey: "sidebar.dictionary",
-    icon: BookA,
-    component: DictionarySettings,
+  general: {
+    labelKey: "sidebar.general",
+    icon: Settings,
+    component: GeneralSettings,
     enabled: () => true,
+    group: "settings",
+  },
+  recording: {
+    labelKey: "sidebar.recording",
+    icon: Mic,
+    component: RecordingSettings,
+    enabled: () => true,
+    group: "settings",
   },
   models: {
     labelKey: "sidebar.models",
     icon: AudioWaveform,
     component: ModelsSettings,
     enabled: () => true,
+    group: "settings",
+  },
+  dictionary: {
+    labelKey: "sidebar.dictionary",
+    icon: BookA,
+    component: DictionarySettings,
+    enabled: () => true,
+    group: "settings",
   },
   postprocessing: {
     labelKey: "sidebar.postProcessing",
     icon: SpellCheck,
     component: PostProcessingSettings,
-    // Always listed, so turning cleanup off never removes the page it is on.
+    // Always listed, so turning proofreading off never removes the page it is on.
     enabled: () => true,
+    group: "settings",
   },
-  advanced: {
-    labelKey: "sidebar.advanced",
-    icon: SlidersHorizontal,
-    component: AdvancedSettings,
+  typing: {
+    labelKey: "sidebar.typing",
+    icon: Keyboard,
+    component: TypingSettings,
     enabled: () => true,
+    group: "settings",
+  },
+  appearance: {
+    labelKey: "sidebar.appearance",
+    icon: Palette,
+    component: AppearanceSettings,
+    enabled: () => true,
+    group: "settings",
+  },
+  beta: {
+    labelKey: "sidebar.beta",
+    icon: FlaskConical,
+    component: BetaSettings,
+    enabled: () => true,
+    group: "settings",
   },
   debug: {
     labelKey: "sidebar.debug",
     icon: Bug,
     component: null,
     enabled: (settings) => settings?.debug_mode ?? false,
+    group: "system",
   },
   about: {
     labelKey: "sidebar.about",
     icon: Info,
     component: AboutSettings,
     enabled: () => true,
+    group: "system",
   },
 } as const satisfies Record<string, SectionConfig>;
 
@@ -180,34 +218,47 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
         </button>
       )}
-      {availableSections.map((section) => {
+      {availableSections.map((section, index) => {
         const Icon = section.icon;
         const isActive = activeSection === section.id;
+        // A hairline only between two listed groups, never at an end.
+        const startsGroup =
+          index > 0 &&
+          (section as SectionConfig).group !==
+            (availableSections[index - 1] as SectionConfig).group;
 
         return (
-          <button
-            key={section.id}
-            type="button"
-            aria-current={isActive ? "page" : undefined}
-            className={`flex h-7 w-full cursor-pointer items-center gap-2 rounded-[5px] px-2 text-start transition-colors duration-150 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent ${
-              isActive
-                ? "bg-accent-fill text-on-accent"
-                : "text-text hover:bg-hover"
-            }`}
-            onClick={() => onSectionChange(section.id)}
-          >
-            {/* Apple sidebar style: a bare glyph in the accent, white on the selected row. */}
-            <span
-              className={`grid size-5 flex-none place-items-center ${
-                isActive ? "text-on-accent" : "text-accent"
+          <React.Fragment key={section.id}>
+            {startsGroup && (
+              <div
+                role="separator"
+                data-testid="sidebar-divider"
+                className="mx-2 my-1.5 h-px flex-none bg-sep"
+              />
+            )}
+            <button
+              type="button"
+              aria-current={isActive ? "page" : undefined}
+              className={`flex h-7 w-full cursor-pointer items-center gap-2 rounded-[5px] px-2 text-start transition-colors duration-150 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                isActive
+                  ? "bg-accent-fill text-on-accent"
+                  : "text-text hover:bg-hover"
               }`}
+              onClick={() => onSectionChange(section.id)}
             >
-              <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-            </span>
-            <p className="truncate text-sm" title={t(section.labelKey)}>
-              {t(section.labelKey)}
-            </p>
-          </button>
+              {/* Apple sidebar style: a bare glyph in the accent, white on the selected row. */}
+              <span
+                className={`grid size-5 flex-none place-items-center ${
+                  isActive ? "text-on-accent" : "text-accent"
+                }`}
+              >
+                <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+              </span>
+              <p className="truncate text-sm" title={t(section.labelKey)}>
+                {t(section.labelKey)}
+              </p>
+            </button>
+          </React.Fragment>
         );
       })}
       {/* Pinned to the bottom like a Finder or Mail sidebar footer: a caption over the popup. */}

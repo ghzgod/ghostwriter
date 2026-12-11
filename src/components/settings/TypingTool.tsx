@@ -49,6 +49,7 @@ export const TypingToolSetting: React.FC<SettingRowProps> = React.memo(
 
     return (
       <SettingContainer
+        settingKeys={["typing_tool"]}
         title={t("settings.advanced.typingTool.title")}
         description={t("settings.advanced.typingTool.description")}
         descriptionMode={descriptionMode}
