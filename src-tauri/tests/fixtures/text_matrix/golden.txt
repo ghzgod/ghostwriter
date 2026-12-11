@@ -245,7 +245,8 @@
 == 82 [numbers] "one million two hundred thousand requests per day"
   "one million two hundred thousand requests per day"  {otherwise}
   "1,200,000 requests per day"  {0,10,11,16,32,33,34,35,36,37,38,39}
-  "one 1000000 two hundred thousand requests per day"  {3,5,9,13,19,21,24,26,28,29,30,31}
+  "one 1.000.000 two hundred thousand requests per day"  {3,5,9,21,24,30,31}
+  "one 1 000 000 two hundred thousand requests per day"  {13,19,26,28,29}
 == 83 [numbers] "version two point five point one is out"
   "version two point five point one is out"  {otherwise}
   "version 2.5 point one is out"  {0,10,11,16,32,33,34,35,36,37,38,39}
@@ -532,7 +533,7 @@
   "coma esto es una prueba punto"  {all}
 == 197 [nonenglish] "ich habe zwanzig Euro und fünf Cent"
   "ich habe zwanzig Euro und fünf Cent"  {otherwise}
-  "ich habe 20,05\u{a0}€"  {3,5,9,21,24,30,31}
+  "ich habe 20,05 €"  {3,5,9,21,24,30,31}
   "ich habe zwanzig Euro und fünf 100"  {13,19,26,28,29}
 == 198 [nonenglish] "j'ai vingt et un ans"
   "j'ai vingt et un ans"  {otherwise}
