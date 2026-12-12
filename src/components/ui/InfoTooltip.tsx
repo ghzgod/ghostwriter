@@ -20,7 +20,7 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
       className="grid cursor-help rounded-full text-muted transition-colors duration-150 hover:text-text focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <svg
-        className="size-3.5"
+        className="size-4"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

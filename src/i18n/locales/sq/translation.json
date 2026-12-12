@@ -33,7 +33,6 @@
     "debug": "Debug",
     "about": "Rreth",
     "dictionary": "Fjalori",
-    "currentModel": "Modeli aktual",
     "updateAvailable": "Ka përditësim",
     "updating": "Po përditësohet…",
     "recording": "Regjistrim",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter është i përditësuar",
         "auto": "Përditësimet kontrollohen automatikisht",
         "manual": "Kontrollet automatike janë çaktivizuar",
-        "install": "Përditëso dhe rinis"
+        "install": "Përditëso dhe rinis",
+        "lastChecked": "Kontrolli i fundit {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Po kontrollohet për përditësime…",
-    "updateTo": "Përditëso në {{version}}",
-    "upToDate": "I përditësuar",
     "downloading": "Po shkarkohet… {{progress}}%",
     "installing": "Po instalohet…",
     "updateFailed": "Përditësimi dështoi",

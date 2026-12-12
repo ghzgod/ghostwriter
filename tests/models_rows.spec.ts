@@ -321,7 +321,7 @@ test.describe("review fixes", () => {
     await expect(sub).not.toContainText(".,");
   });
 
-  test("the sidebar shows the model state as a dot and the full name", async ({
+  test("the sidebar shows the model state as a dot and the name", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1100, height: 900 });
@@ -332,19 +332,20 @@ test.describe("review fixes", () => {
     expect(Math.round((await dot.boundingBox())!.width)).toBe(6);
     await expect(dot).toHaveAttribute("aria-label", /.+/);
     await expect(dot).toHaveAttribute("title", /.+/);
-    const caption = page.locator("nav p", { hasText: "Current Model" });
-    await expect(caption.locator("[data-status]")).toHaveCount(1);
     const name = page.locator("nav button[aria-haspopup]");
+    // The dot sits beside the name; there is no caption above it.
+    await expect(name.locator("[data-status]")).toHaveCount(1);
+    await expect(page.locator("nav", { hasText: "Current Model" })).toHaveCount(
+      0,
+    );
     await expect(name).toContainText("Parakeet Unified English 0.6B");
-    const clipped = await name
-      .locator("span")
-      .first()
-      .evaluate((el) => ({
-        cut: el.scrollHeight > el.clientHeight + 1,
-        lines: Math.round(el.getBoundingClientRect().height / 18),
-      }));
-    expect(clipped.cut).toBe(false);
-    expect(clipped.lines).toBeLessThanOrEqual(2);
+    // One line; a long name ends in an ellipsis and shows whole on hover.
+    const text = name.locator("span.truncate");
+    await expect(text).toHaveAttribute(
+      "title",
+      "Parakeet Unified English 0.6B",
+    );
+    expect((await text.boundingBox())!.height).toBeLessThanOrEqual(16);
     await expect(name).not.toContainText("Not Loaded");
   });
 

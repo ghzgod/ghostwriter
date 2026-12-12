@@ -51,7 +51,7 @@ const NoticeChip: React.FC = () => {
       className="flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-sm text-text2 transition-colors hover:text-text aria-expanded:text-text focus:outline-hidden focus-visible:ring-1 focus-visible:ring-logo-primary"
     >
       <NoticeBadgeIcon
-        className={`h-3 w-3 ${errors > 0 ? "text-error" : "text-warning"}`}
+        className={`size-4 ${errors > 0 ? "text-error" : "text-warning"}`}
       />
       {chipText}
     </button>

@@ -10,7 +10,7 @@ import {
   areModelsLocked,
   useModelsLocked,
 } from "../../stores/transcriptionJobsStore";
-import ModelStatusButton, { StatusDot } from "./ModelStatusButton";
+import ModelStatusButton from "./ModelStatusButton";
 import ModelDropdown from "./ModelDropdown";
 import DownloadProgressDisplay from "./DownloadProgressDisplay";
 
@@ -218,11 +218,6 @@ const ModelSelector: React.FC = () => {
 
   return (
     <>
-      {/* The caption carries the state as a dot, so the name gets the whole width. */}
-      <p className="flex items-center gap-1.5 pb-0.5 text-[11px] text-text2">
-        {t("sidebar.currentModel")}
-        <StatusDot status={getDisplayStatus()} />
-      </p>
       {/* Model Status and Switcher */}
       <div className="relative min-w-0" ref={dropdownRef}>
         <ModelStatusButton
@@ -243,8 +238,10 @@ const ModelSelector: React.FC = () => {
         )}
       </div>
 
-      {/* Download Progress Bar for Models */}
-      <DownloadProgressDisplay downloadProgress={downloadProgress} />
+      {/* Above the line, so a download never moves it off the footer's. */}
+      <div className="absolute inset-x-2 bottom-full pb-2">
+        <DownloadProgressDisplay downloadProgress={downloadProgress} />
+      </div>
     </>
   );
 };

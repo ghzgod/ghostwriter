@@ -149,7 +149,7 @@ export const SettingsPage: React.FC<{
             title={back.label}
             className="absolute end-full top-1/2 grid size-6 -translate-y-1/2 cursor-pointer place-items-center rounded-[5px] text-accent hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
           >
-            <ChevronLeft className="size-5 rtl:rotate-180" aria-hidden="true" />
+            <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
           </button>
         )}
         <h1

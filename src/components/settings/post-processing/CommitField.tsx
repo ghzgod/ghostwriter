@@ -62,9 +62,9 @@ export const CommitField: React.FC<Props> = ({
           className="absolute end-0.5 top-0.5 grid size-5 cursor-pointer place-items-center rounded-[4px] text-text2 hover:text-text focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
         >
           {shown ? (
-            <EyeOff className="size-3.5" aria-hidden="true" />
+            <EyeOff className="size-4" aria-hidden="true" />
           ) : (
-            <Eye className="size-3.5" aria-hidden="true" />
+            <Eye className="size-4" aria-hidden="true" />
           )}
         </button>
       )}

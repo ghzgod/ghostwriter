@@ -33,7 +33,6 @@
     "debug": "Վրիպազերծում",
     "about": "Ծրագրի մասին",
     "dictionary": "Dictionary",
-    "currentModel": "Ընթացիկ մոդել",
     "updateAvailable": "Թարմացում հասանելի է",
     "updating": "Թարմացվում է…",
     "recording": "Ձայնագրություն",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter-ը թարմ է",
         "auto": "Թարմացումները ստուգվում են ինքնաշխատ",
         "manual": "Ինքնաշխատ ստուգումն անջատված է",
-        "install": "Թարմացնել և վերագործարկել"
+        "install": "Թարմացնել և վերագործարկել",
+        "lastChecked": "Վերջին ստուգումը՝ {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Ստուգվում են թարմացումները…",
-    "updateTo": "Թարմացնել {{version}}-ի",
-    "upToDate": "Թարմացված է",
     "downloading": "Ներբեռնվում է… {{progress}}%",
     "installing": "Տեղադրվում է…",
     "updateFailed": "Թարմացումը ձախողվեց",

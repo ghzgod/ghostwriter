@@ -33,7 +33,6 @@
     "debug": "Debug",
     "about": "About",
     "dictionary": "Dictionary",
-    "currentModel": "Current Model",
     "updateAvailable": "Update Available",
     "updating": "Updating…",
     "recording": "Recording",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter is up to date",
         "auto": "Updates are checked automatically",
         "manual": "Automatic checks are off",
-        "install": "Update and Restart"
+        "install": "Update and Restart",
+        "lastChecked": "Last checked {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Checking for updates…",
-    "updateTo": "Update to {{version}}",
-    "upToDate": "Up to Date",
     "downloading": "Downloading… {{progress}}%",
     "installing": "Installing…",
     "updateFailed": "Update Failed",

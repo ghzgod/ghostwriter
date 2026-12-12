@@ -631,6 +631,8 @@ fn apply_on_main(app: &AppHandle) {
             Ok((menu, tooltip)) => match tray.set_menu(Some(menu)) {
                 Ok(()) => {
                     menu_ok = true;
+                    #[cfg(target_os = "macos")]
+                    sync_app_menu(app, &desired.menu);
                     // Best-effort: logged, not retried. The tooltip is cosmetic
                     // and can only fail on Windows, where a failing
                     // Shell_NotifyIcon call means the icon is failing too.
@@ -729,6 +731,47 @@ pub fn set_tray_update(app: AppHandle, version: Option<String>, downloading: boo
         }
     };
     sync_tray_with(&app, |inner| inner.update = update);
+}
+
+/// "Check for Updates…" in the Mac app menu, under About, where Mac apps keep
+/// it. It follows the tray item's label and enabled state, and is dropped when
+/// update checks are forced off. A click reaches the tray's `check_updates`
+/// handler, since menu event handlers see every menu.
+#[cfg(target_os = "macos")]
+fn sync_app_menu(app: &AppHandle, inputs: &MenuInputs) {
+    let Some(app_menu) = app
+        .menu()
+        .and_then(|menu| menu.items().ok())
+        .and_then(|items| items.into_iter().next())
+        .and_then(|first| first.as_submenu().cloned())
+    else {
+        return;
+    };
+    let existing = app_menu.get("check_updates");
+    if settings::update_checks_forced_disabled() {
+        if let Some(item) = existing {
+            let _ = app_menu.remove(&item);
+        }
+        return;
+    }
+    let label = get_tray_translations(Some(inputs.locale.clone())).check_updates;
+    let result = match existing.as_ref().and_then(|item| item.as_menuitem()) {
+        Some(item) => item
+            .set_text(&label)
+            .and_then(|()| item.set_enabled(inputs.update_checks_enabled)),
+        None => MenuItem::with_id(
+            app,
+            "check_updates",
+            &label,
+            inputs.update_checks_enabled,
+            None::<&str>,
+        )
+        // Right after About, the menu's first item.
+        .and_then(|item| app_menu.insert(&item, 1)),
+    };
+    if let Err(err) = result {
+        error!("Failed to update the app menu's Check for Updates: {err}");
+    }
 }
 
 /// Builds the tray menu and tooltip for the given inputs. Pure with respect

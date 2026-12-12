@@ -33,7 +33,6 @@
     "debug": "ניפוי שגיאות",
     "about": "אודות",
     "dictionary": "Dictionary",
-    "currentModel": "המודל הנוכחי",
     "updateAvailable": "עדכון זמין",
     "updating": "מעדכן…",
     "recording": "הקלטה",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter מעודכן",
         "auto": "עדכונים נבדקים אוטומטית",
         "manual": "הבדיקה האוטומטית כבויה",
-        "install": "עדכון והפעלה מחדש"
+        "install": "עדכון והפעלה מחדש",
+        "lastChecked": "נבדק לאחרונה {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "בודק עדכונים…",
-    "updateTo": "עדכון לגרסה {{version}}",
-    "upToDate": "מעודכן",
     "downloading": "מוריד… {{progress}}%",
     "installing": "מתקין…",
     "updateFailed": "העדכון נכשל",

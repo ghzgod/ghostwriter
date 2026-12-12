@@ -33,7 +33,6 @@
     "debug": "调试",
     "about": "关于",
     "dictionary": "Dictionary",
-    "currentModel": "当前模型",
     "updateAvailable": "有可用更新",
     "updating": "正在更新…",
     "recording": "录音",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter 已是最新版本",
         "auto": "自动检查更新",
         "manual": "自动检查已关闭",
-        "install": "更新并重启"
+        "install": "更新并重启",
+        "lastChecked": "上次检查：{{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "检查更新中…",
-    "updateTo": "更新到 {{version}}",
-    "upToDate": "已是最新版本",
     "downloading": "下载中… {{progress}}%",
     "installing": "安装中…",
     "updateFailed": "更新失败",

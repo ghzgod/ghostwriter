@@ -33,7 +33,6 @@
     "debug": "Gỡ lỗi",
     "about": "Giới thiệu",
     "dictionary": "Dictionary",
-    "currentModel": "Mô hình hiện tại",
     "updateAvailable": "Có bản cập nhật",
     "updating": "Đang cập nhật…",
     "recording": "Ghi âm",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter đã được cập nhật",
         "auto": "Bản cập nhật được kiểm tra tự động",
         "manual": "Kiểm tra tự động đang tắt",
-        "install": "Cập nhật và khởi động lại"
+        "install": "Cập nhật và khởi động lại",
+        "lastChecked": "Kiểm tra lần cuối {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Đang kiểm tra cập nhật…",
-    "updateTo": "Cập nhật lên {{version}}",
-    "upToDate": "Đã cập nhật",
     "downloading": "Đang tải… {{progress}}%",
     "installing": "Đang cài đặt…",
     "updateFailed": "Cập nhật thất bại",

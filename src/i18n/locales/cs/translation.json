@@ -33,7 +33,6 @@
     "debug": "Ladění",
     "about": "O aplikaci",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuální model",
     "updateAvailable": "Dostupná aktualizace",
     "updating": "Aktualizace…",
     "recording": "Nahrávání",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter je aktuální",
         "auto": "Aktualizace se kontrolují automaticky",
         "manual": "Automatická kontrola je vypnutá",
-        "install": "Aktualizovat a restartovat"
+        "install": "Aktualizovat a restartovat",
+        "lastChecked": "Naposledy zkontrolováno {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Kontroluji aktualizace…",
-    "updateTo": "Aktualizovat na {{version}}",
-    "upToDate": "Vše aktuální",
     "downloading": "Stahování… {{progress}}%",
     "installing": "Instalace…",
     "updateFailed": "Aktualizace se nezdařila",

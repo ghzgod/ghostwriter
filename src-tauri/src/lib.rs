@@ -345,10 +345,13 @@ fn initialize_core_logic(app_handle: &AppHandle) {
                     let _ = app.emit("install-update", ());
                 }
             }
+            // The tray's item and the Mac app menu's both land here. The
+            // answer shows on About's Software Update row, so open it there.
             "check_updates" => {
                 let settings = settings::get_settings(app);
                 if settings::update_checks_effectively_enabled(&settings) {
                     show_main_window(app);
+                    let _ = app.emit("navigate-section", "about");
                     let _ = app.emit("check-for-updates", ());
                 }
             }

@@ -33,7 +33,6 @@
     "debug": "Débogage",
     "about": "À propos",
     "dictionary": "Dictionary",
-    "currentModel": "Modèle actuel",
     "updateAvailable": "Mise à jour disponible",
     "updating": "Mise à jour…",
     "recording": "Enregistrement",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter est à jour",
         "auto": "Les mises à jour sont recherchées automatiquement",
         "manual": "La recherche automatique est désactivée",
-        "install": "Mettre à jour et redémarrer"
+        "install": "Mettre à jour et redémarrer",
+        "lastChecked": "Dernière vérification {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Recherche de mises à jour…",
-    "updateTo": "Mettre à jour vers {{version}}",
-    "upToDate": "À jour",
     "downloading": "Téléchargement… {{progress}}%",
     "installing": "Installation…",
     "updateFailed": "Échec de la mise à jour",

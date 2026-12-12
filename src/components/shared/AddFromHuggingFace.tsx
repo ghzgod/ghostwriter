@@ -279,7 +279,7 @@ export const AddFromHuggingFace: React.FC<Props> = ({
                 status === "access_pending") && (
                 <Button variant="secondary" onClick={openRepo}>
                   <ExternalLink
-                    className="size-3.5"
+                    className="size-4"
                     strokeWidth={1.75}
                     aria-hidden="true"
                   />
@@ -330,7 +330,7 @@ export const AddFromHuggingFace: React.FC<Props> = ({
             {candidate && !blocked && (
               <p className="flex items-center gap-1 text-xs text-text2">
                 <Check
-                  className="size-3.5"
+                  className="size-4"
                   strokeWidth={1.75}
                   aria-hidden="true"
                 />

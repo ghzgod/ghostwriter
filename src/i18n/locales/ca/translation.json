@@ -33,7 +33,6 @@
     "debug": "Depuració",
     "about": "Quant a",
     "dictionary": "Dictionary",
-    "currentModel": "Model actual",
     "updateAvailable": "Actualització disponible",
     "updating": "S'està actualitzant…",
     "recording": "Enregistrament",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter està actualitzat",
         "auto": "Les actualitzacions es cerquen automàticament",
         "manual": "La cerca automàtica està desactivada",
-        "install": "Actualitza i reinicia"
+        "install": "Actualitza i reinicia",
+        "lastChecked": "Darrera comprovació {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "S'està comprovant si hi ha actualitzacions…",
-    "updateTo": "Actualitza a {{version}}",
-    "upToDate": "Actualitzat",
     "downloading": "S'està baixant… {{progress}}%",
     "installing": "S'està instal·lant…",
     "updateFailed": "L'actualització ha fallat",

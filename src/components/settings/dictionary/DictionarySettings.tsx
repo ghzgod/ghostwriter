@@ -226,7 +226,7 @@ const WordFields: React.FC<FieldsProps> = ({
       role="alert"
       className="flex min-h-6 items-center gap-2 px-4 pb-2 text-xs text-neg"
     >
-      <TriangleAlert size={14} className="flex-none" aria-hidden="true" />
+      <TriangleAlert size={16} className="flex-none" aria-hidden="true" />
       <span className="min-w-0 flex-1 text-balance">{conflict.message}</span>
       {conflict.onMerge && (
         <Button variant="secondary" onClick={conflict.onMerge}>
@@ -563,7 +563,7 @@ const FolderHeader: React.FC<{
           className="me-2 grid size-4 shrink-0 cursor-pointer place-items-center rounded-sm text-text2 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent rtl:-scale-x-100"
         >
           <ChevronRight
-            size={14}
+            size={16}
             strokeWidth={1.75}
             aria-hidden="true"
             className={`transition-transform duration-150 ease-out motion-reduce:transition-none ${
@@ -1114,7 +1114,7 @@ export const DictionarySettings: React.FC = () => {
       // Drawn like the Scores For menu's Add Language.
       label: (
         <span className="flex items-center gap-2">
-          <Plus className="size-3.5 text-text2" aria-hidden="true" />
+          <Plus className="size-4 text-text2" aria-hidden="true" />
           {t("settings.dictionary.newFolder")}
         </span>
       ),
@@ -1833,7 +1833,7 @@ export const DictionarySettings: React.FC = () => {
                             {change.from}
                           </span>
                           <ArrowRight
-                            className="size-3 shrink-0 text-muted"
+                            className="size-4 shrink-0 text-muted"
                             aria-hidden="true"
                           />
                           <span className="truncate">{change.to}</span>

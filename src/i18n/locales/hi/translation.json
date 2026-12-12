@@ -33,7 +33,6 @@
     "debug": "डिबग",
     "about": "के बारे में",
     "dictionary": "Dictionary",
-    "currentModel": "मौजूदा मॉडल",
     "updateAvailable": "अपडेट उपलब्ध है",
     "updating": "अपडेट हो रहा है…",
     "recording": "रिकॉर्डिंग",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter अप टू डेट है",
         "auto": "अपडेट अपने आप जाँचे जाते हैं",
         "manual": "स्वचालित जाँच बंद है",
-        "install": "अपडेट करें और रीस्टार्ट करें"
+        "install": "अपडेट करें और रीस्टार्ट करें",
+        "lastChecked": "पिछली जाँच {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "अपडेट जांचे जा रहे हैं…",
-    "updateTo": "{{version}} पर अपडेट करें",
-    "upToDate": "अप-टू-डेट",
     "downloading": "डाउनलोड हो रहा है… {{progress}}%",
     "installing": "इंस्टॉल हो रहा है…",
     "updateFailed": "अपडेट विफल रहा",

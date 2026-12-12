@@ -33,7 +33,6 @@
     "debug": "Felsökning",
     "about": "Om",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuell modell",
     "updateAvailable": "Uppdatering tillgänglig",
     "updating": "Uppdaterar…",
     "recording": "Inspelning",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter är uppdaterat",
         "auto": "Uppdateringar söks automatiskt",
         "manual": "Automatisk sökning är avstängd",
-        "install": "Uppdatera och starta om"
+        "install": "Uppdatera och starta om",
+        "lastChecked": "Senast kontrollerad {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Söker efter uppdateringar…",
-    "updateTo": "Uppdatera till {{version}}",
-    "upToDate": "Uppdaterad",
     "downloading": "Laddar ner… {{progress}}%",
     "installing": "Installerar…",
     "updateFailed": "Uppdateringen misslyckades",

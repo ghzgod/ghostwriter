@@ -70,7 +70,7 @@ test.describe("Check for Updates mode", () => {
     await expect(trigger(page)).toHaveText("Never");
   });
 
-  test("reads Manual and keeps the footer button when automatic is off", async ({
+  test("reads Manual and keeps About's button when automatic is off", async ({
     page,
   }) => {
     await installTauriMock(page, {
@@ -78,8 +78,11 @@ test.describe("Check for Updates mode", () => {
     });
     await page.goto("/");
     await expect(trigger(page)).toHaveText("Manual");
+    await page.getByRole("button", { name: "About" }).first().click();
     await expect(
-      page.getByRole("button", { name: "Check for Updates" }),
+      page
+        .getByTestId("software-update")
+        .getByRole("button", { name: "Check for Updates" }),
     ).toBeVisible();
     expect(
       (await tauriCalls(page)).some((c) => c.cmd.startsWith("plugin:updater")),

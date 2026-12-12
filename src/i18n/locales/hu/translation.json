@@ -33,7 +33,6 @@
     "debug": "Hibakeresés",
     "about": "Névjegy",
     "dictionary": "Dictionary",
-    "currentModel": "Jelenlegi modell",
     "updateAvailable": "Frissítés érhető el",
     "updating": "Frissítés…",
     "recording": "Felvétel",
@@ -1160,7 +1159,8 @@
         "upToDate": "A Ghostwriter naprakész",
         "auto": "A frissítéseket automatikusan keresi",
         "manual": "Az automatikus keresés ki van kapcsolva",
-        "install": "Frissítés és újraindítás"
+        "install": "Frissítés és újraindítás",
+        "lastChecked": "Utoljára ellenőrizve {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Frissítések keresése…",
-    "updateTo": "Frissítés: {{version}}",
-    "upToDate": "Naprakész",
     "downloading": "Letöltés… {{progress}}%",
     "installing": "Telepítés…",
     "updateFailed": "A frissítés sikertelen",

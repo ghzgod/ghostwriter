@@ -1,7 +1,7 @@
 {
   "name": "ghostwriter",
   "private": true,
-  "version": "2.0.0-beta.11",
+  "version": "2.0.0-beta.12",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -23,6 +23,7 @@
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",
     "check:translations": "bun scripts/check-translations.ts",
+    "check:icon-sizes": "bun scripts/check-icon-sizes.ts",
     "check:my-dictionary": "bun scripts/check-my-dictionary.ts",
     "check:model-languages": "bun scripts/check-model-language-coverage.ts",
     "build:cjk-font": "bun scripts/build-cjk-font.ts",

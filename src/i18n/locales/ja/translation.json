@@ -33,7 +33,6 @@
     "debug": "デバッグ",
     "about": "概要",
     "dictionary": "Dictionary",
-    "currentModel": "現在のモデル",
     "updateAvailable": "アップデートあり",
     "updating": "アップデート中…",
     "recording": "録音",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter は最新です",
         "auto": "アップデートは自動的に確認されます",
         "manual": "自動確認はオフです",
-        "install": "アップデートして再起動"
+        "install": "アップデートして再起動",
+        "lastChecked": "最終確認: {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "アップデートを確認中…",
-    "updateTo": "{{version}} にアップデート",
-    "upToDate": "最新です",
     "downloading": "ダウンロード中… {{progress}}%",
     "installing": "インストール中…",
     "updateFailed": "アップデートに失敗しました",

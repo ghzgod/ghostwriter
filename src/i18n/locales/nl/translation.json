@@ -33,7 +33,6 @@
     "debug": "Probleemoplossing",
     "about": "Over Ghostwriter",
     "dictionary": "Dictionary",
-    "currentModel": "Huidig model",
     "updateAvailable": "Update beschikbaar",
     "updating": "Bijwerken…",
     "recording": "Opnemen",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter is up-to-date",
         "auto": "Updates worden automatisch gecontroleerd",
         "manual": "Automatisch controleren staat uit",
-        "install": "Bijwerken en opnieuw starten"
+        "install": "Bijwerken en opnieuw starten",
+        "lastChecked": "Laatst gecontroleerd {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Controleren op updates…",
-    "updateTo": "Bijwerken naar {{version}}",
-    "upToDate": "Up-to-date",
     "downloading": "Downloaden… {{progress}}%",
     "installing": "Installeren…",
     "updateFailed": "Update mislukt",

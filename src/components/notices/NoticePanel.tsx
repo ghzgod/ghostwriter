@@ -54,7 +54,7 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
         onClick={onDismiss}
         className="-me-1 -mt-0.5 shrink-0 cursor-pointer rounded-md p-1 text-ink-3 transition-colors hover:text-text focus:outline-hidden focus-visible:ring-1 focus-visible:ring-logo-primary"
       >
-        <X className="h-3.5 w-3.5" />
+        <X className="size-4" aria-hidden="true" />
       </button>
     </div>
   );

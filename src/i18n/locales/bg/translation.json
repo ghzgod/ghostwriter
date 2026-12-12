@@ -33,7 +33,6 @@
     "debug": "Отстраняване",
     "about": "За приложението",
     "dictionary": "Dictionary",
-    "currentModel": "Текущ модел",
     "updateAvailable": "Налична е актуализация",
     "updating": "Актуализиране…",
     "recording": "Запис",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter е актуален",
         "auto": "Актуализациите се проверяват автоматично",
         "manual": "Автоматичната проверка е изключена",
-        "install": "Актуализиране и рестартиране"
+        "install": "Актуализиране и рестартиране",
+        "lastChecked": "Последна проверка {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Проверка за актуализации…",
-    "updateTo": "Актуализиране до {{version}}",
-    "upToDate": "Актуална версия",
     "downloading": "Изтегля се… {{progress}}%",
     "installing": "Инсталиране…",
     "updateFailed": "Неуспешна актуализация",

@@ -33,7 +33,6 @@
     "debug": "Fejlfinding",
     "about": "Om",
     "dictionary": "Dictionary",
-    "currentModel": "Aktuel model",
     "updateAvailable": "Opdatering tilgængelig",
     "updating": "Opdaterer…",
     "recording": "Optagelse",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter er opdateret",
         "auto": "Opdateringer søges automatisk",
         "manual": "Automatisk søgning er slået fra",
-        "install": "Opdater og genstart"
+        "install": "Opdater og genstart",
+        "lastChecked": "Sidst tjekket {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Tjekker for opdateringer…",
-    "updateTo": "Opdater til {{version}}",
-    "upToDate": "Opdateret",
     "downloading": "Downloader… {{progress}}%",
     "installing": "Installerer…",
     "updateFailed": "Opdatering mislykkedes",

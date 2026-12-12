@@ -16,20 +16,15 @@ interface UpdateCheckerProps {
 const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
   const { t } = useTranslation();
   const {
-    isChecking,
     updateAvailable,
     newVersion,
     isInstalling,
     downloadProgress,
-    showUpToDate,
     showPortableUpdateDialog,
     portableInstallerUrl,
   } = useUpdateStore();
-  const {
-    check: checkForUpdates,
-    install,
-    closePortableDialog,
-  } = useUpdateStore.getState();
+  const { check: checkForUpdates, closePortableDialog } =
+    useUpdateStore.getState();
 
   const { settings, isLoading, updateChecksLocked } = useSettings();
   // Wait for the lock state too (null = not loaded yet), otherwise the first
@@ -114,32 +109,6 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     checkForUpdates({ manual: true });
   };
 
-  const installUpdate = () => {
-    if (!updateChecksEnabled) return;
-    return install();
-  };
-
-  // Update status functions
-  const getUpdateStatusText = () => {
-    if (isInstalling) return installStatusText(downloadProgress);
-    if (isChecking) return t("footer.checkingUpdates");
-    if (showUpToDate) return t("footer.upToDate");
-    if (updateAvailable) return t("footer.updateTo", { version: newVersion });
-    return t("footer.checkForUpdates");
-  };
-
-  const getUpdateStatusAction = () => {
-    if (!updateChecksEnabled) return undefined;
-    if (updateAvailable && !isInstalling) return installUpdate;
-    if (!isChecking && !isInstalling && !updateAvailable)
-      return handleManualUpdateCheck;
-    return undefined;
-  };
-
-  const isUpdateDisabled = !updateChecksEnabled || isChecking || isInstalling;
-  const isUpdateClickable =
-    !isUpdateDisabled && (updateAvailable || (!isChecking && !showUpToDate));
-
   // When no installer could be resolved for this target there is nothing to open,
   // so the dialog says "browse" and the button only closes it.
   const hasDirectInstaller = portableInstallerUrl !== PORTABLE_RELEASES_URL;
@@ -182,37 +151,21 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
           </div>
         </div>
       )}
-      <div className={`flex items-center gap-3 ${className}`}>
-        {isUpdateClickable ? (
-          <button
-            onClick={getUpdateStatusAction()}
-            disabled={isUpdateDisabled}
-            className={`transition-colors disabled:opacity-50 tabular-nums ${
-              updateAvailable
-                ? "text-accent hover:text-text font-medium"
-                : "text-ink-2 hover:text-text"
-            }`}
-          >
-            {getUpdateStatusText()}
-          </button>
-        ) : (
+      {/* Only an install in progress shows here. Checking lives in the app
+          menu, the menu bar menu and About; an offer shows in the sidebar. */}
+      {isInstalling && (
+        <div className={`flex items-center gap-3 ${className}`}>
           <span className="text-ink-2 tabular-nums">
-            {getUpdateStatusText()}
+            {installStatusText(downloadProgress)}
           </span>
-        )}
-
-        {isInstalling && downloadProgress > 0 && downloadProgress < 100 && (
-          <ProgressBar
-            progress={[
-              {
-                id: "update",
-                percentage: downloadProgress,
-              },
-            ]}
-            size="large"
-          />
-        )}
-      </div>
+          {downloadProgress > 0 && downloadProgress < 100 && (
+            <ProgressBar
+              progress={[{ id: "update", percentage: downloadProgress }]}
+              size="large"
+            />
+          )}
+        </div>
+      )}
     </>
   );
 };

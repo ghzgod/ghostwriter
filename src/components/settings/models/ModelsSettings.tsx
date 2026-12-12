@@ -239,7 +239,7 @@ export const ModelsSettings: React.FC = () => {
               separatorBefore: true,
               label: (
                 <span className="flex items-center gap-2">
-                  <Plus className="size-3.5 text-text2" aria-hidden="true" />
+                  <Plus className="size-4 text-text2" aria-hidden="true" />
                   {t("settings.models.addScoreLanguage")}
                 </span>
               ),
@@ -283,7 +283,7 @@ export const ModelsSettings: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute start-2 top-1/2 size-3.5 -translate-y-1/2 text-muted"
+              className="pointer-events-none absolute start-2 top-1/2 size-4 -translate-y-1/2 text-muted"
               aria-hidden="true"
             />
             <Input
@@ -304,7 +304,7 @@ export const ModelsSettings: React.FC = () => {
             title={t("hfLink.addAction")}
             className="grid size-6 flex-none cursor-pointer place-items-center rounded-[5px] border border-edge bg-canvas text-text hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent"
           >
-            <Link2 className="size-3.5" strokeWidth={1.75} aria-hidden="true" />
+            <Link2 className="size-4" strokeWidth={1.75} aria-hidden="true" />
           </button>
           {CAPABILITY_KEYS.map((c) => {
             const { Icon } = CAPABILITIES[c];
@@ -316,7 +316,7 @@ export const ModelsSettings: React.FC = () => {
                 onClick={() => setFilters({ ...filters, [c]: !filters[c] })}
                 className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-[5px] border px-2 text-sm focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent ${filters[c] ? "border-accent bg-accent text-on-accent" : "border-edge bg-canvas text-text hover:bg-hover"}`}
               >
-                <Icon className="size-3.5" aria-hidden="true" />
+                <Icon className="size-4" aria-hidden="true" />
                 {t(`modelTable.tags.${c}`)}
               </button>
             );

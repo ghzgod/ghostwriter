@@ -1,5 +1,6 @@
 import React, { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { X } from "lucide-react";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import {
   getLanguage,
@@ -13,20 +14,7 @@ import { LanguageFlag } from "./LanguageFlag";
 
 /** Spoken-language picker pieces shared by onboarding's Welcome and the Preferred Languages setting. */
 
-const RemoveIcon = () => (
-  <svg
-    width="10"
-    height="10"
-    viewBox="0 0 10 10"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="1.6"
-    strokeLinecap="round"
-    aria-hidden="true"
-  >
-    <path d="M2 2l6 6M8 2L2 8" />
-  </svg>
-);
+const RemoveIcon = () => <X size={16} strokeWidth={2} aria-hidden="true" />;
 
 interface LanguageChipProps {
   code: string;
@@ -69,7 +57,7 @@ export const LanguageChip: React.FC<LanguageChipProps> = ({
         className={`group ${soft} cursor-pointer ps-2.5 pe-1.5 transition-colors hover:bg-line`}
       >
         {name}
-        <span className="grid size-[14px] place-items-center text-ink-3 transition-colors group-hover:text-text">
+        <span className="grid size-4 place-items-center text-ink-3 transition-colors group-hover:text-text">
           <RemoveIcon />
         </span>
       </button>

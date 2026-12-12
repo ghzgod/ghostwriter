@@ -402,6 +402,7 @@ settings.about.softwareUpdate.failed
 settings.about.softwareUpdate.upToDate
 settings.about.softwareUpdate.auto
 settings.about.softwareUpdate.manual
+settings.about.softwareUpdate.lastChecked
 settings.dictionary.numbers.largeWords
 settings.dictionary.numbers.coverage
 settings.dictionary.numbers.spellOutUpTo

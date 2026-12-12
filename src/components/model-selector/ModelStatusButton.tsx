@@ -56,16 +56,18 @@ const ModelStatusButton: React.FC<ModelStatusButtonProps> = ({
       onClick={onClick}
       aria-haspopup="menu"
       aria-expanded={isDropdownOpen}
-      className={`flex w-full max-w-full items-center gap-2 hover:text-text transition-colors ${className}`}
+      className={`flex h-4 w-full max-w-full items-center gap-2 hover:text-text transition-colors ${className}`}
       title={t("modelSelector.statusTitle", {
         status: t(`modelSelector.status.${status}`),
       })}
     >
-      <span className="min-w-0 flex-1 line-clamp-2 break-words text-start">
+      <StatusDot status={status} />
+      {/* One line, so the sidebar's bottom band is the footer's height. */}
+      <span className="min-w-0 flex-1 truncate text-start" title={displayText}>
         {displayText}
       </span>
       <svg
-        className="size-3 flex-none"
+        className="size-4 flex-none"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"

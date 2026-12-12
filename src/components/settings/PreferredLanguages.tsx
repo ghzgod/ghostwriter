@@ -17,8 +17,8 @@ export type Picker = ReturnType<typeof useLanguagePicker>;
 
 const PlusIcon = () => (
   <svg
-    width="12"
-    height="12"
+    width="16"
+    height="16"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -32,8 +32,8 @@ const PlusIcon = () => (
 
 const SearchIcon = () => (
   <svg
-    width="14"
-    height="14"
+    width="16"
+    height="16"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
