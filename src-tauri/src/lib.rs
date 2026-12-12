@@ -138,8 +138,9 @@ pub(crate) fn show_main_window(app: &AppHandle) {
         }
         #[cfg(target_os = "macos")]
         {
-            if let Err(e) = app.set_activation_policy(tauri::ActivationPolicy::Regular) {
-                log::error!("Failed to set activation policy to Regular: {}", e);
+            match app.set_activation_policy(tauri::ActivationPolicy::Regular) {
+                Ok(()) => log::info!("Dock icon shown: settings window opened"),
+                Err(e) => log::error!("Failed to set activation policy to Regular: {}", e),
             }
         }
         return;
@@ -991,7 +992,7 @@ pub fn run(cli_args: CliArgs) {
             LogBuilder::new()
                 .level(log::LevelFilter::Trace) // Set to most verbose level globally
                 .max_file_size(500_000)
-                .rotation_strategy(RotationStrategy::KeepOne)
+                .rotation_strategy(RotationStrategy::KeepSome(4))
                 .clear_targets()
                 .targets([
                     // Console output respects RUST_LOG environment variable. In
@@ -1312,8 +1313,9 @@ pub fn run(cli_args: CliArgs) {
                         let res = window
                             .app_handle()
                             .set_activation_policy(tauri::ActivationPolicy::Accessory);
-                        if let Err(e) = res {
-                            log::error!("Failed to set activation policy: {}", e);
+                        match res {
+                            Ok(()) => log::info!("Dock icon hidden: settings window closed"),
+                            Err(e) => log::error!("Failed to set activation policy: {}", e),
                         }
                     }
                     // No tray: keep the dock icon visible so the user can reopen

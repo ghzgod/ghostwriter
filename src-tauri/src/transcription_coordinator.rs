@@ -11,7 +11,12 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
 
-const DEBOUNCE: Duration = Duration::from_millis(30);
+/// A second press of a physical key this soon after the last one is the key
+/// bouncing or repeating, not the user. A bouncing Option key was seen to send
+/// a whole release and press about 40 ms after the press that stopped a
+/// dictation, which then started a new one; a deliberate press, release and
+/// press takes well over 150 ms.
+const DEBOUNCE: Duration = Duration::from_millis(150);
 /// How long a key-up is held back so a synthesized X11 auto-repeat press can
 /// cancel it. Only Linux needs it; elsewhere a release is handled at once.
 const LINUX_RELEASE_GRACE: Duration = Duration::from_millis(50);
@@ -1332,6 +1337,29 @@ mod tests {
             "keyboard repeat inside DEBOUNCE must be debounced"
         );
         assert_eq!(state.stage, Stage::Recording(BINDING.to_string()));
+    }
+
+    /// A key that bounces after the press that stops a dictation (a release
+    /// and a press some 40 ms later) does not start a new one when the
+    /// pipeline drains.
+    #[test]
+    fn a_bounce_after_the_stopping_press_starts_nothing() {
+        let mut state = CoordinatorState::new();
+        let t0 = Instant::now();
+
+        assert!(matches!(
+            state.on_input(toggle_input(false), t0),
+            Some(Effect::Start { .. })
+        ));
+        assert!(matches!(
+            state.on_input(toggle_input(false), t0 + Duration::from_millis(5000)),
+            Some(Effect::Stop { .. })
+        ));
+        assert!(state
+            .on_input(toggle_input(false), t0 + Duration::from_millis(5040))
+            .is_none());
+        assert!(state.on_processing_finished().is_none());
+        assert_eq!(state.stage, Stage::Idle);
     }
 
     /// If the start effect fails to begin recording (e.g. microphone access
