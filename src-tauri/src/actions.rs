@@ -1449,9 +1449,10 @@ mod tests {
 
     use super::{cleanup_notice_code, cleanup_skipped_notice};
     use super::{
-        complete_unless_cancelled, is_blank_transcription, non_blank_post_processed_text,
-        post_process_transcription, resolve_cleanup, should_dismiss, should_use_streaming_overlay,
-        LatencyTrace, PostProcessOutcome, ProcessedTranscription, TranscribeAction,
+        complete_unless_cancelled, is_blank_transcription, is_single_word,
+        non_blank_post_processed_text, post_process_transcription, resolve_cleanup, should_dismiss,
+        should_use_streaming_overlay, LatencyTrace, PostProcessOutcome, ProcessedTranscription,
+        TranscribeAction,
     };
     use crate::cleanup::{strip_invisible_chars, strip_think_block};
     use crate::notices::NoticeCode;
