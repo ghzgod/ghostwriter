@@ -330,6 +330,18 @@ fn is_blank_transcription(transcription: &str) -> bool {
     transcription.trim().is_empty()
 }
 
+/// One word ("continue", "yes") gives Proofreading nothing to fix, so it is
+/// pasted as heard. Chinese, Japanese and Thai write a whole sentence without
+/// spaces, so a run in one of them is still proofread.
+fn is_single_word(transcription: &str) -> bool {
+    let mut words = transcription.split_whitespace();
+    words.next().is_some()
+        && words.next().is_none()
+        && !transcription
+            .chars()
+            .any(crate::audio_toolkit::chunking::is_unspaced)
+}
+
 fn non_blank_post_processed_text(text: String) -> Option<String> {
     if is_blank_transcription(&text) {
         warn!(
@@ -385,6 +397,10 @@ async fn post_process_transcription(
 ) -> PostProcessOutcome {
     if is_blank_transcription(transcription) {
         debug!("Cleanup skipped because the transcription is empty");
+        return PostProcessOutcome::Skipped;
+    }
+    if is_single_word(transcription) {
+        debug!("Cleanup skipped for a one-word transcription");
         return PostProcessOutcome::Skipped;
     }
     if settings.cleanup_runs_on == crate::settings::CleanupRunsOn::BuiltIn
@@ -967,9 +983,12 @@ impl ShortcutAction for TranscribeAction {
                             let transcription = resolved.text;
                             word_changes.extend(resolved.word_changes);
 
-                            // The low power tier skips AI cleanup of short
-                            // dictations; rule-based cleanup already ran.
+                            // One word skips AI cleanup (checked here so the
+                            // overlay never shows it working), and the low
+                            // power tier skips it for short dictations;
+                            // rule-based cleanup already ran.
                             let post_process = post_process
+                                && !is_single_word(&transcription)
                                 && !crate::helpers::saver::skip_ai_cleanup(
                                     power_tier,
                                     &transcription,
@@ -1520,14 +1539,14 @@ mod tests {
         let mut settings = own_server_settings("http://127.0.0.1:1");
         settings.cleanup_server_model.clear();
         assert_eq!(
-            run_post_process(&settings, "hello"),
+            run_post_process(&settings, "hello there"),
             PostProcessOutcome::Failed
         );
 
         let mut settings = own_server_settings("");
         settings.cleanup_server_model = "m".to_string();
         assert_eq!(
-            run_post_process(&settings, "hello"),
+            run_post_process(&settings, "hello there"),
             PostProcessOutcome::Failed
         );
     }
@@ -1536,7 +1555,7 @@ mod tests {
     fn a_post_processing_reply_is_done() {
         let url = serve_once(r#"{"choices":[{"message":{"content":"polished"}}]}"#);
         assert_eq!(
-            run_post_process(&own_server_settings(&url), "hello"),
+            run_post_process(&own_server_settings(&url), "hello there"),
             PostProcessOutcome::Done("polished".to_string())
         );
     }
@@ -1545,7 +1564,7 @@ mod tests {
     fn a_post_processing_reply_with_no_content_failed() {
         let url = serve_once(r#"{"choices":[]}"#);
         assert_eq!(
-            run_post_process(&own_server_settings(&url), "hello"),
+            run_post_process(&own_server_settings(&url), "hello there"),
             PostProcessOutcome::Failed
         );
     }
@@ -1555,7 +1574,7 @@ mod tests {
         let mut settings = get_default_settings();
         settings.post_process_enabled = true;
         assert_eq!(
-            run_post_process(&settings, "hello"),
+            run_post_process(&settings, "hello there"),
             PostProcessOutcome::Failed
         );
     }
@@ -1661,6 +1680,28 @@ mod tests {
         assert!(!transcribe.cleans(&settings));
         settings.post_process_enabled = true;
         assert!(transcribe.cleans(&settings));
+    }
+
+    #[test]
+    fn one_word_skips_proofreading() {
+        // A server that can't answer: anything that reaches it fails.
+        let settings = own_server_settings("http://127.0.0.1:1");
+        for word in ["continue", " Continue. ", "yes\n"] {
+            assert!(is_single_word(word), "{word:?}");
+            assert_eq!(
+                run_post_process(&settings, word),
+                PostProcessOutcome::Skipped
+            );
+        }
+        for text in [
+            "continue please",
+            "",
+            "  ",
+            "今日はいい天気ですね",
+            "สวัสดีครับ",
+        ] {
+            assert!(!is_single_word(text), "{text:?}");
+        }
     }
 
     #[test]
