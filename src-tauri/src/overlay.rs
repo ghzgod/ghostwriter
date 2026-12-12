@@ -756,6 +756,7 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
                     watch_overlay_moves(&window);
                 }
                 panel.hide();
+                log_system_events();
             }
             Err(e) => {
                 log::error!("Failed to create recording overlay panel: {}", e);
@@ -775,26 +776,99 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
 /// https://github.com/ahkohd/tauri-nspanel/pull/139
 #[cfg(target_os = "macos")]
 fn prevent_activation(window: &tauri::webview::WebviewWindow) {
-    use objc2::{msg_send, sel};
-    let applied = with_ns_window(window, |ns_window| {
-        let selector = sel!(_setPreventsActivation:);
-        // SAFETY: called on the main thread during setup with the live panel;
-        // the private method is only sent after the panel says it has it, and
-        // it takes one BOOL and returns nothing.
-        unsafe {
-            let responds: bool = msg_send![ns_window, respondsToSelector: selector];
-            if responds {
-                let _: () = msg_send![ns_window, _setPreventsActivation: true];
-            }
-            responds
-        }
-    });
-    match applied {
+    match with_ns_window(window, send_prevents_activation) {
         Some(true) => log::debug!("overlay: panel set to never activate the app"),
         Some(false) => log::warn!(
             "overlay: AppKit has no _setPreventsActivation:, the pill may not show over full-screen apps"
         ),
         None => log::error!("Failed to reach the overlay panel"),
+    }
+}
+
+/// Logs the system events suspected of shutting the panel out of full-screen
+/// Spaces (sleep, wake, a display change, a Space change), so the log shows
+/// what came before the first "covered" line. Registered once, for the life
+/// of the app.
+#[cfg(target_os = "macos")]
+fn log_system_events() {
+    use block2::RcBlock;
+    use objc2_app_kit::{
+        NSApplicationDidChangeScreenParametersNotification, NSWorkspace,
+        NSWorkspaceActiveSpaceDidChangeNotification, NSWorkspaceDidWakeNotification,
+        NSWorkspaceWillSleepNotification,
+    };
+    use objc2_foundation::{NSNotification, NSNotificationCenter, NSNotificationName};
+    use std::ptr::NonNull;
+
+    let workspace = NSWorkspace::sharedWorkspace().notificationCenter();
+    let default = NSNotificationCenter::defaultCenter();
+    // SAFETY: AppKit's notification names are immutable statics.
+    let events: [(
+        &NSNotificationCenter,
+        &NSNotificationName,
+        &'static str,
+        bool,
+    ); 4] = unsafe {
+        [
+            (
+                &*workspace,
+                NSWorkspaceWillSleepNotification,
+                "Mac going to sleep",
+                true,
+            ),
+            (
+                &*workspace,
+                NSWorkspaceDidWakeNotification,
+                "Mac woke",
+                true,
+            ),
+            (
+                &*default,
+                NSApplicationDidChangeScreenParametersNotification,
+                "displays changed",
+                true,
+            ),
+            (
+                &*workspace,
+                NSWorkspaceActiveSpaceDidChangeNotification,
+                "Space changed",
+                false,
+            ),
+        ]
+    };
+    for (center, name, what, info) in events {
+        let block = RcBlock::new(move |_: NonNull<NSNotification>| {
+            if info {
+                log::info!("system: {what}");
+            } else {
+                log::debug!("system: {what}");
+            }
+        });
+        // SAFETY: the block only logs, and with no queue it runs on the thread
+        // that posts, which AppKit's own notifications do on the main thread.
+        let token = unsafe {
+            center.addObserverForName_object_queue_usingBlock(Some(name), None, None, &block)
+        };
+        // The observers live as long as the app.
+        std::mem::forget(token);
+    }
+}
+
+/// Sends the private `_setPreventsActivation:` (see `prevent_activation`);
+/// false when AppKit lacks it.
+#[cfg(target_os = "macos")]
+fn send_prevents_activation(ns_window: &objc2_app_kit::NSWindow) -> bool {
+    use objc2::{msg_send, sel};
+    let selector = sel!(_setPreventsActivation:);
+    // SAFETY: called on the main thread with the live panel; the private
+    // method is only sent after the panel says it has it, and it takes one
+    // BOOL and returns nothing.
+    unsafe {
+        let responds: bool = msg_send![ns_window, respondsToSelector: selector];
+        if responds {
+            let _: () = msg_send![ns_window, _setPreventsActivation: true];
+        }
+        responds
     }
 }
 
@@ -960,7 +1034,12 @@ pub fn edit_with_key(app_handle: &AppHandle, key: &str) {
         let main_handle = handle.clone();
         let _ = run_on_main_wait(&handle, Some(Duration::from_millis(300)), move || {
             if let Some(window) = main_handle.get_webview_window("recording_overlay") {
-                with_ns_window(&window, |ns_window| ns_window.makeKeyWindow());
+                with_ns_window(&window, |ns_window| {
+                    if !ns_window.isKeyWindow() {
+                        log::info!("overlay: panel took the keyboard for an arrow-key edit");
+                    }
+                    ns_window.makeKeyWindow();
+                });
             }
         });
         let _ = handle.emit_to("recording_overlay", "overlay-edit-key", key);
@@ -984,7 +1063,7 @@ fn resign_key_on_main(app_handle: &AppHandle) -> bool {
         if was_visible {
             ns_window.orderFrontRegardless();
         }
-        log::debug!("overlay: panel resigned key, keyboard returned to the frontmost app");
+        log::info!("overlay: panel resigned key, keyboard returned to the frontmost app");
         true
     })
     .unwrap_or(false)
@@ -1152,6 +1231,9 @@ fn check_panel_visibility(
             *last = now;
             if now == PanelVisibility::Occluded {
                 explain_covered_panel(ns_window, session);
+                if !ns_window.isOnActiveSpace() {
+                    rejoin_active_space(ns_window, session);
+                }
             }
         }
         if now == PanelVisibility::OrderedOut {
@@ -1187,6 +1269,43 @@ fn explain_covered_panel(ns_window: &objc2_app_kit::NSWindow, session: u64) {
         screen.map(|s| (s.origin.x, s.origin.y, s.size.width, s.size.height)),
         policy,
         front,
+    );
+}
+
+/// The panel is shut out of the Space in front (a full-screen app's) although
+/// its settings allow every Space. What causes that is not known yet, so each
+/// step is logged with its result: first the panel's Space settings and its
+/// never-activate tag are sent again; if it is still out and Ghostwriter has
+/// no Dock icon, it is shown once under the Prohibited policy, the way
+/// tauri-nspanel builds it. Runs once per change, never in a loop.
+#[cfg(target_os = "macos")]
+fn rejoin_active_space(ns_window: &objc2_app_kit::NSWindow, session: u64) {
+    use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy, NSWindowCollectionBehavior};
+    let behavior = ns_window.collectionBehavior();
+    ns_window.setCollectionBehavior(NSWindowCollectionBehavior::Default);
+    ns_window.setCollectionBehavior(behavior);
+    send_prevents_activation(ns_window);
+    ns_window.orderFrontRegardless();
+    let rejoined = ns_window.isOnActiveSpace();
+    log::info!(
+        "overlay watchdog: Space settings sent again (session {session}): on_active_space={rejoined}"
+    );
+    if rejoined {
+        return;
+    }
+    let Some(mtm) = objc2::MainThreadMarker::new() else {
+        return;
+    };
+    let app = NSApplication::sharedApplication(mtm);
+    if app.activationPolicy() != NSApplicationActivationPolicy::Accessory {
+        return;
+    }
+    app.setActivationPolicy(NSApplicationActivationPolicy::Prohibited);
+    ns_window.orderFrontRegardless();
+    app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
+    log::info!(
+        "overlay watchdog: shown under Prohibited (session {session}): on_active_space={}",
+        ns_window.isOnActiveSpace()
     );
 }
 
