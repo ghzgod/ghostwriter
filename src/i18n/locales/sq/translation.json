@@ -1,0 +1,1643 @@
+{
+  "tray": {
+    "settings": "Cilësimet…",
+    "checkUpdates": "Kontrollo për përditësime…",
+    "copyLastTranscript": "Kopjo diktimin e fundit",
+    "unloadModel": "Hiq modelin nga memoria",
+    "model": "Modeli",
+    "quit": "Mbyll Ghostwriter",
+    "cancel": "Anulo",
+    "secureInputWarning": "⚠ Shkurtoret janë bllokuar nga Secure Input",
+    "language": "Gjuha",
+    "autoLanguage": "Automatike",
+    "otherLanguages": "Gjuhë të tjera",
+    "updateTo": "Përditëso në {{version}}",
+    "downloadingUpdate": "Po shkarkohet përditësimi…"
+  },
+  "splash": {
+    "wordsWritten": "Fjalë të shkruara",
+    "timeSaved": "Kohë e kursyer në shkrim",
+    "version": "Versioni",
+    "timeHoursMinutes": "{{hours}} orë {{minutes}} min",
+    "timeHours": "{{hours}} orë",
+    "timeMinutes": "{{minutes}} min",
+    "underMinute": "Më pak se një minutë"
+  },
+  "sidebar": {
+    "home": "Kreu i Ghostwriter",
+    "general": "Të përgjithshme",
+    "models": "Modelet",
+    "postProcessing": "Korrektim",
+    "history": "Historiku",
+    "files": "Transkripto skedarë",
+    "debug": "Debug",
+    "about": "Rreth",
+    "dictionary": "Fjalori",
+    "currentModel": "Modeli aktual",
+    "updateAvailable": "Ka përditësim",
+    "updating": "Po përditësohet…",
+    "recording": "Regjistrim",
+    "typing": "Shkrim",
+    "appearance": "Pamja",
+    "beta": "Beta"
+  },
+  "onboarding": {
+    "customModelDescription": "Nuk mbështetet zyrtarisht",
+    "migration": {
+      "title": "Modelet e tua kanë nevojë për përditësim",
+      "description": "Ghostwriter tani përdor një lloj më të ri modeli. Shkarko versionin e ri që të vazhdosh të transkriptosh. Versionet e vjetra do të hiqen.",
+      "replaces": "Zëvendëson {{name}}",
+      "oldFormat": "Format i vjetër",
+      "failed": "Shkarkimi dështoi",
+      "retry": "Provo përsëri",
+      "chooseAnother": "Zgjidh një model tjetër",
+      "download": "Shkarko modelet ({{size}})",
+      "continue": "Vazhdo"
+    },
+    "models": {
+      "small": {
+        "name": "Whisper Small",
+        "description": "I shpejtë dhe mjaft i saktë."
+      },
+      "medium": {
+        "name": "Whisper Medium",
+        "description": "Saktësi e mirë, shpejtësi mesatare"
+      },
+      "turbo": {
+        "name": "Whisper Turbo",
+        "description": "Saktësi dhe shpejtësi e balancuar."
+      },
+      "large": {
+        "name": "Whisper Large",
+        "description": "Saktësi e mirë, por i ngadaltë."
+      },
+      "breeze-asr": {
+        "name": "Breeze ASR",
+        "description": "I optimizuar për mandarinën e Tajvanit. Mbështet ndërrimin e kodit gjuhësor."
+      }
+    },
+    "errors": {
+      "selectModel": "Zgjedhja e modelit dështoi"
+    },
+    "permissions": {
+      "microphone": {
+        "name": "Mikrofoni",
+        "why": "Që Ghostwriter të të dëgjojë. Zëri kthehet në tekst në këtë kompjuter dhe nuk ngarkohet kurrë."
+      },
+      "accessibility": {
+        "name": "Qasshmëria",
+        "why": "Që shkurtorja jote të punojë në çdo aplikacion dhe Ghostwriter të shkruajë tekstin aty ku ke kursorin."
+      },
+      "errors": {
+        "checkFailed": "Kontrolli i lejeve dështoi. Provo përsëri.",
+        "requestFailed": "Kërkesa për leje dështoi. Provo përsëri."
+      },
+      "titleMac": "Dy leje dhe je gati",
+      "titleWindows": "Një leje dhe je gati",
+      "subtitleMac": "macOS pyet para se një aplikacion të dëgjojë ose të shkruajë.",
+      "subtitleWindows": "Windows pyet para se një aplikacion të dëgjojë.",
+      "allow": "Lejo",
+      "openSettings": "Hap cilësimet",
+      "allowed": "Lejuar",
+      "waiting": "Në pritje",
+      "turnOnMac": "Aktivizo Ghostwriter te Cilësimet e sistemit, pastaj kthehu këtu.",
+      "turnOnWindows": "Aktivizo qasjen te mikrofoni te Cilësimet e Windows, pastaj kthehu këtu.",
+      "hintBoth": "Lejo të dyja për të vazhduar",
+      "hintMicrophone": "Lejo mikrofonin për të vazhduar",
+      "welcomeBack": "Mirë se u ktheve. Vazhdojmë aty ku e lamë.",
+      "relaunch": "Shkurtorja nuk përgjigjet pas kësaj? <relaunch>Rinis Ghostwriter</relaunch> dhe do të kthehesh pikërisht këtu."
+    },
+    "shell": {
+      "back": "Mbrapa",
+      "continue": "Vazhdo",
+      "progress": "Hapi {{step}} nga {{count}}"
+    },
+    "welcome": {
+      "title": "Fol në vend që të shkruash, në çdo aplikacion",
+      "subtitle": "Zgjidh gjuhët në të cilat do të diktosh",
+      "languagesLabel": "Gjuhët",
+      "noMatch": "Asnjë gjuhë nuk përputhet me “{{query}}”. Modelet e Ghostwriter mbulojnë rreth 100 gjuhë; më shumë ka te cilësimet.",
+      "appLanguage": "Gjuha e aplikacionit",
+      "menusIn": "Menutë në <b>{{language}}</b>",
+      "chinese": {
+        "question": "Flet {{languages}}. Cilat shkronja duhet të shkruajë Ghostwriter?",
+        "label": "Shkronjat kineze",
+        "zh-Hans": "E thjeshtuar",
+        "zh-Hant": "Tajvan",
+        "zh-HK": "Hong Kong"
+      },
+      "hint": {
+        "pickOne": "Zgjidh të paktën një gjuhë",
+        "weak_one": "{{languages}}: asnjë model nuk e dëgjon mirë ende",
+        "weak_other": "{{languages}}: asnjë model nuk i dëgjon mirë ende"
+      }
+    },
+    "download": {
+      "checking": "Po kontrollohet shkarkimi…",
+      "ready": "{{name}} është gati",
+      "failed": "Shkarkimi u ndal",
+      "downloading": "Po shkarkohet {{name}}",
+      "progress": "{{done}} nga {{total}}",
+      "progressLeft": "{{done}} nga {{total}}, edhe {{time}}",
+      "checkingName": "Po kontrollohet {{name}}",
+      "checkingDetail": "Po sigurohemi që shkarkimi është i plotë",
+      "stopped": "{{name}} nuk po shkarkohet më",
+      "retryDetail": "Riprovimi vazhdon aty ku u ndal",
+      "retryDownload": "Provo shkarkimin përsëri",
+      "cardProgress": "Po shkarkohet {{percent}}%, {{done}} nga {{total}}",
+      "timeLeft": "edhe {{time}}",
+      "speedLeft": "{{speed}}, edhe {{time}}"
+    },
+    "model": {
+      "title": "Zgjidh një model të të folurit",
+      "subtitle": "Modeli i të folurit e kthen zërin tënd në tekst, pikërisht në këtë kompjuter",
+      "label": "Modeli i të folurit",
+      "lines": {
+        "recommended": "Ekuilibri më i mirë mes shpejtësisë dhe saktësisë për gjuhët e tua",
+        "faster": "Më i shpejtë, me disa gabime më shumë",
+        "accurate": "Më pak gabime, por më i ngadaltë"
+      },
+      "shorts": {
+        "recommended": "Ekuilibri më i mirë për ty",
+        "faster": "Më i shpejtë, disa gabime më shumë",
+        "accurate": "Më pak gabime, por më i ngadaltë"
+      },
+      "model": "Modeli",
+      "showAll": "Shfaq të {{count}} modelet",
+      "download": "Shkarko {{size}}",
+      "downloadInstead": "Shkarko {{size}} në vend të tij",
+      "pauses": "{{name}} ndalon në {{percent}}%",
+      "resumeLater": "Zgjidhe përsëri që të vazhdojë aty ku u ndal",
+      "hint": "Shkarkohet ndërsa përfundon konfigurimin"
+    },
+    "demo": {
+      "title": "Fol në çdo aplikacion, me një shkurtore",
+      "hold": "<0>Kliko aty ku do të shkruaje.</0> <1>Mbaj shkurtoren dhe fol.</1> <2>Lëshoje dhe fjalët e tua shfaqen.</2>",
+      "tap": "<0>Kliko aty ku do të shkruaje.</0> <1>Prek shkurtoren dhe fol.</1> <2>Preke përsëri dhe fjalët e tua shfaqen.</2>",
+      "apps": {
+        "messages": "Mesazhet",
+        "notes": "Shënimet"
+      },
+      "chat": "Po vjen sonte prapë?",
+      "noteTitle": "Planet për fundjavën",
+      "screenLabel": "Një laptop: dikush klikon te një aplikacion, shtyp shkurtoren dhe flet, dhe fjalët shfaqen aty ku klikoi.",
+      "change": "Ndrysho",
+      "yourShortcut": "Shkurtorja jote është",
+      "pressKeys": "Shtyp tastet e reja",
+      "addKey": "Tani shto një tast",
+      "cancel": "Anulo",
+      "tryIt": "Provoje vetë"
+    },
+    "try": {
+      "title": "Provoje!",
+      "subtitle": "Ghostwriter është në qoshe që të të ndihmojë gjatë provës",
+      "noteLabel": "Shënim",
+      "placeholder": "Shënim i ri",
+      "hold": "Mbaj <keys/> dhe fol.",
+      "tapNext": "Tani prek <keys/> një herë, pastaj fol.",
+      "letGo": "Lëshoje <keys/> kur të mbarosh.",
+      "tapAgain": "Prek <keys/> përsëri kur të mbarosh.",
+      "watch": "Shiko shënimin.",
+      "changeKeys": "Ndrysho shkurtoren, {{keys}}",
+      "doneHold": "Të lumtë! Kjo ishte mbajtja.",
+      "doneHoldNext": "Tani, mënyra pa duar.",
+      "doneTap": "Bravo! Kjo ishte prekja.",
+      "doneTapNext": "Tani provo t'i mbash ndërsa flet.",
+      "giveFive": "E more! Më jep pesë",
+      "highFive": "Pesë",
+      "slowLine": "{{name}} deshi {{wait}} në këtë kompjuter. <faster>Provo një model më të shpejtë</faster>",
+      "nothingTyped": "Hmm, nuk u shkrua asgjë.",
+      "nothingTypedSub": "Kliko së pari te shënimi, pastaj provo përsëri.",
+      "silent": "Nuk dëgjova asgjë.",
+      "silentSub": "Ky mikrofon nuk dha zë. Provo një tjetër:",
+      "noWords": "Nuk kapa asnjë fjalë.",
+      "noWordsSub": "Provo përsëri dhe thuaj një fjali të plotë.",
+      "finish": "Përfundo",
+      "skip": "Kapërce",
+      "seconds": "{{value}}s"
+    },
+    "done": {
+      "title": "Je gati",
+      "subMac": "Ghostwriter tani është te shiriti i menusë. Mbaj ose prek <keys/> në çdo aplikacion që të flasësh.",
+      "subTray": "Ghostwriter tani është te tabaka e sistemit. Mbaj ose prek <keys/> në çdo aplikacion që të flasësh.",
+      "hint": "Mund t'i ndryshosh më vonë te Cilësimet",
+      "highFiveLabel": "Pesë",
+      "finish": "U krye",
+      "panel": {
+        "name": "Ghostwriter",
+        "ready": "Gati",
+        "languages": "Gjuhët",
+        "model": "Modeli i të folurit",
+        "shortcut": "Shkurtorja",
+        "changeLanguages": "Ndrysho gjuhët, {{languages}}",
+        "changeModel": "Ndrysho modelin e të folurit, {{model}}"
+      }
+    }
+  },
+  "modelTable": {
+    "tags": {
+      "preview": "Pamje e drejtpërdrejtë",
+      "previewTitle": "Shfaq fjalët e tua te Ghost Bar ndërsa flet, pastaj i shkruan kur ndalon",
+      "translate": "Përkthen",
+      "translateTitle": "Mund ta kthejë atë që thua në tekst anglisht. Aktivizoje te cilësimet"
+    },
+    "rubric": {
+      "gradeTitle": "Saktësia e {{language}}: {{grade}}",
+      "accuracyTitle": "Saktësia e {{language}}",
+      "overallTitle": "Saktësia në gjuhët e tua: {{grade}}",
+      "overall": "Saktësia në gjuhët e tua",
+      "meaning": {
+        "A": "Shumë pak gabime: fjalët e tua zakonisht dalin siç i the",
+        "B": "Disa gabime: pritet të korrigjosh një fjalë këtu e andej",
+        "C": "Gabime të shpeshta: disa detaje mund të humbasin",
+        "D": "Shumë gabime: pritet të kontrollosh dhe korrigjosh çfarë shkruan",
+        "F": "Shpesh i paqartë: pjesa më e madhe e asaj që thua mund të dalë gabim"
+      },
+      "unsupported": "Ky model nuk e kupton {{language}}, ndaj nuk mund ta shkruajë",
+      "unrated": "Ky model e kupton {{language}}, por ende nuk kemi matur sa mirë",
+      "speedTitle": "Shpejtësia: {{speed}}",
+      "speedName": {
+        "0": "Shumë i ngadaltë",
+        "1": "I ngadaltë",
+        "2": "Mesatar",
+        "3": "I shpejtë",
+        "4": "Shumë i shpejtë"
+      },
+      "speedMeaning": {
+        "0": "Fjalët e tua shfaqen pas një pritjeje të gjatë",
+        "1": "Fjalët e tua shfaqen pas një pritjeje",
+        "2": "Fjalët e tua shfaqen pas një pritjeje të shkurtër",
+        "3": "Fjalët e tua shfaqen pothuajse menjëherë",
+        "4": "Fjalët e tua shfaqen menjëherë"
+      },
+      "speedPreview": "{{meaning}}, me pamje të drejtpërdrejtë ndërsa flet",
+      "untimed": "Ende nuk e kemi matur sa i shpejtë është"
+    },
+    "roles": {
+      "recommended": "I rekomanduar",
+      "faster": "Më i shpejtë",
+      "accurate": "Më i saktë",
+      "fromAll": "Nga të gjithë modelet"
+    },
+    "speed": "Shpejtësia",
+    "size": "Madhësia",
+    "accuracy": "Saktësia",
+    "search": "Kërko modele",
+    "allLabel": "Modelet e të folurit",
+    "noMatch": "Asgjë nuk përputhet me “{{query}}”. Provo një gjuhë ose një familje si Whisper ose Parakeet",
+    "noFilterMatch": "Asnjë model nuk përputhet me këto filtra",
+    "missingLanguage": "Mungon një gjuhë",
+    "allLanguages": "Të gjitha",
+    "downloadingLine": "Po shkarkohet {{percent}}% nga {{total}}",
+    "customLine": "Shtuar nga dosja e modeleve të tua",
+    "legacyLine": "Një shkarkim më i vjetër"
+  },
+  "languagePicker": {
+    "search": "Kërko gjuhë",
+    "addAnother": "Shto një tjetër",
+    "addLanguage": "Shto një gjuhë",
+    "remove": "Hiq {{language}}",
+    "alreadyAdded_one": "{{languages}} është shtuar tashmë.",
+    "alreadyAdded_other": "{{languages}} janë shtuar tashmë."
+  },
+  "modelSelector": {
+    "custom": "I personalizuar",
+    "streaming": "Streaming",
+    "active": "Aktiv",
+    "noModelsAvailable": "Nuk ka modele",
+    "verifying": "Po verifikohet {{modelName}}…",
+    "verifyingGeneric": "Po verifikohet…",
+    "downloading": "Po shkarkohet {{percentage}}%",
+    "downloadingMultiple": "Po shkarkohen {{count}} modele…",
+    "modelReady": "Modeli është gati",
+    "loading": "Po ngarkohet {{modelName}}…",
+    "loadingGeneric": "Po ngarkohet…",
+    "modelError": "Gabim modeli",
+    "modelUnloaded": "Modeli u shkarkua nga memoria",
+    "noModelDownloadRequired": "Nuk ka model, duhet shkarkuar",
+    "noModel": "Nuk ka model",
+    "statusTitle": "Gjendja e modelit: {{status}}",
+    "status": {
+      "ready": "Gati",
+      "loading": "Po ngarkohet",
+      "downloading": "Po shkarkohet",
+      "verifying": "Po verifikohet",
+      "error": "Gabim",
+      "unloaded": "Nuk është ngarkuar",
+      "none": "Nuk ka model"
+    },
+    "downloadSpeed": "{{speed}} MB/s",
+    "lockedWhileTranscribing": "Mund të ndërrosh modelin kur Historiku të përfundojë transkriptimin."
+  },
+  "settings": {
+    "modelSettings": {
+      "title": "Cilësimet e {{model}}"
+    },
+    "general": {
+      "title": "Të përgjithshme",
+      "speechModel": "Modeli i të folurit",
+      "shortcut": {
+        "title": "Shkurtoret e Ghostwriter",
+        "description": "Cakto shkurtore tastiere që nisin regjistrimin e të folurit në tekst",
+        "loading": "Po ngarkohen shkurtoret…",
+        "none": "Nuk është caktuar asnjë shkurtore",
+        "notFound": "Shkurtorja nuk u gjet",
+        "pressKeys": "Shtyp tastet…",
+        "notSet": "Nuk është caktuar",
+        "bindings": {
+          "transcribe": {
+            "name": "Shkurtorja e diktimit",
+            "description": "Mbaje shtypur për të folur, ose trokit një herë për të vazhduar dëgjimin"
+          },
+          "cancel": {
+            "name": "Shkurtorja e anulimit",
+            "description": "E ndalon një diktim dhe e hedh tej"
+          }
+        },
+        "errors": {
+          "set": "Shkurtorja nuk u caktua: {{error}}"
+        }
+      },
+      "language": {
+        "title": "Gjuha e diktimit",
+        "description": "Zgjidh gjuhën për njohjen e të folurit. Auto e përcakton gjuhën automatikisht, ndërsa zgjedhja e një gjuhe të caktuar mund ta përmirësojë saktësinë për atë gjuhë.",
+        "searchPlaceholder": "Kërko gjuhë…",
+        "noResults": "Nuk u gjet asnjë gjuhë",
+        "auto": "Auto",
+        "autoUnavailable": {
+          "title": "Auto nuk është i disponueshëm",
+          "oneLanguage": "Vetëm një nga gjuhët e tua punon me këtë model",
+          "undetectable": "Nuk disponohet me {{languages}}",
+          "noMatch": "Asnjë nga gjuhët e tua nuk punon me këtë model"
+        },
+        "detectorMissingTitle": "Auto ka nevojë për një shkarkim të veçantë",
+        "detectorMissing": "Ky model nuk mund të dallojë cilën gjuhë po flet. Auto ka nevojë për një detektor të vogël gjuhe për ta kuptuar",
+        "stopDetectorDownload": "Ndalo shkarkimin e detektorit të gjuhës"
+      },
+      "preferredLanguages": {
+        "title": "Gjuhët që flet",
+        "description": "Gjuhët që flet. Ghostwriter i përdor për të rekomanduar modele.",
+        "noMatch": "Asnjë gjuhë nuk përputhet me “{{query}}”",
+        "weak": "Ende asnjë model nuk e njeh mirë {{languages}}.",
+        "unsupported": "{{model}} nuk mund ta transkriptojë këtë. Zgjidh një model për të te faqja Modelet.",
+        "unsupportedPicked": "{{model}} nuk mund të transkriptojë {{languages}}."
+      },
+      "shortcutActivation": {
+        "title": "Si funksionon shkurtorja",
+        "description": "Si nis dhe ndalon shkurtorja e diktimit",
+        "options": {
+          "holdOrToggle": "Mbaje ose trokit",
+          "pushToTalk": "Mbaje për të folur",
+          "toggle": "Trokit për të nisur dhe ndalur"
+        },
+        "descriptions": {
+          "hold_or_toggle": "Mbaje shtypur për të regjistruar ose trokit për të ndërruar",
+          "push_to_talk": "Regjistron për sa kohë e mban shtypur shkurtoren",
+          "toggle": "Trokit shkurtoren për të nisur regjistrimin, trokit përsëri për ta ndalur"
+        }
+      },
+      "keepClipboardCopy": {
+        "label": "Mbaj një kopje në clipboard",
+        "description": "E lë tekstin në clipboard pas ngjitjes"
+      },
+      "speech": "Të folurit",
+      "shortcutsHeading": "Shkurtoret",
+      "powerSaving": {
+        "heading": "Energjia",
+        "title": "Kursimi i energjisë",
+        "description": "Bën më pak punë në sfond, që diktimi të harxhojë më pak bateri, pa ngadalësuar ngjitjen. Me bateri, pamja e drejtpërdrejtë përditësohet më rrallë dhe mikrofoni nuk mbahet hapur mes diktimeve. Kur karikimi është 20% ose më pak, ose kur {{saver}} është ndezur, pamja e drejtpërdrejtë ndalon, Korrektimi nuk ngrohet paraprakisht dhe diktimet nën 15 fjalë e anashkalojnë Korrektimin. Gjithmonë kursen energji edhe kur është i lidhur me rrymë.",
+        "options": {
+          "auto": "Automatik",
+          "always": "Gjithmonë",
+          "off": "Joaktiv"
+        },
+        "status": {
+          "pluggedIn": "I lidhur me rrymë",
+          "onBattery": "Me bateri",
+          "saving": "Me bateri, po kursehet energji",
+          "low": "Bateria është e ulët, po kursehet më shumë"
+        },
+        "saver": {
+          "macos": "Modaliteti i energjisë së ulët",
+          "windows": "Kursyesi i energjisë",
+          "linux": "Kursyesi i energjisë"
+        }
+      },
+      "appIcon": {
+        "title": "Ikona e aplikacionit",
+        "descriptions": {
+          "mac": "Ngjyra e ikonës së Ghostwriter këtu dhe në Dock. Finder e mban ikonën gri.",
+          "other": "Ngjyra e ikonës së Ghostwriter në këtë dritare."
+        },
+        "custom": "Ngjyrë e personalizuar",
+        "options": {
+          "graphite": "Grafit",
+          "blue": "Blu",
+          "black": "E zezë",
+          "midnight": "Mesnatë",
+          "forest": "Pyll",
+          "plum": "Kumbull",
+          "paper": "Letër"
+        }
+      }
+    },
+    "models": {
+      "title": "Modelet",
+      "changeLanguages": "Ndrysho gjuhët",
+      "sections": {
+        "yours": "Në këtë kompjuter",
+        "fits": "Për gjuhët e tua",
+        "untested": "Të patestuara"
+      },
+      "untestedNote": "Të patestuara me Ghostwriter. Mund të jenë më të ngadalta ose të bëjnë më shumë gabime.",
+      "listNote": "Saktësia tregon sa pak gabime bën, ndërsa shpejtësia sa shpejt transkripton. Pikët janë nga 10, nga regjistrime provë në gjuhën te Pikët për. E gjelbër është 8 ose më shumë, portokalli 4 deri në 7.9, e kuqe nën 4.",
+      "untestedHidden_one": "{{count}} model tjetër nuk është përshtatur për diktim. Kërko për ta gjetur.",
+      "untestedHidden_other": "{{count}} modele të tjera nuk janë përshtatur për diktim. Kërko për të gjetur një.",
+      "emptyYours": "Ende nuk është shkarkuar asnjë model.",
+      "showMore": "Shfaq edhe {{count}}",
+      "showFewer": "Shfaq më pak",
+      "download": "Shkarko dhe përdor",
+      "downloadingThenUse": "{{percent}}% e {{total}}, pastaj kalon",
+      "loading": "Po ngarkohet…",
+      "deleteAsk": "Të fshihet {{name}}? Çlirohen {{size}}.",
+      "deleteAskActive": "Të fshihet {{name}}? Ghostwriter nuk mund të transkriptojë derisa të zgjedhësh një tjetër.",
+      "cancel": "Anulo",
+      "deleteModel": "Fshi {{name}}",
+      "cancelDownload": "Ndalo shkarkimin e {{name}}",
+      "retiredNotice": {
+        "title": "Modelet e vjetra nuk punojnë më me Ghostwriter",
+        "description": "Zënë {{size}} në kompjuterin tënd.",
+        "delete": "Fshi modelet",
+        "deleteFailed": "Disa modele të vjetra nuk u fshinë dot. Shiko ditarin për detaje."
+      },
+      "rescan": {
+        "label": "Skano përsëri",
+        "tooltip": "Skano përsëri për modele të shtuara në dosjen e modeleve ose në cache-in e Hugging Face jashtë Ghostwriter"
+      },
+      "inUse": "Në përdorim",
+      "use": "Përdor",
+      "downloadAction": "Shkarko",
+      "downloadFailed": "Shkarkimi u ndal. Kontrollo lidhjen dhe provo përsëri.",
+      "retry": "Provo përsëri",
+      "notRated": "Pa vlerësim",
+      "deleteAction": "Fshi",
+      "moreActions": "Më shumë veprime për {{name}}",
+      "scoresFor": "Pikët për",
+      "scoresForDescription": "Saktësia dhe shpejtësia vijnë nga regjistrime provë të bëra në këtë rajon, ndaj thekset e tjera mund të kenë pikë të ndryshme.",
+      "addScoreLanguage": "Shto gjuhë",
+      "onThisComputer": "Në këtë kompjuter",
+      "recommended": "Të rekomanduara për ty",
+      "allModels": "Të gjitha modelet",
+      "allCount_one": "Të gjitha: {{count}} model",
+      "allCount_other": "Të gjitha: {{count}} modele",
+      "allCaption": "Shkarko ose hiq çdo model",
+      "back": "Mbrapa",
+      "descriptor": {
+        "pick": "Më i miri për {{language}}",
+        "faster": "I vogël dhe i shpejtë",
+        "accurate": "Më i sakti",
+        "live": "Fjalë të drejtpërdrejta ndërsa flet",
+        "languages": "{{n}} gjuhë"
+      },
+      "huggingFace": "Shkarkimet e modeleve"
+    },
+    "languages": {
+      "title": "Gjuhët"
+    },
+    "sound": {
+      "title": "Tingulli",
+      "microphone": {
+        "title": "Mikrofoni",
+        "description": "Zgjidh pajisjen e preferuar të mikrofonit",
+        "placeholder": "Zgjidh mikrofonin…",
+        "loading": "Po ngarkohet…",
+        "input": "Hyrja"
+      },
+      "channel": {
+        "title": "Kanali hyrës",
+        "description": "Zgjidh nga cili kanal hyrës të regjistrohet. Përdore nëse ndërfaqja jote audio ka disa hyrje.",
+        "average": "Mesatare e të gjitha kanaleve",
+        "channel": "Kanali {{n}}"
+      },
+      "audioFeedback": {
+        "label": "Tingujt e nisjes dhe ndalimit",
+        "description": "Luaj një tingull kur regjistrimi nis dhe ndalon"
+      },
+      "outputDevice": {
+        "title": "Pajisja e daljes",
+        "description": "Zgjidh pajisjen e preferuar të daljes audio për tingujt e njoftimit",
+        "placeholder": "Zgjidh pajisjen e daljes…",
+        "loading": "Po ngarkohet…"
+      },
+      "volume": {
+        "title": "Volumi",
+        "description": "Rregullo volumin e tingujve të njoftimit"
+      },
+      "packs": {
+        "marimba": "Marimba",
+        "pop": "Pop",
+        "chime": "Zile",
+        "ghost": "Fantazmë",
+        "wood": "Dru",
+        "glass": "Qelq",
+        "tick": "Tik",
+        "custom": "Personalizuar",
+        "off": "Joaktiv"
+      },
+      "play": "Luaj",
+      "soundsTitle": "Tingujt"
+    },
+    "advanced": {
+      "groups": {
+        "app": "Aplikacioni"
+      },
+      "lazyStreamClose": {
+        "label": "Mbaje mikrofonin hapur mes diktimeve",
+        "description": "Nis më shpejt, por pika portokalli e mikrofonit mbetet ndezur 30 sekonda pas çdo diktimi"
+      },
+      "silence": {
+        "cancelWhenNothingHeard": {
+          "label": "Anulo nëse nuk dëgjohet asgjë",
+          "description": "Nëse e ndalon një diktim pa folur fare, ai anulohet në vend që të transkriptohet."
+        },
+        "stopWhenSilent": {
+          "label": "Ndalo kur ka heshtje",
+          "description": "E anulon një diktim kur nuk ke thënë asgjë qysh nga fillimi."
+        },
+        "timeout": {
+          "label": "Koha e heshtjes",
+          "description": "Sa pritet që të fillosh të flasësh para anulimit.",
+          "seconds": "{{seconds}} s",
+          "minutes": "{{minutes}} min",
+          "minutesSeconds": "{{minutes}} min {{seconds}} s"
+        }
+      },
+      "airpodsMode": {
+        "label": "Modaliteti AirPods",
+        "description": "I zhvendos AirPods te ky Mac kur diktoni, edhe nëse iPhone po luan audio"
+      },
+      "acceleration": {
+        "transcribe": {
+          "title": "Përshpejtimi",
+          "description": "Zgjedh çipin që ekzekuton modelin e të folurit"
+        },
+        "gpuDevice": {
+          "auto": "Automatik"
+        }
+      },
+      "autostart": {
+        "label": "Hape pas hyrjes",
+        "description": "Nise Ghostwriter automatikisht kur hyn në kompjuter."
+      },
+      "showTrayIcon": {
+        "label": "Shfaq në shiritin e menysë",
+        "description": "Shfaq ikonën e Ghostwriter në tabakanë e sistemit."
+      },
+      "closeWindowAction": {
+        "label": "Kur e mbyll dritaren",
+        "description": "Ghostwriter e dëgjon shkurtoren tënde vetëm kur është duke punuar.",
+        "options": {
+          "keepRunningMenuBar": "Vazhdo të punosh në shiritin e menysë",
+          "keepRunningTray": "Vazhdo të punosh në tabakanë e sistemit",
+          "quit": "Dil nga Ghostwriter"
+        }
+      },
+      "overlay": {
+        "style": {
+          "title": "Ghost Bar",
+          "description": "Zgjidh si duket Ghost Bar ndërsa flet: Asnjë e fsheh, Minimal tregon një shirit kompakt, Live tregon transkriptimin në kohë reale ndërsa flet (vetëm për modelet me transmetim, kërko shenjën Streaming te zgjedhësi i modeleve). Në Linux rekomandohet Asnjë.",
+          "options": {
+            "none": "Asnjë",
+            "minimal": "Minimal",
+            "live": "Live"
+          }
+        },
+        "position": {
+          "title": "Pozicioni i Ghost Bar",
+          "description": "Ku shfaqet Ghost Bar në ekran gjatë regjistrimit dhe transkriptimit.",
+          "options": {
+            "bottom": "Poshtë",
+            "top": "Lart",
+            "notch": "Notch"
+          }
+        },
+        "color": {
+          "title": "Ngjyra e Ghost Bar",
+          "description": "Sfondi i Ghost Bar. Teksti bëhet i errët mbi ngjyrat e çelura.",
+          "custom": "Ngjyrë e personalizuar",
+          "options": {
+            "graphite": "Grafit",
+            "black": "E zezë",
+            "midnight": "Mesnatë",
+            "forest": "Pyll",
+            "plum": "Kumbull",
+            "paper": "Letër"
+          }
+        },
+        "opacity": {
+          "title": "Tejdukshmëria e Ghost Bar",
+          "description": "Sa nga ekrani duket përmes Ghost Bar."
+        }
+      },
+      "pasteMethod": {
+        "title": "Si futet teksti",
+        "description": "Ngjitja është më e shpejta. Shtypja funksionon në aplikacione që bllokojnë ngjitjen.",
+        "options": {
+          "clipboard": "Ngjit",
+          "clipboardCtrlShiftV": "Clipboard (Ctrl+Shift+V)",
+          "clipboardShiftInsert": "Clipboard (Shift+Insert)",
+          "direct": "Shtype",
+          "none": "Mos fut tekst",
+          "externalScript": "Ekzekuto një skript"
+        },
+        "externalScriptPlaceholder": "/path/to/your/script.sh"
+      },
+      "typingTool": {
+        "title": "Mjeti i shtypjes",
+        "description": "Zgjidh cilin mjet shtypjeje të Linux të përdoret për metodën e ngjitjes direkte. Auto zbulon automatikisht mjetin më të mirë të disponueshëm për sistemin tënd.",
+        "options": {
+          "auto": "Auto (e rekomanduar)"
+        }
+      },
+      "autoSubmit": {
+        "title": "Dërgo pas diktimit",
+        "description": "Shtyp një tast pas ngjitjes, për të dërguar një mesazh në bisedë",
+        "options": {
+          "off": "Joaktiv",
+          "enter": "Return",
+          "cmdEnter": "⌘ Return",
+          "superEnter": "Super+Enter",
+          "ctrlEnter": "⌃ Return",
+          "enterOther": "Enter",
+          "ctrlEnterOther": "Ctrl+Enter"
+        }
+      },
+      "translateToEnglish": {
+        "label": "Përkthe në anglisht",
+        "description": "Përkthen automatikisht të folurit nga gjuhë të tjera në anglisht gjatë transkriptimit."
+      },
+      "modelUnload": {
+        "title": "Mbaje modelin të ngarkuar",
+        "description": "Nëse mbahet i ngarkuar, nis më shpejt por përdor më shumë memorie",
+        "options": {
+          "never": "Gjithmonë",
+          "immediately": "Vetëm gjatë diktimit",
+          "sec15": "Për 15 sekonda (Debug)",
+          "forMinutes_one": "Për {{count}} minutë",
+          "forMinutes_other": "Për {{count}} minuta",
+          "forHours_one": "Për {{count}} orë",
+          "forHours_other": "Për {{count}} orë"
+        }
+      },
+      "voiceActivityDetection": {
+        "title": "Kapërce heshtjen",
+        "description": "I lë pauzat jashtë para transkriptimit"
+      },
+      "longFormChunking": {
+        "title": "Ndaj regjistrimet e gjata",
+        "description": "I pret regjistrimet e gjata te pauzat, që saktësia të mbetet e lartë"
+      },
+      "languageDetection": {
+        "title": "Kufizo njohjen te gjuhët e mia",
+        "description": "Pengon që një fjali e shkurtër ose me theks të shkruhet në gjuhën e gabuar",
+        "downloadHint": "Aktivizimi shkarkon një detektor të vogël gjuhe",
+        "downloadingHint": "Po shkarkohet detektori i gjuhës. Çaktivizoje për ta anuluar"
+      },
+      "vadBackend": {
+        "title": "Metoda e njohjes së heshtjes",
+        "description": "Kalo te Standard nëse fjalët priten",
+        "options": {
+          "silero": "Standard",
+          "earshot": "Shpejt"
+        }
+      },
+      "fillerWordRemoval": {
+        "title": "Hiq fjalët plotësuese",
+        "description": "Heq fjalët plotësuese si “ëë” dhe fjalët e përsëritura, edhe kur Korrektimi është joaktiv"
+      },
+      "restartRemoval": {
+        "title": "Hiq rinisjet",
+        "description": "Heq fjalët që i ke ndërprerë dhe i ke thënë përsëri: “if I didn’t, if I wouldn’t be” bëhet “if I wouldn’t be”. Vetëm për anglishten.",
+        "off": "Joaktiv",
+        "careful": "Rinisjet e qarta",
+        "thorough": "Të gjitha rinisjet"
+      },
+      "chineseScript": {
+        "title": "Shkrimi kinez",
+        "description": "I shkruan transkriptimet e mandarinishtes dhe kantonezes me karaktere të thjeshtuara, ose me karaktere tradicionale siç shkruhen në Tajvan ose Hong Kong. Gjuhët e tjera nuk preken.",
+        "options": {
+          "asTranscribed": "Siç u transkriptua",
+          "simplified": "I thjeshtuar",
+          "traditionalTw": "Tradicional (Tajvan)",
+          "traditionalHk": "Tradicional (Hong Kong)"
+        }
+      }
+    },
+    "postProcessing": {
+      "hotkey": {
+        "title": "Shkurtorja"
+      },
+      "api": {
+        "title": "API",
+        "provider": {
+          "title": "Ofruesi",
+          "description": "Zgjidh një ofrues të pajtueshëm me OpenAI ose me Anthropic."
+        },
+        "apiFormat": {
+          "title": "Formati API",
+          "description": "Formati i kërkesës që pret endpoint-i yt i personalizuar.",
+          "options": {
+            "openai": "Të pajtueshme me OpenAI (Chat Completions)",
+            "anthropic": "Anthropic Messages"
+          }
+        },
+        "appleIntelligence": {
+          "unavailable": "Apple Intelligence nuk është i disponueshëm në këtë pajisje. Kërkon një Mac me Apple Silicon me macOS Tahoe (26.0) ose më të ri dhe Apple Intelligence të aktivizuar te Cilësimet e Sistemit."
+        },
+        "baseUrl": {
+          "title": "URL bazë",
+          "description": "URL bazë e API për ofruesin e zgjedhur. Mund të ndryshohet vetëm te ofruesi i personalizuar.",
+          "placeholder": "https://api.openai.com/v1",
+          "placeholderAnthropic": "https://api.anthropic.com/v1"
+        },
+        "apiKey": {
+          "title": "Çelësi API",
+          "description": "Çelësi API për ofruesin e zgjedhur.",
+          "placeholder": "sk-..."
+        },
+        "model": {
+          "title": "Modeli",
+          "descriptionCustom": "Jep identifikuesin e modelit që pret endpoint-i yt i personalizuar.",
+          "descriptionDefault": "Zgjidh një model që ofron ofruesi i zgjedhur.",
+          "placeholderWithOptions": "Kërko ose zgjidh një model",
+          "placeholderNoOptions": "Shkruaj emrin e një modeli",
+          "refreshModels": "Rifresko modelet"
+        }
+      },
+      "prompts": {
+        "title": "Udhëzimi",
+        "selectedPrompt": {
+          "title": "Udhëzimi i zgjedhur",
+          "description": "Zgjidh një shabllon për përmirësimin e transkriptimeve ose krijo një të ri. Përdor ${output} brenda tekstit të udhëzimit për t’iu referuar transkriptimit të kapur."
+        },
+        "noPrompts": "Nuk ka udhëzime",
+        "selectPrompt": "Zgjidh një udhëzim",
+        "createNew": "Krijo udhëzim të ri",
+        "promptLabel": "Emri i udhëzimit",
+        "promptLabelPlaceholder": "Shkruaj emrin e udhëzimit",
+        "promptInstructions": "Teksti i udhëzimit",
+        "promptInstructionsPlaceholder": "Shkruaj udhëzimet që do të ekzekutohen pas transkriptimit. Shembull: Përmirëso gramatikën dhe qartësinë e tekstit vijues: ${output}",
+        "promptTip": "Këshillë: Përdor <code>${output}</code> për të futur tekstin e transkriptuar në udhëzimin tënd.",
+        "updatePrompt": "Përditëso udhëzimin",
+        "deletePrompt": "Fshi udhëzimin",
+        "createPrompt": "Krijo udhëzimin",
+        "cancel": "Anulo",
+        "selectToEdit": "Zgjidh një udhëzim më sipër për të parë dhe ndryshuar detajet e tij.",
+        "createFirst": "Kliko “Krijo udhëzim të ri” më sipër për të krijuar udhëzimin e parë të pasprocesimit."
+      }
+    },
+    "cleanup": {
+      "enable": {
+        "label": "Përdor Korrektimin",
+        "description": "Heq fjalët plotësuese, zbaton korrigjime si “e premte, jo, e hënë” dhe rregullon pikësimin dhe numrat"
+      },
+      "runsOn": {
+        "label": "Ekzekuto Korrektimin në",
+        "built_in": "Ky kompjuter",
+        "own_server": "Serveri yt",
+        "provider": "Shërbim në internet"
+      },
+      "power": {
+        "label": "Burimi i energjisë",
+        "description": "Korrektimi anashkalohet te burimi tjetër i energjisë dhe diktimi yt ngjitet siç u tha",
+        "any": "Çdo burim energjie",
+        "plugged_in": "Vetëm i lidhur me rrymë",
+        "battery": "Vetëm me bateri"
+      },
+      "test": {
+        "label": "Provo Korrektimin",
+        "description": "Ekzekuton Korrektimin mbi tekstin më poshtë me këto cilësime",
+        "run": "Provo",
+        "running": "Po provohet",
+        "passed": "Kaloi",
+        "failed": "Dështoi",
+        "got": "Mora: “{{text}}” për {{seconds}} s",
+        "sent": "Dërguar: “{{text}}”",
+        "inputLabel": "Teksti për dërgim",
+        "reset": "Rivendos",
+        "sample": "ëm pra takimi takimi është të premten jo prit të hënën në orën tre",
+        "reason": {
+          "noModel": "Nuk është shkarkuar asnjë model korrektimi",
+          "downloading": "Modeli ende po shkarkohet, {{percent}}% e gatshme",
+          "engineFailed": "Motori i Korrektimit nuk u nis",
+          "noText": "Modeli nuk ktheu tekst",
+          "timedOut": "Korrektimit i mbaroi koha",
+          "requestFailed": "Serveri ktheu një gabim"
+        }
+      },
+      "models": {
+        "title": "Modelet e korrektimit",
+        "note": "Saktësia krahason daljen e çdo modeli me një redaktim të kujdesshëm me dorë, ndërsa shpejtësia tregon sa shpejt redakton një diktim tipik. Pikët janë nga 10. E gjelbër është 8 ose më shumë, portokalli 4 deri në 7.9, e kuqe nën 4.",
+        "downloadFailed": "Shkarkimi u ndal. Kontrollo lidhjen dhe provo përsëri.",
+        "partial": "{{size}}, {{percent}}% e shkarkuar",
+        "accuracyTip": "{{percent}}% e fjalëve ndryshojnë nga një redaktim i kujdesshëm me dorë",
+        "speedTip": "{{seconds}} s për të redaktuar 30 fjalë"
+      },
+      "service": {
+        "title": "Shërbimi",
+        "provider": "Ofruesi",
+        "sent": "Gjithçka që dikton dërgohet te {{name}} për Korrektim.",
+        "sentCustom": "Gjithçka që dikton dërgohet te adresa e mësipërme për Korrektim.",
+        "keyPlaceholder": "Ngjit çelësin tënd"
+      },
+      "server": {
+        "title": "Serveri",
+        "keyPlaceholder": "Opsionale",
+        "sent": "Gjithçka që dikton dërgohet te ky server për Korrektim."
+      },
+      "address": "Adresa",
+      "speaks": "Formati API",
+      "format": {
+        "openai": "OpenAI",
+        "anthropic": "Anthropic"
+      },
+      "apiKey": "Çelësi API",
+      "showKey": "Shfaq çelësin",
+      "hideKey": "Fshih çelësin",
+      "model": "Modeli",
+      "modelPlaceholder": "Shkruaj emrin e një modeli",
+      "refresh": "Rifresko modelet",
+      "prompt": {
+        "title": "Udhëzimet e korrektimit",
+        "saved": "Udhëzimet e ruajtura",
+        "new": "I ri",
+        "newPlaceholder": "Udhëzime të reja",
+        "name": "Emri",
+        "text": "Udhëzimet",
+        "textPlaceholder": "Trego korrektuesit si ta redaktojë diktimin tënd",
+        "tip": "Vendos ${output} aty ku duhet të shkojë diktimi yt",
+        "builtInPlaceholder": "Përdoren udhëzimet e integruara derisa të shkruash të tuat",
+        "useBuiltIn": "Përdor të integruarat",
+        "save": "Ruaj",
+        "deleteAsk": "Të fshihet {{name}}?"
+      },
+      "fail": {
+        "title": "Nëse Korrektimi është i ngadaltë ose dështon",
+        "waitUpTo": "Pritja maksimale",
+        "seconds_one": "{{count}} sekondë",
+        "seconds_other": "{{count}} sekonda",
+        "dynamicWait": "Pritje dinamike",
+        "dynamicWaitDescription": "Lejon deri në dyfishin e pritjes maksimale kur CPU është e zënë",
+        "whatToType": "Nëse mbaron koha",
+        "type_uncleaned": "Shtyp tekstin origjinal",
+        "type_nothing": "Mos shtyp asgjë"
+      },
+      "download": {
+        "title": "Të shkarkohet një model korrektimi?",
+        "body": "Korrektimi funksionon në këtë kompjuter dhe ka nevojë për një model. {{name}} është {{size}}."
+      }
+    },
+    "history": {
+      "title": "Historiku",
+      "recordings": "Regjistrimet",
+      "loading": "Po ngarkohet historiku…",
+      "empty": "Ende asnjë diktim.",
+      "copyToClipboard": "Kopjo transkriptimin në clipboard",
+      "copyError": "Transkriptimi nuk u kopjua në clipboard.",
+      "save": "Vëri yll për ta mbajtur derisa ta fshish",
+      "unsave": "Me yll, prandaj mbetet derisa ta fshish. Kliko për ta hequr yllin.",
+      "delete": "Fshi hyrjen",
+      "deleteError": "Hyrja nuk u fshi. Provo përsëri.",
+      "retranscribe": "Transkripto përsëri",
+      "cancelTranscription": "Anulo transkriptimin",
+      "transcribing": "Po transkriptohet…",
+      "transcriptionFailed": "Transkriptimi dështoi. Zgjidh Transkripto përsëri për të provuar sërish.",
+      "transcriptionFailedNoAudio": "Transkriptimi dështoi dhe nuk u ruajt asnjë regjistrim.",
+      "noAudioDetected": "Nuk u zbulua audio",
+      "nothingHeard": "Nuk u dëgjua asgjë e njohshme",
+      "mediaFiles": "Audio dhe video",
+      "fileUnsupported": "Nuk u lexua dot audio nga {{name}}.",
+      "transcribeFailed": "Transkriptimi dështoi. Provo përsëri.",
+      "waiting": "Në pritje të transkriptimit",
+      "transcribingPercent": "Po transkriptohet, {{percent}}%",
+      "readingFile": "Po lexohet skedari…",
+      "showMore": "Shfaq më shumë",
+      "showLess": "Shfaq më pak",
+      "dropTitle": "Lëshoje për ta transkriptuar",
+      "dropDescription": "Do të shfaqet te Transkripto skedarët.",
+      "play": "Luaj",
+      "storage": "Hapësira ruajtëse",
+      "recordingRetention": {
+        "title": "Mbaj regjistrimet",
+        "description": "Regjistrimet janë të enkriptuara në disk dhe fshihen përgjithmonë kur hiqen. Joaktiv i fshin ato (ato me yll mbeten) dhe e mban audion vetëm në memorie.",
+        "off": "Joaktiv (audio nuk ruhet kurrë)"
+      },
+      "fixedWordTitle": "Zëvendësuar nga fjalori yt. Zhbëje te faqja Fjalor",
+      "fixedNoteBefore": "Fjalët me pika u zëvendësuan nga fjalori yt. Zhbëji te ",
+      "fixedNoteLink": "faqja Fjalor",
+      "fixedNoteAfter": ".",
+      "searchPlaceholder": "Kërko diktime",
+      "noMatches": "Asnjë diktim nuk përputhet me “{{query}}”",
+      "recordingsDescription": "Dosja ku ruhen regjistrimet e diktimeve të tua",
+      "showRecordingsLabel": "Shfaq regjistrimet në Finder"
+    },
+    "files": {
+      "title": "Transkripto skedarë",
+      "dropTitle": "Lësho këtu skedarë audio ose video",
+      "chooseFiles": "Zgjidh skedarë",
+      "formats": "MP3, WAV, M4A, MP4 dhe më shumë",
+      "recent": "Skedarët e fundit",
+      "footnote": "Diktimet qëndrojnë derisa t’i fshish.",
+      "percent": "{{percent}}%",
+      "percentUnderMinute": "{{percent}}%, më pak se një minutë e mbetur",
+      "percentLeft": "{{percent}}%, rreth {{minutes}} min të mbetura",
+      "words_one": "{{count}} fjalë",
+      "words_other": "{{count}} fjalë",
+      "failed": "Ky skedar nuk u transkriptua.",
+      "retry": "Provo përsëri",
+      "export": "Eksporto si tekst",
+      "exportTxt": "Tekst",
+      "exportMd": "Markdown",
+      "exportFailed": "Ky transkriptim nuk u eksportua",
+      "durationSeconds": "{{count}} s",
+      "durationMinutes": "{{count}} min"
+    },
+    "debug": {
+      "title": "Debug",
+      "logDirectory": {
+        "title": "Regjistrat",
+        "description": "Skedarë diagnostikimi",
+        "showLabel": "Shfaq regjistrat në Finder"
+      },
+      "logLevel": {
+        "title": "Niveli i regjistrit",
+        "description": "Cakto sa të detajuar është regjistrimi"
+      },
+      "liveLogs": {
+        "title": "Regjistrat drejtpërdrejt",
+        "description": "Transmeton regjistrat e aplikacionit në kohë reale për të diagnostikuar probleme pa hapur skedarin e regjistrit. Shfaqen vetëm regjistrat e prodhuar ndërsa ky panel është i hapur; respekton cilësimin Niveli i regjistrit më sipër.",
+        "live": "Drejtpërdrejt",
+        "paused": "Në pauzë",
+        "pause": "Pauzë",
+        "resume": "Vazhdo",
+        "copied": "U kopjua",
+        "lineCount_one": "{{count}} rresht",
+        "lineCount_other": "{{count}} rreshta",
+        "empty": "Ende pa rreshta regjistri."
+      },
+      "updateChecks": {
+        "title": "Kontrollo për përditësime",
+        "description": "Kërkon versione të reja kur hapet Ghostwriter dhe çdo disa orë, vetëm kur e kërkon ti (manuale), ose aspak (kurrë).",
+        "automatic": "Automatike",
+        "manual": "Manuale",
+        "never": "Kurrë",
+        "lockedDescription": "Çaktivizuar nga konfigurimi i sistemit (GHOSTWRITER_DISABLE_UPDATER)"
+      },
+      "whatsNewPreview": {
+        "title": "Pamje paraprake e të resë",
+        "description": "Hap shënimin e fundit të versionit të përfshirë pa e shënuar si të parë",
+        "button": "Shfaq"
+      },
+      "onboardingPreview": {
+        "title": "Pamje paraprake e fillimit",
+        "description": "Shiko ekranet e fillimit pa ndryshuar lejet, modelet ose gjendjen e përfundimit",
+        "exitButton": "Dil nga pamja paraprake",
+        "choose": "Zgjidh",
+        "screens": {
+          "welcome": "Mirë se vjen",
+          "permissions": "Lejet",
+          "model": "Modeli",
+          "demo": "Demo",
+          "try": "Provoje",
+          "done": "Gati"
+        }
+      },
+      "onboardingRun": {
+        "title": "Nis fillimin",
+        "description": "Kalo përmes fillimit realisht që nga fillimi: kërkon leje, shkarkon modele dhe ruan zgjedhjet e tua",
+        "button": "Nis"
+      },
+      "modelMigration": {
+        "title": "Përditëso modelet e vjetra",
+        "description": "Zëvendëson modelet me format të vjetër me versionet e tyre aktuale",
+        "button": "Përditëso"
+      },
+      "soundTheme": {
+        "label": "Tema e tingujve",
+        "description": "Zgjidh një temë tingujsh për fillimin dhe ndalimin e regjistrimit"
+      },
+      "wordCorrectionThreshold": {
+        "title": "Pragu i korrigjimit të fjalëve",
+        "description": "Sa afër duhet të jetë një fjalë e dëgjuar me një nga fjalët e tua para se të zëvendësohet. Më i ulët do të thotë më i rreptë."
+      },
+      "historyRetention": {
+        "title": "Ruaj diktimet",
+        "placeholder": "Zgjidh sa kohë të ruhen…",
+        "off": "Joaktiv (mos i ruaj diktimet)",
+        "forever": "Përgjithmonë",
+        "last": "Të fundit {{count}}",
+        "day1": "1 ditë",
+        "week1": "1 javë",
+        "weeks2": "2 javë",
+        "month1": "1 muaj",
+        "months3": "3 muaj",
+        "year1": "1 vit"
+      },
+      "clamshellMicrophone": {
+        "title": "Mikrofoni me kapak të mbyllur",
+        "description": "Mikrofoni që përdoret kur kapaku i laptopit është i mbyllur"
+      },
+      "muteWhileRecording": {
+        "label": "Hesht audion tjetër gjatë regjistrimit",
+        "description": "Hesht audion e sistemit gjatë regjistrimit"
+      },
+      "pauseMediaWhileRecording": {
+        "label": "Ndalo median gjatë regjistrimit",
+        "description": "Ndalon përkohësisht muzikën dhe videot kur nis të diktosh dhe i luan përsëri kur ndalon"
+      },
+      "appendTrailingSpace": {
+        "label": "Shto një hapësirë pas çdo diktimi",
+        "description": "Shto një hapësirë pas transkriptimit të ngjitur"
+      },
+      "keyboardImplementation": {
+        "title": "Trajtimi i tastierës",
+        "description": "Ndryshoje nëse shkurtorja nuk përgjigjet më",
+        "bindingsReset": "Shkurtoret e tastierës ishin të papërputhshme dhe u rivendosën në parazgjedhje",
+        "options": {
+          "tauri": "Shkurtore e sistemit",
+          "native_keys": "I integruar",
+          "none": "Joaktiv"
+        }
+      },
+      "pasteDelay": {
+        "title": "Vonesa e ngjitjes (para)",
+        "description": "Prit para se të ngjitësh, për aplikacionet që e marrin ngadalë fokusin"
+      },
+      "pasteDelayAfter": {
+        "title": "Vonesa e ngjitjes (pas)",
+        "description": "Prit para se të rikthehet kujtesa e fragmenteve"
+      },
+      "holdThreshold": {
+        "title": "Pragu i mbajtjes",
+        "description": "Sa gjatë llogaritet një shtypje si mbajtje dhe jo si prekje"
+      },
+      "reliablePaste": {
+        "title": "Ngjitje e besueshme (beta)",
+        "description": "Kontrollon që teksti ka mbërritur para se të vazhdojë"
+      },
+      "recordingBuffer": {
+        "title": "Buferi shtesë i regjistrimit",
+        "description": "Vazhdon të regjistrojë shkurt pasi e lëshon, që fjala e fundit të mos presë"
+      },
+      "languageDetectionWindow": {
+        "title": "Audio për zbulimin e gjuhës",
+        "description": "Sa të folur përdoret për të gjetur gjuhën"
+      },
+      "keyboardDiagnostic": {
+        "title": "Diagnostikimi i tastierës",
+        "description": "Kontrollon për 10 sekonda nëse ngjarjet e tastierës arrijnë te Ghostwriter. Regjistrohet vetëm numri i ngjarjeve, kurrë cilat tasta shtyp.",
+        "run": "Nis testin",
+        "running": "Po dëgjoj… shtyp shkurtoren disa herë (p.sh. Option+Space)",
+        "secureInputLabel": "Secure Input",
+        "enabled": "aktiv",
+        "disabled": "joaktiv",
+        "holder": "mbahet nga {{name}} (pid {{pid}})",
+        "holderUnknown": "nuk ka mbajtës të dukshëm",
+        "keyDown": "Tasti poshtë",
+        "keyUp": "Tasti lart",
+        "flagsChanged": "Modifikuesit",
+        "mouse": "Mausi",
+        "verdictBlocked": "Secure Input po bllokon ngjarjet e tasteve, shkurtoret me tasta nuk funksionojnë derisa të zgjidhet.",
+        "verdictSuspicious": "Erdhën ngjarje modifikuesish, por jo ngjarje tastesh. Diçka po i pengon tastet edhese Secure Input raporton se është joaktiv. Raportoje këtë në GitHub.",
+        "verdictOk": "Ngjarjet e tasteve po arrijnë normalisht te Ghostwriter.",
+        "verdictNoEvents": "Nuk u kap asnjë ngjarje, a shtype ndonjë tast gjatë testit?",
+        "failed": "Diagnostikimi dështoi: {{error}}"
+      },
+      "groups": {
+        "onboarding": "Fillimi dhe përditësimet",
+        "sounds": "Tingujt",
+        "recording": "Regjistrimi",
+        "keyboard": "Tastiera",
+        "logs": "Regjistrat"
+      }
+    },
+    "about": {
+      "title": "Rreth aplikacionit",
+      "version": {
+        "title": "Versioni",
+        "description": "Versioni aktual i Ghostwriter"
+      },
+      "whatsNewUpdates": {
+        "label": "Shfaq çfarë ka të re pas një përditësimi",
+        "description": "Shfaq shënimet e versionit pasi Ghostwriter përditësohet"
+      },
+      "appDataDirectory": {
+        "title": "Dosja e të dhënave të aplikacionit",
+        "description": "Modelet, historiku dhe cilësimet",
+        "showLabel": "Shfaq dosjen e të dhënave në Finder"
+      },
+      "versionHistory": {
+        "title": "Historiku i versioneve",
+        "installed": "I instaluar"
+      },
+      "acknowledgments": {
+        "title": "Falënderime",
+        "ggml": {
+          "title": "Softuer me burim të hapur",
+          "description": "Bibliotekë tensorësh me performancë të lartë për inferencë të mësimit makinerik në pajisje",
+          "details": "Njohja e të folurit bazohet te ggml nga Georgi Gerganov dhe kontribuesit",
+          "licenses": "Licencat"
+        }
+      },
+      "reportBug": {
+        "title": "Ke gjetur një problem?",
+        "description": "Hap një çështje të plotësuar paraprakisht në GitHub"
+      },
+      "softwareUpdate": {
+        "title": "Përditësimi i softuerit",
+        "available": "Versioni {{version}} është i disponueshëm",
+        "failed": "Nuk u arrit serveri i përditësimeve",
+        "upToDate": "Ghostwriter është i përditësuar",
+        "auto": "Përditësimet kontrollohen automatikisht",
+        "manual": "Kontrollet automatike janë çaktivizuar",
+        "install": "Përditëso dhe rinis"
+      }
+    },
+    "dictionary": {
+      "title": "Fjalor",
+      "wordPlaceholder": "Si Siobhan",
+      "wordLabel": "Shkruaj si",
+      "heardPlaceholder": "Si shivon, shavon",
+      "heardLabel": "Dëgjohet si",
+      "add": "Shto",
+      "yourWords": "Fjalët e tua",
+      "filter": "Filtro fjalët",
+      "newFolder": "Dosje e re",
+      "folderNameLabel": "Emri i dosjes",
+      "expandFolder": "Zgjero {{name}}",
+      "collapseFolder": "Palos {{name}}",
+      "deleteFolder": "Fshi dosjen {{name}}",
+      "renameFolder": "Riemërto {{name}}",
+      "expandAll": "Zgjero të gjitha dosjet",
+      "collapseAll": "Palos të gjitha dosjet",
+      "folderIcon": "Zgjidh një ikonë për {{name}}",
+      "folderIconNone": "Dosje",
+      "icons": {
+        "briefcase": "Çantë pune",
+        "house": "Shtëpi",
+        "laptop": "Laptop",
+        "testTube": "Epruvetë",
+        "wrench": "Çelës",
+        "gear": "Ingranazh",
+        "tools": "Çekiç dhe çelës",
+        "chartUp": "Grafik në rritje",
+        "moneyBag": "Çantë me para",
+        "bank": "Bankë",
+        "receipt": "Faturë",
+        "barChart": "Grafik me shtylla",
+        "people": "Njerëz",
+        "smile": "Fytyrë që buzëqesh",
+        "heart": "Zemër",
+        "star": "Yll",
+        "fire": "Zjarr",
+        "lightbulb": "Llambë",
+        "books": "Libra",
+        "graduationCap": "Kapele diplomimi",
+        "pencil": "Laps",
+        "memo": "Shënim",
+        "musicNote": "Notë muzikore",
+        "gamepad": "Video lojë",
+        "clapperboard": "Klapë filmi",
+        "camera": "Kamerë",
+        "airplane": "Aeroplan",
+        "car": "Makinë",
+        "globe": "Glob",
+        "cooking": "Gatim",
+        "coffee": "Pije e nxehtë",
+        "weightlifter": "Person që ngre pesha",
+        "soccerBall": "Top futbolli",
+        "dog": "Qen",
+        "seedling": "Fidan",
+        "stethoscope": "Stetoskop",
+        "scales": "Peshore",
+        "lock": "Dry",
+        "rocket": "Raketë"
+      },
+      "moveTo": "Zhvendos te",
+      "moveWord": "Zhvendos {{word}} në një dosje",
+      "notInFolder": "Jo në dosje",
+      "select": "Zgjidh",
+      "done": "U krye",
+      "selectWord": "Zgjidh {{word}}",
+      "selectAll": "Zgjidh të gjitha",
+      "selectedCount_one": "1 e zgjedhur",
+      "selectedCount_other": "{{count}} të zgjedhura",
+      "setReplace": "Cakto zëvendësimin",
+      "deleteSelected": "Fshi",
+      "deleteSelectedTitle_one": "Të fshihet 1 fjalë?",
+      "deleteSelectedTitle_other": "Të fshihen {{count}} fjalë?",
+      "spellingHint": "Sugjerim shkrimi",
+      "aliasOne": "Dëgjohet si “{{a}}”",
+      "aliasTwo": "Dëgjohet si “{{a}}” dhe “{{b}}”",
+      "aliasMore": "Dëgjohet si “{{a}}”, “{{b}}” dhe {{count}} të tjera",
+      "aliasUnsureOne": "Dëgjohet si “{{a}}”, zëvendësohet kur nuk jam i sigurt",
+      "aliasUnsureTwo": "Dëgjohet si “{{a}}” dhe “{{b}}”, zëvendësohet kur nuk jam i sigurt",
+      "aliasUnsureMore": "Dëgjohet si “{{a}}”, “{{b}}” dhe {{count}} të tjera, zëvendësohet kur nuk jam i sigurt",
+      "replaceAlways": "Gjithmonë",
+      "replaceWhenUnsure": "Kur është i pasigurt",
+      "replaceLabel": "Kur të zëvendësohet",
+      "fixed_one": ", e rregulluar një herë",
+      "fixed_other": ", e rregulluar {{count}} herë",
+      "used_one": ", përdorur një herë",
+      "used_other": ", përdorur {{count}} herë",
+      "edit": "Ndrysho {{word}} ose shto si dëgjohet",
+      "delete": "Fshi {{word}}",
+      "cancel": "Anulo",
+      "save": "Ruaj",
+      "automatic": "Korrigjime automatike",
+      "closeMatch": "Rregullo përputhjet e afërta",
+      "closeMatchHint": "E zëvendëson atë që dëgjoi me një nga fjalët e tua kur modeli i të folurit nuk ishte i sigurt",
+      "namesByContext": "Zgjidh emrat sipas kontekstit",
+      "namesByContextHint": "Kur një nga emrat e tu tingëllon si fjalë e përditshme, si Will dhe will, fjalët përreth vendosin se cila shkruhet",
+      "closeMatchOff": "Joaktiv",
+      "closeMatchWhenUnsure": "Kur është i pasigurt",
+      "closeMatchAlways": "Gjithmonë",
+      "markReplaced": "Shëno fjalët e zëvendësuara në Historik",
+      "markReplacedHint": "I nënvizon me pika që një rregullim i gabuar të dallohet lehtë",
+      "learnEdits": "Mëso nga ndryshimet e mia",
+      "learnEditsHint": "Kur rregullon një fjalë te Ghost Bar, Ghostwriter e kujton. Rregulloje njësoj dy herë dhe nga ajo kohë rregullohet për ty.",
+      "recent": "Korrigjimet e fundit",
+      "thisWeek": "Këtë javë",
+      "closeMatchWhen": "Përputhje e afërt, {{when}}",
+      "aliasWhen": "Zëvendëso gjithmonë, {{when}}",
+      "whenAt": "{{day}} {{time}}",
+      "undo": "Zhbëj",
+      "undoTitle": "Rikthe atë që the dhe ndale këtë zëvendësim",
+      "recentNote": "Zhbërja rikthen atë që the dhe e ndalon atë zëvendësim të ndodhë përsëri.",
+      "numbers": {
+        "title": "Numrat",
+        "enabled": "Shkruaj numrat si shifra",
+        "enabledHint": "“twenty five” bëhet 25",
+        "ordinals": "Numra rendorë",
+        "ordinalsHint": "“twenty first” bëhet 21st",
+        "money": "Para",
+        "moneyHint": "“twenty dollars fifty” bëhet $20.50",
+        "percent": "Përqindje",
+        "percentHint": "“fifty percent” bëhet 50%",
+        "times": "Orët",
+        "timesHint": "“three thirty pm” bëhet 3:30 PM",
+        "years": "Vitet",
+        "yearsHint": "“nineteen eighty four” bëhet 1984",
+        "phoneNumbers": "Numra telefoni",
+        "phoneNumbersHint": "“five five five one two three four” bëhet 555-1234",
+        "styleTitle": "Stili",
+        "spellOutUpTo": "Shkruaj me fjalë deri në",
+        "spellOutUpToHint": "Numrat e vegjël të vetëm mbeten fjalë, si “two things”, por “25 people”.",
+        "spellNever": "Kurrë",
+        "spellNine": "Nëntë",
+        "spellTen": "Dhjetë",
+        "spellHundred": "Njëqind",
+        "numberStyle": "Stili i numrave",
+        "numberStyleHint": "Si shkruhen mijëshet dhe decimalet. Ndiq gjuhën përdor stilin e zakonshëm për gjuhën e diktimit.",
+        "styleLanguage": "Ndiq gjuhën",
+        "off": "Joaktiv",
+        "largeNumbers": "Numra të mëdhenj",
+        "largeNumbersHint": "Nëse milionat dhe miliardat shkruhen si fjalë apo të plota.",
+        "digitsTitle": "Shkruaj si shifra",
+        "rulesTitle": "Rregullat e tua për numrat",
+        "ruleAdd": "Shto rregull",
+        "ruleDialogTitle": "Shto rregull numrash",
+        "ruleSaidLabel": "Kur thua",
+        "ruleTypedLabel": "Shkruaj",
+        "remove": "Hiq",
+        "keepTitle": "Mbaji si fjalë",
+        "keepNote": "Numrat në këto fraza nuk kthehen kurrë në shifra.",
+        "keepAdd": "Shto frazë",
+        "keepRestore": "Rikthe frazat e integruara",
+        "keepDialogTitle": "Shto frazë",
+        "keepLabel": "Fraza",
+        "ruleSaidPlaceholder": "nine one one",
+        "ruleTypedPlaceholder": "911",
+        "keepPlaceholder": "catch twenty two",
+        "largeWords": "2 million",
+        "coverage": "Shifrat funksionojnë në anglisht, daneze, holandeze, frënge, gjermane, italiane, portugeze dhe spanjolle. Orët, vitet dhe numrat e telefonit janë vetëm në anglisht për momentin."
+      },
+      "marks": {
+        "title": "Pikësimi i folur",
+        "say": "Thuaj pikësimin",
+        "sayHint": "Thuaj presje, pikë, pikëpyetje ose rresht i ri, ose vër thonjëza rreth fjalëve, dhe shenja shkruhet. Pas një fjale si \"a\" ose \"the\" mbetet fjalë, ndaj \"add a comma\" nuk preket.",
+        "quote": "Citoji ata që flasin",
+        "quoteHint": "Vë thonjëza rreth fjalëve që përsërit nga dikush, si: dhe thotë, “Hej, mund të më japësh pak para?”",
+        "remove": "Hiq",
+        "lineBreak": "Kalim në rresht të ri",
+        "spacingBefore": "Bashkohet me fjalën para",
+        "spacingAfter": "Bashkohet me fjalën pas",
+        "spacingSpaced": "Qëndron vetë",
+        "add": "Shto të tuat",
+        "dialogTitle": "Shto shenjë pikësimi të folur",
+        "saidLabel": "Kur them",
+        "saidPlaceholder": "buzëqeshje",
+        "typedLabel": "Shkruaj",
+        "typedPlaceholder": ":)",
+        "spacingLabel": "Hapësira",
+        "note": "Shenjat e integruara janë në anglisht. Të tuat funksionojnë në çdo gjuhë."
+      },
+      "askTitle": "Fjalë të pasigurta",
+      "askToggle": "Pyet kur nuk je i sigurt",
+      "askToggleHint": "Kur Ghostwriter nuk është i sigurt për një fjalë dhe një kontroll i dytë pajtohet, e mban ngjitjen dhe të pyet. Përgjigjet e tua e mësojnë, dhe pasi ta njohë një fjalë, nuk pyet më.",
+      "askHowOften": "Sa shpesh",
+      "askHowOftenHint": "Më shumë pyet për më shumë fjalë. Më pak pyet vetëm kur është shumë i pasigurt. Për mikrofonat e rinj ose të ndryshuar pyet më shumë derisa Ghostwriter t’i njohë.",
+      "askLess": "Më pak",
+      "askBalanced": "I balancuar",
+      "askMore": "Më shumë",
+      "askAnswerTime": "Koha për përgjigje",
+      "askAnswerTimeHint": "Sa pret karta për ty para se të mbajë atë që u dëgjua",
+      "askCardPosition": "Pozicioni i kartës",
+      "askCardPositionHint": "Tërhiqe kartën për ta lëvizur. Qëndron aty ku e lë.",
+      "askPositionMiddle": "Në qendër",
+      "askPositionPill": "Pranë Ghost Bar",
+      "askPositionLeft": "Pozicioni i fundit",
+      "askPositionInPill": "Zëvendëson Ghost Bar",
+      "askShowSample": "Shfaq shembullin",
+      "askCardLimit": "Kufiri i ngarkimit të kartës",
+      "askCardLimitHint": "Nëse karta nuk është shfaqur deri atëherë, Ghostwriter shkruan atë që dëgjoi",
+      "askSeconds": "{{count}} s",
+      "askMinute": "1 min",
+      "learnedStageAsk": "Ende pyet për të",
+      "learnedStageSuggest": "E sugjeron fillimisht",
+      "learnedStageAuto": "E rregullon për ty",
+      "learnedChosen": "Të zgjedhura: {{count}}",
+      "learnedRejected": "Të refuzuara: {{count}}",
+      "learnedMics": "Dëgjuar në: {{list}}",
+      "learnedApps": "Në: {{list}}",
+      "priorityHigh": "E lartë",
+      "priorityMedium": "Mesatare",
+      "priorityLow": "E ulët",
+      "priorityOf": "Përparësia e {{word}}: {{priority}}",
+      "priorityAll": "Të gjitha përparësitë",
+      "priorityOnlyHigh": "Përparësi e lartë",
+      "priorityOnlyMedium": "Përparësi mesatare",
+      "priorityOnlyLow": "Përparësi e ulët",
+      "sortName": "A deri Z",
+      "sortHigh": "Të lartat së pari",
+      "sortLow": "Të ulëtat së pari",
+      "folderPriority": "Cakto përparësinë e paracaktuar për {{name}}",
+      "folderPriorityNone": "Pa përparësi të paracaktuar",
+      "setPriority": "Cakto përparësinë",
+      "conflictReplaced": "Përplaset me “{{other}}”, që e zëvendëson tashmë këtë",
+      "conflictIsWord": "Përplaset me “{{other}}”, që është tashmë fjalë në fjalorin tënd",
+      "conflictSame": "Përplaset me “{{other}}”, që është e njëjta fjalë veç hapësirave ose vijëzave",
+      "conflictLoop": "“{{a}}” dëgjohet si “{{x}}”, dhe “{{b}}” dëgjohet si “{{y}}”",
+      "mergeInto": "Bashko te “{{name}}”",
+      "conflictsTitle": "Konflikte",
+      "conflictPair": "“{{a}}” dhe “{{b}}”",
+      "keepNamed": "Mbaj “{{word}}”",
+      "originYou": "Shtuar nga ti, {{date}}",
+      "originEdits": "Mësuar nga ndryshimet e tua, {{date}}",
+      "originAsk": "Mësuar nga Pyet kur nuk je i sigurt, {{date}}",
+      "sections": {
+        "label": "Pjesët e fjalorit",
+        "words": "Fjalët",
+        "numbers": "Numrat",
+        "punctuation": "Pikësimi"
+      },
+      "cleanupTitle": "Pastrimi i të folurit"
+    },
+    "recording": {
+      "listening": "Po dëgjoj",
+      "instantStart": {
+        "label": "Nisje e menjëhershme",
+        "description": "Mikrofoni mbetet gati që fjala jote e parë të mos presë kurrë. Përdor pak më shumë energji."
+      }
+    },
+    "appearance": {
+      "ghostBar": "Ghost Bar"
+    },
+    "beta": {
+      "intro": "Këto janë eksperimente. Mund të ndryshojnë ose të hiqen."
+    },
+    "moreOptions": {
+      "title": "Më shumë opsione"
+    },
+    "restore": {
+      "button": "Rivendos parazgjedhjet…",
+      "title": "Të rivendosen parazgjedhjet?",
+      "body": "Këto cilësime do të kthehen te parazgjedhjet:",
+      "cancel": "Anulo",
+      "confirm": "Rivendos parazgjedhjet",
+      "resetRow": "Rivendos parazgjedhjen"
+    }
+  },
+  "footer": {
+    "checkingUpdates": "Po kontrollohet për përditësime…",
+    "updateTo": "Përditëso në {{version}}",
+    "upToDate": "I përditësuar",
+    "downloading": "Po shkarkohet… {{progress}}%",
+    "installing": "Po instalohet…",
+    "updateFailed": "Përditësimi dështoi",
+    "preparing": "Po përgatitet…",
+    "checkForUpdates": "Kontrollo për përditësime",
+    "portableUpdateTitle": "Kërkohet përditësim manual",
+    "portableUpdateMessage": "Instalimet portative nuk përditësohen automatikisht. Shkarko instaluesin për sistemin tënd më poshtë, nise dhe instaloje në të njëjtën dosje, dosja Data/ (cilësimet, modelet, regjistrimet) ruhet siç është.",
+    "portableUpdateButton": "Shkarko instaluesin",
+    "portableUpdateBrowseMessage": "Instalimet portative nuk përditësohen automatikisht. Shkarko versionin e fundit për sistemin tënd nga GitHub Releases dhe instaloje në të njëjtën dosje, dosja Data/ (cilësimet, modelet, regjistrimet) ruhet siç është.",
+    "portableUpdateBrowseButton": "Hap GitHub Releases"
+  },
+  "whatsNew": {
+    "title": "Të rejat në Ghostwriter v{{version}}"
+  },
+  "common": {
+    "choose": "Zgjidh",
+    "playbackPosition": "Pozicioni i luajtjes",
+    "resetSetting": "Rivendos {{setting}} te parazgjedhja",
+    "loading": "Po ngarkohet…",
+    "delete": "Fshi",
+    "close": "Mbyll",
+    "showInFinder": "Shfaq në Finder",
+    "copy": "Kopjo",
+    "clear": "Pastro",
+    "noOptionsFound": "Nuk u gjet asnjë opsion"
+  },
+  "errors": {
+    "loadDirectory": "Gabim gjatë ngarkimit të dosjes: {{error}}",
+    "micPermissionDeniedTitle": "Qasja te mikrofoni u refuzua",
+    "micPermissionDenied": {
+      "generic": "Sistemi operativ e refuzoi qasjen te mikrofoni. Jepi leje mikrofonit te cilësimet e sistemit.",
+      "windows": "Aktivizo qasjen te mikrofoni te Cilësimet → Privatësia dhe siguria → Mikrofoni (përfshirë qasjen për aplikacionet desktop).",
+      "macos": "Jepi qasje mikrofonit te Cilësimet e sistemit → Privatësia dhe siguria → Mikrofoni.",
+      "linux": "Jepi qasje mikrofonit te cilësimet e zërit ose të privatësisë së sistemit."
+    },
+    "noInputDeviceTitle": "S'u gjet mikrofon",
+    "noInputDevice": "Nuk u zbulua asnjë pajisje hyrëse audio. Lidh një mikrofon ose kufje dhe provo përsëri.",
+    "microphoneSilentTitle": "Mikrofoni është i heshtur",
+    "microphoneSilent": "Mikrofoni yt dërgoi vetëm heshtje. Kontrollo që të mos jetë i heshtur ose zgjidh një mikrofon tjetër te Cilësimet.",
+    "recordingFailedTitle": "Regjistrimi nuk filloi",
+    "modelLoadFailed": "Ghostwriter nuk e ngarkoi dot këtë model. Provo përsëri ose zgjidh një tjetër.",
+    "modelLoadFailedTitle": "Modeli nuk u ngarkua",
+    "noModelSelected": "Shkarko ose zgjidh një model te Cilësimet > Modelet.",
+    "noModelSelectedTitle": "Nuk është zgjedhur model",
+    "modelDownloadFailed": "Shkarkimi dështoi",
+    "pasteFailedTitle": "Teksti nuk u ngjit",
+    "pasteFailed": "Teksti nuk u ngjit dot në aplikacionin aktiv.",
+    "pasteBlockedElevatedTitle": "S'ngjitet në aplikacione admin",
+    "pasteBlockedElevated": "Aplikacioni aktiv po ekzekutohet si administrator, ndaj Ghostwriter nuk mund të ngjitë në të. Diktimin mund ta kopjosh nga Historiku.",
+    "postProcessFailedTitle": "Ngjitur pa korrektim",
+    "postProcessFailed": "Korrektimi nuk mbaroi në kohë ose dështoi, ndaj diktimi u ngjit siç u dëgjua.",
+    "filePostProcessFailedTitle": "Transkriptuar pa korrektim",
+    "filePostProcessFailed": "Korrektimi nuk mbaroi në kohë ose dështoi, ndaj transkriptimi u ruajt siç u dëgjua.",
+    "cleanupFailedNothingTypedTitle": "Korrektimi dështoi, s'u shtyp gjë",
+    "cleanupEngineFailedTitle": "Motori i korrektimit dështoi",
+    "cleanupSkippedDownloadingTitle": "Korrektimi u kalua, po shkarkohet",
+    "micTooQuietTitle": "Mikrofoni është shumë i ulët",
+    "micClippingTitle": "Mikrofoni po shtrembërohet",
+    "fileTranscriptionFailedTitle": "Transkriptimi i skedarit dështoi",
+    "transcriptionFailedTitle": "Transkriptimi dështoi",
+    "cleanupSkippedPercent": "Korrektimi u kalua: modeli në {{percent}}%"
+  },
+  "notices": {
+    "errorOne": "{{n}} gabim",
+    "errorMany": "{{n}} gabime",
+    "warningOne": "{{n}} paralajmërim",
+    "warningMany": "{{n}} paralajmërime",
+    "errorsAndWarnings": "{{errors}}, {{warnings}}"
+  },
+  "appLanguage": {
+    "title": "Gjuha e aplikacionit",
+    "description": "Ndrysho gjuhën e ndërfaqes së Ghostwriter"
+  },
+  "theme": {
+    "title": "Tema",
+    "description": "Zgjidh nëse Ghostwriter ndjek temën e sistemit ose mbetet i çelët apo i errët",
+    "options": {
+      "system": "Sistemi",
+      "light": "I çelët",
+      "dark": "I errët"
+    }
+  },
+  "overlay": {
+    "transcribing": "Po transkriptohet…",
+    "cancelling": "Po anulohet…",
+    "listening": "Po dëgjon",
+    "processing": "Po korrektohet…",
+    "loadingModel": "Po ngarkohet modeli…"
+  },
+  "secureInput": {
+    "blockedWithCulprit_one": "{{name}} mund të bllokojë 1 shkurtore",
+    "blockedWithCulprit_other": "{{name}} mund të bllokojë {{count}} shkurtore",
+    "blockedNoCulprit_one": "macOS po bllokon përkohësisht 1 shkurtore",
+    "blockedNoCulprit_other": "macOS po bllokon përkohësisht {{count}} shkurtore",
+    "recorderBlockedWithCulprit": "{{name}} mund të bllokojë ndryshimin e shkurtoreve",
+    "recorderBlockedNoCulprit": "macOS po bllokon përkohësisht ndryshimin e shkurtoreve",
+    "recorderBlocked": "Shkurtoret nuk regjistrohen tani, macOS Secure Input po bllokon ngjarjet e tasteve. Zgjidhe më parë paralajmërimin e Secure Input.",
+    "dismiss": "Mbylle"
+  },
+  "hfToken": {
+    "placeholder": "hf_...",
+    "title": "Tokeni i Hugging Face",
+    "intro": "Modelet e të folurit shkarkohen nga Hugging Face. Ngjit një token me qasje Read; Ghostwriter e përdor vetëm për të shkarkuar modele.",
+    "description": "Nevojitet për të shkarkuar modelet e të folurit. Ruhet vetëm në këtë kompjuter.",
+    "test": "Testo",
+    "testing": "Po testohet…",
+    "show": "Shfaq tokenin",
+    "hide": "Fshih tokenin",
+    "valid": "Lidhur si {{name}}",
+    "failed": "Tokeni nuk u pranua: {{reason}}",
+    "required": "Fut dhe testo tokenin e Hugging Face për të shkarkuar një model",
+    "connect": "Lidh Hugging Face",
+    "getFull": "Merr një token në huggingface.co",
+    "connectedAs": "Hugging Face u lidh si {{name}}",
+    "change": "Ndrysho",
+    "rowLabel": "Tokeni i Hugging Face"
+  },
+  "bugReport": {
+    "title": "Raporto një defekt",
+    "titleLabel": "Titulli",
+    "titlePlaceholder": "Një përmbledhje e shkurtër",
+    "descriptionLabel": "Çfarë ndodhi?",
+    "descriptionPlaceholder": "Çfarë bëre dhe çfarë shkoi keq?",
+    "includeDiagnostics": "Përfshi diagnostikime anonime",
+    "seeIncluded": "Shiko çfarë përfshihet",
+    "privacy": "Asgjë nuk dërgohet derisa ta paraqesësh në GitHub. Diagnostikimet nuk përfshijnë kurrë atë që ke diktuar.",
+    "continue": "Vazhdo në GitHub",
+    "loading": "Po ngarkohet",
+    "unavailable": "Diagnostikimet nuk janë të disponueshme."
+  },
+  "unsure": {
+    "dialogLabel": "Cilën fjalë e ke për të thënë?",
+    "youSaid": "Ti the",
+    "didYouMean": "A e ke fjalën për",
+    "replay": "Dëgjoje përsëri",
+    "playing": "Po luhet",
+    "close": "Mbyll",
+    "usual": "E zakonshme",
+    "placeholder": "Ose shkruaj çfarë the",
+    "keep": "Mbaje „{{heard}}“",
+    "hearIt": "Dëgjoje",
+    "use": "Përdore",
+    "keyEsc": "esc",
+    "keySpace": "hapësira",
+    "keyReturn": "return",
+    "guessesLabel": "Fjalë të mundshme"
+  },
+  "hfLink": {
+    "title": {
+      "speech": "Shto model të të folurit nga Hugging Face",
+      "cleanup": "Shto model korrektimi nga Hugging Face"
+    },
+    "description": "Ngjit një lidhje për një model në Hugging Face. Ghostwriter e kontrollon para se të shkarkohet çdo gjë.",
+    "placeholder": "https://huggingface.co/owner/model",
+    "urlLabel": "Lidhja e Hugging Face",
+    "check": "Kontrollo",
+    "checking": "Po kontrollohet lidhja…",
+    "addAction": "Shto nga Hugging Face",
+    "files": "Skedarët në këtë depo",
+    "recommended": "E rekomanduar",
+    "supported": "I mbështetur",
+    "notSupported": "Nuk mbështetet: {{reason}}",
+    "reason": {
+      "not_gguf": "nuk është skedar modeli",
+      "unknown_architecture": "ky lloj modeli nuk ekzekutohet këtu",
+      "no_chat_template": "nuk ka shabllon bisede",
+      "sharded": "është një pjesë e një modeli të ndarë",
+      "legacy_format": "një format i vjetër skedari",
+      "unreadable": "titulli i tij nuk u lexua dot"
+    },
+    "fit": {
+      "fits": "Përshtatet në këtë kompjuter",
+      "tight": "I ngushtë për këtë kompjuter",
+      "too_big": "Shumë i madh për këtë kompjuter"
+    },
+    "diskOk": "Hapësirë e mjaftueshme në disk",
+    "diskShort": "Duhen {{needed}}, ka {{free}} të lira",
+    "tightWarning": "Ky model do të përdorë pjesën më të madhe të memories së këtij kompjuteri dhe mund të ecë ngadalë.",
+    "blocked": {
+      "unsupported": "Ky skedar nuk mbështetet, ndaj nuk mund të shkarkohet.",
+      "tooBig": "Ky model është shumë i madh për memorien e këtij kompjuteri.",
+      "disk": "Nuk ka hapësirë të lirë të mjaftueshme në disk për këtë skedar."
+    },
+    "ready": "Gati për shkarkim",
+    "acceptTerms": "Prano kushtet në Hugging Face",
+    "checkAgain": "Kontrollo përsëri",
+    "status": {
+      "not_found": "Hugging Face nuk e gjen këtë model, ose tokeni yt nuk e sheh dot.",
+      "needs_token": "Ky model kërkon një token të Hugging Face. Fute një më poshtë.",
+      "needs_terms_accepted": "Ky model kërkon së pari të pranosh kushtet e tij. Pranoji në Hugging Face me llogarinë së cilës i përket tokeni yt, pastaj kontrollo përsëri.",
+      "access_pending": "Qasjen te ky model e miraton pronari i tij. Kërkoje në Hugging Face, pastaj kontrollo përsëri kur të jepet.",
+      "no_models": "Kjo depo nuk ka skedarë modeli që Ghostwriter mund të përdorë."
+    },
+    "error": {
+      "invalid_link": "Kjo nuk është lidhje Hugging Face. Ngjit një lidhje depoje ose skedari, ose owner/name.",
+      "unsupported_host": "Funksionojnë vetëm lidhjet për huggingface.co.",
+      "network": "S'u arrit Hugging Face. Kontrollo lidhjen tënde.",
+      "timeout": "Hugging Face nuk u përgjigj në kohë.",
+      "bad_response": "Hugging Face dërgoi një përgjigje të papritur.",
+      "not_accessible": "Ky model nuk shkarkohet ende. Kërkon një token ose kushte të pranuara.",
+      "no_such_file": "Ky skedar nuk është më në depo.",
+      "unsupported": "Ghostwriter nuk e ekzekuton dot këtë skedar.",
+      "too_big_for_memory": "Ky model është shumë i madh për memorien e këtij kompjuteri.",
+      "not_enough_disk": "Nuk ka hapësirë të lirë të mjaftueshme në disk.",
+      "save_failed": "Modeli nuk u ruajt dot. Provo përsëri."
+    },
+    "noScores": "Pa vlerësim: shtuar nga një lidhje"
+  }
+}
