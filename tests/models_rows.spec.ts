@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import {
   IN_USE_ID,
   READY_ID,
@@ -347,6 +347,50 @@ test.describe("review fixes", () => {
     );
     expect((await text.boundingBox())!.height).toBeLessThanOrEqual(16);
     await expect(name).not.toContainText("Not Loaded");
+  });
+
+  test("the sidebar model menu's Active sits on the model name's line", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await installModelApp(page);
+    await page.goto("/");
+    await page.locator("nav button[aria-haspopup]").click();
+    const active = page.locator("[data-model-active]");
+    await expect(active).toBeVisible();
+    // The first line's text baseline of each: a zero-size inline box put
+    // first sits on it. A long name wraps (fonts differ by system), and Active
+    // belongs on its first line, so the name is also measured squeezed to wrap.
+    const measure = (wrap: boolean) =>
+      active.evaluate((label, wrap) => {
+        const baseline = (el: Element) => {
+          const probe = document.createElement("span");
+          probe.style.cssText = "display:inline-block;width:0;height:0";
+          el.prepend(probe);
+          const y = probe.getBoundingClientRect().top;
+          probe.remove();
+          return y;
+        };
+        const row = label.parentElement!;
+        const name = row.firstElementChild!.firstElementChild as HTMLElement;
+        const width = name.style.width;
+        if (wrap) name.style.width = "10em";
+        const lines = Math.round(
+          name.getBoundingClientRect().height /
+            parseFloat(getComputedStyle(name).lineHeight),
+        );
+        const out = { lines, name: baseline(name), active: baseline(label) };
+        name.style.width = width;
+        return out;
+      }, wrap);
+    for (const wrap of [false, true]) {
+      const b = await measure(wrap);
+      if (wrap) expect(b.lines, JSON.stringify(b)).toBeGreaterThan(1);
+      expect(
+        Math.abs(b.name - b.active),
+        JSON.stringify(b),
+      ).toBeLessThanOrEqual(1);
+    }
   });
 
   test("pop-ups of near-equal width in one group share a left edge", async ({

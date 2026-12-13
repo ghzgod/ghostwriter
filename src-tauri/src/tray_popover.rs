@@ -3,7 +3,7 @@
 //! languages, speech model, shortcut, start at login) and a few menu rows.
 //!
 //! One hidden window is created at startup and reused. A left click on the tray
-//! icon toggles it, centred under the icon and clamped to the screen's work
+//! icon toggles it, centered under the icon and clamped to the screen's work
 //! area. It hides when it loses focus, on Escape (the page asks for it), and
 //! when the icon is clicked again. A right click keeps showing the native menu,
 //! which the tray still carries.
@@ -48,7 +48,7 @@ fn now_ms() -> u64 {
         .unwrap_or(0)
 }
 
-/// Left edge of the panel (logical) so it is centred on the icon, kept inside
+/// Left edge of the panel (logical) so it is centered on the icon, kept inside
 /// `[area_left, area_right]` with a margin.
 fn panel_left(icon_center: f64, area_left: f64, area_right: f64) -> f64 {
     let ideal = icon_center - PANEL_WIDTH / 2.0;

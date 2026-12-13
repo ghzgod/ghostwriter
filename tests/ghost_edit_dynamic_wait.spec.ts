@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { installTauriMock, tauriCalls } from "./tauriMock";
 
 test("Dynamic Wait renders under the time limit and saves", async ({

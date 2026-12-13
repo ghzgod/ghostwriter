@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import {
   addWord,
   buildEntries,
+  learnedClashes,
   conflictPairs,
   conflictsOf,
   effectivePriority,
@@ -182,6 +183,39 @@ describe("buildEntries with learned entries", () => {
   test("no learned entries leaves plain entries without a summary", () => {
     const entries = buildEntries({ custom_words: ["Zed"], word_aliases: [] });
     expect(entries[0].learned).toBeUndefined();
+  });
+
+  test("a learned pair for its own word is not a row", () => {
+    const entries = buildEntries(empty, [
+      learned({ heard: "so", meant: "So" }),
+    ]);
+    expect(entries).toEqual([]);
+  });
+
+  test("a learned word for a phrase another entry rewrites is a question", () => {
+    const lists = {
+      custom_words: ["Sure"],
+      word_aliases: [{ word: "Sure", heard: ["so"] }],
+    };
+    const pair = learned({ heard: "so", meant: "Sew" });
+    const entries = buildEntries(lists, [pair]);
+    expect(entries.map((e) => [e.word, e.heard])).toEqual([["Sure", ["so"]]]);
+    expect(learnedClashes(lists, [pair])).toEqual([
+      { heard: "so", word: "Sew", current: "Sure" },
+    ]);
+    expect(learnedClashes(lists, [learned()])).toEqual([]);
+  });
+
+  test("edit stores the words the sentence needs, and drops them when cleared", () => {
+    const lists = addWord(empty, "Redd", ["red"]);
+    const tied = editWord(lists, "Redd", "Redd", ["red"], null, ["Rover"]);
+    expect(tied.word_aliases).toEqual([
+      { word: "Redd", heard: ["red"], only_with: ["Rover"] },
+    ]);
+    expect(buildEntries(tied)[0].onlyWith).toEqual(["Rover"]);
+    const freed = editWord(tied, "Redd", "Redd", ["red"], null, []);
+    expect(freed.word_aliases).toEqual([{ word: "Redd", heard: ["red"] }]);
+    expect(buildEntries(freed)[0].onlyWith).toBeUndefined();
   });
 });
 

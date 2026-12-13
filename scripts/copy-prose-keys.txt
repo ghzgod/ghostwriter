@@ -8,7 +8,6 @@ common.loading
 common.noOptionsFound
 common.playbackPosition
 common.resetSetting
-footer.checkingUpdates
 footer.downloading
 footer.installing
 footer.portableUpdateBrowseMessage
@@ -399,10 +398,12 @@ settings.advanced.silence.timeout.minutes
 settings.advanced.silence.timeout.minutesSeconds
 settings.about.softwareUpdate.available
 settings.about.softwareUpdate.failed
-settings.about.softwareUpdate.upToDate
 settings.about.softwareUpdate.auto
 settings.about.softwareUpdate.manual
 settings.about.softwareUpdate.lastChecked
 settings.dictionary.numbers.largeWords
 settings.dictionary.numbers.coverage
 settings.dictionary.numbers.spellOutUpTo
+settings.dictionary.suggestedClash
+settings.dictionary.onlyWith
+settings.dictionary.clashChoice

@@ -1,4 +1,4 @@
-//! Behaviour that must survive any restructuring of the transcription
+//! Behavior that must survive any restructuring of the transcription
 //! manager: everything reachable without a running app.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

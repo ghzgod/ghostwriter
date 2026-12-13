@@ -608,7 +608,7 @@ impl CoordinatorState {
     }
 }
 
-/// Serialises all transcription lifecycle events through a single thread
+/// Serializes all transcription lifecycle events through a single thread
 /// to eliminate race conditions between keyboard shortcuts, signals, and
 /// the async transcribe-paste pipeline. The thread is a thin shell: it
 /// transports commands to the pure [`CoordinatorState`] and executes the
@@ -1304,7 +1304,7 @@ mod tests {
 
     /// External triggers fire on every edge by design (e.g. SIGUSR2 sent on
     /// both key press and release). Two edges inside the debounce window must
-    /// both be honoured, or the parity desyncs and recording wedges on.
+    /// both be honored, or the parity desyncs and recording wedges on.
     #[test]
     fn external_edges_inside_debounce_window_are_not_dropped() {
         let mut state = CoordinatorState::new();

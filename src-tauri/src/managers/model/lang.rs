@@ -43,7 +43,7 @@ pub(crate) fn supported_code<'a>(language: &str, supported: &'a [String]) -> Opt
 /// (`"auto"` or a code).
 ///
 /// Computed at the point of use and never stored, so a switch to a model that
-/// cannot honour the intent does not overwrite it. A usable intent resolves to
+/// cannot honor the intent does not overwrite it. A usable intent resolves to
 /// the model's own spelling (`en` becomes `en-US` for a locale-tagged model).
 /// Otherwise: `auto` if the model can detect; failing that the single language
 /// the user said they speak, then English, then the model's first language.

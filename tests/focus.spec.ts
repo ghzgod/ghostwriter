@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import { installModelApp } from "./modelFixtures";
 
 // Tabbing through a page must always show where focus is. A control that

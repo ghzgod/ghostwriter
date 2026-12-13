@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 
 test.describe("Ghostwriter App", () => {
   test("dev server responds", async ({ page }) => {

@@ -1,11 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import { installTauriMock } from "./tauriMock";
 import { installModelApp } from "./modelFixtures";
 
 /**
  * Layout checks over rendered geometry: repeated rows must line their text up
  * in columns, and no text may be clipped or overlap its siblings. Every
- * sidebar section runs at two widths in both colour schemes, and every
+ * sidebar section runs at two widths in both color schemes, and every
  * Dropdown plus the language picker is opened and checked too.
  */
 
@@ -148,7 +148,7 @@ function scanLayout(): Finding[] {
         const ends = cols.map((l) => l[c].rect.right);
         const spread = (xs: number[]) => Math.max(...xs) - Math.min(...xs);
         if (spread(starts) <= TOL || spread(ends) <= TOL) continue;
-        // A column whose text is centred is aligned on its midpoint.
+        // A column whose text is centered is aligned on its midpoint.
         const mids = cols.map((l) => l[c].rect.left + l[c].rect.width / 2);
         if (spread(mids) <= TOL) continue;
         const sample = rows

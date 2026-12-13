@@ -24,6 +24,7 @@ import {
   type CloseMatchMode,
   type LearnedEntry,
   type RecentWordChange,
+  type SuggestedSwap,
   type WordCount,
   type WordMeta,
   type WordPriority,
@@ -31,6 +32,7 @@ import {
 import { useSettings } from "@/hooks/useSettings";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { osType } from "@/lib/utils/os";
+import { notify } from "@/stores/noticeStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { formatDayLabel, formatTime } from "@/utils/dateFormat";
 import { Button } from "../../ui/Button";
@@ -84,6 +86,8 @@ import {
   setReplaceFor,
   sortByPriority,
   splitHeard,
+  catcherOf,
+  learnedClashes,
   uniqueFolderName,
   type Conflict,
   type ConflictPair,
@@ -92,6 +96,7 @@ import {
   type Folder,
   type LearnedSummary,
   type ProposedConflict,
+  type SwapClash,
 } from "./dictionaryModel";
 import { FolderIconPicker } from "./FolderIconPicker";
 import { NumbersSection } from "./NumbersSection";
@@ -157,6 +162,24 @@ interface FieldsProps {
 
 // The word field, the "transcribed as" field, then the buttons: one row in the
 // add card, two in the inline editor.
+/**
+ * The language of the example words in the fields: the first language the
+ * person speaks that the app is translated into, else the app's own.
+ */
+const exampleLocale = (
+  spoken: string[] | undefined,
+  has: (code: string) => boolean,
+  fallback: string,
+): string => {
+  for (const code of spoken ?? []) {
+    if (/^zh-(Hant|HK|TW)$/.test(code) && has("zh-TW")) return "zh-TW";
+    if (has(code)) return code;
+    const base = code.split("-")[0];
+    if (has(base)) return base;
+  }
+  return fallback;
+};
+
 const WordFields: React.FC<FieldsProps> = ({
   word,
   heard,
@@ -170,7 +193,13 @@ const WordFields: React.FC<FieldsProps> = ({
   conflict = null,
   children,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const spoken = useSettingsStore((s) => s.settings?.spoken_languages);
+  const lng = exampleLocale(
+    spoken,
+    (code) => i18n.hasResourceBundle(code, "translation"),
+    i18n.language,
+  );
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (isComposingKeyEvent(e.nativeEvent)) return;
     if (e.key === "Enter") {
@@ -197,7 +226,7 @@ const WordFields: React.FC<FieldsProps> = ({
           value={heard}
           onChange={(e) => onHeard(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={t("settings.dictionary.heardPlaceholder")}
+          placeholder={t("settings.dictionary.heardPlaceholder", { lng })}
         />
       </label>
       <ArrowRight
@@ -216,7 +245,7 @@ const WordFields: React.FC<FieldsProps> = ({
           maxLength={MAX_WORD_LENGTH}
           onChange={(e) => onWord(e.target.value)}
           onKeyDown={onKeyDown}
-          placeholder={t("settings.dictionary.wordPlaceholder")}
+          placeholder={t("settings.dictionary.wordPlaceholder", { lng })}
         />
       </label>
     </>
@@ -371,6 +400,11 @@ const WordRow: React.FC<{
       count: entry.heard.length - 2,
     });
   }
+  if (entry.heard.length > 0 && entry.onlyWith?.length) {
+    sub += t("settings.dictionary.onlyWith", {
+      words: entry.onlyWith.join(", "),
+    });
+  }
   if (count && count.replaced > 0) {
     sub += t("settings.dictionary.fixed", { count: count.replaced });
   } else if (count && count.seen > 0) {
@@ -399,7 +433,7 @@ const WordRow: React.FC<{
         ariaLabel={t("settings.dictionary.priorityOf", {
           word: entry.word,
           priority: t(
-            `settings.dictionary.priority${capitalise(entry.priority)}`,
+            `settings.dictionary.priority${capitalize(entry.priority)}`,
           ),
         })}
         options={priorityOptions}
@@ -637,7 +671,7 @@ const FolderHeader: React.FC<{
   );
 };
 
-const capitalise = (text: string) => text[0].toUpperCase() + text.slice(1);
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /** "today 2:32 PM" and "yesterday 5:47 PM"; older days keep their name. */
 const whenLabel = (
@@ -670,6 +704,7 @@ export const DictionarySettings: React.FC = () => {
   const [editWordText, setEditWordText] = useState("");
   const [editHeardText, setEditHeardText] = useState("");
   const [editReplace, setEditReplace] = useState<AliasReplace>("always");
+  const [editOnlyWithText, setEditOnlyWithText] = useState("");
   const [section, setSection] = useState<DictionarySection>("words");
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -696,6 +731,7 @@ export const DictionarySettings: React.FC = () => {
   const closeMatch = getSetting("close_match_mode") ?? "when_unsure";
   const markReplaced = getSetting("mark_replaced_words") ?? false;
   const learnEdits = getSetting("learn_from_edits") ?? true;
+  const suggestions = getSetting("suggested_swaps") ?? [];
   // The recording pill's edit box is macOS only.
   const isMac = osType() === "macos";
   const namesByContext = getSetting("names_by_context") ?? true;
@@ -839,7 +875,7 @@ export const DictionarySettings: React.FC = () => {
 
   const word = normalizeWord(newWord);
   const conflictMessage = (c: ProposedConflict) =>
-    t(`settings.dictionary.conflict${capitalise(c.kind)}`, { other: c.other });
+    t(`settings.dictionary.conflict${capitalize(c.kind)}`, { other: c.other });
   // What the new entry would clash with, shown as it is typed.
   const addClash = word
     ? proposedConflict(lists, word, splitHeard(newHeard))
@@ -871,6 +907,7 @@ export const DictionarySettings: React.FC = () => {
     setEditing(entry.word);
     setEditWordText(entry.word);
     setEditHeardText(entry.heard.join(", "));
+    setEditOnlyWithText((entry.onlyWith ?? []).join(", "));
   };
   const cancelEdit = () => setEditing(null);
   const editedWord = normalizeWord(editWordText);
@@ -910,12 +947,62 @@ export const DictionarySettings: React.FC = () => {
         editedWord,
         splitHeard(editHeardText),
         editReplace,
+        splitHeard(editOnlyWithText),
       ),
     );
     if (folderOf(currentFolders(), editing) !== null) {
       editFolders((f) => renameWordInFolders(f, editing, editedWord));
     }
     setEditing(null);
+  };
+
+  // A fix typed twice in the Ghost Bar waits here; nothing changes until
+  // the person adds it.
+  const acceptSuggestion = async (swap: SuggestedSwap, takeOver = false) => {
+    const added = await commands.acceptSuggestedSwap(
+      swap.heard,
+      swap.word,
+      takeOver,
+    );
+    if (!added) {
+      notify({
+        title: t("settings.dictionary.suggestedClash", {
+          heard: swap.heard,
+          word: swap.word,
+        }),
+      });
+    }
+    await refreshSettings();
+  };
+
+  const dismissSuggestion = async (swap: SuggestedSwap) => {
+    await commands.dismissSuggestedSwap(swap.heard, swap.word);
+    await refreshSettings();
+  };
+
+  // A learned or suggested word for a phrase another entry already rewrites
+  // is a question: which word should the phrase become?
+  const plainSuggestions = suggestions.filter(
+    (swap) => catcherOf(lists, swap.heard, swap.word) === null,
+  );
+  const clashes: (SwapClash & { learned: boolean })[] = [
+    ...suggestions.flatMap((swap) => {
+      const current = catcherOf(lists, swap.heard, swap.word);
+      return current === null ? [] : [{ ...swap, current, learned: false }];
+    }),
+    ...learnedClashes(lists, learned).map((c) => ({ ...c, learned: true })),
+  ];
+  const keepCurrent = async (clash: SwapClash & { learned: boolean }) => {
+    if (clash.learned) {
+      await commands.forgetLearned(clash.heard, clash.word).catch(() => null);
+      await loadLearned();
+    } else {
+      await dismissSuggestion(clash);
+    }
+  };
+  const useClashWord = async (clash: SwapClash & { learned: boolean }) => {
+    await acceptSuggestion(clash, true);
+    if (clash.learned) await loadLearned();
   };
 
   const undo = async (change: RecentWordChange) => {
@@ -1014,13 +1101,13 @@ export const DictionarySettings: React.FC = () => {
 
   const priorityOptions: DropdownOption[] = PRIORITIES.map((p) => ({
     value: p,
-    label: t(`settings.dictionary.priority${capitalise(p)}`),
+    label: t(`settings.dictionary.priority${capitalize(p)}`),
   }));
   const priorityFilterOptions: DropdownOption[] = [
     { value: "all", label: t("settings.dictionary.priorityAll") },
     ...PRIORITIES.map((p) => ({
       value: p,
-      label: t(`settings.dictionary.priorityOnly${capitalise(p)}`),
+      label: t(`settings.dictionary.priorityOnly${capitalize(p)}`),
     })),
   ];
   const sortOptions: DropdownOption[] = [
@@ -1032,7 +1119,7 @@ export const DictionarySettings: React.FC = () => {
     { value: NO_PRIORITY, label: t("settings.dictionary.folderPriorityNone") },
     ...PRIORITIES.map((p) => ({
       value: p,
-      label: t(`settings.dictionary.priorityOnly${capitalise(p)}`),
+      label: t(`settings.dictionary.priorityOnly${capitalize(p)}`),
     })),
   ];
 
@@ -1086,7 +1173,7 @@ export const DictionarySettings: React.FC = () => {
         ? {}
         : { year: "numeric" }),
     }).format(added);
-    return t(`settings.dictionary.origin${capitalise(entry.origin)}`, { date });
+    return t(`settings.dictionary.origin${capitalize(entry.origin)}`, { date });
   };
 
   /** Keeps one side of a conflict and folds the other into it. */
@@ -1252,18 +1339,39 @@ export const DictionarySettings: React.FC = () => {
         }
         extra={
           splitHeard(editHeardText).length > 0 && (
-            <div
-              role="group"
-              className="grid shrink-0"
-              title={t("settings.dictionary.replaceLabel")}
-              aria-label={t("settings.dictionary.replaceLabel")}
-            >
-              <Dropdown
-                options={replaceOptions}
-                selectedValue={editReplace}
-                onSelect={(value) => setEditReplace(value as AliasReplace)}
+            <>
+              <div
+                role="group"
+                className="grid shrink-0"
+                title={t("settings.dictionary.replaceLabel")}
+                aria-label={t("settings.dictionary.replaceLabel")}
+              >
+                <Dropdown
+                  options={replaceOptions}
+                  selectedValue={editReplace}
+                  onSelect={(value) => setEditReplace(value as AliasReplace)}
+                />
+              </div>
+              <Input
+                type="text"
+                data-only-with
+                className="w-48 min-w-0"
+                value={editOnlyWithText}
+                onChange={(e) => setEditOnlyWithText(e.target.value)}
+                onKeyDown={(e) => {
+                  if (isComposingKeyEvent(e.nativeEvent)) return;
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    saveEdit();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    cancelEdit();
+                  }
+                }}
+                placeholder={t("settings.dictionary.onlyWithPlaceholder")}
+                aria-label={t("settings.dictionary.onlyWithLabel")}
               />
-            </div>
+            </>
           )
         }
       >
@@ -1339,6 +1447,86 @@ export const DictionarySettings: React.FC = () => {
                 </Button>
               </WordFields>
             </SettingsGroup>
+
+            {clashes.length > 0 && (
+              <SettingsGroup
+                title={t("settings.dictionary.clashTitle")}
+                description={t("settings.dictionary.clashHint")}
+              >
+                {clashes.map((clash) => (
+                  <div
+                    key={`${clash.learned}|${clash.heard}|${clash.word}`}
+                    data-clash
+                    className="flex min-h-11 items-center gap-2 px-4 py-2"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      <span className="truncate text-text2">{clash.heard}</span>
+                      <ArrowRight
+                        className="size-4 shrink-0 text-muted"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">
+                        {t("settings.dictionary.clashChoice", {
+                          current: clash.current,
+                          word: clash.word,
+                        })}
+                      </span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={() => void keepCurrent(clash)}
+                    >
+                      {t("settings.dictionary.keepWord", {
+                        word: clash.current,
+                      })}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => void useClashWord(clash)}
+                    >
+                      {t("settings.dictionary.useWord", { word: clash.word })}
+                    </Button>
+                  </div>
+                ))}
+              </SettingsGroup>
+            )}
+
+            {plainSuggestions.length > 0 && (
+              <SettingsGroup
+                title={t("settings.dictionary.suggestedTitle")}
+                description={t("settings.dictionary.suggestedHint")}
+              >
+                {plainSuggestions.map((swap) => (
+                  <div
+                    key={`${swap.heard}|${swap.word}`}
+                    data-suggestion
+                    className="flex min-h-11 items-center gap-2 px-4 py-2"
+                  >
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      <span className="truncate text-text2">{swap.heard}</span>
+                      <ArrowRight
+                        className="size-4 shrink-0 text-muted"
+                        aria-hidden="true"
+                      />
+                      <span className="truncate">{swap.word}</span>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      onClick={() => void dismissSuggestion(swap)}
+                    >
+                      {t("settings.dictionary.dismiss")}
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="min-w-16"
+                      onClick={() => void acceptSuggestion(swap)}
+                    >
+                      {t("settings.dictionary.add")}
+                    </Button>
+                  </div>
+                ))}
+              </SettingsGroup>
+            )}
 
             {entries.length > 0 && (
               <SettingsGroup

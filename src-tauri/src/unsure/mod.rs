@@ -13,7 +13,8 @@ pub(crate) mod quotes;
 pub(crate) mod store;
 
 pub use learning::{
-    learned_vocabulary, merge_vocabulary, personal_spellings_line, strip_edge_punctuation,
+    add_dictionary_alias, is_function_phrase, is_trivial_swap, learned_vocabulary,
+    merge_vocabulary, personal_spellings_line, strip_edge_punctuation, take_suggestion,
 };
 
 use crate::audio_toolkit::{ChangeKind, WordChange, WordConfidence};
@@ -261,14 +262,14 @@ fn refresh_vocabulary(conn: &rusqlite::Connection) {
     quotes::set_rules(store::all_quotes(conn).unwrap_or_default());
 }
 
-struct Judgement {
+struct Judgment {
     snapshot: MicSnapshot,
     untrusted: bool,
 }
 
 /// Records this dictation on its microphone's profile and says whether to
 /// trust the words. Raises or clears the microphone notice.
-fn judge_mic(app: &AppHandle, input: Option<CurrentInput>, stats: AudioStats) -> Option<Judgement> {
+fn judge_mic(app: &AppHandle, input: Option<CurrentInput>, stats: AudioStats) -> Option<Judgment> {
     let input = input?;
     let id = if input.id_is_stable || input.id.is_empty() {
         input.id.clone()
@@ -302,7 +303,7 @@ fn judge_mic(app: &AppHandle, input: Option<CurrentInput>, stats: AudioStats) ->
         snapshot.name, reasons
     );
     update_mic_notice(app, &snapshot.name, &id, mic::problem(&profile));
-    Some(Judgement {
+    Some(Judgment {
         snapshot,
         untrusted: !reasons.is_empty(),
     })
@@ -400,12 +401,12 @@ fn prepare(
     text: String,
     confidences: Vec<WordConfidence>,
     timings_ok: bool,
-    judgement: Option<Judgement>,
+    judgment: Option<Judgment>,
 ) -> Prepared {
     let settings = get_settings(app);
     let now = now_secs();
     let app_name = lock(&FRONT_APP).clone();
-    let (mic_id, mic_untrusted) = judgement.as_ref().map_or((String::new(), false), |j| {
+    let (mic_id, mic_untrusted) = judgment.as_ref().map_or((String::new(), false), |j| {
         (j.snapshot.id.clone(), j.untrusted)
     });
     let pairs = connection(app)
@@ -471,7 +472,7 @@ fn prepare(
         text,
         fixes,
         question,
-        mic: judgement.map(|j| j.snapshot),
+        mic: judgment.map(|j| j.snapshot),
         app_name,
     }
 }
@@ -716,7 +717,7 @@ fn learn(
     // Learn words only: "workaround," is the same answer as "workaround".
     let meant = meant
         .map(learning::strip_edge_punctuation)
-        .filter(|m| *m != learning::strip_edge_punctuation(&q.heard));
+        .filter(|m| !learning::is_trivial_swap(&q.heard, m));
     if let Some(meant) = meant {
         if store::record_evidence(&conn, &q.heard, meant, &evidence(true), now).is_ok() {
             confirmations += 1;
@@ -747,7 +748,12 @@ pub fn learn_from_edit(app: &AppHandle, base: &str, swaps: &[WordSwap]) {
     let app_name = lock(&FRONT_APP).clone();
     let spans = crate::audio_toolkit::word_spans(base);
     let words: Vec<&str> = spans.iter().map(|&(a, b)| &base[a..b]).collect();
-    for swap in swaps {
+    // A fix of a function word ("I" typed over), a change of case or a plural
+    // ending says nothing worth keeping.
+    for swap in swaps
+        .iter()
+        .filter(|s| !learning::is_trivial_swap(&s.heard, &s.meant))
+    {
         let evidence = Evidence {
             at: now,
             confirmed: true,
@@ -788,7 +794,9 @@ pub fn learn_quotes_from_edit(app: &AppHandle, added: &[QuoteAdd], removed: &[Qu
 }
 
 /// A pair that reached Auto, or that the person chose twice, becomes a
-/// "misheard as" phrase in the Dictionary, so it is fixed at the source.
+/// "misheard as" phrase in the Dictionary, so it is fixed at the source. One
+/// learned from edits only becomes a suggestion: an edit can be a slip, so
+/// the person adds it to the Dictionary or dismisses it.
 fn promote_to_dictionary(
     app: &AppHandle,
     conn: &rusqlite::Connection,
@@ -808,8 +816,18 @@ fn promote_to_dictionary(
         || chosen >= learning::DICTIONARY_AFTER_CONFIRMED
     {
         let mut settings = get_settings(app);
-        if learning::add_dictionary_alias(&mut settings, heard, meant, origin) {
+        let changed = if origin == WordOrigin::Edits {
+            learning::add_suggestion(&mut settings, heard, meant)
+        } else {
+            learning::add_dictionary_alias(&mut settings, heard, meant, origin)
+        };
+        if changed {
             write_settings(app, settings);
+            let _ = tauri::Emitter::emit(
+                app,
+                "settings-changed",
+                serde_json::json!({ "setting": "word_aliases" }),
+            );
         }
     }
 }
@@ -895,6 +913,8 @@ pub fn get_learned_entries(app: AppHandle) -> Vec<LearnedEntry> {
     let mut entries: Vec<LearnedEntry> = store::all_pairs(&conn)
         .unwrap_or_default()
         .into_iter()
+        // Pairs an older version learned before it knew better.
+        .filter(|p| !learning::is_trivial_swap(&p.heard, &p.meant))
         .map(|p| {
             let confirmed_rows = p.evidence.iter().filter(|e| e.confirmed);
             let mut mics: Vec<String> = Vec::new();

@@ -233,7 +233,7 @@ button.xb:active {
 }
 
 /* Waveform, reactive only after the first microphone callback. While arming,
-   a muted travelling pulse acknowledges the shortcut without pretending that
+   a muted traveling pulse acknowledges the shortcut without pretending that
    audio levels are already being received. */
 .wf {
   display: flex;
@@ -496,7 +496,7 @@ button.xb:active {
   }
 }
 
-/* Live panel, one line: words centred on top, the control row underneath. The
+/* Live panel, one line: words centered on top, the control row underneath. The
    panel's width follows the words (set inline from their measured width), so it
    grows evenly to both sides; the line never wraps here, and a line wider than
    the panel switches to the wrapped layout below. */
@@ -506,7 +506,7 @@ button.xb:active {
 .scard.short .ov {
   padding: 0 14px;
 }
-/* Auto margins centre the line while it fits. While the panel is still
+/* Auto margins center the line while it fits. While the panel is still
    widening to a longer line, they let it run past the trailing edge (where the
    new word's letters are still fading in) instead of both edges, so the start
    of the line is never cut off. */
@@ -541,7 +541,7 @@ button.xb:active {
 }
 .scard.long .stext-cap {
   padding: 0;
-  margin-top: 3px; /* centres the first 18px line on the 24px ghost */
+  margin-top: 3px; /* centers the first 18px line on the 24px ghost */
 }
 .scard.long .mid {
   grid-area: 2 / 1 / 3 / 4;

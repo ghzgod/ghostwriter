@@ -158,7 +158,7 @@ mod platform {
             dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
             ..Default::default()
         };
-        // SAFETY: `status` is initialised with its size as the API requires.
+        // SAFETY: `status` is initialized with its size as the API requires.
         match unsafe { GlobalMemoryStatusEx(&mut status) } {
             Ok(()) => status.ullTotalPhys,
             Err(_) => 0,

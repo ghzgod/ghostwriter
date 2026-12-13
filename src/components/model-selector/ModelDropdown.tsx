@@ -60,8 +60,8 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
                   : ""
               }`}
             >
-              <div className="flex items-center justify-between">
-                <div>
+              <div className="flex items-baseline justify-between gap-2">
+                <div className="min-w-0">
                   <div className="text-sm text-text">
                     {getTranslatedModelName(model, t)}
                     {model.is_custom && (
@@ -80,7 +80,10 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
                   </div>
                 </div>
                 {currentModelId === model.id && (
-                  <div className="text-xs text-logo-primary">
+                  <div
+                    data-model-active
+                    className="shrink-0 text-xs text-logo-primary"
+                  >
                     {t("modelSelector.active")}
                   </div>
                 )}

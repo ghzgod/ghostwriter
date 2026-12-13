@@ -498,7 +498,7 @@ const RecordingOverlay: React.FC = () => {
   }, [session]);
 
   // On one line the paragraph doesn't wrap, so its width is the text's natural
-  // width: the panel grows to the widest it has been, centred, and once it no longer fits the widest
+  // width: the panel grows to the widest it has been, centered, and once it no longer fits the widest
   // panel the text wraps left-aligned for the rest of the session. Watching the
   // paragraph catches every change: new words, a notice explanation, the
   // loading line.

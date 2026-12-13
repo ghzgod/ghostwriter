@@ -9,7 +9,7 @@
 //! Every supported transcription model is offered for download and mirrored
 //! at the package's default quant, independently of recommendation ranking.
 //!
-//! Each entry is normalised into a [`ModelDescriptor`], the same source-agnostic
+//! Each entry is normalized into a [`ModelDescriptor`], the same source-agnostic
 //! shape every other producer (HF discovery, on-disk scans, the legacy table)
 //! yields, so the catalog is "just another producer". Its explicit capabilities
 //! become a [`CapabilityProbe`] with confident `Some(..)` values; the runtime
@@ -335,7 +335,7 @@ pub fn offers_language(identity: &str) -> bool {
     LANGUAGES.contains(identity)
 }
 
-/// Every transcription model Ghostwriter can download, normalised into descriptors.
+/// Every transcription model Ghostwriter can download, normalized into descriptors.
 impl CatalogModel {
     /// The HF repo to fetch from: the download repo when set, else `repository`.
     fn fetch_repository(&self) -> &str {

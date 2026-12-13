@@ -124,7 +124,7 @@ interface MainProps extends React.HTMLAttributes<HTMLDivElement> {
   align?: keyof typeof CROSS_ALIGN;
   /** Normally a ScreenHeader. */
   header?: React.ReactNode;
-  /** "center" centres it all; "top" pins the header and lets content fill. */
+  /** "center" centers it all; "top" pins the header and lets content fill. */
   layout?: keyof typeof SPACER;
 }
 
@@ -140,13 +140,13 @@ export const ScreenMain = React.forwardRef<HTMLDivElement, MainProps>(
     },
     ref,
   ) => {
-    const centred = layout === "center" ? "justify-center-safe" : "";
+    const centered = layout === "center" ? "justify-center-safe" : "";
     const fills = layout === "top" ? "flex-1" : "";
     return (
       <div
         ref={ref}
         {...rest}
-        className={`flex h-full min-h-0 min-w-0 flex-col ${centred} text-center px-gutter ${className}`}
+        className={`flex h-full min-h-0 min-w-0 flex-col ${centered} text-center px-gutter ${className}`}
       >
         {header}
         {header && <div aria-hidden="true" className={SPACER[layout]} />}

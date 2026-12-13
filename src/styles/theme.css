@@ -2,7 +2,7 @@
  *
  * The palette follows the operating system: macOS System Settings tokens,
  * light and dark, with the accent read live from the OS (CSS `AccentColor`),
- * falling back to system blue. There is no brand colour of our own.
+ * falling back to system blue. There is no brand color of our own.
  *
  * Pick by job:
  *   canvas, sidebar, group      surfaces (window, sidebar, raised rows)
@@ -167,7 +167,7 @@
  * charge.
  *
  * Lives here (not in App.css) so every window that imports the shared palette,
- * the settings window and the recording overlay alike, honours the override.
+ * the settings window and the recording overlay alike, honors the override.
  */
 :root[data-theme="light"] {
   --canvas: var(--light-canvas);

@@ -26,7 +26,7 @@ enum Pair {
     Bracket,
 }
 
-/// What a recognised phrase does to the text around it.
+/// What a recognized phrase does to the text around it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
     /// Joins the word before.

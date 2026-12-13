@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import {
   collectErrors,
   emitTauriEvent,
@@ -6,6 +6,7 @@ import {
   tauriCalls,
   waitForListener,
 } from "./tauriMock";
+import { takeLayoutShifts, watchLayoutShifts } from "./layoutShift";
 
 const UPDATE = {
   rid: 7,
@@ -190,6 +191,25 @@ test.describe("updates in the footer", () => {
   });
 });
 
+/** Makes the update check wait, as a real one does, until `answerCheck`. */
+const holdCheck = (page: Page) =>
+  page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const internals = w.__TAURI_INTERNALS__ as {
+      invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+    };
+    const mocked = internals.invoke;
+    internals.invoke = (cmd, args) =>
+      cmd === "plugin:updater|check"
+        ? new Promise((done) => (w.__answerCheck = () => done(null)))
+        : mocked(cmd, args);
+  });
+
+const answerCheck = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __answerCheck: () => void }).__answerCheck(),
+  );
+
 const openAbout = async (page: Page) => {
   await page.goto("/");
   await page.getByRole("button", { name: "About" }).first().click();
@@ -197,15 +217,90 @@ const openAbout = async (page: Page) => {
 };
 
 test.describe("updates on the About page", () => {
-  test("Check for Updates says Ghostwriter is up to date", async ({ page }) => {
-    await installTauriMock(page, { settings: { update_checks_enabled: true } });
+  test("the button says Checking, then No Updates, then goes back, and nothing moves", async ({
+    page,
+  }) => {
+    // Automatic checks off, so only the click asks.
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true, update_checks_automatic: false },
+    });
+    await watchLayoutShifts(page);
+    await holdCheck(page);
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "ghostwriter.lastUpdateCheck",
+        String(Date.now() - 3 * 60 * 60_000),
+      ),
+    );
     const row = await openAbout(page);
-    await expect(
-      row.getByText("Updates are checked automatically"),
-    ).toBeVisible();
-    await row.getByRole("button", { name: "Check for Updates" }).click();
-    await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
+    await expect(row.getByText("Last checked 3 hours ago")).toBeVisible();
+    const button = row.locator("[data-check-updates]");
+    // Only the current label shows; the others hold the width.
+    const shown = (label: string) =>
+      Promise.all([
+        expect(button).toHaveAccessibleName(label),
+        expect
+          .poll(() =>
+            button.evaluate((b) =>
+              [...b.querySelectorAll("span")]
+                .filter((s) => getComputedStyle(s).visibility === "visible")
+                .map((s) => s.textContent),
+            ),
+          )
+          .toEqual([label]),
+      ]);
+    const box = async () => {
+      const b = (await button.boundingBox())!;
+      return [b.x, b.y, b.width, b.height].map(Math.round);
+    };
+    const rowBox = async () => {
+      const b = (await row.boundingBox())!;
+      return [b.y, b.height].map(Math.round);
+    };
+    const [startButton, startRow] = [await box(), await rowBox()];
+    await takeLayoutShifts(page);
+
+    await button.click();
+    await shown("Checking…");
+    await expect(button).toBeDisabled();
+    await expect(row.getByText("Last checked 3 hours ago")).toBeVisible();
+    expect(await box()).toEqual(startButton);
+    expect(await rowBox()).toEqual(startRow);
+
+    await answerCheck(page);
+    await shown("No Updates");
+    await expect(button).toBeDisabled();
     await expect(row.getByText("Last checked this minute")).toBeVisible();
+    expect(await box()).toEqual(startButton);
+    expect(await rowBox()).toEqual(startRow);
+
+    await expect(button).toHaveAccessibleName("Check for Updates", {
+      timeout: 5000,
+    });
+    await shown("Check for Updates");
+    await expect(button).toBeEnabled();
+    expect(await box()).toEqual(startButton);
+    expect(await rowBox()).toEqual(startRow);
+    expect(await takeLayoutShifts(page)).toEqual([]);
+  });
+
+  test("a first check keeps the row's height", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true, update_checks_automatic: false },
+    });
+    await watchLayoutShifts(page);
+    await holdCheck(page);
+    const row = await openAbout(page);
+    const height = async () => Math.round((await row.boundingBox())!.height);
+    const before = await height();
+    await takeLayoutShifts(page);
+    await row.getByRole("button", { name: "Check for Updates" }).click();
+    await expect(row.getByRole("button")).toBeDisabled();
+    expect(await height()).toBe(before);
+    await answerCheck(page);
+    await expect(row.getByText("Last checked this minute")).toBeVisible();
+    expect(await height()).toBe(before);
+    expect(await takeLayoutShifts(page)).toEqual([]);
   });
 
   test("the last check's time is kept across launches", async ({ page }) => {
@@ -233,7 +328,7 @@ test.describe("updates on the About page", () => {
     await emitTauriEvent(page, "navigate-section", "about");
     await emitTauriEvent(page, "check-for-updates");
     const row = page.getByTestId("software-update");
-    await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
+    await expect(row.getByRole("button", { name: "No Updates" })).toBeVisible();
   });
 
   test("an available update installs from the row", async ({ page }) => {
@@ -286,7 +381,7 @@ test.describe("updates on the About page", () => {
     expect(await checked()).toBe(false);
     await row.getByRole("button", { name: "Check for Updates" }).click();
     await expect.poll(checked).toBe(true);
-    await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
+    await expect(row.getByRole("button", { name: "No Updates" })).toBeVisible();
   });
 });
 

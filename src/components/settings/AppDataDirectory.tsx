@@ -13,7 +13,6 @@ export const AppDataDirectory: React.FC<AppDataDirectoryProps> = ({
 }) => {
   const { t } = useTranslation();
   const [appDirPath, setAppDirPath] = useState<string>("");
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -29,8 +28,6 @@ export const AppDataDirectory: React.FC<AppDataDirectoryProps> = ({
         setError(
           err instanceof Error ? err.message : "Failed to load app directory",
         );
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -44,14 +41,6 @@ export const AppDataDirectory: React.FC<AppDataDirectoryProps> = ({
       console.error("Failed to open app data directory:", openError);
     }
   };
-
-  if (loading) {
-    return (
-      <div className="animate-pulse px-4 py-3">
-        <div className="h-4 w-1/3 rounded bg-sep"></div>
-      </div>
-    );
-  }
 
   if (error) {
     return (

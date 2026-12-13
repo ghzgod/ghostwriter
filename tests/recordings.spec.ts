@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { collectErrors, installTauriMock, tauriCalls } from "./tauriMock";
 
 test.describe("history retention", () => {

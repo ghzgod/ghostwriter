@@ -2,6 +2,7 @@
 //! the one-time upgrades, and complete the result.
 
 use super::cleanup::{clamp_cleanup_time_limit, CleanupRunsOn};
+use super::dictionary::WordOrigin;
 use super::engine::TranscribeAcceleratorSetting;
 use super::interface::{
     clamp_overlay_opacity, clamp_silence_timeout_secs, normalize_hex_color, OverlayStyle,
@@ -12,13 +13,14 @@ use super::retention::HistoryRetention;
 use super::schema::{AppSettings, SCHEMA_VERSION};
 use super::secrets::ServerApiKey;
 use super::shortcuts::{factory_bindings, ShortcutActivation, RETIRED_BINDING_ID};
+use crate::unsure::is_trivial_swap;
 use log::{debug, warn};
 use serde_json::{Map, Value};
 use std::collections::hash_map::Entry;
 
 /// Parses a stored value, upgrades it and tops it up. The flag is true when
 /// the result differs from what is on disk and should be written back. The
-/// write-back is a plain serialisation, so a key the struct no longer has
+/// write-back is a plain serialization, so a key the struct no longer has
 /// disappears from the file then.
 pub(super) fn read_stored(raw: &Value) -> (AppSettings, bool) {
     let (mut settings, mut rewrite) = match serde_json::from_value::<AppSettings>(raw.clone()) {
@@ -236,7 +238,7 @@ impl Upgrade<'_> {
             .get("settings_schema_version")
             .and_then(Value::as_u64)
             .unwrap_or(0);
-        let ladder: [UpgradeStep<'_>; 8] = [
+        let ladder: [UpgradeStep<'_>; 9] = [
             (1, Self::v1_positive_gpu_ordinal),
             (2, Self::v2_clear_gpu_device),
             (3, Self::v3_linux_paste_delay),
@@ -245,6 +247,7 @@ impl Upgrade<'_> {
             (6, Self::v6_retention_choice),
             (7, Self::v7_dictionary_priorities),
             (8, Self::v8_update_checks_on),
+            (9, Self::v9_drop_learned_function_words),
         ];
         for (introduced, apply) in ladder {
             if stored < introduced {
@@ -340,9 +343,9 @@ impl Upgrade<'_> {
             let prompt = entry_with_id(raw.get("post_process_prompts"), selected)
                 .map(|entry| text_or_empty(entry.get("prompt")))
                 .unwrap_or_default();
-            let customised =
+            let customized =
                 !prompt.trim().is_empty() && prompt.trim() != ORIGINAL_PROMPT_TEXT.trim();
-            if customised {
+            if customized {
                 self.settings.cleanup_prompt = Some(prompt);
             }
         }
@@ -373,6 +376,47 @@ impl Upgrade<'_> {
         self.settings.update_checks_enabled = true;
     }
 
+    /// Learning once made a rule from two fixes of a function word, so every
+    /// "I" after it was written as the word typed over it. A learned entry
+    /// loses such phrases, and one left with nothing to catch goes.
+    fn v9_drop_learned_function_words(&mut self) {
+        let s = &mut *self.settings;
+        let learned: Vec<String> = s
+            .dictionary_meta
+            .iter()
+            .filter(|m| matches!(m.origin, Some(WordOrigin::Edits | WordOrigin::Ask)))
+            .map(|m| m.word.to_lowercase())
+            .collect();
+        let is_learned = |word: &str| learned.contains(&word.trim().to_lowercase());
+        for alias in s.word_aliases.iter_mut().filter(|a| is_learned(&a.word)) {
+            let word = alias.word.clone();
+            alias.heard.retain(|h| !is_trivial_swap(h, &word));
+        }
+        let emptied: Vec<String> = s
+            .word_aliases
+            .iter()
+            .filter(|a| a.heard.is_empty() && is_learned(&a.word))
+            .map(|a| a.word.to_lowercase())
+            .collect();
+        if emptied.is_empty() {
+            return;
+        }
+        let empty = |word: &str| emptied.contains(&word.trim().to_lowercase());
+        s.word_aliases
+            .retain(|a| !(a.heard.is_empty() && empty(&a.word)));
+        // A word the person also typed in stays, with its own folder and date.
+        let gone: Vec<String> = emptied
+            .iter()
+            .filter(|w| !s.custom_words.iter().any(|c| c.eq_ignore_ascii_case(w)))
+            .cloned()
+            .collect();
+        let goes = |word: &str| gone.contains(&word.trim().to_lowercase());
+        s.dictionary_meta.retain(|m| !goes(&m.word));
+        for folder in &mut s.dictionary_folders {
+            folder.words.retain(|w| !goes(w));
+        }
+    }
+
     /// The Ghost Edit shortcut is gone and a stored binding for it would keep
     /// registering.
     fn drop_retired_binding(&mut self) {
@@ -389,7 +433,7 @@ impl Upgrade<'_> {
         }
     }
 
-    /// The generic GPU choice is gone in favour of Auto or an exact device;
+    /// The generic GPU choice is gone in favor of Auto or an exact device;
     /// fix up stores from builds that briefly offered it.
     fn retire_generic_gpu(&mut self) {
         if self.settings.transcribe_accelerator == TranscribeAcceleratorSetting::Gpu
