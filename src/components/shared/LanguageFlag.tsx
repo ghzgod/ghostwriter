@@ -18,6 +18,7 @@ export const LanguageFlag: React.FC<LanguageFlagProps> = ({
   return (
     <span
       aria-hidden="true"
+      data-badge
       className={`relative inline-flex h-[12px] w-[18px] flex-none items-center justify-center overflow-hidden rounded-[2px] align-middle after:absolute after:inset-0 after:rounded-[2px] after:shadow-[inset_0_0_0_0.5px_rgba(0,0,0,0.2)] ${
         Flag ? "" : "bg-wash text-ink-3"
       } ${flush ? "" : "me-[6px]"}`}

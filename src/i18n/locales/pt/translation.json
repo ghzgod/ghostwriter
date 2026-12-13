@@ -33,7 +33,6 @@
     "debug": "Depuração",
     "about": "Sobre",
     "dictionary": "Dictionary",
-    "currentModel": "Modelo atual",
     "updateAvailable": "Atualização disponível",
     "updating": "Atualizando…",
     "recording": "Gravação",
@@ -1160,7 +1159,8 @@
         "upToDate": "O Ghostwriter está atualizado",
         "auto": "As atualizações são verificadas automaticamente",
         "manual": "A verificação automática está desativada",
-        "install": "Atualizar e reiniciar"
+        "install": "Atualizar e reiniciar",
+        "lastChecked": "Última verificação {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Verificando atualizações…",
-    "updateTo": "Atualizar para {{version}}",
-    "upToDate": "Atualizado",
     "downloading": "Baixando… {{progress}}%",
     "installing": "Instalando…",
     "updateFailed": "Falha na atualização",

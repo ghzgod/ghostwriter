@@ -110,7 +110,7 @@ export const TestRow: React.FC<{ disabled: boolean }> = ({ disabled }) => {
           >
             {outcome && !busy && (
               <>
-                <Mark className="size-3.5" aria-hidden="true" />
+                <Mark className="size-4" aria-hidden="true" />
                 {outcome.ok
                   ? t("settings.cleanup.test.passed")
                   : t("settings.cleanup.test.failed")}

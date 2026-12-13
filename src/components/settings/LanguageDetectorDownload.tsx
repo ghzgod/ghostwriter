@@ -48,7 +48,7 @@ export const LanguageDetectorDownload: React.FC<
           aria-label={stop}
           className="grid size-[20px] cursor-pointer place-items-center rounded-[6px] text-ink-3 hover:bg-line hover:text-text focus:outline-hidden focus-visible:ring-1 focus-visible:ring-logo-primary"
         >
-          <X className="size-[13px]" aria-hidden="true" />
+          <X className="size-4" aria-hidden="true" />
         </button>
       )}
     </span>

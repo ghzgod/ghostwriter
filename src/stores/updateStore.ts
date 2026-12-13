@@ -26,6 +26,8 @@ interface UpdateStore {
   showUpToDate: boolean;
   /** True when the last check threw (no answer, or a bad one). */
   lastCheckFailed: boolean;
+  /** When a check last got an answer, in ms; kept across launches. */
+  lastCheckedAt: number | null;
   showPortableUpdateDialog: boolean;
   portableInstallerUrl: string;
   /**
@@ -42,6 +44,17 @@ interface UpdateStore {
 }
 
 let upToDateTimeout: ReturnType<typeof setTimeout> | undefined;
+
+const LAST_CHECKED_KEY = "ghostwriter.lastUpdateCheck";
+
+const storedLastChecked = (): number | null => {
+  try {
+    const at = Number(localStorage.getItem(LAST_CHECKED_KEY));
+    return at > 0 ? at : null;
+  } catch {
+    return null;
+  }
+};
 let inFlightCheck: Promise<boolean> | null = null;
 let isManualCheck = false;
 
@@ -50,7 +63,13 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
     try {
       set({ isChecking: true });
       const update = await check({ timeout: CHECK_TIMEOUT_MS });
-      set({ lastCheckFailed: false });
+      const now = Date.now();
+      set({ lastCheckFailed: false, lastCheckedAt: now });
+      try {
+        localStorage.setItem(LAST_CHECKED_KEY, String(now));
+      } catch {
+        // Without storage the time is still shown until the app quits.
+      }
 
       if (update) {
         set({
@@ -95,6 +114,7 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
     downloadProgress: 0,
     showUpToDate: false,
     lastCheckFailed: false,
+    lastCheckedAt: storedLastChecked(),
     showPortableUpdateDialog: false,
     portableInstallerUrl: PORTABLE_RELEASES_URL,
 

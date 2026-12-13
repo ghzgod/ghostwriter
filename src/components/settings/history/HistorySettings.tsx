@@ -185,7 +185,7 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
     <SettingsPage title={t("settings.history.title")}>
       <div className="relative">
         <Search
-          size={14}
+          size={16}
           aria-hidden="true"
           className="pointer-events-none absolute start-2 top-1/2 -translate-y-1/2 text-text2"
         />

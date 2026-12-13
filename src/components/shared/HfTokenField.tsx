@@ -189,13 +189,13 @@ export const HfTokenField: React.FC<HfTokenFieldProps> = ({
       >
         {hf.status === "ok" && (
           <>
-            <Check className="size-3.5" aria-hidden="true" />
+            <Check className="size-4" aria-hidden="true" />
             {t("hfToken.valid", { name: hf.message })}
           </>
         )}
         {hf.status === "error" && (
           <>
-            <X className="size-3.5" aria-hidden="true" />
+            <X className="size-4" aria-hidden="true" />
             {t("hfToken.failed", { reason: hf.message })}
           </>
         )}

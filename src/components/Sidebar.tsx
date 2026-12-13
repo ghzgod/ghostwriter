@@ -261,9 +261,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </React.Fragment>
         );
       })}
-      {/* Pinned to the bottom like a Finder or Mail sidebar footer: a caption over the popup. */}
-      <div className="mt-auto border-t border-sep px-2 pt-3">
-        <div className="text-[13px] text-text">
+      {/* Pinned to the bottom like a Mail sidebar footer. The same height as
+          the window's footer (12px, a 16px line, the nav's 12px), so the two
+          separator lines meet. */}
+      <div
+        data-sidebar-footer
+        className="relative mt-auto border-t border-sep px-2 pt-3"
+      >
+        <div className="text-xs text-text">
           <ModelSelector />
         </div>
       </div>

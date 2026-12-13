@@ -319,7 +319,7 @@ export const FilesSettings: React.FC = () => {
         }`}
       >
         <FileAudio
-          className="size-6 text-muted"
+          className="size-4 text-muted"
           strokeWidth={1.6}
           aria-hidden="true"
         />

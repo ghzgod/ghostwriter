@@ -33,7 +33,6 @@
     "debug": "Hata Ayıklama",
     "about": "Hakkında",
     "dictionary": "Dictionary",
-    "currentModel": "Geçerli model",
     "updateAvailable": "Güncelleme mevcut",
     "updating": "Güncelleniyor…",
     "recording": "Kayıt",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter güncel",
         "auto": "Güncellemeler otomatik olarak denetlenir",
         "manual": "Otomatik denetim kapalı",
-        "install": "Güncelle ve Yeniden Başlat"
+        "install": "Güncelle ve Yeniden Başlat",
+        "lastChecked": "Son denetim: {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Güncellemeler kontrol ediliyor…",
-    "updateTo": "{{version}} sürümüne güncelle",
-    "upToDate": "Güncel",
     "downloading": "İndiriliyor… %{{progress}}",
     "installing": "Yükleniyor…",
     "updateFailed": "Güncelleme başarısız",

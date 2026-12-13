@@ -465,7 +465,7 @@ export const NumbersSection: React.FC = () => {
                   <div className="flex min-w-0 items-center gap-1.5">
                     <span className="truncate text-text2">{rule.said}</span>
                     <ArrowRight
-                      className="size-3 shrink-0 text-muted"
+                      className="size-4 shrink-0 text-muted"
                       aria-hidden="true"
                     />
                     <span className="truncate">{rule.typed}</span>
