@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
+import { rememberOpenWindow } from "@/lib/reopenAfterUpdate";
 import { arch, platform } from "@tauri-apps/plugin-os";
 import i18n from "@/i18n";
 import { commands } from "@/bindings";
@@ -144,6 +145,7 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
             }
           }
         });
+        await rememberOpenWindow();
         await relaunch();
       } catch (error) {
         console.error("Failed to install update:", error);
