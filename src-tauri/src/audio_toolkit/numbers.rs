@@ -131,7 +131,7 @@ fn convert(text: &str, language: &str, format: &NumberFormat) -> String {
     let marks = Marks::new(format.style, &code);
     let mut tokens = tokenize(text);
     // "oh" reads as zero ("three oh five"); the library decides, from the
-    // neighbours, whether a given "o" is really a digit.
+    // neighbors, whether a given "o" is really a digit.
     if code == "en" {
         for t in tokens.iter_mut().filter(|t| t.lower == "oh") {
             t.lower = "o".to_string();
@@ -645,7 +645,7 @@ impl En<'_> {
                 }
                 continue;
             }
-            // Groups of several numbers: only recognised shapes convert.
+            // Groups of several numbers: only recognized shapes convert.
             let meridiem = self.meridiem_after(end_b);
             let at = self
                 .prev_word(group[0].s)
@@ -839,7 +839,7 @@ impl En<'_> {
         Some(mk(start, end_b, self.cardinal_text(o)))
     }
 
-    /// Does a capitalised number open a sentence?
+    /// Does a capitalized number open a sentence?
     fn is_initial(&self, i: usize) -> bool {
         if !self.toks[i]
             .text
@@ -952,18 +952,18 @@ impl En<'_> {
         ) {
             return true;
         }
-        let capitalised = self.toks[p]
+        let capitalized = self.toks[p]
             .text
             .chars()
             .next()
             .is_some_and(char::is_uppercase);
-        if !capitalised || lower == "i" {
+        if !capitalized || lower == "i" {
             return false;
         }
         if !self.starts_sentence(p) {
             return true;
         }
-        // A capitalised first word is a label only when it names a thing.
+        // A capitalized first word is a label only when it names a thing.
         matches!(
             lower,
             "model"
@@ -983,7 +983,7 @@ impl En<'_> {
         )
     }
 
-    /// Numbers that must be digits because a neighbour is: ranges and lists
+    /// Numbers that must be digits because a neighbor is: ranges and lists
     /// ("between five and fifteen") and scores ("won three to two").
     fn forced_digits(&self, occs: &[Occ]) -> Vec<bool> {
         let mut forced = vec![false; occs.len()];

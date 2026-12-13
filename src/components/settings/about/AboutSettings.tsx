@@ -50,22 +50,26 @@ export const AboutSettings: React.FC = () => {
   }, []);
   useEffect(() => setNow(Date.now()), [lastCheckedAt]);
 
+  // A check in progress and its result show on the button, so this line
+  // changes only for news that stays: an offer, a failure, a download.
   const updateStatus = isInstalling
     ? installStatusText(downloadProgress)
-    : isChecking
-      ? t("footer.checkingUpdates")
-      : updateAvailable
-        ? t("settings.about.softwareUpdate.available", {
-            version: newVersion,
-          })
-        : lastCheckFailed
-          ? t("settings.about.softwareUpdate.failed")
-          : showUpToDate
-            ? t("settings.about.softwareUpdate.upToDate")
-            : settings?.update_checks_enabled &&
-                settings.update_checks_automatic !== false
-              ? t("settings.about.softwareUpdate.auto")
-              : t("settings.about.softwareUpdate.manual");
+    : updateAvailable
+      ? t("settings.about.softwareUpdate.available", {
+          version: newVersion,
+        })
+      : lastCheckFailed && !isChecking
+        ? t("settings.about.softwareUpdate.failed")
+        : settings?.update_checks_enabled &&
+            settings.update_checks_automatic !== false
+          ? t("settings.about.softwareUpdate.auto")
+          : t("settings.about.softwareUpdate.manual");
+  const checkLabels = [
+    t("footer.checkForUpdates"),
+    t("settings.about.softwareUpdate.checking"),
+    t("settings.about.softwareUpdate.noUpdates"),
+  ];
+  const checkLabel = isChecking ? 1 : showUpToDate ? 2 : 0;
   const showFailure =
     !isInstalling && !isChecking && !updateAvailable && lastCheckFailed;
   const downloading = isInstalling && downloadProgress > 0;
@@ -109,22 +113,24 @@ export const AboutSettings: React.FC = () => {
               descriptionTone={showFailure ? "negative" : "default"}
               detail={
                 downloading ? (
-                  <progress
-                    value={downloadProgress}
-                    max={100}
-                    aria-label={updateStatus}
-                    className="mt-1.5 block h-1 w-[220px] [&::-webkit-progress-bar]:rounded-[2px] [&::-webkit-progress-bar]:bg-sep [&::-webkit-progress-value]:rounded-[2px] [&::-webkit-progress-value]:bg-accent"
-                  />
+                  <div className="mt-0.5 flex h-4 items-center">
+                    <progress
+                      value={downloadProgress}
+                      max={100}
+                      aria-label={updateStatus}
+                      className="block h-1 w-[220px] [&::-webkit-progress-bar]:rounded-[2px] [&::-webkit-progress-bar]:bg-sep [&::-webkit-progress-value]:rounded-[2px] [&::-webkit-progress-value]:bg-accent"
+                    />
+                  </div>
                 ) : (
-                  lastCheckedAt &&
-                  !isChecking &&
-                  !isInstalling && (
-                    <p className="mt-0.5 text-xs text-text2">
-                      {t("settings.about.softwareUpdate.lastChecked", {
-                        when: timeAgo(lastCheckedAt, now, i18n.language),
-                      })}
-                    </p>
-                  )
+                  // The line keeps its height with nothing in it, so the row
+                  // never grows or shrinks as a check starts or ends.
+                  <p className="mt-0.5 h-4 text-xs leading-4 text-text2">
+                    {lastCheckedAt && !isInstalling
+                      ? t("settings.about.softwareUpdate.lastChecked", {
+                          when: timeAgo(lastCheckedAt, now, i18n.language),
+                        })
+                      : "\u00a0"}
+                  </p>
                 )
               }
               grouped={true}
@@ -142,12 +148,26 @@ export const AboutSettings: React.FC = () => {
                 <Button
                   variant="secondary"
                   size="sm"
-                  disabled={isChecking || isInstalling}
+                  data-check-updates
+                  className="grid"
+                  disabled={isChecking || showUpToDate || isInstalling}
                   onClick={() =>
                     useUpdateStore.getState().check({ manual: true })
                   }
                 >
-                  {t("footer.checkForUpdates")}
+                  {/* Every label sits in one cell, so the button is as wide
+                      as the longest and never changes size. */}
+                  {checkLabels.map((label, i) => (
+                    <span
+                      key={label}
+                      aria-hidden={i !== checkLabel}
+                      className={`col-start-1 row-start-1 ${
+                        i === checkLabel ? "" : "invisible"
+                      }`}
+                    >
+                      {label}
+                    </span>
+                  ))}
                 </Button>
               )}
             </SettingContainer>

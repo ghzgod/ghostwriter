@@ -75,7 +75,8 @@ fn is_listed_compound(word: &str) -> bool {
 
 /// Whether a phrase is made only of everyday words ("any one", "write"), so
 /// an alias that replaces it also rewrites ordinary speech. Single letters
-/// don't count as everyday, matching the fuzzy pass's guard. Three or more
+/// are spelled-out fragments, matching the fuzzy pass's guard, except the
+/// words "a" and "I", which are in nearly every sentence. Three or more
 /// words in one exact order are specific enough that they almost never come up
 /// meaning something else, so they never count.
 pub fn is_everyday_phrase(phrase: &str) -> bool {
@@ -84,7 +85,10 @@ pub fn is_everyday_phrase(phrase: &str) -> bool {
         .map(build_match_key)
         .filter(|k| !k.is_empty())
         .collect();
-    (1..=2).contains(&keys.len()) && keys.iter().all(|key| is_common_key(key))
+    (1..=2).contains(&keys.len())
+        && keys
+            .iter()
+            .all(|key| is_common_key(key) || key == "a" || key == "i")
 }
 
 /// Whether a phrase of several words starts or ends with an ordinary word the
@@ -418,6 +422,33 @@ pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
     spans
 }
 
+/// One phrase to catch: its word keys, the word to write, whether it must be
+/// one hyphenated word, its rule and the words its sentence needs.
+type AliasEntry<'a> = (Vec<String>, &'a str, bool, AliasReplace, &'a [String]);
+
+/// Whether the sentence holding word `at` has one of `phrases` in it, as
+/// whole words ignoring case. A sentence ends after a word ending in ".",
+/// "!" or "?" (a closing quote or bracket after it is fine).
+fn sentence_has(words: &[&str], keys: &[String], at: usize, phrases: &[String]) -> bool {
+    let ends = |w: &str| {
+        w.trim_end_matches(['"', '\'', ')', ']', '\u{201d}', '\u{2019}'])
+            .ends_with(['.', '!', '?'])
+    };
+    let start = (0..at).rev().find(|&k| ends(words[k])).map_or(0, |k| k + 1);
+    let end = (at..words.len())
+        .find(|&k| ends(words[k]))
+        .map_or(words.len(), |k| k + 1);
+    let sentence = &keys[start..end];
+    phrases.iter().any(|phrase| {
+        let want: Vec<String> = phrase
+            .split_whitespace()
+            .map(build_match_key)
+            .filter(|k| !k.is_empty())
+            .collect();
+        !want.is_empty() && sentence.windows(want.len()).any(|w| w == want.as_slice())
+    })
+}
+
 /// Rewrites exact "misheard as" phrases to their dictionary word.
 ///
 /// Matching is case-insensitive and whole-word; a phrase of several words
@@ -432,6 +463,9 @@ pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
 /// phrase whose `replace_for()` is `WhenUnsure` matches only when `unsure` is
 /// `Some` and every word of the matched group is flagged (a missing flag
 /// counts as false). `Always` aliases ignore the flags.
+///
+/// An alias with `only_with` words matches only in a sentence that also has
+/// one of them, as whole words ignoring case.
 pub fn apply_word_aliases(
     text: &str,
     aliases: &[WordAlias],
@@ -442,7 +476,7 @@ pub fn apply_word_aliases(
     // heard phrase counts as a space, and a phrase of several words also
     // matches one hyphenated word ("post grass" matches "post-grass"), but
     // never an unhyphenated one, so "any one" leaves "anyone" alone.
-    let mut entries: Vec<(Vec<String>, &str, bool, AliasReplace)> = Vec::new();
+    let mut entries: Vec<AliasEntry> = Vec::new();
     for alias in aliases {
         let word = alias.word.trim();
         if word.is_empty() {
@@ -455,11 +489,12 @@ pub fn apply_word_aliases(
                 .map(build_match_key)
                 .filter(|k| !k.is_empty())
                 .collect();
+            let only = alias.only_with.as_slice();
             if keys.len() > 1 {
-                entries.push((vec![keys.concat()], word, true, mode));
+                entries.push((vec![keys.concat()], word, true, mode, only));
             }
             if !keys.is_empty() {
-                entries.push((keys, word, false, mode));
+                entries.push((keys, word, false, mode, only));
             }
         }
     }
@@ -467,9 +502,7 @@ pub fn apply_word_aliases(
         return (text.to_string(), Vec::new());
     }
     entries.sort_by(|a, b| {
-        let len = |e: &(Vec<String>, &str, bool, AliasReplace)| {
-            e.0.iter().map(String::len).sum::<usize>()
-        };
+        let len = |e: &AliasEntry| e.0.iter().map(String::len).sum::<usize>();
         b.0.len().cmp(&a.0.len()).then(len(b).cmp(&len(a)))
     });
 
@@ -483,7 +516,7 @@ pub fn apply_word_aliases(
     let mut i = 0;
     while i < words.len() {
         let mut matched = None;
-        for (heard, word, hyphenated, mode) in &entries {
+        for (heard, word, hyphenated, mode, only_with) in &entries {
             let n = heard.len();
             if i + n > words.len() || keys[i..i + n] != heard[..] {
                 continue;
@@ -507,6 +540,9 @@ pub fn apply_word_aliases(
                 if !flagged {
                     continue;
                 }
+            }
+            if !only_with.is_empty() && !sentence_has(&words, &keys, i, only_with) {
+                continue;
             }
             let from = phrase_text(group);
             if is_blocked(blocked, &from, word) {
@@ -1415,7 +1451,7 @@ impl OutputLanguageEvidence {
 /// output, so removing them cannot corrupt text regardless of the (possibly
 /// unknown) output language. Kept deliberately conservative: anything that is a
 /// real word somewhere ("um" pt/de, "ha" es, "ah"/"eh" interjections, "mm"
-/// millimetres) belongs in the language-gated lists instead.
+/// millimeters) belongs in the language-gated lists instead.
 const UNIVERSAL_FILLER_WORDS: &[&str] = &[
     "uh", "uhm", "umm", "uhh", "uhhh", "ehh", "ehm", "ahm", "hmm", "hm", "mmm", "хм", "ммм",
 ];
@@ -2740,7 +2776,33 @@ mod tests {
             word: word.to_string(),
             heard: heard.iter().map(|h| h.to_string()).collect(),
             replace: Some(AliasReplace::Always),
+            only_with: Vec::new(),
         }
+    }
+
+    #[test]
+    fn an_alias_with_only_with_needs_its_word_in_the_sentence() {
+        let benn = WordAlias {
+            only_with: vec!["Jordan".into()],
+            ..alias("Benn", &["ben"])
+        };
+        let aliases = [benn];
+        let run = |text: &str| apply_word_aliases(text, &aliases, &[], None).0;
+        assert_eq!(
+            run("I watched ben Jordan today."),
+            "I watched Benn Jordan today."
+        );
+        assert_eq!(run("Jordan, ben said so!"), "Jordan, Benn said so!");
+        assert_eq!(run("Ben came over."), "Ben came over.");
+        assert_eq!(
+            run("Ben came over. Then Jordan left."),
+            "Ben came over. Then Jordan left."
+        );
+        assert_eq!(
+            run("Jordan called. ben answered? ben Jordan did."),
+            "Jordan called. ben answered? Benn Jordan did."
+        );
+        assert_eq!(run("Ben from jordans"), "Ben from jordans");
     }
 
     fn swap(heard: &str, word: &str) -> BlockedSwap {
@@ -2819,6 +2881,9 @@ mod tests {
         assert!(!is_everyday_phrase("shiv on"));
         assert!(!is_everyday_phrase("b"));
         assert!(!is_everyday_phrase("  "));
+        // "I" and "a" are words, not fragments: a rule on them waits for doubt.
+        assert!(is_everyday_phrase("I"));
+        assert!(is_everyday_phrase("a"));
     }
 
     #[test]

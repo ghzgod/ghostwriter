@@ -5,7 +5,7 @@
 //! the other's output), or when their words differ only in case, spaces or
 //! hyphens. The Dictionary page refuses to create a conflict and learning
 //! skips one; a conflict that is already stored is settled here, at apply
-//! time, in favour of the higher priority.
+//! time, in favor of the higher priority.
 
 use super::dictionary::{AliasReplace, WordAlias, WordMeta, WordOrigin, WordPriority};
 use super::schema::AppSettings;
@@ -280,12 +280,17 @@ impl AppSettings {
                     replace: alias
                         .replace
                         .or_else(|| (mine == WordPriority::High).then_some(AliasReplace::Always)),
+                    only_with: alias.only_with.clone(),
                 }
             })
             .collect();
+        // A phrase tied to a context word is left to its exact match, which
+        // checks the sentence; a close match would write it anywhere.
         let mut heard: Vec<WordAlias> = aliases
             .iter()
-            .filter(|alias| priority(&alias.word) != WordPriority::Low)
+            .filter(|alias| {
+                priority(&alias.word) != WordPriority::Low && alias.only_with.is_empty()
+            })
             .cloned()
             .collect();
         heard.sort_by_key(|alias| priority(&alias.word).rank());
@@ -309,6 +314,7 @@ mod tests {
             heard: heard.iter().map(|h| (*h).into()).collect(),
             // Everyday phrases such as "post grass" would otherwise wait for doubt.
             replace: Some(AliasReplace::Always),
+            only_with: Vec::new(),
         }
     }
 
@@ -427,6 +433,7 @@ mod tests {
             word: "Postgres".into(),
             heard: vec!["sea glass".into()],
             replace,
+            only_with: Vec::new(),
         }];
         s
     }

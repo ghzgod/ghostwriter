@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import { installTauriMock, tauriCalls, DEFAULT_SETTINGS } from "./tauriMock";
 
 const open = async (page: Page, settings: Record<string, unknown> = {}) => {

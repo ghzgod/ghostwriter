@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import { collectErrors, installTauriMock } from "./tauriMock";
 
 async function openAbout(page: Page, version = "2.0.0-beta.7") {

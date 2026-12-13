@@ -251,7 +251,7 @@ impl Cleanup<'_> {
 }
 
 /// Cleans up a transcript: Chinese script, the dictionary, fillers, output
-/// normalisation. Aliases always run; the close-match pass follows
+/// normalization. Aliases always run; the close-match pass follows
 /// `settings.close_match_mode` (see [`CloseMatchMode`]) and, in `WhenUnsure`,
 /// only touches words `confidences` marks as unsure. Fails open: a panic
 /// returns the raw text and no changes.

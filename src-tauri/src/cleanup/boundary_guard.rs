@@ -50,7 +50,7 @@ fn tokenize(text: &str) -> Vec<Token> {
         .collect()
 }
 
-/// Pairs (cleaned index, raw index) of equal normalised words, in order.
+/// Pairs (cleaned index, raw index) of equal normalized words, in order.
 fn align(cleaned: &[Token], raw: &[Token]) -> Vec<(usize, usize)> {
     let (n, m) = (cleaned.len(), raw.len());
     let mut table = vec![0u32; (n + 1) * (m + 1)];
