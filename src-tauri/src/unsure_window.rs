@@ -134,7 +134,7 @@ pub fn window_origin(
         area.x + (area.w - WIDTH) / 2.0,
         area.y + area.h * TOP_FRACTION,
     );
-    // The card is centred on the pill; `y` is the window's top for a card
+    // The card is centered on the pill; `y` is the window's top for a card
     // whose top edge sits at `card_top` (top pill) or whose bottom edge sits at
     // `card_bottom` (bottom pill, so the card grows upward).
     let by_pill = |pill: Pill, card_top: f64, card_bottom: f64| {

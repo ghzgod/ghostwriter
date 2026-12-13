@@ -221,7 +221,7 @@ export const LanguageMenu: React.FC<{
 
 /**
  * Edits `spoken_languages`; leaves the model's own Language as is. One line
- * like its neighbours: as many chips as fit, "+N" for the rest, and + to
+ * like its neighbors: as many chips as fit, "+N" for the rest, and + to
  * open the menu that adds and removes.
  */
 export const PreferredLanguages: React.FC<SettingRowProps> = ({

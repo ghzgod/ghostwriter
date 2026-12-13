@@ -6,7 +6,7 @@
 //! flow in `mod.rs`.
 
 use crate::audio_toolkit::build_match_key;
-use crate::settings::{AppSettings, WordAlias, WordOrigin};
+use crate::settings::{AppSettings, SuggestedSwap, WordAlias, WordOrigin};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashSet;
@@ -111,6 +111,56 @@ const STOPWORDS: &[&str] = &[
     "your", "our", "if", "by", "from", "do", "not", "no", "can",
 ];
 
+/// Whether every word of `phrase` is a function word ("I", "the", "it is").
+/// Such a phrase is in nearly every dictation, so a rule for it would rewrite
+/// far more than the one slip it was learned from. Learning never makes one.
+pub fn is_function_phrase(phrase: &str) -> bool {
+    let keys: Vec<String> = phrase
+        .split_whitespace()
+        .map(build_match_key)
+        .filter(|k| !k.is_empty())
+        .collect();
+    !keys.is_empty() && keys.iter().all(|k| STOPWORDS.contains(&k.as_str()))
+}
+
+fn phrase_keys(phrase: &str) -> Vec<String> {
+    phrase
+        .split(|c: char| c.is_whitespace() || c == '-')
+        .map(build_match_key)
+        .filter(|k| !k.is_empty())
+        .collect()
+}
+
+/// Whether `a` and `b` are the same phrase apart from the last word being
+/// singular in one and plural in the other ("instruction", "instructions").
+pub fn only_plural_differs(a: &str, b: &str) -> bool {
+    let (a, b) = (phrase_keys(a), phrase_keys(b));
+    let Some(n) = a.len().checked_sub(1) else {
+        return false;
+    };
+    if a.len() != b.len() || a[..n] != b[..n] {
+        return false;
+    }
+    let plural_of = |one: &str, many: &str| {
+        many == format!("{one}s")
+            || many == format!("{one}es")
+            || one
+                .strip_suffix('y')
+                .is_some_and(|stem| many == format!("{stem}ies"))
+    };
+    plural_of(a[n].as_str(), b[n].as_str()) || plural_of(b[n].as_str(), a[n].as_str())
+}
+
+/// Whether swapping `heard` for `meant` says nothing worth learning: the same
+/// words apart from case or punctuation ("so" for "So"), only a plural
+/// ending apart, or a function phrase ([`is_function_phrase`]). Learning
+/// never records, offers or adds one.
+pub fn is_trivial_swap(heard: &str, meant: &str) -> bool {
+    phrase_keys(heard) == phrase_keys(meant)
+        || only_plural_differs(heard, meant)
+        || is_function_phrase(heard)
+}
+
 /// The normalized context words around `words[start..end]`: up to
 /// [`NEIGHBORS_PER_SIDE`] on each side, without function words.
 pub fn neighbor_words(words: &[&str], start: usize, end: usize) -> Vec<String> {
@@ -162,9 +212,9 @@ pub fn wilson_lower(confirmed: f64, rejected: f64) -> f64 {
     }
     let p = confirmed / n;
     let z2 = WILSON_Z * WILSON_Z;
-    let centre = p + z2 / (2.0 * n);
+    let center = p + z2 / (2.0 * n);
     let margin = WILSON_Z * (p * (1.0 - p) / n + z2 / (4.0 * n * n)).sqrt();
-    ((centre - margin) / (1.0 + z2 / n)).max(0.0)
+    ((center - margin) / (1.0 + z2 / n)).max(0.0)
 }
 
 /// The pair's score at `now`.
@@ -241,7 +291,9 @@ pub fn effective_stage(rows: &[Evidence], now: i64, ctx: &Context, mic_id: &str)
 /// entry already lists or a swap the person undid. A change that would
 /// conflict with another entry (see [`crate::settings::find_conflicts`]) is
 /// skipped too, so learning never starts a fight between two entries. A new
-/// entry is recorded as coming from `origin`. Returns whether anything changed.
+/// entry is recorded as coming from `origin`. A function phrase
+/// or another trivial swap ([`is_trivial_swap`]) is never added. Returns
+/// whether anything changed.
 pub fn add_dictionary_alias(
     settings: &mut AppSettings,
     heard: &str,
@@ -250,7 +302,7 @@ pub fn add_dictionary_alias(
 ) -> bool {
     let heard = heard.trim();
     let meant = meant.trim();
-    if heard.is_empty() || meant.is_empty() || heard.eq_ignore_ascii_case(meant) {
+    if heard.is_empty() || meant.is_empty() || is_trivial_swap(heard, meant) {
         return false;
     }
     let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
@@ -281,6 +333,7 @@ pub fn add_dictionary_alias(
             word,
             heard: vec![heard.to_string()],
             replace: None,
+            only_with: Vec::new(),
         });
     }
     let fresh = crate::settings::new_conflicts(
@@ -299,6 +352,50 @@ pub fn add_dictionary_alias(
     }
     settings.word_aliases = aliases;
     true
+}
+
+/// Files `heard` written as `meant` for the person to add to the Dictionary
+/// or dismiss. Skipped when the Dictionary already writes it, the person
+/// dismissed it before, it is already waiting, or `heard` is a function
+/// phrase. Returns whether anything changed.
+pub fn add_suggestion(settings: &mut AppSettings, heard: &str, meant: &str) -> bool {
+    let heard = heard.trim();
+    let meant = meant.trim();
+    if heard.is_empty() || meant.is_empty() || is_trivial_swap(heard, meant) {
+        return false;
+    }
+    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+    let blocked = settings
+        .blocked_swaps
+        .iter()
+        .any(|b| same(&b.heard, heard) && same(&b.word, meant));
+    let known = settings
+        .word_aliases
+        .iter()
+        .any(|a| same(&a.word, meant) && a.heard.iter().any(|h| same(h, heard)));
+    let waiting = settings
+        .suggested_swaps
+        .iter()
+        .any(|w| same(&w.heard, heard) && same(&w.word, meant));
+    if blocked || known || waiting {
+        return false;
+    }
+    settings.suggested_swaps.push(SuggestedSwap {
+        heard: heard.to_string(),
+        word: meant.to_string(),
+    });
+    true
+}
+
+/// Takes `heard` written as `word` off the waiting suggestions. Returns
+/// whether it was there.
+pub fn take_suggestion(settings: &mut AppSettings, heard: &str, word: &str) -> bool {
+    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+    let before = settings.suggested_swaps.len();
+    settings
+        .suggested_swaps
+        .retain(|w| !(same(&w.heard, heard) && same(&w.word, word)));
+    settings.suggested_swaps.len() != before
 }
 
 /// The terms handed to the speech model: the person's custom words first,
@@ -493,6 +590,7 @@ mod tests {
             word: "PostgreSQL".into(),
             heard: vec!["post gress".into()],
             replace: None,
+            only_with: Vec::new(),
         });
         assert!(add_dictionary_alias(
             &mut s,
@@ -560,6 +658,90 @@ mod tests {
     }
 
     #[test]
+    fn function_words_never_become_rules() {
+        assert!(is_function_phrase("I"));
+        assert!(is_function_phrase("i,"));
+        assert!(is_function_phrase("it is"));
+        assert!(!is_function_phrase("Yeah"));
+        assert!(!is_function_phrase("I Kubernetes"));
+        assert!(!is_function_phrase(""));
+    }
+
+    #[test]
+    fn same_word_and_plural_swaps_are_trivial() {
+        assert!(is_trivial_swap("so", "So"));
+        assert!(is_trivial_swap("post-grass", "Post Grass"));
+        assert!(is_trivial_swap("instruction", "instructions"));
+        assert!(is_trivial_swap("instructions", "instruction"));
+        assert!(is_trivial_swap("library", "libraries"));
+        assert!(is_trivial_swap("bus", "buses"));
+        assert!(is_trivial_swap("new box", "new boxes"));
+        assert!(!is_trivial_swap("red", "Redd"));
+        assert!(!is_trivial_swap("cube or net", "Kubernetes"));
+        assert!(!is_trivial_swap("boxes new", "box new old"));
+        let mut s = get_default_settings();
+        assert!(!add_suggestion(&mut s, "instruction", "instructions"));
+        assert!(!add_suggestion(&mut s, "so", "So"));
+        assert!(!add_dictionary_alias(&mut s, "So", "so", WordOrigin::Ask));
+        assert!(s.suggested_swaps.is_empty());
+
+        let mut s = get_default_settings();
+        assert!(!add_dictionary_alias(
+            &mut s,
+            "I",
+            "Yeah",
+            WordOrigin::Edits
+        ));
+        assert!(!add_dictionary_alias(
+            &mut s,
+            "the",
+            "Thea",
+            WordOrigin::Ask
+        ));
+        assert!(!add_suggestion(&mut s, "i", "Yeah"));
+        assert!(s.word_aliases.is_empty());
+        assert!(s.suggested_swaps.is_empty());
+    }
+
+    #[test]
+    fn edits_wait_as_suggestions_until_added_or_dismissed() {
+        let mut s = get_default_settings();
+        assert!(add_suggestion(&mut s, "cube or net", "Kubernetes"));
+        assert!(
+            !add_suggestion(&mut s, "Cube or net", "kubernetes"),
+            "already waiting"
+        );
+        assert_eq!(s.suggested_swaps.len(), 1);
+        assert!(
+            s.word_aliases.is_empty(),
+            "a suggestion changes nothing on its own"
+        );
+
+        assert!(take_suggestion(&mut s, "cube or net", "Kubernetes"));
+        assert!(!take_suggestion(&mut s, "cube or net", "Kubernetes"));
+        assert!(add_dictionary_alias(
+            &mut s,
+            "cube or net",
+            "Kubernetes",
+            WordOrigin::Edits
+        ));
+        assert!(
+            !add_suggestion(&mut s, "cube or net", "Kubernetes"),
+            "already in the Dictionary"
+        );
+
+        s.blocked_swaps.push(BlockedSwap {
+            heard: "post grass".into(),
+            word: "Postgres".into(),
+        });
+        assert!(
+            !add_suggestion(&mut s, "Post Grass", "postgres"),
+            "dismissed before"
+        );
+        assert!(s.suggested_swaps.is_empty());
+    }
+
+    #[test]
     fn learning_records_where_a_new_entry_came_from() {
         let mut s = get_default_settings();
         assert!(add_dictionary_alias(
@@ -601,6 +783,7 @@ mod tests {
             word: "Postgres".into(),
             heard: vec!["Post Grass".into()],
             replace: None,
+            only_with: Vec::new(),
         }];
         let before = s.word_aliases.clone();
         assert!(!add_dictionary_alias(

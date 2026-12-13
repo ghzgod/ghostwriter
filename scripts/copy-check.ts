@@ -165,6 +165,14 @@ export const TITLE_PATTERNS: RegExp[] = [
 /** Title Case class, by exact key (buttons, row labels, group titles, dialog titles). */
 export const TITLE_KEYS = new Set<string>([
   "settings.dictionary.cleanupTitle",
+  "settings.dictionary.suggestedTitle",
+  "settings.dictionary.dismiss",
+  "settings.dictionary.onlyWithLabel",
+  "settings.dictionary.clashTitle",
+  "settings.dictionary.keepWord",
+  "settings.dictionary.useWord",
+  "settings.about.softwareUpdate.checking",
+  "settings.about.softwareUpdate.noUpdates",
   "settings.recording.listening",
   "settings.appearance.ghostBar",
   "settings.restore.button",
@@ -491,7 +499,7 @@ export const SENTENCE_KEYS = new Set<string>([
 /**
  * Switch labels that read as a sentence (a verb phrase) are sentence case, as
  * in macOS System Settings: only the first word and proper nouns are
- * capitalized. A switch labelled with a noun phrase ("Dynamic Wait",
+ * capitalized. A switch labeled with a noun phrase ("Dynamic Wait",
  * "AirPods Mode") stays Title Case and is not listed here. Every other row,
  * pop-up, button, menu item and title is Title Case.
  */

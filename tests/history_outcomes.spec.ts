@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect } from "./test";
 import { collectErrors, installTauriMock } from "./tauriMock";
 
 const row = (id: number, extra: Record<string, unknown>) => ({

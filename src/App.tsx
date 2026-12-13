@@ -129,7 +129,7 @@ function App() {
   const [toolbarSlot, setToolbarSlot] = useState<HTMLElement | null>(null);
   const [scrolled, setScrolled] = useState(false);
   // The scroller's classic scrollbar takes width the band and footer don't
-  // have; publish it so all three centre the same column (.content-gutter).
+  // have; publish it so all three center the same column (.content-gutter).
   const contentColumnRef = useRef<HTMLDivElement>(null);
   // Reset the scroll position whenever the active section changes.
   useLayoutEffect(() => {

@@ -67,6 +67,7 @@ export const DEFAULT_SETTINGS = {
   unsure_card_position: "screen_middle",
   unsure_card_spot: null,
   blocked_swaps: [],
+  suggested_swaps: [],
   mark_replaced_words: true,
   learn_from_edits: true,
   number_format: {

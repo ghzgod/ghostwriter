@@ -833,6 +833,7 @@ fn enum_strings_and_helpers_match_the_recorded_output() {
             word: "w".into(),
             heard: vec![],
             replace: Some(AliasReplace::Always),
+            only_with: Vec::new(),
         };
         ser(alias.replace_for("anything"))
     };
@@ -1170,6 +1171,47 @@ fn update_checks_turn_on_once_and_then_stay_as_chosen() {
     let chosen_off = json!({ "settings_schema_version": 8, "update_checks_enabled": false });
     let (settings, _) = seam_load(&chosen_off);
     assert!(!settings.update_checks_enabled);
+}
+
+#[test]
+fn learned_rules_on_function_words_are_dropped_once() {
+    let stored = json!({
+        "settings_schema_version": 8,
+        "custom_words": ["Ada"],
+        "word_aliases": [
+            { "word": "Yeah", "heard": ["I"] },
+            { "word": "Ada", "heard": ["the", "aider"] },
+            { "word": "Ida", "heard": ["a"] },
+            { "word": "Eye", "heard": ["I"] },
+        ],
+        "dictionary_meta": [
+            { "word": "Yeah", "origin": "edits", "added_at": 1 },
+            { "word": "Ada", "origin": "ask", "added_at": 2 },
+            { "word": "Ida", "origin": "edits", "added_at": 3 },
+            { "word": "Eye", "origin": "you", "added_at": 4 },
+        ],
+        "dictionary_folders": [{ "name": "Learned", "words": ["Yeah", "Ada"] }],
+    });
+    let (settings, rewrite) = seam_load(&stored);
+    assert!(rewrite);
+    let words: Vec<&str> = settings
+        .word_aliases
+        .iter()
+        .map(|a| a.word.as_str())
+        .collect();
+    assert_eq!(words, vec!["Ada", "Eye"], "learned rules left empty go");
+    assert_eq!(settings.word_aliases[0].heard, vec!["aider"]);
+    assert_eq!(
+        settings.word_aliases[1].heard,
+        vec!["I"],
+        "a typed rule stays"
+    );
+    assert!(settings
+        .dictionary_meta
+        .iter()
+        .all(|m| m.word != "Yeah" && m.word != "Ida"));
+    assert_eq!(settings.dictionary_folders[0].words, vec!["Ada"]);
+    assert!(settings.suggested_swaps.is_empty());
 }
 
 #[test]

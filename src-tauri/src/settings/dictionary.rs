@@ -78,10 +78,10 @@ pub fn clamp_unsure_card_limit_secs(secs: u32) -> u32 {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default, Type, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum UnsureCardPosition {
-    /// Centred on the screen with the cursor, near the top third.
+    /// Centered on the screen with the cursor, near the top third.
     #[default]
     ScreenMiddle,
-    /// Centred on the recording pill, just above or below it.
+    /// Centered on the recording pill, just above or below it.
     ByRecordingPill,
     /// Where the person last dropped it.
     WhereLeft,
@@ -97,7 +97,7 @@ pub struct CardSpot {
     pub y: f64,
 }
 
-/// A labelled group of dictionary words. Folders only organise the list and
+/// A labeled group of dictionary words. Folders only organize the list and
 /// never change matching.
 #[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
 pub struct DictionaryFolder {
@@ -181,6 +181,11 @@ pub struct WordAlias {
     /// is rewritten always.
     #[serde(default)]
     pub replace: Option<AliasReplace>,
+    /// Words one of which must be in the same sentence for the phrases to be
+    /// rewritten, so "red" becomes "Redd" only beside "Rover". Empty means
+    /// any sentence.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub only_with: Vec<String>,
 }
 
 impl WordAlias {
@@ -226,6 +231,16 @@ pub struct CustomMark {
 /// A swap the person reverted: `heard` is not rewritten to `word` again.
 #[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
 pub struct BlockedSwap {
+    pub heard: String,
+    pub word: String,
+}
+
+/// A word fix typed the same way twice in the Ghost Bar, waiting for the
+/// person to add it to the Dictionary: `heard` would be written as `word`.
+/// Edits never change the Dictionary on their own, because one slip of the
+/// keys would then rewrite every dictation after it.
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct SuggestedSwap {
     pub heard: String,
     pub word: String,
 }

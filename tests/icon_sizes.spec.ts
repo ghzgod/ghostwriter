@@ -1,11 +1,11 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import { installTauriMock } from "./tauriMock";
 
 /**
  * Every icon in settings draws at one size: 16px, on the 24-unit grid the
  * app's icon set uses. A glyph drawn on another grid (a 20-unit custom icon
  * at 16px looks a size smaller) or at 14px reads as a mistake next to its
- * neighbours, so the check walks every page and tab and measures each
+ * neighbors, so the check walks every page and tab and measures each
  * icon-only button and every icon from the icon set, sidebar included.
  * Badges (a circle holding a smaller glyph, a flag stand-in) are their own
  * size. scripts/check-icon-sizes.ts holds the source to the same rule, for

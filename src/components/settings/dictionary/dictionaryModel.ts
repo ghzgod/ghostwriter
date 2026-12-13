@@ -31,6 +31,8 @@ export interface DictionaryEntry {
   heard: string[];
   /** The chosen mode; null means decided from the phrases. */
   replace: AliasReplace | null;
+  /** Words one of which must be in the sentence; absent means any. */
+  onlyWith?: string[];
   /** Present when the word was learned from answers to the pop-up. */
   learned?: LearnedSummary;
   /** The priority in force: the word's own, else its folder's, else Medium. */
@@ -84,6 +86,8 @@ export const buildEntries = (
   for (const alias of word_aliases) {
     const entry = find(alias.word);
     const heard = alias.heard ?? [];
+    const target =
+      entry ?? blankEntry(alias.word, [...heard], alias.replace ?? null);
     if (entry) {
       if (entry.replace === null && alias.replace)
         entry.replace = alias.replace;
@@ -91,10 +95,19 @@ export const buildEntries = (
         if (!entry.heard.some((x) => same(x, h))) entry.heard.push(h);
       }
     } else {
-      entries.push(blankEntry(alias.word, [...heard], alias.replace ?? null));
+      entries.push(target);
+    }
+    for (const w of alias.only_with ?? []) {
+      const only = (target.onlyWith ??= []);
+      if (!only.some((x) => same(x, w))) only.push(w);
     }
   }
+  const lists = { custom_words, word_aliases };
   for (const item of learned) {
+    // A pair for its own word, or for a phrase another entry catches, is
+    // not a row: the second is asked about instead (learnedClashes).
+    if (same(item.heard, item.meant)) continue;
+    if (catcherOf(lists, item.heard, item.meant) !== null) continue;
     let entry = find(item.meant);
     if (!entry) {
       entry = blankEntry(item.meant, [], null);
@@ -138,6 +151,41 @@ export const buildEntries = (
     a.word.localeCompare(b.word, undefined, { sensitivity: "base" }),
   );
 };
+
+/**
+ * The entry other than `word` that already rewrites `heard`, or null. A
+ * learned or suggested word for that phrase would fight it, so the person
+ * is asked which to keep.
+ */
+export const catcherOf = (
+  lists: DictionaryLists,
+  heard: string,
+  word: string,
+): string | null =>
+  lists.word_aliases.find(
+    (a) => !same(a.word, word) && (a.heard ?? []).some((h) => same(h, heard)),
+  )?.word ?? null;
+
+/** A learned word for a phrase another entry already rewrites. */
+export interface SwapClash {
+  heard: string;
+  word: string;
+  /** The entry that rewrites the phrase now. */
+  current: string;
+}
+
+/** The learned pairs whose phrase another entry already rewrites. */
+export const learnedClashes = (
+  lists: DictionaryLists,
+  learned: LearnedEntry[],
+): SwapClash[] =>
+  learned.flatMap((item) => {
+    if (same(item.heard, item.meant)) return [];
+    const current = catcherOf(lists, item.heard, item.meant);
+    return current === null
+      ? []
+      : [{ heard: item.heard, word: item.meant, current }];
+  });
 
 const blankEntry = (
   word: string,
@@ -279,15 +327,24 @@ export const editWord = (
   to: string,
   heard: string[],
   replace: AliasReplace | null,
+  onlyWith: string[] = [],
 ): DictionaryLists => {
   const cleared = removeWord(lists, from);
   const others = same(from, to) ? cleared : removeWord(cleared, to);
   const added = addWord(others, to, heard);
-  if (heard.length === 0 || replace === null) return added;
+  if (heard.length === 0 || (replace === null && onlyWith.length === 0)) {
+    return added;
+  }
   return {
     custom_words: added.custom_words,
     word_aliases: added.word_aliases.map((a) =>
-      same(a.word, to) ? { ...a, replace } : a,
+      same(a.word, to)
+        ? {
+            ...a,
+            ...(replace === null ? {} : { replace }),
+            ...(onlyWith.length > 0 ? { only_with: onlyWith } : {}),
+          }
+        : a,
     ),
   };
 };

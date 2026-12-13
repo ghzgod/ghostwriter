@@ -10,7 +10,7 @@ use super::cleanup::{
 };
 use super::dictionary::{
     AskSensitivity, BlockedSwap, CardSpot, CloseMatchMode, CustomMark, DictionaryFolder,
-    NumberFormat, RestartRemoval, UnsureCardPosition, WordAlias, WordMeta,
+    NumberFormat, RestartRemoval, SuggestedSwap, UnsureCardPosition, WordAlias, WordMeta,
 };
 use super::engine::{
     LanguageDetectionMode, ModelUnloadTimeout, TranscribeAcceleratorSetting, VadBackend,
@@ -33,7 +33,7 @@ use std::time::Duration;
 
 /// Version of the stored layout. Fresh installs start here; a file without
 /// the key counts as version 0 and is upgraded step by step.
-pub(super) const SCHEMA_VERSION: u32 = 8;
+pub(super) const SCHEMA_VERSION: u32 = 9;
 
 #[derive(Clone, Debug, Type, Serialize, Deserialize)]
 #[serde(default)]
@@ -188,6 +188,9 @@ pub struct AppSettings {
     /// Swaps the person reverted; they are not made again.
     #[serde(default)]
     pub blocked_swaps: Vec<BlockedSwap>,
+    /// Word fixes from the Ghost Bar waiting for the person to add or dismiss.
+    #[serde(default)]
+    pub suggested_swaps: Vec<SuggestedSwap>,
     /// Hold the paste and ask what a doubtful word meant. Off until the
     /// person turns it on: it interrupts dictation.
     #[serde(default)]
@@ -418,6 +421,7 @@ impl AppSettings {
             close_match_mode: CloseMatchMode::default(),
             names_by_context: true,
             blocked_swaps: Vec::new(),
+            suggested_swaps: Vec::new(),
             ask_when_unsure: false,
             ask_sensitivity: AskSensitivity::default(),
             unsure_answer_secs: defaults::unsure_answer_secs(),

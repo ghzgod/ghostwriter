@@ -14,7 +14,7 @@
 //!
 //! Stages, in the order `post_process_transcription_text` applies them:
 //! aliases, merged-word split, custom-word spelling, close match (confidence
-//! gated), filler removal, number formatting, output normalisation (stutters,
+//! gated), filler removal, number formatting, output normalization (stutters,
 //! spelled letters, "etcetera", questions), then the paste step's fragment
 //! period. Ghost Edit (cleanup model) is not run; it is reported as skipped.
 //!
@@ -23,7 +23,7 @@
 //! [GW_EVAL_CONTEXT_S=4]           # one value, or a comma list to sweep (first one is shown per clip)
 //! [GW_EVAL_MIN_CHUNK_S=1]         # live rule minimum chunk, so every pause cuts
 //! [GW_EVAL_QUIET=1]               # totals only
-//! [GW_EVAL_CLEANUP_MODEL=path]    # recognised; Ghost Edit is not wired into this harness
+//! [GW_EVAL_CLEANUP_MODEL=path]    # recognized; Ghost Edit is not wired into this harness
 //! cargo run --example transform_eval
 //! ```
 //!
@@ -400,7 +400,7 @@ fn main() -> Res<()> {
         caps.max_timestamp_kind
     );
     match env("GW_EVAL_CLEANUP_MODEL") {
-        Some(p) => println!("Ghost Edit: skipped (a cleanup model path ({p}) is recognised but its engine is not wired into this harness)"),
+        Some(p) => println!("Ghost Edit: skipped (a cleanup model path ({p}) is recognized but its engine is not wired into this harness)"),
         None => println!("Ghost Edit: skipped (no GW_EVAL_CLEANUP_MODEL)"),
     }
 

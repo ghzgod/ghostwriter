@@ -1596,6 +1596,23 @@ async getEverydayAliases() : Promise<string[]> {
     return await TAURI_INVOKE("get_everyday_aliases");
 },
 /**
+ * Adds a suggested fix to the Dictionary as a "misheard as" phrase. With
+ * `take_over`, the phrase first leaves any other entry that catches it, for
+ * when the person picked this word over the one the Dictionary had.
+ * Returns false when it couldn't go in (another entry still catches the
+ * phrase); the suggestion is gone either way.
+ */
+async acceptSuggestedSwap(heard: string, word: string, takeOver: boolean) : Promise<boolean> {
+    return await TAURI_INVOKE("accept_suggested_swap", { heard, word, takeOver });
+},
+/**
+ * Drops a suggested Ghost Bar fix and blocks it, so the same edits never
+ * suggest it again.
+ */
+async dismissSuggestedSwap(heard: string, word: string) : Promise<void> {
+    await TAURI_INVOKE("dismiss_suggested_swap", { heard, word });
+},
+/**
  * Whether this is a MacBook: a battery is present. Always false off macOS,
  * where laptop detection is not used.
  */
@@ -1856,6 +1873,10 @@ names_by_context?: boolean;
  */
 blocked_swaps?: BlockedSwap[]; 
 /**
+ * Word fixes from the Ghost Bar waiting for the person to add or dismiss.
+ */
+suggested_swaps?: SuggestedSwap[]; 
+/**
  * Hold the paste and ask what a doubtful word meant. Off until the
  * person turns it on: it interrupts dictation.
  */
@@ -2018,6 +2039,13 @@ export type BindingResponse = { success: boolean; binding: ShortcutBinding | nul
  * A swap the person reverted: `heard` is not rewritten to `word` again.
  */
 export type BlockedSwap = { heard: string; word: string }
+/**
+ * A word fix typed the same way twice in the Ghost Bar, waiting for the
+ * person to add it to the Dictionary: `heard` would be written as `word`.
+ * Edits never change the Dictionary on their own, because one slip of the
+ * keys would then rewrite every dictation after it.
+ */
+export type SuggestedSwap = { heard: string; word: string }
 /**
  * A spot on screen in logical points: the card's top-left corner.
  */
@@ -2182,7 +2210,7 @@ typed: string;
 spacing?: MarkSpacing }
 export type CustomSounds = { start: boolean; stop: boolean }
 /**
- * A labelled group of dictionary words. Folders only organise the list and
+ * A labeled group of dictionary words. Folders only organize the list and
  * never change matching.
  */
 export type DictionaryFolder = { name: string; 
@@ -2927,11 +2955,11 @@ export type UnsureAnswer =
  */
 export type UnsureCardPosition = 
 /**
- * Centred on the screen with the cursor, near the top third.
+ * Centered on the screen with the cursor, near the top third.
  */
 "screen_middle" | 
 /**
- * Centred on the recording pill, just above or below it.
+ * Centered on the recording pill, just above or below it.
  */
 "by_recording_pill" | 
 /**
@@ -3004,7 +3032,13 @@ heard?: string[];
  * (`crate::audio_toolkit::is_everyday_phrase`) waits for doubt, any other
  * is rewritten always.
  */
-replace?: AliasReplace | null }
+replace?: AliasReplace | null; 
+/**
+ * Words one of which must be in the same sentence for the phrases to be
+ * rewritten, so "red" becomes "Redd" only beside "Rover". Empty means
+ * any sentence.
+ */
+only_with?: string[] }
 /**
  * One word or phrase the dictionary rewrote.
  */

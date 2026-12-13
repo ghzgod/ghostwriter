@@ -901,6 +901,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::history::export_history_text,
             commands::history::get_usage_totals,
             commands::dictionary::get_everyday_aliases,
+            commands::dictionary::accept_suggested_swap,
+            commands::dictionary::dismiss_suggested_swap,
             helpers::clamshell::is_laptop,
             bug_report::bug_report_diagnostics,
             notices::get_active_notices,
@@ -1164,7 +1166,7 @@ pub fn run(cli_args: CliArgs) {
 
             // macOS: the sidebar runs the full window height with the window
             // controls inside it, so the web content fills the whole window.
-            // The lights sit centred in the 52px top band (12px lights).
+            // The lights sit centered in the 52px top band (12px lights).
             #[cfg(target_os = "macos")]
             {
                 win_builder = win_builder

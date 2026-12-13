@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "@playwright/test";
+import { test, expect, type Page } from "./test";
 import {
   collectErrors,
   emitTauriEvent,
@@ -245,7 +245,7 @@ test.describe("recording overlay state machine", () => {
     expect(Date.now() - sent).toBeGreaterThanOrEqual(500);
   });
 
-  test("live text is one colour, small, and never faded", async ({ page }) => {
+  test("live text is one color, small, and never faded", async ({ page }) => {
     await openOverlay(page);
     await emitTauriEvent(page, "show-overlay", "streaming");
     await emitTauriEvent(page, "stream-text-event", {
@@ -301,7 +301,7 @@ test.describe("recording overlay state machine", () => {
       .toEqual({ lines: true, overflow: false });
   });
 
-  test("one-line live text sits centred and the panel grows to it", async ({
+  test("one-line live text sits centered and the panel grows to it", async ({
     page,
   }) => {
     await openOverlay(page);
@@ -311,13 +311,13 @@ test.describe("recording overlay state machine", () => {
       tentative: "Hello",
     });
     await expect(card(page)).toHaveClass(/short/);
-    const centre = async (sel: string) => {
+    const center = async (sel: string) => {
       const b = (await page.locator(sel).boundingBox())!;
       return b.x + b.width / 2;
     };
     await expect
       .poll(async () =>
-        Math.abs((await centre(".stext-cap p")) - (await centre(".scard"))),
+        Math.abs((await center(".stext-cap p")) - (await center(".scard"))),
       )
       .toBeLessThan(1);
     const narrow = (await card(page).boundingBox())!.width;
@@ -425,7 +425,7 @@ test.describe("recording overlay state machine", () => {
       await expect(paragraph).toHaveCSS("cursor", "text");
       await page.waitForTimeout(400); // the width animation settles
       const before = (await paragraph.boundingBox())!;
-      const colour = await page.evaluate(
+      const color = await page.evaluate(
         () => getComputedStyle(document.querySelector(".paced .wt")!).color,
       );
 
@@ -438,7 +438,7 @@ test.describe("recording overlay state machine", () => {
       expect(Math.abs(same.width - before.width)).toBeLessThan(4);
       expect(Math.abs(same.height - before.height)).toBeLessThan(1);
       expect(await edit.evaluate((el) => getComputedStyle(el).color)).toBe(
-        colour,
+        color,
       );
 
       await page.keyboard.press("ControlOrMeta+a");
