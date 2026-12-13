@@ -33,7 +33,6 @@
     "debug": "디버그",
     "about": "정보",
     "dictionary": "Dictionary",
-    "currentModel": "현재 모델",
     "updateAvailable": "업데이트 사용 가능",
     "updating": "업데이트 중…",
     "recording": "녹음",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter가 최신 버전입니다",
         "auto": "업데이트를 자동으로 확인합니다",
         "manual": "자동 확인이 꺼져 있습니다",
-        "install": "업데이트 후 다시 시작"
+        "install": "업데이트 후 다시 시작",
+        "lastChecked": "마지막 확인: {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "업데이트 확인 중…",
-    "updateTo": "{{version}}(으)로 업데이트",
-    "upToDate": "최신 상태",
     "downloading": "다운로드 중… {{progress}}%",
     "installing": "설치 중…",
     "updateFailed": "업데이트 실패",

@@ -33,7 +33,6 @@
     "debug": "Отладка",
     "about": "О программе",
     "dictionary": "Dictionary",
-    "currentModel": "Текущая модель",
     "updateAvailable": "Доступно обновление",
     "updating": "Обновление…",
     "recording": "Запись",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter обновлён",
         "auto": "Обновления проверяются автоматически",
         "manual": "Автоматическая проверка отключена",
-        "install": "Обновить и перезапустить"
+        "install": "Обновить и перезапустить",
+        "lastChecked": "Последняя проверка: {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Проверяем наличие обновлений…",
-    "updateTo": "Обновить до {{version}}",
-    "upToDate": "Не требует обновлений",
     "downloading": "Загрузка… {{progress}} %",
     "installing": "Установка…",
     "updateFailed": "Не удалось обновить",

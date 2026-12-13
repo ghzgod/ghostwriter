@@ -252,7 +252,7 @@ export const ModelTable: React.FC<ModelTableProps> = ({
               : "text-ink-3 hover:bg-wash hover:text-text"
           }`}
         >
-          <Icon aria-hidden="true" className="size-[14px]" />
+          <Icon aria-hidden="true" className="size-4" />
           {t(`modelTable.tags.${key}`)}
         </button>
       </Tooltip>
@@ -272,7 +272,7 @@ export const ModelTable: React.FC<ModelTableProps> = ({
           <div className="flex h-[46px] items-center gap-[4px] ps-[14px] pe-[4px]">
             <label className="flex h-full min-w-0 flex-1 cursor-text items-center gap-[10px]">
               <span className="grid w-[18px] shrink-0 place-items-center text-ink-3">
-                <Search size={15} aria-hidden="true" />
+                <Search size={16} aria-hidden="true" />
               </span>
               {/* No clear button: Escape clears. */}
               <input

@@ -33,7 +33,6 @@
     "debug": "Дебаг",
     "about": "Інфо",
     "dictionary": "Dictionary",
-    "currentModel": "Поточна модель",
     "updateAvailable": "Доступне оновлення",
     "updating": "Оновлення…",
     "recording": "Запис",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter оновлено",
         "auto": "Оновлення перевіряються автоматично",
         "manual": "Автоматичну перевірку вимкнено",
-        "install": "Оновити й перезапустити"
+        "install": "Оновити й перезапустити",
+        "lastChecked": "Остання перевірка: {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Перевірка оновлень…",
-    "updateTo": "Оновити до {{version}}",
-    "upToDate": "Актуальна версія",
     "downloading": "Завантаження… {{progress}}%",
     "installing": "Встановлення…",
     "updateFailed": "Не вдалося оновити",

@@ -33,7 +33,6 @@
     "debug": "Debugowanie",
     "about": "O programie",
     "dictionary": "Dictionary",
-    "currentModel": "Bieżący model",
     "updateAvailable": "Dostępna aktualizacja",
     "updating": "Aktualizowanie…",
     "recording": "Nagrywanie",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter jest aktualny",
         "auto": "Aktualizacje są sprawdzane automatycznie",
         "manual": "Automatyczne sprawdzanie jest wyłączone",
-        "install": "Zaktualizuj i uruchom ponownie"
+        "install": "Zaktualizuj i uruchom ponownie",
+        "lastChecked": "Ostatnio sprawdzono {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "Sprawdzanie aktualizacji…",
-    "updateTo": "Zaktualizuj do {{version}}",
-    "upToDate": "Aktualne",
     "downloading": "Pobieranie… {{progress}}%",
     "installing": "Instalowanie…",
     "updateFailed": "Aktualizacja nie powiodła się",

@@ -15,8 +15,18 @@ import { useSettings } from "@/hooks/useSettings";
 
 const GGML_LICENSE_URL = "https://github.com/ggml-org/ggml/blob/master/LICENSE";
 
+/** "5 minutes ago", "yesterday", in the app's language. */
+const timeAgo = (at: number, now: number, language: string) => {
+  const format = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+  const minutes = Math.min(0, Math.round((at - now) / 60_000));
+  if (minutes > -60) return format.format(minutes, "minute");
+  const hours = Math.round(minutes / 60);
+  if (hours > -24) return format.format(hours, "hour");
+  return format.format(Math.round(hours / 24), "day");
+};
+
 export const AboutSettings: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [version, setVersion] = useState("");
   const openBugReport = useBugReportStore((s) => s.setOpen);
 
@@ -29,7 +39,16 @@ export const AboutSettings: React.FC = () => {
     downloadProgress,
     showUpToDate,
     lastCheckFailed,
+    lastCheckedAt,
   } = useUpdateStore();
+
+  // "Last checked" counts up while the page is open.
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(tick);
+  }, []);
+  useEffect(() => setNow(Date.now()), [lastCheckedAt]);
 
   const updateStatus = isInstalling
     ? installStatusText(downloadProgress)
@@ -89,13 +108,23 @@ export const AboutSettings: React.FC = () => {
               descriptionMode="inline"
               descriptionTone={showFailure ? "negative" : "default"}
               detail={
-                downloading && (
+                downloading ? (
                   <progress
                     value={downloadProgress}
                     max={100}
                     aria-label={updateStatus}
                     className="mt-1.5 block h-1 w-[220px] [&::-webkit-progress-bar]:rounded-[2px] [&::-webkit-progress-bar]:bg-sep [&::-webkit-progress-value]:rounded-[2px] [&::-webkit-progress-value]:bg-accent"
                   />
+                ) : (
+                  lastCheckedAt &&
+                  !isChecking &&
+                  !isInstalling && (
+                    <p className="mt-0.5 text-xs text-text2">
+                      {t("settings.about.softwareUpdate.lastChecked", {
+                        when: timeAgo(lastCheckedAt, now, i18n.language),
+                      })}
+                    </p>
+                  )
                 )
               }
               grouped={true}

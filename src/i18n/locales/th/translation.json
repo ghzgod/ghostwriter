@@ -33,7 +33,6 @@
     "debug": "ดีบัก",
     "about": "เกี่ยวกับ",
     "dictionary": "Dictionary",
-    "currentModel": "โมเดลปัจจุบัน",
     "updateAvailable": "มีอัปเดตใหม่",
     "updating": "กำลังอัปเดต…",
     "recording": "การบันทึก",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter เป็นเวอร์ชันล่าสุดแล้ว",
         "auto": "ตรวจสอบการอัปเดตโดยอัตโนมัติ",
         "manual": "การตรวจสอบอัตโนมัติปิดอยู่",
-        "install": "อัปเดตและเริ่มใหม่"
+        "install": "อัปเดตและเริ่มใหม่",
+        "lastChecked": "ตรวจสอบล่าสุด {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "กำลังตรวจสอบอัปเดต…",
-    "updateTo": "อัปเดตเป็น {{version}}",
-    "upToDate": "เป็นเวอร์ชันล่าสุดแล้ว",
     "downloading": "กำลังดาวน์โหลด… {{progress}}%",
     "installing": "กำลังติดตั้ง…",
     "updateFailed": "อัปเดตไม่สำเร็จ",

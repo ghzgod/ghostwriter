@@ -49,6 +49,16 @@ async function controlDownload(page: Page) {
 }
 
 const footer = (page: Page) => page.locator(".settings-page").last();
+const sidebar = (page: Page) => page.locator("nav.sidebar");
+
+/** The sidebar's offer leads to About, whose button installs. */
+const installFromAbout = async (page: Page) => {
+  await sidebar(page).getByRole("button", { name: "Update Available" }).click();
+  await page
+    .getByTestId("software-update")
+    .getByRole("button", { name: "Update and Restart" })
+    .click();
+};
 
 test.describe("updates in the footer", () => {
   test("say nothing when update checks are off", async ({ page }) => {
@@ -63,6 +73,18 @@ test.describe("updates in the footer", () => {
     ).toBe(false);
   });
 
+  test("say nothing while no update is installing", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await page.goto("/");
+    await expect(
+      sidebar(page).getByRole("button", { name: "Update Available" }),
+    ).toBeVisible();
+    await expect(footer(page).getByText(/update/i)).toHaveCount(0);
+  });
+
   test("download with a progress bar, then restart into the new version", async ({
     page,
   }) => {
@@ -74,11 +96,7 @@ test.describe("updates in the footer", () => {
     await controlDownload(page);
     await page.goto("/");
 
-    const available = footer(page).getByRole("button", {
-      name: "Update to 2.0.1",
-    });
-    await expect(available).toBeVisible();
-    await available.click();
+    await installFromAbout(page);
 
     await expect(footer(page).getByText(/Downloading…\s+40%/)).toBeVisible();
     await expect(footer(page).getByRole("progressbar")).toBeVisible();
@@ -114,9 +132,12 @@ test.describe("updates in the footer", () => {
         ) => Promise<unknown>;
       };
       const mocked = internals.invoke;
-      let checks = 0;
+      w.__checks = 0;
       internals.invoke = (cmd, args) => {
-        if (cmd === "plugin:updater|check" && ++checks === 1) {
+        if (
+          cmd === "plugin:updater|check" &&
+          (w.__checks = (w.__checks as number) + 1) === 1
+        ) {
           return Promise.reject(
             "update endpoint did not respond with a successful status code",
           );
@@ -126,10 +147,14 @@ test.describe("updates in the footer", () => {
     });
     await page.goto("/");
 
-    const available = footer(page).getByRole("button", {
-      name: "Update to 2.0.1",
+    const available = sidebar(page).getByRole("button", {
+      name: "Update Available",
     });
-    await expect(footer(page).getByText("Check for Updates")).toBeVisible();
+    // The first, failed check has run.
+    await page.waitForFunction(
+      () => (window as unknown as { __checks: number }).__checks >= 1,
+    );
+    await expect(available).toHaveCount(0);
     await page.clock.fastForward("01:59");
     await expect(available).toHaveCount(0);
     await page.clock.fastForward("00:02");
@@ -146,7 +171,7 @@ test.describe("updates in the footer", () => {
     await controlDownload(page);
     await page.goto("/");
 
-    await footer(page).getByRole("button", { name: "Update to 2.0.1" }).click();
+    await installFromAbout(page);
     await expect(footer(page).getByText(/Downloading…/)).toBeVisible();
     await page.evaluate(() =>
       (window as unknown as { __failDownload: () => void }).__failDownload(),
@@ -154,8 +179,11 @@ test.describe("updates in the footer", () => {
 
     await expect(page.getByText("Update Failed").first()).toBeVisible();
     await expect(
-      footer(page).getByRole("button", { name: "Update to 2.0.1" }),
+      page
+        .getByTestId("software-update")
+        .getByRole("button", { name: "Update and Restart" }),
     ).toBeVisible();
+    await expect(footer(page).getByText(/update/i)).toHaveCount(0);
     expect(
       (await tauriCalls(page)).some((c) => c.cmd === "plugin:process|restart"),
     ).toBe(false);
@@ -176,6 +204,35 @@ test.describe("updates on the About page", () => {
       row.getByText("Updates are checked automatically"),
     ).toBeVisible();
     await row.getByRole("button", { name: "Check for Updates" }).click();
+    await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
+    await expect(row.getByText("Last checked this minute")).toBeVisible();
+  });
+
+  test("the last check's time is kept across launches", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true, update_checks_automatic: false },
+    });
+    await page.addInitScript(() =>
+      localStorage.setItem(
+        "ghostwriter.lastUpdateCheck",
+        String(Date.now() - 3 * 60 * 60_000),
+      ),
+    );
+    const row = await openAbout(page);
+    await expect(row.getByText("Last checked 3 hours ago")).toBeVisible();
+  });
+
+  test("the app menu's Check for Updates answers on About", async ({
+    page,
+  }) => {
+    await installTauriMock(page, { settings: { update_checks_enabled: true } });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "General" })).toBeVisible();
+    await waitForListener(page, "check-for-updates");
+    // What the menu's click handler sends.
+    await emitTauriEvent(page, "navigate-section", "about");
+    await emitTauriEvent(page, "check-for-updates");
+    const row = page.getByTestId("software-update");
     await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
   });
 
@@ -232,8 +289,6 @@ test.describe("updates on the About page", () => {
     await expect(row.getByText("Ghostwriter is up to date")).toBeVisible();
   });
 });
-
-const sidebar = (page: Page) => page.locator("nav.sidebar");
 
 const trayUpdateCalls = async (page: Page) =>
   (await tauriCalls(page))

@@ -33,7 +33,6 @@
     "debug": "偵錯",
     "about": "關於",
     "dictionary": "Dictionary",
-    "currentModel": "目前模型",
     "updateAvailable": "有可用更新",
     "updating": "正在更新…",
     "recording": "錄音",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter 已是最新版本",
         "auto": "自動檢查更新",
         "manual": "自動檢查已關閉",
-        "install": "更新並重新啟動"
+        "install": "更新並重新啟動",
+        "lastChecked": "上次檢查：{{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "檢查更新中…",
-    "updateTo": "更新至 {{version}}",
-    "upToDate": "已是最新版本",
     "downloading": "下載中… {{progress}}%",
     "installing": "安裝中…",
     "updateFailed": "更新失敗",

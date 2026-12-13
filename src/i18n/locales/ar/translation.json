@@ -33,7 +33,6 @@
     "debug": "تصحيح الأخطاء",
     "about": "حول",
     "dictionary": "Dictionary",
-    "currentModel": "النموذج الحالي",
     "updateAvailable": "يتوفر تحديث",
     "updating": "جارٍ التحديث…",
     "recording": "التسجيل",
@@ -1160,7 +1159,8 @@
         "upToDate": "Ghostwriter محدّث",
         "auto": "يتم البحث عن التحديثات تلقائيًا",
         "manual": "البحث التلقائي متوقف",
-        "install": "تحديث وإعادة التشغيل"
+        "install": "تحديث وإعادة التشغيل",
+        "lastChecked": "آخر فحص {{when}}"
       }
     },
     "dictionary": {
@@ -1430,8 +1430,6 @@
   },
   "footer": {
     "checkingUpdates": "جاري التحقق من وجود تحديثات…",
-    "updateTo": "التحديث إلى {{version}}",
-    "upToDate": "محدث",
     "downloading": "جاري التنزيل {{progress}}%…",
     "installing": "جاري التثبيت…",
     "updateFailed": "فشل التحديث",

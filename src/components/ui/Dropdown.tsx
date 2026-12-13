@@ -183,7 +183,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           </span>
           {/* The pop-up button's paired chevrons, as on macOS. */}
           <svg
-            className="size-3 shrink-0 text-text2"
+            className="size-4 shrink-0 text-text2"
             fill="none"
             stroke="currentColor"
             viewBox="0 0 24 24"

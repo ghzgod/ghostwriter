@@ -85,7 +85,7 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
           <Icon
             role="img"
             aria-label={t(`modelTable.tags.${key}`)}
-            className="size-[13px]"
+            className="size-4"
           />
         </span>
       </Tooltip>

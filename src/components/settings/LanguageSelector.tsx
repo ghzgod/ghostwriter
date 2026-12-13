@@ -224,7 +224,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
               <span className="truncate">{selectedLanguageName}</span>
             </span>
             <svg
-              className="size-3 shrink-0 text-text2"
+              className="size-4 shrink-0 text-text2"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
