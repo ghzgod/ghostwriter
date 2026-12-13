@@ -41,6 +41,7 @@ import { useSettings } from "./hooks/useSettings";
 import { useAppIcon } from "./hooks/useAppIcon";
 import { useSettingsStore } from "./stores/settingsStore";
 import { commands } from "@/bindings";
+import { noteOpenSection, takeReopenSection } from "@/lib/reopenAfterUpdate";
 import { deleteRetiredModel } from "@/lib/models/retired";
 import { NoticePanel } from "@/components/notices/NoticePanel";
 import { getLanguageDirection, initializeRTL } from "@/lib/utils/rtl";
@@ -86,6 +87,9 @@ const renderSettingsContent = (
   return <ActiveComponent />;
 };
 
+// Read once per launch, outside React so a double render can't lose it.
+const reopenSection = takeReopenSection();
+
 function App() {
   const { t, i18n } = useTranslation();
   const [onboardingStep, setOnboardingStep] = useState<OnboardingStep | null>(
@@ -96,8 +100,16 @@ function App() {
   // Set when a returning user's selected model is a retired (ONNX) model that
   // is still on disk: they must update it before the app can transcribe.
   const [migrationModelId, setMigrationModelId] = useState<string | null>(null);
-  const [currentSection, setCurrentSection] =
-    useState<SidebarSection>("general");
+  const [currentSection, setCurrentSection] = useState<SidebarSection>(() =>
+    reopenSection && reopenSection in SECTIONS_CONFIG
+      ? (reopenSection as SidebarSection)
+      : "general",
+  );
+  useEffect(() => noteOpenSection(currentSection), [currentSection]);
+  // An update relaunched the app while its window was open: open it again.
+  useEffect(() => {
+    if (reopenSection) void commands.showMainWindowCommand();
+  }, []);
   const showHistory = useCallback(() => setCurrentSection("history"), []);
   const showFiles = useCallback(() => setCurrentSection("files"), []);
   const { settings, updateSetting } = useSettings();
@@ -411,7 +423,9 @@ function App() {
             <div
               ref={settingsScrollRef}
               onScroll={(e) => setScrolled(e.currentTarget.scrollTop > 0)}
-              className="flex-1 overflow-y-auto"
+              // The gutter is kept when a short page needs no scrollbar, so
+              // switching pages or tabs never slides the column sideways.
+              className="flex-1 overflow-y-auto [scrollbar-gutter:stable]"
             >
               {/* On macOS the title sits in the toolbar band, so content starts just under it, as in System Settings. */}
               <div
