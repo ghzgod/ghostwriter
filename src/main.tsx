@@ -30,8 +30,25 @@ useModelStore.getState().initialize();
 useTranscriptionJobsStore.getState().initialize();
 useNoticeStore.getState().initialize();
 
-ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
-  <React.StrictMode>
-    <App />
-  </React.StrictMode>,
+// Windows and Linux draw Ghostwriter's own CJK strings in a bundled font
+// (App.css). It loads on first use, so text first laid out in a fallback font
+// would reflow and push its neighbors when it lands; start it now and draw
+// once it's in. It's a local file, so the wait is a cap, not a cost.
+const CJK_FONT_WAIT_MS = 1000;
+const cjkFontReady =
+  document.documentElement.dataset.platform === "macos"
+    ? Promise.resolve()
+    : Promise.race([
+        document.fonts
+          .load('600 1em "Ghostwriter CJK Subset"', "中")
+          .catch(() => undefined),
+        new Promise((done) => setTimeout(done, CJK_FONT_WAIT_MS)),
+      ]);
+
+cjkFontReady.then(() =>
+  ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  ),
 );

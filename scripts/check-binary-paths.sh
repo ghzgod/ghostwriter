@@ -2,6 +2,7 @@
 # Fails when a built app, binary or directory still contains the builder's
 # home directory, user name as a path component, or the checkout path.
 #   scripts/check-binary-paths.sh <path>...     (a .app, a binary, or a directory)
+#   scripts/check-binary-paths.sh --built <target-dir>  (everything a build left there)
 #   scripts/check-binary-paths.sh --self-test
 # Matches are shown with the sensitive part replaced, so logs stay clean.
 set -u
@@ -95,7 +96,19 @@ self_test() {
 }
 
 if [ "${1:-}" = "--self-test" ]; then self_test; exit $?; fi
-if [ "$#" -lt 1 ]; then echo "usage: $0 <path>... | --self-test" >&2; exit 2; fi
+if [ "${1:-}" = "--built" ]; then
+  # Bundles, release binaries and the speech libraries linked into them.
+  dir="${2:-src-tauri/target}"
+  targets=()
+  while IFS= read -r t; do targets+=("$t"); done < <(
+    find "$dir" -maxdepth 5 -type d -name bundle
+    find "$dir" -maxdepth 4 -type f \( -name ghostwriter -o -name ghostwriter.exe \) -path '*release*'
+    find "$dir" -type f -path '*/release/build/*' \( -name 'libtranscribe*' -o -name 'libggml*' -o -name 'transcribe*.dll' -o -name 'ggml*.dll' \)
+  )
+  [ "${#targets[@]}" -gt 0 ] || { echo "check-binary-paths: no build output in $dir" >&2; exit 1; }
+  set -- "${targets[@]}"
+fi
+if [ "$#" -lt 1 ]; then echo "usage: $0 <path>... | --built <target-dir> | --self-test" >&2; exit 2; fi
 
 build_needles
 if scan "$@"; then echo "OK: no builder paths in $*"; exit 0; fi

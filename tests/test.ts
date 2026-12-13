@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import { misfitButtons } from "./buttonFit";
 import {
   pushedShifts,
   takeLayoutShifts,
@@ -15,7 +16,8 @@ const UNWATCHED = ["/src/overlay/"];
  * Every test also checks that nothing on the page was pushed on its own:
  * text that appears or goes away after a load or a reply must not move the
  * rows, labels or buttons around it. Movement right after a click or key
- * press is the person's own doing and is allowed.
+ * press is the person's own doing and is allowed. It also checks that
+ * every push button on the page hugs its label and keeps it centered.
  */
 export const test = base.extend<{ layoutGuard: void }>({
   layoutGuard: [
@@ -31,12 +33,15 @@ export const test = base.extend<{ layoutGuard: void }>({
       ]).catch(() => null);
       if (!shifts) return;
       const pushed = pushedShifts(shifts.filter((s) => !s.afterInput));
-      if (process.env.GW_SHIFT_REPORT && pushed.length) {
+      const misfit = await misfitButtons(page).catch(() => []);
+      if (process.env.GW_SHIFT_REPORT && (pushed.length || misfit.length)) {
         console.log(
-          `SHIFT ${info.titlePath.join(" > ")} ${JSON.stringify(pushed)}`,
+          `SHIFT ${info.titlePath.join(" > ")} ${JSON.stringify({ pushed, misfit })}`,
         );
       }
+      if (process.env.GW_SHIFT_REPORT) return;
       expect(pushed, "something on the page moved without a click").toEqual([]);
+      expect(misfit, "a button doesn't fit its label").toEqual([]);
     },
     { auto: true },
   ],

@@ -149,25 +149,27 @@ export const AboutSettings: React.FC = () => {
                   variant="secondary"
                   size="sm"
                   data-check-updates
-                  className="grid"
                   disabled={isChecking || showUpToDate || isInstalling}
                   onClick={() =>
                     useUpdateStore.getState().check({ manual: true })
                   }
                 >
-                  {/* Every label sits in one cell, so the button is as wide
-                      as the longest and never changes size. */}
-                  {checkLabels.map((label, i) => (
-                    <span
-                      key={label}
-                      aria-hidden={i !== checkLabel}
-                      className={`col-start-1 row-start-1 ${
-                        i === checkLabel ? "" : "invisible"
-                      }`}
-                    >
-                      {label}
-                    </span>
-                  ))}
+                  {/* Every label sits in one grid cell, so the button is as
+                      wide as the longest and never changes size. The grid is
+                      its own span: on the button it would fight inline-flex. */}
+                  <span className="grid justify-items-center">
+                    {checkLabels.map((label, i) => (
+                      <span
+                        key={label}
+                        aria-hidden={i !== checkLabel}
+                        className={`col-start-1 row-start-1 ${
+                          i === checkLabel ? "" : "invisible"
+                        }`}
+                      >
+                        {label}
+                      </span>
+                    ))}
+                  </span>
                 </Button>
               )}
             </SettingContainer>

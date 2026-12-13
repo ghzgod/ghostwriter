@@ -190,13 +190,14 @@ jobs:
       - name: Release build
         run: bun run tauri build --no-bundle
 
+      # On Windows it starts from PowerShell, which runs it again if Git Bash
+      # itself crashes (scripts/git-bash-retry.ps1).
       - name: Release build path check
+        if: runner.os != 'Windows'
         shell: bash
-        run: |
-          targets=()
-          for b in src-tauri/target/release/ghostwriter src-tauri/target/release/ghostwriter.exe; do
-            [ -f "$b" ] && targets+=("$b")
-          done
-          while IFS= read -r f; do targets+=("$f"); done < <(find src-tauri/target/release/build -type f \( -name 'libtranscribe*' -o -name 'libggml*' -o -name 'transcribe*.dll' -o -name 'ggml*.dll' \))
-          [ "${#targets[@]}" -gt 0 ] || { echo "no release binary found" >&2; exit 1; }
-          bash scripts/check-binary-paths.sh "${targets[@]}"
+        run: bash scripts/check-binary-paths.sh --built src-tauri/target
+
+      - name: Release build path check (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/git-bash-retry.ps1 scripts/check-binary-paths.sh --built src-tauri/target
