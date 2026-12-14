@@ -242,7 +242,7 @@ test.describe("updates on the About page", () => {
         expect
           .poll(() =>
             button.evaluate((b) =>
-              [...b.querySelectorAll("span")]
+              Array.from(b.querySelectorAll("span:not(:has(span))"))
                 .filter((s) => getComputedStyle(s).visibility === "visible")
                 .map((s) => s.textContent),
             ),
@@ -282,6 +282,35 @@ test.describe("updates on the About page", () => {
     expect(await box()).toEqual(startButton);
     expect(await rowBox()).toEqual(startRow);
     expect(await takeLayoutShifts(page)).toEqual([]);
+  });
+
+  test("Check for Updates is sized and centered like every other button", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true, update_checks_automatic: false },
+    });
+    const row = await openAbout(page);
+    const button = row.locator("[data-check-updates]");
+    await expect(button).toBeVisible();
+    const m = await button.evaluate((b) => {
+      const r = b.getBoundingClientRect();
+      const labels = Array.from(b.querySelectorAll("span:not(:has(span))"));
+      const shown = labels
+        .find((s) => getComputedStyle(s).visibility === "visible")!
+        .getBoundingClientRect();
+      return {
+        width: r.width,
+        widest: Math.max(...labels.map((s) => s.getBoundingClientRect().width)),
+        offCenter: Math.abs(
+          shown.left + shown.width / 2 - (r.left + r.width / 2),
+        ),
+      };
+    });
+    // A push button hugs its widest label: 12px padding and a 1px border
+    // each side.
+    expect(m.width, JSON.stringify(m)).toBeLessThanOrEqual(m.widest + 27);
+    expect(m.offCenter, JSON.stringify(m)).toBeLessThanOrEqual(1);
   });
 
   test("a first check keeps the row's height", async ({ page }) => {
