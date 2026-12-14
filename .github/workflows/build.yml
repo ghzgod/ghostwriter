@@ -505,16 +505,17 @@ jobs:
           )
 
       # Fails the job when the built app or binary still names the builder's
-      # home, user name or checkout path.
+      # home, user name or checkout path. On Windows it starts from PowerShell,
+      # which runs it again if Git Bash itself crashes (scripts/git-bash-retry.ps1).
       - name: Check binaries for build paths
+        if: runner.os != 'Windows'
         shell: bash
-        run: |
-          set -euo pipefail
-          targets=()
-          while IFS= read -r d; do targets+=("$d"); done < <(find src-tauri/target -maxdepth 5 -type d -name bundle)
-          while IFS= read -r f; do targets+=("$f"); done < <(find src-tauri/target -maxdepth 4 -type f \( -name ghostwriter -o -name ghostwriter.exe \) -path '*release*')
-          [ "${#targets[@]}" -gt 0 ] || { echo "no build output found" >&2; exit 1; }
-          bash scripts/check-binary-paths.sh "${targets[@]}"
+        run: bash scripts/check-binary-paths.sh --built src-tauri/target
+
+      - name: Check binaries for build paths (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/git-bash-retry.ps1 scripts/check-binary-paths.sh --built src-tauri/target
 
       - name: Upload artifacts (macOS)
         if: inputs.upload-artifacts && contains(inputs.platform, 'macos')
