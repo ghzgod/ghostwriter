@@ -19,6 +19,13 @@
       "id": "cancel",
       "name": "Cancel"
     },
+    "paste_last": {
+      "current_binding": "",
+      "default_binding": "",
+      "description": "Pastes your last dictation again.",
+      "id": "paste_last",
+      "name": "Paste Last"
+    },
     "transcribe": {
       "current_binding": "option_left",
       "default_binding": "option_left",
