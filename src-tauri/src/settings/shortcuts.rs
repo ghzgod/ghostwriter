@@ -54,10 +54,43 @@ pub(super) fn factory_bindings() -> HashMap<String, ShortcutBinding> {
             "Cancels the current recording.",
             "escape",
         ),
+        // Unset until the person picks keys.
+        ShortcutBinding::fixed(
+            PASTE_LAST_ID,
+            "Paste Last",
+            "Pastes your last dictation again.",
+            "",
+        ),
     ]
     .into_iter()
     .map(|binding| (binding.id.clone(), binding))
     .collect()
+}
+
+/// Id of the shortcut that pastes the last dictation again.
+pub const PASTE_LAST_ID: &str = "paste_last";
+
+/// Starts a binding that fires on two quick presses: "double:option_right".
+pub const DOUBLE_TAP_PREFIX: &str = "double:";
+
+/// The keys of a double-tap binding, or None for any other binding.
+pub fn double_tap_keys(binding: &str) -> Option<&str> {
+    binding
+        .trim()
+        .strip_prefix(DOUBLE_TAP_PREFIX)
+        .filter(|keys| !keys.is_empty())
+}
+
+/// The keys a binding presses, whether once or twice.
+pub fn binding_keys(binding: &str) -> &str {
+    double_tap_keys(binding).unwrap_or(binding.trim())
+}
+
+/// Whether a binding may be left without keys: its factory default has none.
+pub fn may_be_unset(id: &str) -> bool {
+    factory_bindings()
+        .get(id)
+        .is_some_and(|binding| binding.default_binding.is_empty())
 }
 
 /// Id of the retired post-processing shortcut.

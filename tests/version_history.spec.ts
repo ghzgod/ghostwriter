@@ -56,7 +56,7 @@ test.describe("Version History", () => {
     await expect(current).toContainText("Installed");
     await expect(current).toHaveAttribute("aria-expanded", "true");
     await expect(
-      page.getByText("Choose how Ghostwriter checks for updates."),
+      page.getByText(/^The Dictionary catches near misses/),
     ).toBeVisible();
     await expect(row(page, "2.0.0-beta.6")).toHaveAttribute(
       "aria-expanded",
@@ -75,9 +75,11 @@ test.describe("Version History", () => {
       "true",
     );
     await expect(
-      page.getByText("Arrow keys move the caret inside the Ghost Bar."),
+      page.getByText(/^Updates install from inside the app/),
     ).toBeVisible();
-    await expect(page.locator("li", { hasText: "Arrow keys" })).toBeVisible();
+    await expect(
+      page.locator("li", { hasText: "permissions you granted" }),
+    ).toBeVisible();
   });
 
   test("Enter toggles a row from the keyboard", async ({ page }) => {

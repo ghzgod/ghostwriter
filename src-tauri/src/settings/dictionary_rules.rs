@@ -284,12 +284,15 @@ impl AppSettings {
                 }
             })
             .collect();
-        // A phrase tied to a context word is left to its exact match, which
-        // checks the sentence; a close match would write it anywhere.
+        // A phrase tied to a context word, or to the sentence's meaning, is
+        // left to its exact match or to Proofreading; a close match would
+        // write it anywhere.
         let mut heard: Vec<WordAlias> = aliases
             .iter()
             .filter(|alias| {
-                priority(&alias.word) != WordPriority::Low && alias.only_with.is_empty()
+                priority(&alias.word) != WordPriority::Low
+                    && alias.only_with.is_empty()
+                    && alias.replace != Some(AliasReplace::ByContext)
             })
             .cloned()
             .collect();

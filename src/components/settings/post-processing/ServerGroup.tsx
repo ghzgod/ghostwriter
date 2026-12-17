@@ -70,7 +70,8 @@ export const ServerGroup: React.FC = () => {
       </SettingsGroup>
       {url.trim() !== "" && (
         <p className="mt-2 ms-4 text-xs text-text2 text-balance">
-          {t("settings.cleanup.server.sent")}
+          {t("settings.cleanup.server.sent")}{" "}
+          {t("settings.cleanup.server.fallback")}
         </p>
       )}
     </div>

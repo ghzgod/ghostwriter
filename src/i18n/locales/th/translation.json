@@ -351,10 +351,15 @@
           "cancel": {
             "name": "ทางลัดยกเลิก",
             "description": "ปุ่มลัดสำหรับยกเลิกการบันทึกเสียงปัจจุบัน"
+          },
+          "paste_last": {
+            "description": "วางการบอกให้พิมพ์ล่าสุดอีกครั้ง กดปุ่มสองครั้งติดกันเพื่อให้เป็นการแตะสองครั้ง",
+            "name": "ทางลัดวางรายการล่าสุด"
           }
         },
         "errors": {
-          "set": "ตั้งค่าปุ่มลัดไม่สำเร็จ: {{error}}"
+          "set": "ตั้งค่าปุ่มลัดไม่สำเร็จ: {{error}}",
+          "inUse": "{{name}} ใช้ปุ่มเหล่านี้อยู่แล้ว"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "เซิร์ฟเวอร์",
         "keyPlaceholder": "ไม่บังคับ",
-        "sent": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่เซิร์ฟเวอร์นี้สำหรับ การตรวจแก้"
+        "sent": "ทุกอย่างที่คุณพูดจะถูกส่งไปที่เซิร์ฟเวอร์นี้สำหรับ การตรวจแก้",
+        "fallback": "หากเซิร์ฟเวอร์ไม่ตอบ โมเดลในตัวที่ดาวน์โหลดไว้จะทำงานแทนจนกว่าจะกลับมา Ghostwriter ตรวจสอบทุกนาที"
       },
       "address": "ที่อยู่",
       "speaks": "รูปแบบ API",
@@ -1227,6 +1233,8 @@
       "moveTo": "ย้ายไปที่",
       "moveWord": "ย้าย {{word}} ไปยังโฟลเดอร์",
       "notInFolder": "ไม่อยู่ในโฟลเดอร์",
+      "addToFolder": "เพิ่มลงในโฟลเดอร์",
+      "addToFolderNamed": "เพิ่มลงใน {{name}}",
       "select": "เลือก",
       "done": "เสร็จ",
       "selectWord": "เลือก {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "เสมอ",
       "replaceWhenUnsure": "เมื่อไม่แน่ใจ",
+      "replaceByContext": "ตามบริบท",
+      "replaceAlwaysHint": "ทุกครั้งที่ได้ยิน",
+      "replaceWhenUnsureHint": "เฉพาะเมื่อโมเดลเสียงไม่แน่ใจในคำ",
+      "replaceByContextHint": "การพิสูจน์อักษรตัดสินจากประโยค หากปิดอยู่ จะแทนที่เฉพาะเมื่อไม่แน่ใจ",
       "replaceLabel": "เมื่อใดที่จะแทนที่",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "มีรายการอื่นจับ {{heard}} อยู่แล้ว จึงไม่ได้เพิ่ม {{word}}",
       "dismiss": "ปิด",
       "onlyWithLabel": "เฉพาะเมื่อมี",
-      "onlyWithPlaceholder": "เฉพาะเมื่อมี เช่น Rover",
+      "onlyWithPlaceholder": "เช่น Rover",
       "onlyWith": " เฉพาะเมื่อมี “{{words}}”",
       "clashTitle": "คุณหมายถึงคำไหน",
       "clashHint": "Ghostwriter เรียนรู้คำสำหรับวลีที่รายการอื่นจับอยู่แล้ว เลือกคำที่จะเก็บไว้",

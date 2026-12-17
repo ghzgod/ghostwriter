@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Zkratka pro zrušení",
             "description": "Klávesová zkratka pro zrušení aktuálního nahrávání."
+          },
+          "paste_last": {
+            "description": "Znovu vloží váš poslední diktát. Stiskněte klávesy dvakrát po sobě pro dvojí stisk",
+            "name": "Zkratka pro vložení posledního"
           }
         },
         "errors": {
-          "set": "Nepodařilo se nastavit zkratku: {{error}}"
+          "set": "Nepodařilo se nastavit zkratku: {{error}}",
+          "inUse": "Tyto klávesy už používá {{name}}"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Volitelné",
-        "sent": "Vše, co nadiktujete, se pro Korektura odešle na tento server."
+        "sent": "Vše, co nadiktujete, se pro Korektura odešle na tento server.",
+        "fallback": "Když přestane odpovídat, převezme práci stažený vestavěný model, dokud se nevrátí. Ghostwriter ho kontroluje každou minutu."
       },
       "address": "Adresa",
       "speaks": "Formát API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Přesunout do",
       "moveWord": "Přesunout {{word}} do složky",
       "notInFolder": "Mimo složku",
+      "addToFolder": "Přidat do složky",
+      "addToFolderNamed": "Přidat do {{name}}",
       "select": "Vybrat",
       "done": "Hotovo",
       "selectWord": "Vybrat {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Vždy",
       "replaceWhenUnsure": "Když si není jistý",
+      "replaceByContext": "Podle kontextu",
+      "replaceAlwaysHint": "Pokaždé, když zazní",
+      "replaceWhenUnsureHint": "Jen když si model řeči slovy nebyl jistý",
+      "replaceByContextHint": "Korektura rozhodne podle věty. Bez ní jen při nejistotě",
       "replaceLabel": "Kdy nahrazovat",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Jiná položka už zachytává {{heard}}, proto {{word}} nebylo přidáno.",
       "dismiss": "Zamítnout",
       "onlyWithLabel": "Pouze s",
-      "onlyWithPlaceholder": "Pouze s, například Rover",
+      "onlyWithPlaceholder": "Například Rover",
       "onlyWith": ", pouze s “{{words}}”",
       "clashTitle": "Které slovo jste myslel(a)?",
       "clashHint": "Ghostwriter se naučil slovo pro frázi, kterou už zachytává jiná položka. Vyberte, které ponechat.",

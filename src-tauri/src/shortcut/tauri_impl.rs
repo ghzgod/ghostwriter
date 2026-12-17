@@ -26,6 +26,9 @@ pub fn init_shortcuts(app: &AppHandle) {
             .get(&id)
             .cloned()
             .unwrap_or(default_binding);
+        let Some(binding) = super::registrable(&user_settings.bindings, &binding) else {
+            continue;
+        };
 
         if let Err(e) = register_shortcut(app, binding) {
             error!("Failed to register shortcut {} during init: {}", id, e);

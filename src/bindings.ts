@@ -1766,7 +1766,13 @@ export type AliasReplace =
 /**
  * Only if the speech model doubted what it wrote.
  */
-"when_unsure"
+"when_unsure" | 
+/**
+ * Proofreading reads the sentence and decides ("Coast Writer" in a
+ * sentence about the app, not the comic). Without Proofreading, the same
+ * as `WhenUnsure`.
+ */
+"by_context"
 export type AppSettings = { 
 /**
  * Marker the one-time upgrades key off.

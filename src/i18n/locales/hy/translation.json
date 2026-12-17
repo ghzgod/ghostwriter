@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Չեղարկման դյուրանցում",
             "description": "Ստեղնային դյուրանցումը՝ ընթացիկ ձայնագրումը չեղարկելու համար։"
+          },
+          "paste_last": {
+            "description": "Կրկին տեղադրում է ձեր վերջին թելադրումը։ Կրկնակի սեղմման համար սեղմեք ստեղները երկու անգամ անընդմեջ",
+            "name": "Վերջինը տեղադրելու դյուրանցում"
           }
         },
         "errors": {
-          "set": "Չհաջողվեց սահմանել դյուրանցումը՝ {{error}}"
+          "set": "Չհաջողվեց սահմանել դյուրանցումը՝ {{error}}",
+          "inUse": "{{name}}-ն արդեն օգտագործում է այս ստեղները"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Սերվեր",
         "keyPlaceholder": "Ըստ ցանկության",
-        "sent": "Այն ամենը, ինչ թելադրում եք, ուղարկվում է այս սերվերին՝ Սրբագրում-ի համար։"
+        "sent": "Այն ամենը, ինչ թելադրում եք, ուղարկվում է այս սերվերին՝ Սրբագրում-ի համար։",
+        "fallback": "Եթե այն դադարի պատասխանել, ներբեռնված ներկառուցված մոդելը կփոխարինի այն, մինչև վերադառնա։ Ghostwriter-ը ստուգում է այն ամեն րոպե։"
       },
       "address": "Հասցե",
       "speaks": "API ձևաչափ",
@@ -1227,6 +1233,8 @@
       "moveTo": "Տեղափոխել",
       "moveWord": "Տեղափոխել {{word}}-ը պանակ",
       "notInFolder": "Պանակից դուրս",
+      "addToFolder": "Ավելացնել պանակում",
+      "addToFolderNamed": "Ավելացնել {{name}}-ում",
       "select": "Ընտրել",
       "done": "Պատրաստ է",
       "selectWord": "Ընտրել {{word}}-ը",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Միշտ",
       "replaceWhenUnsure": "Երբ վստահ չէ",
+      "replaceByContext": "Ըստ համատեքստի",
+      "replaceAlwaysHint": "Ամեն անգամ, երբ լսվում է",
+      "replaceWhenUnsureHint": "Միայն երբ խոսքի մոդելը կասկածել է բառերին",
+      "replaceByContextHint": "Սրբագրումը որոշում է նախադասությունից։ Առանց դրա՝ միայն անվստահության դեպքում",
       "replaceLabel": "Երբ փոխարինել",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Մեկ այլ գրառում արդեն որսում է {{heard}}-ը, ուստի {{word}}-ը չավելացվեց։",
       "dismiss": "Մերժել",
       "onlyWithLabel": "Միայն սրա հետ",
-      "onlyWithPlaceholder": "Միայն սրա հետ, օրինակ՝ Rover",
+      "onlyWithPlaceholder": "Օրինակ՝ Rover",
       "onlyWith": ", միայն “{{words}}”-ի հետ",
       "clashTitle": "Որ բառն ի նկատի ունեիր։",
       "clashHint": "Ghostwriter-ը սովորեց մի բառ այնպիսի արտահայտության համար, որն այլ գրառում արդեն որսում է։ Ընտրիր, թե որն է մնալու։",

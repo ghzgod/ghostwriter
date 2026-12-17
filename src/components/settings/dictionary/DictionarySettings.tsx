@@ -337,6 +337,25 @@ const LearnedGlyph: React.FC<{ learned: LearnedSummary }> = ({ learned }) => {
   );
 };
 
+/** Opens downward from nothing to its full height as it mounts. */
+const DropDown: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => setOpen(true));
+    return () => cancelAnimationFrame(frame);
+  }, []);
+  return (
+    <div
+      data-drop-down={open ? "open" : "opening"}
+      className={`grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none ${
+        open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+      }`}
+    >
+      <div className="min-h-0 overflow-hidden">{children}</div>
+    </div>
+  );
+};
+
 const WordRow: React.FC<{
   entry: DictionaryEntry;
   count?: WordCount;
@@ -388,7 +407,12 @@ const WordRow: React.FC<{
   const { t } = useTranslation();
   const [a, b] = entry.heard;
   let sub = t("settings.dictionary.spellingHint");
-  const key = mode === "when_unsure" ? "aliasUnsure" : "alias";
+  const key =
+    mode === "when_unsure"
+      ? "aliasUnsure"
+      : mode === "by_context"
+        ? "aliasContext"
+        : "alias";
   if (entry.heard.length === 1) {
     sub = t(`settings.dictionary.${key}One`, { a });
   } else if (entry.heard.length === 2) {
@@ -705,6 +729,7 @@ export const DictionarySettings: React.FC = () => {
   const [editHeardText, setEditHeardText] = useState("");
   const [editReplace, setEditReplace] = useState<AliasReplace>("always");
   const [editOnlyWithText, setEditOnlyWithText] = useState("");
+  const [addFolder, setAddFolder] = useState<string>(NO_FOLDER);
   const [section, setSection] = useState<DictionarySection>("words");
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -880,6 +905,10 @@ export const DictionarySettings: React.FC = () => {
   const addClash = word
     ? proposedConflict(lists, word, splitHeard(newHeard))
     : null;
+  // The folder a new word goes into; it stays picked for the next word.
+  const addTarget = folders.some((f) => f.name === addFolder)
+    ? addFolder
+    : NO_FOLDER;
   const add = () => {
     if (!word || addClash) return;
     const known = entries.some(
@@ -887,6 +916,9 @@ export const DictionarySettings: React.FC = () => {
     );
     void saveLists(addWord(currentLists(), word, splitHeard(newHeard)));
     if (!known) editMeta((m) => noteOrigin(m, word, "you", Date.now()));
+    if (addTarget !== NO_FOLDER) {
+      editFolders((f) => moveWordsToFolder(f, [word], addTarget));
+    }
     setNewWord("");
     setNewHeard("");
   };
@@ -1262,7 +1294,7 @@ export const DictionarySettings: React.FC = () => {
     mode: modeFor(entry),
     selected: selected.has(entry.word),
     onToggle: () => toggleSelected(entry.word),
-    onEdit: () => startEdit(entry),
+    onEdit: () => (editing === entry.word ? cancelEdit() : startEdit(entry)),
     onDelete: () => {
       void saveLists(removeWord(currentLists(), entry.word));
       void forgetLearned([entry]);
@@ -1304,91 +1336,118 @@ export const DictionarySettings: React.FC = () => {
     value: String(secs),
     label: secondsLabel(secs),
   }));
-  const replaceOptions: { value: AliasReplace; label: string }[] = [
-    { value: "always", label: t("settings.dictionary.replaceAlways") },
-    { value: "when_unsure", label: t("settings.dictionary.replaceWhenUnsure") },
+  const replaceOptions: {
+    value: AliasReplace;
+    label: string;
+    description: string;
+  }[] = [
+    {
+      value: "always",
+      label: t("settings.dictionary.replaceAlways"),
+      description: t("settings.dictionary.replaceAlwaysHint"),
+    },
+    {
+      value: "when_unsure",
+      label: t("settings.dictionary.replaceWhenUnsure"),
+      description: t("settings.dictionary.replaceWhenUnsureHint"),
+    },
+    {
+      value: "by_context",
+      label: t("settings.dictionary.replaceByContext"),
+      description: t("settings.dictionary.replaceByContextHint"),
+    },
   ];
 
-  const renderEntry = (entry: DictionaryEntry, home: string | null) =>
-    editing === entry.word ? (
-      <WordFields
-        key={entry.word}
-        word={editWordText}
-        heard={editHeardText}
-        onWord={setEditWordText}
-        onHeard={setEditHeardText}
-        onEnter={saveEdit}
-        onEscape={cancelEdit}
-        autoFocus
-        stacked
-        conflict={
-          editClash && {
-            message: conflictMessage(editClash),
-            mergeLabel: t("settings.dictionary.mergeInto", {
-              name: editClash.other,
-            }),
-            onMerge: mergeAdds(
-              removeWord(lists, editing),
-              editClash.other,
-              editedWord,
-              splitHeard(editHeardText),
-            )
-              ? mergeEdit
-              : null,
-          }
-        }
-        extra={
-          splitHeard(editHeardText).length > 0 && (
-            <>
-              <div
-                role="group"
-                className="grid shrink-0"
-                title={t("settings.dictionary.replaceLabel")}
-                aria-label={t("settings.dictionary.replaceLabel")}
-              >
-                <Dropdown
-                  options={replaceOptions}
-                  selectedValue={editReplace}
-                  onSelect={(value) => setEditReplace(value as AliasReplace)}
-                />
-              </div>
-              <Input
-                type="text"
-                data-only-with
-                className="w-48 min-w-0"
-                value={editOnlyWithText}
-                onChange={(e) => setEditOnlyWithText(e.target.value)}
-                onKeyDown={(e) => {
-                  if (isComposingKeyEvent(e.nativeEvent)) return;
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    saveEdit();
-                  } else if (e.key === "Escape") {
-                    e.preventDefault();
-                    cancelEdit();
-                  }
-                }}
-                placeholder={t("settings.dictionary.onlyWithPlaceholder")}
-                aria-label={t("settings.dictionary.onlyWithLabel")}
-              />
-            </>
-          )
-        }
-      >
-        <Button variant="secondary" onClick={cancelEdit}>
-          {t("settings.dictionary.cancel")}
-        </Button>
-        <Button disabled={!editedWord || !!editClash} onClick={saveEdit}>
-          {t("settings.dictionary.save")}
-        </Button>
-      </WordFields>
-    ) : (
-      <WordRow
-        key={entry.word}
-        {...rowProps(entry, home)}
-        indent={home !== null}
-      />
+  const renderEntry = (entry: DictionaryEntry, home: string | null) => {
+    const row = <WordRow {...rowProps(entry, home)} indent={home !== null} />;
+    if (editing !== entry.word)
+      return <React.Fragment key={entry.word}>{row}</React.Fragment>;
+    // The fields open below the row, lined up with the word: the row's start
+    // padding, the checkbox and the priority menu, less the fields' own 16px.
+    return (
+      <div key={entry.word} data-editing="">
+        {row}
+        <DropDown>
+          <div className={home !== null ? "ps-[84px]" : "ps-16"}>
+            {editFields}
+          </div>
+        </DropDown>
+      </div>
     );
+  };
+
+  const editFields = editing !== null && (
+    <WordFields
+      word={editWordText}
+      heard={editHeardText}
+      onWord={setEditWordText}
+      onHeard={setEditHeardText}
+      onEnter={saveEdit}
+      onEscape={cancelEdit}
+      autoFocus
+      stacked
+      conflict={
+        editClash && {
+          message: conflictMessage(editClash),
+          mergeLabel: t("settings.dictionary.mergeInto", {
+            name: editClash.other,
+          }),
+          onMerge: mergeAdds(
+            removeWord(lists, editing),
+            editClash.other,
+            editedWord,
+            splitHeard(editHeardText),
+          )
+            ? mergeEdit
+            : null,
+        }
+      }
+      extra={
+        splitHeard(editHeardText).length > 0 && (
+          <>
+            <div
+              role="group"
+              className="grid shrink-0"
+              title={t("settings.dictionary.replaceLabel")}
+              aria-label={t("settings.dictionary.replaceLabel")}
+            >
+              <Dropdown
+                options={replaceOptions}
+                selectedValue={editReplace}
+                onSelect={(value) => setEditReplace(value as AliasReplace)}
+              />
+            </div>
+            <Input
+              type="text"
+              data-only-with
+              className="w-48 min-w-0"
+              value={editOnlyWithText}
+              onChange={(e) => setEditOnlyWithText(e.target.value)}
+              onKeyDown={(e) => {
+                if (isComposingKeyEvent(e.nativeEvent)) return;
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  saveEdit();
+                } else if (e.key === "Escape") {
+                  e.preventDefault();
+                  cancelEdit();
+                }
+              }}
+              placeholder={t("settings.dictionary.onlyWithPlaceholder")}
+              aria-label={t("settings.dictionary.onlyWithLabel")}
+            />
+          </>
+        )
+      }
+    >
+      <Button variant="secondary" onClick={cancelEdit}>
+        {t("settings.dictionary.cancel")}
+      </Button>
+      <Button disabled={!editedWord || !!editClash} onClick={saveEdit}>
+        {t("settings.dictionary.save")}
+      </Button>
+    </WordFields>
+  );
 
   const lang = i18n.language;
 
@@ -1437,6 +1496,39 @@ export const DictionarySettings: React.FC = () => {
                   }
                 }
               >
+                {folders.length > 0 && (
+                  <Dropdown
+                    className="mb-0.5 shrink-0"
+                    icon={
+                      <FolderInput
+                        size={16}
+                        aria-hidden="true"
+                        className={
+                          addTarget === NO_FOLDER ? undefined : "text-accent"
+                        }
+                      />
+                    }
+                    ariaLabel={
+                      addTarget === NO_FOLDER
+                        ? t("settings.dictionary.addToFolder")
+                        : t("settings.dictionary.addToFolderNamed", {
+                            name: addTarget,
+                          })
+                    }
+                    options={[
+                      {
+                        value: NO_FOLDER,
+                        label: t("settings.dictionary.notInFolder"),
+                      },
+                      ...sortedFolders.map((f) => ({
+                        value: f.name,
+                        label: f.name,
+                      })),
+                    ]}
+                    selectedValue={addTarget}
+                    onSelect={setAddFolder}
+                  />
+                )}
                 <Button
                   variant="secondary"
                   className="min-w-16"

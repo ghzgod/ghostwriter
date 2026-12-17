@@ -16,6 +16,7 @@ pub mod tauri_impl;
 use log::{debug, error, info, warn};
 use serde::Serialize;
 use specta::Type;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -295,18 +296,95 @@ fn reconcile_cancel_shortcut(app: &AppHandle) {
     });
 }
 
-/// A binding with no keys. Only the post-processing shortcut can be unset, and
-/// there is nothing to register for it.
-fn is_unset(binding: &ShortcutBinding) -> bool {
-    binding.current_binding.trim().is_empty()
+/// What a binding registers with the keyboard backend: its keys, pressed once
+/// or twice, or nothing. Nothing when it has no keys, or when Paste Last is a
+/// double tap of the dictation keys, which the dictation shortcut's own
+/// registration watches for (see `handler`).
+pub(crate) fn registrable(
+    bindings: &HashMap<String, ShortcutBinding>,
+    binding: &ShortcutBinding,
+) -> Option<ShortcutBinding> {
+    let keys = settings::binding_keys(&binding.current_binding);
+    if keys.is_empty() {
+        return None;
+    }
+    if binding.id == settings::PASTE_LAST_ID
+        && rides_on_dictation(bindings, &binding.current_binding)
+    {
+        return None;
+    }
+    let mut registered = binding.clone();
+    registered.current_binding = keys.to_string();
+    Some(registered)
+}
+
+/// Whether a Paste Last binding is a double tap of the dictation keys.
+pub(crate) fn rides_on_dictation(
+    bindings: &HashMap<String, ShortcutBinding>,
+    paste_last: &str,
+) -> bool {
+    settings::double_tap_keys(paste_last).is_some_and(|keys| {
+        bindings
+            .get("transcribe")
+            .is_some_and(|t| same_keys(&t.current_binding, keys))
+    })
+}
+
+/// Two bindings press the same keys, ignoring case and key order.
+fn same_keys(a: &str, b: &str) -> bool {
+    let norm = |s: &str| {
+        let mut keys: Vec<String> = s
+            .split('+')
+            .map(|k| k.trim().to_lowercase())
+            .filter(|k| !k.is_empty())
+            .collect();
+        keys.sort();
+        keys
+    };
+    let (a, b) = (norm(a), norm(b));
+    !a.is_empty() && a == b
+}
+
+/// The binding that already presses `keys` the same way, if any. A double tap
+/// of the dictation keys is the one shared press allowed: the two presses
+/// tell it apart from dictation.
+fn binding_in_use(
+    bindings: &HashMap<String, ShortcutBinding>,
+    id: &str,
+    keys: &str,
+) -> Option<String> {
+    bindings
+        .values()
+        .filter(|other| other.id != id)
+        .find(|other| {
+            let other_keys = &other.current_binding;
+            if !same_keys(
+                settings::binding_keys(other_keys),
+                settings::binding_keys(keys),
+            ) {
+                return false;
+            }
+            let double_here = settings::double_tap_keys(keys).is_some();
+            let double_there = settings::double_tap_keys(other_keys).is_some();
+            let on_dictation = |paste: &str, other: &str| {
+                paste == settings::PASTE_LAST_ID && other == "transcribe"
+            };
+            if double_here != double_there
+                && (on_dictation(id, &other.id) || on_dictation(&other.id, id))
+            {
+                return false;
+            }
+            true
+        })
+        .map(|other| other.id.clone())
 }
 
 /// Register a shortcut using the appropriate implementation
 pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
-    if is_unset(&binding) {
-        return Ok(());
-    }
     let settings = get_settings(app);
+    let Some(binding) = registrable(&settings.bindings, &binding) else {
+        return Ok(());
+    };
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
         KeyboardImplementation::NativeKeys => native_keys::register_shortcut(app, binding),
@@ -316,10 +394,10 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
 
 /// Unregister a shortcut using the appropriate implementation
 pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<(), String> {
-    if is_unset(&binding) {
-        return Ok(());
-    }
     let settings = get_settings(app);
+    let Some(binding) = registrable(&settings.bindings, &binding) else {
+        return Ok(());
+    };
     match settings.keyboard_implementation {
         KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
         KeyboardImplementation::NativeKeys => native_keys::unregister_shortcut(app, binding),
@@ -345,11 +423,46 @@ pub fn change_binding(
     id: String,
     binding: String,
 ) -> Result<BindingResponse, String> {
-    if binding.trim().is_empty() {
+    let binding = binding.trim().to_string();
+    if binding.is_empty() && !settings::may_be_unset(&id) {
         return Err("Binding cannot be empty".to_string());
     }
-    let binding = binding.trim().to_string();
+    if !binding.is_empty() {
+        let settings = settings::get_settings(&app);
+        if let Some(other) = binding_in_use(&settings.bindings, &id, &binding) {
+            // The frontend names the other shortcut from this code.
+            return Err(format!("in-use:{other}"));
+        }
+    }
 
+    // Paste Last may ride on the dictation keys, so it follows a change to
+    // them: off the old keys before, onto the new ones after.
+    let paste_last = (id == "transcribe")
+        .then(|| {
+            settings::get_settings(&app)
+                .bindings
+                .get(settings::PASTE_LAST_ID)
+                .cloned()
+        })
+        .flatten();
+    if let Some(paste_last) = &paste_last {
+        let _ = unregister_shortcut(&app, paste_last.clone());
+    }
+    let result = change_binding_inner(&app, id, binding);
+    if let Some(paste_last) = paste_last {
+        if let Err(e) = register_shortcut(&app, paste_last) {
+            debug!("Paste Last could not follow the dictation keys: {e}");
+        }
+    }
+    result
+}
+
+fn change_binding_inner(
+    app: &AppHandle,
+    id: String,
+    binding: String,
+) -> Result<BindingResponse, String> {
+    let app = app.clone();
     let mut settings = settings::get_settings(&app);
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
@@ -416,8 +529,14 @@ pub fn change_binding(
     }
 
     // Validate the new shortcut for the current keyboard implementation
-    if let Err(e) = validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)
-    {
+    if settings::double_tap_keys(&binding).is_some() && id != settings::PASTE_LAST_ID {
+        restore_registration(&app, &binding_to_modify);
+        return Err("Only Paste Last can be a double tap".to_string());
+    }
+    if let Err(e) = validate_shortcut_for_implementation(
+        settings::binding_keys(&binding),
+        settings.keyboard_implementation,
+    ) {
         warn!("change_binding validation error: {}", e);
         restore_registration(&app, &binding_to_modify);
         return Err(e);
@@ -656,11 +775,14 @@ fn parse_keyboard_implementation(s: &str) -> KeyboardImplementation {
 fn unregister_all_shortcuts(app: &AppHandle, implementation: KeyboardImplementation) {
     let bindings = settings::get_bindings(app);
 
-    for (id, binding) in bindings {
+    for (id, binding) in &bindings {
         // Skip cancel shortcut as it's dynamically registered
         if id == "cancel" {
             continue;
         }
+        let Some(binding) = registrable(&bindings, binding) else {
+            continue;
+        };
 
         let result = match implementation {
             KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
@@ -699,14 +821,15 @@ fn register_all_shortcuts_for_implementation(
             .unwrap_or_else(|| default_binding.clone());
 
         // An unset shortcut has nothing to validate or register.
-        if is_unset(&binding) {
+        if registrable(&current_settings.bindings, &binding).is_none() {
             continue;
         }
 
         // Validate the shortcut for the target implementation
-        if let Err(e) =
-            validate_shortcut_for_implementation(&binding.current_binding, implementation)
-        {
+        if let Err(e) = validate_shortcut_for_implementation(
+            settings::binding_keys(&binding.current_binding),
+            implementation,
+        ) {
             info!(
                 "Shortcut '{}' ({}) is invalid for {:?}: {}. Resetting to default.",
                 id, binding.current_binding, implementation, e
@@ -721,6 +844,9 @@ fn register_all_shortcuts_for_implementation(
         }
 
         // Register with the appropriate implementation
+        let Some(binding) = registrable(&current_settings.bindings, &binding) else {
+            continue;
+        };
         let result = match implementation {
             KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
             KeyboardImplementation::NativeKeys => native_keys::register_shortcut(app, binding),
@@ -2062,11 +2188,80 @@ pub async fn get_available_accelerators(
 #[cfg(test)]
 mod tests {
     use super::{
-        ghost_bar_arrow_bindings, ghost_bar_key, holds_cancel_key, reconcile_step, CancelPhase,
-        Reconcile,
+        binding_in_use, ghost_bar_arrow_bindings, ghost_bar_key, holds_cancel_key, reconcile_step,
+        registrable, CancelPhase, Reconcile,
     };
+    use crate::settings::{ShortcutBinding, PASTE_LAST_ID};
     use ghostwriter_keys::Hotkey;
+    use std::collections::HashMap;
     use tauri_plugin_global_shortcut::Shortcut;
+
+    fn bindings(pairs: &[(&str, &str)]) -> HashMap<String, ShortcutBinding> {
+        pairs
+            .iter()
+            .map(|(id, keys)| {
+                let binding = ShortcutBinding {
+                    id: id.to_string(),
+                    name: String::new(),
+                    description: String::new(),
+                    default_binding: String::new(),
+                    current_binding: keys.to_string(),
+                };
+                (id.to_string(), binding)
+            })
+            .collect()
+    }
+
+    #[test]
+    fn paste_last_registers_its_keys_unless_it_rides_on_dictation() {
+        let own = bindings(&[("transcribe", "option_right"), (PASTE_LAST_ID, "double:f5")]);
+        let registered = registrable(&own, &own[PASTE_LAST_ID]).expect("its own keys");
+        assert_eq!(registered.current_binding, "f5");
+
+        let riding = bindings(&[
+            ("transcribe", "option_right"),
+            (PASTE_LAST_ID, "double:Option_Right"),
+        ]);
+        assert!(registrable(&riding, &riding[PASTE_LAST_ID]).is_none());
+        assert!(registrable(&riding, &riding["transcribe"]).is_some());
+
+        let unset = bindings(&[(PASTE_LAST_ID, "")]);
+        assert!(registrable(&unset, &unset[PASTE_LAST_ID]).is_none());
+    }
+
+    #[test]
+    fn a_shortcut_cannot_take_keys_another_already_presses() {
+        let taken = bindings(&[("transcribe", "option_right"), ("cancel", "escape")]);
+        assert_eq!(
+            binding_in_use(&taken, PASTE_LAST_ID, "option_right").as_deref(),
+            Some("transcribe")
+        );
+        assert_eq!(
+            binding_in_use(&taken, PASTE_LAST_ID, "double:escape").as_deref(),
+            Some("cancel")
+        );
+        assert_eq!(
+            binding_in_use(&taken, PASTE_LAST_ID, "shift+command+v").as_deref(),
+            None
+        );
+        // Order and case don't make keys different.
+        let combo = bindings(&[("transcribe", "command+shift+space")]);
+        assert_eq!(
+            binding_in_use(&combo, PASTE_LAST_ID, "Shift+Command+Space").as_deref(),
+            Some("transcribe")
+        );
+    }
+
+    #[test]
+    fn a_double_tap_of_the_dictation_keys_is_allowed_both_ways() {
+        let taken = bindings(&[("transcribe", "option_right")]);
+        assert_eq!(
+            binding_in_use(&taken, PASTE_LAST_ID, "double:option_right"),
+            None
+        );
+        let riding = bindings(&[("transcribe", "f5"), (PASTE_LAST_ID, "double:option_right")]);
+        assert_eq!(binding_in_use(&riding, "transcribe", "option_right"), None);
+    }
 
     #[test]
     fn cancel_binding_holds_esc_only_while_recording() {

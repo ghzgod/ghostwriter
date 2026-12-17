@@ -476,10 +476,11 @@ mod imp {
                 if id == "cancel" && !state.cancel_requested.load(Ordering::SeqCst) {
                     continue;
                 }
-                if binding.current_binding.trim().is_empty() {
+                let Some(binding) = crate::shortcut::registrable(&settings.bindings, binding)
+                else {
                     continue;
-                }
-                match plan_fallback_binding(id, binding) {
+                };
+                match plan_fallback_binding(id, &binding) {
                     ShadowPlan::Immune => immune += 1,
                     ShadowPlan::Uncovered => next.uncovered.push(id.clone()),
                     ShadowPlan::Shadow { shadow, degraded } => {

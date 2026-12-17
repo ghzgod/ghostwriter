@@ -14,7 +14,8 @@ use crate::audio_toolkit::{
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::settings::{
-    AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval,
+    AliasReplace, AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval,
+    WordAlias,
 };
 
 /// Post-processed text and every word the dictionary rewrote in it.
@@ -135,15 +136,20 @@ impl Cleanup<'_> {
 
     /// Exact "misheard as" phrases, for every model and every mode. A word
     /// with no known confidence counts as sure, so a when-unsure alias leaves
-    /// it alone.
+    /// it alone. With Proofreading on, a by-context alias is left for it to
+    /// decide from the sentence (see `cleanup::with_personal_spellings`).
     fn aliases(&self, text: String, changes: &mut Vec<WordChange>) -> String {
         let flags = unsure_word_flags(&text, self.confidences, true);
-        let (text, made) = apply_word_aliases(
-            &text,
-            &self.dictionary.aliases,
-            &self.settings.blocked_swaps,
-            Some(&flags),
-        );
+        let proofread = self.settings.post_process_enabled;
+        let aliases: Vec<WordAlias> = self
+            .dictionary
+            .aliases
+            .iter()
+            .filter(|alias| !(proofread && alias.replace == Some(AliasReplace::ByContext)))
+            .cloned()
+            .collect();
+        let (text, made) =
+            apply_word_aliases(&text, &aliases, &self.settings.blocked_swaps, Some(&flags));
         changes.extend(made);
         text
     }

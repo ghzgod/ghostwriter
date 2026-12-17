@@ -45,7 +45,10 @@ pub use output::{AutoSubmitKey, ChineseScript, ClipboardHandling, PasteMethod, T
 pub use retention::HistoryRetention;
 pub use schema::AppSettings;
 pub use secrets::{HfToken, ServerApiKey};
-pub use shortcuts::{KeyboardImplementation, ShortcutActivation, ShortcutBinding};
+pub use shortcuts::{
+    binding_keys, double_tap_keys, may_be_unset, KeyboardImplementation, ShortcutActivation,
+    ShortcutBinding, PASTE_LAST_ID,
+};
 pub use store::{
     get_bindings, get_default_settings, get_history_retention, get_recording_retention,
     get_settings, get_stored_binding, load_or_create_app_settings, write_settings,
