@@ -5,7 +5,6 @@ import { Slider } from "../../ui/Slider";
 import { useSettings } from "../../../hooks/useSettings";
 
 export const LanguageDetectionWindow: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -26,7 +25,6 @@ export const LanguageDetectionWindow: React.FC<SettingRowProps> = ({
       step={1}
       label={t("settings.debug.languageDetectionWindow.title")}
       description={t("settings.debug.languageDetectionWindow.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       formatValue={(v) => `${v} s`}
     />

@@ -108,9 +108,9 @@ export const AboutSettings: React.FC = () => {
           <div data-testid="software-update">
             <SettingContainer
               title={t("settings.about.softwareUpdate.title")}
-              description={updateStatus}
-              descriptionMode="inline"
-              descriptionTone={showFailure ? "negative" : "default"}
+              description=""
+              statusLine={updateStatus}
+              statusTone={showFailure ? "negative" : "default"}
               detail={
                 downloading ? (
                   <div className="mt-0.5 flex h-4 items-center">
@@ -183,7 +183,6 @@ export const AboutSettings: React.FC = () => {
         <SettingContainer
           title={t("settings.about.reportBug.title")}
           description={t("settings.about.reportBug.description")}
-          descriptionMode="inline"
           grouped={true}
         >
           <Button
@@ -202,7 +201,6 @@ export const AboutSettings: React.FC = () => {
         <SettingContainer
           title={t("settings.about.acknowledgments.ggml.title")}
           description={t("settings.about.acknowledgments.ggml.details")}
-          descriptionMode="inline"
           grouped={true}
         >
           <Button

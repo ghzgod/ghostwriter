@@ -9,7 +9,6 @@ import { useSettings } from "../../../hooks/useSettings";
  * press counts as push-to-talk instead of a tap.
  */
 export const HoldThreshold: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -29,7 +28,6 @@ export const HoldThreshold: React.FC<SettingRowProps> = ({
       step={50}
       label={t("settings.debug.holdThreshold.title")}
       description={t("settings.debug.holdThreshold.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       formatValue={(v) => `${v} ms`}
     />

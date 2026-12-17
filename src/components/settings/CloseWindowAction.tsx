@@ -7,7 +7,7 @@ import { useOsType } from "../../hooks/useOsType";
 import type { CloseWindowAction as CloseWindowActionValue } from "@/bindings";
 
 export const CloseWindowAction: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
     const osType = useOsType();
@@ -35,7 +35,6 @@ export const CloseWindowAction: React.FC<SettingRowProps> = React.memo(
         settingKeys={["close_window_action"]}
         title={t("settings.advanced.closeWindowAction.label")}
         description={t("settings.advanced.closeWindowAction.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition="bottom"
       >

@@ -35,7 +35,6 @@ export const ProviderGroup: React.FC = () => {
         <SettingContainer
           title={t("settings.cleanup.service.provider")}
           description=""
-          descriptionMode="inline"
           grouped
         >
           <Dropdown
@@ -48,7 +47,6 @@ export const ProviderGroup: React.FC = () => {
           <SettingContainer
             title={t("settings.cleanup.address")}
             description=""
-            descriptionMode="inline"
             grouped
             control="free"
           >
@@ -66,7 +64,6 @@ export const ProviderGroup: React.FC = () => {
           <SettingContainer
             title={t("settings.cleanup.speaks")}
             description=""
-            descriptionMode="inline"
             grouped
           >
             <Dropdown
@@ -95,7 +92,6 @@ export const ProviderGroup: React.FC = () => {
         <SettingContainer
           title={t("settings.cleanup.apiKey")}
           description=""
-          descriptionMode="inline"
           grouped
           control="free"
         >

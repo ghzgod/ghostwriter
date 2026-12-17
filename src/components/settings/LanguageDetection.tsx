@@ -9,7 +9,6 @@ import { LanguageDetectorDownload } from "./LanguageDetectorDownload";
 
 /** Use the language detector for every model, so Auto only picks from their languages. */
 export const LanguageDetection: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -39,7 +38,6 @@ export const LanguageDetection: React.FC<SettingRowProps> = ({
       settingKeys={["language_detection"]}
       title={label}
       description={t("settings.advanced.languageDetection.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       control="free"
     >

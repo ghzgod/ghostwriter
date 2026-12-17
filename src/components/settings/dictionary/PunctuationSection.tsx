@@ -138,7 +138,6 @@ export const PunctuationSection: React.FC = () => {
         <SettingContainer
           title={t("settings.dictionary.marks.say")}
           description={t("settings.dictionary.marks.sayHint")}
-          descriptionMode="inline"
           grouped
           settingKeys={["spoken_punctuation"]}
           control="free"
@@ -154,7 +153,6 @@ export const PunctuationSection: React.FC = () => {
         <SettingContainer
           title={t("settings.dictionary.marks.quote")}
           description={t("settings.dictionary.marks.quoteHint")}
-          descriptionMode="inline"
           grouped
           settingKeys={["quote_direct_speech"]}
           control="free"

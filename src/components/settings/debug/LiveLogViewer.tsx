@@ -77,7 +77,6 @@ const formatTime = (date: Date): string => {
 };
 
 export const LiveLogViewer: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -170,7 +169,6 @@ export const LiveLogViewer: React.FC<SettingRowProps> = ({
     <SettingContainer
       title={t("settings.debug.liveLogs.title")}
       description={t("settings.debug.liveLogs.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       layout="stacked"
     >

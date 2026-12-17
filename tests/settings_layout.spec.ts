@@ -4,8 +4,15 @@ import { DEFAULT_SETTINGS, installTauriMock, tauriCalls } from "./tauriMock";
 const sidebarItem = (page: Page, label: string) =>
   page.locator(`p[title="${label}"]`);
 
+/** Rows by their title, exactly; a row's explanation lives in its info button. */
 const rows = (page: Page, label: string) =>
-  page.locator("div.group\\/row", { hasText: label });
+  page.locator("div.group\\/row", {
+    has: page.getByRole("heading", {
+      name: label,
+      exact: true,
+      includeHidden: true,
+    }),
+  });
 
 const row = (page: Page, label: string) =>
   page.locator("div.group\\/row", { hasText: label }).first();
@@ -85,7 +92,7 @@ test.describe("sidebar", () => {
 
 test.describe("rows live on their new pages", () => {
   const MOVES: { label: string; page: string; gone: string[] }[] = [
-    { label: "Microphone", page: "Recording", gone: ["General", "Debug"] },
+    { label: "Input", page: "Recording", gone: ["General", "Debug"] },
     { label: "Instant start", page: "Recording", gone: ["Debug"] },
     { label: "Skip silence", page: "Recording", gone: ["Beta"] },
     { label: "Hold Threshold", page: "General", gone: ["Debug"] },
@@ -159,7 +166,7 @@ test.describe("More Options", () => {
     await expect(page.getByText("Paste Delay (Before)")).toBeHidden();
   });
 
-  test("opens and closes with the keyboard and keeps its state per page", async ({
+  test("opens and closes with the keyboard and stays open across pages", async ({
     page,
   }) => {
     await start(page);
@@ -167,8 +174,10 @@ test.describe("More Options", () => {
     await button(page).focus();
     await page.keyboard.press("Enter");
     await expect(button(page)).toHaveAttribute("aria-expanded", "true");
+    // A page with a single extra row shows it without a disclosure.
     await open(page, "General");
-    await expect(button(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(button(page)).toHaveCount(0);
+    await expect(rows(page, "Hold Threshold")).toBeVisible();
     await open(page, "Typing");
     await expect(button(page)).toHaveAttribute("aria-expanded", "true");
     await button(page).focus();

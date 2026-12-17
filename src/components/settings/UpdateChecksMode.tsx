@@ -7,7 +7,7 @@ import { useSettings } from "../../hooks/useSettings";
 type UpdateChecksModeValue = "automatic" | "manual" | "never";
 
 export const UpdateChecksMode: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating, updateChecksLocked } =
       useSettings();
@@ -54,7 +54,6 @@ export const UpdateChecksMode: React.FC<SettingRowProps> = React.memo(
             ? t("settings.debug.updateChecks.lockedDescription")
             : t("settings.debug.updateChecks.description")
         }
-        descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition="bottom"
       >

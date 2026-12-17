@@ -6,7 +6,7 @@ import { useSettings } from "../../hooks/useSettings";
 import type { ShortcutActivation } from "@/bindings";
 
 export const ShortcutActivationSetting: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
@@ -42,7 +42,6 @@ export const ShortcutActivationSetting: React.FC<SettingRowProps> = React.memo(
         settingKeys={["shortcut_activation"]}
         title={t("settings.general.shortcutActivation.title")}
         description={t("settings.general.shortcutActivation.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Dropdown

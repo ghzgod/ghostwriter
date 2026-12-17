@@ -262,11 +262,10 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       )}
       <SettingsGroup title={t("settings.history.storage")}>
         <HistoryRetention grouped={true} />
-        <RecordingRetention descriptionMode="tooltip" grouped={true} />
+        <RecordingRetention grouped={true} />
         <SettingContainer
           title={t("settings.history.recordings")}
           description={t("settings.history.recordingsDescription")}
-          descriptionMode="tooltip"
           grouped={true}
         >
           <PathDisplay

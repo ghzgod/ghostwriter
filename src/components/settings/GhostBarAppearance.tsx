@@ -19,7 +19,6 @@ const PRESETS = [
 
 /** The Ghost Bar's background color and opacity. */
 export const GhostBarAppearance: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -44,7 +43,6 @@ export const GhostBarAppearance: React.FC<SettingRowProps> = ({
         settingKeys={["overlay_color"]}
         title={t("settings.advanced.overlay.color.title")}
         description={t("settings.advanced.overlay.color.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <ColorSwatchPicker
@@ -65,7 +63,6 @@ export const GhostBarAppearance: React.FC<SettingRowProps> = ({
         step={1}
         label={t("settings.advanced.overlay.opacity.title")}
         description={t("settings.advanced.overlay.opacity.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         settingKeys={["overlay_opacity"]}
         formatValue={(value) => `${value}%`}

@@ -6,7 +6,7 @@ import { useSettings } from "../../hooks/useSettings";
 import type { ChineseScript } from "@/bindings";
 
 export const ChineseScriptSetting: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
@@ -38,7 +38,6 @@ export const ChineseScriptSetting: React.FC<SettingRowProps> = React.memo(
         settingKeys={["chinese_script"]}
         title={t("settings.advanced.chineseScript.title")}
         description={t("settings.advanced.chineseScript.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Dropdown

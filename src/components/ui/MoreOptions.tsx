@@ -1,4 +1,4 @@
-import React, { useId, useState } from "react";
+import React, { Children, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import { SettingsGroup } from "./SettingsGroup";
@@ -16,6 +16,8 @@ interface MoreOptionsProps {
  * The last group on a page: a card whose only visible row is a "More Options"
  * button. Opening it reveals the rarely changed rows inside the same card. The
  * rows stay mounted while it is closed, so Restore Defaults still sees them.
+ * A single row is shown as it is: a disclosure that hides one row only adds a
+ * click.
  */
 export const MoreOptions: React.FC<MoreOptionsProps> = ({
   pageId,
@@ -24,6 +26,9 @@ export const MoreOptions: React.FC<MoreOptionsProps> = ({
   const { t } = useTranslation();
   const panelId = useId();
   const [open, setOpen] = useState(() => openPages.get(pageId) ?? false);
+
+  if (Children.toArray(children).length < 2)
+    return <SettingsGroup>{children}</SettingsGroup>;
 
   const toggle = () => {
     const next = !open;

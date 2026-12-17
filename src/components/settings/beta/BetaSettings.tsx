@@ -19,15 +19,12 @@ export const BetaSettings: React.FC = () => {
         {t("settings.beta.intro")}
       </p>
       <SettingsGroup>
-        <KeyboardImplementationSelector
-          descriptionMode="inline"
-          grouped={true}
-        />
-        <AccelerationSelector descriptionMode="inline" grouped={true} />
-        <LazyStreamClose descriptionMode="inline" grouped={true} />
-        <AirPodsMode descriptionMode="inline" grouped={true} />
-        <VadBackendSelector descriptionMode="inline" grouped={true} />
-        <LanguageDetection descriptionMode="inline" grouped={true} />
+        <KeyboardImplementationSelector grouped={true} />
+        <AccelerationSelector grouped={true} />
+        <LazyStreamClose grouped={true} />
+        <AirPodsMode grouped={true} />
+        <VadBackendSelector grouped={true} />
+        <LanguageDetection grouped={true} />
       </SettingsGroup>
       <RestoreDefaults />
     </SettingsPage>

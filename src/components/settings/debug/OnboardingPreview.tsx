@@ -10,14 +10,12 @@ import {
 
 interface OnboardingPreviewProps {
   onPreview: (step: OnboardingStep) => void;
-  descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
 }
 
 /** Opens onboarding at any screen, inert, to look at it. */
 export const OnboardingPreview: React.FC<OnboardingPreviewProps> = ({
   onPreview,
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -26,7 +24,6 @@ export const OnboardingPreview: React.FC<OnboardingPreviewProps> = ({
     <SettingContainer
       title={t("settings.debug.onboardingPreview.title")}
       description={t("settings.debug.onboardingPreview.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
     >
       <Dropdown
@@ -49,7 +46,6 @@ interface DebugRunProps {
    */
   run: "onboardingRun" | "modelMigration";
   onRun: () => void;
-  descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
 }
 
@@ -57,7 +53,6 @@ interface DebugRunProps {
 export const DebugRun: React.FC<DebugRunProps> = ({
   run,
   onRun,
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -66,7 +61,6 @@ export const DebugRun: React.FC<DebugRunProps> = ({
     <SettingContainer
       title={t(`settings.debug.${run}.title`)}
       description={t(`settings.debug.${run}.description`)}
-      descriptionMode={descriptionMode}
       grouped={grouped}
     >
       <Button variant="secondary" size="sm" onClick={onRun}>

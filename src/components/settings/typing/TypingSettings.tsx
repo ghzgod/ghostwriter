@@ -18,22 +18,21 @@ export const TypingSettings: React.FC = () => {
   return (
     <SettingsPage title={t("sidebar.typing")}>
       <SettingsGroup>
-        <PasteMethodSetting descriptionMode="inline" grouped={true} />
-        <TypingToolSetting descriptionMode="tooltip" grouped={true} />
-        <AutoSubmit descriptionMode="inline" grouped={true} />
-        <ClipboardHandlingSetting descriptionMode="inline" grouped={true} />
-        <AppendTrailingSpace descriptionMode="tooltip" grouped={true} />
+        <PasteMethodSetting grouped={true} />
+        <TypingToolSetting grouped={true} />
+        <AutoSubmit grouped={true} />
+        <ClipboardHandlingSetting grouped={true} />
+        <AppendTrailingSpace grouped={true} />
       </SettingsGroup>
       <MoreOptions pageId="typing">
-        <PasteDelay descriptionMode="inline" grouped={true} />
+        <PasteDelay grouped={true} />
         <PasteDelay
-          descriptionMode="inline"
           grouped={true}
           settingKey="paste_delay_after_ms"
           labelKey="settings.debug.pasteDelayAfter.title"
           descriptionKey="settings.debug.pasteDelayAfter.description"
         />
-        <ReliablePasteToggle descriptionMode="inline" grouped={true} />
+        <ReliablePasteToggle grouped={true} />
       </MoreOptions>
       <RestoreDefaults />
     </SettingsPage>

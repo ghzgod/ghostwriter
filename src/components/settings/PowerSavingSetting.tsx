@@ -83,7 +83,6 @@ export const PowerSavingSetting: React.FC<PowerSavingProps> = React.memo(
         description={t("settings.general.powerSaving.description", {
           saver: t(`settings.general.powerSaving.saver.${saverKey()}`),
         })}
-        descriptionMode="tooltip"
         status={
           Glyph && (
             <Glyph

@@ -33,7 +33,6 @@ function decodeTranscribeValue(value: string): {
 }
 
 export const AccelerationSelector: FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -98,7 +97,6 @@ export const AccelerationSelector: FC<SettingRowProps> = ({
       settingKeys={["transcribe_accelerator", "transcribe_gpu_device"]}
       title={t("settings.advanced.acceleration.transcribe.title")}
       description={t("settings.advanced.acceleration.transcribe.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       layout="horizontal"
     >

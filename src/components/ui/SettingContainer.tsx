@@ -4,9 +4,8 @@ import { ResetButton } from "./ResetButton";
 import { useRowReset, type SettingPath } from "./settingsReset";
 import { useTranslation } from "react-i18next";
 
-/** The two props every settings row component takes from its page. */
+/** The prop every settings row component takes from its page. */
 export interface SettingRowProps {
-  descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
 }
 
@@ -14,7 +13,6 @@ interface SettingContainerProps {
   title: string;
   description: string;
   children: React.ReactNode;
-  descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
   layout?: "horizontal" | "stacked";
   disabled?: boolean;
@@ -28,9 +26,16 @@ interface SettingContainerProps {
    */
   control?: "fixed" | "free";
   /** A live state shown as a small glyph right after the title, such as the power source. It explains itself on hover. */
-  status?: React.ReactNode /** "negative" shows an inline description as an error. */;
-  descriptionTone?: "default" | "negative";
-  /** Shown under an inline description, such as a progress bar. */
+  status?: React.ReactNode;
+  /**
+   * A live line under the title, such as an update check's progress. The
+   * explanation of what a row does is never shown here: it is `description`,
+   * behind the info button.
+   */
+  statusLine?: string;
+  /** "negative" shows the status line as an error. */
+  statusTone?: "default" | "negative";
+  /** Shown under the title and status line, such as a progress bar. */
   detail?: React.ReactNode;
   /**
    * The settings this row controls. A row that differs from its defaults shows
@@ -64,16 +69,15 @@ export const TrailingControl: React.FC<{
 );
 
 /**
- * One settings row: label (with a quiet caption under it when the description
- * is inline) on the left, the control on the right. 44px minimum, 16px sides.
- * A tooltip description sits behind an info button that shows on hover or
- * focus, so rows stay as quiet as System Settings'.
+ * One settings row: label on the left, the control on the right. 44px minimum,
+ * 16px sides. What the row does is always behind an info button that shows on
+ * hover or focus, a help tag as macOS has it, so rows stay as quiet as System
+ * Settings' and every row explains itself the same way.
  */
 export const SettingContainer: React.FC<SettingContainerProps> = ({
   title,
   description,
   children,
-  descriptionMode = "tooltip",
   grouped = false,
   layout = "horizontal",
   disabled = false,
@@ -81,15 +85,16 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   grow = false,
   control = "fixed",
   status,
-  descriptionTone = "default",
+  statusLine,
+  statusTone = "default",
   detail,
   settingKeys,
   resetButton = true,
 }) => {
   const { t } = useTranslation();
   const { isChanged, reset } = useRowReset(title, settingKeys);
-  const info = (
-    <span className="ms-1.5 inline-flex align-middle opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
+  const info = description && (
+    <span className="inline-flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
       <InfoTooltip
         text={description}
         placement={tooltipPosition === "bottom" ? "below" : "above"}
@@ -103,23 +108,28 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
     : " rounded-[10px] bg-group shadow-[var(--group-shadow)]";
   const dim = disabled ? " opacity-50" : "";
 
+  // The title, a live glyph and the info button share one line, centered on
+  // each other.
   const heading = (
     <div className={`min-w-0${dim}`}>
-      <h3 className="inline text-sm font-normal">{title}</h3>
-      {status && (
-        <span
-          className="ms-1.5 inline-flex align-middle text-text2"
-          data-testid="row-status"
-        >
-          {status}
-        </span>
-      )}
-      {descriptionMode === "tooltip" && info}
-      {descriptionMode === "inline" && description && (
+      <div className="flex min-w-0 items-center gap-1.5">
+        <h3 className="min-w-0 text-sm font-normal">{title}</h3>
+        {status && (
+          <span
+            className="inline-flex flex-none text-text2"
+            data-testid="row-status"
+          >
+            {status}
+          </span>
+        )}
+        {info}
+      </div>
+      {statusLine && (
         <p
-          className={`mt-0.5 text-xs ${descriptionTone === "negative" ? "text-neg" : "text-text2"}`}
+          role="status"
+          className={`mt-0.5 text-xs ${statusTone === "negative" ? "text-neg" : "text-text2"}`}
         >
-          {description}
+          {statusLine}
         </p>
       )}
       {detail}

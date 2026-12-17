@@ -12,7 +12,7 @@ import { cjkSubsetFont } from "@/lib/utils/cjkFont";
 import { LanguageFlag } from "../shared/LanguageFlag";
 
 export const AppLanguageSelector: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t, i18n } = useTranslation();
     const { settings, updateSetting } = useSettings();
 
@@ -59,7 +59,6 @@ export const AppLanguageSelector: React.FC<SettingRowProps> = React.memo(
         settingKeys={["app_language"]}
         title={t("appLanguage.title")}
         description={t("appLanguage.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Dropdown

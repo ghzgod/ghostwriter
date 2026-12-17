@@ -5,7 +5,7 @@ import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 import { DeviceDropdown } from "./DeviceDropdown";
 
 export const ClamshellMicrophoneSelector: React.FC<SettingRowProps> =
-  React.memo(({ descriptionMode = "tooltip", grouped = false }) => {
+  React.memo(({ grouped = false }) => {
     const { t } = useTranslation();
     const [isLaptop, setIsLaptop] = useState<boolean>(false);
 
@@ -37,7 +37,6 @@ export const ClamshellMicrophoneSelector: React.FC<SettingRowProps> =
         settingKeys={["clamshell_microphone"]}
         title={t("settings.debug.clamshellMicrophone.title")}
         description={t("settings.debug.clamshellMicrophone.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <DeviceDropdown

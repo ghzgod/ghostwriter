@@ -12,7 +12,7 @@ import { useRetentionOptions } from "./HistoryRetention";
  * memory only.
  */
 export const RecordingRetention: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
@@ -25,7 +25,6 @@ export const RecordingRetention: React.FC<SettingRowProps> = React.memo(
       <SettingContainer
         title={t("settings.history.recordingRetention.title")}
         description={t("settings.history.recordingRetention.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Dropdown

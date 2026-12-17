@@ -9,7 +9,7 @@ import type { AutoSubmitKey } from "@/bindings";
 type AutoSubmitOptionValue = AutoSubmitKey | "off";
 
 export const AutoSubmit: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const osType = useOsType();
     const { getSetting, updateSetting, isUpdating } = useSettings();
@@ -63,7 +63,6 @@ export const AutoSubmit: React.FC<SettingRowProps> = React.memo(
         settingKeys={["auto_submit", "auto_submit_key"]}
         title={t("settings.advanced.autoSubmit.title")}
         description={t("settings.advanced.autoSubmit.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Dropdown

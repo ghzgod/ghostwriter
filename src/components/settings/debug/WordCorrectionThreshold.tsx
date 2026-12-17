@@ -5,7 +5,6 @@ import { Slider } from "../../ui/Slider";
 import { useSettings } from "../../../hooks/useSettings";
 
 export const WordCorrectionThreshold: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -28,7 +27,6 @@ export const WordCorrectionThreshold: React.FC<SettingRowProps> = ({
       max={1.0}
       label={t("settings.debug.wordCorrectionThreshold.title")}
       description={t("settings.debug.wordCorrectionThreshold.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
     />
   );

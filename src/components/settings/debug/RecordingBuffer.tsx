@@ -5,7 +5,6 @@ import { Slider } from "../../ui/Slider";
 import { useSettings } from "../../../hooks/useSettings";
 
 export const RecordingBuffer: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -29,7 +28,6 @@ export const RecordingBuffer: React.FC<SettingRowProps> = ({
       step={50}
       label={t("settings.debug.recordingBuffer.title")}
       description={t("settings.debug.recordingBuffer.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       formatValue={(v) => `${v} ms`}
     />

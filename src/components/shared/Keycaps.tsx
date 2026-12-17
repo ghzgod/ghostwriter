@@ -17,9 +17,9 @@ interface KeycapsProps {
   size?: "sm" | "screen" | "line" | "field";
   /** Draw every key as held down. */
   pressed?: boolean;
-  /** A combination still being captured: dashed, no drop. */
+  /** A combination still being captured: dashed. */
   partial?: boolean;
-  /** Raise the keys on hover/focus of a parent `group/keycaps` control. */
+  /** Brighten the keys on hover/focus of a parent `group/keycaps` control. */
   lift?: boolean;
   className?: string;
 }
@@ -50,18 +50,16 @@ export const Keycaps: React.FC<KeycapsProps> = ({
   className = "",
 }) => {
   const labels = keycapLabels(binding, osType);
-  // The keys' drop is shorter in a field, which has no room for the full one.
-  const drop = size === "field" ? 2 : 3;
-  const down = drop === 2 ? "translate-y-[2px]" : "translate-y-[3px]";
-  // A grey key face with a darker edge below, the same in every size; held
-  // down it inverts, and while capturing it's dashed in the accent.
+  // A flat grey key face with the label in the text color, no drop shadow.
+  // Held down it inverts, while capturing it's dashed in the accent, and with
+  // `lift` it brightens on hover.
   const state = pressed
-    ? `${down} shadow-none bg-text text-canvas border-text`
+    ? "bg-text text-canvas border-text"
     : partial
-      ? `${down} shadow-none border-dashed bg-[var(--key)] text-text border-accent`
-      : `${drop === 2 ? "shadow-[0_2px_0_0_var(--key-edge)]" : "shadow-[0_3px_0_0_var(--key-edge)]"} bg-[var(--key)] text-text border-[var(--key-edge)] ${
+      ? "border-dashed bg-[var(--key)] text-text border-accent"
+      : `bg-[var(--key)] text-text border-transparent ${
           lift
-            ? "group-hover/keycaps:-translate-y-[2px] group-hover/keycaps:shadow-[0_5px_0_0_var(--key-edge)] group-focus-visible/keycaps:-translate-y-[2px] group-focus-visible/keycaps:shadow-[0_5px_0_0_var(--key-edge)]"
+            ? "group-hover/keycaps:bg-[color-mix(in_srgb,var(--key),var(--text)_14%)] group-focus-visible/keycaps:bg-[color-mix(in_srgb,var(--key),var(--text)_14%)]"
             : ""
         }`;
 
@@ -75,7 +73,7 @@ export const Keycaps: React.FC<KeycapsProps> = ({
         <span
           key={i}
           aria-hidden="true"
-          className={`relative inline-flex items-center justify-center border font-display font-semibold leading-none select-none transition-[transform,box-shadow,background-color] duration-[70ms] ease-out ${SIZES[size]} ${state}`}
+          className={`relative inline-flex items-center justify-center border font-display font-semibold leading-none select-none transition-[background-color,color] duration-[70ms] ease-out ${SIZES[size]} ${state}`}
         >
           {label}
         </span>
@@ -105,7 +103,7 @@ export const KeySlot: React.FC<
   <span
     aria-hidden={children ? undefined : true}
     {...rest}
-    className={`inline-flex translate-y-[3px] items-center justify-center whitespace-nowrap border border-dashed border-plum-pick font-display font-semibold leading-none text-ink-2 animate-key-slot motion-reduce:animate-none ${SLOT_SIZES[size]} ${className}`}
+    className={`inline-flex items-center justify-center whitespace-nowrap border border-dashed border-plum-pick font-display font-semibold leading-none text-ink-2 animate-key-slot motion-reduce:animate-none ${SLOT_SIZES[size]} ${className}`}
   >
     {children}
   </span>

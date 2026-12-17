@@ -410,14 +410,13 @@ test.describe("review fixes", () => {
     expect(Math.abs(a.width - b.width)).toBeLessThanOrEqual(1);
   });
 
-  test("More Options slider values sit on the slider's line at a fixed width", async ({
+  test("slider values sit on the slider's line at a fixed width", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1100, height: 900 });
     await installModelApp(page);
     await page.goto("/");
     await sidebarItem(page, "General").click();
-    await page.getByRole("button", { name: "More Options" }).click();
     const slider = page.getByRole("slider", { name: "Hold Threshold" });
     const input = (await slider.boundingBox())!;
     const value = page

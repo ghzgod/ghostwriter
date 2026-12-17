@@ -7,7 +7,6 @@ import { Dropdown, type DropdownOption } from "@/components/ui/Dropdown";
 import { SettingContainer } from "@/components/ui/SettingContainer";
 
 export const VadBackendSelector: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -33,7 +32,6 @@ export const VadBackendSelector: React.FC<SettingRowProps> = ({
       settingKeys={["vad_backend"]}
       title={t("settings.advanced.vadBackend.title")}
       description={t("settings.advanced.vadBackend.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       layout="horizontal"
     >

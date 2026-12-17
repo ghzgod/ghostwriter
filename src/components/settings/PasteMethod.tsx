@@ -8,7 +8,7 @@ import { useOsType } from "../../hooks/useOsType";
 import type { PasteMethod } from "@/bindings";
 
 export const PasteMethodSetting: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
     const osType = useOsType();
@@ -85,7 +85,6 @@ export const PasteMethodSetting: React.FC<SettingRowProps> = React.memo(
             ? ""
             : t("settings.advanced.pasteMethod.description")
         }
-        descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition="bottom"
         control="free"

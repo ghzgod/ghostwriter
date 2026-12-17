@@ -10,7 +10,6 @@ import { findLatestReleaseNote } from "../../whats-new/releaseNotes";
 import type { ReleaseNote } from "../../whats-new/releaseNotes";
 
 export const WhatsNewPreview: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -41,7 +40,6 @@ export const WhatsNewPreview: React.FC<SettingRowProps> = ({
       <SettingContainer
         title={t("settings.debug.whatsNewPreview.title")}
         description={t("settings.debug.whatsNewPreview.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Button

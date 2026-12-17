@@ -27,7 +27,6 @@ export const FailureGroup: React.FC = () => {
         settingKeys={["cleanup_time_limit_secs"]}
         title={t("settings.cleanup.fail.waitUpTo")}
         description=""
-        descriptionMode="inline"
         grouped
       >
         <Dropdown
@@ -50,13 +49,11 @@ export const FailureGroup: React.FC = () => {
         }
         label={t("settings.cleanup.fail.dynamicWait")}
         description={t("settings.cleanup.fail.dynamicWaitDescription")}
-        descriptionMode="inline"
       />
       <SettingContainer
         settingKeys={["cleanup_fallback"]}
         title={t("settings.cleanup.fail.whatToType")}
         description=""
-        descriptionMode="inline"
         grouped
       >
         <Dropdown

@@ -444,7 +444,7 @@ export const ModelsSettings: React.FC = () => {
         <HfTokenField hf={hf} variant="row" lead={<Lead icon={KeyRound} />} />
       </SettingsGroup>
       <MoreOptions pageId="models">
-        <ModelUnloadTimeoutSetting descriptionMode="inline" grouped={true} />
+        <ModelUnloadTimeoutSetting grouped={true} />
       </MoreOptions>
       <RestoreDefaults />
       {hfDialog}

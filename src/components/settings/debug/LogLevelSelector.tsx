@@ -17,7 +17,6 @@ const LOG_LEVEL_OPTIONS: DropdownOption[] = [
 ];
 
 export const LogLevelSelector: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -38,7 +37,6 @@ export const LogLevelSelector: React.FC<SettingRowProps> = ({
     <SettingContainer
       title={t("settings.debug.logLevel.title")}
       description={t("settings.debug.logLevel.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       layout="horizontal"
     >

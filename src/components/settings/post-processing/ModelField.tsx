@@ -45,13 +45,7 @@ export const ModelField: React.FC<Props> = ({
   const refreshLabel = t("settings.cleanup.refresh");
 
   return (
-    <SettingContainer
-      title={label}
-      description=""
-      grouped
-      descriptionMode="inline"
-      control="free"
-    >
+    <SettingContainer title={label} description="" grouped control="free">
       {/* The refresh button hangs left of the field, so the field shares its
           left edge with the Address and API key fields above. */}
       <span className="relative flex w-[240px] items-center">
