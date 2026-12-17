@@ -161,9 +161,52 @@ fn kept_quote_pairs(
     keep
 }
 
+/// English words that open a clause as its subject.
+const SUBJECTS: &[&str] = &[
+    "i", "i'm", "i've", "i'll", "i'd", "you", "you're", "you've", "you'll", "you'd", "he", "he's",
+    "he'll", "he'd", "she", "she's", "she'll", "she'd", "it", "it's", "it'll", "we", "we're",
+    "we've", "we'll", "we'd", "they", "they're", "they've", "they'll", "they'd", "there's",
+    "that's",
+];
+
+/// Words that may come before a sentence's subject ("So I see it").
+const LEAD_INS: &[&str] = &[
+    "so", "and", "but", "yeah", "well", "okay", "ok", "honestly", "anyway", "also", "now",
+];
+
+/// Fewest words on each side of a run-on split Ghost Edit may keep.
+const MIN_CLAUSE_WORDS: usize = 3;
+
+fn word_is(t: &Token, set: &[&str]) -> bool {
+    let w = t.core.to_lowercase().replace('\u{2019}', "'");
+    set.contains(&w.as_str())
+}
+
+/// Whether a break Ghost Edit added after `ct[at]` splits a run-on into two
+/// whole sentences: both sides open with a subject (the first side may have
+/// one lead-in word before it) and run at least three words.
+fn splits_two_sentences(ct: &[Token], at: usize) -> bool {
+    let start = (0..at)
+        .rev()
+        .find(|&i| has_terminator(&ct[i].trail))
+        .map_or(0, |i| i + 1);
+    let end = (at + 1..ct.len())
+        .find(|&i| has_terminator(&ct[i].trail))
+        .map_or(ct.len(), |i| i + 1);
+    let left = &ct[start..=at];
+    let right = &ct[at + 1..end];
+    if left.len() < MIN_CLAUSE_WORDS || right.len() < MIN_CLAUSE_WORDS {
+        return false;
+    }
+    let left_opens =
+        word_is(&left[0], SUBJECTS) || (word_is(&left[0], LEAD_INS) && word_is(&left[1], SUBJECTS));
+    left_opens && word_is(&right[0], SUBJECTS)
+}
+
 /// Undoes what Ghost Edit added at sentence boundaries and in quotes, for
 /// words it kept. Words it changed, removed or added are left alone, as are
-/// merged sentences and added commas.
+/// merged sentences, added commas, and a period that splits a run-on into two
+/// whole sentences.
 pub fn keep_speaker_boundaries(raw: &str, cleaned: &str) -> String {
     if cleaned.trim().is_empty() || raw.trim().is_empty() {
         return cleaned.to_string();
@@ -209,7 +252,10 @@ pub fn keep_speaker_boundaries(raw: &str, cleaned: &str) -> String {
         if ct[pc].core.contains('.') {
             continue;
         }
-        if has_terminator(&ct[pc].trail) && !has_terminator(&rt[pr].trail) {
+        if has_terminator(&ct[pc].trail)
+            && !has_terminator(&rt[pr].trail)
+            && !splits_two_sentences(&ct, pc)
+        {
             ct[pc].trail = rt[pr].trail.clone();
             ct[nc].core = copy_first_case(&ct[nc].core, &rt[nr].core);
         }
@@ -405,6 +451,48 @@ mod tests {
         assert_eq!(
             guard(raw, "We went home. And then we slept."),
             "We went home and then we slept."
+        );
+    }
+
+    #[test]
+    fn a_run_on_of_two_whole_sentences_may_be_split() {
+        let raw = "I see it a lot I don't understand though.";
+        assert_eq!(
+            guard(raw, "I see it a lot. I don't understand, though."),
+            "I see it a lot. I don't understand, though."
+        );
+        let raw = "so they're late again we're leaving without them";
+        assert_eq!(
+            guard(raw, "So they're late again. We're leaving without them."),
+            "So they're late again. We're leaving without them."
+        );
+    }
+
+    #[test]
+    fn a_split_with_a_short_or_subjectless_side_is_undone() {
+        // Two words before the break: not a whole sentence.
+        let raw = "I know you are right about it";
+        assert_eq!(
+            guard(raw, "I know. You are right about it."),
+            "I know you are right about it."
+        );
+        // Two words after it.
+        let raw = "I love that song you know";
+        assert_eq!(
+            guard(raw, "I love that song. You know."),
+            "I love that song you know."
+        );
+        // The first side opens with a preposition.
+        let raw = "after the game ended we went home";
+        assert_eq!(
+            guard(raw, "After the game ended. We went home."),
+            "After the game ended we went home."
+        );
+        // A dependent lead-in is not a sentence of its own.
+        let raw = "because I see it a lot I don't understand";
+        assert_eq!(
+            guard(raw, "Because I see it a lot. I don't understand."),
+            "Because I see it a lot I don't understand."
         );
     }
 
