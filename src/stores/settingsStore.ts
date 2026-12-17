@@ -506,8 +506,8 @@ export const useSettingsStore = create<SettingsStore>()(
       } catch (error) {
         console.error(`Failed to update binding ${id}:`, error);
 
-        // Rollback on error
-        if (originalBinding && get().settings) {
+        // Rollback on error, also to no keys (Paste Last starts unset)
+        if (originalBinding !== undefined && get().settings) {
           set((state) => ({
             settings: state.settings
               ? withCurrentBinding(state.settings, id, originalBinding)

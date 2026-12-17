@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Скорочення для скасування",
             "description": "Комбінація клавіш для скасування поточного запису."
+          },
+          "paste_last": {
+            "description": "Знову вставляє останнє диктування. Натисніть клавіші двічі поспіль, щоб зробити подвійне натискання",
+            "name": "Скорочення для вставлення останнього"
           }
         },
         "errors": {
-          "set": "Не вдалося встановити скорочення: {{error}}"
+          "set": "Не вдалося встановити скорочення: {{error}}",
+          "inUse": "Ці клавіші вже використовує {{name}}"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Сервер",
         "keyPlaceholder": "Необов’язково",
-        "sent": "Усе, що ви диктуєте, надсилається на цей сервер для Коректура."
+        "sent": "Усе, що ви диктуєте, надсилається на цей сервер для Коректура.",
+        "fallback": "Якщо він перестане відповідати, завантажена вбудована модель замінить його, доки він не повернеться. Ghostwriter перевіряє його щохвилини."
       },
       "address": "Адреса",
       "speaks": "Формат API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Перемістити до",
       "moveWord": "Перемістити «{{word}}» до теки",
       "notInFolder": "Поза текою",
+      "addToFolder": "Додати до теки",
+      "addToFolderNamed": "Додати до {{name}}",
       "select": "Вибрати",
       "done": "Готово",
       "selectWord": "Вибрати {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Завжди",
       "replaceWhenUnsure": "Коли немає впевненості",
+      "replaceByContext": "За контекстом",
+      "replaceAlwaysHint": "Щоразу, коли чути",
+      "replaceWhenUnsureHint": "Лише коли модель мовлення сумнівалася в словах",
+      "replaceByContextHint": "Коректура вирішує за реченням. Без неї лише за непевності",
       "replaceLabel": "Коли замінювати",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Інший запис уже розпізнає {{heard}}, тому {{word}} не додано.",
       "dismiss": "Відхилити",
       "onlyWithLabel": "Лише з",
-      "onlyWithPlaceholder": "Лише з, наприклад Jordan",
+      "onlyWithPlaceholder": "Наприклад Jordan",
       "onlyWith": ", лише з “{{words}}”",
       "clashTitle": "Яке слово ви мали на увазі?",
       "clashHint": "Ghostwriter вивчив слово для фрази, яку інший запис уже розпізнає. Виберіть, яке залишити.",

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Megszakítás gyorsbillentyűje",
             "description": "Billentyűparancs az aktuális felvétel megszakításához."
+          },
+          "paste_last": {
+            "description": "Újra beilleszti az utolsó diktálást. Dupla koppintáshoz nyomd meg kétszer egymás után a billentyűket",
+            "name": "Utolsó beillesztésének gyorsbillentyűje"
           }
         },
         "errors": {
-          "set": "A billentyűparancs beállítása sikertelen: {{error}}"
+          "set": "A billentyűparancs beállítása sikertelen: {{error}}",
+          "inUse": "{{name}} már használja ezeket a billentyűket"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Szerver",
         "keyPlaceholder": "Nem kötelező",
-        "sent": "Minden, amit diktálsz, a Lektorálás miatt erre a szerverre lesz elküldve."
+        "sent": "Minden, amit diktálsz, a Lektorálás miatt erre a szerverre lesz elküldve.",
+        "fallback": "Ha nem válaszol, egy letöltött beépített modell veszi át, amíg vissza nem tér. A Ghostwriter percenként ellenőrzi."
       },
       "address": "Cím",
       "speaks": "API-formátum",
@@ -1227,6 +1233,8 @@
       "moveTo": "Áthelyezés ide",
       "moveWord": "{{word}} áthelyezése mappába",
       "notInFolder": "Nincs mappában",
+      "addToFolder": "Hozzáadás mappához",
+      "addToFolderNamed": "Hozzáadás ide: {{name}}",
       "select": "Kijelölés",
       "done": "Kész",
       "selectWord": "{{word}} kijelölése",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Mindig",
       "replaceWhenUnsure": "Ha bizonytalan",
+      "replaceByContext": "Szövegkörnyezet szerint",
+      "replaceAlwaysHint": "Minden alkalommal, amikor elhangzik",
+      "replaceWhenUnsureHint": "Csak ha a beszédmodell bizonytalan volt a szavakban",
+      "replaceByContextHint": "A korrektúra a mondat alapján dönt. Nélküle csak bizonytalanság esetén",
       "replaceLabel": "Mikor cseréljen",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Egy másik bejegyzés már elkapja a(z) {{heard}} kifejezést, így a(z) {{word}} nem lett hozzáadva.",
       "dismiss": "Elvetés",
       "onlyWithLabel": "Csak ezzel",
-      "onlyWithPlaceholder": "Csak ezzel, például Jordan",
+      "onlyWithPlaceholder": "Például Jordan",
       "onlyWith": ", csak “{{words}}” mellett",
       "clashTitle": "Melyik szóra gondoltál?",
       "clashHint": "A Ghostwriter megtanult egy szót egy olyan kifejezéshez, amelyet egy másik bejegyzés már elkap. Válaszd ki, melyiket tartsd meg.",

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "रद्द करने का शॉर्टकट",
             "description": "मौजूदा रिकॉर्डिंग रद्द करने के लिए कीबोर्ड शॉर्टकट."
+          },
+          "paste_last": {
+            "description": "आपका पिछला डिक्टेशन फिर से पेस्ट करता है। डबल टैप के लिए कुंजियाँ लगातार दो बार दबाएँ",
+            "name": "पिछला पेस्ट करने का शॉर्टकट"
           }
         },
         "errors": {
-          "set": "शॉर्टकट सेट नहीं हो सका: {{error}}"
+          "set": "शॉर्टकट सेट नहीं हो सका: {{error}}",
+          "inUse": "{{name}} पहले से ये कुंजियाँ इस्तेमाल करता है"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "सर्वर",
         "keyPlaceholder": "वैकल्पिक",
-        "sent": "आप जो भी बोलते हैं वह प्रूफ़रीडिंग के लिए इस सर्वर को भेजा जाता है।"
+        "sent": "आप जो भी बोलते हैं वह प्रूफ़रीडिंग के लिए इस सर्वर को भेजा जाता है।",
+        "fallback": "अगर यह जवाब देना बंद कर दे, तो डाउनलोड किया गया बिल्ट-इन मॉडल इसके लौटने तक काम संभालता है। Ghostwriter हर मिनट इसे जाँचता है।"
       },
       "address": "पता",
       "speaks": "API फ़ॉर्मैट",
@@ -1227,6 +1233,8 @@
       "moveTo": "इसमें ले जाएँ",
       "moveWord": "{{word}} को फ़ोल्डर में ले जाएँ",
       "notInFolder": "फ़ोल्डर में नहीं",
+      "addToFolder": "फ़ोल्डर में जोड़ें",
+      "addToFolderNamed": "{{name}} में जोड़ें",
       "select": "चुनें",
       "done": "हो गया",
       "selectWord": "{{word}} चुनें",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "हमेशा",
       "replaceWhenUnsure": "अनिश्चित होने पर",
+      "replaceByContext": "संदर्भ के अनुसार",
+      "replaceAlwaysHint": "हर बार जब सुना जाए",
+      "replaceWhenUnsureHint": "केवल तब जब स्पीच मॉडल को शब्दों पर संदेह था",
+      "replaceByContextHint": "प्रूफ़रीडिंग वाक्य से तय करती है। उसके बिना, केवल अनिश्चित होने पर",
       "replaceLabel": "कब बदलना है",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "कोई दूसरी प्रविष्टि पहले से {{heard}} पकड़ती है, इसलिए {{word}} नहीं जोड़ा गया।",
       "dismiss": "खारिज करें",
       "onlyWithLabel": "केवल इसके साथ",
-      "onlyWithPlaceholder": "केवल इसके साथ, जैसे Jordan",
+      "onlyWithPlaceholder": "जैसे Jordan",
       "onlyWith": ", केवल “{{words}}” के साथ",
       "clashTitle": "आपका मतलब कौन-सा शब्द था?",
       "clashHint": "Ghostwriter ने एक ऐसे वाक्यांश के लिए शब्द सीखा जिसे कोई दूसरी प्रविष्टि पहले से पकड़ती है। चुनें कि कौन-सा रखना है।",

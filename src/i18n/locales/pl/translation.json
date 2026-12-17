@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Skrót anulowania",
             "description": "Skrót klawiaturowy do anulowania bieżącego nagrywania."
+          },
+          "paste_last": {
+            "description": "Ponownie wkleja ostatnie dyktowanie. Naciśnij klawisze dwa razy z rzędu, aby ustawić podwójne naciśnięcie",
+            "name": "Skrót wklejania ostatniego"
           }
         },
         "errors": {
-          "set": "Nie udało się ustawić skrótu: {{error}}"
+          "set": "Nie udało się ustawić skrótu: {{error}}",
+          "inUse": "{{name}} już używa tych klawiszy"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Serwer",
         "keyPlaceholder": "Opcjonalnie",
-        "sent": "Wszystko, co podyktujesz, jest wysyłane na ten serwer na potrzeby Korekta."
+        "sent": "Wszystko, co podyktujesz, jest wysyłane na ten serwer na potrzeby Korekta.",
+        "fallback": "Gdy przestanie odpowiadać, pobrany wbudowany model przejmie pracę, dopóki nie wróci. Ghostwriter sprawdza go co minutę."
       },
       "address": "Adres",
       "speaks": "Format API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Przenieś do",
       "moveWord": "Przenieś {{word}} do folderu",
       "notInFolder": "Poza folderem",
+      "addToFolder": "Dodaj do folderu",
+      "addToFolderNamed": "Dodaj do {{name}}",
       "select": "Zaznacz",
       "done": "Gotowe",
       "selectWord": "Zaznacz {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Zawsze",
       "replaceWhenUnsure": "Gdy nie ma pewności",
+      "replaceByContext": "Według kontekstu",
+      "replaceAlwaysHint": "Za każdym razem, gdy zostanie usłyszane",
+      "replaceWhenUnsureHint": "Tylko gdy model mowy nie był pewny słów",
+      "replaceByContextHint": "Korekta decyduje na podstawie zdania. Bez niej tylko przy niepewności",
       "replaceLabel": "Kiedy zastępować",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Inny wpis już wychwytuje {{heard}}, więc {{word}} nie zostało dodane.",
       "dismiss": "Odrzuć",
       "onlyWithLabel": "Tylko z",
-      "onlyWithPlaceholder": "Tylko z, np. Jordan",
+      "onlyWithPlaceholder": "Np. Jordan",
       "onlyWith": ", tylko z “{{words}}”",
       "clashTitle": "Które słowo miałeś na myśli?",
       "clashHint": "Ghostwriter nauczył się słowa dla frazy, którą inny wpis już wychwytuje. Wybierz, które zachować.",

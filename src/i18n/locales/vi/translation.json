@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Phím tắt hủy",
             "description": "Phím tắt để hủy bản ghi hiện tại."
+          },
+          "paste_last": {
+            "description": "Dán lại lần đọc chính tả gần nhất. Nhấn phím hai lần liên tiếp để đặt nhấn đúp",
+            "name": "Phím tắt dán lần cuối"
           }
         },
         "errors": {
-          "set": "Không thể đặt phím tắt: {{error}}"
+          "set": "Không thể đặt phím tắt: {{error}}",
+          "inUse": "{{name}} đã dùng các phím này"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Máy chủ",
         "keyPlaceholder": "Tùy chọn",
-        "sent": "Mọi thứ bạn đọc được gửi tới máy chủ này cho Hiệu đính."
+        "sent": "Mọi thứ bạn đọc được gửi tới máy chủ này cho Hiệu đính.",
+        "fallback": "Nếu máy chủ ngừng phản hồi, mô hình tích hợp đã tải về sẽ thay thế cho đến khi máy chủ trở lại. Ghostwriter kiểm tra mỗi phút."
       },
       "address": "Địa chỉ",
       "speaks": "Định dạng API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Chuyển đến",
       "moveWord": "Chuyển {{word}} vào thư mục",
       "notInFolder": "Không trong thư mục",
+      "addToFolder": "Thêm vào thư mục",
+      "addToFolderNamed": "Thêm vào {{name}}",
       "select": "Chọn",
       "done": "Xong",
       "selectWord": "Chọn {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Luôn luôn",
       "replaceWhenUnsure": "Khi không chắc chắn",
+      "replaceByContext": "Theo ngữ cảnh",
+      "replaceAlwaysHint": "Mỗi lần nghe thấy",
+      "replaceWhenUnsureHint": "Chỉ khi mô hình giọng nói không chắc về các từ",
+      "replaceByContextHint": "Hiệu đính quyết định theo câu. Không có nó, chỉ khi không chắc chắn",
       "replaceLabel": "Khi nào thay thế",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Một mục khác đã bắt {{heard}}, nên {{word}} chưa được thêm.",
       "dismiss": "Bỏ qua",
       "onlyWithLabel": "Chỉ khi có",
-      "onlyWithPlaceholder": "Chỉ khi có, ví dụ Jordan",
+      "onlyWithPlaceholder": "Ví dụ Jordan",
       "onlyWith": ", chỉ khi có “{{words}}”",
       "clashTitle": "Bạn muốn nói từ nào?",
       "clashHint": "Ghostwriter đã học một từ cho cụm mà một mục khác đã bắt. Hãy chọn từ để giữ lại.",

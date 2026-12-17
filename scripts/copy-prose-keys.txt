@@ -195,6 +195,7 @@ settings.cleanup.models.partial
 settings.cleanup.models.speedTip
 settings.cleanup.prompt.deleteAsk
 settings.cleanup.server.sent
+settings.cleanup.server.fallback
 settings.cleanup.service.sent
 settings.cleanup.service.sentCustom
 settings.cleanup.test.got
@@ -225,6 +226,9 @@ settings.dictionary.aliasOne
 settings.dictionary.aliasTwo
 settings.dictionary.aliasUnsureMore
 settings.dictionary.aliasUnsureOne
+settings.dictionary.aliasContextOne
+settings.dictionary.aliasContextTwo
+settings.dictionary.aliasContextMore
 settings.dictionary.aliasUnsureTwo
 settings.dictionary.aliasWhen
 settings.dictionary.askPositionInPill

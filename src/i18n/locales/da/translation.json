@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Genvej til annullering",
             "description": "Tastaturgenvejen til at annullere den aktuelle optagelse."
+          },
+          "paste_last": {
+            "description": "Indsætter din seneste diktering igen. Tryk på tasterne to gange i træk for et dobbelttryk",
+            "name": "Genvej til indsæt seneste"
           }
         },
         "errors": {
-          "set": "Kunne ikke indstille genvej: {{error}}"
+          "set": "Kunne ikke indstille genvej: {{error}}",
+          "inUse": "{{name}} bruger allerede disse taster"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Valgfri",
-        "sent": "Alt, hvad du dikterer, sendes til denne server til Korrektur."
+        "sent": "Alt, hvad du dikterer, sendes til denne server til Korrektur.",
+        "fallback": "Hvis den holder op med at svare, tager en downloadet indbygget model over, indtil den er tilbage. Ghostwriter tjekker den hvert minut."
       },
       "address": "Adresse",
       "speaks": "API-format",
@@ -1227,6 +1233,8 @@
       "moveTo": "Flyt til",
       "moveWord": "Flyt {{word}} til en mappe",
       "notInFolder": "Ikke i en mappe",
+      "addToFolder": "Føj til mappe",
+      "addToFolderNamed": "Føj til {{name}}",
       "select": "Vælg",
       "done": "Færdig",
       "selectWord": "Vælg {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Altid",
       "replaceWhenUnsure": "Når den er i tvivl",
+      "replaceByContext": "Efter sammenhæng",
+      "replaceAlwaysHint": "Hver gang det høres",
+      "replaceWhenUnsureHint": "Kun når talemodellen var i tvivl om ordene",
+      "replaceByContextHint": "Korrektur afgør det ud fra sætningen. Uden den kun ved usikkerhed",
       "replaceLabel": "Hvornår der skal erstattes",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "En anden post fanger allerede {{heard}}, så {{word}} blev ikke tilføjet.",
       "dismiss": "Afvis",
       "onlyWithLabel": "Kun med",
-      "onlyWithPlaceholder": "Kun med, fx Jordan",
+      "onlyWithPlaceholder": "F.eks. Jordan",
       "onlyWith": ", kun med “{{words}}”",
       "clashTitle": "Hvilket ord mente du?",
       "clashHint": "Ghostwriter har lært et ord til en frase, som en anden post allerede fanger. Vælg det, der skal beholdes.",

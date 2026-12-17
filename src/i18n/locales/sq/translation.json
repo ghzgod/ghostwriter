@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Shkurtorja e anulimit",
             "description": "E ndalon një diktim dhe e hedh tej"
+          },
+          "paste_last": {
+            "description": "Ngjit sërish diktimin tuaj të fundit. Shtypni tastet dy herë radhazi për një prekje të dyfishtë",
+            "name": "Shkurtorja për ngjitjen e fundit"
           }
         },
         "errors": {
-          "set": "Shkurtorja nuk u caktua: {{error}}"
+          "set": "Shkurtorja nuk u caktua: {{error}}",
+          "inUse": "{{name}} i përdor tashmë këto taste"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Serveri",
         "keyPlaceholder": "Opsionale",
-        "sent": "Gjithçka që dikton dërgohet te ky server për Korrektim."
+        "sent": "Gjithçka që dikton dërgohet te ky server për Korrektim.",
+        "fallback": "Nëse ndalon së përgjigjuri, një model i integruar i shkarkuar e zëvendëson derisa të kthehet. Ghostwriter e kontrollon çdo minutë."
       },
       "address": "Adresa",
       "speaks": "Formati API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Zhvendos te",
       "moveWord": "Zhvendos {{word}} në një dosje",
       "notInFolder": "Jo në dosje",
+      "addToFolder": "Shto në dosje",
+      "addToFolderNamed": "Shto te {{name}}",
       "select": "Zgjidh",
       "done": "U krye",
       "selectWord": "Zgjidh {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Dëgjohet si “{{a}}”, zëvendësohet kur nuk jam i sigurt",
       "aliasUnsureTwo": "Dëgjohet si “{{a}}” dhe “{{b}}”, zëvendësohet kur nuk jam i sigurt",
       "aliasUnsureMore": "Dëgjohet si “{{a}}”, “{{b}}” dhe {{count}} të tjera, zëvendësohet kur nuk jam i sigurt",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Gjithmonë",
       "replaceWhenUnsure": "Kur është i pasigurt",
+      "replaceByContext": "Sipas kontekstit",
+      "replaceAlwaysHint": "Sa herë që dëgjohet",
+      "replaceWhenUnsureHint": "Vetëm kur modeli i të folurit dyshonte te fjalët",
+      "replaceByContextHint": "Korrektimi vendos nga fjalia. Pa të, vetëm kur ka pasiguri",
       "replaceLabel": "Kur të zëvendësohet",
       "fixed_one": ", e rregulluar një herë",
       "fixed_other": ", e rregulluar {{count}} herë",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Një hyrje tjetër e kap tashmë {{heard}}, ndaj {{word}} nuk u shtua.",
       "dismiss": "Hidhe poshtë",
       "onlyWithLabel": "Vetëm me",
-      "onlyWithPlaceholder": "Vetëm me, si Jordan",
+      "onlyWithPlaceholder": "Si Jordan",
       "onlyWith": ", vetëm me “{{words}}”",
       "clashTitle": "Cilën fjalë pate parasysh?",
       "clashHint": "Ghostwriter mësoi një fjalë për një frazë që një hyrje tjetër e kap tashmë. Zgjidh cilën ta mbash.",

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Annuleersnelkoppeling",
             "description": "De sneltoets om de huidige opname te annuleren."
+          },
+          "paste_last": {
+            "description": "Plakt je laatste dictaat opnieuw. Druk de toetsen twee keer achter elkaar in voor een dubbeltik",
+            "name": "Sneltoets laatste plakken"
           }
         },
         "errors": {
-          "set": "Instellen van sneltoets mislukt: {{error}}"
+          "set": "Instellen van sneltoets mislukt: {{error}}",
+          "inUse": "{{name}} gebruikt deze toetsen al"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Optioneel",
-        "sent": "Alles wat je dicteert wordt voor Nalezen naar deze server gestuurd."
+        "sent": "Alles wat je dicteert wordt voor Nalezen naar deze server gestuurd.",
+        "fallback": "Als hij niet meer antwoordt, neemt een gedownload ingebouwd model het over tot hij terug is. Ghostwriter controleert hem elke minuut."
       },
       "address": "Adres",
       "speaks": "API-formaat",
@@ -1227,6 +1233,8 @@
       "moveTo": "Verplaats naar",
       "moveWord": "{{word}} naar een map verplaatsen",
       "notInFolder": "Niet in een map",
+      "addToFolder": "Aan map toevoegen",
+      "addToFolderNamed": "Aan {{name}} toevoegen",
       "select": "Selecteren",
       "done": "Klaar",
       "selectWord": "{{word}} selecteren",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Altijd",
       "replaceWhenUnsure": "Als het onzeker is",
+      "replaceByContext": "Op basis van context",
+      "replaceAlwaysHint": "Elke keer dat het gehoord wordt",
+      "replaceWhenUnsureHint": "Alleen als het spraakmodel twijfelde aan de woorden",
+      "replaceByContextHint": "Proeflezen beslist op basis van de zin. Zonder alleen bij twijfel",
       "replaceLabel": "Wanneer vervangen",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Een ander item vangt {{heard}} al op, dus {{word}} is niet toegevoegd.",
       "dismiss": "Negeren",
       "onlyWithLabel": "Alleen met",
-      "onlyWithPlaceholder": "Alleen met, bijvoorbeeld Jordan",
+      "onlyWithPlaceholder": "Bijvoorbeeld Jordan",
       "onlyWith": ", alleen met “{{words}}”",
       "clashTitle": "Welk woord bedoelde je?",
       "clashHint": "Ghostwriter heeft een woord geleerd voor een zin die een ander item al opvangt. Kies welke je wilt houden.",

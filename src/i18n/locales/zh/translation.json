@@ -351,10 +351,15 @@
           "cancel": {
             "name": "取消快捷键",
             "description": "用于取消当前录制的键盘快捷键。"
+          },
+          "paste_last": {
+            "description": "再次粘贴最新听写。连续按两次按键即可设为双击",
+            "name": "粘贴最新快捷键"
           }
         },
         "errors": {
-          "set": "无法设置快捷键: {{error}}"
+          "set": "无法设置快捷键: {{error}}",
+          "inUse": "{{name}}已在使用这些按键"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "服务器",
         "keyPlaceholder": "可选",
-        "sent": "你听写的所有内容都会发送到此服务器供 校对 使用。"
+        "sent": "你听写的所有内容都会发送到此服务器供 校对 使用。",
+        "fallback": "服务器无响应时，由已下载的内置模型接手，直到它恢复。Ghostwriter 每分钟检查一次。"
       },
       "address": "地址",
       "speaks": "接口格式",
@@ -1227,6 +1233,8 @@
       "moveTo": "移到",
       "moveWord": "将{{word}}移到文件夹",
       "notInFolder": "不在文件夹中",
+      "addToFolder": "添加到文件夹",
+      "addToFolderNamed": "添加到 {{name}}",
       "select": "选择",
       "done": "完成",
       "selectWord": "选择 {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "始终",
       "replaceWhenUnsure": "不确定时",
+      "replaceByContext": "按上下文",
+      "replaceAlwaysHint": "每次听到时",
+      "replaceWhenUnsureHint": "仅在语音模型对这些词没有把握时",
+      "replaceByContextHint": "由校对根据句子判断。未开启校对时，仅在没有把握时替换",
       "replaceLabel": "何时替换",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "另一个条目已经匹配 {{heard}}，因此未添加 {{word}}。",
       "dismiss": "忽略",
       "onlyWithLabel": "仅当有",
-      "onlyWithPlaceholder": "仅当有，例如 Jordan",
+      "onlyWithPlaceholder": "例如 Jordan",
       "onlyWith": "，仅当有“{{words}}”时",
       "clashTitle": "你指的是哪个词？",
       "clashHint": "Ghostwriter 为另一个条目已匹配的短语学到了一个词。请选择要保留的一个。",

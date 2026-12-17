@@ -27,6 +27,11 @@ jobs:
         uses: actions/github-script@v9
         with:
           script: |
+            // The release page shows the version's own notes (major features
+            // only), never a list of commits.
+            const fs = require('fs');
+            const notes = `src/content/release-notes/${{ steps.get-version.outputs.version }}.md`;
+            const body = fs.existsSync(notes) ? fs.readFileSync(notes, 'utf8') : '';
             const { data } = await github.rest.repos.createRelease({
               owner: context.repo.owner,
               repo: context.repo.repo,
@@ -34,7 +39,7 @@ jobs:
               name: `v${{ steps.get-version.outputs.version }}`,
               draft: true,
               prerelease: ${{ contains(steps.get-version.outputs.version, '-') }},
-              generate_release_notes: true
+              body
             })
             return data.id
 

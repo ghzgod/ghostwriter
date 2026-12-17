@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import { formatKeyCombination, getKeyName, keycapLabel } from "./keyboard";
+import {
+  bindingKeys,
+  formatKeyCombination,
+  getKeyName,
+  keycapLabel,
+} from "./keyboard";
 
 const keyboardEvent = (value: { code?: string; key?: string }): KeyboardEvent =>
   value as KeyboardEvent;
@@ -43,5 +48,13 @@ assert.equal(
   formatKeyCombination("alt+ctrl+meta", "windows"),
   "Alt + Ctrl + Meta",
 );
+
+// A double tap shows its keys once, marked ×2.
+assert.equal(
+  formatKeyCombination("double:option_right", "macos"),
+  "Right Option ×2",
+);
+assert.equal(keycapLabel("double:option_right", "macos"), "⌥ ×2");
+assert.deepEqual(bindingKeys("double:ctrl+shift+v"), ["ctrl", "shift", "v"]);
 
 console.log("keyboard: all assertions passed");

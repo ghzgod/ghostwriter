@@ -50,6 +50,7 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <ShortcutActivationSetting descriptionMode="tooltip" grouped={true} />
         {/* Cancel shortcut remains hidden on Linux because of dynamic shortcut instability. */}
         {!isLinux && <ShortcutInput shortcutId="cancel" grouped={true} />}
+        <ShortcutInput shortcutId="paste_last" grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.general.speech")}>
         <PreferredLanguages descriptionMode="tooltip" grouped={true} />

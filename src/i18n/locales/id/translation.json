@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Pintasan batal",
             "description": "Pintasan keyboard untuk membatalkan perekaman saat ini."
+          },
+          "paste_last": {
+            "description": "Menempelkan dikte terakhir Anda lagi. Tekan tombolnya dua kali berturut-turut untuk ketuk dua kali",
+            "name": "Pintasan tempel terakhir"
           }
         },
         "errors": {
-          "set": "Gagal mengatur pintasan: {{error}}"
+          "set": "Gagal mengatur pintasan: {{error}}",
+          "inUse": "{{name}} sudah memakai tombol ini"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Opsional",
-        "sent": "Semua yang Anda diktekan dikirim ke server ini untuk Pemeriksaan teks."
+        "sent": "Semua yang Anda diktekan dikirim ke server ini untuk Pemeriksaan teks.",
+        "fallback": "Jika server berhenti menjawab, model bawaan yang sudah diunduh mengambil alih sampai server kembali. Ghostwriter memeriksanya setiap menit."
       },
       "address": "Alamat",
       "speaks": "Format API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Pindahkan ke",
       "moveWord": "Pindahkan {{word}} ke folder",
       "notInFolder": "Tidak di Folder",
+      "addToFolder": "Tambahkan ke Folder",
+      "addToFolderNamed": "Tambahkan ke {{name}}",
       "select": "Pilih",
       "done": "Selesai",
       "selectWord": "Pilih {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Selalu",
       "replaceWhenUnsure": "Saat tidak yakin",
+      "replaceByContext": "Sesuai konteks",
+      "replaceAlwaysHint": "Setiap kali terdengar",
+      "replaceWhenUnsureHint": "Hanya saat model ucapan ragu pada kata-katanya",
+      "replaceByContextHint": "Koreksi memutuskan dari kalimatnya. Tanpanya, hanya saat tidak yakin",
       "replaceLabel": "Kapan mengganti",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Entri lain sudah menangkap {{heard}}, jadi {{word}} tidak ditambahkan.",
       "dismiss": "Abaikan",
       "onlyWithLabel": "Hanya dengan",
-      "onlyWithPlaceholder": "Hanya dengan, misalnya Jordan",
+      "onlyWithPlaceholder": "Misalnya Jordan",
       "onlyWith": ", hanya dengan “{{words}}”",
       "clashTitle": "Kata Mana yang Anda Maksud?",
       "clashHint": "Ghostwriter mempelajari kata untuk frasa yang sudah ditangkap entri lain. Pilih yang akan dipertahankan.",

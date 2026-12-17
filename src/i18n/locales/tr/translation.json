@@ -351,10 +351,15 @@
           "cancel": {
             "name": "İptal kısayolu",
             "description": "Mevcut kaydı iptal etmek için klavye kısayolu."
+          },
+          "paste_last": {
+            "description": "Son diktenizi yeniden yapıştırır. Çift dokunma için tuşlara art arda iki kez basın",
+            "name": "Sonuncuyu yapıştırma kısayolu"
           }
         },
         "errors": {
-          "set": "Kısayol ayarlanamadı: {{error}}"
+          "set": "Kısayol ayarlanamadı: {{error}}",
+          "inUse": "{{name}} bu tuşları zaten kullanıyor"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Sunucu",
         "keyPlaceholder": "İsteğe bağlı",
-        "sent": "Dikte ettiğin her şey Düzeltme için bu sunucuya gönderilir."
+        "sent": "Dikte ettiğin her şey Düzeltme için bu sunucuya gönderilir.",
+        "fallback": "Yanıt vermeyi bırakırsa, geri gelene kadar indirilmiş yerleşik bir model devralır. Ghostwriter onu her dakika kontrol eder."
       },
       "address": "Adres",
       "speaks": "API biçimi",
@@ -1227,6 +1233,8 @@
       "moveTo": "Taşı",
       "moveWord": "{{word}} sözcüğünü bir klasöre taşı",
       "notInFolder": "Klasörde Değil",
+      "addToFolder": "Klasöre Ekle",
+      "addToFolderNamed": "{{name}} klasörüne ekle",
       "select": "Seç",
       "done": "Bitti",
       "selectWord": "{{word}} seç",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Her zaman",
       "replaceWhenUnsure": "Emin olmadığında",
+      "replaceByContext": "Bağlama göre",
+      "replaceAlwaysHint": "Her duyulduğunda",
+      "replaceWhenUnsureHint": "Yalnızca konuşma modeli kelimelerden emin olmadığında",
+      "replaceByContextHint": "Düzeltme cümleye bakarak karar verir. O kapalıyken yalnızca emin olunmadığında",
       "replaceLabel": "Ne zaman değiştirilsin",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Başka bir giriş {{heard}} ifadesini zaten yakalıyor, bu yüzden {{word}} eklenmedi.",
       "dismiss": "Yok say",
       "onlyWithLabel": "Yalnızca şununla",
-      "onlyWithPlaceholder": "Yalnızca şununla, örneğin Jordan",
+      "onlyWithPlaceholder": "Örneğin Jordan",
       "onlyWith": ", yalnızca “{{words}}” ile",
       "clashTitle": "Hangi Kelimeyi Kastettin?",
       "clashHint": "Ghostwriter, başka bir girişin zaten yakaladığı bir ifade için bir kelime öğrendi. Hangisinin kalacağını seç.",

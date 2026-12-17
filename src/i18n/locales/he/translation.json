@@ -351,10 +351,15 @@
           "cancel": {
             "name": "קיצור דרך לביטול",
             "description": "קיצור המקלדת לביטול ההקלטה הנוכחית."
+          },
+          "paste_last": {
+            "description": "מדביק שוב את ההכתבה האחרונה. לחצו על המקשים פעמיים ברצף ללחיצה כפולה",
+            "name": "קיצור דרך להדבקת האחרונה"
           }
         },
         "errors": {
-          "set": "הגדרת קיצור הדרך נכשלה: {{error}}"
+          "set": "הגדרת קיצור הדרך נכשלה: {{error}}",
+          "inUse": "{{name}} כבר משתמש במקשים האלה"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "שרת",
         "keyPlaceholder": "אופציונלי",
-        "sent": "כל מה שמוכתב נשלח אל השרת הזה עבור הגהה."
+        "sent": "כל מה שמוכתב נשלח אל השרת הזה עבור הגהה.",
+        "fallback": "אם הוא מפסיק לענות, מודל מובנה שהורד מחליף אותו עד שיחזור. Ghostwriter בודק אותו כל דקה."
       },
       "address": "כתובת",
       "speaks": "פורמט API",
@@ -1227,6 +1233,8 @@
       "moveTo": "העבר אל",
       "moveWord": "העבר את {{word}} לתיקייה",
       "notInFolder": "ללא תיקייה",
+      "addToFolder": "הוספה לתיקייה",
+      "addToFolderNamed": "הוספה אל {{name}}",
       "select": "בחירה",
       "done": "סיום",
       "selectWord": "בחירת {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "תמיד",
       "replaceWhenUnsure": "כשיש ספק",
+      "replaceByContext": "לפי ההקשר",
+      "replaceAlwaysHint": "בכל פעם שזה נשמע",
+      "replaceWhenUnsureHint": "רק כשמודל הדיבור הטיל ספק במילים",
+      "replaceByContextHint": "ההגהה מחליטה לפי המשפט. בלעדיה, רק כשיש ספק",
       "replaceLabel": "מתי להחליף",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "ערך אחר כבר תופס את {{heard}}, לכן {{word}} לא נוסף.",
       "dismiss": "דחה",
       "onlyWithLabel": "רק עם",
-      "onlyWithPlaceholder": "רק עם, למשל Jordan",
+      "onlyWithPlaceholder": "למשל Jordan",
       "onlyWith": ", רק עם “{{words}}”",
       "clashTitle": "באיזו מילה התכוונת?",
       "clashHint": "Ghostwriter למד מילה לביטוי שערך אחר כבר תופס. בחר איזו מהן לשמור.",

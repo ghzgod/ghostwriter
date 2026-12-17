@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Пряк път за отказ",
             "description": "Клавишната комбинация за отмяна на текущия запис."
+          },
+          "paste_last": {
+            "description": "Поставя отново последното ви диктуване. Натиснете клавишите два пъти подред за двойно натискане",
+            "name": "Пряк път за поставяне на последното"
           }
         },
         "errors": {
-          "set": "Неуспешно задаване на бързия клавиш: {{error}}"
+          "set": "Неуспешно задаване на бързия клавиш: {{error}}",
+          "inUse": "{{name}} вече използва тези клавиши"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Сървър",
         "keyPlaceholder": "По избор",
-        "sent": "Всичко, което диктувате, се изпраща до този сървър за Коректура."
+        "sent": "Всичко, което диктувате, се изпраща до този сървър за Коректура.",
+        "fallback": "Ако спре да отговаря, изтеглен вграден модел поема работата, докато се върне. Ghostwriter го проверява всяка минута."
       },
       "address": "Адрес",
       "speaks": "Формат на API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Преместване в",
       "moveWord": "Преместване на {{word}} в папка",
       "notInFolder": "Извън папка",
+      "addToFolder": "Добавяне в папка",
+      "addToFolderNamed": "Добавяне в {{name}}",
       "select": "Избор",
       "done": "Готово",
       "selectWord": "Избиране на {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Винаги",
       "replaceWhenUnsure": "Когато не е сигурен",
+      "replaceByContext": "Според контекста",
+      "replaceAlwaysHint": "Всеки път, когато се чуе",
+      "replaceWhenUnsureHint": "Само когато моделът за реч се е съмнявал в думите",
+      "replaceByContextHint": "Коректурата решава от изречението. Без нея само при несигурност",
       "replaceLabel": "Кога да замества",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Друг запис вече разпознава {{heard}}, затова {{word}} не беше добавено.",
       "dismiss": "Отхвърли",
       "onlyWithLabel": "Само с",
-      "onlyWithPlaceholder": "Само с, например Jordan",
+      "onlyWithPlaceholder": "Например Jordan",
       "onlyWith": ", само с “{{words}}”",
       "clashTitle": "Коя дума имахте предвид?",
       "clashHint": "Ghostwriter научи дума за фраза, която друг запис вече разпознава. Изберете коя да остане.",

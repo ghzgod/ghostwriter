@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Drecera de cancel·lació",
             "description": "La drecera de teclat per cancel·lar l'enregistrament actual."
+          },
+          "paste_last": {
+            "description": "Torna a enganxar l'últim dictat. Prem les tecles dues vegades seguides per fer-ne un doble toc",
+            "name": "Drecera per enganxar l'últim"
           }
         },
         "errors": {
-          "set": "No s'ha pogut definir la drecera: {{error}}"
+          "set": "No s'ha pogut definir la drecera: {{error}}",
+          "inUse": "{{name}} ja fa servir aquestes tecles"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Servidor",
         "keyPlaceholder": "Opcional",
-        "sent": "Tot el que dictis s'envia a aquest servidor per a Revisió."
+        "sent": "Tot el que dictis s'envia a aquest servidor per a Revisió.",
+        "fallback": "Si deixa de respondre, un model integrat descarregat se n'encarrega fins que torni. Ghostwriter el comprova cada minut."
       },
       "address": "Adreça",
       "speaks": "Format d’API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Mou a",
       "moveWord": "Mou {{word}} a una carpeta",
       "notInFolder": "Sense carpeta",
+      "addToFolder": "Afegeix a una carpeta",
+      "addToFolderNamed": "Afegeix a {{name}}",
       "select": "Selecciona",
       "done": "Fet",
       "selectWord": "Selecciona {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Sempre",
       "replaceWhenUnsure": "Quan no n’està segur",
+      "replaceByContext": "Segons el context",
+      "replaceAlwaysHint": "Cada cop que se sent",
+      "replaceWhenUnsureHint": "Només quan el model de veu dubtava de les paraules",
+      "replaceByContextHint": "La correcció decideix a partir de la frase. Sense ella, només quan hi ha dubte",
       "replaceLabel": "Quan substituir",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Una altra entrada ja detecta {{heard}}, així que {{word}} no s'ha afegit.",
       "dismiss": "Descarta",
       "onlyWithLabel": "Només amb",
-      "onlyWithPlaceholder": "Només amb, com ara Jordan",
+      "onlyWithPlaceholder": "Com ara Jordan",
       "onlyWith": ", només amb “{{words}}”",
       "clashTitle": "Quina paraula volies dir?",
       "clashHint": "Ghostwriter ha après una paraula per a una frase que una altra entrada ja detecta. Tria quina vols conservar.",

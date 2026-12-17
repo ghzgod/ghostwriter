@@ -351,10 +351,15 @@
           "cancel": {
             "name": "취소 단축키",
             "description": "현재 녹음을 취소하는 키보드 단축키입니다."
+          },
+          "paste_last": {
+            "description": "마지막 받아쓰기를 다시 붙여넣습니다. 키를 연속으로 두 번 누르면 두 번 탭이 됩니다",
+            "name": "마지막 붙여넣기 단축키"
           }
         },
         "errors": {
-          "set": "단축키 설정 실패: {{error}}"
+          "set": "단축키 설정 실패: {{error}}",
+          "inUse": "{{name}}에서 이미 이 키를 사용합니다"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "서버",
         "keyPlaceholder": "선택 사항",
-        "sent": "받아쓴 모든 내용은 교정을 위해 이 서버로 전송됩니다."
+        "sent": "받아쓴 모든 내용은 교정을 위해 이 서버로 전송됩니다.",
+        "fallback": "응답하지 않으면 다시 응답할 때까지 다운로드한 내장 모델이 대신합니다. Ghostwriter가 1분마다 확인합니다."
       },
       "address": "주소",
       "speaks": "API 형식",
@@ -1227,6 +1233,8 @@
       "moveTo": "이동",
       "moveWord": "{{word}}을(를) 폴더로 이동",
       "notInFolder": "폴더에 없음",
+      "addToFolder": "폴더에 추가",
+      "addToFolderNamed": "{{name}}에 추가",
       "select": "선택",
       "done": "완료",
       "selectWord": "{{word}} 선택",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "항상",
       "replaceWhenUnsure": "확신이 없을 때",
+      "replaceByContext": "문맥에 따라",
+      "replaceAlwaysHint": "들릴 때마다",
+      "replaceWhenUnsureHint": "음성 모델이 단어를 확신하지 못했을 때만",
+      "replaceByContextHint": "교정이 문장을 보고 판단합니다. 교정이 꺼져 있으면 확실하지 않을 때만",
       "replaceLabel": "바꾸는 시점",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "다른 항목이 이미 {{heard}}을(를) 잡아내므로 {{word}}은(는) 추가되지 않았습니다.",
       "dismiss": "무시",
       "onlyWithLabel": "함께 있을 때만",
-      "onlyWithPlaceholder": "함께 있을 때만, 예: Jordan",
+      "onlyWithPlaceholder": "예: Jordan",
       "onlyWith": ", “{{words}}”이(가) 있을 때만",
       "clashTitle": "어떤 단어를 말씀하신 건가요?",
       "clashHint": "Ghostwriter가 다른 항목이 이미 잡아내는 구에 대한 단어를 학습했습니다. 유지할 항목을 선택하세요.",

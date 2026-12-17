@@ -403,6 +403,45 @@ fn phrase_text(words: &[&str]) -> String {
     joined[prefix.len()..joined.len() - suffix.len()].to_string()
 }
 
+/// Splits a word at the first punctuation inside it that is not a hyphen or
+/// an apostrophe: "unrayed.md" is "unrayed" and ".md", "example.com/x" is
+/// "example" and ".com/x". A correction rewrites the first part and keeps the
+/// rest, so a file name or an address keeps its extension. A word with no such
+/// punctuation, or spelled out letter by letter ("U.S."), is all first part.
+fn split_compound(word: &str) -> (&str, &str) {
+    if is_spelled_out(word) {
+        return (word, "");
+    }
+    let mut seen_letter = false;
+    for (index, c) in word.char_indices() {
+        if c.is_alphanumeric() {
+            seen_letter = true;
+        } else if seen_letter
+            && !matches!(c, '-' | '\'' | '\u{2019}')
+            && word[index..].chars().any(char::is_alphanumeric)
+        {
+            return (&word[..index], &word[index..]);
+        }
+    }
+    (word, "")
+}
+
+/// Whether `word` is letters spelled out one by one with hyphens or periods
+/// between them ("U-N-R-A-I-D", "U.S."). The person is spelling it, so the
+/// dictionary never rewrites it.
+fn is_spelled_out(word: &str) -> bool {
+    let core = core_word(word);
+    let mut letters = 0;
+    for part in core.split(['-', '.']) {
+        let mut chars = part.chars();
+        match (chars.next(), chars.next()) {
+            (Some(c), None) if c.is_alphabetic() => letters += 1,
+            _ => return false,
+        }
+    }
+    letters >= 2
+}
+
 /// Byte spans of the whitespace-separated words of `text`.
 pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
     let mut spans = Vec::new();
@@ -423,8 +462,9 @@ pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
 }
 
 /// One phrase to catch: its word keys, the word to write, whether it must be
-/// one hyphenated word, its rule and the words its sentence needs.
-type AliasEntry<'a> = (Vec<String>, &'a str, bool, AliasReplace, &'a [String]);
+/// one hyphenated word, its rule, the words its sentence needs and whether the
+/// phrase is itself spelled out letter by letter.
+type AliasEntry<'a> = (Vec<String>, &'a str, bool, AliasReplace, &'a [String], bool);
 
 /// Whether the sentence holding word `at` has one of `phrases` in it, as
 /// whole words ignoring case. A sentence ends after a word ending in ".",
@@ -490,11 +530,12 @@ pub fn apply_word_aliases(
                 .filter(|k| !k.is_empty())
                 .collect();
             let only = alias.only_with.as_slice();
+            let spelled = is_spelled_out(heard);
             if keys.len() > 1 {
-                entries.push((vec![keys.concat()], word, true, mode, only));
+                entries.push((vec![keys.concat()], word, true, mode, only, spelled));
             }
             if !keys.is_empty() {
-                entries.push((keys, word, false, mode, only));
+                entries.push((keys, word, false, mode, only, spelled));
             }
         }
     }
@@ -507,7 +548,9 @@ pub fn apply_word_aliases(
     });
 
     let spans = word_spans(text);
-    let words: Vec<&str> = spans.iter().map(|&(s, e)| &text[s..e]).collect();
+    let full: Vec<&str> = spans.iter().map(|&(s, e)| &text[s..e]).collect();
+    // A word is matched by its first part; the rest (".md") is written back.
+    let (words, tails): (Vec<&str>, Vec<&str>) = full.iter().map(|w| split_compound(w)).unzip();
     let keys: Vec<String> = words.iter().map(|w| build_match_key(w)).collect();
 
     let mut out = String::with_capacity(text.len());
@@ -516,12 +559,20 @@ pub fn apply_word_aliases(
     let mut i = 0;
     while i < words.len() {
         let mut matched = None;
-        for (heard, word, hyphenated, mode, only_with) in &entries {
+        for (heard, word, hyphenated, mode, only_with, spelled) in &entries {
             let n = heard.len();
             if i + n > words.len() || keys[i..i + n] != heard[..] {
                 continue;
             }
             if *hyphenated && !words[i].contains('-') {
+                continue;
+            }
+            // Only the phrase's last word may run on into ".md" and the like.
+            if tails[i..i + n - 1].iter().any(|t| !t.is_empty()) {
+                continue;
+            }
+            // Spelled-out letters match only a phrase spelled out the same way.
+            if !spelled && (i..i + n).any(|k| is_spelled_out(words[k])) {
                 continue;
             }
             let group = &words[i..i + n];
@@ -533,7 +584,7 @@ pub fn apply_word_aliases(
             if !clean_inside {
                 continue;
             }
-            if *mode == AliasReplace::WhenUnsure {
+            if matches!(mode, AliasReplace::WhenUnsure | AliasReplace::ByContext) {
                 let flagged = unsure.is_some_and(|flags| {
                     (i..i + n).all(|k| flags.get(k).copied().unwrap_or(false))
                 });
@@ -541,7 +592,7 @@ pub fn apply_word_aliases(
                     continue;
                 }
             }
-            if !only_with.is_empty() && !sentence_has(&words, &keys, i, only_with) {
+            if !only_with.is_empty() && !sentence_has(&full, &keys, i, only_with) {
                 continue;
             }
             let from = phrase_text(group);
@@ -567,6 +618,7 @@ pub fn apply_word_aliases(
         changes.extend(change);
         out.push_str(&text[copied..spans[i].0]);
         out.push_str(&spliced);
+        out.push_str(tails[i + n - 1]);
         copied = spans[i + n - 1].1;
         i += n;
     }
@@ -668,9 +720,14 @@ pub fn apply_close_matches(
         return (text.to_string(), Vec::new());
     }
 
-    let words: Vec<&str> = text.split_whitespace().collect();
-    let is_eligible =
-        |index: usize| eligible.is_none_or(|e| e.get(index).copied().unwrap_or(false));
+    let full: Vec<&str> = text.split_whitespace().collect();
+    // A word is matched by its first part; the rest (".md") is written back.
+    let (words, tails): (Vec<&str>, Vec<&str>) = full.iter().map(|w| split_compound(w)).unzip();
+    // Spelled-out letters ("U-N-R-A-Y-E-D") are never a near miss.
+    let is_eligible = |index: usize| {
+        eligible.is_none_or(|e| e.get(index).copied().unwrap_or(false))
+            && !is_spelled_out(words[index])
+    };
     let mut result = Vec::new();
     let mut changes = Vec::new();
     let mut i = 0;
@@ -693,8 +750,10 @@ pub fn apply_close_matches(
 
             let ngram_words = &words[i..i + n];
             // Do not consume across a punctuation boundary. In
-            // "Charge B, che", the comma closes the candidate at "B,".
-            if crosses_punctuation(ngram_words) {
+            // "Charge B, che", the comma closes the candidate at "B,", and
+            // in "notes.md file" the ".md".
+            if crosses_punctuation(ngram_words) || tails[i..i + n - 1].iter().any(|t| !t.is_empty())
+            {
                 continue;
             }
             let ngram = build_ngram(ngram_words);
@@ -760,7 +819,7 @@ pub fn apply_close_matches(
                 || holds_term
                 || is_blocked(blocked, &from, replacement)
             {
-                result.push(words[i].to_string());
+                result.push(full[i].to_string());
                 i += 1;
                 continue;
             }
@@ -769,10 +828,10 @@ pub fn apply_close_matches(
             let corrected = preserve_case_pattern(ngram_words[0], replacement);
             let (spliced, change) = splice(ngram_words, &corrected, ChangeKind::CloseMatch);
             changes.extend(change);
-            result.push(spliced);
+            result.push(spliced + tails[i + n - 1]);
             i += n;
         } else {
-            result.push(words[i].to_string());
+            result.push(full[i].to_string());
             i += 1;
         }
     }
@@ -2955,6 +3014,21 @@ mod tests {
     }
 
     #[test]
+    fn a_by_context_alias_without_proofreading_waits_for_doubt() {
+        let mut a = alias("Ghostwriter", &["ghost rider"]);
+        a.replace = Some(AliasReplace::ByContext);
+        let aliases = [a];
+        let text = "open ghost rider now";
+        let doubted = [false, true, true, false];
+        assert_eq!(
+            apply_word_aliases(text, &aliases, &[], Some(&doubted)).0,
+            "open Ghostwriter now"
+        );
+        let sure = [false; 4];
+        assert_eq!(apply_word_aliases(text, &aliases, &[], Some(&sure)).0, text);
+    }
+
+    #[test]
     fn when_unsure_alias_needs_every_word_flagged() {
         let mut a = alias("Kubernetes", &["cooper netties"]);
         a.replace = Some(AliasReplace::WhenUnsure);
@@ -3092,6 +3166,74 @@ mod tests {
             apply_custom_words("we use postgress daily", &words, 0.18, None, &blocked);
         assert_eq!(text, "we use postgress daily");
         assert!(changes.is_empty());
+    }
+
+    #[test]
+    fn a_compound_word_splits_at_punctuation_inside_it() {
+        assert_eq!(split_compound("unrayed.md"), ("unrayed", ".md"));
+        assert_eq!(split_compound("(notes.md)."), ("(notes", ".md)."));
+        assert_eq!(split_compound("example.com/x"), ("example", ".com/x"));
+        assert_eq!(split_compound("claw-coat"), ("claw-coat", ""));
+        assert_eq!(split_compound("Jordan's"), ("Jordan's", ""));
+        assert_eq!(split_compound("done."), ("done.", ""));
+        assert_eq!(split_compound("U.S."), ("U.S.", ""));
+    }
+
+    #[test]
+    fn letters_spelled_out_one_by_one_are_recognized() {
+        assert!(is_spelled_out("U-N-R-A-Y-E-D"));
+        assert!(is_spelled_out("U.N.R.A.Y.E.D."));
+        assert!(is_spelled_out("(T-A-R-S),"));
+        assert!(!is_spelled_out("A"));
+        assert!(!is_spelled_out("X-ray"));
+        assert!(!is_spelled_out("T-shirt"));
+        assert!(!is_spelled_out("1-2"));
+    }
+
+    #[test]
+    fn a_correction_keeps_what_follows_the_word() {
+        let words = vec!["Unraid".to_string()];
+        for (input, expected) in [
+            ("open unraid.md now", "open Unraid.md now"),
+            ("open unrayed.md now", "open Unraid.md now"),
+            ("see (unrayed.md).", "see (Unraid.md)."),
+        ] {
+            assert_eq!(fuzzy(input, &words, 0.18), expected, "{input}");
+        }
+        // ".md" ends a phrase: "notes" is not joined to the next word.
+        let words = vec!["ChargeBee".to_string()];
+        assert_eq!(fuzzy("charge.md b daily", &words, 0.5), "charge.md b daily");
+
+        let aliases = [alias("Unraid", &["unrayed"])];
+        assert_eq!(
+            apply_word_aliases("edit unrayed.md please", &aliases, &[], None).0,
+            "edit Unraid.md please"
+        );
+    }
+
+    #[test]
+    fn spelled_out_letters_are_never_corrected() {
+        let words = vec!["Unraid".to_string()];
+        for text in [
+            "it is U-N-R-A-Y-E-D",
+            "it is U.N.R.A.Y.E.D.",
+            "it is U-N-R-A-I-D",
+        ] {
+            assert_eq!(fuzzy(text, &words, 0.18), text);
+        }
+        let heard = [alias("Unraid", &["unrayed"])];
+        let (text, _) = close_with_heard("say U-N-R-A-Y-E-D", &["Unraid"], &heard, None, &[]);
+        assert_eq!(text, "say U-N-R-A-Y-E-D");
+        assert_eq!(
+            apply_word_aliases("say U-N-R-A-Y-E-D", &heard, &[], None).0,
+            "say U-N-R-A-Y-E-D"
+        );
+        // A heard phrase spelled out the same way is the person's own rule.
+        let tars = [alias("TARS", &["T-A-R-S"])];
+        assert_eq!(
+            apply_word_aliases("hi T-A-R-S", &tars, &[], None).0,
+            "hi TARS"
+        );
     }
 
     fn close_with_heard(

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Scorciatoia per annullare",
             "description": "La scorciatoia da tastiera per annullare la registrazione in corso."
+          },
+          "paste_last": {
+            "description": "Incolla di nuovo l'ultima dettatura. Premi i tasti due volte di seguito per un doppio tocco",
+            "name": "Scorciatoia per incollare l'ultima"
           }
         },
         "errors": {
-          "set": "Errore nella configurazione della scorciatoia: {{error}}"
+          "set": "Errore nella configurazione della scorciatoia: {{error}}",
+          "inUse": "{{name}} usa già questi tasti"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Facoltativo",
-        "sent": "Tutto ciò che detti viene inviato a questo server per Revisione."
+        "sent": "Tutto ciò che detti viene inviato a questo server per Revisione.",
+        "fallback": "Se smette di rispondere, un modello integrato scaricato subentra finché non torna. Ghostwriter lo controlla ogni minuto."
       },
       "address": "Indirizzo",
       "speaks": "Formato API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Sposta in",
       "moveWord": "Sposta {{word}} in una cartella",
       "notInFolder": "Fuori da una cartella",
+      "addToFolder": "Aggiungi a una cartella",
+      "addToFolderNamed": "Aggiungi a {{name}}",
       "select": "Seleziona",
       "done": "Fine",
       "selectWord": "Seleziona {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Sempre",
       "replaceWhenUnsure": "Quando è incerto",
+      "replaceByContext": "In base al contesto",
+      "replaceAlwaysHint": "Ogni volta che si sente",
+      "replaceWhenUnsureHint": "Solo quando il modello vocale dubitava delle parole",
+      "replaceByContextHint": "La correzione decide dalla frase. Senza, solo in caso di dubbio",
       "replaceLabel": "Quando sostituire",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Un'altra voce riconosce già {{heard}}, quindi {{word}} non è stato aggiunto.",
       "dismiss": "Ignora",
       "onlyWithLabel": "Solo con",
-      "onlyWithPlaceholder": "Solo con, come Jordan",
+      "onlyWithPlaceholder": "Come Jordan",
       "onlyWith": ", solo con “{{words}}”",
       "clashTitle": "Quale parola intendevi?",
       "clashHint": "Ghostwriter ha imparato una parola per una frase che un'altra voce riconosce già. Scegli quale tenere.",
