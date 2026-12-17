@@ -182,7 +182,7 @@ test("Only With ties an entry to a word in the same sentence", async ({
   await open(page, [], true, { settings: REDD });
   await page.getByRole("button", { name: /^Edit Redd/ }).click();
   const only = page.getByRole("textbox", { name: "Only With" });
-  await expect(only).toHaveAttribute("placeholder", "Only with, like Rover");
+  await expect(only).toHaveAttribute("placeholder", "Like Rover");
   await only.fill("Rover");
   await only.press("Enter");
   await expect

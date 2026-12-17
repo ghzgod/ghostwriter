@@ -5,11 +5,15 @@ import { notify } from "@/stores/noticeStore";
 import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import {
+  DOUBLE_TAP_PREFIX,
   getKeyName,
   MODIFIERS,
   normalizeKey,
   type OSType,
 } from "@/lib/utils/keyboard";
+
+/** How long after a first press a second one makes a double tap. */
+const DOUBLE_TAP_MS = 400;
 
 interface NativeKeysEvent {
   modifiers: string[];
@@ -21,7 +25,8 @@ interface NativeKeysEvent {
 /**
  * Records a new binding via native-keys events, or this window's key events
  * with all bindings suspended. `inert` records without saving;
- * `escapeCancels` makes Escape exit instead of recording.
+ * `escapeCancels` makes Escape exit instead of recording; `doubleTap` waits
+ * a moment after the keys come up, and the same keys again make a double tap.
  */
 export const useShortcutCapture = (
   bindingId: string,
@@ -30,7 +35,13 @@ export const useShortcutCapture = (
     onDone,
     inert = false,
     escapeCancels = false,
-  }: { onDone?: () => void; inert?: boolean; escapeCancels?: boolean } = {},
+    doubleTap = false,
+  }: {
+    onDone?: () => void;
+    inert?: boolean;
+    escapeCancels?: boolean;
+    doubleTap?: boolean;
+  } = {},
 ) => {
   const { t } = useTranslation();
   const { getSetting, updateBinding } = useSettings();
@@ -58,12 +69,20 @@ export const useShortcutCapture = (
     [release],
   );
 
+  // The first press of a possible double tap, until a second or the wait ends.
+  const firstTap = useRef<{ binding: string; timer: number } | null>(null);
+  const dropFirstTap = useCallback(() => {
+    if (firstTap.current) window.clearTimeout(firstTap.current.timer);
+    firstTap.current = null;
+  }, []);
+
   const finish = useCallback(async () => {
+    dropFirstTap();
     setCapturing(false);
     setPartial("");
     await release();
     onDoneRef.current?.();
-  }, [release]);
+  }, [dropFirstTap, release]);
 
   const commit = useCallback(
     async (binding: string) => {
@@ -71,15 +90,51 @@ export const useShortcutCapture = (
         if (!inert) await updateBinding(bindingId, binding);
       } catch (error) {
         console.error("Failed to change binding:", error);
+        // The backend names the shortcut that already has these keys.
+        const inUse = String(error).match(/in-use:(\w+)/)?.[1];
         notify({
-          title: t("settings.general.shortcut.errors.set", {
-            error: String(error),
-          }),
+          title: inUse
+            ? t("settings.general.shortcut.errors.inUse", {
+                name: t(`settings.general.shortcut.bindings.${inUse}.name`),
+              })
+            : t("settings.general.shortcut.errors.set", {
+                error: String(error),
+              }),
         });
       }
       await finish();
     },
     [bindingId, finish, inert, t, updateBinding],
+  );
+
+  /**
+   * Keys pressed and let go. Returns whether capture is over; while a double
+   * tap can still follow it isn't, and the listener starts the keys afresh.
+   */
+  const settle = useCallback(
+    (binding: string) => {
+      if (!doubleTap) {
+        commit(binding);
+        return true;
+      }
+      const first = firstTap.current;
+      if (first) {
+        dropFirstTap();
+        commit(
+          first.binding === binding ? DOUBLE_TAP_PREFIX + binding : binding,
+        );
+        return true;
+      }
+      firstTap.current = {
+        binding,
+        timer: window.setTimeout(() => {
+          firstTap.current = null;
+          commit(binding);
+        }, DOUBLE_TAP_MS),
+      };
+      return false;
+    },
+    [commit, doubleTap, dropFirstTap],
   );
 
   /** Resolves to whether capture began. */
@@ -117,6 +172,8 @@ export const useShortcutCapture = (
     if (capturing) finish();
   }, [capturing, finish]);
 
+  useEffect(() => dropFirstTap, [dropFirstTap]);
+
   useEffect(() => {
     if (!capturing || !escapeCancels) return;
     const onKey = (e: KeyboardEvent) => {
@@ -146,13 +203,13 @@ export const useShortcutCapture = (
         // Commit the keyed combo, never bare modifiers (that overwrote bindings).
         const binding = keyed || hotkey_string;
         if (binding) {
-          stopped = true;
-          commit(binding);
+          stopped = settle(binding);
+          keyed = modifierOnly = "";
         }
       } else if (!is_key_down && !key && !modifiers.length && !keyed) {
         if (modifierOnly) {
-          stopped = true;
-          commit(modifierOnly);
+          stopped = settle(modifierOnly);
+          modifierOnly = "";
         }
       }
     });
@@ -160,7 +217,7 @@ export const useShortcutCapture = (
       stopped = true;
       pending.then((unlisten) => unlisten());
     };
-  }, [capturing, ghostwriterKeys, commit]);
+  }, [capturing, ghostwriterKeys, settle]);
 
   // Tauri shortcuts: this window's own key events.
   useEffect(() => {
@@ -182,7 +239,7 @@ export const useShortcutCapture = (
       const sorted = [...recorded].sort(
         (a, b) => +!MODIFIERS.includes(a) - +!MODIFIERS.includes(b),
       );
-      commit(sorted.join("+"));
+      if (!settle(sorted.join("+"))) recorded.length = 0;
     };
     window.addEventListener("keydown", onDown);
     window.addEventListener("keyup", onUp);
@@ -190,7 +247,7 @@ export const useShortcutCapture = (
       window.removeEventListener("keydown", onDown);
       window.removeEventListener("keyup", onUp);
     };
-  }, [capturing, ghostwriterKeys, commit, escapeCancels, osType]);
+  }, [capturing, ghostwriterKeys, settle, escapeCancels, osType]);
 
   return { capturing, partial, start, cancel };
 };

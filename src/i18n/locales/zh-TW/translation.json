@@ -351,10 +351,15 @@
           "cancel": {
             "name": "取消快速鍵",
             "description": "用於取消目前錄製的鍵盤快捷鍵"
+          },
+          "paste_last": {
+            "description": "再次貼上最新聽寫。連續按兩次按鍵即可設為雙擊",
+            "name": "貼上最新快速鍵"
           }
         },
         "errors": {
-          "set": "無法設定快捷鍵: {{error}}"
+          "set": "無法設定快捷鍵: {{error}}",
+          "inUse": "{{name}}已在使用這些按鍵"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "伺服器",
         "keyPlaceholder": "選填",
-        "sent": "你聽寫的所有內容都會傳送到此伺服器供 校對 使用。"
+        "sent": "你聽寫的所有內容都會傳送到此伺服器供 校對 使用。",
+        "fallback": "伺服器沒有回應時，由已下載的內建模型接手，直到它恢復。Ghostwriter 每分鐘檢查一次。"
       },
       "address": "位址",
       "speaks": "介面格式",
@@ -1227,6 +1233,8 @@
       "moveTo": "移到",
       "moveWord": "將{{word}}移到檔案夾",
       "notInFolder": "不在檔案夾中",
+      "addToFolder": "加入檔案夾",
+      "addToFolderNamed": "加入 {{name}}",
       "select": "選取",
       "done": "完成",
       "selectWord": "選取 {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "一律",
       "replaceWhenUnsure": "不確定時",
+      "replaceByContext": "依上下文",
+      "replaceAlwaysHint": "每次聽到時",
+      "replaceWhenUnsureHint": "僅在語音模型對這些詞沒有把握時",
+      "replaceByContextHint": "由校對根據句子判斷。未開啟校對時，僅在沒有把握時取代",
       "replaceLabel": "何時取代",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "另一個項目已經比對到 {{heard}}，因此未加入 {{word}}。",
       "dismiss": "忽略",
       "onlyWithLabel": "僅當有",
-      "onlyWithPlaceholder": "僅當有，例如 Rover",
+      "onlyWithPlaceholder": "例如 Rover",
       "onlyWith": "，僅當有「{{words}}」時",
       "clashTitle": "你指的是哪個詞？",
       "clashHint": "Ghostwriter 為另一個項目已比對到的片語學到了一個詞。請選擇要保留的一個。",

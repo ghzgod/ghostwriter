@@ -4,6 +4,8 @@ import {
   isOnlyModifiers,
   keycapLabel,
   keycapLabels,
+  splitDoubleTap,
+  TWICE_MARK,
   type OSType,
 } from "@/lib/utils/keyboard";
 
@@ -29,6 +31,14 @@ const SIZES = {
   field: "h-[17px] min-w-[17px] px-[5px] rounded-[4px] text-[11px]",
 };
 
+/** The ×2 after a double tap, in its keys' type size. */
+const MARK_SIZES = {
+  sm: "text-small",
+  screen: "text-[11px]",
+  line: "text-[13px]",
+  field: "text-[11px]",
+};
+
 /** A shortcut binding drawn as physical keycaps. */
 export const Keycaps: React.FC<KeycapsProps> = ({
   binding,
@@ -42,13 +52,16 @@ export const Keycaps: React.FC<KeycapsProps> = ({
   const labels = keycapLabels(binding, osType);
   // The keys' drop is shorter in a field, which has no room for the full one.
   const drop = size === "field" ? 2 : 3;
+  const down = drop === 2 ? "translate-y-[2px]" : "translate-y-[3px]";
+  // A grey key face with a darker edge below, the same in every size; held
+  // down it inverts, and while capturing it's dashed in the accent.
   const state = pressed
-    ? `${drop === 2 ? "translate-y-[2px]" : "translate-y-[3px]"} shadow-none bg-plum text-background border-plum`
+    ? `${down} shadow-none bg-text text-canvas border-text`
     : partial
-      ? `${drop === 2 ? "translate-y-[2px]" : "translate-y-[3px]"} shadow-none border-dashed bg-group text-plum border-plum`
-      : `${drop === 2 ? "shadow-[0_2px_0_0_var(--color-plum)]" : "shadow-[0_3px_0_0_var(--color-plum)]"} bg-group text-plum border-plum ${
+      ? `${down} shadow-none border-dashed bg-[var(--key)] text-text border-accent`
+      : `${drop === 2 ? "shadow-[0_2px_0_0_var(--key-edge)]" : "shadow-[0_3px_0_0_var(--key-edge)]"} bg-[var(--key)] text-text border-[var(--key-edge)] ${
           lift
-            ? "group-hover/keycaps:-translate-y-[2px] group-hover/keycaps:shadow-[0_5px_0_0_var(--color-plum)] group-focus-visible/keycaps:-translate-y-[2px] group-focus-visible/keycaps:shadow-[0_5px_0_0_var(--color-plum)]"
+            ? "group-hover/keycaps:-translate-y-[2px] group-hover/keycaps:shadow-[0_5px_0_0_var(--key-edge)] group-focus-visible/keycaps:-translate-y-[2px] group-focus-visible/keycaps:shadow-[0_5px_0_0_var(--key-edge)]"
             : ""
         }`;
 
@@ -67,6 +80,15 @@ export const Keycaps: React.FC<KeycapsProps> = ({
           {label}
         </span>
       ))}
+      {/* Pressed twice: the mark sits on the keys' baseline, off the caps. */}
+      {splitDoubleTap(binding).double && (
+        <span
+          aria-hidden="true"
+          className={`font-display font-semibold leading-none text-ink-2 ${MARK_SIZES[size]}`}
+        >
+          {TWICE_MARK}
+        </span>
+      )}
     </span>
   );
 };

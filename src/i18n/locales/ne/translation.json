@@ -351,10 +351,15 @@
           "cancel": {
             "name": "रद्द गर्ने सर्टकट",
             "description": "हालको रेकर्डिङ रद्द गर्ने किबोर्ड सर्टकट।"
+          },
+          "paste_last": {
+            "description": "तपाईंको पछिल्लो डिक्टेसन फेरि टाँस्छ। डबल ट्यापका लागि कुञ्जीहरू लगातार दुई पटक थिच्नुहोस्",
+            "name": "पछिल्लो टाँस्ने सर्टकट"
           }
         },
         "errors": {
-          "set": "सर्टकट सेट गर्न सकिएन: {{error}}"
+          "set": "सर्टकट सेट गर्न सकिएन: {{error}}",
+          "inUse": "{{name}} ले यी कुञ्जीहरू पहिले नै प्रयोग गर्छ"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "सर्भर",
         "keyPlaceholder": "वैकल्पिक",
-        "sent": "तपाईंले बोलेको सबै कुरा प्रुफरिडिङ का लागि यो सर्भरमा पठाइन्छ।"
+        "sent": "तपाईंले बोलेको सबै कुरा प्रुफरिडिङ का लागि यो सर्भरमा पठाइन्छ।",
+        "fallback": "यसले जवाफ दिन छोडेमा, फर्किँदासम्म डाउनलोड गरिएको बिल्ट-इन मोडेलले काम सम्हाल्छ। Ghostwriter ले हरेक मिनेट जाँच्छ।"
       },
       "address": "ठेगाना",
       "speaks": "API ढाँचा",
@@ -1227,6 +1233,8 @@
       "moveTo": "यहाँ सार्नुहोस्",
       "moveWord": "{{word}} लाई फोल्डरमा सार्नुहोस्",
       "notInFolder": "फोल्डरमा छैन",
+      "addToFolder": "फोल्डरमा थप्नुहोस्",
+      "addToFolderNamed": "{{name}} मा थप्नुहोस्",
       "select": "चयन गर्नुहोस्",
       "done": "सकियो",
       "selectWord": "{{word}} चयन गर्नुहोस्",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "सधैं",
       "replaceWhenUnsure": "अनिश्चित हुँदा",
+      "replaceByContext": "सन्दर्भअनुसार",
+      "replaceAlwaysHint": "हरेक पटक सुनिँदा",
+      "replaceWhenUnsureHint": "स्पीच मोडेललाई शब्दमा शंका हुँदा मात्र",
+      "replaceByContextHint": "प्रुफरिडिङले वाक्य हेरेर निर्णय गर्छ। यसबिना, अनिश्चित हुँदा मात्र",
       "replaceLabel": "कहिले बदल्ने",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "अर्को प्रविष्टिले पहिले नै {{heard}} समात्छ, त्यसैले {{word}} थपिएन।",
       "dismiss": "खारेज गर्नुहोस्",
       "onlyWithLabel": "यसको साथ मात्र",
-      "onlyWithPlaceholder": "यसको साथ मात्र, जस्तै Rover",
+      "onlyWithPlaceholder": "जस्तै Rover",
       "onlyWith": ", “{{words}}” सँग मात्र",
       "clashTitle": "तपाईंले कुन शब्द भन्न खोज्नुभएको हो?",
       "clashHint": "Ghostwriter ले अर्को प्रविष्टिले पहिले नै समात्ने वाक्यांशका लागि एउटा शब्द सिक्यो। कुन राख्ने भनी छान्नुहोस्।",

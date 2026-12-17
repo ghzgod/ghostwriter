@@ -44,8 +44,8 @@ interface DropdownProps {
 /** Pop-up button widths: the longest option plus chevron, kept between these. */
 const MIN_WIDTH = 96;
 const MAX_WIDTH = 260;
-/** 8px padding and a 1px border each side, a 4px gap, the 12px chevron, and 1px of rounding room. */
-const CHROME = 8 + 8 + 2 + 4 + 12 + 1;
+/** 8px padding and a 1px border each side, a 4px gap, the 16px chevron, and 1px of rounding room. */
+const CHROME = 8 + 8 + 2 + 4 + 16 + 1;
 
 export const Dropdown: React.FC<DropdownProps> = ({
   options,

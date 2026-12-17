@@ -42,6 +42,8 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
   const { capturing, partial, start, cancel } = useShortcutCapture(
     shortcutId,
     osType,
+    // Only Paste Last can be two quick presses.
+    { doubleTap: shortcutId === "paste_last" },
   );
   const shortcutRef = useRef<HTMLDivElement | null>(null);
 

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Cancel Shortcut",
             "description": "Stops a dictation and throws it away"
+          },
+          "paste_last": {
+            "description": "Pastes your last dictation again. Press the keys twice in a row to make it a double tap",
+            "name": "Paste Last Shortcut"
           }
         },
         "errors": {
-          "set": "Failed to set shortcut: {{error}}"
+          "set": "Failed to set shortcut: {{error}}",
+          "inUse": "{{name}} already uses these keys"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Optional",
-        "sent": "Everything you dictate is sent to this server for Proofreading."
+        "sent": "Everything you dictate is sent to this server for Proofreading.",
+        "fallback": "If it stops answering, a downloaded built-in model takes over until it's back. Ghostwriter checks it every minute."
       },
       "address": "Address",
       "speaks": "API Format",
@@ -1227,6 +1233,8 @@
       "moveTo": "Move To",
       "moveWord": "Move {{word}} to a folder",
       "notInFolder": "Not in a Folder",
+      "addToFolder": "Add to Folder",
+      "addToFolderNamed": "Add to {{name}}",
       "select": "Select",
       "done": "Done",
       "selectWord": "Select {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Always",
       "replaceWhenUnsure": "When Uncertain",
+      "replaceByContext": "By Context",
+      "replaceAlwaysHint": "Every time it's heard",
+      "replaceWhenUnsureHint": "Only when the speech model doubted the words",
+      "replaceByContextHint": "Proofreading decides from the sentence. Without it, only when uncertain",
       "replaceLabel": "When to Replace",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Another entry already catches {{heard}}, so {{word}} wasn't added.",
       "dismiss": "Dismiss",
       "onlyWithLabel": "Only With",
-      "onlyWithPlaceholder": "Only with, like Rover",
+      "onlyWithPlaceholder": "Like Rover",
       "onlyWith": ", only with “{{words}}”",
       "clashTitle": "Which Word Did You Mean?",
       "clashHint": "Ghostwriter learned a word for a phrase another entry already catches. Pick the one to keep.",

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Сочетание для отмены",
             "description": "Сочетание клавиш для отмены текущей записи."
+          },
+          "paste_last": {
+            "description": "Снова вставляет последнюю диктовку. Нажмите клавиши дважды подряд, чтобы сделать двойное нажатие",
+            "name": "Сочетание для вставки последней"
           }
         },
         "errors": {
-          "set": "Не удалось установить ярлык: {{error}}"
+          "set": "Не удалось установить ярлык: {{error}}",
+          "inUse": "Эти клавиши уже заняты: {{name}}"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Сервер",
         "keyPlaceholder": "Необязательно",
-        "sent": "Всё, что вы диктуете, отправляется на этот сервер для Корректура."
+        "sent": "Всё, что вы диктуете, отправляется на этот сервер для Корректура.",
+        "fallback": "Если он перестанет отвечать, скачанная встроенная модель заменит его, пока он не вернётся. Ghostwriter проверяет его каждую минуту."
       },
       "address": "Адрес",
       "speaks": "Формат API",
@@ -1227,6 +1233,8 @@
       "moveTo": "Переместить в",
       "moveWord": "Переместить «{{word}}» в папку",
       "notInFolder": "Вне папки",
+      "addToFolder": "Добавить в папку",
+      "addToFolderNamed": "Добавить в {{name}}",
       "select": "Выбрать",
       "done": "Готово",
       "selectWord": "Выбрать {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Всегда",
       "replaceWhenUnsure": "Когда нет уверенности",
+      "replaceByContext": "По контексту",
+      "replaceAlwaysHint": "Каждый раз, когда слышно",
+      "replaceWhenUnsureHint": "Только когда модель речи сомневалась в словах",
+      "replaceByContextHint": "Корректура решает по предложению. Без неё только при неуверенности",
       "replaceLabel": "Когда заменять",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "Другая запись уже распознаёт {{heard}}, поэтому {{word}} не добавлено.",
       "dismiss": "Отклонить",
       "onlyWithLabel": "Только с",
-      "onlyWithPlaceholder": "Только с, например Rover",
+      "onlyWithPlaceholder": "Например Rover",
       "onlyWith": ", только с “{{words}}”",
       "clashTitle": "Какое слово вы имели в виду?",
       "clashHint": "Ghostwriter выучил слово для фразы, которую другая запись уже распознаёт. Выберите, какое оставить.",

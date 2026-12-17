@@ -39,6 +39,10 @@ pub enum AliasReplace {
     Always,
     /// Only if the speech model doubted what it wrote.
     WhenUnsure,
+    /// Proofreading reads the sentence and decides ("Coast Writer" in a
+    /// sentence about the app, not the comic). Without Proofreading, the same
+    /// as `WhenUnsure`.
+    ByContext,
 }
 
 /// How eagerly the app stops to ask what an uncertain word meant.

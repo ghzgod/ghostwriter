@@ -425,6 +425,9 @@ pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
             .get(&id)
             .cloned()
             .unwrap_or(default_binding);
+        let Some(binding) = super::registrable(&user_settings.bindings, &binding) else {
+            continue;
+        };
 
         if let Err(e) = state.register(&binding) {
             error!(

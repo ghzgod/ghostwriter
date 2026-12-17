@@ -351,10 +351,15 @@
           "cancel": {
             "name": "Genväg för att avbryta",
             "description": "Kortkommandot för att avbryta den aktuella inspelningen."
+          },
+          "paste_last": {
+            "description": "Klistrar in din senaste diktering igen. Tryck på tangenterna två gånger i rad för ett dubbeltryck",
+            "name": "Genväg för att klistra in senaste"
           }
         },
         "errors": {
-          "set": "Misslyckades med att ställa in kortkommando: {{error}}"
+          "set": "Misslyckades med att ställa in kortkommando: {{error}}",
+          "inUse": "{{name}} använder redan de här tangenterna"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "Server",
         "keyPlaceholder": "Valfritt",
-        "sent": "Allt du dikterar skickas till den här servern för Korrektur."
+        "sent": "Allt du dikterar skickas till den här servern för Korrektur.",
+        "fallback": "Om den slutar svara tar en nedladdad inbyggd modell över tills den är tillbaka. Ghostwriter kontrollerar den varje minut."
       },
       "address": "Adress",
       "speaks": "API-format",
@@ -1227,6 +1233,8 @@
       "moveTo": "Flytta till",
       "moveWord": "Flytta {{word}} till en mapp",
       "notInFolder": "Inte i en mapp",
+      "addToFolder": "Lägg till i mapp",
+      "addToFolderNamed": "Lägg till i {{name}}",
       "select": "Markera",
       "done": "Klar",
       "selectWord": "Markera {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "Alltid",
       "replaceWhenUnsure": "När den är osäker",
+      "replaceByContext": "Efter sammanhang",
+      "replaceAlwaysHint": "Varje gång det hörs",
+      "replaceWhenUnsureHint": "Bara när talmodellen tvekade om orden",
+      "replaceByContextHint": "Korrekturen avgör utifrån meningen. Utan den bara vid osäkerhet",
       "replaceLabel": "När ska den ersätta",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "En annan post fångar redan {{heard}}, så {{word}} lades inte till.",
       "dismiss": "Avvisa",
       "onlyWithLabel": "Endast med",
-      "onlyWithPlaceholder": "Endast med, till exempel Rover",
+      "onlyWithPlaceholder": "Till exempel Rover",
       "onlyWith": ", endast med “{{words}}”",
       "clashTitle": "Vilket ord menade du?",
       "clashHint": "Ghostwriter har lärt sig ett ord för en fras som en annan post redan fångar. Välj vilket som ska behållas.",

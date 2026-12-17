@@ -244,10 +244,26 @@ export const formatKeyCombination = (
   osType: OSType,
 ): string => {
   if (!combination) return "";
-  return withoutImpliedFn(combination.split("+"))
+  const { keys, double } = splitDoubleTap(combination);
+  const named = withoutImpliedFn(keys.split("+"))
     .map((p) => formatKeyPart(p, osType))
     .join(" + ");
+  return double ? `${named} ${TWICE_MARK}` : named;
 };
+
+/** Starts a binding pressed twice in a row: "double:option_right". */
+export const DOUBLE_TAP_PREFIX = "double:";
+
+/** Drawn after the keys of a binding pressed twice. */
+export const TWICE_MARK = "×2";
+
+/** A binding's keys, and whether they're pressed twice. */
+export const splitDoubleTap = (
+  binding: string,
+): { keys: string; double: boolean } =>
+  binding.startsWith(DOUBLE_TAP_PREFIX)
+    ? { keys: binding.slice(DOUBLE_TAP_PREFIX.length), double: true }
+    : { keys: binding, double: false };
 
 /**
  * Normalize modifier keys to handle left/right variants
@@ -282,7 +298,7 @@ export const MODIFIERS = [
 
 /** The keys in a binding, or in one still being captured ("option+space"). */
 export const bindingKeys = (binding: string | null | undefined): string[] =>
-  binding ? binding.split("+").filter(Boolean) : [];
+  binding ? splitDoubleTap(binding).keys.split("+").filter(Boolean) : [];
 
 /** Only modifiers are held so far: the binding still needs a key. */
 export const isOnlyModifiers = (keys: string[]): boolean =>
@@ -313,7 +329,7 @@ const PC_KEYCAPS: Record<string, string> = {
 
 /** "option+space" → ["⌥", "Space"] on macOS. */
 export const keycapLabels = (binding: string, osType: OSType): string[] =>
-  withoutImpliedFn(binding.split("+"))
+  withoutImpliedFn(splitDoubleTap(binding).keys.split("+"))
     .map((part) => part.trim())
     .filter(Boolean)
     .map((part) => {
@@ -323,5 +339,9 @@ export const keycapLabels = (binding: string, osType: OSType): string[] =>
     });
 
 /** "⌥ Space" on macOS, "Alt + Space" elsewhere. */
-export const keycapLabel = (binding: string, osType: OSType): string =>
-  keycapLabels(binding, osType).join(osType === "macos" ? " " : " + ");
+export const keycapLabel = (binding: string, osType: OSType): string => {
+  const keys = keycapLabels(binding, osType).join(
+    osType === "macos" ? " " : " + ",
+  );
+  return splitDoubleTap(binding).double ? `${keys} ${TWICE_MARK}` : keys;
+};

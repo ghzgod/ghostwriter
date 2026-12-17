@@ -351,10 +351,15 @@
           "cancel": {
             "name": "キャンセルのショートカット",
             "description": "現在の録音をキャンセルするためのキーボードショートカット。"
+          },
+          "paste_last": {
+            "description": "最新の音声入力をもう一度貼り付けます。キーを続けて2回押すとダブルタップになります",
+            "name": "最新を貼り付けるショートカット"
           }
         },
         "errors": {
-          "set": "ショートカットを設定できませんでした: {{error}}"
+          "set": "ショートカットを設定できませんでした: {{error}}",
+          "inUse": "{{name}}がすでにこのキーを使っています"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "サーバー",
         "keyPlaceholder": "任意",
-        "sent": "音声入力した内容はすべて 校正 のためにこのサーバーに送信されます。"
+        "sent": "音声入力した内容はすべて 校正 のためにこのサーバーに送信されます。",
+        "fallback": "応答しなくなったら、戻るまでダウンロード済みの内蔵モデルが代わりに処理します。Ghostwriter は毎分確認します。"
       },
       "address": "アドレス",
       "speaks": "API 形式",
@@ -1227,6 +1233,8 @@
       "moveTo": "移動先",
       "moveWord": "{{word}}をフォルダに移動",
       "notInFolder": "フォルダに入れない",
+      "addToFolder": "フォルダに追加",
+      "addToFolderNamed": "{{name}} に追加",
       "select": "選択",
       "done": "完了",
       "selectWord": "{{word}}を選択",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "常に",
       "replaceWhenUnsure": "自信がないとき",
+      "replaceByContext": "文脈で判断",
+      "replaceAlwaysHint": "聞こえるたびに",
+      "replaceWhenUnsureHint": "音声モデルが単語に自信がなかったときだけ",
+      "replaceByContextHint": "校正が文から判断します。校正がオフのときは自信がないときだけ",
       "replaceLabel": "置き換えるタイミング",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "別の項目がすでに {{heard}} を拾うため、{{word}} は追加されませんでした。",
       "dismiss": "却下",
       "onlyWithLabel": "この語がある場合のみ",
-      "onlyWithPlaceholder": "この語がある場合のみ（例: Rover）",
+      "onlyWithPlaceholder": "例: Rover",
       "onlyWith": "、「{{words}}」がある場合のみ",
       "clashTitle": "どちらの語ですか？",
       "clashHint": "Ghostwriter が、別の項目がすでに拾っているフレーズに対する語を学習しました。残す方を選んでください。",

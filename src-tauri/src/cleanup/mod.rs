@@ -11,6 +11,7 @@ pub mod native;
 mod prompt_snapshots;
 mod protected_spellings;
 pub mod server;
+mod server_health;
 
 use crate::managers::model::download::{HttpDownloadEvent, HttpDownloadOutcome};
 use crate::managers::model::{DownloadProgress, ModelManager};
@@ -69,13 +70,54 @@ fn protected_words_line(words: &[String]) -> Option<String> {
     Some(format!("Never change these words: {list}"))
 }
 
-/// The prompt with the "Never change these words" line added after it, when
-/// any dictionary word is High priority. Every Ghost Edit path uses this.
-fn with_protected_words(prompt: String, settings: &AppSettings) -> String {
-    match protected_words_line(&settings.protected_words()) {
-        Some(line) => format!("{prompt}\n\n{line}"),
-        None => prompt,
+/// Most by-context entries named to the model.
+const BY_CONTEXT_CAP: usize = 20;
+
+/// The line that hands the by-context dictionary entries to the model:
+/// "\"coast writer\" may be Ghostwriter". The text pipeline leaves these
+/// phrases alone while Proofreading is on, so the model decides from the
+/// sentence. Empty when no entry replaces by context.
+fn by_context_line(settings: &AppSettings) -> Option<String> {
+    let pairs: Vec<String> = settings
+        .effective_dictionary()
+        .aliases
+        .iter()
+        .filter(|alias| alias.replace == Some(crate::settings::AliasReplace::ByContext))
+        .flat_map(|alias| {
+            alias
+                .heard
+                .iter()
+                .map(move |heard| format!("\"{heard}\" may be {}", alias.word))
+        })
+        .take(BY_CONTEXT_CAP)
+        .collect();
+    if pairs.is_empty() {
+        return None;
     }
+    Some(format!(
+        "Possibly misheard, write the word only where the sentence means it: {}",
+        pairs.join("; ")
+    ))
+}
+
+/// The lines every prompt gets from the dictionary: the words never to
+/// change, then the by-context entries.
+fn dictionary_lines(settings: &AppSettings) -> Vec<String> {
+    protected_words_line(&settings.protected_words())
+        .into_iter()
+        .chain(by_context_line(settings))
+        .collect()
+}
+
+/// The prompt with the "Never change these words" line added after it, when
+/// any dictionary word is High priority, and the by-context entries. Every
+/// Ghost Edit path uses this.
+fn with_protected_words(prompt: String, settings: &AppSettings) -> String {
+    let lines = dictionary_lines(settings);
+    if lines.is_empty() {
+        return prompt;
+    }
+    format!("{prompt}\n\n{}", lines.join("\n\n"))
 }
 
 /// The prompt with the High-priority dictionary words (kept exactly as
@@ -297,8 +339,15 @@ impl CleanupManager {
     }
 
     /// Whether the built-in engine should be up now.
+    /// That is when it runs on the built-in model, or on the user's server while
+    /// the server isn't answering.
     fn engine_wanted(&self, settings: &AppSettings) -> Option<&'static CatalogModel> {
-        if !settings.post_process_enabled || settings.cleanup_runs_on != CleanupRunsOn::BuiltIn {
+        let wanted = match settings.cleanup_runs_on {
+            CleanupRunsOn::BuiltIn => true,
+            CleanupRunsOn::OwnServer => server_health::is_down(&settings.cleanup_server_url),
+            CleanupRunsOn::Provider => false,
+        };
+        if !settings.post_process_enabled || !wanted {
             return None;
         }
         if !engine::is_installed(&self.engine_root) {
@@ -668,6 +717,34 @@ async fn clean_on_own_server(settings: &AppSettings, raw: &str) -> Result<String
     .ok_or_else(|| "The server sent no text".to_string())
 }
 
+/// The user's server, or the built-in model when the server isn't answering
+/// and a built-in model is downloaded. A server that fails is skipped until a
+/// check finds it answering again (see [`server_health`]).
+async fn clean_on_own_server_or_builtin(
+    settings: &AppSettings,
+    builtin: Option<&Arc<CleanupManager>>,
+    raw: &str,
+) -> Result<String, String> {
+    let url = settings.cleanup_server_url.trim();
+    let fallback = builtin.filter(|manager| !manager.builtin_not_installed(settings));
+    let Some(manager) = fallback else {
+        return clean_on_own_server(settings, raw).await;
+    };
+    if !server_health::is_down(url) {
+        let attempt = server_health::Attempt::new(url);
+        match clean_on_own_server(settings, raw).await {
+            Ok(text) => {
+                attempt.answered();
+                return Ok(text);
+            }
+            // The attempt marks the server down as it drops.
+            Err(e) => warn!("Proofreading server failed, using the built-in model: {e}"),
+        }
+        drop(attempt);
+    }
+    manager.clean_builtin(settings, raw).await
+}
+
 /// Field name of the structured output JSON schema.
 const TRANSCRIPTION_FIELD: &str = "transcription";
 
@@ -687,10 +764,11 @@ pub(crate) fn extract_structured_text(content: &str) -> String {
 /// The provider's single-prompt text with the protected words line in front,
 /// so it never lands after the transcription the prompt ends with.
 fn provider_user_prompt(prompt: &str, settings: &AppSettings) -> String {
-    match protected_words_line(&settings.protected_words()) {
-        Some(line) => format!("{line}\n\n{prompt}"),
-        None => prompt.to_string(),
+    let lines = dictionary_lines(settings);
+    if lines.is_empty() {
+        return prompt.to_string();
     }
+    format!("{}\n\n{prompt}", lines.join("\n\n"))
 }
 
 /// A provider preset (OpenAI, Anthropic, OpenRouter, ...) or the custom
@@ -773,7 +851,7 @@ pub(crate) async fn run_cleanup(
     raw: &str,
 ) -> Result<String, String> {
     let text = match settings.cleanup_runs_on {
-        CleanupRunsOn::OwnServer => clean_on_own_server(settings, raw).await?,
+        CleanupRunsOn::OwnServer => clean_on_own_server_or_builtin(settings, builtin, raw).await?,
         CleanupRunsOn::Provider => clean_on_provider(settings, raw).await?,
         CleanupRunsOn::BuiltIn => match builtin {
             Some(manager) => manager.clean_builtin(settings, raw).await?,
@@ -839,6 +917,7 @@ pub fn init(app: &AppHandle) {
             app.manage(manager.clone());
             manager.switch_off_if_missing();
             manager.prewarm();
+            server_health::start_checks(app);
         }
         Err(e) => warn!("Cleanup manager unavailable: {e}"),
     }
@@ -982,5 +1061,25 @@ mod tests {
             provider_user_prompt("Tidy: ${output}", &get_default_settings()),
             "Tidy: ${output}"
         );
+    }
+
+    #[test]
+    fn a_by_context_entry_is_handed_to_the_model_to_decide() {
+        use crate::settings::{get_default_settings, AliasReplace, WordAlias};
+        let mut settings = get_default_settings();
+        let alias = |replace| WordAlias {
+            word: "Ghostwriter".into(),
+            heard: vec!["coast writer".into()],
+            replace,
+            only_with: Vec::new(),
+        };
+        settings.word_aliases = vec![alias(Some(AliasReplace::ByContext))];
+        let line = "Possibly misheard, write the word only where the sentence means it: \
+                    \"coast writer\" may be Ghostwriter";
+        assert!(with_personal_spellings("Tidy.".into(), &settings).ends_with(line));
+        assert!(provider_user_prompt("Tidy: ${output}", &settings).starts_with(line));
+        // Any other rule is the text pipeline's alone.
+        settings.word_aliases = vec![alias(Some(AliasReplace::Always))];
+        assert!(by_context_line(&settings).is_none());
     }
 }

@@ -351,10 +351,15 @@
           "cancel": {
             "name": "اختصار الإلغاء",
             "description": ".اختصار لوحة المفاتيح لإلغاء التسجيل الحالي"
+          },
+          "paste_last": {
+            "description": "يلصق آخر إملاء مرة أخرى. اضغط المفاتيح مرتين متتاليتين لجعله نقرة مزدوجة",
+            "name": "اختصار لصق الأخير"
           }
         },
         "errors": {
-          "set": "فشل تعيين الاختصار: {{error}}"
+          "set": "فشل تعيين الاختصار: {{error}}",
+          "inUse": "يستخدم {{name}} هذه المفاتيح بالفعل"
         }
       },
       "language": {
@@ -852,7 +857,8 @@
       "server": {
         "title": "الخادم",
         "keyPlaceholder": "اختياري",
-        "sent": "كل ما تمليه يُرسل إلى هذا الخادم من أجل التدقيق اللغوي."
+        "sent": "كل ما تمليه يُرسل إلى هذا الخادم من أجل التدقيق اللغوي.",
+        "fallback": "إذا توقف عن الرد، يتولى نموذج مدمج تم تنزيله المهمة حتى يعود. يتحقق Ghostwriter منه كل دقيقة."
       },
       "address": "العنوان",
       "speaks": "صيغة API",
@@ -1227,6 +1233,8 @@
       "moveTo": "نقل إلى",
       "moveWord": "نقل {{word}} إلى مجلد",
       "notInFolder": "ليس في مجلد",
+      "addToFolder": "إضافة إلى مجلد",
+      "addToFolderNamed": "إضافة إلى {{name}}",
       "select": "تحديد",
       "done": "تم",
       "selectWord": "تحديد {{word}}",
@@ -1244,8 +1252,15 @@
       "aliasUnsureOne": "Heard as “{{a}}”, replaced when uncertain",
       "aliasUnsureTwo": "Heard as “{{a}}” and “{{b}}”, replaced when uncertain",
       "aliasUnsureMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced when uncertain",
+      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
+      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
+      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
       "replaceAlways": "دائمًا",
       "replaceWhenUnsure": "عند عدم التأكد",
+      "replaceByContext": "حسب السياق",
+      "replaceAlwaysHint": "في كل مرة تُسمع",
+      "replaceWhenUnsureHint": "فقط عندما يشك نموذج الكلام في الكلمات",
+      "replaceByContextHint": "يقرر التدقيق من الجملة. ومن دونه، فقط عند عدم التأكد",
       "replaceLabel": "متى يتم الاستبدال",
       "fixed_one": ", fixed once",
       "fixed_other": ", fixed {{count}} times",
@@ -1272,7 +1287,7 @@
       "suggestedClash": "إدخال آخر يلتقط {{heard}} بالفعل، لذا لم تُضف {{word}}.",
       "dismiss": "تجاهل",
       "onlyWithLabel": "فقط مع",
-      "onlyWithPlaceholder": "فقط مع، مثل Rover",
+      "onlyWithPlaceholder": "مثل Rover",
       "onlyWith": "، فقط مع “{{words}}”",
       "clashTitle": "أي كلمة قصدت؟",
       "clashHint": "تعلّم Ghostwriter كلمة لعبارة يلتقطها إدخال آخر بالفعل. اختر الكلمة التي تريد الاحتفاظ بها.",
