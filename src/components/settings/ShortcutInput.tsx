@@ -20,7 +20,6 @@ import { usePressAway } from "../../hooks/usePressAway";
 const MIN_WIDTH = 120;
 
 interface ShortcutInputProps {
-  descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
   shortcutId: string;
   disabled?: boolean;
@@ -31,7 +30,6 @@ interface ShortcutInputProps {
  * Escape is recorded like any key (Cancel's default is Escape).
  */
 export const ShortcutInput: React.FC<ShortcutInputProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
   shortcutId,
   disabled = false,
@@ -95,7 +93,6 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
       <SettingContainer
         title={t("settings.general.shortcut.title")}
         description={t("settings.general.shortcut.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         control="free"
       >
@@ -122,7 +119,6 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
     <SettingContainer
       title={translatedName}
       description={translatedDescription}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       disabled={disabled}
       layout="horizontal"

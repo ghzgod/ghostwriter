@@ -15,15 +15,15 @@ export const AppearanceSettings: React.FC = () => {
   return (
     <SettingsPage title={t("sidebar.appearance")}>
       <SettingsGroup title={t("settings.appearance.ghostBar")}>
-        <ShowOverlay descriptionMode="tooltip" grouped={true} />
+        <ShowOverlay grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.dictionary.askTitle")}>
-        <UnsureCardPosition descriptionMode="inline" grouped={true} />
+        <UnsureCardPosition grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.advanced.groups.app")}>
-        <ThemeSelector descriptionMode="tooltip" grouped={true} />
-        <AppIconColor descriptionMode="tooltip" grouped={true} />
-        <ShowTrayIcon descriptionMode="tooltip" grouped={true} />
+        <ThemeSelector grouped={true} />
+        <AppIconColor grouped={true} />
+        <ShowTrayIcon grouped={true} />
       </SettingsGroup>
       <RestoreDefaults />
     </SettingsPage>

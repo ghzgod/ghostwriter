@@ -42,21 +42,15 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
   return (
     <SettingsPage title={t("settings.general.title")}>
       <SettingsGroup title={t("settings.general.shortcutsHeading")}>
-        <ShortcutInput
-          shortcutId="transcribe"
-          grouped={true}
-          descriptionMode="inline"
-        />
-        <ShortcutActivationSetting descriptionMode="tooltip" grouped={true} />
+        <ShortcutInput shortcutId="transcribe" grouped={true} />
+        <ShortcutActivationSetting grouped={true} />
         {/* Cancel shortcut remains hidden on Linux because of dynamic shortcut instability. */}
         {!isLinux && <ShortcutInput shortcutId="cancel" grouped={true} />}
         <ShortcutInput shortcutId="paste_last" grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.general.speech")}>
-        <PreferredLanguages descriptionMode="tooltip" grouped={true} />
-        {speaksChinese && (
-          <ChineseScriptSetting descriptionMode="tooltip" grouped={true} />
-        )}
+        <PreferredLanguages grouped={true} />
+        {speaksChinese && <ChineseScriptSetting grouped={true} />}
         <ModelSettingsCard />
         <button
           type="button"
@@ -79,23 +73,23 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <PowerSavingSetting grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.sound.soundsTitle")}>
-        <SoundPicker descriptionMode="tooltip" grouped={true} />
+        <SoundPicker grouped={true} />
         {audioFeedbackEnabled && (
           <>
             <VolumeSlider />
-            <OutputDeviceSelector descriptionMode="tooltip" grouped={true} />
+            <OutputDeviceSelector grouped={true} />
           </>
         )}
       </SettingsGroup>
       <SettingsGroup title={t("settings.advanced.groups.app")}>
-        <AutostartToggle descriptionMode="tooltip" grouped={true} />
-        <CloseWindowAction descriptionMode="tooltip" grouped={true} />
-        <AppLanguageSelector descriptionMode="tooltip" grouped={true} />
-        <UpdateChecksMode descriptionMode="tooltip" grouped={true} />
-        <ShowWhatsNewOnUpdate descriptionMode="tooltip" grouped={true} />
+        <AutostartToggle grouped={true} />
+        <CloseWindowAction grouped={true} />
+        <AppLanguageSelector grouped={true} />
+        <UpdateChecksMode grouped={true} />
+        <ShowWhatsNewOnUpdate grouped={true} />
       </SettingsGroup>
       <MoreOptions pageId="general">
-        <HoldThreshold descriptionMode="inline" grouped={true} />
+        <HoldThreshold grouped={true} />
       </MoreOptions>
       <RestoreDefaults />
     </SettingsPage>

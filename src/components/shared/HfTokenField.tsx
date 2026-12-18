@@ -211,15 +211,15 @@ export const HfTokenField: React.FC<HfTokenFieldProps> = ({
   if (row)
     return (
       <div
-        className={`flex min-h-11 items-center gap-3 px-4 py-2 ${className}`}
+        className={`group/row flex min-h-11 items-center gap-3 px-4 py-2 ${className}`}
       >
         {lead}
         <div className={`min-w-0 flex-1 ${lead ? "-ms-1" : ""}`}>
-          <div>
-            <h3 className="inline text-sm font-normal">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <h3 className="min-w-0 text-sm font-normal">
               {t("hfToken.rowLabel")}
             </h3>
-            <span className="ms-1.5 inline-flex align-middle">
+            <span className="inline-flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
               <InfoTooltip text={t("hfToken.description")} />
             </span>
           </div>

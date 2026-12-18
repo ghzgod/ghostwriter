@@ -29,7 +29,6 @@ export const ServerGroup: React.FC = () => {
         <SettingContainer
           title={t("settings.cleanup.address")}
           description=""
-          descriptionMode="inline"
           grouped
           control="free"
         >
@@ -45,7 +44,6 @@ export const ServerGroup: React.FC = () => {
         <SettingContainer
           title={t("settings.cleanup.apiKey")}
           description=""
-          descriptionMode="inline"
           grouped
           control="free"
         >

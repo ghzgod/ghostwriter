@@ -52,7 +52,6 @@ export const HistoryRetention: React.FC<HistoryRetentionProps> = React.memo(
         title={t("settings.debug.historyRetention.title")}
         // What starring does is told on each star's hover, not here.
         description=""
-        descriptionMode="inline"
         grouped={grouped}
       >
         <Dropdown

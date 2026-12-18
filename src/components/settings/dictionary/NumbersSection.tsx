@@ -328,7 +328,6 @@ export const NumbersSection: React.FC = () => {
         <SettingContainer
           title={t("settings.dictionary.numbers.enabled")}
           description={t("settings.dictionary.numbers.enabledHint")}
-          descriptionMode="inline"
           grouped
           settingKeys={["number_format.enabled"]}
           control="free"
@@ -347,7 +346,6 @@ export const NumbersSection: React.FC = () => {
             <SettingContainer
               title={t("settings.dictionary.numbers.spellOutUpTo")}
               description={t("settings.dictionary.numbers.spellOutUpToHint")}
-              descriptionMode="inline"
               grouped
               settingKeys={["number_format.spell_out_up_to"]}
             >
@@ -362,7 +360,6 @@ export const NumbersSection: React.FC = () => {
             <SettingContainer
               title={t("settings.dictionary.numbers.numberStyle")}
               description={t("settings.dictionary.numbers.numberStyleHint")}
-              descriptionMode="inline"
               grouped
               settingKeys={["number_format.style"]}
             >
@@ -375,7 +372,6 @@ export const NumbersSection: React.FC = () => {
             <SettingContainer
               title={t("settings.dictionary.numbers.times")}
               description={t("settings.dictionary.numbers.timesHint")}
-              descriptionMode="inline"
               grouped
               settingKeys={["number_format.times", "number_format.clock"]}
             >
@@ -394,7 +390,6 @@ export const NumbersSection: React.FC = () => {
             <SettingContainer
               title={t("settings.dictionary.numbers.phoneNumbers")}
               description={t("settings.dictionary.numbers.phoneNumbersHint")}
-              descriptionMode="inline"
               grouped
               settingKeys={[
                 "number_format.phone_numbers",
@@ -421,7 +416,6 @@ export const NumbersSection: React.FC = () => {
             <SettingContainer
               title={t("settings.dictionary.numbers.largeNumbers")}
               description={t("settings.dictionary.numbers.largeNumbersHint")}
-              descriptionMode="inline"
               grouped
               settingKeys={["number_format.round_large"]}
             >
@@ -441,7 +435,6 @@ export const NumbersSection: React.FC = () => {
                 key={key}
                 title={t(`settings.dictionary.numbers.${name}`)}
                 description={t(`settings.dictionary.numbers.${name}Hint`)}
-                descriptionMode="inline"
                 grouped
                 settingKeys={[`number_format.${key}`]}
                 control="free"

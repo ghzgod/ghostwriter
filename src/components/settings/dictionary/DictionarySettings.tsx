@@ -100,7 +100,7 @@ import {
 } from "./dictionaryModel";
 import { FolderIconPicker } from "./FolderIconPicker";
 import { NumbersSection } from "./NumbersSection";
-import { PriorityBars } from "./PriorityBars";
+import { PriorityMarks } from "./PriorityMarks";
 import { PunctuationSection } from "./PunctuationSection";
 import { noteClass } from "./sectionStyles";
 
@@ -212,17 +212,20 @@ const WordFields: React.FC<FieldsProps> = ({
   };
   // Reads left to right as a correction: what the model writes, then the word
   // it becomes. The mistake side is optional, so a lone word still adds.
-  const labelClass = "flex min-w-0 flex-1 flex-col gap-1";
-  const captionClass = "text-xs text-text2";
+  // A two-row grid: the captions on the first row, and the fields, the arrow
+  // and the buttons on the second, all centered on one line. Each label is
+  // `contents`, so its caption and field are grid items of their own.
+  const captionClass = "row-start-1 text-xs text-text2";
+  const fieldClass = "row-start-2 min-w-0 w-full";
   const fields = (
     <>
-      <label className={labelClass}>
-        <span className={captionClass}>
+      <label className="contents">
+        <span className={`${captionClass} col-start-1`}>
           {t("settings.dictionary.heardLabel")}
         </span>
         <Input
           type="text"
-          className="min-w-0 w-full"
+          className={`${fieldClass} col-start-1`}
           value={heard}
           onChange={(e) => onHeard(e.target.value)}
           onKeyDown={onKeyDown}
@@ -230,16 +233,16 @@ const WordFields: React.FC<FieldsProps> = ({
         />
       </label>
       <ArrowRight
-        className="mb-1.5 size-4 flex-none text-text2 rtl:rotate-180"
+        className="col-start-2 row-start-2 size-4 text-text2 rtl:rotate-180"
         aria-hidden="true"
       />
-      <label className={labelClass}>
-        <span className={captionClass}>
+      <label className="contents">
+        <span className={`${captionClass} col-start-3`}>
           {t("settings.dictionary.wordLabel")}
         </span>
         <Input
           type="text"
-          className="min-w-0 w-full"
+          className={`${fieldClass} col-start-3`}
           value={word}
           autoFocus={autoFocus}
           maxLength={MAX_WORD_LENGTH}
@@ -264,11 +267,16 @@ const WordFields: React.FC<FieldsProps> = ({
       )}
     </div>
   );
+  const grid = "grid grid-rows-[auto_auto] items-center gap-x-2 gap-y-1";
   if (stacked)
     return (
       <div>
         <div className="flex flex-col gap-2 px-4 py-2">
-          <div className="flex items-end gap-2">{fields}</div>
+          <div
+            className={`${grid} grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]`}
+          >
+            {fields}
+          </div>
           <div className="flex min-h-6 items-center gap-2">
             {extra}
             <span className="flex-1" />
@@ -280,10 +288,14 @@ const WordFields: React.FC<FieldsProps> = ({
     );
   return (
     <div>
-      <div className="flex min-h-11 items-end gap-2 px-4 py-2">
+      <div
+        className={`${grid} grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] min-h-11 px-4 py-2`}
+      >
         {fields}
-        {extra}
-        {children}
+        <div className="col-start-4 row-start-2 flex items-center gap-2">
+          {extra}
+          {children}
+        </div>
       </div>
       {refusal}
     </div>
@@ -453,7 +465,7 @@ const WordRow: React.FC<{
       />
       <Dropdown
         className="me-2"
-        icon={<PriorityBars level={entry.priority} />}
+        icon={<PriorityMarks level={entry.priority} />}
         ariaLabel={t("settings.dictionary.priorityOf", {
           word: entry.word,
           priority: t(
@@ -668,7 +680,7 @@ const FolderHeader: React.FC<{
           onClick={(e) => e.stopPropagation()}
         >
           <Dropdown
-            icon={<PriorityBars level={folder.priority ?? "medium"} />}
+            icon={<PriorityMarks level={folder.priority ?? "medium"} />}
             ariaLabel={t("settings.dictionary.folderPriority", {
               name: folder.name,
             })}
@@ -1498,7 +1510,7 @@ export const DictionarySettings: React.FC = () => {
               >
                 {folders.length > 0 && (
                   <Dropdown
-                    className="mb-0.5 shrink-0"
+                    className="shrink-0"
                     icon={
                       <FolderInput
                         size={16}
@@ -1948,7 +1960,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["close_match_mode"]}
                 title={t("settings.dictionary.closeMatch")}
                 description={t("settings.dictionary.closeMatchHint")}
-                descriptionMode="inline"
                 grouped
               >
                 <Dropdown
@@ -1966,7 +1977,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["names_by_context"]}
                 title={t("settings.dictionary.namesByContext")}
                 description={t("settings.dictionary.namesByContextHint")}
-                descriptionMode="inline"
                 grouped
                 control="free"
               >
@@ -1982,7 +1992,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["mark_replaced_words"]}
                 title={t("settings.dictionary.markReplaced")}
                 description={t("settings.dictionary.markReplacedHint")}
-                descriptionMode="inline"
                 grouped
                 control="free"
               >
@@ -1999,7 +2008,6 @@ export const DictionarySettings: React.FC = () => {
                   settingKeys={["learn_from_edits"]}
                   title={t("settings.dictionary.learnEdits")}
                   description={t("settings.dictionary.learnEditsHint")}
-                  descriptionMode="inline"
                   grouped
                   control="free"
                 >
@@ -2015,8 +2023,8 @@ export const DictionarySettings: React.FC = () => {
             </SettingsGroup>
 
             <SettingsGroup title={t("settings.dictionary.cleanupTitle")}>
-              <FillerWordRemoval descriptionMode="inline" grouped={true} />
-              <RestartRemoval descriptionMode="inline" grouped={true} />
+              <FillerWordRemoval grouped={true} />
+              <RestartRemoval grouped={true} />
             </SettingsGroup>
 
             <SettingsGroup title={t("settings.dictionary.askTitle")}>
@@ -2024,7 +2032,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["ask_when_unsure"]}
                 title={t("settings.dictionary.askToggle")}
                 description={t("settings.dictionary.askToggleHint")}
-                descriptionMode="inline"
                 grouped
                 control="free"
               >
@@ -2040,7 +2047,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["ask_sensitivity"]}
                 title={t("settings.dictionary.askHowOften")}
                 description={t("settings.dictionary.askHowOftenHint")}
-                descriptionMode="inline"
                 grouped
                 disabled={!askEnabled}
               >
@@ -2060,7 +2066,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["unsure_answer_secs"]}
                 title={t("settings.dictionary.askAnswerTime")}
                 description={t("settings.dictionary.askAnswerTimeHint")}
-                descriptionMode="inline"
                 grouped
                 disabled={!askEnabled}
               >
@@ -2077,7 +2082,6 @@ export const DictionarySettings: React.FC = () => {
                 settingKeys={["unsure_card_limit_secs"]}
                 title={t("settings.dictionary.askCardLimit")}
                 description={t("settings.dictionary.askCardLimitHint")}
-                descriptionMode="inline"
                 grouped
                 disabled={!askEnabled}
               >
@@ -2145,10 +2149,7 @@ export const DictionarySettings: React.FC = () => {
             )}
 
             <MoreOptions pageId="dictionary">
-              <WordCorrectionThreshold
-                descriptionMode="inline"
-                grouped={true}
-              />
+              <WordCorrectionThreshold grouped={true} />
             </MoreOptions>
           </>
         )}

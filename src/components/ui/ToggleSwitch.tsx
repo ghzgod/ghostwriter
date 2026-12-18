@@ -10,7 +10,6 @@ interface ToggleSwitchProps {
   isUpdating?: boolean;
   label: string;
   description: string;
-  descriptionMode?: "inline" | "tooltip";
   grouped?: boolean;
   tooltipPosition?: "top" | "bottom";
   settingKeys?: readonly SettingPath[];
@@ -23,7 +22,6 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   isUpdating = false,
   label,
   description,
-  descriptionMode = "tooltip",
   grouped = false,
   tooltipPosition = "top",
   settingKeys,
@@ -32,7 +30,6 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
     <SettingContainer
       title={label}
       description={description}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       disabled={disabled}
       tooltipPosition={tooltipPosition}

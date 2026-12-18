@@ -5,7 +5,7 @@ import { ToggleSwitch } from "../ui/ToggleSwitch";
 import { useSettings } from "../../hooks/useSettings";
 
 export const ClipboardHandlingSetting: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
@@ -24,7 +24,6 @@ export const ClipboardHandlingSetting: React.FC<SettingRowProps> = React.memo(
         isUpdating={isUpdating("clipboard_handling")}
         label={t("settings.general.keepClipboardCopy.label")}
         description={t("settings.general.keepClipboardCopy.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       />
     );

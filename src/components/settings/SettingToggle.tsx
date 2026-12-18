@@ -26,7 +26,6 @@ export const SettingToggle: React.FC<SettingToggleProps> = React.memo(
     descKey,
     fallback = false,
     tooltipPosition,
-    descriptionMode = "tooltip",
     grouped = false,
   }) => {
     const { t } = useTranslation();
@@ -39,7 +38,6 @@ export const SettingToggle: React.FC<SettingToggleProps> = React.memo(
         isUpdating={isUpdating(settingKey)}
         label={t(labelKey)}
         description={t(descKey)}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition={tooltipPosition}
         settingKeys={[settingKey]}

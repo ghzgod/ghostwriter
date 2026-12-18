@@ -96,13 +96,11 @@ export const PostProcessingSettings: React.FC = () => {
           isUpdating={isUpdating("post_process_enabled")}
           label={t("settings.cleanup.enable.label")}
           description={t("settings.cleanup.enable.description")}
-          descriptionMode="inline"
         />
         <SettingContainer
           settingKeys={["cleanup_runs_on"]}
           title={t("settings.cleanup.runsOn.label")}
           description=""
-          descriptionMode="inline"
           grouped
           disabled={!enabled}
         >
@@ -125,7 +123,6 @@ export const PostProcessingSettings: React.FC = () => {
             settingKeys={["cleanup_power"]}
             title={t("settings.cleanup.power.label")}
             description={t("settings.cleanup.power.description")}
-            descriptionMode="tooltip"
             grouped
             disabled={!enabled}
           >

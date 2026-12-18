@@ -77,7 +77,6 @@ export const KeyboardDiagnostic: React.FC = () => {
       <SettingContainer
         title={t("settings.debug.keyboardDiagnostic.title")}
         description={t("settings.debug.keyboardDiagnostic.description")}
-        descriptionMode="inline"
         grouped={true}
       >
         <Button

@@ -23,7 +23,7 @@ export const MicrophoneDropdown: React.FC<{
 };
 
 export const MicrophoneSelector: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
 
     return (
@@ -31,7 +31,6 @@ export const MicrophoneSelector: React.FC<SettingRowProps> = React.memo(
         settingKeys={["selected_microphone"]}
         title={t("settings.sound.microphone.input")}
         description={t("settings.sound.microphone.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <MicrophoneDropdown />

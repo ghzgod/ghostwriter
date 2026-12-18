@@ -22,7 +22,6 @@ export const VolumeSlider: React.FC<{ disabled?: boolean }> = ({
       max={1}
       label={t("settings.sound.volume.title")}
       description={t("settings.sound.volume.description")}
-      descriptionMode="tooltip"
       grouped
       showValue={false}
       formatValue={(value) => `${Math.round(value * 100)}%`}
