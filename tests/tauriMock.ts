@@ -203,7 +203,25 @@ export interface TauriMockOptions {
   /** Merged over `DEFAULT_SETTINGS` for `get_app_settings`. */
   settings?: Record<string, unknown>;
   platform?: string;
+  /**
+   * Every default differs from the setting, so every row counts as changed
+   * and shows its Reset button.
+   */
+  everyRowChanged?: boolean;
 }
+
+/** A value of the same shape that differs from `v` everywhere. */
+const unlike = (v: unknown): unknown => {
+  if (typeof v === "boolean") return !v;
+  if (typeof v === "number") return v + 1;
+  if (typeof v === "string") return `${v}~`;
+  if (Array.isArray(v)) return [...v, "~"];
+  if (v && typeof v === "object")
+    return Object.fromEntries(
+      Object.entries(v).map(([k, x]) => [k, unlike(x)]),
+    );
+  return "~";
+};
 
 /** Install before `page.goto`. */
 export async function installTauriMock(
@@ -219,6 +237,10 @@ export async function installTauriMock(
     table.get_app_settings = merged;
     table.get_default_settings = merged;
   }
+  if (options.everyRowChanged)
+    table.get_default_settings = unlike(
+      table.get_app_settings ?? DEFAULT_SETTINGS,
+    );
   const platform = options.platform ?? "linux";
 
   await page.addInitScript(

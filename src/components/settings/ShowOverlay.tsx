@@ -7,7 +7,7 @@ import { useSettings } from "../../hooks/useSettings";
 import { commands, type OverlayPosition, type OverlayStyle } from "@/bindings";
 
 export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
     const [notchAvailable, setNotchAvailable] = useState(false);
@@ -80,7 +80,6 @@ export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
           settingKeys={["overlay_style"]}
           title={t("settings.advanced.overlay.style.title")}
           description={t("settings.advanced.overlay.style.description")}
-          descriptionMode={descriptionMode}
           grouped={grouped}
         >
           <Dropdown
@@ -98,7 +97,6 @@ export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
             settingKeys={["overlay_position"]}
             title={t("settings.advanced.overlay.position.title")}
             description={t("settings.advanced.overlay.position.description")}
-            descriptionMode={descriptionMode}
             grouped={grouped}
           >
             <Dropdown
@@ -113,10 +111,7 @@ export const ShowOverlay: React.FC<SettingRowProps> = React.memo(
         )}
 
         {selectedStyle !== "none" && selectedPosition !== "notch" && (
-          <GhostBarAppearance
-            descriptionMode={descriptionMode}
-            grouped={grouped}
-          />
+          <GhostBarAppearance grouped={grouped} />
         )}
       </>
     );

@@ -9,7 +9,7 @@ import { useSettings } from "../../hooks/useSettings";
  * switch sets `start_hidden` to the same value.
  */
 export const AutostartToggle: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
@@ -24,7 +24,6 @@ export const AutostartToggle: React.FC<SettingRowProps> = React.memo(
         isUpdating={isUpdating("autostart_enabled")}
         label={t("settings.advanced.autostart.label")}
         description={t("settings.advanced.autostart.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       />
     );

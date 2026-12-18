@@ -6,7 +6,7 @@ import { useSettings } from "../../hooks/useSettings";
 import type { RestartRemoval as RestartRemovalValue } from "@/bindings";
 
 export const RestartRemoval: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
@@ -30,7 +30,6 @@ export const RestartRemoval: React.FC<SettingRowProps> = React.memo(
         settingKeys={["restart_removal"]}
         title={t("settings.advanced.restartRemoval.title")}
         description={t("settings.advanced.restartRemoval.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition="bottom"
       >

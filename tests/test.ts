@@ -1,4 +1,9 @@
-import { test as base, expect } from "@playwright/test";
+import {
+  test as base,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import { misfitButtons } from "./buttonFit";
 import {
   pushedShifts,
@@ -8,6 +13,16 @@ import {
 
 export { expect };
 export type { Locator, Page } from "@playwright/test";
+
+/** Presses a settings row's info button and returns the tooltip it shows. */
+export async function rowInfo(page: Page, title: string): Promise<Locator> {
+  const row = page.locator("div.group\\/row", {
+    has: page.getByRole("heading", { name: title, exact: true }),
+  });
+  await row.hover();
+  await row.getByRole("button", { name: "More information" }).click();
+  return page.getByRole("tooltip");
+}
 
 /** The Ghost Bar grows with the words on purpose, so it is not watched. */
 const UNWATCHED = ["/src/overlay/"];

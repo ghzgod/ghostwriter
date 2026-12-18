@@ -6,7 +6,6 @@ import { useSettings } from "../../../hooks/useSettings";
 import { useOsType } from "../../../hooks/useOsType";
 
 export const ReliablePasteToggle: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -26,7 +25,6 @@ export const ReliablePasteToggle: React.FC<SettingRowProps> = ({
       isUpdating={isUpdating("reliable_paste")}
       label={t("settings.debug.reliablePaste.title")}
       description={t("settings.debug.reliablePaste.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
     />
   );

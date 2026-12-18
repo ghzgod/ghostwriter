@@ -1,4 +1,4 @@
-import { test, expect } from "./test";
+import { test, expect, rowInfo } from "./test";
 import { installTauriMock, tauriCalls } from "./tauriMock";
 
 test("Dynamic Wait renders under the time limit and saves", async ({
@@ -15,9 +15,9 @@ test("Dynamic Wait renders under the time limit and saves", async ({
 
   const row = page.getByText("Dynamic Wait", { exact: true });
   await expect(row).toBeVisible();
-  await expect(
-    page.getByText("Allows up to twice the Maximum Wait while the CPU is busy"),
-  ).toBeVisible();
+  await expect(await rowInfo(page, "Dynamic Wait")).toContainText(
+    "Allows up to twice the Maximum Wait while the CPU is busy",
+  );
   // It sits directly under Maximum Wait.
   const [wait, dyn] = await Promise.all([
     page.getByText("Maximum Wait", { exact: true }).boundingBox(),

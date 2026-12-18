@@ -28,9 +28,8 @@
   --light-control: #ffffff;
   --light-control-shadow:
     0 0 0 0.5px rgba(0, 0, 0, 0.2), 0 0.5px 1.5px rgba(0, 0, 0, 0.16);
-  /* Keycaps: a grey key face with a darker edge below it. */
+  /* Keycaps: a flat grey key face. */
   --light-key: #e8e8ed;
-  --light-key-edge: #b9b9c0;
   /* Text fields: the native look, white with a hairline and a faint inset. */
   --light-field: #ffffff;
   --light-field-border: rgba(0, 0, 0, 0.18);
@@ -72,7 +71,6 @@
   --dark-control-shadow:
     0 0 0 0.5px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.08);
   --dark-key: #545458;
-  --dark-key-edge: #2a2a2d;
   --dark-field: rgba(255, 255, 255, 0.05);
   --dark-field-border: rgba(255, 255, 255, 0.14);
   --dark-field-shadow: 0 0 #0000;
@@ -124,7 +122,6 @@
   --control: var(--light-control);
   --control-shadow: var(--light-control-shadow);
   --key: var(--light-key);
-  --key-edge: var(--light-key-edge);
   --field: var(--light-field);
   --field-border: var(--light-field-border);
   --field-shadow: var(--light-field-shadow);
@@ -158,7 +155,6 @@
     --control: var(--dark-control);
     --control-shadow: var(--dark-control-shadow);
     --key: var(--dark-key);
-    --key-edge: var(--dark-key-edge);
     --field: var(--dark-field);
     --field-border: var(--dark-field-border);
     --field-shadow: var(--dark-field-shadow);
@@ -202,7 +198,6 @@
   --control: var(--light-control);
   --control-shadow: var(--light-control-shadow);
   --key: var(--light-key);
-  --key-edge: var(--light-key-edge);
   --field: var(--light-field);
   --field-border: var(--light-field-border);
   --field-shadow: var(--light-field-shadow);
@@ -235,7 +230,6 @@
   --control: var(--dark-control);
   --control-shadow: var(--dark-control-shadow);
   --key: var(--dark-key);
-  --key-edge: var(--dark-key-edge);
   --field: var(--dark-field);
   --field-border: var(--dark-field-border);
   --field-shadow: var(--dark-field-shadow);

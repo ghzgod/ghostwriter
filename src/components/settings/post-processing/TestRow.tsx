@@ -93,7 +93,6 @@ export const TestRow: React.FC<{ disabled: boolean }> = ({ disabled }) => {
       <SettingContainer
         title={t("settings.cleanup.test.label")}
         description={t("settings.cleanup.test.description")}
-        descriptionMode="inline"
         grouped
         disabled={disabled}
         control="free"

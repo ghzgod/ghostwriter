@@ -58,7 +58,6 @@ export const AppDataDirectory: React.FC<AppDataDirectoryProps> = ({
       description={
         appDirPath || t("settings.about.appDataDirectory.description")
       }
-      descriptionMode="inline"
       grouped={grouped}
     >
       <PathDisplay

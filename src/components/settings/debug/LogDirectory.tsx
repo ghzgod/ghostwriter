@@ -25,7 +25,6 @@ export const LogDirectory: React.FC<LogDirectoryProps> = ({
     <SettingContainer
       title={t("settings.debug.logDirectory.title")}
       description={t("settings.debug.logDirectory.description")}
-      descriptionMode="inline"
       grouped={grouped}
     >
       <PathDisplay

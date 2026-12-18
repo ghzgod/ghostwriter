@@ -9,7 +9,6 @@ import { useSettings } from "../../hooks/useSettings";
 
 /** Where the Uncertain Words question card appears, with a button to see it. */
 export const UnsureCardPosition: React.FC<SettingRowProps> = ({
-  descriptionMode = "inline",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -36,7 +35,6 @@ export const UnsureCardPosition: React.FC<SettingRowProps> = ({
       settingKeys={["unsure_card_position"]}
       title={t("settings.dictionary.askCardPosition")}
       description={t("settings.dictionary.askCardPositionHint")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       control="free"
     >

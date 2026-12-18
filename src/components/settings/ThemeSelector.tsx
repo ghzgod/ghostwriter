@@ -7,7 +7,7 @@ import { applyTheme, THEME_OPTIONS } from "@/lib/utils/theme";
 import type { Theme } from "@/bindings";
 
 export const ThemeSelector: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { settings, updateSetting } = useSettings();
 
@@ -29,7 +29,6 @@ export const ThemeSelector: React.FC<SettingRowProps> = React.memo(
         settingKeys={["theme"]}
         title={t("theme.title")}
         description={t("theme.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       >
         <Dropdown

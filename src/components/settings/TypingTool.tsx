@@ -8,7 +8,7 @@ import { commands } from "@/bindings";
 import type { TypingTool } from "@/bindings";
 
 export const TypingToolSetting: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
     const osType = useOsType();
@@ -52,7 +52,6 @@ export const TypingToolSetting: React.FC<SettingRowProps> = React.memo(
         settingKeys={["typing_tool"]}
         title={t("settings.advanced.typingTool.title")}
         description={t("settings.advanced.typingTool.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         tooltipPosition="bottom"
       >

@@ -19,7 +19,6 @@ const KEYBOARD_IMPLEMENTATIONS = [
 ];
 
 export const KeyboardImplementationSelector: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -61,7 +60,6 @@ export const KeyboardImplementationSelector: React.FC<SettingRowProps> = ({
     <SettingContainer
       title={t("settings.debug.keyboardImplementation.title")}
       description={t("settings.debug.keyboardImplementation.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       layout="horizontal"
     >

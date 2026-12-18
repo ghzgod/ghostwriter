@@ -6,7 +6,7 @@ import { useSettings } from "../../hooks/useSettings";
 import { useOsType } from "../../hooks/useOsType";
 
 export const AirPodsMode: React.FC<SettingRowProps> = React.memo(
-  ({ descriptionMode = "tooltip", grouped = false }) => {
+  ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
     const osType = useOsType();
@@ -25,7 +25,6 @@ export const AirPodsMode: React.FC<SettingRowProps> = React.memo(
         isUpdating={isUpdating("airpods_mode")}
         label={t("settings.advanced.airpodsMode.label")}
         description={t("settings.advanced.airpodsMode.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       />
     );

@@ -3,10 +3,20 @@ import { installTauriMock } from "./tauriMock";
 import { installModelApp } from "./modelFixtures";
 
 /**
- * Layout checks over rendered geometry: repeated rows must line their text up
- * in columns, and no text may be clipped or overlap its siblings. Every
- * sidebar section runs at two widths in both color schemes, and every
- * Dropdown plus the language picker is opened and checked too.
+ * Layout checks over rendered geometry, as general rules rather than one per
+ * screen:
+ * - repeated rows line their text up in columns;
+ * - no text is clipped, overlaps its siblings or runs off its container;
+ * - every icon shares a vertical center with a neighbor on its line (a field,
+ *   a button, another icon or the text beside it);
+ * - no button or icon covers text it doesn't hold;
+ * - a settings row explains itself only behind its info button, never in a
+ *   caption under the title;
+ * - nothing outside a pop-up draws a drop shadow;
+ * - a More Options disclosure holds at least two rows.
+ * Every sidebar section and tab runs at two widths in both color schemes with
+ * every row changed, so each Reset button shows, and every Dropdown plus the
+ * language picker is opened and checked too.
  */
 
 // The window's smallest allowed size (MAIN_WINDOW_MIN_SIZE in utils.rs) and a
@@ -26,7 +36,16 @@ const SCHEMES = ["light", "dark"] as const;
 const KNOWN_ISSUES: { section: string; match: string; why: string }[] = [];
 
 interface Finding {
-  kind: "column" | "clipped" | "overlap" | "offscreen";
+  kind:
+    | "column"
+    | "clipped"
+    | "overlap"
+    | "offscreen"
+    | "off-center"
+    | "covers-text"
+    | "caption"
+    | "drop-shadow"
+    | "lone-option";
   where: string;
   detail: string;
 }
@@ -242,6 +261,189 @@ function scanLayout(): Finding[] {
       detail: `${d} ("${el.textContent?.trim().slice(0, 30)}")`,
     });
   }
+
+  // Pop-ups (menus, tooltips, dialogs) float over the page on their own layer.
+  const floating = (el: Element) => {
+    for (let c: Element | null = el; c; c = c.parentElement) {
+      const cs = getComputedStyle(c);
+      if (cs.position === "fixed") return true;
+      if (cs.position === "absolute" && cs.zIndex !== "auto") return true;
+      if (/^(menu|listbox|dialog|tooltip)$/.test(c.getAttribute("role") ?? ""))
+        return true;
+    }
+    return false;
+  };
+  const center = (r: DOMRect) => r.top + r.height / 2;
+  const short = (el: Element) =>
+    (
+      el.getAttribute("aria-label") ??
+      el.closest("[aria-label]")?.getAttribute("aria-label") ??
+      el.textContent ??
+      ""
+    )
+      .trim()
+      .slice(0, 30);
+
+  /** Each rendered line of every visible text node, with its element. */
+  const lines: { el: Element; rect: DOMRect }[] = [];
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    const el = n.parentElement;
+    if (!el || !n.textContent?.trim() || !visible(el)) continue;
+    if (el.closest("script, style, title, option")) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    for (const r of Array.from(range.getClientRects()))
+      if (r.width > 1 && r.height > 1) lines.push({ el, rect: r });
+  }
+
+  // 5. Icons centered on their line. An icon passes when its vertical center
+  // matches a neighbor beside it: the nearest field, button, icon or text
+  // line on its left or right that shares its height band.
+  const CONTROL =
+    "input, select, textarea, button, [role=switch], [role=checkbox], [role=slider], [role=button]";
+  const iconOnly = (b: Element) =>
+    !(b.textContent ?? "").trim() && b.querySelector("svg, img");
+  const icons = Array.from(
+    document.querySelectorAll<SVGSVGElement>("body svg"),
+  ).filter((svg) => {
+    if (!visible(svg) || floating(svg)) return false;
+    if (svg.parentElement?.closest("svg")) return false;
+    const r = svg.getBoundingClientRect();
+    if (r.width < 8 || r.height < 8 || r.height > 40) return false;
+    // An icon inside a labeled button is part of that button's line.
+    const host = svg.closest(CONTROL);
+    return !host || iconOnly(host);
+  });
+  const boxes: { el: Element; rect: DOMRect }[] = [
+    ...Array.from(document.querySelectorAll(CONTROL))
+      .filter((e) => visible(e) && !floating(e))
+      .map((e) => ({ el: e, rect: e.getBoundingClientRect() })),
+    ...icons.map((e) => ({
+      el: e as Element,
+      rect: e.getBoundingClientRect(),
+    })),
+    ...lines.filter((l) => !floating(l.el)),
+  ];
+  for (const svg of icons) {
+    const host = svg.closest(CONTROL) ?? svg;
+    const r = svg.getBoundingClientRect();
+    const near = (side: "left" | "right") => {
+      let best: { el: Element; rect: DOMRect; gap: number } | null = null;
+      for (const b of boxes) {
+        if (b.el === host || host.contains(b.el) || b.el.contains(host))
+          continue;
+        const gap =
+          side === "left" ? r.left - b.rect.right : b.rect.left - r.right;
+        if (gap < -0.5 || gap > 24) continue;
+        const band =
+          Math.min(r.bottom, b.rect.bottom) - Math.max(r.top, b.rect.top);
+        if (band < Math.min(r.height, b.rect.height) * 0.5) continue;
+        if (!best || gap < best.gap) best = { ...b, gap };
+      }
+      return best;
+    };
+    const neighbors = [near("left"), near("right")].filter(
+      (n): n is { el: Element; rect: DOMRect; gap: number } => n !== null,
+    );
+    if (!neighbors.length) continue;
+    const offsets = neighbors.map((n) => center(r) - center(n.rect));
+    if (offsets.some((o) => Math.abs(o) <= 1.5)) continue;
+    findings.push({
+      kind: "off-center",
+      where: label(host),
+      detail: `icon "${short(host)}" is ${offsets
+        .map((o, k) => `${o.toFixed(1)}px off "${short(neighbors[k].el)}"`)
+        .join(" and ")}`,
+    });
+  }
+
+  // 6. A button or icon never covers text it doesn't hold.
+  const covering = [
+    ...Array.from(document.querySelectorAll(CONTROL)),
+    ...icons,
+  ].filter((e) => visible(e) && !floating(e));
+  for (const c of covering) {
+    const r = c.getBoundingClientRect();
+    for (const l of lines) {
+      if (c.contains(l.el) || l.el.contains(c) || floating(l.el)) continue;
+      const ox =
+        Math.min(r.right, l.rect.right) - Math.max(r.left, l.rect.left);
+      const oy =
+        Math.min(r.bottom, l.rect.bottom) - Math.max(r.top, l.rect.top);
+      if (ox > 1 && oy > 1)
+        findings.push({
+          kind: "covers-text",
+          where: label(c),
+          detail: `"${short(c)}" covers "${l.el.textContent?.trim().slice(0, 24)}" by ${ox.toFixed(1)}x${oy.toFixed(1)}px`,
+        });
+    }
+  }
+
+  // 7. A settings row's explanation lives behind its info button: the title
+  // column holds the title and at most a live status line.
+  for (const row of Array.from(
+    document.querySelectorAll('[class~="group/row"]'),
+  )) {
+    if (!visible(row)) continue;
+    // The title column is the row's child that holds its title.
+    let titleCol: Element | null = row.querySelector("h3");
+    while (titleCol && titleCol.parentElement !== row)
+      titleCol = titleCol.parentElement;
+    if (!titleCol) continue;
+    for (const l of lines) {
+      if (!titleCol.contains(l.el)) continue;
+      if (l.el.closest("h3, [role=status], [role=alert], button, label"))
+        continue;
+      if (l.el.closest(CONTROL)) continue;
+      findings.push({
+        kind: "caption",
+        where: label(row),
+        detail: `"${row.querySelector("h3")?.textContent?.trim().slice(0, 24)}" explains itself under its title ("${l.el.textContent?.trim().slice(0, 30)}"); put it in the info button`,
+      });
+      break;
+    }
+  }
+
+  // 8. Flat controls: only a pop-up may cast a shadow below itself.
+  for (const el of Array.from(document.querySelectorAll("body *"))) {
+    if (!visible(el) || floating(el)) continue;
+    const shadow = getComputedStyle(el).boxShadow;
+    if (!shadow || shadow === "none") continue;
+    for (const part of shadow.split(/,(?![^(]*\))/)) {
+      if (/inset/.test(part)) continue;
+      const px = (
+        part.replace(/rgba?\([^)]*\)|#[0-9a-f]+/gi, "").match(/-?[\d.]+px/g) ??
+        []
+      ).map(parseFloat);
+      const [, y = 0, blur = 0] = px;
+      // A faint hairline (the grouped-list edge) is a border, not a shadow.
+      const alpha = Number(part.match(/rgba\([^)]*,\s*([\d.]+)\)/)?.[1] ?? 1);
+      if (alpha >= 0.08 && y >= 1 && blur <= y * 2)
+        findings.push({
+          kind: "drop-shadow",
+          where: label(el),
+          detail: `"${short(el)}" draws a drop shadow (${part.trim()})`,
+        });
+    }
+  }
+
+  // 9. A More Options disclosure is worth its click only over two rows or more.
+  for (const b of Array.from(
+    document.querySelectorAll("button[aria-controls][aria-expanded]"),
+  )) {
+    if (!visible(b) || !/^More Options$/.test(b.textContent?.trim() ?? ""))
+      continue;
+    const panel = document.getElementById(b.getAttribute("aria-controls")!);
+    const rows = panel?.querySelectorAll('[class~="group/row"]').length ?? 0;
+    if (rows < 2)
+      findings.push({
+        kind: "lone-option",
+        where: label(b),
+        detail: `More Options hides ${rows} row; show it instead`,
+      });
+  }
+
   return findings;
 }
 
@@ -257,7 +459,7 @@ const SETTINGS = { post_process_enabled: true, debug_mode: true };
 
 async function open(page: Page, width: number, height: number) {
   await page.setViewportSize({ width, height });
-  await installTauriMock(page, { settings: SETTINGS });
+  await installTauriMock(page, { settings: SETTINGS, everyRowChanged: true });
   await page.goto("/");
   await page.locator("p[title]").first().waitFor();
 }
@@ -553,4 +755,63 @@ test("a menu opened from a button half under the window's bottom bar stays open"
     await page.keyboard.press("Escape");
     await expect(page.locator(menu)).toHaveCount(0);
   }
+});
+
+test("each layout rule flags its fault", async ({ page }) => {
+  await open(page, 1280, 800);
+  const scan = async () =>
+    (await page.evaluate(scanLayout)).map((f) => `${f.kind}: ${f.detail}`);
+
+  await page.locator('p[title="General"]').first().click();
+  await page.waitForTimeout(150);
+  expect(await scan()).toEqual([]);
+
+  // A caption under a title, an icon dropped 3px, a hard drop shadow, and a
+  // Reset button pushed onto the next row's title.
+  await page.evaluate(() => {
+    const rows = Array.from(document.querySelectorAll('[class~="group/row"]'));
+    const withReset = rows.find((r) =>
+      r.querySelector('button[aria-label^="Reset"]'),
+    )!;
+    const title = withReset.querySelector("h3")!;
+    const caption = document.createElement("p");
+    caption.textContent = "Explains the setting under its title";
+    title.parentElement!.after(caption);
+    const info = rows
+      .map((r) => r.querySelector('button[aria-label="More information"]'))
+      .find(Boolean) as HTMLElement;
+    info.style.transform = "translateY(3px)";
+    const target = rows[rows.indexOf(withReset) + 1].querySelector("h3")!;
+    const reset = withReset.querySelector(
+      'button[aria-label^="Reset"]',
+    ) as HTMLElement;
+    const a = reset.getBoundingClientRect();
+    const b = target.getBoundingClientRect();
+    reset.style.transform = `translate(${b.left - a.left}px, ${b.top - a.top}px)`;
+    const push = document.querySelector("button") as HTMLElement;
+    push.style.boxShadow = "0 2px 0 rgb(0, 0, 0)";
+  });
+  const kinds = new Set((await scan()).map((f) => f.split(":")[0]));
+  expect([...kinds].sort()).toEqual(
+    expect.arrayContaining([
+      "caption",
+      "covers-text",
+      "drop-shadow",
+      "off-center",
+    ]),
+  );
+
+  // A More Options disclosure left with one row.
+  await page.reload();
+  await page.locator('p[title="Typing"]').first().click();
+  await page.waitForTimeout(150);
+  await page.evaluate(() => {
+    const more = Array.from(document.querySelectorAll("button")).find(
+      (b) => b.textContent?.trim() === "More Options",
+    )!;
+    const panel = document.getElementById(more.getAttribute("aria-controls")!)!;
+    const rows = panel.querySelectorAll('[class~="group/row"]');
+    rows.forEach((r, i) => i > 0 && r.remove());
+  });
+  expect((await scan()).map((f) => f.split(":")[0])).toContain("lone-option");
 });

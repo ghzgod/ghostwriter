@@ -11,10 +11,7 @@ import type { SoundTheme } from "@/bindings";
 const OFF = "off";
 
 /** Start and stop sounds: a sound pack, or Off, and Play to hear it. */
-export const SoundPicker: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
-  grouped = false,
-}) => {
+export const SoundPicker: React.FC<SettingRowProps> = ({ grouped = false }) => {
   const { t } = useTranslation();
   const { getSetting, updateSetting, isUpdating } = useSettings();
   const playTestSound = useSettingsStore((state) => state.playTestSound);
@@ -65,7 +62,6 @@ export const SoundPicker: React.FC<SettingRowProps> = ({
       settingKeys={["sound_theme", "audio_feedback"]}
       title={t("settings.sound.audioFeedback.label")}
       description={t("settings.sound.audioFeedback.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
       layout="horizontal"
       control="free"

@@ -11,7 +11,6 @@ const MAX_TIMEOUT_SECS = 300;
 
 /** What to do with a dictation that never hears speech. */
 export const SilenceSettings: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -41,7 +40,6 @@ export const SilenceSettings: React.FC<SettingRowProps> = ({
         labelKey="settings.advanced.silence.cancelWhenNothingHeard.label"
         descKey="settings.advanced.silence.cancelWhenNothingHeard.description"
         fallback={true}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       />
       <SettingToggle
@@ -49,7 +47,6 @@ export const SilenceSettings: React.FC<SettingRowProps> = ({
         labelKey="settings.advanced.silence.stopWhenSilent.label"
         descKey="settings.advanced.silence.stopWhenSilent.description"
         fallback={true}
-        descriptionMode={descriptionMode}
         grouped={grouped}
       />
       {enabled && (
@@ -63,7 +60,6 @@ export const SilenceSettings: React.FC<SettingRowProps> = ({
           step={5}
           label={t("settings.advanced.silence.timeout.label")}
           description={t("settings.advanced.silence.timeout.description")}
-          descriptionMode={descriptionMode}
           grouped={grouped}
           settingKeys={["silence_timeout_secs"]}
           valueWidth={84}

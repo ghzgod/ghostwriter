@@ -18,7 +18,6 @@ const PRESETS = [
 
 /** The color of Ghostwriter's icon in the app, and in the Dock on macOS. */
 export const AppIconColor: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -44,7 +43,6 @@ export const AppIconColor: React.FC<SettingRowProps> = ({
       settingKeys={["app_icon_color"]}
       title={t("settings.general.appIcon.title")}
       description={description}
-      descriptionMode={descriptionMode}
       grouped={grouped}
     >
       <ColorSwatchPicker

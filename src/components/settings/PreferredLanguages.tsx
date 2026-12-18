@@ -225,7 +225,6 @@ export const LanguageMenu: React.FC<{
  * open the menu that adds and removes.
  */
 export const PreferredLanguages: React.FC<SettingRowProps> = ({
-  descriptionMode = "tooltip",
   grouped = false,
 }) => {
   const { t, i18n } = useTranslation();
@@ -314,7 +313,6 @@ export const PreferredLanguages: React.FC<SettingRowProps> = ({
       <SettingContainer
         title={t("settings.general.preferredLanguages.title")}
         description={t("settings.general.preferredLanguages.description")}
-        descriptionMode={descriptionMode}
         grouped={grouped}
         grow
       >

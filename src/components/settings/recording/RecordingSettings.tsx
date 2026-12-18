@@ -21,20 +21,20 @@ export const RecordingSettings: React.FC = () => {
   return (
     <SettingsPage title={t("sidebar.recording")}>
       <SettingsGroup title={t("settings.sound.microphone.title")}>
-        <MicrophoneSelector descriptionMode="tooltip" grouped={true} />
-        <ChannelSelector descriptionMode="tooltip" grouped={true} />
-        <ClamshellMicrophoneSelector descriptionMode="tooltip" grouped={true} />
-        <AlwaysOnMicrophone descriptionMode="inline" grouped={true} />
-        <MuteWhileRecording descriptionMode="tooltip" grouped={true} />
-        <PauseMediaWhileRecording descriptionMode="tooltip" grouped={true} />
+        <MicrophoneSelector grouped={true} />
+        <ChannelSelector grouped={true} />
+        <ClamshellMicrophoneSelector grouped={true} />
+        <AlwaysOnMicrophone grouped={true} />
+        <MuteWhileRecording grouped={true} />
+        <PauseMediaWhileRecording grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.recording.listening")}>
-        <VoiceActivityDetection descriptionMode="inline" grouped={true} />
-        <SilenceSettings descriptionMode="inline" grouped={true} />
-        <LongFormChunking descriptionMode="inline" grouped={true} />
+        <VoiceActivityDetection grouped={true} />
+        <SilenceSettings grouped={true} />
+        <LongFormChunking grouped={true} />
       </SettingsGroup>
       <MoreOptions pageId="recording">
-        <RecordingBuffer descriptionMode="inline" grouped={true} />
+        <RecordingBuffer grouped={true} />
       </MoreOptions>
       <RestoreDefaults />
     </SettingsPage>

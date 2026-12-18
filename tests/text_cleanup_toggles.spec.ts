@@ -1,4 +1,4 @@
-import { test, expect, type Page } from "./test";
+import { test, expect, rowInfo, type Page } from "./test";
 import { installTauriMock, tauriCalls } from "./tauriMock";
 
 const open = async (
@@ -25,11 +25,9 @@ test.describe("Quote what people say", () => {
     await open(page, {}, "Punctuation");
     const quote = page.getByRole("checkbox", { name: "Quote what people say" });
     await expect(quote).toBeChecked();
-    await expect(
-      page.getByText(
-        "Puts quote marks around words you repeat from someone, like: and say, “Hey, can I have some money?”",
-      ),
-    ).toBeVisible();
+    await expect(await rowInfo(page, "Quote what people say")).toHaveText(
+      "Puts quote marks around words you repeat from someone, like: and say, “Hey, can I have some money?”",
+    );
 
     const say = await page.getByText("Say punctuation").boundingBox();
     const title = await page
@@ -63,11 +61,9 @@ test.describe("Choose names by context", () => {
       name: "Choose names by context",
     });
     await expect(names).toBeChecked();
-    await expect(
-      page.getByText(
-        "When one of your names sounds like an everyday word, like Will and will, the words around it decide which one is written",
-      ),
-    ).toBeVisible();
+    await expect(await rowInfo(page, "Choose names by context")).toHaveText(
+      "When one of your names sounds like an everyday word, like Will and will, the words around it decide which one is written",
+    );
 
     const close = await page
       .getByText("Fix Close Matches", { exact: true })

@@ -27,27 +27,17 @@ export const DebugSettings: React.FC<DebugSettingsProps> = ({
   return (
     <SettingsPage title={t("settings.debug.title")}>
       <SettingsGroup title={t("settings.debug.groups.onboarding")}>
-        <WhatsNewPreview descriptionMode="tooltip" grouped={true} />
-        <OnboardingPreview
-          onPreview={onPreviewOnboarding}
-          descriptionMode="tooltip"
-          grouped={true}
-        />
-        <DebugRun
-          run="onboardingRun"
-          onRun={onRunOnboarding}
-          descriptionMode="tooltip"
-          grouped={true}
-        />
+        <WhatsNewPreview grouped={true} />
+        <OnboardingPreview onPreview={onPreviewOnboarding} grouped={true} />
+        <DebugRun run="onboardingRun" onRun={onRunOnboarding} grouped={true} />
         <DebugRun
           run="modelMigration"
           onRun={onRunModelMigration}
-          descriptionMode="inline"
           grouped={true}
         />
       </SettingsGroup>
       <SettingsGroup title={t("settings.debug.groups.recording")}>
-        <LanguageDetectionWindow descriptionMode="inline" grouped={true} />
+        <LanguageDetectionWindow grouped={true} />
       </SettingsGroup>
       {osType === "macos" && (
         <SettingsGroup title={t("settings.debug.groups.keyboard")}>
@@ -56,7 +46,7 @@ export const DebugSettings: React.FC<DebugSettingsProps> = ({
       )}
       <SettingsGroup title={t("settings.debug.groups.logs")}>
         <LogLevelSelector grouped={true} />
-        <LiveLogViewer descriptionMode="tooltip" grouped={true} />
+        <LiveLogViewer grouped={true} />
       </SettingsGroup>
     </SettingsPage>
   );

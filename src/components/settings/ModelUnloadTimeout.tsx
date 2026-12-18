@@ -6,7 +6,6 @@ import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 
 export const ModelUnloadTimeoutSetting: React.FC<SettingRowProps> = ({
-  descriptionMode = "inline",
   grouped = false,
 }) => {
   const { t } = useTranslation();
@@ -80,7 +79,6 @@ export const ModelUnloadTimeoutSetting: React.FC<SettingRowProps> = ({
       settingKeys={["model_unload_timeout"]}
       title={t("settings.advanced.modelUnload.title")}
       description={t("settings.advanced.modelUnload.description")}
-      descriptionMode={descriptionMode}
       grouped={grouped}
     >
       <Dropdown
