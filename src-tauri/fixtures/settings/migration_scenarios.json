@@ -21,6 +21,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -263,6 +270,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -504,6 +518,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -1244,6 +1265,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -1485,6 +1513,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -2182,6 +2217,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -2423,6 +2465,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -2666,6 +2715,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -2908,6 +2964,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -2959,30 +3022,30 @@
       "mute_while_recording": false,
       "names_by_context": true,
       "number_format": {
+        "clock": "twenty_four",
         "enabled": true,
+        "keep_as_words": [
+          "twenty questions"
+        ],
         "money": true,
         "ordinals": true,
         "percent": true,
         "phone_numbers": true,
-        "round_large": true,
-        "times": true,
-        "years": true,
-        "spell_out_up_to": 10,
-        "style": "dot_comma",
-        "clock": "twenty_four",
         "phone_style": "dot",
-        "keep_as_words": [
-          "twenty questions"
-        ],
         "removed_phrases": [
           "nine to five"
         ],
+        "round_large": true,
         "rules": [
           {
             "said": "nine one one",
             "typed": "911"
           }
-        ]
+        ],
+        "spell_out_up_to": 10,
+        "style": "dot_comma",
+        "times": true,
+        "years": true
       },
       "onboarding_completed": false,
       "overlay_color": "#1c1c1e",
@@ -3159,6 +3222,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -3210,21 +3280,21 @@
       "mute_while_recording": false,
       "names_by_context": true,
       "number_format": {
+        "clock": "twelve",
         "enabled": true,
+        "keep_as_words": [],
         "money": false,
         "ordinals": true,
         "percent": true,
         "phone_numbers": true,
+        "phone_style": "dash",
+        "removed_phrases": [],
         "round_large": true,
-        "times": true,
-        "years": true,
+        "rules": [],
         "spell_out_up_to": 0,
         "style": "plain",
-        "clock": "twelve",
-        "phone_style": "dash",
-        "keep_as_words": [],
-        "removed_phrases": [],
-        "rules": []
+        "times": true,
+        "years": true
       },
       "onboarding_completed": false,
       "overlay_color": "#1c1c1e",
@@ -3401,6 +3471,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -3452,21 +3529,21 @@
       "mute_while_recording": false,
       "names_by_context": true,
       "number_format": {
+        "clock": "twelve",
         "enabled": true,
+        "keep_as_words": [],
         "money": true,
         "ordinals": true,
         "percent": true,
         "phone_numbers": true,
+        "phone_style": "dash",
+        "removed_phrases": [],
         "round_large": true,
-        "times": true,
-        "years": true,
+        "rules": [],
         "spell_out_up_to": 9,
         "style": "language",
-        "clock": "twelve",
-        "phone_style": "dash",
-        "keep_as_words": [],
-        "removed_phrases": [],
-        "rules": []
+        "times": true,
+        "years": true
       },
       "onboarding_completed": false,
       "overlay_color": "#1c1c1e",
@@ -4263,6 +4340,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -4504,6 +4588,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -4973,6 +5064,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -5897,6 +5995,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -6138,6 +6243,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -6381,6 +6493,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -6559,6 +6678,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -6741,6 +6867,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -6921,6 +7054,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -7103,6 +7243,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -7284,6 +7431,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -7458,6 +7612,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
@@ -10226,6 +10387,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -10632,6 +10800,13 @@
           "id": "cancel",
           "name": "Cancel"
         },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
+        },
         "transcribe": {
           "current_binding": "option_left",
           "default_binding": "option_left",
@@ -10873,6 +11048,13 @@
           "description": "Cancels the current recording.",
           "id": "cancel",
           "name": "Cancel"
+        },
+        "paste_last": {
+          "current_binding": "",
+          "default_binding": "",
+          "description": "Pastes your last dictation again.",
+          "id": "paste_last",
+          "name": "Paste Last"
         },
         "transcribe": {
           "current_binding": "option_left",
