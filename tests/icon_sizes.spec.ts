@@ -104,6 +104,18 @@ test("icons are one size on every settings page", async ({ page }) => {
       await scan(`${label} / ${tab}`);
     }
   }
+  // Dialogs: the Patterns editor, with a word chip and a try-it result.
+  await page.locator('p[title="Dictionary"]').first().click();
+  await page.getByRole("tab", { name: "Patterns", exact: true }).click();
+  await page.getByRole("button", { name: "Edit Email Address" }).click();
+  const words = page
+    .getByRole("dialog")
+    .getByRole("textbox", { name: "Only When I Mention" });
+  await words.fill("email");
+  await words.press("Enter");
+  await scan("Dictionary / Patterns / edit dialog");
+  await page.keyboard.press("Escape");
+
   expect(checked).toBeGreaterThan(5);
   expect([...problems], [...problems].join("\n")).toEqual([]);
 });

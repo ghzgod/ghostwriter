@@ -20,12 +20,13 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::audio_toolkit::clean_custom_marks;
+use crate::audio_toolkit::{clean_custom_marks, clean_spoken_patterns};
 use crate::settings::{
     self, get_settings, AutoSubmitKey, BlockedSwap, ChineseScript, ClipboardHandling,
     CloseMatchMode, CustomMark, KeyboardImplementation, LLMPrompt, LanguageDetectionMode,
-    NumberFormat, OverlayPosition, OverlayStyle, PasteMethod, RestartRemoval, ShortcutActivation,
-    ShortcutBinding, SoundTheme, Theme, TypingTool, VadBackend, WordAlias,
+    NumberFormat, OverlayPosition, OverlayStyle, PasteMethod, PatternTest, RestartRemoval,
+    ShortcutActivation, ShortcutBinding, SoundTheme, SpokenPattern, Theme, TypingTool, VadBackend,
+    WordAlias,
 };
 use crate::tray;
 
@@ -1353,6 +1354,31 @@ pub fn update_custom_marks(app: AppHandle, marks: Vec<CustomMark>) -> Result<(),
     Ok(())
 }
 
+/// Replaces the person's spoken patterns. Patterns with a problem are kept so
+/// the settings page can show them; the engine skips them.
+#[tauri::command]
+#[specta::specta]
+pub fn update_spoken_patterns(app: AppHandle, patterns: Vec<SpokenPattern>) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.spoken_patterns = clean_spoken_patterns(patterns);
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Tries one pattern on a sample, enabled or not.
+#[tauri::command]
+#[specta::specta]
+pub fn test_spoken_pattern(pattern: SpokenPattern, sample: String) -> PatternTest {
+    crate::audio_toolkit::test_spoken_pattern(&pattern, &sample)
+}
+
+/// The example patterns a new install starts with.
+#[tauri::command]
+#[specta::specta]
+pub fn spoken_pattern_examples() -> Vec<SpokenPattern> {
+    settings::default_spoken_patterns()
+}
+
 /// Sets whether spoken punctuation names are typed as marks.
 #[tauri::command]
 #[specta::specta]
@@ -1369,6 +1395,16 @@ pub fn change_spoken_punctuation_setting(app: AppHandle, enabled: bool) -> Resul
 pub fn change_quote_direct_speech_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.quote_direct_speech = enabled;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// Sets whether English dictation is written in American spelling.
+#[tauri::command]
+#[specta::specta]
+pub fn change_american_spelling_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.american_spelling = enabled;
     settings::write_settings(&app, settings);
     Ok(())
 }

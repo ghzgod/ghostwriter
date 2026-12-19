@@ -277,29 +277,29 @@
   "the party is on December thirty first at nine pm"  {otherwise}
   "the party is on December 31st at 9 PM"  {0,10,11,16,32,33,34,35,36,37,38,39}
 == 94 [email] "send it to jane dot doe at example dot org"
-  "send it to jane dot doe at example dot org"  {all}
+  "send it to jane.doe@example.org"  {all}
 == 95 [email] "my address is support at example dot com"
-  "my address is support at example dot com"  {all}
+  "my address is support at example.com"  {all}
 == 96 [email] "write to info at mail dot example dot net"
-  "write to info at mail dot example dot net"  {all}
+  "write to info at mail.example.net"  {all}
 == 97 [email] "contact bob underscore smith at example dot org"
-  "contact bob underscore smith at example dot org"  {all}
+  "contact bob_smith@example.org"  {all}
 == 98 [email] "the email is first dot last at example dot com"
-  "the email is first dot last at example dot com"  {otherwise}
-  "the Email is first dot last at example dot com" +[close:"email">"Email"]  {22,25,37}
+  "the email is first.last@example.com"  {otherwise}
+  "the Email is first.last@example.com" +[close:"email">"Email"]  {22,25,37}
 == 99 [email] "please copy sales at example dot org on the thread"
-  "please copy sales at example dot org on the thread"  {all}
+  "please copy sales at example.org on the thread"  {all}
 == 100 [url] "go to www dot example dot com slash docs"
-  "go to www dot example dot com slash docs"  {all}
+  "go to www.example.com slash docs"  {all}
 == 101 [url] "the link is https colon slash slash example dot org slash page"
-  "the link is https colon slash slash example dot org slash page"  {otherwise}
-  "the link is https: slash slash example dot org slash page"  {0,16,18,22,32,33,34,35,36,37,38,39}
+  "the link is https colon slash slash example.org slash page"  {otherwise}
+  "the link is https: slash slash example.org slash page"  {0,16,18,22,32,33,34,35,36,37,38,39}
 == 102 [url] "visit docs dot example dot io for the guide"
-  "visit docs dot example dot io for the guide"  {all}
+  "visit docs.example.io for the guide"  {all}
 == 103 [url] "the endpoint is api dot example dot com slash v2 slash users"
-  "the endpoint is api dot example dot com slash v2 slash users"  {all}
+  "the endpoint is api.example.com slash v2 slash users"  {all}
 == 104 [url] "the repo lives at git dot example dot org slash team slash project"
-  "the repo lives at git dot example dot org slash team slash project"  {all}
+  "the repo lives at git.example.org slash team slash project"  {all}
 == 105 [url] "check https://example.org/path?query=1&page=2 for details"
   "check https://example.org/path?query=1&page=2 for details"  {all}
 == 106 [url] "download it from http://example.com/files/app.tar.gz"

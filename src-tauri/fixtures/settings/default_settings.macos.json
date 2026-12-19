@@ -1,6 +1,7 @@
 {
   "airpods_mode": false,
   "always_on_microphone": false,
+  "american_spelling": true,
   "app_icon_color": "#2c2c2e",
   "app_language": "<locale>",
   "append_trailing_space": true,
@@ -224,6 +225,127 @@
   "silence_timeout_secs": 60,
   "sound_theme": "marimba",
   "spoken_languages": [],
+  "spoken_patterns": [
+    {
+      "enabled": true,
+      "is_regex": false,
+      "lowercase": true,
+      "name": "Email Address",
+      "only_when": [],
+      "parts": [
+        {
+          "kind": "name",
+          "slot": "name",
+          "words": []
+        },
+        {
+          "kind": "web_address",
+          "slot": "site",
+          "words": []
+        }
+      ],
+      "said": "{name} at {site}",
+      "spoken_symbols": true,
+      "typed": "{name}@{site}"
+    },
+    {
+      "enabled": true,
+      "is_regex": false,
+      "lowercase": true,
+      "name": "Web Address",
+      "only_when": [],
+      "parts": [
+        {
+          "kind": "web_address",
+          "slot": "site",
+          "words": []
+        }
+      ],
+      "said": "{site}",
+      "spoken_symbols": true,
+      "typed": "{site}"
+    },
+    {
+      "enabled": true,
+      "is_regex": false,
+      "lowercase": false,
+      "name": "Mention",
+      "only_when": [],
+      "parts": [
+        {
+          "kind": "name",
+          "slot": "handle",
+          "words": []
+        }
+      ],
+      "said": "at sign {handle}",
+      "spoken_symbols": true,
+      "typed": "@{handle}"
+    },
+    {
+      "enabled": false,
+      "is_regex": false,
+      "lowercase": false,
+      "name": "File Name",
+      "only_when": [],
+      "parts": [
+        {
+          "kind": "one_word",
+          "slot": "file",
+          "words": []
+        },
+        {
+          "kind": "one_of",
+          "slot": "kind",
+          "words": [
+            "md",
+            "txt",
+            "pdf",
+            "json",
+            "csv",
+            "py",
+            "rs",
+            "js",
+            "ts",
+            "html",
+            "css",
+            "doc",
+            "docx",
+            "xls",
+            "xlsx",
+            "png",
+            "jpg",
+            "zip"
+          ]
+        }
+      ],
+      "said": "{file} dot {kind}",
+      "spoken_symbols": false,
+      "typed": "{file}.{kind}"
+    },
+    {
+      "enabled": false,
+      "is_regex": false,
+      "lowercase": false,
+      "name": "Version Number",
+      "only_when": [],
+      "parts": [
+        {
+          "kind": "number",
+          "slot": "major",
+          "words": []
+        },
+        {
+          "kind": "number",
+          "slot": "minor",
+          "words": []
+        }
+      ],
+      "said": "version {major} point {minor}",
+      "spoken_symbols": false,
+      "typed": "v{major}.{minor}"
+    }
+  ],
   "spoken_punctuation": true,
   "start_hidden": false,
   "suggested_swaps": [],

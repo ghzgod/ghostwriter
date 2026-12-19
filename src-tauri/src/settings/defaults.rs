@@ -2,6 +2,7 @@
 //! A key missing from a stored file takes the value returned here.
 
 use super::{
+    dictionary::{PartKind, PatternPart, SpokenPattern},
     interface::{LogLevel, OverlayPosition, OverlayStyle, SoundTheme, Theme},
     output::TypingTool,
     retention::HistoryRetention,
@@ -174,4 +175,93 @@ where
             "transcribe GPU device must be a string, integer, or null",
         )),
     }
+}
+
+fn part(slot: &str, kind: PartKind) -> PatternPart {
+    PatternPart {
+        slot: slot.into(),
+        kind,
+        words: Vec::new(),
+    }
+}
+
+/// The example patterns a new install starts with.
+pub(super) fn spoken_patterns() -> Vec<SpokenPattern> {
+    let rule = |name: &str, said: &str, typed: &str, parts: Vec<PatternPart>| SpokenPattern {
+        name: name.into(),
+        enabled: true,
+        said: said.into(),
+        typed: typed.into(),
+        parts,
+        spoken_symbols: false,
+        lowercase: false,
+        only_when: Vec::new(),
+        is_regex: false,
+    };
+    let file_kinds = [
+        "md", "txt", "pdf", "json", "csv", "py", "rs", "js", "ts", "html", "css", "doc", "docx",
+        "xls", "xlsx", "png", "jpg", "zip",
+    ];
+    vec![
+        SpokenPattern {
+            spoken_symbols: true,
+            lowercase: true,
+            ..rule(
+                "Email Address",
+                "{name} at {site}",
+                "{name}@{site}",
+                vec![
+                    part("name", PartKind::Name),
+                    part("site", PartKind::WebAddress),
+                ],
+            )
+        },
+        SpokenPattern {
+            spoken_symbols: true,
+            lowercase: true,
+            ..rule(
+                "Web Address",
+                "{site}",
+                "{site}",
+                vec![part("site", PartKind::WebAddress)],
+            )
+        },
+        SpokenPattern {
+            spoken_symbols: true,
+            ..rule(
+                "Mention",
+                "at sign {handle}",
+                "@{handle}",
+                vec![part("handle", PartKind::Name)],
+            )
+        },
+        SpokenPattern {
+            enabled: false,
+            ..rule(
+                "File Name",
+                "{file} dot {kind}",
+                "{file}.{kind}",
+                vec![
+                    part("file", PartKind::OneWord),
+                    PatternPart {
+                        slot: "kind".into(),
+                        kind: PartKind::OneOf,
+                        words: file_kinds.iter().map(|w| w.to_string()).collect(),
+                    },
+                ],
+            )
+        },
+        SpokenPattern {
+            enabled: false,
+            ..rule(
+                "Version Number",
+                "version {major} point {minor}",
+                "v{major}.{minor}",
+                vec![
+                    part("major", PartKind::Number),
+                    part("minor", PartKind::Number),
+                ],
+            )
+        },
+    ]
 }
