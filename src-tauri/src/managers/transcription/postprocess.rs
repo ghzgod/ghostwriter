@@ -9,9 +9,9 @@ use super::outcome::panic_payload_message;
 use crate::audio_toolkit::{
     americanize_spelling, apply_close_matches, apply_names_by_context, apply_spoken_marks,
     apply_spoken_patterns, apply_term_spelling, apply_word_aliases, detect_output_language,
-    format_numbers, normalize_transcription_output, quote_direct_speech, remove_filler_words,
-    remove_restarts, split_merged_words, unsure_word_flags, OutputLanguageEvidence, WordChange,
-    WordConfidence,
+    format_numbers, normalize_transcription_output, quote_direct_speech, quote_given_names,
+    remove_filler_words, remove_restarts, split_merged_words, unsure_word_flags,
+    OutputLanguageEvidence, WordChange, WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::settings::{
@@ -345,8 +345,10 @@ pub(super) fn post_process_transcription_text(
         );
         // Words repeated from someone, in quote marks. English only, after the
         // spoken marks so the person's own quotes are already in place.
+        // The same switch quotes the name a thing is given ("call it The
+        // Phantom of the Opera").
         let text = if settings.quote_direct_speech && english {
-            quote_direct_speech(&text)
+            quote_given_names(&quote_direct_speech(&text))
         } else {
             text
         };
