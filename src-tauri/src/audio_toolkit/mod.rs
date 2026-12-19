@@ -23,7 +23,7 @@ pub use given_names::quote_given_names;
 pub use lang_id::detect_output_language;
 pub use numbers::{builtin_number_phrases, format_numbers};
 pub use pauses::{cap_pauses, cap_pauses_counted, MAX_PAUSE_MS};
-pub use spelling::americanize_spelling;
+pub use spelling::{americanize_spelling, britishize_spelling, spelling_for, Spelling};
 pub use spoken_marks::{apply_spoken_marks, clean_custom_marks};
 pub use spoken_patterns::{
     apply_spoken_patterns, clean_spoken_patterns, pattern_problem, test_spoken_pattern,

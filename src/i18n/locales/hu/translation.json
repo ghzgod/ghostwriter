@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Ha bizonytalan",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Amerikai helyesírás",
-      "americanSpellingHint": "A brit helyesírást amerikai módon írja, például a honoured szót honored alakban. A Szótárad szavai úgy maradnak, ahogy leírtad.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Tanuljon a javításaimból",

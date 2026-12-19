@@ -882,17 +882,6 @@ async changeQuoteDirectSpeechSetting(enabled: boolean) : Promise<Result<null, st
 }
 },
 /**
- * Sets whether English dictation is written in American spelling.
- */
-async changeAmericanSpellingSetting(enabled: boolean) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_american_spelling_setting", { enabled }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
  * Sets whether the words around a name decide between it and an everyday word.
  */
 async changeNamesByContextSetting(enabled: boolean) : Promise<Result<null, string>> {
@@ -1969,11 +1958,6 @@ spoken_punctuation?: boolean;
  * quote marks. English only.
  */
 quote_direct_speech?: boolean; 
-/**
- * Whether English dictation is written in American spelling ("honoured"
- * becomes "honored"). Words in the person's dictionary are left as they are.
- */
-american_spelling?: boolean; 
 /**
  * The person's own spoken marks, in any language.
  */

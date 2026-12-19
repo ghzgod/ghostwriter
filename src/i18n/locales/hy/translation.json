@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Երբ վստահ չէ",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Ամերիկյան ուղղագրություն",
-      "americanSpellingHint": "Բրիտանական ուղղագրությունը գրում է ամերիկյան ձևով, օրինակ՝ honoured-ը որպես honored։ Ձեր Բառարանի բառերը մնում են այնպես, ինչպես գրել եք։",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Սովորել իմ ուղղումներից",

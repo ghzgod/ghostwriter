@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "확신이 없을 때",
       "closeMatchAlways": "Always",
-      "americanSpelling": "미국식 철자",
-      "americanSpellingHint": "영국식 철자를 미국식으로 입력합니다(예: honoured를 honored로). 사전에 있는 단어는 쓴 그대로 유지됩니다.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "내 수정에서 학습",

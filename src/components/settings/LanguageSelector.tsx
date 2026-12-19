@@ -108,7 +108,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({
       ? languagesOf(supportedLanguages)
       : LANGUAGES;
     const rank = (code: string) => {
-      const i = spoken?.indexOf(code) ?? -1;
+      // "en-GB" picked leads with English.
+      const i =
+        spoken?.findIndex(
+          (c) => languageIdentity(c) === languageIdentity(code),
+        ) ?? -1;
       return i < 0 ? Infinity : i;
     };
     return [...all].sort((a, b) => {

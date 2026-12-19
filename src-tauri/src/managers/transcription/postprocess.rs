@@ -289,9 +289,10 @@ pub(super) fn post_process_transcription_text(
             .as_deref()
             .is_some_and(crate::languages::is_english);
         let text = cleanup.dictionary(text, english, &mut word_changes);
-        // American spelling, English only. A British form in the person's own
-        // dictionary is what they meant, so it stays.
-        let text = if settings.american_spelling && english {
+        // The spelling of the English they speak (English (UK): "colour"),
+        // English only. A form in the person's own dictionary is what they
+        // meant, so it stays.
+        let text = if english {
             let keep: std::collections::HashSet<String> = cleanup
                 .dictionary
                 .words
@@ -303,7 +304,12 @@ pub(super) fn post_process_transcription_text(
                         .collect::<Vec<_>>()
                 })
                 .collect();
-            americanize_spelling(&text, &keep)
+            match crate::audio_toolkit::spelling_for(&settings.spoken_languages) {
+                crate::audio_toolkit::Spelling::American => americanize_spelling(&text, &keep),
+                crate::audio_toolkit::Spelling::British => {
+                    crate::audio_toolkit::britishize_spelling(&text, &keep)
+                }
+            }
         } else {
             text
         };

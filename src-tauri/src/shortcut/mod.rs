@@ -1399,16 +1399,6 @@ pub fn change_quote_direct_speech_setting(app: AppHandle, enabled: bool) -> Resu
     Ok(())
 }
 
-/// Sets whether English dictation is written in American spelling.
-#[tauri::command]
-#[specta::specta]
-pub fn change_american_spelling_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.american_spelling = enabled;
-    settings::write_settings(&app, settings);
-    Ok(())
-}
-
 /// Sets whether the words around a name decide between it and an everyday word.
 #[tauri::command]
 #[specta::specta]

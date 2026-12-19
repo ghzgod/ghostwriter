@@ -205,8 +205,6 @@ const settingUpdaters: {
   custom_marks: (value) => commands.updateCustomMarks(value as CustomMark[]),
   spoken_patterns: (value) =>
     commands.updateSpokenPatterns(value as SpokenPattern[]),
-  american_spelling: (value) =>
-    commands.changeAmericanSpellingSetting(value as boolean),
   blocked_swaps: (value) => commands.updateBlockedSwaps(value as BlockedSwap[]),
   word_correction_threshold: (value) =>
     commands.changeWordCorrectionThresholdSetting(value as number),

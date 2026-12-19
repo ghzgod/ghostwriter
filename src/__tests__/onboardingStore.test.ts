@@ -37,7 +37,7 @@ describe("step order", () => {
 
   test("a fresh flow starts on the first step with English suggested", () => {
     expect(state().step).toBe(STEP_ORDER[0]);
-    expect(state().languages).toContain("en");
+    expect(state().languages).toContain("en-US");
     expect(state().lessons).toEqual({ hold: false, tap: false });
     expect(state().returnTo).toBeNull();
     expect(state().atLogin).toBe(true);

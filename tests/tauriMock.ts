@@ -60,7 +60,7 @@ export const DEFAULT_SETTINGS = {
   selected_output_device: "Default",
   translate_to_english: false,
   selected_language: "auto",
-  spoken_languages: ["en"],
+  spoken_languages: ["en-US"],
   overlay_position: "bottom",
   overlay_style: "minimal",
   overlay_color: "#1c1c1e",
@@ -104,7 +104,6 @@ export const DEFAULT_SETTINGS = {
     rules: [],
   },
   spoken_punctuation: true,
-  american_spelling: true,
   custom_marks: [],
   // The settings sweeps (layout, alignment, icons) see a filled list.
   spoken_patterns: [EMAIL_PATTERN],

@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "自信がないとき",
       "closeMatchAlways": "Always",
-      "americanSpelling": "アメリカ式の綴り",
-      "americanSpellingHint": "イギリス式の綴りをアメリカ式に直します（例: honoured を honored に）。辞書の単語は書いたとおりのままです。",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "修正から学習する",

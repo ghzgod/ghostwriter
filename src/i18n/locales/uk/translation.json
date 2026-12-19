@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Коли немає впевненості",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Американський правопис",
-      "americanSpellingHint": "Записує британські варіанти так, як їх пишуть у США, наприклад honoured як honored. Слова у вашому словнику залишаються так, як ви їх написали.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Вчитися з моїх виправлень",

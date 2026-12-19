@@ -815,7 +815,6 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::change_filler_word_removal_enabled_setting,
             shortcut::change_restart_removal_setting,
             shortcut::change_quote_direct_speech_setting,
-            shortcut::change_american_spelling_setting,
             shortcut::change_names_by_context_setting,
             shortcut::change_chinese_script_setting,
             shortcut::change_app_language_setting,

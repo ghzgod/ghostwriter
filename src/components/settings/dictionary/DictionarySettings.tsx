@@ -773,7 +773,6 @@ export const DictionarySettings: React.FC = () => {
   const wordAliases = getSetting("word_aliases");
   const closeMatch = getSetting("close_match_mode") ?? "when_unsure";
   const markReplaced = getSetting("mark_replaced_words") ?? false;
-  const americanSpelling = getSetting("american_spelling") ?? true;
   const learnEdits = getSetting("learn_from_edits") ?? true;
   const suggestions = getSetting("suggested_swaps") ?? [];
   // The recording pill's edit box is macOS only.
@@ -1992,21 +1991,6 @@ export const DictionarySettings: React.FC = () => {
                   ariaLabel={t("settings.dictionary.namesByContext")}
                   onChange={(checked) =>
                     void updateSetting("names_by_context", checked)
-                  }
-                />
-              </SettingContainer>
-              <SettingContainer
-                settingKeys={["american_spelling"]}
-                title={t("settings.dictionary.americanSpelling")}
-                description={t("settings.dictionary.americanSpellingHint")}
-                grouped
-                control="free"
-              >
-                <Switch
-                  checked={americanSpelling}
-                  ariaLabel={t("settings.dictionary.americanSpelling")}
-                  onChange={(checked) =>
-                    void updateSetting("american_spelling", checked)
                   }
                 />
               </SettingContainer>

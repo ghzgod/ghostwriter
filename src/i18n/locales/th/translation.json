@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "เมื่อไม่แน่ใจ",
       "closeMatchAlways": "Always",
-      "americanSpelling": "การสะกดแบบอเมริกัน",
-      "americanSpellingHint": "เขียนคำสะกดแบบอังกฤษเป็นแบบสหรัฐฯ เช่น honoured เป็น honored คำในพจนานุกรมของคุณจะคงไว้ตามที่คุณเขียน",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "เรียนรู้จากการแก้ไขของฉัน",

@@ -22,9 +22,13 @@ export const suggestedLanguages = (): string[] => {
   const guessed = system()?.languages;
   if (guessed?.length) return guessed;
   const code = languageIdentity(locale().split("_")[0]);
+  // English as the locale's English, else US English.
+  const english = /^en[-_](gb|uk|au|nz|ie|za)\b/i.test(locale())
+    ? "en-GB"
+    : "en-US";
   return code !== "en" && LANGUAGES.some((l) => l.code === code)
-    ? [code, "en"]
-    : ["en"];
+    ? [code, english]
+    : [english];
 };
 
 /** The Chinese characters Ghostwriter writes. */
