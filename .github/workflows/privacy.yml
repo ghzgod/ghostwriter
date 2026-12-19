@@ -1,0 +1,24 @@
+name: "privacy"
+on:
+  workflow_dispatch:
+  push:
+  pull_request:
+
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: No personal details in what this adds
+        env:
+          PRIVACY_TERMS: ${{ secrets.PRIVACY_TERMS }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bun scripts/check-privacy.ts "$BASE" "$HEAD"
