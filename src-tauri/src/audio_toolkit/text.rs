@@ -3282,14 +3282,7 @@ mod tests {
         );
         // And the dictionary word still matches by itself.
         assert_eq!(
-            close_with_heard(
-                "we use moss-code daily",
-                &["Moss Code"],
-                &heard,
-                None,
-                &[]
-            )
-            .0,
+            close_with_heard("we use moss-code daily", &["Moss Code"], &heard, None, &[]).0,
             "we use Moss Code daily"
         );
     }
