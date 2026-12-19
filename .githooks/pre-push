@@ -1,0 +1,10 @@
+#!/bin/sh
+# Stops a push that carries personal details (scripts/check-privacy.ts).
+# Turn on once per clone: git config core.hooksPath .githooks
+zero=0000000000000000000000000000000000000000
+status=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue
+  bun scripts/check-privacy.ts "$remote_sha" "$local_sha" || status=1
+done
+exit $status

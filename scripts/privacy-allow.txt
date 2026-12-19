@@ -1,0 +1,37 @@
+# Made-up identities that tests and docs may use, for scripts/check-privacy.ts.
+# A line lets that exact email address, @handle or phone number through;
+# domain: lets every address at a domain through; path: skips a folder of
+# vendored code. Never add a real person's details here.
+
+domain:example.com
+domain:example.org
+domain:example.net
+domain:example.io
+domain:test
+domain:invalid
+domain:localhost
+
+# GitHub's own noreply addresses, the only ones commits may carry.
+domain:users.noreply.github.com
+noreply@github.com
+
+# The spoken-pattern tests turn dictated addresses into these.
+bob.villa@pm.me
+bob@pm.me
+bob.villa@gmail.com
+ada@gmail.com
+ada.lovelace@gmail.com
+sam_3@gmail.com
+sam-lee@mail.co.uk
+a.b@x.io
+c.d@y.co.uk
+@ada
+@sam
+
+# A URL with a password in it, from the tests that strip one out.
+pw@huggingface.co
+
+# Third-party code, with its own authors' credits.
+path:src-tauri/crates/transcribe-cpp-sys/
+path:src-tauri/crates/ghostwriter-cpal/
+path:src-tauri/src/audio_toolkit/common_english_words.LICENSE

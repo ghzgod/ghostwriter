@@ -24,6 +24,7 @@
     "test:playwright:ui": "playwright test --ui",
     "check:translations": "bun scripts/check-translations.ts",
     "check:icon-sizes": "bun scripts/check-icon-sizes.ts",
+    "check:privacy": "bun scripts/check-privacy.ts",
     "check:my-dictionary": "bun scripts/check-my-dictionary.ts",
     "check:model-languages": "bun scripts/check-model-language-coverage.ts",
     "build:cjk-font": "bun scripts/build-cjk-font.ts",
