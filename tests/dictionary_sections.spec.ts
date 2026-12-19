@@ -40,13 +40,13 @@ const choose = async (page: Page, current: string, next: string) => {
 };
 
 test.describe("Dictionary sections", () => {
-  test("three equal-width tabs, Words selected and showing Your Words", async ({
+  test("four equal-width tabs, Words selected and showing Your Words", async ({
     page,
   }) => {
     await open(page, { custom_words: ["Kubernetes"] });
     const list = page.getByRole("tablist", { name: "Dictionary Sections" });
     await expect(list).toBeVisible();
-    const names = ["Words", "Numbers", "Punctuation"];
+    const names = ["Words", "Numbers", "Punctuation", "Patterns"];
     const widths: number[] = [];
     for (const name of names) {
       await expect(tab(page, name)).toBeVisible();
@@ -84,7 +84,7 @@ test.describe("Dictionary sections", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(tab(page, "Numbers")).toHaveAttribute("aria-selected", "true");
     await page.keyboard.press("End");
-    await expect(tab(page, "Punctuation")).toHaveAttribute(
+    await expect(tab(page, "Patterns")).toHaveAttribute(
       "aria-selected",
       "true",
     );

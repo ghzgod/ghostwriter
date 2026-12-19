@@ -101,6 +101,7 @@ import {
 import { FolderIconPicker } from "./FolderIconPicker";
 import { NumbersSection } from "./NumbersSection";
 import { PriorityMarks } from "./PriorityMarks";
+import { PatternsSection } from "./PatternsSection";
 import { PunctuationSection } from "./PunctuationSection";
 import { noteClass } from "./sectionStyles";
 
@@ -727,8 +728,13 @@ const whenLabel = (
   });
 };
 
-type DictionarySection = "words" | "numbers" | "punctuation";
-const SECTIONS: DictionarySection[] = ["words", "numbers", "punctuation"];
+type DictionarySection = "words" | "numbers" | "punctuation" | "patterns";
+const SECTIONS: DictionarySection[] = [
+  "words",
+  "numbers",
+  "punctuation",
+  "patterns",
+];
 const SECTION_ID = "dictionary-section";
 
 export const DictionarySettings: React.FC = () => {
@@ -767,6 +773,7 @@ export const DictionarySettings: React.FC = () => {
   const wordAliases = getSetting("word_aliases");
   const closeMatch = getSetting("close_match_mode") ?? "when_unsure";
   const markReplaced = getSetting("mark_replaced_words") ?? false;
+  const americanSpelling = getSetting("american_spelling") ?? true;
   const learnEdits = getSetting("learn_from_edits") ?? true;
   const suggestions = getSetting("suggested_swaps") ?? [];
   // The recording pill's edit box is macOS only.
@@ -1989,6 +1996,21 @@ export const DictionarySettings: React.FC = () => {
                 />
               </SettingContainer>
               <SettingContainer
+                settingKeys={["american_spelling"]}
+                title={t("settings.dictionary.americanSpelling")}
+                description={t("settings.dictionary.americanSpellingHint")}
+                grouped
+                control="free"
+              >
+                <Switch
+                  checked={americanSpelling}
+                  ariaLabel={t("settings.dictionary.americanSpelling")}
+                  onChange={(checked) =>
+                    void updateSetting("american_spelling", checked)
+                  }
+                />
+              </SettingContainer>
+              <SettingContainer
                 settingKeys={["mark_replaced_words"]}
                 title={t("settings.dictionary.markReplaced")}
                 description={t("settings.dictionary.markReplacedHint")}
@@ -2155,6 +2177,7 @@ export const DictionarySettings: React.FC = () => {
         )}
         {section === "numbers" && <NumbersSection />}
         {section === "punctuation" && <PunctuationSection />}
+        {section === "patterns" && <PatternsSection />}
       </div>
       <RestoreDefaults />
     </SettingsPage>

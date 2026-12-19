@@ -3,6 +3,7 @@ import { subscribeWithSelector } from "zustand/middleware";
 import { listen } from "@tauri-apps/api/event";
 import type {
   AppSettings as Settings,
+  SpokenPattern,
   AudioDevice,
   ChineseScript,
   CloseWindowAction,
@@ -202,6 +203,10 @@ const settingUpdaters: {
   names_by_context: (value) =>
     commands.changeNamesByContextSetting(value as boolean),
   custom_marks: (value) => commands.updateCustomMarks(value as CustomMark[]),
+  spoken_patterns: (value) =>
+    commands.updateSpokenPatterns(value as SpokenPattern[]),
+  american_spelling: (value) =>
+    commands.changeAmericanSpellingSetting(value as boolean),
   blocked_swaps: (value) => commands.updateBlockedSwaps(value as BlockedSwap[]),
   word_correction_threshold: (value) =>
     commands.changeWordCorrectionThresholdSetting(value as number),

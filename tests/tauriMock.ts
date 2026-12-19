@@ -7,6 +7,22 @@ import type { Page } from "@playwright/test";
  * so `listen` works, and lets a test emit events into the page.
  */
 
+/** The Email Address example pattern, as the backend sends it. */
+export const EMAIL_PATTERN = {
+  name: "Email Address",
+  enabled: true,
+  said: "{name} at {site}",
+  typed: "{name}@{site}",
+  parts: [
+    { slot: "name", kind: "name", words: [] },
+    { slot: "site", kind: "web_address", words: [] },
+  ],
+  spoken_symbols: true,
+  lowercase: true,
+  only_when: [],
+  is_regex: false,
+};
+
 export const DEFAULT_SETTINGS = {
   settings_schema_version: 1,
   bindings: {
@@ -88,7 +104,10 @@ export const DEFAULT_SETTINGS = {
     rules: [],
   },
   spoken_punctuation: true,
+  american_spelling: true,
   custom_marks: [],
+  // The settings sweeps (layout, alignment, icons) see a filled list.
+  spoken_patterns: [EMAIL_PATTERN],
   model_unload_timeout: "never",
   word_correction_threshold: 0.18,
   history_limit: 5,
@@ -187,6 +206,15 @@ export const DEFAULT_COMMANDS: CommandTable = {
   ],
   get_usage_totals: { words: 0, speech_ms: 0 },
   get_everyday_aliases: [],
+  spoken_pattern_examples: [EMAIL_PATTERN],
+  test_spoken_pattern: {
+    pieces: [
+      { text: "my email is ", changed: false },
+      { text: "bob.villa@pm.me", changed: true },
+    ],
+    matched: true,
+    problem: null,
+  },
   get_recent_word_changes: [],
   get_power_state: {
     has_battery: true,

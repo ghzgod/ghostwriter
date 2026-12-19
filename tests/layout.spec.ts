@@ -51,7 +51,12 @@ interface Finding {
 }
 
 /** Runs in the page. Measures rendered text geometry and returns findings. */
-function scanLayout(): Finding[] {
+/**
+ * Scans the page, or with `inside` (a selector such as '[role="dialog"]') the
+ * open pop-up it names, which is then measured as the page and everything
+ * outside it is skipped.
+ */
+function scanLayout(inside?: string): Finding[] {
   const TOL = 1;
   const findings: Finding[] = [];
 
@@ -263,8 +268,10 @@ function scanLayout(): Finding[] {
   }
 
   // Pop-ups (menus, tooltips, dialogs) float over the page on their own layer.
+  const root = inside ? document.querySelector(inside) : null;
   const floating = (el: Element) => {
-    for (let c: Element | null = el; c; c = c.parentElement) {
+    if (root && !root.contains(el)) return true;
+    for (let c: Element | null = el; c && c !== root; c = c.parentElement) {
       const cs = getComputedStyle(c);
       if (cs.position === "fixed") return true;
       if (cs.position === "absolute" && cs.zIndex !== "auto") return true;
@@ -359,18 +366,32 @@ function scanLayout(): Finding[] {
   }
 
   // 6. A button or icon never covers text it doesn't hold.
+  // What shows of a box once every ancestor that clips or scrolls has cut it:
+  // text scrolled under a pinned footer is out of sight, not covered.
+  const shown = (el: Element, r: DOMRect) => {
+    let { left, right, top, bottom } = r;
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      const s = getComputedStyle(p);
+      if (s.overflowX === "visible" && s.overflowY === "visible") continue;
+      const b = p.getBoundingClientRect();
+      left = Math.max(left, b.left);
+      right = Math.min(right, b.right);
+      top = Math.max(top, b.top);
+      bottom = Math.min(bottom, b.bottom);
+    }
+    return { left, right, top, bottom };
+  };
   const covering = [
     ...Array.from(document.querySelectorAll(CONTROL)),
     ...icons,
   ].filter((e) => visible(e) && !floating(e));
   for (const c of covering) {
-    const r = c.getBoundingClientRect();
+    const r = shown(c, c.getBoundingClientRect());
     for (const l of lines) {
       if (c.contains(l.el) || l.el.contains(c) || floating(l.el)) continue;
-      const ox =
-        Math.min(r.right, l.rect.right) - Math.max(r.left, l.rect.left);
-      const oy =
-        Math.min(r.bottom, l.rect.bottom) - Math.max(r.top, l.rect.top);
+      const t = shown(l.el, l.rect);
+      const ox = Math.min(r.right, t.right) - Math.max(r.left, t.left);
+      const oy = Math.min(r.bottom, t.bottom) - Math.max(r.top, t.top);
       if (ox > 1 && oy > 1)
         findings.push({
           kind: "covers-text",
@@ -407,7 +428,8 @@ function scanLayout(): Finding[] {
 
   // 8. Flat controls: only a pop-up may cast a shadow below itself.
   for (const el of Array.from(document.querySelectorAll("body *"))) {
-    if (!visible(el) || floating(el)) continue;
+    // The dialog being scanned is itself a pop-up.
+    if (el === root || !visible(el) || floating(el)) continue;
     const shadow = getComputedStyle(el).boxShadow;
     if (!shadow || shadow === "none") continue;
     for (const part of shadow.split(/,(?![^(]*\))/)) {
@@ -470,8 +492,9 @@ async function report(
   vp: string,
   scheme: string,
   state: string,
+  inside?: string,
 ): Promise<string[]> {
-  const found = await page.evaluate(scanLayout);
+  const found = await page.evaluate(scanLayout, inside);
   return found
     .filter(
       (f) =>
@@ -576,6 +599,89 @@ test.describe("layout alignment", () => {
             problems.push(...(await scanMenus(page, where, vp.name, scheme)));
           }
         }
+        expect(problems, problems.join("\n")).toEqual([]);
+      });
+    }
+  }
+});
+
+/**
+ * Dialogs float over the page, so the section sweep skips them. Each one here
+ * is opened in its fullest state and scanned as if it were the page.
+ */
+const DIALOGS: {
+  name: string;
+  section: string;
+  tab?: string;
+  open: (page: Page) => Promise<void>;
+}[] = [
+  {
+    name: "edit pattern",
+    section: "Dictionary",
+    tab: "Patterns",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Edit Email Address" }).click();
+      const dialog = page.getByRole("dialog");
+      // A part listing its words as chips, a mention chip, and a try-it result.
+      await dialog.getByRole("button", { name: "A Name" }).click();
+      await page
+        .locator("div.fixed.z-\\[60\\] > button")
+        .filter({ hasText: "One of These Words" })
+        .click();
+      for (const [field, word] of [
+        ["Words for name", "bob"],
+        ["Only When I Mention", "email"],
+      ]) {
+        const input = dialog.getByRole("textbox", { name: field });
+        await input.fill(word);
+        await input.press("Enter");
+      }
+      await dialog
+        .getByPlaceholder("my email is bob dot villa at pm dot me")
+        .fill("my email is bob at pm dot me");
+    },
+  },
+  {
+    name: "new pattern with a taken name",
+    section: "Dictionary",
+    tab: "Patterns",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Add Pattern" }).click();
+      await page
+        .getByRole("dialog")
+        .getByPlaceholder("Email Address")
+        .fill("Email Address");
+    },
+  },
+  {
+    name: "add spoken punctuation",
+    section: "Dictionary",
+    tab: "Punctuation",
+    open: async (page) => {
+      await page.getByRole("button", { name: "Add Your Own" }).click();
+    },
+  },
+];
+
+test.describe("dialog layout", () => {
+  for (const scheme of SCHEMES) {
+    for (const d of DIALOGS) {
+      test(`${d.section} / ${d.name}, ${scheme}`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        await open(page, 1280, 800);
+        await page.locator(`p[title="${d.section}"]`).first().click();
+        if (d.tab) await openTab(page, d.tab);
+        await d.open(page);
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await page.waitForTimeout(250);
+        const problems = await report(
+          page,
+          `${d.section} / ${d.name}`,
+          "1280",
+          scheme,
+          "dialog open",
+          '[role="dialog"]',
+        );
         expect(problems, problems.join("\n")).toEqual([]);
       });
     }

@@ -1274,6 +1274,25 @@ fn word_changes_come_back_with_the_text() {
 }
 
 #[test]
+fn american_spelling_is_on_by_default_and_can_be_turned_off() {
+    let supported = strings(&["en", "es"]);
+    let en = Evidence::UserSelected("en".into());
+    let settings = AppSettings::default();
+    assert_eq!(
+        finished_text("I'm honoured", &settings, true, &en, &supported),
+        "I'm honored"
+    );
+    let off = AppSettings {
+        american_spelling: false,
+        ..Default::default()
+    };
+    assert_eq!(
+        finished_text("I'm honoured", &off, true, &en, &supported),
+        "I'm honoured"
+    );
+}
+
+#[test]
 fn spoken_punctuation_survives_post_processing() {
     let said = "I want to show them how the other ones do it on the quote campus unquote";
     let supported = strings(&["en", "es"]);
@@ -1317,6 +1336,37 @@ fn spoken_punctuation_survives_post_processing() {
         finished_text("hola coma amigo", &own, true, &es, &supported),
         "hola, amigo"
     );
+}
+
+#[test]
+fn spoken_patterns_write_an_email_address() {
+    let supported = strings(&["en", "es"]);
+    let en = Evidence::UserSelected("en".into());
+    let settings = AppSettings::default();
+    assert_eq!(
+        finished_text(
+            "my email is bob dot villa at pm dot me",
+            &settings,
+            true,
+            &en,
+            &supported
+        ),
+        "my email is bob.villa@pm.me"
+    );
+
+    // The person's own list rules: with the patterns removed the words stay.
+    let none = AppSettings {
+        spoken_patterns: Vec::new(),
+        ..Default::default()
+    };
+    let text = finished_text(
+        "my email is bob dot villa at pm dot me",
+        &none,
+        true,
+        &en,
+        &supported,
+    );
+    assert!(!text.contains('@'), "{text}");
 }
 
 #[test]

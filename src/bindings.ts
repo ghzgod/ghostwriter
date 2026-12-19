@@ -141,6 +141,10 @@ async changeAppIconColorSetting(color: string) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Applies a rendered icon PNG to the Dock, or restores the bundle icon on
+ * `None`. A no-op off macOS.
+ */
 async setAppIcon(png: number[] | null) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_app_icon", { png }) };
@@ -561,6 +565,30 @@ async updateCustomMarks(marks: CustomMark[]) : Promise<Result<null, string>> {
 }
 },
 /**
+ * Replaces the person's spoken patterns. Patterns with a problem are kept so
+ * the settings page can show them; the engine skips them.
+ */
+async updateSpokenPatterns(patterns: SpokenPattern[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_spoken_patterns", { patterns }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Tries one pattern on a sample, enabled or not.
+ */
+async testSpokenPattern(pattern: SpokenPattern, sample: string) : Promise<PatternTest> {
+    return await TAURI_INVOKE("test_spoken_pattern", { pattern, sample });
+},
+/**
+ * The example patterns a new install starts with.
+ */
+async spokenPatternExamples() : Promise<SpokenPattern[]> {
+    return await TAURI_INVOKE("spoken_pattern_examples");
+},
+/**
  * Replaces the dictionary folders (visual grouping only).
  */
 async updateDictionaryFolders(folders: DictionaryFolder[]) : Promise<Result<null, string>> {
@@ -588,17 +616,6 @@ async updateDictionaryMeta(meta: WordMeta[]) : Promise<Result<null, string>> {
 async changeCloseMatchModeSetting(mode: CloseMatchMode) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_close_match_mode_setting", { mode }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Sets how restarted phrases ("if I didn't, if I wouldn't be") are removed.
- */
-async changeRestartRemovalSetting(mode: RestartRemoval) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_restart_removal_setting", { mode }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -727,33 +744,18 @@ async changeNumberFormatSetting(format: NumberFormat) : Promise<Result<null, str
 }
 },
 /**
+ * The built-in phrases whose numbers stay words ("nine to five"), for the
+ * list where the person can turn each one off.
+ */
+async getBuiltinNumberPhrases() : Promise<string[]> {
+    return await TAURI_INVOKE("get_builtin_number_phrases");
+},
+/**
  * Sets whether spoken punctuation names are typed as marks.
  */
 async changeSpokenPunctuationSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_spoken_punctuation_setting", { enabled }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Sets whether words repeated from someone are put in quote marks.
- */
-async changeQuoteDirectSpeechSetting(enabled: boolean) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_quote_direct_speech_setting", { enabled }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Sets whether the words around a name decide between it and an everyday word.
- */
-async changeNamesByContextSetting(enabled: boolean) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("change_names_by_context_setting", { enabled }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -857,6 +859,50 @@ async changeFillerWordRemovalEnabledSetting(enabled: boolean) : Promise<Result<n
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Sets how restarted phrases ("if I didn't, if I wouldn't be") are removed.
+ */
+async changeRestartRemovalSetting(mode: RestartRemoval) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_restart_removal_setting", { mode }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Sets whether words repeated from someone are put in quote marks.
+ */
+async changeQuoteDirectSpeechSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_quote_direct_speech_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Sets whether English dictation is written in American spelling.
+ */
+async changeAmericanSpellingSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_american_spelling_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Sets whether the words around a name decide between it and an everyday word.
+ */
+async changeNamesByContextSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_names_by_context_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeChineseScriptSetting(script: ChineseScript) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_chinese_script_setting", { script }) };
@@ -924,9 +970,6 @@ async changeKeyboardImplementationSetting(implementation: string) : Promise<Resu
  */
 async getKeyboardImplementation() : Promise<string> {
     return await TAURI_INVOKE("get_keyboard_implementation");
-},
-async getBuiltinNumberPhrases() : Promise<string[]> {
-    return await TAURI_INVOKE("get_builtin_number_phrases");
 },
 async changeShowTrayIconSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
@@ -1783,7 +1826,12 @@ settings_schema_version?: number; onboarding_completed?: boolean; show_whats_new
  * starts at the running version; an upgrade from before the key existed
  * is blanked by the upgrade step so the current notes show once.
  */
-whats_new_last_seen_version?: string; start_hidden?: boolean; autostart_enabled?: boolean; update_checks_enabled?: boolean; update_checks_automatic?: boolean;
+whats_new_last_seen_version?: string; start_hidden?: boolean; autostart_enabled?: boolean; update_checks_enabled?: boolean; 
+/**
+ * With update checks allowed: true checks at launch and on a schedule,
+ * false checks only when the user asks.
+ */
+update_checks_automatic?: boolean; 
 /**
  * Empty in a partial store; loading fills in any missing default ones.
  */
@@ -1922,14 +1970,22 @@ spoken_punctuation?: boolean;
  */
 quote_direct_speech?: boolean; 
 /**
+ * Whether English dictation is written in American spelling ("honoured"
+ * becomes "honored"). Words in the person's dictionary are left as they are.
+ */
+american_spelling?: boolean; 
+/**
  * The person's own spoken marks, in any language.
  */
-custom_marks?: CustomMark[]; word_correction_threshold?: number; filler_word_removal_enabled?: boolean; 
+custom_marks?: CustomMark[]; 
+/**
+ * The person's rules that rewrite a spoken shape, in the order they run.
+ */
+spoken_patterns?: SpokenPattern[]; word_correction_threshold?: number; filler_word_removal_enabled?: boolean; 
 /**
  * Deletes a phrase the speaker cut off and said again (English only).
  */
-restart_removal?: RestartRemoval; 
-custom_filler_words?: string[] | null; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; append_trailing_space?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
+restart_removal?: RestartRemoval; custom_filler_words?: string[] | null; paste_method?: PasteMethod; clipboard_handling?: ClipboardHandling; auto_submit?: boolean; auto_submit_key?: AutoSubmitKey; append_trailing_space?: boolean; paste_delay_ms?: number; paste_delay_after_ms?: number; 
 /**
  * Debug-gated ("beta") paste that restores the clipboard only once the
  * target app has read the transcript, instead of after a fixed wait (see
@@ -2046,13 +2102,6 @@ export type BindingResponse = { success: boolean; binding: ShortcutBinding | nul
  */
 export type BlockedSwap = { heard: string; word: string }
 /**
- * A word fix typed the same way twice in the Ghost Bar, waiting for the
- * person to add it to the Dictionary: `heard` would be written as `word`.
- * Edits never change the Dictionary on their own, because one slip of the
- * keys would then rewrite every dictation after it.
- */
-export type SuggestedSwap = { heard: string; word: string }
-/**
  * A spot on screen in logical points: the card's top-left corner.
  */
 export type CardSpot = { x: number; y: number }
@@ -2164,6 +2213,18 @@ export type CleanupRunsOn =
  */
 "provider"
 export type ClipboardHandling = "dont_modify" | "copy_to_clipboard"
+/**
+ * How a time of day is written.
+ */
+export type ClockStyle = 
+/**
+ * "3:30 PM".
+ */
+"twelve" | 
+/**
+ * "15:30".
+ */
+"twenty_four"
 /**
  * How the close-match pass treats a word that sounds like a dictionary word.
  */
@@ -2607,14 +2668,110 @@ notices: Notice[];
  * `None` when a notice was cleared.
  */
 raised: Notice | null }
-export type NumberStyle = "language" | "comma_dot" | "dot_comma" | "space_comma" | "plain"
-export type ClockStyle = "twelve" | "twenty_four"
-export type PhoneStyle = "dash" | "space" | "dot"
-export type NumberRule = { said: string; typed: string }
 /**
  * Which spoken numbers are written as digits, and how.
  */
-export type NumberFormat = { enabled: boolean; spell_out_up_to: number; ordinals: boolean; money: boolean; percent: boolean; times: boolean; years: boolean; phone_numbers: boolean; style: NumberStyle; clock: ClockStyle; phone_style: PhoneStyle; round_large: boolean; keep_as_words: string[]; removed_phrases: string[]; rules: NumberRule[] }
+export type NumberFormat = { 
+/**
+ * Master switch for writing numbers as digits.
+ */
+enabled: boolean; 
+/**
+ * Numbers up to this stay words when they stand alone: 0 never spells
+ * out, 9 is the usual style-guide rule, 10 and 100 are the other
+ * common ones. Matching ordinals (first, tenth) follow it.
+ */
+spell_out_up_to: number; 
+/**
+ * "twenty first" becomes 21st.
+ */
+ordinals: boolean; 
+/**
+ * "$20.50", "$5", "€30".
+ */
+money: boolean; 
+/**
+ * "50%".
+ */
+percent: boolean; 
+/**
+ * "3:30 PM".
+ */
+times: boolean; 
+/**
+ * "1984", "2026".
+ */
+years: boolean; 
+/**
+ * Runs of single digits, "555-1234".
+ */
+phone_numbers: boolean; 
+/**
+ * Grouping and decimal mark.
+ */
+style: NumberStyle; 
+/**
+ * 12 or 24 hour times.
+ */
+clock: ClockStyle; 
+/**
+ * Separator inside a phone number.
+ */
+phone_style: PhoneStyle; 
+/**
+ * "2 million" rather than "2,000,000".
+ */
+round_large: boolean; 
+/**
+ * The person's own phrases whose numbers stay words.
+ */
+keep_as_words: string[]; 
+/**
+ * Built-in fixed phrases ("nine to five") the person turned off.
+ */
+removed_phrases: string[]; 
+/**
+ * Said phrases typed as given, applied before numbers are converted.
+ */
+rules: NumberRule[] }
+/**
+ * Words the person says and the digits typed in their place, like "nine one
+ * one" for "911".
+ */
+export type NumberRule = { 
+/**
+ * The phrase to catch, matched as whole words without regard to case.
+ */
+said: string; 
+/**
+ * The text that replaces it, left as written.
+ */
+typed: string }
+/**
+ * How thousands and decimals are written.
+ */
+export type NumberStyle = 
+/**
+ * The dictation language's own habit: 1,234.5 in English, 1.234,5 in
+ * German and the like, 1 234,5 in French.
+ */
+"language" | 
+/**
+ * 1,234.5
+ */
+"comma_dot" | 
+/**
+ * 1.234,5
+ */
+"dot_comma" | 
+/**
+ * 1 234,5, with a narrow no-break space.
+ */
+"space_comma" | 
+/**
+ * 1234.5 or 1234,5 (the language's decimal mark), never grouped.
+ */
+"plain"
 export type OverlayPosition = "top" | "bottom" | 
 /**
  * Under the notch on a Mac that has one. Anywhere else it acts like Top.
@@ -2630,8 +2787,72 @@ export type OverlayStyle = "none" | "minimal" | "live"
  * A page of entries and whether older ones remain.
  */
 export type PaginatedHistory = { has_more: boolean; entries: HistoryEntry[] }
+/**
+ * What one `{slot}` of a spoken pattern stands for.
+ */
+export type PartKind = 
+/**
+ * One word: letters, digits and . _ + - '.
+ */
+"one_word" | 
+/**
+ * Like one word, but a plain everyday English word doesn't count.
+ */
+"name" | 
+/**
+ * One to four words, typed with single spaces.
+ */
+"few_words" | 
+/**
+ * A number written in digits.
+ */
+"number" | 
+/**
+ * A domain such as pm.me, or "pm dot me" said aloud.
+ */
+"web_address" | 
+/**
+ * One word from a list.
+ */
+"one_of"
 export type PasteMethod = "ctrl_v" | "direct" | "none" | "shift_insert" | "ctrl_shift_v" | "external_script"
+/**
+ * What one `{slot}` in a pattern's `said` text matches.
+ */
+export type PatternPart = { slot: string; kind?: PartKind; 
+/**
+ * The allowed words, for `OneOf`.
+ */
+words?: string[] }
+/**
+ * A span of a tested sample; `changed` marks text a match produced.
+ */
+export type PatternPiece = { text: string; changed: boolean }
+/**
+ * Why a pattern can't run.
+ */
+export type PatternProblem = { code: "empty_said" } | { code: "empty_typed" } | { code: "unknown_slot"; slot: string } | { code: "bad_regex"; detail: string }
+/**
+ * The result of trying one pattern on a sample.
+ */
+export type PatternTest = { pieces: PatternPiece[]; matched: boolean; problem: PatternProblem | null }
 export type PermissionAccess = "allowed" | "denied" | "unknown"
+/**
+ * What goes between the groups of a phone number.
+ */
+export type PhoneStyle = 
+/**
+ * "555-123-4567".
+ */
+"dash" | 
+/**
+ * "555 123 4567".
+ */
+"space" | 
+/**
+ * "555.123.4567".
+ */
+"dot"
 /**
  * The wire format an endpoint speaks. Hosted presets are fixed; only the
  * custom provider lets the user pick.
@@ -2792,6 +3013,33 @@ export type ShortcutActivation =
 export type ShortcutBinding = { id: string; current_binding: string; default_binding: string; name: string; description: string }
 export type SoundTheme = "marimba" | "pop" | "chime" | "ghost" | "wood" | "glass" | "tick" | "custom"
 /**
+ * A rule that rewrites a spoken shape, such as "{name} at {site}", into
+ * typed text, such as "{name}@{site}".
+ */
+export type SpokenPattern = { name: string; enabled?: boolean; 
+/**
+ * What is said. In simple mode, words plus {slot} parts. In regex mode, a
+ * regular expression (case-insensitive).
+ */
+said: string; 
+/**
+ * What is typed. {slot} is replaced by that part; in regex mode {name} is
+ * a named group and {1} a numbered one.
+ */
+typed: string; parts?: PatternPart[]; 
+/**
+ * Whether "dot", "underscore" and "dash" said between words join them.
+ */
+spoken_symbols?: boolean; 
+/**
+ * Whether the typed text is written in lowercase.
+ */
+lowercase?: boolean; 
+/**
+ * When not empty, the rule applies only if one of these words is said.
+ */
+only_when?: string[]; is_regex?: boolean }
+/**
  * Which face the streaming overlay card should show.
  */
 export type StreamPhase = 
@@ -2822,6 +3070,13 @@ export type StreamTextEvent = { committed: string; tentative: string }
  * What the spinner is for, so the frontend can pick the right label.
  */
 export type StreamWorkKind = "transcribing" | "polishing"
+/**
+ * A word fix typed the same way twice in the Ghost Bar, waiting for the
+ * person to add it to the Dictionary: `heard` would be written as `word`.
+ * Edits never change the Dictionary on their own, because one slip of the
+ * keys would then rewrite every dictation after it.
+ */
+export type SuggestedSwap = { heard: string; word: string }
 /**
  * The outcome of one test run. `output` is the cleaned sample when `ok`.
  */

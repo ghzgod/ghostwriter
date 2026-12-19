@@ -232,6 +232,89 @@ pub struct CustomMark {
     pub spacing: MarkSpacing,
 }
 
+/// What one `{slot}` of a spoken pattern stands for.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum PartKind {
+    /// One word: letters, digits and . _ + - '.
+    #[default]
+    OneWord,
+    /// Like one word, but a plain everyday English word doesn't count.
+    Name,
+    /// One to four words, typed with single spaces.
+    FewWords,
+    /// A number written in digits.
+    Number,
+    /// A domain such as pm.me, or "pm dot me" said aloud.
+    WebAddress,
+    /// One word from a list.
+    OneOf,
+}
+
+/// What one `{slot}` in a pattern's `said` text matches.
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct PatternPart {
+    pub slot: String,
+    #[serde(default)]
+    pub kind: PartKind,
+    /// The allowed words, for `OneOf`.
+    #[serde(default)]
+    pub words: Vec<String>,
+}
+
+/// A rule that rewrites a spoken shape, such as "{name} at {site}", into
+/// typed text, such as "{name}@{site}".
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct SpokenPattern {
+    pub name: String,
+    #[serde(default = "super::defaults::yes")]
+    pub enabled: bool,
+    /// What is said. In simple mode, words plus {slot} parts. In regex mode, a
+    /// regular expression (case-insensitive).
+    pub said: String,
+    /// What is typed. {slot} is replaced by that part; in regex mode {name} is
+    /// a named group and {1} a numbered one.
+    pub typed: String,
+    #[serde(default)]
+    pub parts: Vec<PatternPart>,
+    /// Whether "dot", "underscore" and "dash" said between words join them.
+    #[serde(default)]
+    pub spoken_symbols: bool,
+    /// Whether the typed text is written in lowercase.
+    #[serde(default)]
+    pub lowercase: bool,
+    /// When not empty, the rule applies only if one of these words is said.
+    #[serde(default)]
+    pub only_when: Vec<String>,
+    #[serde(default)]
+    pub is_regex: bool,
+}
+
+/// Why a pattern can't run.
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+#[serde(tag = "code", rename_all = "snake_case")]
+pub enum PatternProblem {
+    EmptySaid,
+    EmptyTyped,
+    UnknownSlot { slot: String },
+    BadRegex { detail: String },
+}
+
+/// A span of a tested sample; `changed` marks text a match produced.
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct PatternPiece {
+    pub text: String,
+    pub changed: bool,
+}
+
+/// The result of trying one pattern on a sample.
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct PatternTest {
+    pub pieces: Vec<PatternPiece>,
+    pub matched: bool,
+    pub problem: Option<PatternProblem>,
+}
+
 /// A swap the person reverted: `heard` is not rewritten to `word` again.
 #[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
 pub struct BlockedSwap {
