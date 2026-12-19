@@ -10,7 +10,8 @@ use super::cleanup::{
 };
 use super::dictionary::{
     AskSensitivity, BlockedSwap, CardSpot, CloseMatchMode, CustomMark, DictionaryFolder,
-    NumberFormat, RestartRemoval, SuggestedSwap, UnsureCardPosition, WordAlias, WordMeta,
+    NumberFormat, RestartRemoval, SpokenPattern, SuggestedSwap, UnsureCardPosition, WordAlias,
+    WordMeta,
 };
 use super::engine::{
     LanguageDetectionMode, ModelUnloadTimeout, TranscribeAcceleratorSetting, VadBackend,
@@ -225,9 +226,16 @@ pub struct AppSettings {
     /// quote marks. English only.
     #[serde(default = "defaults::yes")]
     pub quote_direct_speech: bool,
+    /// Whether English dictation is written in American spelling ("honoured"
+    /// becomes "honored"). Words in the person's dictionary are left as they are.
+    #[serde(default = "defaults::yes")]
+    pub american_spelling: bool,
     /// The person's own spoken marks, in any language.
     #[serde(default)]
     pub custom_marks: Vec<CustomMark>,
+    /// The person's rules that rewrite a spoken shape, in the order they run.
+    #[serde(default = "defaults::spoken_patterns")]
+    pub spoken_patterns: Vec<SpokenPattern>,
     #[serde(default = "defaults::correction_threshold")]
     pub word_correction_threshold: f64,
     #[serde(default = "defaults::yes")]
@@ -433,7 +441,9 @@ impl AppSettings {
             number_format: NumberFormat::default(),
             spoken_punctuation: true,
             quote_direct_speech: true,
+            american_spelling: true,
             custom_marks: Vec::new(),
+            spoken_patterns: defaults::spoken_patterns(),
             word_correction_threshold: defaults::correction_threshold(),
             filler_word_removal_enabled: true,
             restart_removal: RestartRemoval::default(),

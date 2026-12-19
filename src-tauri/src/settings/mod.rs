@@ -25,11 +25,14 @@ pub use cleanup::{
     clamp_cleanup_time_limit, CleanupFallback, CleanupPower, CleanupRunsOn, LLMPrompt,
     PostProcessApiFormat, PostProcessProvider, DEFAULT_CLEANUP_PROMPT,
 };
+#[cfg(test)]
+pub use dictionary::PatternPart;
 pub use dictionary::{
     clamp_unsure_answer_secs, clamp_unsure_card_limit_secs, AliasReplace, AskSensitivity,
     BlockedSwap, CardSpot, ClockStyle, CloseMatchMode, CustomMark, DictionaryFolder, MarkSpacing,
-    NumberFormat, NumberRule, NumberStyle, PhoneStyle, RestartRemoval, SuggestedSwap,
-    UnsureCardPosition, WordAlias, WordMeta, WordOrigin, WordPriority,
+    NumberFormat, NumberRule, NumberStyle, PartKind, PatternPiece, PatternProblem, PatternTest,
+    PhoneStyle, RestartRemoval, SpokenPattern, SuggestedSwap, UnsureCardPosition, WordAlias,
+    WordMeta, WordOrigin, WordPriority,
 };
 pub use dictionary_rules::{new_conflicts, EffectiveDictionary};
 pub use engine::{
@@ -54,6 +57,11 @@ pub use store::{
     get_settings, get_stored_binding, load_or_create_app_settings, write_settings,
 };
 pub use updater::{update_checks_effectively_enabled, update_checks_forced_disabled};
+
+/// The example spoken patterns a new install starts with.
+pub fn default_spoken_patterns() -> Vec<SpokenPattern> {
+    defaults::spoken_patterns()
+}
 
 #[cfg(test)]
 mod tests;

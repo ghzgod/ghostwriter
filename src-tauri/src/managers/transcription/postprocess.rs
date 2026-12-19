@@ -7,10 +7,11 @@ use log::{debug, error};
 
 use super::outcome::panic_payload_message;
 use crate::audio_toolkit::{
-    apply_close_matches, apply_names_by_context, apply_spoken_marks, apply_term_spelling,
-    apply_word_aliases, detect_output_language, format_numbers, normalize_transcription_output,
-    quote_direct_speech, remove_filler_words, remove_restarts, split_merged_words,
-    unsure_word_flags, OutputLanguageEvidence, WordChange, WordConfidence,
+    americanize_spelling, apply_close_matches, apply_names_by_context, apply_spoken_marks,
+    apply_spoken_patterns, apply_term_spelling, apply_word_aliases, detect_output_language,
+    format_numbers, normalize_transcription_output, quote_direct_speech, remove_filler_words,
+    remove_restarts, split_merged_words, unsure_word_flags, OutputLanguageEvidence, WordChange,
+    WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::settings::{
@@ -288,6 +289,24 @@ pub(super) fn post_process_transcription_text(
             .as_deref()
             .is_some_and(crate::languages::is_english);
         let text = cleanup.dictionary(text, english, &mut word_changes);
+        // American spelling, English only. A British form in the person's own
+        // dictionary is what they meant, so it stays.
+        let text = if settings.american_spelling && english {
+            let keep: std::collections::HashSet<String> = cleanup
+                .dictionary
+                .words
+                .iter()
+                .flat_map(|word| {
+                    word.split(|c: char| !c.is_alphabetic() && c != '\'' && c != '\u{2019}')
+                        .filter(|part| !part.is_empty())
+                        .map(str::to_lowercase)
+                        .collect::<Vec<_>>()
+                })
+                .collect();
+            americanize_spelling(&text, &keep)
+        } else {
+            text
+        };
 
         let text = remove_filler_words(
             &text,
@@ -316,6 +335,9 @@ pub(super) fn post_process_transcription_text(
         let english = number_language
             .as_deref()
             .is_some_and(crate::languages::is_english);
+        // The person's spoken patterns ("fern at inkwell dot io"), before the marks
+        // so a spoken "period" after one still joins it. Any language.
+        let text = apply_spoken_patterns(&text, &settings.spoken_patterns);
         let text = apply_spoken_marks(
             &text,
             settings.spoken_punctuation && english,
