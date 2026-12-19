@@ -454,8 +454,8 @@ mod tests {
     fn a_custom_mark_joins_the_word_after() {
         let custom = [mark("at sign", "@", MarkSpacing::After)];
         assert_eq!(
-            apply_spoken_marks("email at sign sam", false, &custom),
-            "email @sam"
+            apply_spoken_marks("email at sign kit", false, &custom),
+            "email @kit"
         );
     }
 
