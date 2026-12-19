@@ -735,7 +735,10 @@ const RecordingOverlay: React.FC = () => {
     const absorbTail = (el: HTMLSpanElement, inTail: CaretSpot) => {
       const edited = (el.textContent ?? "").trimEnd();
       const merged = `${edited} ${editTail}`;
-      const base = previewText.trimEnd();
+      // What the person saw: the text the edit began from plus the new words.
+      // Not the preview as it reads now, which may since have revised words
+      // inside the edit; that revision is the model's, not a fix to learn.
+      const base = `${(editBase ?? "").trimEnd()} ${editTail}`.trim();
       editCaretRef.current = inTail === "all" ? "all" : edited.length + inTail;
       editFillRef.current = merged;
       editSessionRef.current

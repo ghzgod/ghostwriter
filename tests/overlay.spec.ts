@@ -595,6 +595,41 @@ test.describe("recording overlay state machine", () => {
         });
     });
 
+    test("a word the preview revises inside an untouched edit is not sent as a fix", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "Okay.",
+      });
+      await page.waitForTimeout(400);
+      // An arrow opens the edit; nothing is typed.
+      await emitTauriEvent(page, "overlay-edit-key", "down");
+      await expect(page.locator(".sedit")).toHaveText("Okay.");
+      // The model then hears the first word differently and goes on.
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "What the",
+        tentative: "share setting",
+      });
+      const tail = page.locator(".stail");
+      await expect(tail).toHaveText("the share setting");
+      await page.waitForTimeout(400);
+
+      // A second arrow takes in the new words. What was shown is the base,
+      // so the frozen "Okay." is no change of the person's.
+      await emitTauriEvent(page, "overlay-edit-key", "left");
+      await expect(tail).toHaveCount(0);
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({
+          session: 7,
+          base: "Okay. the share setting",
+          edited: "Okay. the share setting",
+        });
+    });
+
     test("speaking again after an edit moves the caret back to the end of the line", async ({
       page,
     }) => {
