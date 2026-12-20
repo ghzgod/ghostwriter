@@ -1130,6 +1130,11 @@ pub struct MergedEdit {
 /// otherwise "one two" against "12 and more" loses a word of the new speech.
 pub fn merge_session_edit(app: &AppHandle, session: u64, final_text: &str) -> Option<MergedEdit> {
     let edit = edit_slot().take().filter(|edit| edit.session == session)?;
+    // A caret moved or a word clicked, with nothing typed, is no edit: the
+    // final decode is better than the preview the edit froze.
+    if edit.edited.trim() == edit.base.trim() {
+        return None;
+    }
     let settings = crate::settings::get_settings(app);
     let language = match settings.selected_language.as_str() {
         "auto" => "en",
