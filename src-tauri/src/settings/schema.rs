@@ -9,9 +9,9 @@ use super::cleanup::{
     CleanupRunsOn, LLMPrompt, PostProcessProvider, DEFAULT_CLEANUP_PROMPT,
 };
 use super::dictionary::{
-    AskSensitivity, BlockedSwap, CardSpot, CloseMatchMode, CustomMark, DictionaryFolder,
-    NumberFormat, RestartRemoval, SpokenPattern, SuggestedSwap, UnsureCardPosition, WordAlias,
-    WordMeta,
+    AskSensitivity, BlockedSwap, BuiltinMarkEdit, CardSpot, CloseMatchMode, CustomMark,
+    DictionaryFolder, NumberFormat, RestartRemoval, SpokenPattern, SuggestedSwap,
+    UnsureCardPosition, WordAlias, WordMeta,
 };
 use super::engine::{
     LanguageDetectionMode, ModelUnloadTimeout, TranscribeAcceleratorSetting, VadBackend,
@@ -229,6 +229,9 @@ pub struct AppSettings {
     /// The person's own spoken marks, in any language.
     #[serde(default)]
     pub custom_marks: Vec<CustomMark>,
+    /// Edits to the built-in spoken marks.
+    #[serde(default)]
+    pub builtin_mark_edits: Vec<BuiltinMarkEdit>,
     /// The person's rules that rewrite a spoken shape, in the order they run.
     #[serde(default = "defaults::spoken_patterns")]
     pub spoken_patterns: Vec<SpokenPattern>,
@@ -438,6 +441,7 @@ impl AppSettings {
             spoken_punctuation: true,
             quote_direct_speech: true,
             custom_marks: Vec::new(),
+            builtin_mark_edits: Vec::new(),
             spoken_patterns: defaults::spoken_patterns(),
             word_correction_threshold: defaults::correction_threshold(),
             filler_word_removal_enabled: true,

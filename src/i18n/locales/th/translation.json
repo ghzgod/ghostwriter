@@ -1415,6 +1415,10 @@
         "typedLabel": "พิมพ์",
         "typedPlaceholder": ":)",
         "spacingLabel": "ระยะห่าง",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "เครื่องหมายที่มีมาให้ใช้ภาษาอังกฤษ ส่วนของคุณเองใช้ได้ทุกภาษา"
       },
       "askTitle": "ถามเมื่อไม่แน่ใจ",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "ส่วนนี้เป็นการทดลอง อาจเปลี่ยนแปลงหรือถูกนำออก"
-    },
-    "moreOptions": {
-      "title": "ตัวเลือกเพิ่มเติม"
     },
     "restore": {
       "button": "คืนค่าเริ่มต้น…",

@@ -13,6 +13,7 @@ import type {
   LanguageDetectionMode,
   HistoryRetention,
   WordAlias,
+  BuiltinMarkEdit,
   CustomMark,
   DictionaryFolder,
   WordMeta,
@@ -202,6 +203,8 @@ const settingUpdaters: {
     commands.changeQuoteDirectSpeechSetting(value as boolean),
   names_by_context: (value) =>
     commands.changeNamesByContextSetting(value as boolean),
+  builtin_mark_edits: (value) =>
+    commands.updateBuiltinMarkEdits(value as BuiltinMarkEdit[]),
   custom_marks: (value) => commands.updateCustomMarks(value as CustomMark[]),
   spoken_patterns: (value) =>
     commands.updateSpokenPatterns(value as SpokenPattern[]),

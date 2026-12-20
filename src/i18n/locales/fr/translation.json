@@ -1415,6 +1415,10 @@
         "typedLabel": "Saisir",
         "typedPlaceholder": ":)",
         "spacingLabel": "Espacement",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Les signes intégrés sont en anglais. Les vôtres fonctionnent dans toutes les langues."
       },
       "askTitle": "Demander en Cas de Doute",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Ce sont des expériences. Elles peuvent changer ou disparaître."
-    },
-    "moreOptions": {
-      "title": "Plus d'options"
     },
     "restore": {
       "button": "Rétablir les valeurs par défaut…",

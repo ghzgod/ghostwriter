@@ -136,7 +136,7 @@ test.describe("when you close the window", () => {
     await installTauriMock(page);
     await page.goto("/");
     await sidebarItem(page, "General").click();
-    await expect(page.getByText("When You Close the Window")).toBeVisible();
+    await expect(page.getByText("When the Window Closes")).toBeVisible();
     await expect(
       page.getByRole("button", { name: /Keep Running in the System Tray/ }),
     ).toBeVisible();
@@ -757,11 +757,11 @@ test.describe("Dictionary: Ask when unsure", () => {
       ).toBeChecked();
       await expect(
         page.getByText(
-          "Built-in marks are English. Your own work in any language.",
+          "Built-in marks are English. Added marks work in any language.",
         ),
       ).toBeVisible();
       await expect(
-        page.getByRole("button", { name: "Add Your Own" }),
+        page.getByRole("button", { name: "Add Mark…" }),
       ).toBeEnabled();
     });
 
@@ -779,7 +779,7 @@ test.describe("Dictionary: Ask when unsure", () => {
       page,
     }) => {
       await openPunctuation(page);
-      await page.getByRole("button", { name: "Add Your Own" }).click();
+      await page.getByRole("button", { name: "Add Mark…" }).click();
       const add = page
         .getByRole("dialog")
         .getByRole("button", { name: "Add", exact: true });
@@ -800,7 +800,7 @@ test.describe("Dictionary: Ask when unsure", () => {
       page,
     }) => {
       await openPunctuation(page, { settings: { custom_marks: [smiley] } });
-      await page.getByRole("button", { name: "Add Your Own" }).click();
+      await page.getByRole("button", { name: "Add Mark…" }).click();
       await page.getByPlaceholder("smiley").fill("  Smiley ");
       await page.getByPlaceholder(":)").fill(":-)");
       await expect(
@@ -808,6 +808,92 @@ test.describe("Dictionary: Ask when unsure", () => {
           .getByRole("dialog")
           .getByRole("button", { name: "Add", exact: true }),
       ).toBeDisabled();
+    });
+
+    test("the built-in marks list as rows", async ({ page }) => {
+      await openPunctuation(page);
+      const rows = page.getByTestId("builtin-mark");
+      await expect(rows).toHaveCount(24);
+      await expect(rows.first()).toContainText("comma");
+      await expect(rows.first()).toContainText(",");
+      await expect(
+        rows.first().getByRole("button", { name: "Restore comma" }),
+      ).toHaveCount(0);
+    });
+
+    test("editing a built-in shows its restore icon and sends the edit, and restore clears it", async ({
+      page,
+    }) => {
+      await openPunctuation(page);
+      const row = page.getByTestId("builtin-mark").first();
+      await row.getByRole("button", { name: "Edit…" }).click();
+      const dialog = page.getByRole("dialog");
+      await expect(dialog.getByText("Spacing")).toHaveCount(0);
+      await dialog.getByPlaceholder(":)").fill(";");
+      await dialog.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(() => calls(page, "update_builtin_mark_edits"))
+        .toEqual([
+          {
+            edits: [{ id: "comma", said: "comma", typed: ";", enabled: true }],
+          },
+        ]);
+      await row.getByRole("button", { name: "Restore comma" }).click();
+      await expect
+        .poll(() => calls(page, "update_builtin_mark_edits"))
+        .toEqual([
+          {
+            edits: [{ id: "comma", said: "comma", typed: ";", enabled: true }],
+          },
+          { edits: [] },
+        ]);
+      await expect(
+        row.getByRole("button", { name: "Restore comma" }),
+      ).toHaveCount(0);
+    });
+
+    test("switching a built-in off sends enabled false", async ({ page }) => {
+      await openPunctuation(page);
+      await page
+        .getByTestId("builtin-mark")
+        .first()
+        .getByRole("checkbox")
+        .click({ force: true });
+      await expect
+        .poll(() => calls(page, "update_builtin_mark_edits"))
+        .toEqual([
+          {
+            edits: [{ id: "comma", said: "comma", typed: ",", enabled: false }],
+          },
+        ]);
+    });
+
+    test("a built-in phrase cannot be added as a mark, and a custom mark edits in place", async ({
+      page,
+    }) => {
+      await openPunctuation(page, { settings: { custom_marks: [smiley] } });
+      await page.getByRole("button", { name: "Add Mark…" }).click();
+      await page.getByPlaceholder("smiley").fill("Comma");
+      await page.getByPlaceholder(":)").fill("x");
+      await expect(
+        page
+          .getByRole("dialog")
+          .getByRole("button", { name: "Add", exact: true }),
+      ).toBeDisabled();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: "Cancel" })
+        .click();
+      await page
+        .getByText("smiley", { exact: true })
+        .locator("xpath=ancestor::div[contains(@class,'min-h-11')][1]")
+        .getByRole("button", { name: "Edit…" })
+        .click();
+      await page.getByPlaceholder(":)").fill(":D");
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(() => calls(page, "update_custom_marks"))
+        .toEqual([{ marks: [{ ...smiley, typed: ":D" }] }]);
     });
 
     test("a listed mark shows its phrase, text and spacing, and Remove sends the shorter list", async ({
@@ -820,7 +906,7 @@ test.describe("Dictionary: Ask when unsure", () => {
       await expect(page.getByText("smiley", { exact: true })).toBeVisible();
       await expect(page.getByText(":)", { exact: true })).toBeVisible();
       await expect(page.getByText("Stands Alone")).toBeVisible();
-      await expect(page.getByText("Line break")).toBeVisible();
+      await expect(page.getByText("Line break").last()).toBeVisible();
       await expect(page.getByText("Joins the Word Before")).toBeVisible();
       await page.getByRole("button", { name: "Remove" }).first().click();
       await expect
@@ -830,7 +916,7 @@ test.describe("Dictionary: Ask when unsure", () => {
   });
 });
 
-test.describe("Dictionary: Learn from my edits", () => {
+test.describe("Dictionary: Learn from edits", () => {
   const open = async (page: Page, platform: string) => {
     await installTauriMock(page, {
       platform,
@@ -848,7 +934,7 @@ test.describe("Dictionary: Learn from my edits", () => {
     page,
   }) => {
     await open(page, "macos");
-    const toggle = page.getByRole("checkbox", { name: "Learn from my edits" });
+    const toggle = page.getByRole("checkbox", { name: "Learn from edits" });
     await expect(toggle).toBeChecked();
     await toggle.click({ force: true });
     await expect
@@ -866,7 +952,7 @@ test.describe("Dictionary: Learn from my edits", () => {
   test("is hidden off macOS", async ({ page }) => {
     await open(page, "linux");
     await expect(
-      page.getByRole("checkbox", { name: "Learn from my edits" }),
+      page.getByRole("checkbox", { name: "Learn from edits" }),
     ).toHaveCount(0);
   });
 });

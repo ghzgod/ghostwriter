@@ -554,6 +554,23 @@ async updateWordAliases(aliases: WordAlias[]) : Promise<Result<null, string>> {
 }
 },
 /**
+ * The built-in spoken marks, in the order they are listed.
+ */
+async getBuiltinMarks() : Promise<BuiltinMark[]> {
+    return await TAURI_INVOKE("get_builtin_marks");
+},
+/**
+ * Replaces the edits to the built-in spoken marks.
+ */
+async updateBuiltinMarkEdits(edits: BuiltinMarkEdit[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_builtin_mark_edits", { edits }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Replaces the spoken marks the person added.
  */
 async updateCustomMarks(marks: CustomMark[]) : Promise<Result<null, string>> {
@@ -1963,6 +1980,10 @@ quote_direct_speech?: boolean;
  */
 custom_marks?: CustomMark[]; 
 /**
+ * Edits to the built-in spoken marks.
+ */
+builtin_mark_edits?: BuiltinMarkEdit[]; 
+/**
  * The person's rules that rewrite a spoken shape, in the order they run.
  */
 spoken_patterns?: SpokenPattern[]; word_correction_threshold?: number; filler_word_removal_enabled?: boolean; 
@@ -2243,6 +2264,38 @@ export type CustomCleanupModel = { id: string; name: string; repo: string; commi
  * Empty when Hugging Face listed no checksum.
  */
 sha256: string }
+/**
+ * One built-in mark as the settings page lists it.
+ */
+export type BuiltinMark = { 
+/**
+ * The default phrase, which is also the key for edits.
+ */
+id: string; 
+/**
+ * The text typed by default.
+ */
+typed: string }
+/**
+ * An edit to one built-in spoken mark, kept by the built-in's default phrase.
+ */
+export type BuiltinMarkEdit = { 
+/**
+ * The built-in's default phrase ("comma").
+ */
+id: string; 
+/**
+ * The phrase to catch in its place.
+ */
+said: string; 
+/**
+ * The text typed in its place.
+ */
+typed: string; 
+/**
+ * Whether the built-in runs at all.
+ */
+enabled: boolean }
 /**
  * A phrase the person says and the text typed in its place.
  */

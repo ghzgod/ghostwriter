@@ -379,7 +379,7 @@
         "stopDetectorDownload": "Stop downloading the language detector"
       },
       "preferredLanguages": {
-        "title": "Languages You Speak",
+        "title": "Spoken Languages",
         "description": "The languages you speak. Ghostwriter uses them to recommend models.",
         "noMatch": "No language matches “{{query}}”",
         "weak": "No model recognizes {{languages}} well yet.",
@@ -598,7 +598,7 @@
         "description": "Display the Ghostwriter icon in the system tray."
       },
       "closeWindowAction": {
-        "label": "When You Close the Window",
+        "label": "When the Window Closes",
         "description": "Ghostwriter only hears your shortcut while it's running.",
         "options": {
           "keepRunningMenuBar": "Keep Running in the Menu Bar",
@@ -702,7 +702,7 @@
         "description": "Cuts long recordings at pauses, which keeps accuracy up"
       },
       "languageDetection": {
-        "title": "Limit detection to my languages",
+        "title": "Limit detection to spoken languages",
         "description": "Stops a short or accented sentence from being written in the wrong language",
         "downloadHint": "Turning this on downloads a small language detector",
         "downloadingHint": "Downloading the language detector. Turn this off to cancel"
@@ -1280,9 +1280,9 @@
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
-      "learnEdits": "Learn from my edits",
+      "learnEdits": "Learn from edits",
       "learnEditsHint": "When you fix a word the same way twice in the Ghost Bar, Ghostwriter suggests adding it to your Dictionary.",
-      "suggestedTitle": "Suggested From Your Edits",
+      "suggestedTitle": "Suggested From Edits",
       "suggestedHint": "You fixed these the same way twice in the Ghost Bar. Nothing changes until you add one.",
       "suggestedClash": "Another entry already catches {{heard}}, so {{word}} wasn't added.",
       "dismiss": "Dismiss",
@@ -1332,10 +1332,10 @@
         "largeNumbers": "Large Numbers",
         "largeNumbersHint": "Whether millions and billions are written as words or in full.",
         "digitsTitle": "Write as Digits",
-        "rulesTitle": "Your Number Rules",
+        "rulesTitle": "Number Rules",
         "ruleAdd": "Add Rule",
         "ruleDialogTitle": "Add Number Rule",
-        "ruleSaidLabel": "When You Say",
+        "ruleSaidLabel": "Spoken As",
         "ruleTypedLabel": "Type",
         "remove": "Remove",
         "keepTitle": "Keep as Words",
@@ -1364,7 +1364,7 @@
         "nameLabel": "Name",
         "namePlaceholder": "Email Address",
         "nameTaken": "Another pattern has this name.",
-        "saidLabel": "When I Say",
+        "saidLabel": "Spoken As",
         "saidInfo": "Put a word in braces, like {name}, for each part that changes. Other words must be said as written.",
         "saidInfoRegex": "A regular expression, matched without regard to case.",
         "saidPlaceholder": "{name} at {site}",
@@ -1388,13 +1388,13 @@
         "lowercase": "Lowercase",
         "regex": "Regular Expression",
         "regexInfo": "For people who write regular expressions. Parts and spoken symbols don't apply.",
-        "onlyWhenLabel": "Only When I Mention",
+        "onlyWhenLabel": "Only When Mentioned",
         "onlyWhenInfo": "Words separated by commas. The pattern runs only when one of them is in the dictation. Leave empty to run it always.",
         "tryLabel": "Try It",
         "tryPlaceholder": "my email is fern dot quill at inkwell dot io",
         "matched": "Matched",
         "noMatch": "No Match",
-        "problemUnknownSlot": "{{slot}} isn't in When I Say.",
+        "problemUnknownSlot": "Spoken As doesn't include {{slot}}.",
         "problemBadRegex": "This regular expression has a mistake."
       },
       "marks": {
@@ -1408,14 +1408,18 @@
         "spacingBefore": "Joins the Word Before",
         "spacingAfter": "Joins the Word After",
         "spacingSpaced": "Stands Alone",
-        "add": "Add Your Own",
+        "add": "Add Mark…",
         "dialogTitle": "Add Spoken Punctuation",
-        "saidLabel": "When I Say",
+        "saidLabel": "Spoken As",
         "saidPlaceholder": "smiley",
         "typedLabel": "Type",
         "typedPlaceholder": ":)",
         "spacingLabel": "Spacing",
-        "note": "Built-in marks are English. Your own work in any language."
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
+        "note": "Built-in marks are English. Added marks work in any language."
       },
       "askTitle": "Uncertain Words",
       "askToggle": "Ask when unsure",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "These are experiments. They may change or go away."
-    },
-    "moreOptions": {
-      "title": "More Options"
     },
     "restore": {
       "button": "Restore Defaults…",

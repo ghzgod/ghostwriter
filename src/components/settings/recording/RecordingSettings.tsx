@@ -1,7 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
-import { MoreOptions } from "../../ui/MoreOptions";
 import { RestoreDefaults } from "../../ui/RestoreDefaults";
 import { MicrophoneSelector } from "../MicrophoneSelector";
 import { ChannelSelector } from "../ChannelSelector";
@@ -33,9 +32,9 @@ export const RecordingSettings: React.FC = () => {
         <SilenceSettings grouped={true} />
         <LongFormChunking grouped={true} />
       </SettingsGroup>
-      <MoreOptions pageId="recording">
+      <SettingsGroup>
         <RecordingBuffer grouped={true} />
-      </MoreOptions>
+      </SettingsGroup>
       <RestoreDefaults />
     </SettingsPage>
   );

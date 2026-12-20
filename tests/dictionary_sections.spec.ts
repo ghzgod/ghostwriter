@@ -110,7 +110,7 @@ test.describe("Dictionary sections", () => {
       "Numbers",
       "Style",
       "Write as Digits",
-      "Your Number Rules",
+      "Number Rules",
       "Keep as Words",
     ]) {
       await expect(

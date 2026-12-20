@@ -36,7 +36,7 @@ const callsTo = async (page: Page, cmd: string) =>
 
 test("no suggestions, no group", async ({ page }) => {
   await open(page, []);
-  await expect(page.getByText("Suggested From Your Edits")).toHaveCount(0);
+  await expect(page.getByText("Suggested From Edits")).toHaveCount(0);
 });
 
 test("a suggestion shows what was heard and what would be written", async ({
@@ -45,7 +45,7 @@ test("a suggestion shows what was heard and what would be written", async ({
   await open(page, [SWAP]);
   const row = page.locator("[data-suggestion]");
   await expect(row).toHaveCount(1);
-  await expect(page.getByText("Suggested From Your Edits")).toBeVisible();
+  await expect(page.getByText("Suggested From Edits")).toBeVisible();
   await expect(row).toContainText("cube or net");
   await expect(row).toContainText("Kubernetes");
   await expect(row.locator("svg.lucide-arrow-right")).toHaveCount(1);

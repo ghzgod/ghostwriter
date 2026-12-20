@@ -13,7 +13,7 @@ import { installModelApp } from "./modelFixtures";
  * - a settings row explains itself only behind its info button, never in a
  *   caption under the title;
  * - nothing outside a pop-up draws a drop shadow;
- * - a More Options disclosure holds at least two rows.
+ * - no options hide behind a More Options disclosure.
  * Every sidebar section and tab runs at two widths in both color schemes with
  * every row changed, so each Reset button shows, and every Dropdown plus the
  * language picker is opened and checked too.
@@ -450,19 +450,13 @@ function scanLayout(inside?: string): Finding[] {
     }
   }
 
-  // 9. A More Options disclosure is worth its click only over two rows or more.
-  for (const b of Array.from(
-    document.querySelectorAll("button[aria-controls][aria-expanded]"),
-  )) {
-    if (!visible(b) || !/^More Options$/.test(b.textContent?.trim() ?? ""))
-      continue;
-    const panel = document.getElementById(b.getAttribute("aria-controls")!);
-    const rows = panel?.querySelectorAll('[class~="group/row"]').length ?? 0;
-    if (rows < 2)
+  // 9. Options show on the page, never behind a disclosure.
+  for (const b of Array.from(document.querySelectorAll("button"))) {
+    if (visible(b) && /^More Options$/.test(b.textContent?.trim() ?? ""))
       findings.push({
-        kind: "lone-option",
+        kind: "hidden-options",
         where: label(b),
-        detail: `More Options hides ${rows} row; show it instead`,
+        detail: "options are hidden behind More Options; show them",
       });
   }
 
@@ -630,7 +624,7 @@ const DIALOGS: {
         .click();
       for (const [field, word] of [
         ["Words for name", "fern"],
-        ["Only When I Mention", "email"],
+        ["Only When Mentioned", "email"],
       ]) {
         const input = dialog.getByRole("textbox", { name: field });
         await input.fill(word);
@@ -658,7 +652,7 @@ const DIALOGS: {
     section: "Dictionary",
     tab: "Punctuation",
     open: async (page) => {
-      await page.getByRole("button", { name: "Add Your Own" }).click();
+      await page.getByRole("button", { name: "Add Mark…" }).click();
     },
   },
 ];
@@ -907,17 +901,16 @@ test("each layout rule flags its fault", async ({ page }) => {
     ]),
   );
 
-  // A More Options disclosure left with one row.
+  // Options hidden behind a disclosure.
   await page.reload();
   await page.locator('p[title="Typing"]').first().click();
   await page.waitForTimeout(150);
   await page.evaluate(() => {
-    const more = Array.from(document.querySelectorAll("button")).find(
-      (b) => b.textContent?.trim() === "More Options",
-    )!;
-    const panel = document.getElementById(more.getAttribute("aria-controls")!)!;
-    const rows = panel.querySelectorAll('[class~="group/row"]');
-    rows.forEach((r, i) => i > 0 && r.remove());
+    const more = document.createElement("button");
+    more.textContent = "More Options";
+    document.querySelector("section")!.append(more);
   });
-  expect((await scan()).map((f) => f.split(":")[0])).toContain("lone-option");
+  expect((await scan()).map((f) => f.split(":")[0])).toContain(
+    "hidden-options",
+  );
 });

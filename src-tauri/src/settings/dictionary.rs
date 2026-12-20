@@ -232,6 +232,19 @@ pub struct CustomMark {
     pub spacing: MarkSpacing,
 }
 
+/// An edit to one built-in spoken mark, kept by the built-in's default phrase.
+#[derive(Clone, Debug, PartialEq, Eq, Type, Serialize, Deserialize)]
+pub struct BuiltinMarkEdit {
+    /// The built-in's default phrase ("comma").
+    pub id: String,
+    /// The phrase to catch in its place.
+    pub said: String,
+    /// The text typed in its place.
+    pub typed: String,
+    /// Whether the built-in runs at all.
+    pub enabled: bool,
+}
+
 /// What one `{slot}` of a spoken pattern stands for.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Type, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]

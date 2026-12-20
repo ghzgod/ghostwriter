@@ -1,7 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
-import { MoreOptions } from "../../ui/MoreOptions";
 import { RestoreDefaults } from "../../ui/RestoreDefaults";
 import { PasteMethodSetting } from "../PasteMethod";
 import { TypingToolSetting } from "../TypingTool";
@@ -24,7 +23,7 @@ export const TypingSettings: React.FC = () => {
         <ClipboardHandlingSetting grouped={true} />
         <AppendTrailingSpace grouped={true} />
       </SettingsGroup>
-      <MoreOptions pageId="typing">
+      <SettingsGroup>
         <PasteDelay grouped={true} />
         <PasteDelay
           grouped={true}
@@ -33,7 +32,7 @@ export const TypingSettings: React.FC = () => {
           descriptionKey="settings.debug.pasteDelayAfter.description"
         />
         <ReliablePasteToggle grouped={true} />
-      </MoreOptions>
+      </SettingsGroup>
       <RestoreDefaults />
     </SettingsPage>
   );

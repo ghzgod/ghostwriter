@@ -1415,6 +1415,10 @@
         "typedLabel": "Escribir",
         "typedPlaceholder": ":)",
         "spacingLabel": "Espaciado",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Los signos integrados son en inglés. Los tuyos funcionan en cualquier idioma."
       },
       "askTitle": "Preguntar Cuando Haya Dudas",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Son experimentos. Pueden cambiar o desaparecer."
-    },
-    "moreOptions": {
-      "title": "Más opciones"
     },
     "restore": {
       "button": "Restaurar valores predeterminados…",

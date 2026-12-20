@@ -781,6 +781,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::update_custom_words,
             shortcut::update_word_aliases,
             shortcut::update_custom_marks,
+            shortcut::get_builtin_marks,
+            shortcut::update_builtin_mark_edits,
             shortcut::update_spoken_patterns,
             shortcut::test_spoken_pattern,
             shortcut::spoken_pattern_examples,

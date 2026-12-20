@@ -1415,6 +1415,10 @@
         "typedLabel": "Изписване",
         "typedPlaceholder": ":)",
         "spacingLabel": "Разстояние",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Вградените знаци са на английски. Вашите работят на всеки език."
       },
       "askTitle": "Питай при Съмнение",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Това са експерименти. Може да се променят или да изчезнат."
-    },
-    "moreOptions": {
-      "title": "Още опции"
     },
     "restore": {
       "button": "Възстановяване на стандартните…",

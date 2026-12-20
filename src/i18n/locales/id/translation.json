@@ -1415,6 +1415,10 @@
         "typedLabel": "Ketik",
         "typedPlaceholder": ":)",
         "spacingLabel": "Jarak",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Tanda bawaan berbahasa Inggris. Tanda buatan Anda berfungsi di bahasa apa pun."
       },
       "askTitle": "Tanya Saat Ragu",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Ini adalah eksperimen. Bisa berubah atau dihapus."
-    },
-    "moreOptions": {
-      "title": "Opsi Lainnya"
     },
     "restore": {
       "button": "Pulihkan Default…",

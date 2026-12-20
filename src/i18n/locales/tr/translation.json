@@ -1415,6 +1415,10 @@
         "typedLabel": "Yazılacak",
         "typedPlaceholder": ":)",
         "spacingLabel": "Boşluk",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Yerleşik işaretler İngilizcedir. Kendi işaretleriniz her dilde çalışır."
       },
       "askTitle": "Emin Olmadığında Sor",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Bunlar deneylerdir. Değişebilir veya kaldırılabilir."
-    },
-    "moreOptions": {
-      "title": "Diğer Seçenekler"
     },
     "restore": {
       "button": "Varsayılanları Geri Yükle…",

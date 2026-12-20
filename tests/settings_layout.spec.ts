@@ -114,7 +114,6 @@ test.describe("rows live on their new pages", () => {
   for (const move of MOVES) {
     test(`${move.label} is on ${move.page}`, async ({ page }) => {
       await start(page, { debug_mode: true });
-      // Rows inside More Options are mounted while collapsed, so count them.
       await open(page, move.page);
       await expect(rows(page, move.label)).toHaveCount(1);
       for (const old of move.gone) {
@@ -131,7 +130,7 @@ test.describe("rows live on their new pages", () => {
       page.getByText("These are experiments. They may change or go away."),
     ).toBeVisible();
     await expect(
-      page.getByText("Limit detection to my languages").first(),
+      page.getByText("Limit detection to spoken languages").first(),
     ).toBeVisible();
   });
 
@@ -144,60 +143,20 @@ test.describe("rows live on their new pages", () => {
   });
 });
 
-test.describe("More Options", () => {
-  const button = (page: Page) =>
-    page.getByRole("button", { name: "More Options" });
-
-  test("is collapsed by default, opens and closes with the mouse", async ({
-    page,
-  }) => {
+test.describe("Every option shows", () => {
+  test("no page hides options behind a disclosure", async ({ page }) => {
     await start(page);
+    for (const label of ["General", "Recording", "Typing", "Models"]) {
+      await open(page, label);
+      await expect(
+        page.getByRole("button", { name: "More Options" }),
+      ).toHaveCount(0);
+      await expect(
+        page.locator("button[aria-expanded][aria-controls]"),
+      ).toHaveCount(0);
+    }
     await open(page, "Typing");
-    await expect(button(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByText("Paste Delay (Before)")).toBeHidden();
-    await button(page).click();
-    await expect(button(page)).toHaveAttribute("aria-expanded", "true");
     await expect(page.getByText("Paste Delay (Before)")).toBeVisible();
-    const id = await button(page).getAttribute("aria-controls");
-    expect(id).toBeTruthy();
-    await expect(page.locator(`[id="${id}"]`)).toBeVisible();
-    await button(page).click();
-    await expect(button(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByText("Paste Delay (Before)")).toBeHidden();
-  });
-
-  test("opens and closes with the keyboard and stays open across pages", async ({
-    page,
-  }) => {
-    await start(page);
-    await open(page, "Typing");
-    await button(page).focus();
-    await page.keyboard.press("Enter");
-    await expect(button(page)).toHaveAttribute("aria-expanded", "true");
-    // A page with a single extra row shows it without a disclosure.
-    await open(page, "General");
-    await expect(button(page)).toHaveCount(0);
-    await expect(rows(page, "Hold Threshold")).toBeVisible();
-    await open(page, "Typing");
-    await expect(button(page)).toHaveAttribute("aria-expanded", "true");
-    await button(page).focus();
-    await page.keyboard.press("Space");
-    await expect(button(page)).toHaveAttribute("aria-expanded", "false");
-  });
-
-  test("its rows line up with the page's other rows", async ({ page }) => {
-    await start(page);
-    await open(page, "Typing");
-    await button(page).click();
-    const edges = await page.evaluate(() => {
-      const right = (el: Element | null) =>
-        el ? Math.round(el.getBoundingClientRect().right) : -1;
-      const cards = Array.from(document.querySelectorAll("section")).map((s) =>
-        s.querySelector(".rounded-\\[10px\\]"),
-      );
-      return cards.map(right);
-    });
-    expect(new Set(edges).size).toBe(1);
   });
 });
 
@@ -266,7 +225,7 @@ test.describe("Restore Defaults", () => {
     await expect(restore(page)).toBeDisabled();
   });
 
-  test("counts rows inside a collapsed More Options", async ({ page }) => {
+  test("counts rows changed lower on the page", async ({ page }) => {
     await start(page, { paste_delay_ms: 200 });
     await open(page, "Typing");
     await expect(restore(page)).toBeEnabled();

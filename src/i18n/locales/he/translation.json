@@ -1415,6 +1415,10 @@
         "typedLabel": "להקליד",
         "typedPlaceholder": ":)",
         "spacingLabel": "מרווח",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "הסימנים המובנים הם באנגלית. הסימנים שלכם עובדים בכל שפה."
       },
       "askTitle": "לשאול כשיש ספק",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "אלה ניסויים. הם עשויים להשתנות או להיעלם."
-    },
-    "moreOptions": {
-      "title": "אפשרויות נוספות"
     },
     "restore": {
       "button": "שחזור ברירות מחדל…",

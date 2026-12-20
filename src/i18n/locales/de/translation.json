@@ -1415,6 +1415,10 @@
         "typedLabel": "Tippen",
         "typedPlaceholder": ":)",
         "spacingLabel": "Abstand",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Die eingebauten Zeichen sind englisch. Deine eigenen funktionieren in jeder Sprache."
       },
       "askTitle": "Bei Unsicherheit Nachfragen",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Das sind Experimente. Sie können sich ändern oder wegfallen."
-    },
-    "moreOptions": {
-      "title": "Weitere Optionen"
     },
     "restore": {
       "button": "Standardwerte wiederherstellen…",

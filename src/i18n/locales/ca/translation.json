@@ -1415,6 +1415,10 @@
         "typedLabel": "Escriu",
         "typedPlaceholder": ":)",
         "spacingLabel": "Espaiat",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Els signes integrats són en anglès. Els teus funcionen en qualsevol idioma."
       },
       "askTitle": "Pregunta en Cas de Dubte",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Són experiments. Poden canviar o desaparèixer."
-    },
-    "moreOptions": {
-      "title": "Més opcions"
     },
     "restore": {
       "button": "Restaura els valors per defecte…",

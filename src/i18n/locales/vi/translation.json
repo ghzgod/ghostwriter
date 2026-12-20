@@ -1415,6 +1415,10 @@
         "typedLabel": "Gõ",
         "typedPlaceholder": ":)",
         "spacingLabel": "Khoảng cách",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Các dấu có sẵn dùng tiếng Anh. Dấu của bạn hoạt động ở mọi ngôn ngữ."
       },
       "askTitle": "Hỏi Khi Chưa Chắc",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Đây là các thử nghiệm. Chúng có thể thay đổi hoặc biến mất."
-    },
-    "moreOptions": {
-      "title": "Tùy chọn khác"
     },
     "restore": {
       "button": "Khôi phục mặc định…",
