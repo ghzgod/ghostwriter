@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "マイク",
-        "why": "Ghostwriter があなたの声を聞くために必要です。音声はこのコンピューター上でテキストに変換され、アップロードされることはありません。"
+        "why": "Ghostwriter が音声を聞き取れるようにします。音声はこのコンピューター上でテキストに変換され、アップロードされることはありません。"
       },
       "accessibility": {
         "name": "アクセシビリティ",
-        "why": "どのアプリでもショートカットが使え、Ghostwriter がカーソル位置にテキストを入力できるようにします。"
+        "why": "ショートカットをすべてのアプリで動作させ、Ghostwriter がカーソル位置にテキストを入力できるようにします。"
       },
       "errors": {
         "checkFailed": "権限の確認に失敗しました。もう一度お試しください。",
         "requestFailed": "権限のリクエストに失敗しました。もう一度お試しください。"
       },
-      "titleMac": "許可は2つだけで準備完了です",
-      "titleWindows": "許可は1つだけで準備完了です",
+      "titleMac": "2 つの権限が必要です",
+      "titleWindows": "1 つの権限が必要です",
       "subtitleMac": "macOS では、アプリが音声を聞いたり入力したりする前に許可が求められます。",
       "subtitleWindows": "Windows では、アプリが音声を聞く前に許可が求められます。",
       "allow": "許可",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Windows の設定でマイクへのアクセスをオンにして、ここに戻ってください。",
       "hintBoth": "続けるには両方を許可してください",
       "hintMicrophone": "続けるにはマイクを許可してください",
-      "welcomeBack": "おかえりなさい。前回の続きから始めます。",
-      "relaunch": "このあとショートカットが反応しない場合は、<relaunch>Ghostwriter を再起動</relaunch>してください。この画面にすぐ戻れます。"
+      "welcomeBack": "おかえりなさい。セットアップは中断した箇所から再開されます。",
+      "relaunch": "この後ショートカットが反応しない場合は、<relaunch>Ghostwriter を再起動</relaunch>するとこのステップに戻ります。"
     },
     "shell": {
       "back": "戻る",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "どのアプリでも、入力のかわりに話すだけ",
-      "subtitle": "音声入力で使う言語を選んでください",
+      "subtitle": "ディクテーションの言語を選択",
       "languagesLabel": "言語",
       "noMatch": "「{{query}}」に一致する言語はありません。Ghostwriter のモデルは約100言語に対応しており、ほかの言語は設定から選べます。",
       "appLanguage": "アプリの言語",
       "menusIn": "メニューは<b>{{language}}</b>で表示",
       "chinese": {
-        "question": "{{languages}}を話しますね。Ghostwriter にはどの文字で書かせますか?",
+        "question": "{{languages}} が選択されています。Ghostwriter はどちらの文字で書きますか?",
         "label": "中国語の文字",
         "zh-Hans": "簡体字",
         "zh-Hant": "台湾",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "音声モデルを選ぶ",
-      "subtitle": "音声モデルが、このコンピューター上であなたの声をテキストに変換します",
+      "subtitle": "音声モデルは、このコンピューター上で音声をテキストに変換します",
       "label": "音声モデル",
       "lines": {
-        "recommended": "選んだ言語で、速度と精度のバランスが最も良いモデル",
+        "recommended": "選択した言語に対して、速度と精度のバランスが最も優れています",
         "faster": "より速いが、間違いはやや増える",
         "accurate": "間違いが最も少ないが、遅い"
       },
       "shorts": {
-        "recommended": "バランス重視",
+        "recommended": "最適なバランス",
         "faster": "速い、間違いはやや増える",
         "accurate": "間違いが最少、ただし遅い"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "代わりに {{size}} をダウンロード",
       "pauses": "{{name}} は {{percent}}% で一時停止中",
       "resumeLater": "もう一度選ぶと、続きからダウンロードします",
-      "hint": "セットアップを進めている間にダウンロードします"
+      "hint": "セットアップの進行中にダウンロードされます"
     },
     "demo": {
       "title": "ショートカット1つで、どのアプリでも話して入力",
-      "hold": "<0>入力したい場所をクリック。</0> <1>ショートカットを押したまま話す。</1> <2>離すと、言葉が表示されます。</2>",
-      "tap": "<0>入力したい場所をクリック。</0> <1>ショートカットをタップして話す。</1> <2>もう一度タップすると、言葉が表示されます。</2>",
+      "hold": "<0>テキストを入力したい場所をクリックします。</0> <1>ショートカットを押したまま話します。</1> <2>離すと、言葉が表示されます。</2>",
+      "tap": "<0>テキストを入力したい場所をクリックします。</0> <1>ショートカットをタップして話します。</1> <2>もう一度タップすると、言葉が表示されます。</2>",
       "apps": {
         "messages": "メッセージ",
         "notes": "メモ"
@@ -181,45 +181,45 @@
       "noteTitle": "週末の予定",
       "screenLabel": "ノートパソコンの画面: アプリをクリックしてショートカットを押して話すと、クリックした場所に言葉が表示されます。",
       "change": "変更",
-      "yourShortcut": "あなたのショートカット:",
+      "yourShortcut": "ショートカット",
       "pressKeys": "新しいキーを押してください",
       "addKey": "続けてキーを追加してください",
       "cancel": "キャンセル",
-      "tryIt": "実際に試してみる"
+      "tryIt": "試す"
     },
     "try": {
       "title": "さっそく試してみよう!",
-      "subtitle": "画面の隅から Ghostwriter が案内します",
+      "subtitle": "画面隅のガイドが各ステップを案内します",
       "noteLabel": "メモ",
       "placeholder": "新規メモ",
       "hold": "<keys/> を押したまま話してください。",
       "tapNext": "次は <keys/> を1回タップして、話してください。",
-      "letGo": "話し終えたら <keys/> を離してください。",
-      "tapAgain": "話し終えたら、もう一度 <keys/> をタップしてください。",
+      "letGo": "<keys/> を離すと終了します。",
+      "tapAgain": "<keys/> をもう一度タップすると終了します。",
       "watch": "メモを見てみましょう。",
       "changeKeys": "ショートカットを変更、{{keys}}",
       "doneHold": "ハイタッチ! 押したまま話す方法はバッチリ。",
       "doneHoldNext": "次は、手を使わない方法です。",
       "doneTap": "イェイ! タップして話す方法もバッチリ。",
-      "doneTapNext": "今度は、押したまま話してみましょう。",
-      "giveFive": "できた! ハイタッチ!",
+      "doneTapNext": "次は、話している間そのキーを押し続けます。",
+      "giveFive": "ディクテーションが動作しています",
       "highFive": "ハイタッチ",
       "slowLine": "このコンピューターでは {{name}} に {{wait}} かかりました。<faster>より高速なモデルを試す</faster>",
       "nothingTyped": "あれ、何も入力されませんでした。",
       "nothingTypedSub": "まずメモをクリックしてから、もう一度試してください。",
-      "silent": "何も聞こえませんでした。",
+      "silent": "音声が検出されませんでした。",
       "silentSub": "このマイクから音が入ってきません。別のマイクを試してください:",
-      "noWords": "言葉を聞き取れませんでした。",
+      "noWords": "言葉が認識されませんでした。",
       "noWordsSub": "もう一度、文章でしっかり話してみてください。",
       "finish": "完了",
       "skip": "スキップ",
       "seconds": "{{value}}秒"
     },
     "done": {
-      "title": "準備完了です",
-      "subMac": "Ghostwriter はメニューバーにいます。どのアプリでも <keys/> を押したまま、またはタップして話してください。",
-      "subTray": "Ghostwriter はシステムトレイにいます。どのアプリでも <keys/> を押したまま、またはタップして話してください。",
-      "hint": "これらは後から設定で変更できます",
+      "title": "セットアップ完了",
+      "subMac": "Ghostwriter はメニューバーにあります。どのアプリでも <keys/> を押し続けるかタップすると、ディクテーションできます。",
+      "subTray": "Ghostwriter はシステムトレイにあります。どのアプリでも <keys/> を押し続けるかタップすると、ディクテーションできます。",
+      "hint": "これらは後で設定から変更できます",
       "highFiveLabel": "ハイタッチ",
       "finish": "完了",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "ライブプレビュー",
-      "previewTitle": "話している間は Ghost Bar に言葉を表示し、話し終えると入力します",
+      "previewTitle": "話している間は Ghost Bar に言葉を表示し、終了時に入力します",
       "translate": "翻訳対応",
-      "translateTitle": "話した内容を英語のテキストに変換できます。設定でオンにします"
+      "translateTitle": "音声を英語のテキストに変換できます。設定でオンにします"
     },
     "rubric": {
       "gradeTitle": "{{language}}の精度: {{grade}}",
       "accuracyTitle": "{{language}}の精度",
-      "overallTitle": "選んだ言語での精度: {{grade}}",
-      "overall": "選んだ言語での精度",
+      "overallTitle": "選択した言語での精度: {{grade}}",
+      "overall": "選択した言語での精度",
       "meaning": {
-        "A": "間違いはごくわずか。話した言葉がほぼそのまま出力されます",
+        "A": "誤りが非常に少なく、言葉はたいてい話したとおりに出力されます",
         "B": "多少の間違いあり。ところどころ修正が必要です",
         "C": "間違いが多め。細かい部分が失われることがあります",
         "D": "間違いが多い。入力された内容の確認と修正が必要です",
-        "F": "聞き取れないことが多く、話した内容の多くが間違って出力されることがあります"
+        "F": "不明瞭なことが多く、音声の多くが誤って出力される場合があります"
       },
       "unsupported": "このモデルは{{language}}に対応していないため、入力できません",
-      "unrated": "このモデルは{{language}}に対応していますが、精度はまだ測定されていません",
+      "unrated": "このモデルは {{language}} に対応していますが、精度はまだ測定されていません",
       "speedTitle": "速度: {{speed}}",
       "speedName": {
         "0": "とても遅い",
@@ -263,13 +263,13 @@
         "4": "とても速い"
       },
       "speedMeaning": {
-        "0": "言葉が表示されるまで長く待ちます",
-        "1": "言葉が表示されるまで少し待ちます",
-        "2": "言葉が表示されるまで短い待ち時間があります",
+        "0": "長く待ってから言葉が表示されます",
+        "1": "待ってから言葉が表示されます",
+        "2": "少し待ってから言葉が表示されます",
         "3": "言葉がほぼすぐに表示されます",
         "4": "言葉がすぐに表示されます"
       },
-      "speedPreview": "{{meaning}}。話している間はライブプレビューを表示",
+      "speedPreview": "{{meaning}}。話している間はライブプレビューが表示されます",
       "untimed": "速度はまだ測定されていません"
     },
     "roles": {
@@ -288,7 +288,7 @@
     "missingLanguage": "言語が見つからない場合",
     "allLanguages": "すべて",
     "downloadingLine": "{{total}} のうち {{percent}}% をダウンロード中",
-    "customLine": "モデルフォルダから追加されました",
+    "customLine": "モデルフォルダーから追加されました",
     "legacyLine": "以前のダウンロードです"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "モデルなし"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "履歴の文字起こしが終わるとモデルを変更できます。"
+    "lockedWhileTranscribing": "履歴での文字起こしが終わると、モデルを切り替えられます。"
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "現在の録音をキャンセルするためのキーボードショートカット。"
           },
           "paste_last": {
-            "description": "最新の音声入力をもう一度貼り付けます。キーを続けて2回押すとダブルタップになります",
+            "description": "直前のディクテーションをもう一度貼り付けます。キーを続けて 2 回押すとダブルタップになります",
             "name": "最新を貼り付けるショートカット"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "自動",
         "autoUnavailable": {
           "title": "自動は無効です",
-          "oneLanguage": "このモデルで使えるのはあなたの言語のうち1つだけです",
+          "oneLanguage": "話す言語のうち、このモデルで動作するのは 1 つだけです",
           "undetectable": "{{languages}}では利用できません",
-          "noMatch": "あなたの言語はどれもこのモデルで使えません"
+          "noMatch": "話す言語のうち、このモデルで動作するものはありません"
         },
         "detectorMissingTitle": "自動には別のダウンロードが必要です",
-        "detectorMissing": "このモデルは話している言語を判別できません。自動では小さな言語検出を使って判別します",
+        "detectorMissing": "このモデルは、話されている言語を判別できません。自動では、判別のために小さな言語検出器が必要です",
         "stopDetectorDownload": "言語検出のダウンロードを停止"
       },
       "preferredLanguages": {
         "title": "話す言語",
-        "description": "あなたが話す言語です。Ghostwriter はこれをもとにモデルをおすすめします。",
+        "description": "ディクテーションの言語です。Ghostwriter はこれをもとにモデルを推奨します。",
         "noMatch": "「{{query}}」に一致する言語はありません",
         "weak": "{{languages}}をうまく認識できるモデルはまだありません。",
         "unsupported": "{{model}} はこの言語を文字起こしできません。モデルのページでこの言語に対応するモデルを選んでください。",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "長押しで録音、タップで切り替え",
-          "push_to_talk": "ショートカットを押している間だけ録音します",
+          "push_to_talk": "ショートカットを押している間、録音します",
           "toggle": "ショートカットをタップすると録音を開始し、もう一度タップすると停止します"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "電源",
         "title": "省電力",
-        "description": "バックグラウンドの処理を減らし、貼り付けを遅くすることなく、音声入力の消費電力を抑えます。バッテリー駆動中は、ライブプレビューの更新頻度が下がり、音声入力の合間にマイクを開いたままにしません。充電残量が20%以下の場合、または{{saver}}がオンの場合は、ライブプレビューが停止し、校正の事前準備を行わず、15語未満の音声入力では校正をスキップします。「常にオン」を選ぶと、電源に接続中でも電力を節約します。",
+        "description": "バックグラウンド処理を減らして、貼り付けを遅くすることなくディクテーションのバッテリー消費を抑えます。バッテリー駆動時は、ライブプレビューの更新頻度が下がり、ディクテーション間でマイクが開いたままになりません。充電残量が 20% 以下の場合や {{saver}} がオンの場合は、ライブプレビューが停止し、校正の事前準備も行われず、15 語未満のディクテーションでは校正が省略されます。「常にオン」は電源接続中でも省電力にします。",
         "options": {
           "auto": "自動",
           "always": "常にオン",
@@ -450,7 +450,7 @@
       "changeLanguages": "言語を変更",
       "sections": {
         "yours": "このコンピューター上",
-        "fits": "選んだ言語向け",
+        "fits": "話す言語向け",
         "untested": "未テスト"
       },
       "untestedNote": "Ghostwriter ではテストされていません。速度が遅かったり、間違いが多かったりする可能性があります。",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{total}} のうち {{percent}}%、完了後に切り替え",
       "loading": "読み込み中…",
       "deleteAsk": "{{name}} を削除しますか? {{size}} の空き容量が増えます。",
-      "deleteAskActive": "{{name}} を削除しますか? ほかのモデルを選ぶまで、Ghostwriter は文字起こしできません。",
+      "deleteAskActive": "{{name}} を削除しますか? 別のモデルが選択されるまで、Ghostwriter は文字起こしできません。",
       "cancel": "キャンセル",
       "deleteModel": "{{name}} を削除",
       "cancelDownload": "{{name}} のダウンロードを中止",
       "retiredNotice": {
         "title": "古いモデルは Ghostwriter で使用できなくなりました",
-        "description": "コンピューター上で {{size}} を使用しています。",
+        "description": "このコンピューター上で {{size}} を使用しています。",
         "delete": "モデルを削除",
         "deleteFailed": "一部の古いモデルを削除できませんでした。詳細はログを確認してください。"
       },
@@ -481,7 +481,7 @@
       "inUse": "使用中",
       "use": "使用",
       "downloadAction": "ダウンロード",
-      "downloadFailed": "ダウンロードが停止しました。接続を確認してもう一度お試しください。",
+      "downloadFailed": "ダウンロードが停止しました。接続を確認して、もう一度お試しください。",
       "retry": "再試行",
       "notRated": "未評価",
       "deleteAction": "削除",
@@ -490,7 +490,7 @@
       "scoresForDescription": "精度と速度は、この地域で録音したテスト音声にもとづくため、ほかのアクセントではスコアが変わることがあります。",
       "addScoreLanguage": "言語を追加",
       "onThisComputer": "このコンピュータ上",
-      "recommended": "おすすめ",
+      "recommended": "推奨",
       "allModels": "すべてのモデル",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "{{language}}に最適",
         "faster": "小さくて高速",
         "accurate": "最も高精度",
-        "live": "話しながらリアルタイムで表示",
+        "live": "話している間の言葉をライブ表示",
         "languages": "{{n}}言語"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "サウンド",
       "microphone": {
         "title": "マイク",
-        "description": "使用するマイクデバイスを選択",
+        "description": "ディクテーションに使用するマイク",
         "placeholder": "マイクを選択…",
         "loading": "読み込み中…",
         "input": "入力"
       },
       "channel": {
         "title": "入力チャンネル",
-        "description": "録音に使用する入力チャンネルを選択します。オーディオインターフェースに複数の入力がある場合に使用してください。",
+        "description": "録音する入力チャンネルです。複数の入力を持つオーディオインターフェース向けです。",
         "average": "すべてのチャンネルの平均",
         "channel": "チャンネル{{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "出力デバイス",
-        "description": "フィードバック用の音声出力デバイスを選択",
+        "description": "フィードバック音のオーディオ出力デバイス",
         "placeholder": "出力デバイスを選択…",
         "loading": "読み込み中…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "音声がなければキャンセル",
-          "description": "一度も話していない音声入力を停止すると、文字起こしせずにキャンセルします。"
+          "description": "音声のないまま停止したディクテーションは、文字起こしされずにキャンセルされます。"
         },
         "stopWhenSilent": {
           "label": "無音で停止",
-          "description": "開始してから何も話していない場合、音声入力をキャンセルします。"
+          "description": "開始後に何も話されなかった場合、ディクテーションをキャンセルします。"
         },
         "timeout": {
           "label": "無音タイムアウト",
-          "description": "キャンセルするまで、話し始めるのを待つ時間です。",
+          "description": "キャンセルするまでに音声を待つ時間です。",
           "seconds": "{{seconds}}秒",
           "minutes": "{{minutes}}分",
           "minutesSeconds": "{{minutes}}分{{seconds}}秒"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "AirPods モード",
-        "description": "音声入力時、iPhoneが音声を再生中でもAirPodsをこのMacに切り替えます"
+        "description": "iPhone が音声を再生中でも、ディクテーション中は AirPods をこの Mac に切り替えます"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "ログイン時に開く",
-        "description": "コンピューターにログインしたときに Ghostwriter を自動的に起動。"
+        "description": "ログイン時に Ghostwriter を起動します。"
       },
       "showTrayIcon": {
         "label": "メニューバーに表示",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "ウィンドウを閉じたとき",
-        "description": "Ghostwriter はアプリが動作している間だけショートカットを受け付けます。",
+        "description": "Ghostwriter がショートカットを検知するのは、実行中のみです。",
         "options": {
           "keepRunningMenuBar": "メニューバーで実行を続ける",
           "keepRunningTray": "システムトレイで実行を続ける",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "話している間の Ghost Bar の見た目を選びます。「なし」は非表示、「ミニマル」はコンパクトなバー、「ライブ」はリアルタイムで文字起こしを表示します(ストリーミング対応モデルのみ)。Linux では「{none}」を推奨します。",
+          "description": "ディクテーション中の Ghost Bar の表示方法です。「なし」は非表示、「ミニマル」はコンパクトなバー、「ライブ」はリアルタイムの文字起こしを表示します(ストリーミング対応モデルのみ。モデル選択画面でストリーミングのバッジが付いています)。Linux では「なし」を推奨します。",
           "options": {
             "none": "なし",
             "minimal": "ミニマル",
@@ -654,11 +654,11 @@
           "none": "なし",
           "externalScript": "外部スクリプト"
         },
-        "externalScriptPlaceholder": "/path/to/your/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "タイピングツール",
-        "description": "直接貼り付け方式で使用する Linux のタイピングツールを選択します。Auto は自動的に最適なツールを検出して使用します。",
+        "description": "直接貼り付け方式で使用する Linux の入力ツールです。自動では、利用可能な最適なツールが検出されて使用されます。",
         "options": {
           "auto": "自動 (推奨)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "言い直しを削除",
-        "description": "途中でやめて言い直した部分を削除します:「if I didn’t, if I wouldn’t be」は「if I wouldn’t be」になります。英語のみ。",
+        "description": "言いかけて言い直した単語を取り除きます。「if I didn’t, if I wouldn’t be」は「if I wouldn’t be」になります。英語のみ。",
         "off": "オフ",
         "careful": "明らかな言い直し",
         "thorough": "すべての言い直し"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "API 形式",
-          "description": "カスタムエンドポイントが期待するリクエスト形式。",
+          "description": "カスタムエンドポイントが想定するリクエスト形式です。",
           "options": {
             "openai": "OpenAI 互換 (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "モデル",
-          "descriptionCustom": "カスタムエンドポイントが期待するモデル識別子を指定。",
+          "descriptionCustom": "カスタムエンドポイントが想定するモデル識別子です。",
           "descriptionDefault": "選択したプロバイダーが提供するモデルを選択。",
           "placeholderWithOptions": "モデルを検索または選択",
           "placeholderNoOptions": "モデル名を入力",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "プロンプト名を入力",
         "promptInstructions": "プロンプトの指示",
         "promptInstructionsPlaceholder": "文字起こし後に実行する指示を記述します。例: 以下のテキストの文法と明瞭さを改善してください: ${output}",
-        "promptTip": "ヒント: <code>${output}</code> を使用して、文字起こしテキストをプロンプトに挿入します。",
+        "promptTip": "ヒント: <code>${output}</code> は、文字起こしされたテキストをプロンプトに挿入します。",
         "updatePrompt": "プロンプトを更新",
         "deletePrompt": "プロンプトを削除",
         "createPrompt": "プロンプトを作成",
         "cancel": "キャンセル",
         "selectToEdit": "上からプロンプトを選択して、詳細を表示・編集します。",
-        "createFirst": "上の「新しいプロンプトを作成」をクリックして、最初の後処理プロンプトを作成してください。"
+        "createFirst": "上の「新しいプロンプトを作成」で、最初の後処理プロンプトが作成されます。"
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "校正 の実行場所",
         "built_in": "このコンピューター",
-        "own_server": "自分のサーバー",
+        "own_server": "セルフホストサーバー",
         "provider": "オンラインサービス"
       },
       "power": {
         "label": "電源",
-        "description": "もう一方の電源では 校正 をスキップし、音声入力は話したとおりに貼り付けられます",
+        "description": "もう一方の電源では校正が省略され、ディクテーションは話したままの状態で貼り付けられます",
         "any": "どちらの電源でも",
         "plugged_in": "電源接続時のみ",
         "battery": "バッテリー駆動時のみ"
@@ -842,7 +842,7 @@
       "models": {
         "title": "校正 モデル",
         "note": "精度は各モデルの出力を丁寧な手作業の編集と比べたもので、速度は一般的な音声入力をどれだけ速く編集できるかです。スコアは10点満点です。緑は8以上、オレンジは4から7.9、赤は4未満です。",
-        "downloadFailed": "ダウンロードが中断されました。接続を確認して、もう一度お試しください。",
+        "downloadFailed": "ダウンロードが停止しました。接続を確認して、もう一度お試しください。",
         "partial": "{{size}}、{{percent}}% ダウンロード済み",
         "accuracyTip": "単語の {{percent}}% が丁寧な手作業の編集と異なります",
         "speedTip": "30語を{{seconds}}秒で編集"
@@ -850,14 +850,14 @@
       "service": {
         "title": "サービス",
         "provider": "サービス",
-        "sent": "音声入力した内容はすべて 校正 のために {{name}} に送信されます。",
-        "sentCustom": "音声入力した内容はすべて 校正 のために上のアドレスに送信されます。",
-        "keyPlaceholder": "キーを貼り付け"
+        "sent": "すべてのディクテーションは、校正のために {{name}} に送信されます。",
+        "sentCustom": "すべてのディクテーションは、校正のために上記のアドレスに送信されます。",
+        "keyPlaceholder": "API キー"
       },
       "server": {
         "title": "サーバー",
         "keyPlaceholder": "任意",
-        "sent": "音声入力した内容はすべて 校正 のためにこのサーバーに送信されます。",
+        "sent": "すべてのディクテーションは、校正のためにこのサーバーに送信されます。",
         "fallback": "応答しなくなったら、戻るまでダウンロード済みの内蔵モデルが代わりに処理します。Ghostwriter は毎分確認します。"
       },
       "address": "アドレス",
@@ -879,9 +879,9 @@
         "newPlaceholder": "新しい指示",
         "name": "名前",
         "text": "指示",
-        "textPlaceholder": "音声入力をどう編集するか 校正 に指示してください",
-        "tip": "音声入力したテキストを入れる場所に ${output} と書いてください。",
-        "builtInPlaceholder": "自分の指示を書くまでは、内蔵の指示が使われます",
+        "textPlaceholder": "校正がディクテーションをどのように編集するかの指示",
+        "tip": "${output} は、ディクテーションが入る位置を示します",
+        "builtInPlaceholder": "カスタムの指示が書かれるまで、組み込みの指示が適用されます",
         "useBuiltIn": "内蔵を使用",
         "save": "保存",
         "deleteAsk": "{{name}} を削除しますか?"
@@ -909,8 +909,8 @@
       "empty": "音声入力はまだありません。",
       "copyToClipboard": "文字起こしをクリップボードにコピー",
       "copyError": "文字起こしをクリップボードにコピーできませんでした。",
-      "save": "スターを付けると、削除するまで残ります",
-      "unsave": "スター付きなので、削除するまで残ります。クリックでスターを外します。",
+      "save": "スターを付けると、削除するまで保持されます",
+      "unsave": "スター付きのため、削除するまで保持されます。クリックするとスターを外します。",
       "delete": "エントリーを削除",
       "deleteError": "エントリーの削除に失敗しました。もう一度お試しください。",
       "retranscribe": "もう一度文字起こし",
@@ -937,13 +937,13 @@
         "description": "録音はディスク上で暗号化され、削除すると完全に消去されます。オフにすると録音は消去され(スター付きは残ります)、音声はメモリ内にのみ保持されます。",
         "off": "オフ(音声を保存しない)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Dictionary によって置き換えられました。Dictionary ページで元に戻せます",
+      "fixedNoteBefore": "点線の単語は Dictionary によって置き換えられました。元に戻すには次のページへ: ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "音声入力を検索",
       "noMatches": "「{{query}}」に一致する音声入力はありません",
-      "recordingsDescription": "音声入力の録音が保存されるフォルダ",
+      "recordingsDescription": "ディクテーションの録音が保存されるフォルダー",
       "showRecordingsLabel": "録音を Finder で表示"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "ディクテーションは削除するまで保持されます。",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "アップデートを確認",
-        "description": "「自動」は Ghostwriter の起動時と数時間ごとに確認します。「手動」は「アップデートを確認」をクリックしたときだけ確認します。「しない」はアップデートの確認をオフにします。",
+        "description": "Ghostwriter の起動時と数時間ごと、要求があったときのみ(手動)、または一切行わず(しない)、新しいバージョンを確認します。",
         "automatic": "自動",
         "manual": "手動",
         "never": "しない",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "オンボーディングを実行",
-        "description": "オンボーディングを最初から実際に実行します。権限の要求、モデルのダウンロード、選択内容の保存が行われます",
+        "description": "オンボーディングを最初から実際に実行します。権限を要求し、モデルをダウンロードし、選択内容を保存します",
         "button": "実行"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "単語修正しきい値",
-        "description": "聞き取った単語が、あなたの単語のどれかにどれだけ近ければ置き換えるかの基準です。値が小さいほど厳密です。"
+        "description": "聞き取った単語が Dictionary の単語にどれだけ近ければ置き換えるかを指定します。値が低いほど厳密です。"
       },
       "historyRetention": {
         "title": "音声入力の保存",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "録音中はメディアを一時停止",
-        "description": "音声入力を始めると音楽や動画を一時停止し、終了すると再開します"
+        "description": "ディクテーション開始時に音楽や動画を一時停止し、終了時に再開します"
       },
       "appendTrailingSpace": {
         "label": "音声入力のたびにスペースを追加",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "キーボードの処理方式",
-        "description": "Ghostwriterがショートカットを検知する方法",
+        "description": "ショートカットが反応しなくなった場合に変更します",
         "bindingsReset": "キーボードショートカットに互換性がなかったため、デフォルトにリセットされました",
         "options": {
           "tauri": "システムのショートカット",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "貼り付け遅延(後)",
-        "description": "クリップボードを元に戻す前の待ち時間です"
+        "description": "クリップボードを復元するまでの待ち時間"
       },
       "holdThreshold": {
         "title": "長押しのしきい値",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "追加録音バッファ",
-        "description": "指を離したあとも少しだけ録音を続け、最後の言葉が切れないようにします"
+        "description": "ショートカットを離した後もしばらく録音を続け、最後の単語が途切れないようにします"
       },
       "languageDetectionWindow": {
         "title": "言語検出の音声",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "キーボード診断",
-        "description": "キーボードイベントが 10 秒間 Ghostwriter に届くかを確認します。記録するのはイベント数だけで、押したキーは記録しません。",
+        "description": "キーボードイベントが Ghostwriter に届くかを 10 秒間確認します。記録されるのはイベント数のみで、押されたキーは記録されません。",
         "run": "テストを実行",
-        "running": "待機中… ショートカットを数回押してください (例: Option+Space)",
+        "running": "待機中… ショートカットを数回押します(例: Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "有効",
         "disabled": "無効",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input がキーイベントをブロックしています。解消されるまで、通常キーを含むショートカットは動作しません。",
         "verdictSuspicious": "修飾キーのイベントは届いていますが、キーイベントは届いていません。Secure Input は無効と報告されているのに、何かがキーを抑制しています。GitHub で報告してください。",
         "verdictOk": "キーイベントは Ghostwriter に正常に届いています。",
-        "verdictNoEvents": "イベントを検出できませんでした。テスト中にキーを押しましたか？",
+        "verdictNoEvents": "イベントは検出されませんでした。テスト中、キー入力は Ghostwriter に届きませんでした。",
         "failed": "診断に失敗しました: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "例: 斎藤",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "カスタム単語",
       "filter": "Filter words",
       "newFolder": "新規フォルダ",
       "folderNameLabel": "フォルダ名",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "音声モデルに確信がなかったとき、聞き取った内容を Dictionary の単語に置き換えます",
       "namesByContext": "文脈で名前を選ぶ",
-      "namesByContextHint": "辞書にある名前が Will と will のように普通の単語と同じ音のとき、前後の言葉でどちらを書くか決めます",
+      "namesByContextHint": "Dictionary 内の名前が Will と will のように日常の単語と似た音のとき、前後の単語でどちらを書くかが決まります",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "自信がないとき",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "修正から学習する",
-      "learnEditsHint": "Ghost Bar で同じ単語を同じように2回修正すると、Ghostwriter が辞書への追加を提案します。",
+      "learnEditsHint": "同じ単語が Ghost Bar で 2 回同じ方法で修正されると、Ghostwriter は Dictionary への追加を提案します。",
       "suggestedTitle": "編集からの提案",
-      "suggestedHint": "Ghost Bar で同じ修正を2回しました。追加するまで何も変わりません。",
+      "suggestedHint": "これらは Ghost Bar で 2 回同じ方法で修正されました。追加するまで何も変わりません。",
       "suggestedClash": "別の項目がすでに {{heard}} を拾うため、{{word}} は追加されませんでした。",
       "dismiss": "却下",
       "onlyWithLabel": "この語がある場合のみ",
       "onlyWithPlaceholder": "例: Rover",
       "onlyWith": "、「{{words}}」がある場合のみ",
-      "clashTitle": "どちらの語ですか？",
+      "clashTitle": "どの単語のことですか?",
       "clashHint": "Ghostwriter が、別の項目がすでに拾っているフレーズに対する語を学習しました。残す方を選んでください。",
       "clashChoice": "{{current}} と {{word}} のどちら？",
       "keepWord": "{{word}} を残す",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "元の単語を復元し、この置き換えを停止します",
+      "recentNote": "Undo は元の単語を復元し、その置き換えが再び行われないようにします。",
       "numbers": {
         "title": "数字",
         "enabled": "数字を算用数字で書く",
@@ -1326,7 +1326,7 @@
         "spellTen": "10",
         "spellHundred": "100",
         "numberStyle": "数字のスタイル",
-        "numberStyleHint": "千の位や小数の書き方です。「言語に合わせる」は音声入力の言語の通常のスタイルを使います。",
+        "numberStyleHint": "千の位と小数の書き方です。「言語に合わせる」は、ディクテーション言語の一般的なスタイルを使用します。",
         "styleLanguage": "言語に合わせる",
         "off": "オフ",
         "largeNumbers": "大きな数",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "パターン",
-        "empty": "追加したパターンはここに表示され、すべての音声入力で実行されます。",
+        "empty": "追加されたパターンはここに表示され、すべてのディクテーションで実行されます。",
         "add": "パターンを追加",
         "addExample": "例を追加",
         "addTitle": "パターンを追加",
@@ -1360,7 +1360,7 @@
         "edit": "{{name}}を編集",
         "delete": "削除",
         "save": "保存",
-        "note": "パターンはリストの順に、辞書のあとで実行され、どの言語でも使えます。",
+        "note": "パターンはリストの順に、Dictionary の後で実行され、どの言語でも動作します。",
         "nameLabel": "名前",
         "namePlaceholder": "メールアドレス",
         "nameTaken": "同じ名前の別のパターンがあります。",
@@ -1402,7 +1402,7 @@
         "say": "句読点を話す",
         "sayHint": "「comma」「period」「question mark」「new line」と話すか、語の前後に「quote」と「unquote」を置くと、その記号が入力されます。「a」や「the」のような語の直後では単語のままなので、「add a comma」はそのまま残ります。",
         "quote": "人の発言を引用符で囲む",
-        "quoteHint": "他の人の言葉をそのまま繰り返した部分を引用符で囲みます。例:and say, “Hey, can I have some money?”",
+        "quoteHint": "引用された発言を引用符で囲みます。例: and say, “Hey, can I have some money?”",
         "remove": "削除",
         "lineBreak": "改行",
         "spacingBefore": "前の語につく",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "迷ったときは確認",
       "askToggle": "迷ったときは確認",
-      "askToggleHint": "Ghostwriterが単語に自信を持てず、2回目のチェックも同じ判断のとき、貼り付けを保留してあなたに確認します。答えるたびに学習し、覚えた単語はもう確認しません。",
+      "askToggleHint": "Ghostwriter が単語に確信を持てず、2 回目のチェックも同意した場合、貼り付けを保留して確認します。回答のたびに学習し、単語を覚えると確認しなくなります。",
       "askHowOften": "確認の頻度",
       "askHowOftenHint": "「多め」はより多くの単語を確認します。「少なめ」はかなり自信がないときだけ確認します。新しいマイクや変更したマイクは、Ghostwriterが覚えるまで多めに確認します。",
       "askLess": "少なめ",
       "askBalanced": "標準",
       "askMore": "多め",
       "askAnswerTime": "回答時間",
-      "askAnswerTimeHint": "聞き取った内容のままにするまで、カードがあなたを待つ時間",
+      "askAnswerTimeHint": "カードが回答を待つ時間です。経過すると聞き取った内容がそのまま使われます",
       "askCardPosition": "カードの位置",
-      "askCardPositionHint": "カードをドラッグして移動します。離した場所にとどまります。",
+      "askCardPositionHint": "カードをドラッグして移動できます。ドロップした位置に留まります。",
       "askPositionMiddle": "中央",
       "askPositionPill": "Ghost Bar の隣",
       "askPositionLeft": "前回の位置",
@@ -1444,7 +1444,7 @@
       "askMinute": "1分",
       "learnedStageAsk": "まだ確認する",
       "learnedStageSuggest": "最初に候補として提示",
-      "learnedStageAuto": "自動で修正",
+      "learnedStageAuto": "自動的に修正します",
       "learnedChosen": "選択: {{count}}回",
       "learnedRejected": "却下: {{count}}回",
       "learnedMics": "使用したマイク: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "“{{other}}” と競合しています。これはすでに Dictionary にある単語です",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "手動で追加、{{date}}",
+      "originEdits": "編集から学習、{{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "辞書のセクション",
@@ -1487,7 +1487,7 @@
       "listening": "聞き取り",
       "instantStart": {
         "label": "即時スタート",
-        "description": "マイクを待機状態に保つので、最初の一語が途切れません。消費電力がわずかに増えます。"
+        "description": "マイクは待機状態を保つため、最初の単語が途切れません。消費電力は少し増えます。"
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "準備中…",
     "checkForUpdates": "アップデートを確認",
     "portableUpdateTitle": "手動での更新が必要です",
-    "portableUpdateMessage": "ポータブル版は自動的に更新できません。下のボタンからお使いのシステム向けのインストーラーをダウンロードし、実行して同じフォルダーにインストールしてください。Data フォルダー(設定、モデル、録音)はそのまま残ります。",
+    "portableUpdateMessage": "ポータブル版は自動更新できません。下のこのシステム用インストーラーをダウンロードして実行し、同じフォルダーにインストールします。Data/ フォルダー(設定、モデル、録音)はそのまま保持されます。",
     "portableUpdateButton": "インストーラーをダウンロード",
-    "portableUpdateBrowseMessage": "ポータブル版は自動的に更新できません。GitHub Releases からお使いのシステム向けの最新版をダウンロードし、同じフォルダーにインストールしてください。Data フォルダー(設定、モデル、録音)はそのまま残ります。",
+    "portableUpdateBrowseMessage": "ポータブル版は自動更新できません。GitHub Releases からこのシステム用の最新バージョンをダウンロードし、同じフォルダーにインストールします。Data/ フォルダー(設定、モデル、録音)はそのまま保持されます。",
     "portableUpdateBrowseButton": "GitHub Releases を開く"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "ディレクトリの読み込みエラー: {{error}}",
     "micPermissionDeniedTitle": "マイクへのアクセスが拒否されました",
     "micPermissionDenied": {
-      "generic": "オペレーティングシステムによりマイクへのアクセスが拒否されました。システム設定でマイクの許可を付与してください。",
+      "generic": "マイクへのアクセスがオペレーティングシステムによって拒否されました。システム設定でマイクの権限を許可してください。",
       "windows": "設定 → プライバシーとセキュリティ → マイク(デスクトップアプリのアクセスを含む)でマイクへのアクセスを有効にしてください。",
       "macos": "システム設定 → プライバシーとセキュリティ → マイクでマイクへのアクセスを許可してください。",
-      "linux": "システムのサウンドまたはプライバシー設定でマイクへのアクセスを許可してください。"
+      "linux": "システムのサウンド設定またはプライバシー設定でマイクへのアクセスを許可してください。"
     },
     "noInputDeviceTitle": "マイクが見つかりません",
     "noInputDevice": "オーディオ入力デバイスが検出されませんでした。マイクまたはヘッドセットを接続してから再試行してください。",
     "microphoneSilentTitle": "マイクが無音です",
-    "microphoneSilent": "マイクから無音しか届いていません。ミュートになっていないか確認するか、設定で別のマイクを選択してください。",
+    "microphoneSilent": "マイクから無音しか送られませんでした。ミュートされていないか確認するか、設定で別のマイクを選択してください。",
     "recordingFailedTitle": "録音の開始に失敗しました",
     "modelLoadFailed": "このモデルを読み込めませんでした。もう一度試すか、別のモデルを選択してください。",
     "modelLoadFailedTitle": "モデルの読み込みに失敗しました",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "テキストの貼り付けに失敗しました",
     "pasteFailed": "アクティブなアプリにテキストを貼り付けられませんでした。",
     "pasteBlockedElevatedTitle": "管理者アプリに貼り付けできません",
-    "pasteBlockedElevated": "アクティブなアプリが管理者として実行されているため、Ghostwriter は貼り付けできません。文字起こしは履歴からコピーできます。",
+    "pasteBlockedElevated": "アクティブなアプリケーションが管理者として実行されているため、Ghostwriter は貼り付けできません。ディクテーションは履歴からコピーできます。",
     "postProcessFailedTitle": "校正 なしで貼り付けました",
     "postProcessFailed": "校正 が時間内に終わらないか失敗したため、文字起こしをそのまま貼り付けました。",
     "filePostProcessFailedTitle": "校正 なしで文字起こししました",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "テーマ",
-    "description": "Ghostwriter をシステムのテーマに合わせるか、ライトまたはダークで固定するかを選択します",
+    "description": "Ghostwriter がシステムのテーマに従うか、ライトまたはダークに固定するかを指定します",
     "options": {
       "system": "システム",
       "light": "ライト",
@@ -1616,7 +1616,7 @@
     "hide": "トークンを隠す",
     "valid": "{{name}}として接続済み",
     "failed": "トークンが受け付けられませんでした: {{reason}}",
-    "required": "モデルをダウンロードするには Hugging Face トークンを入力してテストしてください",
+    "required": "モデルをダウンロードするには、Hugging Face トークンを入力してテストしてください",
     "connect": "Hugging Faceに接続",
     "getFull": "huggingface.coでトークンを取得",
     "connectedAs": "Hugging Faceに{{name}}として接続済み",
@@ -1628,23 +1628,23 @@
     "titleLabel": "タイトル",
     "titlePlaceholder": "短い概要",
     "descriptionLabel": "何が起きましたか?",
-    "descriptionPlaceholder": "何をして、何がうまくいきませんでしたか?",
+    "descriptionPlaceholder": "行った手順と、何が問題だったか",
     "includeDiagnostics": "匿名の診断情報を含める",
     "seeIncluded": "含まれる内容を見る",
-    "privacy": "GitHub で送信するまで、何も送られません。診断情報に、音声入力した内容は含まれません。",
+    "privacy": "GitHub で送信されるまで、何も送信されません。診断情報にディクテーションのテキストは含まれません。",
     "continue": "GitHub で続ける",
     "loading": "読み込み中",
     "unavailable": "診断情報を利用できません。"
   },
   "unsure": {
-    "dialogLabel": "どの単語のことですか？",
-    "youSaid": "あなたの発言",
-    "didYouMean": "もしかして",
+    "dialogLabel": "どの単語のことですか?",
+    "youSaid": "認識結果",
+    "didYouMean": "候補",
     "replay": "もう一度聞く",
     "playing": "再生中",
     "close": "閉じる",
     "usual": "いつもの",
-    "placeholder": "または、言った内容を入力",
+    "placeholder": "または正しい単語を入力",
     "keep": "「{{heard}}」のまま",
     "hearIt": "聞く",
     "use": "決定",
@@ -1693,9 +1693,9 @@
     "acceptTerms": "Hugging Face で規約に同意",
     "checkAgain": "もう一度確認",
     "status": {
-      "not_found": "Hugging Face でこのモデルが見つからないか、トークンから見えません。",
+      "not_found": "Hugging Face でこのモデルが見つからないか、トークンから参照できません。",
       "needs_token": "このモデルには Hugging Face のトークンが必要です。下に入力してください。",
-      "needs_terms_accepted": "このモデルは先に規約への同意が必要です。トークンのアカウントで Hugging Face 上で同意してから、もう一度確認してください。",
+      "needs_terms_accepted": "このモデルを使用するには、先に利用規約への同意が必要です。トークンが属するアカウントで Hugging Face 上で同意してから、もう一度確認してください。",
       "access_pending": "このモデルへのアクセスは所有者が承認します。Hugging Face で申請し、承認後にもう一度確認してください。",
       "no_models": "このリポジトリには Ghostwriter が使えるモデルファイルがありません。"
     },

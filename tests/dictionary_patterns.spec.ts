@@ -28,9 +28,7 @@ test.describe("Dictionary patterns", () => {
   }) => {
     await openPatterns(page, { spoken_patterns: [] });
     await expect(
-      page.getByText(
-        "Patterns you add appear here and run on every dictation.",
-      ),
+      page.getByText("Added patterns appear here and run on every dictation."),
     ).toBeVisible();
     await page.getByRole("button", { name: "Add an Example" }).click();
     await menuItem(page, "Email Address").click();

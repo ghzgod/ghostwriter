@@ -695,6 +695,24 @@ function groupRows(flat: Record<string, string>, groupKey: string): string[] {
   );
 }
 
+/**
+ * Copy never speaks to the reader or as the app: no "you", "your", "I",
+ * "my", "we" or "our". Quoted text and sample speech are exempt.
+ */
+const PERSON_WORDS =
+  /\b(you|your|you're|you'll|you've|you'd|yours|yourself|I|I'm|I'll|I've|I'd|my|me|mine|myself|we|we're|we'll|we've|our|ours|us)\b/i;
+
+/** Sample speech or chat shown as an example, not words addressed to anyone. */
+const SAMPLE_SPEECH_KEYS = new Set([
+  "onboarding.demo.chat",
+  "settings.dictionary.patterns.tryPlaceholder",
+]);
+
+export function personWord(text: string): string | null {
+  const unquoted = text.replace(/[’]/g, "'").replace(/[“"][^”"]*[”"]/g, "");
+  return unquoted.match(PERSON_WORDS)?.[0] ?? null;
+}
+
 const norm = (s: string) => s.trim().toLowerCase();
 
 export function checkCopy(
@@ -708,6 +726,14 @@ export function checkCopy(
 
   for (const [key, text] of Object.entries(flat)) {
     const kind = classify(key, proseKeys);
+    const person = SAMPLE_SPEECH_KEYS.has(key) ? null : personWord(text);
+    if (person) {
+      add(
+        key,
+        `copy addresses the reader or speaks as the app ("${person}")`,
+        'rewrite in neutral, impersonal terms: "the shortcut", "the Dictionary", passive voice',
+      );
+    }
     if (kind === null) {
       add(
         key,

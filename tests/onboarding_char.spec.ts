@@ -150,9 +150,7 @@ test.describe("onboarding characterization", () => {
     await expect(
       heading(page, "Speak instead of typing, in any app"),
     ).toBeVisible();
-    await expect(
-      page.getByText("Pick the languages you will dictate in"),
-    ).toBeVisible();
+    await expect(page.getByText("Pick the dictation languages")).toBeVisible();
     await expect(progress(page)).toHaveAttribute("aria-label", "Step 1 of 5");
     const group = page.getByRole("group", { name: "Languages" });
     await expect(group).toBeVisible();
@@ -210,9 +208,7 @@ test.describe("onboarding characterization", () => {
       step: "permissions",
       mac: { accessibility: false, microphone: false },
     });
-    await expect(
-      heading(page, "Two permissions, then you're set"),
-    ).toBeVisible();
+    await expect(heading(page, "Two permissions required")).toBeVisible();
     await expect(progress(page)).toHaveAttribute("aria-label", "Step 2 of 6");
     await expect(page.getByText("Allow both to continue")).toBeVisible();
     const allow = page.getByRole("button", { name: "Allow", exact: true });
@@ -268,9 +264,7 @@ test.describe("onboarding characterization", () => {
       step: "permissions",
       winMic: "denied",
     });
-    await expect(
-      heading(page, "One permission, then you're set"),
-    ).toBeVisible();
+    await expect(heading(page, "One permission required")).toBeVisible();
     await expect(
       page.getByText("Allow the microphone to continue"),
     ).toBeVisible();
@@ -303,9 +297,7 @@ test.describe("onboarding characterization", () => {
     await boot(page, { step: "model", rejectToken: "bad credentials" });
     await expect(heading(page, "Choose a speech model")).toBeVisible();
     await expect(
-      page.getByText(
-        "Enter and test your Hugging Face token to download a model",
-      ),
+      page.getByText("Enter and test a Hugging Face token to download a model"),
     ).toBeVisible();
     const radios = page
       .getByRole("radiogroup", { name: "Speech model" })
@@ -381,7 +373,7 @@ test.describe("onboarding characterization", () => {
     expect((await calls(page, "download_model")).length).toBe(0);
   });
 
-  test("demo: ready model enables Try it yourself", async ({ page }) => {
+  test("demo: ready model enables Try It", async ({ page }) => {
     const errors = collectErrors(page);
     await boot(page, {
       step: "demo",
@@ -391,11 +383,11 @@ test.describe("onboarding characterization", () => {
     await expect(
       heading(page, "Talk in any app, with one shortcut"),
     ).toBeVisible();
-    await expect(page.getByText("Your shortcut is")).toBeVisible();
-    const tryBtn = page.getByRole("button", { name: "Try it yourself" });
+    await expect(page.getByText("Shortcut", { exact: true })).toBeVisible();
+    const tryBtn = page.getByRole("button", { name: "Try It" });
     await expect(tryBtn).toBeEnabled();
     await shoot(page, "demo");
-    await page.getByRole("button", { name: /Your shortcut is/ }).click();
+    await page.getByRole("button", { name: /Shortcut/ }).click();
     await expect(page.getByRole("button", { name: /Cancel/ })).toBeVisible();
     await page.getByRole("button", { name: /Cancel/ }).click();
     await tryBtn.click();
@@ -403,7 +395,7 @@ test.describe("onboarding characterization", () => {
     expect(errors).toEqual([]);
   });
 
-  test("demo: model still downloading holds Try it yourself disabled", async ({
+  test("demo: model still downloading holds Try It disabled", async ({
     page,
   }) => {
     await boot(page, {
@@ -435,11 +427,11 @@ test.describe("onboarding characterization", () => {
     });
     await expect(heading(page, "Give it a try!")).toBeVisible();
     await expect(
-      page.getByText("Ghostwriter's in the corner to help walk you through it"),
+      page.getByText("The guide in the corner walks through each step"),
     ).toBeVisible();
     await shoot(page, "try");
     await page.getByRole("button", { name: "Skip", exact: true }).click();
-    await expect(heading(page, "You're all set")).toBeVisible({
+    await expect(heading(page, "Setup complete")).toBeVisible({
       timeout: 15000,
     });
     expect(errors).toEqual([]);
@@ -453,9 +445,9 @@ test.describe("onboarding characterization", () => {
       downloaded: [FIRST_MODEL],
       saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
     });
-    await expect(heading(page, "You're all set")).toBeVisible();
+    await expect(heading(page, "Setup complete")).toBeVisible();
     await expect(
-      page.getByText("You can change these later in Settings"),
+      page.getByText("These can be changed later in Settings"),
     ).toBeVisible();
     await shoot(page, "done");
     await page.getByRole("button", { name: "Done", exact: true }).click();

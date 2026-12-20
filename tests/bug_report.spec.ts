@@ -29,7 +29,7 @@ test.describe("report a bug", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByText("What happened?")).toBeVisible();
     await expect(
-      dialog.getByText("Diagnostics never include what you dictated."),
+      dialog.getByText("Diagnostics never include dictated text."),
     ).toBeVisible();
     expect(errors).toEqual([]);
   });

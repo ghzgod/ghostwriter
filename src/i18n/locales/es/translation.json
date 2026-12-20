@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Sin soporte oficial",
     "migration": {
-      "title": "Tus modelos necesitan una actualización",
+      "title": "Los modelos necesitan una actualización",
       "description": "Ghostwriter ahora usa un tipo de modelo más nuevo. Descarga la nueva versión para seguir transcribiendo. Las versiones antiguas se eliminarán.",
       "replaces": "Reemplaza a {{name}}",
       "oldFormat": "Formato antiguo",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Micrófono",
-        "why": "Para que Ghostwriter pueda escucharte. El audio se convierte en texto en este equipo y nunca se sube a ninguna parte."
+        "why": "Para que Ghostwriter pueda oír la voz. El audio se convierte en texto en este equipo y nunca se sube a ninguna parte."
       },
       "accessibility": {
         "name": "Accesibilidad",
-        "why": "Para que tu atajo funcione en cualquier app y Ghostwriter pueda escribir el texto donde está tu cursor."
+        "why": "Para que el atajo funcione en cualquier app y Ghostwriter pueda escribir el texto donde está el cursor."
       },
       "errors": {
         "checkFailed": "Error al verificar permisos. Por favor, inténtalo de nuevo.",
         "requestFailed": "Error al solicitar permiso. Por favor, inténtalo de nuevo."
       },
-      "titleMac": "Dos permisos y listo",
-      "titleWindows": "Un permiso y listo",
+      "titleMac": "Se necesitan dos permisos",
+      "titleWindows": "Se necesita un permiso",
       "subtitleMac": "macOS pregunta antes de que una app pueda escuchar o escribir.",
       "subtitleWindows": "Windows pregunta antes de que una app pueda escuchar.",
       "allow": "Permitir",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Activa el acceso al micrófono en Configuración de Windows y vuelve aquí.",
       "hintBoth": "Permite ambos para continuar",
       "hintMicrophone": "Permite el micrófono para continuar",
-      "welcomeBack": "Te damos la bienvenida de nuevo. Seguimos donde lo dejaste.",
-      "relaunch": "¿El atajo no responde después de esto? <relaunch>Reinicia Ghostwriter</relaunch> y volverás justo aquí."
+      "welcomeBack": "Te damos la bienvenida de nuevo. La configuración continúa donde se quedó.",
+      "relaunch": "¿El atajo no responde después de esto? <relaunch>Reiniciar Ghostwriter</relaunch> para volver a este paso."
     },
     "shell": {
       "back": "Atrás",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Habla en lugar de escribir, en cualquier app",
-      "subtitle": "Elige los idiomas en los que vas a dictar",
+      "subtitle": "Elección de los idiomas de dictado",
       "languagesLabel": "Idiomas",
       "noMatch": "Ningún idioma coincide con «{{query}}». Los modelos de Ghostwriter cubren unos 100 idiomas; hay más en la configuración.",
       "appLanguage": "Idioma de la app",
       "menusIn": "Menús en <b>{{language}}</b>",
       "chinese": {
-        "question": "Hablas {{languages}}. ¿Qué caracteres debe escribir Ghostwriter?",
+        "question": "Seleccionados: {{languages}}. ¿Qué caracteres debe escribir Ghostwriter?",
         "label": "Caracteres chinos",
         "zh-Hans": "Simplificado",
         "zh-Hant": "Taiwán",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Elige un modelo de voz",
-      "subtitle": "El modelo de voz convierte lo que dices en texto, aquí mismo en este equipo",
+      "subtitle": "El modelo de voz convierte la voz en texto en este equipo",
       "label": "Modelo de voz",
       "lines": {
-        "recommended": "El mejor equilibrio entre velocidad y precisión para tus idiomas",
+        "recommended": "El mejor equilibrio entre velocidad y precisión para los idiomas seleccionados",
         "faster": "Más veloz, con algunos errores más",
         "accurate": "Menos errores, pero más lento"
       },
       "shorts": {
-        "recommended": "El mejor equilibrio para ti",
+        "recommended": "Mejor equilibrio",
         "faster": "Más veloz, algunos errores más",
         "accurate": "Menos errores, pero más lento"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Descargar {{size}} en su lugar",
       "pauses": "{{name}} se pausa en {{percent}} %",
       "resumeLater": "Elígelo de nuevo para continuar donde se quedó",
-      "hint": "Se descarga mientras terminas la configuración"
+      "hint": "Se descarga mientras continúa la configuración"
     },
     "demo": {
       "title": "Habla en cualquier app, con un solo atajo",
-      "hold": "<0>Haz clic donde escribirías.</0> <1>Mantén pulsado tu atajo y habla.</1> <2>Suéltalo y tus palabras aparecen.</2>",
-      "tap": "<0>Haz clic donde escribirías.</0> <1>Toca tu atajo y habla.</1> <2>Tócalo de nuevo y tus palabras aparecen.</2>",
+      "hold": "<0>Hacer clic donde debe ir el texto.</0> <1>Mantener pulsado el atajo y hablar.</1> <2>Soltarlo y las palabras aparecen.</2>",
+      "tap": "<0>Hacer clic donde debe ir el texto.</0> <1>Tocar el atajo y hablar.</1> <2>Tocarlo de nuevo y las palabras aparecen.</2>",
       "apps": {
         "messages": "Mensajes",
         "notes": "Notas"
@@ -181,45 +181,45 @@
       "noteTitle": "Planes del fin de semana",
       "screenLabel": "Una laptop: alguien hace clic en una app, pulsa el atajo y habla, y las palabras aparecen donde hizo clic.",
       "change": "Cambiar",
-      "yourShortcut": "Tu atajo es",
+      "yourShortcut": "Atajo",
       "pressKeys": "Pulsa las teclas nuevas",
       "addKey": "Ahora añade una tecla",
       "cancel": "Cancelar",
-      "tryIt": "Pruébalo tú"
+      "tryIt": "Probar"
     },
     "try": {
       "title": "¡Pruébalo!",
-      "subtitle": "Ghostwriter está en la esquina para guiarte",
+      "subtitle": "La guía de la esquina recorre cada paso",
       "noteLabel": "Nota",
       "placeholder": "Nueva nota",
       "hold": "Mantén pulsado <keys/> y habla.",
       "tapNext": "Ahora toca <keys/> una vez y habla.",
-      "letGo": "Suelta <keys/> cuando termines.",
-      "tapAgain": "Toca <keys/> de nuevo cuando termines.",
+      "letGo": "Soltar <keys/> para terminar.",
+      "tapAgain": "Tocar <keys/> de nuevo para terminar.",
       "watch": "Mira la nota.",
-      "changeKeys": "Cambiar tu atajo, {{keys}}",
+      "changeKeys": "Cambiar atajo, {{keys}}",
       "doneHold": "¡Choca esos cinco! Eso era mantener pulsado.",
       "doneHoldNext": "Ahora, la forma manos libres.",
       "doneTap": "¡Esos cinco! Eso era tocar.",
-      "doneTapNext": "Ahora prueba a mantenerlas pulsadas mientras hablas.",
-      "giveFive": "¡Lo lograste! Choca esos cinco",
+      "doneTapNext": "A continuación, mantenerlas pulsadas mientras se habla.",
+      "giveFive": "El dictado funciona",
       "highFive": "Choca esos cinco",
       "slowLine": "{{name}} tardó {{wait}} en este equipo. <faster>Prueba un modelo más rápido</faster>",
       "nothingTyped": "Mmm, no llegó nada.",
       "nothingTypedSub": "Haz clic primero en la nota y vuelve a intentarlo.",
-      "silent": "No oí nada.",
+      "silent": "No se oyó nada.",
       "silentSub": "Este micrófono no captó ningún sonido. Prueba con otro:",
-      "noWords": "No capté ninguna palabra.",
+      "noWords": "No se reconoció ninguna palabra.",
       "noWordsSub": "Inténtalo de nuevo y di una frase completa.",
       "finish": "Terminar",
       "skip": "Omitir",
       "seconds": "{{value}} s"
     },
     "done": {
-      "title": "Todo listo",
-      "subMac": "Ghostwriter ya está en la barra de menús. Mantén pulsado o toca <keys/> en cualquier app para hablar.",
-      "subTray": "Ghostwriter ya está en la bandeja del sistema. Mantén pulsado o toca <keys/> en cualquier app para hablar.",
-      "hint": "Puedes cambiar esto más tarde en Configuración",
+      "title": "Configuración completada",
+      "subMac": "Ghostwriter está en la barra de menús. Mantener pulsado o tocar <keys/> en cualquier app inicia el dictado.",
+      "subTray": "Ghostwriter está en la bandeja del sistema. Mantener pulsado o tocar <keys/> en cualquier app inicia el dictado.",
+      "hint": "Esto se puede cambiar más tarde en Configuración",
       "highFiveLabel": "Choca esos cinco",
       "finish": "Listo",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Vista previa en vivo",
-      "previewTitle": "Muestra tus palabras en Ghost Bar mientras hablas y las escribe cuando paras",
+      "previewTitle": "Muestra las palabras en Ghost Bar mientras se habla y las escribe al final",
       "translate": "Traduce",
-      "translateTitle": "Puede convertir lo que dices en texto en inglés. Actívalo en la configuración"
+      "translateTitle": "Puede convertir la voz en texto en inglés. Se activa en la configuración"
     },
     "rubric": {
       "gradeTitle": "Precisión en {{language}}: {{grade}}",
       "accuracyTitle": "Precisión en {{language}}",
-      "overallTitle": "Precisión en tus idiomas: {{grade}}",
-      "overall": "Precisión en tus idiomas",
+      "overallTitle": "Precisión en los idiomas seleccionados: {{grade}}",
+      "overall": "Precisión en los idiomas seleccionados",
       "meaning": {
-        "A": "Muy pocos errores: tus palabras suelen salir tal como las dijiste",
+        "A": "Muy pocos errores: las palabras suelen salir tal como se dijeron",
         "B": "Algunos errores: tendrás que corregir alguna palabra de vez en cuando",
         "C": "Errores frecuentes: pueden perderse algunos detalles",
         "D": "Muchos errores: tendrás que revisar y corregir lo que escribe",
-        "F": "A menudo poco claro: gran parte de lo que dices puede salir mal"
+        "F": "A menudo poco claro: gran parte de lo dicho puede salir mal"
       },
       "unsupported": "Este modelo no entiende {{language}}, así que no puede escribirlo",
-      "unrated": "Este modelo entiende {{language}}, pero aún no hemos medido qué tan bien",
+      "unrated": "Este modelo entiende {{language}}, pero su precisión aún no se ha medido",
       "speedTitle": "Velocidad: {{speed}}",
       "speedName": {
         "0": "Muy lento",
@@ -263,14 +263,14 @@
         "4": "Muy rápido"
       },
       "speedMeaning": {
-        "0": "Tus palabras aparecen tras una larga espera",
-        "1": "Tus palabras aparecen tras una espera",
-        "2": "Tus palabras aparecen tras una breve espera",
-        "3": "Tus palabras aparecen casi al instante",
-        "4": "Tus palabras aparecen al instante"
+        "0": "Las palabras aparecen tras una larga espera",
+        "1": "Las palabras aparecen tras una espera",
+        "2": "Las palabras aparecen tras una espera corta",
+        "3": "Las palabras aparecen casi al instante",
+        "4": "Las palabras aparecen al instante"
       },
-      "speedPreview": "{{meaning}}, con vista previa en vivo mientras hablas",
-      "untimed": "Aún no hemos medido su velocidad"
+      "speedPreview": "{{meaning}}, con vista previa en vivo mientras se habla",
+      "untimed": "La velocidad aún no se ha medido"
     },
     "roles": {
       "recommended": "Recomendado",
@@ -288,7 +288,7 @@
     "missingLanguage": "Falta un idioma",
     "allLanguages": "Todos",
     "downloadingLine": "Descargando {{percent}} % de {{total}}",
-    "customLine": "Añadido desde tu carpeta de modelos",
+    "customLine": "Añadido desde la carpeta de modelos",
     "legacyLine": "Una descarga antigua"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "Sin modelo"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Podrás cambiar de modelo cuando termine la transcripción en el Historial."
+    "lockedWhileTranscribing": "Los modelos se pueden cambiar cuando termine la transcripción en el Historial."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "El atajo de teclado para cancelar la grabación actual."
           },
           "paste_last": {
-            "description": "Vuelve a pegar tu último dictado. Pulsa las teclas dos veces seguidas para un doble toque",
+            "description": "Vuelve a pegar el último dictado. Pulsar las teclas dos veces seguidas equivale a un doble toque",
             "name": "Atajo para pegar el último"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Automático",
         "autoUnavailable": {
           "title": "Automático está desactivado",
-          "oneLanguage": "Solo uno de tus idiomas funciona con este modelo",
+          "oneLanguage": "Solo uno de los idiomas hablados funciona con este modelo",
           "undetectable": "No disponible con {{languages}}",
-          "noMatch": "Ninguno de tus idiomas funciona con este modelo"
+          "noMatch": "Ninguno de los idiomas hablados funciona con este modelo"
         },
         "detectorMissingTitle": "Automático necesita una descarga aparte",
-        "detectorMissing": "Este modelo no puede saber qué idioma hablas. Automático necesita un pequeño detector de idioma para averiguarlo",
+        "detectorMissing": "Este modelo no puede saber qué idioma se habla. Automático necesita un pequeño detector de idioma para averiguarlo",
         "stopDetectorDownload": "Detener la descarga del detector de idioma"
       },
       "preferredLanguages": {
         "title": "Idiomas que hablas",
-        "description": "Los idiomas que hablas. Ghostwriter los usa para recomendar modelos.",
+        "description": "Los idiomas de dictado. Ghostwriter los usa para recomendar modelos.",
         "noMatch": "Ningún idioma coincide con «{{query}}»",
         "weak": "Ningún modelo reconoce bien {{languages}} todavía.",
         "unsupported": "{{model}} no puede transcribir este idioma. Elige un modelo para él en la página Modelos.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Mantén pulsado para grabar o toca para alternar",
-          "push_to_talk": "Graba mientras mantienes pulsado el atajo",
+          "push_to_talk": "Graba mientras el atajo se mantiene pulsado",
           "toggle": "Toca el atajo para empezar a grabar, tócalo de nuevo para detener"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Energía",
         "title": "Ahorro de energía",
-        "description": "Hace menos trabajo en segundo plano para que el dictado consuma menos batería, sin ralentizar el pegado. Con batería, la vista previa en directo se actualiza con menos frecuencia y el micrófono no se mantiene abierto entre dictados. Con una carga del 20 % o inferior, o con {{saver}} activado, la vista previa en directo se detiene, Revisión no se precalienta y los dictados de menos de 15 palabras omiten Revisión. «Siempre» ahorra energía incluso con el cargador conectado.",
+        "description": "Hace menos trabajo en segundo plano para que el dictado gaste menos batería, sin ralentizar el pegado. Con batería, la vista previa en vivo se actualiza con menos frecuencia y el micrófono no se mantiene abierto entre dictados. Con una carga del 20 % o inferior, o con {{saver}} activado, la vista previa en vivo se detiene, Revisión no se precalienta y los dictados de menos de 15 palabras omiten Revisión. Siempre ahorra energía, incluso con el cargador conectado.",
         "options": {
           "auto": "Automático",
           "always": "Siempre",
@@ -450,7 +450,7 @@
       "changeLanguages": "Cambiar idiomas",
       "sections": {
         "yours": "En este equipo",
-        "fits": "Para tus idiomas",
+        "fits": "Para los idiomas hablados",
         "untested": "Sin probar"
       },
       "untestedNote": "No probados con Ghostwriter. Pueden ser más lentos o cometer más errores.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}} % de {{total}}, luego se activa",
       "loading": "Cargando…",
       "deleteAsk": "¿Eliminar {{name}}? Libera {{size}}.",
-      "deleteAskActive": "¿Eliminar {{name}}? Ghostwriter no podrá transcribir hasta que elijas otro.",
+      "deleteAskActive": "¿Eliminar {{name}}? Ghostwriter no podrá transcribir hasta que se elija otro modelo.",
       "cancel": "Cancelar",
       "deleteModel": "Eliminar {{name}}",
       "cancelDownload": "Detener la descarga de {{name}}",
       "retiredNotice": {
         "title": "Los modelos antiguos ya no funcionan con Ghostwriter",
-        "description": "Ocupan {{size}} en tu equipo.",
+        "description": "Ocupan {{size}} en este equipo.",
         "delete": "Eliminar modelos",
         "deleteFailed": "No se pudieron eliminar algunos modelos antiguos. Consulta el registro para más detalles."
       },
@@ -481,7 +481,7 @@
       "inUse": "En uso",
       "use": "Usar",
       "downloadAction": "Descargar",
-      "downloadFailed": "La descarga se detuvo. Revisa tu conexión e inténtalo de nuevo.",
+      "downloadFailed": "La descarga se detuvo. Revisar la conexión e intentarlo de nuevo.",
       "retry": "Reintentar",
       "notRated": "Sin valorar",
       "deleteAction": "Eliminar",
@@ -490,7 +490,7 @@
       "scoresForDescription": "La precisión y la velocidad salen de grabaciones de prueba hechas en esta región, así que otros acentos pueden puntuar distinto.",
       "addScoreLanguage": "Añadir idioma",
       "onThisComputer": "En este equipo",
-      "recommended": "Recomendados para ti",
+      "recommended": "Recomendado",
       "allModels": "Todos los modelos",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "Lo mejor para {{language}}",
         "faster": "Pequeño y rápido",
         "accurate": "El más preciso",
-        "live": "Palabras en directo mientras hablas",
+        "live": "Palabras en directo mientras se habla",
         "languages": "{{n}} idiomas"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "Sonido",
       "microphone": {
         "title": "Micrófono",
-        "description": "Selecciona tu dispositivo de micrófono preferido",
+        "description": "El micrófono que se usa para dictar",
         "placeholder": "Seleccionar micrófono…",
         "loading": "Cargando…",
         "input": "Entrada"
       },
       "channel": {
         "title": "Canal de entrada",
-        "description": "Selecciona el canal de entrada desde el que se grabará. Usa esta opción si tu interfaz de audio tiene varias entradas.",
+        "description": "El canal de entrada desde el que se graba, para interfaces de audio con varias entradas.",
         "average": "Promediar todos los canales",
         "channel": "Canal {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Dispositivo de salida",
-        "description": "Selecciona tu dispositivo de salida de audio preferido para los sonidos de retroalimentación",
+        "description": "El dispositivo de salida de audio para los sonidos de retroalimentación",
         "placeholder": "Seleccionar dispositivo de salida…",
         "loading": "Cargando…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Cancelar si no se oye nada",
-          "description": "Detener un dictado en el que no hablaste lo cancela en lugar de transcribirlo."
+          "description": "Un dictado detenido sin voz se cancela en lugar de transcribirse."
         },
         "stopWhenSilent": {
           "label": "Detener en silencio",
-          "description": "Cancela un dictado si no has dicho nada desde que empezó."
+          "description": "Cancela un dictado si no se ha dicho nada desde que empezó."
         },
         "timeout": {
           "label": "Tiempo de silencio",
-          "description": "Cuánto se espera a que empieces a hablar antes de cancelar.",
+          "description": "Cuánto se espera la voz antes de cancelar.",
           "seconds": "{{seconds}} s",
           "minutes": "{{minutes}} min",
           "minutesSeconds": "{{minutes}} min {{seconds}} s"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "Modo AirPods",
-        "description": "Pasa los AirPods a este Mac cuando dictas, aunque tu iPhone esté reproduciendo audio"
+        "description": "Mueve los AirPods a este Mac durante el dictado, aunque un iPhone esté reproduciendo audio"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Abrir al iniciar sesión",
-        "description": "Iniciar Ghostwriter automáticamente cuando inicies sesión en tu computadora."
+        "description": "Inicia Ghostwriter al iniciar sesión."
       },
       "showTrayIcon": {
         "label": "Mostrar en la barra de menús",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "Al cerrar la ventana",
-        "description": "Ghostwriter solo escucha tu atajo mientras se está ejecutando.",
+        "description": "Ghostwriter solo oye el atajo mientras se está ejecutando.",
         "options": {
           "keepRunningMenuBar": "Seguir en la barra de menús",
           "keepRunningTray": "Seguir en la bandeja del sistema",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Elige cómo se ve Ghost Bar mientras hablas: «Ninguna» la oculta, «Minimalista» muestra una barra compacta y «En vivo» muestra la transcripción en tiempo real (solo modelos con streaming). En Linux se recomienda «{none}».",
+          "description": "Cómo se ve Ghost Bar durante el dictado: «Ninguna» la oculta, «Minimalista» muestra una barra compacta y «En vivo» muestra la transcripción en tiempo real (solo modelos con streaming, marcados con la insignia Streaming en el selector de modelos). En Linux se recomienda «Ninguna».",
           "options": {
             "none": "Ninguna",
             "minimal": "Minimalista",
@@ -654,11 +654,11 @@
           "none": "Ninguno",
           "externalScript": "Script externo"
         },
-        "externalScriptPlaceholder": "/ruta/a/su/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "Herramienta de escritura",
-        "description": "Elige qué herramienta de escritura de Linux usar para el método de pegado directo. Auto detectará y usará automáticamente la mejor herramienta disponible para tu sistema.",
+        "description": "La herramienta de escritura de Linux que usa el método de pegado directo. Auto detecta y usa la mejor herramienta disponible.",
         "options": {
           "auto": "Auto (recomendado)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Quitar reinicios",
-        "description": "Quita las palabras que cortaste y volviste a decir: «if I didn’t, if I wouldn’t be» pasa a ser «if I wouldn’t be». Solo en inglés.",
+        "description": "Elimina las palabras cortadas y repetidas: «if I didn’t, if I wouldn’t be» pasa a «if I wouldn’t be». Solo en inglés.",
         "off": "Desactivado",
         "careful": "Reinicios claros",
         "thorough": "Todos los reinicios"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "Formato de API",
-          "description": "Formato de solicitud esperado por tu endpoint personalizado.",
+          "description": "El formato de solicitud que espera el endpoint personalizado.",
           "options": {
             "openai": "Compatible con OpenAI (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Modelo",
-          "descriptionCustom": "Proporciona el identificador del modelo esperado por tu endpoint personalizado.",
+          "descriptionCustom": "El identificador de modelo que espera el endpoint personalizado.",
           "descriptionDefault": "Elige un modelo expuesto por el proveedor seleccionado.",
           "placeholderWithOptions": "Buscar o seleccionar un modelo",
           "placeholderNoOptions": "Escribe un nombre de modelo",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Ingresa el nombre del prompt",
         "promptInstructions": "Instrucciones del prompt",
         "promptInstructionsPlaceholder": "Escribe las instrucciones para ejecutar después de la transcripción. Ejemplo: Mejora la gramática y claridad del siguiente texto: ${output}",
-        "promptTip": "Consejo: Usa <code>${output}</code> para insertar el texto transcrito en tu prompt.",
+        "promptTip": "Sugerencia: <code>${output}</code> inserta el texto transcrito en el prompt.",
         "updatePrompt": "Actualizar prompt",
         "deletePrompt": "Eliminar prompt",
         "createPrompt": "Crear prompt",
         "cancel": "Cancelar",
         "selectToEdit": "Selecciona un prompt arriba para ver y editar sus detalles.",
-        "createFirst": "Haz clic en 'Crear nuevo prompt' arriba para crear tu primer prompt de post procesamiento."
+        "createFirst": "«Crear prompt nuevo», arriba, crea el primer prompt de posprocesamiento."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Ejecutar Revisión en",
         "built_in": "Este ordenador",
-        "own_server": "Tu propio servidor",
+        "own_server": "Servidor propio",
         "provider": "Servicio en línea"
       },
       "power": {
         "label": "Fuente de energía",
-        "description": "Revisión se omite con la otra fuente de energía y el dictado se pega tal como lo dijiste",
+        "description": "Revisión se omite con la otra fuente de energía y el dictado se pega tal como se dijo",
         "any": "Cualquier fuente",
         "plugged_in": "Solo enchufado",
         "battery": "Solo con batería"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Modelos de Revisión",
         "note": "La precisión compara la salida de cada modelo con una edición manual cuidadosa, y la velocidad es lo rápido que edita un dictado típico. Las puntuaciones son sobre 10. El verde es 8 o más, el naranja de 4 a 7,9 y el rojo menos de 4.",
-        "downloadFailed": "La descarga se detuvo. Revisa tu conexión e inténtalo de nuevo.",
+        "downloadFailed": "La descarga se detuvo. Revisar la conexión e intentarlo de nuevo.",
         "partial": "{{size}}, {{percent}} % descargado",
         "accuracyTip": "El {{percent}} % de las palabras difiere de una edición manual cuidadosa",
         "speedTip": "{{seconds}} s para 30 palabras"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Servicio",
         "provider": "Servicio",
-        "sent": "Todo lo que dictes se envía a {{name}} para Revisión.",
-        "sentCustom": "Todo lo que dictes se envía a la dirección de arriba para Revisión.",
-        "keyPlaceholder": "Pega tu clave"
+        "sent": "Cada dictado se envía a {{name}} para Revisión.",
+        "sentCustom": "Cada dictado se envía a la dirección de arriba para Revisión.",
+        "keyPlaceholder": "Clave de API"
       },
       "server": {
         "title": "Servidor",
         "keyPlaceholder": "Opcional",
-        "sent": "Todo lo que dictes se envía a este servidor para Revisión.",
+        "sent": "Cada dictado se envía a este servidor para Revisión.",
         "fallback": "Si deja de responder, un modelo integrado descargado se encarga hasta que vuelva. Ghostwriter lo comprueba cada minuto."
       },
       "address": "Dirección",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Instrucciones nuevas",
         "name": "Nombre",
         "text": "Instrucciones",
-        "textPlaceholder": "Dile a Revisión cómo editar tu dictado",
-        "tip": "Escribe ${output} donde quieras que vaya tu dictado.",
-        "builtInPlaceholder": "Se usan las instrucciones integradas hasta que escribas las tuyas",
+        "textPlaceholder": "Instrucciones sobre cómo Revisión edita un dictado",
+        "tip": "${output} marca dónde va el dictado",
+        "builtInPlaceholder": "Se usan las instrucciones integradas hasta que se escriban otras propias",
         "useBuiltIn": "Usar las integradas",
         "save": "Guardar",
         "deleteAsk": "¿Eliminar {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "Aún no hay dictados.",
       "copyToClipboard": "Copiar transcripción al portapapeles",
       "copyError": "No se pudo copiar la transcripción al portapapeles.",
-      "save": "Marca con estrella para conservarla hasta que la elimines",
-      "unsave": "Marcada con estrella, así que se queda hasta que la elimines. Haz clic para quitar la estrella.",
+      "save": "Marcar con estrella para conservarlo hasta que se elimine",
+      "unsave": "Marcado con estrella, así que se conserva hasta que se elimine. Un clic quita la estrella.",
       "delete": "Eliminar entrada",
       "deleteError": "Error al eliminar la entrada. Por favor, intenta de nuevo.",
       "retranscribe": "Transcribir de nuevo",
@@ -937,13 +937,13 @@
         "description": "Las grabaciones se cifran en el disco y se borran para siempre al eliminarlas. Desactivado las borra (las destacadas se quedan) y mantiene el audio solo en memoria.",
         "off": "Desactivado (el audio nunca se guarda)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Reemplazado por el Diccionario. Se puede deshacer en la página del Diccionario",
+      "fixedNoteBefore": "Las palabras punteadas fueron reemplazadas por el Diccionario. Se pueden deshacer en",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Buscar dictados",
       "noMatches": "Ningún dictado coincide con «{{query}}»",
-      "recordingsDescription": "La carpeta donde se guardan las grabaciones de tus dictados",
+      "recordingsDescription": "La carpeta donde se guardan las grabaciones de los dictados",
       "showRecordingsLabel": "Mostrar grabaciones en el Finder"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "Los dictados se conservan hasta que se eliminan.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Buscar actualizaciones",
-        "description": "Automático comprueba al abrir Ghostwriter y cada pocas horas. Manual comprueba solo cuando haces clic en «Buscar actualizaciones». Nunca desactiva la búsqueda de actualizaciones.",
+        "description": "Busca versiones nuevas al abrir Ghostwriter y cada pocas horas, solo bajo petición (manual) o nunca.",
         "automatic": "Automático",
         "manual": "Manual",
         "never": "Nunca",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Ejecutar introducción",
-        "description": "Recorre la introducción de verdad desde el principio: pide permisos, descarga modelos y guarda tus elecciones",
+        "description": "Ejecuta la introducción de verdad desde el principio: pide permisos, descarga modelos y guarda las opciones elegidas",
         "button": "Ejecutar"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Umbral de corrección de palabras",
-        "description": "Cuánto debe parecerse una palabra oída a una de las tuyas antes de reemplazarla. Más bajo es más estricto."
+        "description": "Cuánto debe parecerse una palabra oída a una palabra del Diccionario antes de reemplazarla. Un valor más bajo es más estricto."
       },
       "historyRetention": {
         "title": "Conservar dictados",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Pausar los medios al grabar",
-        "description": "Pausa la música y los vídeos cuando empiezas a dictar y los reanuda cuando terminas"
+        "description": "Pausa la música y los vídeos cuando empieza el dictado y los reanuda cuando termina"
       },
       "appendTrailingSpace": {
         "label": "Añadir un espacio tras cada dictado",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Gestión del teclado",
-        "description": "Cómo escucha Ghostwriter tu atajo",
+        "description": "Se cambia si el atajo deja de responder",
         "bindingsReset": "Los atajos de teclado eran incompatibles y se restablecieron a los valores predeterminados",
         "options": {
           "tauri": "Atajo del sistema",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Búfer de grabación adicional",
-        "description": "Sigue grabando un momento después de soltar, para no cortar la última palabra"
+        "description": "Sigue grabando un momento tras soltar el atajo, para que no se corte la última palabra"
       },
       "languageDetectionWindow": {
         "title": "Audio de detección de idioma",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Diagnóstico del teclado",
-        "description": "Comprueba durante 10 segundos si los eventos del teclado llegan a Ghostwriter. Solo se registra el número de eventos, nunca qué teclas pulsas.",
+        "description": "Comprueba durante 10 segundos si los eventos del teclado llegan a Ghostwriter. Solo se registra el número de eventos, nunca qué teclas se pulsan.",
         "run": "Ejecutar prueba",
-        "running": "Escuchando… pulsa tu atajo varias veces (p. ej. Option+Space)",
+        "running": "Escuchando… pulsar el atajo varias veces (p. ej., Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "activado",
         "disabled": "desactivado",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input está bloqueando los eventos de teclado: los atajos que incluyen una tecla normal no pueden funcionar hasta que se resuelva.",
         "verdictSuspicious": "Llegaron eventos de modificadores, pero ningún evento de tecla: algo está suprimiendo las teclas aunque Secure Input aparezca como desactivado. Por favor, repórtalo en GitHub.",
         "verdictOk": "Los eventos de teclado llegan a Ghostwriter con normalidad.",
-        "verdictNoEvents": "No se capturó ningún evento: ¿pulsaste alguna tecla durante la prueba?",
+        "verdictNoEvents": "No se capturó ningún evento. Ninguna pulsación de tecla llegó a Ghostwriter durante la prueba.",
         "failed": "El diagnóstico falló: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Como Jiménez",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Palabras personalizadas",
       "filter": "Filter words",
       "newFolder": "Nueva carpeta",
       "folderNameLabel": "Nombre de la carpeta",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Reemplaza lo oído por una palabra del Diccionario cuando el modelo de voz no estaba seguro",
       "namesByContext": "Elegir nombres según el contexto",
-      "namesByContextHint": "Cuando uno de tus nombres suena como una palabra común, como Will y will, las palabras de alrededor deciden cuál se escribe",
+      "namesByContextHint": "Cuando un nombre del Diccionario suena como una palabra corriente, como Will y will, las palabras de alrededor deciden cuál se escribe",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Cuando no está seguro",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Aprender de mis ediciones",
-      "learnEditsHint": "Cuando corriges una palabra igual dos veces en Ghost Bar, Ghostwriter te sugiere añadirla a tu diccionario.",
+      "learnEditsHint": "Cuando una palabra se corrige igual dos veces en Ghost Bar, Ghostwriter sugiere añadirla al Diccionario.",
       "suggestedTitle": "Sugerencias de tus correcciones",
-      "suggestedHint": "Las corregiste igual dos veces en Ghost Bar. Nada cambia hasta que añadas una.",
+      "suggestedHint": "Estas se corrigieron igual dos veces en Ghost Bar. No cambia nada hasta que se añada una.",
       "suggestedClash": "Otra entrada ya detecta {{heard}}, así que {{word}} no se añadió.",
       "dismiss": "Descartar",
       "onlyWithLabel": "Solo con",
       "onlyWithPlaceholder": "Como Rover",
       "onlyWith": ", solo con “{{words}}”",
-      "clashTitle": "¿Qué palabra querías decir?",
+      "clashTitle": "¿Qué palabra se quiso decir?",
       "clashHint": "Ghostwriter aprendió una palabra para una frase que otra entrada ya detecta. Elige cuál conservar.",
       "clashChoice": "¿{{current}} o {{word}}?",
       "keepWord": "Conservar {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Restaura las palabras originales y detiene este reemplazo",
+      "recentNote": "Deshacer restaura las palabras originales y evita que ese reemplazo vuelva a ocurrir.",
       "numbers": {
         "title": "Números",
         "enabled": "Escribir los números con cifras",
@@ -1326,7 +1326,7 @@
         "spellTen": "Diez",
         "spellHundred": "Cien",
         "numberStyle": "Estilo de números",
-        "numberStyleHint": "Cómo se escriben los miles y los decimales. Seguir el idioma usa el estilo habitual del idioma de dictado.",
+        "numberStyleHint": "Cómo se escriben los millares y los decimales. «Seguir el idioma» usa el estilo habitual del idioma de dictado.",
         "styleLanguage": "Seguir el idioma",
         "off": "Desactivado",
         "largeNumbers": "Números grandes",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Patrones",
-        "empty": "Los patrones que añadas aparecen aquí y se ejecutan en cada dictado.",
+        "empty": "Los patrones añadidos aparecen aquí y se ejecutan en cada dictado.",
         "add": "Añadir patrón",
         "addExample": "Añadir un ejemplo",
         "addTitle": "Añadir patrón",
@@ -1360,7 +1360,7 @@
         "edit": "Editar {{name}}",
         "delete": "Eliminar",
         "save": "Guardar",
-        "note": "Los patrones se ejecutan en el orden de la lista, después de tu diccionario, y funcionan en cualquier idioma.",
+        "note": "Los patrones se ejecutan en el orden de la lista, después del Diccionario, y funcionan en cualquier idioma.",
         "nameLabel": "Nombre",
         "namePlaceholder": "Dirección de correo",
         "nameTaken": "Otro patrón tiene este nombre.",
@@ -1402,7 +1402,7 @@
         "say": "Decir la puntuación",
         "sayHint": "Di “comma”, “period”, “question mark” o “new line”, o pon “quote” y “unquote” alrededor de las palabras, y se escribe el signo. Después de una palabra como “a” o “the” sigue siendo una palabra, así que “add a comma” se deja tal cual.",
         "quote": "Citar lo que dice la gente",
-        "quoteHint": "Pone comillas alrededor de las palabras que repites de otra persona, por ejemplo: and say, “Hey, can I have some money?”",
+        "quoteHint": "Pone comillas alrededor del habla repetida, como: and say, “Hey, can I have some money?”",
         "remove": "Quitar",
         "lineBreak": "Salto de línea",
         "spacingBefore": "Se une a la palabra anterior",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Preguntar Cuando Haya Dudas",
       "askToggle": "Preguntar Cuando Haya Dudas",
-      "askToggleHint": "Cuando Ghostwriter no está seguro de una palabra y una segunda comprobación coincide, retiene el pegado y te pregunta. Tus respuestas le enseñan y, cuando conoce una palabra, deja de preguntar.",
+      "askToggleHint": "Cuando Ghostwriter no está seguro de una palabra y una segunda comprobación coincide, retiene el pegado y pregunta. Cada respuesta le enseña, y cuando ya conoce una palabra deja de preguntar.",
       "askHowOften": "Con Qué Frecuencia",
       "askHowOftenHint": "Más pregunta por más palabras. Menos pregunta solo cuando tiene bastantes dudas. En micrófonos nuevos o cambiados pregunta más hasta que Ghostwriter los conoce.",
       "askLess": "Menos",
       "askBalanced": "Equilibrado",
       "askMore": "Más",
       "askAnswerTime": "Tiempo de respuesta",
-      "askAnswerTimeHint": "Cuánto espera la tarjeta antes de conservar lo que se oyó",
+      "askAnswerTimeHint": "Cuánto espera la tarjeta una respuesta antes de conservar lo oído",
       "askCardPosition": "Posición de la tarjeta",
-      "askCardPositionHint": "Arrastra la tarjeta para moverla. Se queda donde la sueltes.",
+      "askCardPositionHint": "La tarjeta se mueve arrastrándola. Se queda donde se suelta.",
       "askPositionMiddle": "Centrada",
       "askPositionPill": "Junto a Ghost Bar",
       "askPositionLeft": "Última posición",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 min",
       "learnedStageAsk": "Todavía pregunta por ella",
       "learnedStageSuggest": "La sugiere primero",
-      "learnedStageAuto": "La corrige por ti",
+      "learnedStageAuto": "La corrige automáticamente",
       "learnedChosen": "Elegida: {{count}}",
       "learnedRejected": "Rechazada: {{count}}",
       "learnedMics": "Oída en: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Entra en conflicto con “{{other}}”, que ya es una palabra del Diccionario",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Añadida manualmente, {{date}}",
+      "originEdits": "Aprendida de ediciones, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Secciones del diccionario",
@@ -1487,7 +1487,7 @@
       "listening": "Escucha",
       "instantStart": {
         "label": "Inicio instantáneo",
-        "description": "El micrófono se mantiene listo para que nunca se corte la primera palabra. Usa un poco más de energía."
+        "description": "El micrófono se mantiene listo para que la primera palabra nunca se corte. Usa algo más de energía."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Preparando…",
     "checkForUpdates": "Buscar actualizaciones",
     "portableUpdateTitle": "Actualización manual necesaria",
-    "portableUpdateMessage": "Las instalaciones portátiles no se pueden actualizar automáticamente. Descarga abajo el instalador para tu sistema, ejecútalo e instálalo en la misma carpeta: tu carpeta Data/ (ajustes, modelos, grabaciones) se conserva.",
+    "portableUpdateMessage": "Las instalaciones portátiles no se pueden actualizar automáticamente. El instalador de este sistema se descarga con el botón de abajo, se ejecuta y se instala en la misma carpeta. La carpeta Data/ (configuración, modelos, grabaciones) se conserva en su sitio.",
     "portableUpdateButton": "Descargar instalador",
-    "portableUpdateBrowseMessage": "Las instalaciones portátiles no se pueden actualizar automáticamente. Descarga la versión más reciente para tu sistema desde GitHub Releases e instálala en la misma carpeta: tu carpeta Data/ (ajustes, modelos, grabaciones) se conserva.",
+    "portableUpdateBrowseMessage": "Las instalaciones portátiles no se pueden actualizar automáticamente. La última versión de este sistema se descarga desde GitHub Releases y se instala en la misma carpeta. La carpeta Data/ (configuración, modelos, grabaciones) se conserva en su sitio.",
     "portableUpdateBrowseButton": "Abrir GitHub Releases"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Error al cargar el directorio: {{error}}",
     "micPermissionDeniedTitle": "Acceso al micrófono denegado",
     "micPermissionDenied": {
-      "generic": "El sistema operativo denegó el acceso al micrófono. Por favor, conceda el permiso del micrófono en la configuración del sistema.",
+      "generic": "El sistema operativo denegó el acceso al micrófono. El permiso del micrófono debe concederse en la configuración del sistema.",
       "windows": "Active el acceso al micrófono en Configuración → Privacidad y seguridad → Micrófono (incluido el acceso de aplicaciones de escritorio).",
       "macos": "Conceda el acceso al micrófono en Ajustes del Sistema → Privacidad y seguridad → Micrófono.",
-      "linux": "Conceda el acceso al micrófono en la configuración de sonido o privacidad de su sistema."
+      "linux": "El acceso al micrófono debe concederse en la configuración de sonido o de privacidad del sistema."
     },
     "noInputDeviceTitle": "No se encontró micrófono",
     "noInputDevice": "No se detectó ningún dispositivo de entrada de audio. Conecta un micrófono o auriculares e inténtalo de nuevo.",
     "microphoneSilentTitle": "El micrófono está en silencio",
-    "microphoneSilent": "Tu micrófono solo envió silencio. Comprueba que no esté silenciado o elige otro micrófono en Configuración.",
+    "microphoneSilent": "El micrófono solo envió silencio. Comprobar que no esté silenciado o elegir otro micrófono en Configuración.",
     "recordingFailedTitle": "Error al iniciar la grabación",
     "modelLoadFailed": "Ghostwriter no pudo cargar este modelo. Inténtalo de nuevo o elige otro.",
     "modelLoadFailedTitle": "Error al cargar el modelo",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "Error al pegar el texto",
     "pasteFailed": "No se pudo pegar el texto en la aplicación activa.",
     "pasteBlockedElevatedTitle": "No se puede pegar en apps admin",
-    "pasteBlockedElevated": "La aplicación activa se ejecuta como administrador, así que Ghostwriter no puede pegar en ella. Puedes copiar la transcripción desde Historial.",
+    "pasteBlockedElevated": "La aplicación activa se ejecuta como administrador, así que Ghostwriter no puede pegar en ella. El dictado se puede copiar desde el Historial.",
     "postProcessFailedTitle": "Pegado sin Revisión",
     "postProcessFailed": "Revisión no terminó a tiempo o falló, así que la transcripción se pegó tal cual.",
     "filePostProcessFailedTitle": "Transcrito sin Revisión",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Tema",
-    "description": "Elige si Ghostwriter sigue el tema del sistema o permanece claro u oscuro",
+    "description": "Si Ghostwriter sigue el tema del sistema o se mantiene claro u oscuro",
     "options": {
       "system": "Sistema",
       "light": "Claro",
@@ -1616,7 +1616,7 @@
     "hide": "Ocultar token",
     "valid": "Conectado como {{name}}",
     "failed": "Token no aceptado: {{reason}}",
-    "required": "Introduce y prueba tu token de Hugging Face para descargar un modelo",
+    "required": "Para descargar un modelo hay que introducir y probar un token de Hugging Face",
     "connect": "Conectar Hugging Face",
     "getFull": "Obtén un token en huggingface.co",
     "connectedAs": "Hugging Face conectado como {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Título",
     "titlePlaceholder": "Un breve resumen",
     "descriptionLabel": "¿Qué ocurrió?",
-    "descriptionPlaceholder": "¿Qué hiciste y qué salió mal?",
+    "descriptionPlaceholder": "Pasos realizados y qué salió mal",
     "includeDiagnostics": "Incluir diagnósticos anónimos",
     "seeIncluded": "Ver qué se incluye",
-    "privacy": "No se envía nada hasta que lo envíes en GitHub. Los diagnósticos nunca incluyen lo que dictaste.",
+    "privacy": "No se envía nada hasta que se envía en GitHub. Los diagnósticos nunca incluyen el texto dictado.",
     "continue": "Continuar en GitHub",
     "loading": "Cargando",
     "unavailable": "Los diagnósticos no están disponibles."
   },
   "unsure": {
-    "dialogLabel": "¿Qué palabra querías decir?",
-    "youSaid": "Dijiste",
-    "didYouMean": "¿Querías decir",
+    "dialogLabel": "¿Qué palabra se quiso decir?",
+    "youSaid": "Oído",
+    "didYouMean": "Sugerencias",
     "replay": "Volver a escuchar",
     "playing": "Reproduciendo",
     "close": "Cerrar",
     "usual": "Habitual",
-    "placeholder": "O escribe lo que dijiste",
+    "placeholder": "O escribir la palabra correcta",
     "keep": "Conservar «{{heard}}»",
     "hearIt": "Escuchar",
     "use": "Usar",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Aceptar los términos en Hugging Face",
     "checkAgain": "Comprobar de nuevo",
     "status": {
-      "not_found": "Hugging Face no encuentra este modelo, o tu token no puede verlo.",
+      "not_found": "Hugging Face no encuentra este modelo, o el token no puede verlo.",
       "needs_token": "Este modelo necesita un token de Hugging Face. Introduce uno abajo.",
-      "needs_terms_accepted": "Este modelo pide aceptar sus términos antes. Acéptalos en Hugging Face con la cuenta de tu token y vuelve a comprobar.",
+      "needs_terms_accepted": "Este modelo requiere aceptar primero sus términos. Se aceptan en Hugging Face con la cuenta a la que pertenece el token y después se vuelve a comprobar.",
       "access_pending": "Su propietario aprueba el acceso a este modelo. Solicítalo en Hugging Face y vuelve a comprobar cuando te lo concedan.",
       "no_models": "Este repositorio no tiene archivos de modelo que Ghostwriter pueda usar."
     },
     "error": {
       "invalid_link": "Eso no es un enlace de Hugging Face. Pega el enlace de un repositorio o archivo, o propietario/nombre.",
       "unsupported_host": "Solo funcionan los enlaces a huggingface.co.",
-      "network": "No se pudo conectar con Hugging Face. Revisa tu conexión.",
+      "network": "No se pudo acceder a Hugging Face. Revisar la conexión.",
       "timeout": "Hugging Face no respondió a tiempo.",
       "bad_response": "Hugging Face envió una respuesta inesperada.",
       "not_accessible": "Este modelo aún no se puede descargar. Necesita un token o aceptar los términos.",

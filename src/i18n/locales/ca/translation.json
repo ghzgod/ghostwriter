@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Sense suport oficial",
     "migration": {
-      "title": "Cal actualitzar els vostres models",
+      "title": "Cal actualitzar els models",
       "description": "Ghostwriter ara utilitza un tipus de model més nou. Baixeu la versió nova per continuar transcrivint. Les versions antigues s'eliminaran.",
       "replaces": "Substitueix {{name}}",
       "oldFormat": "Format antic",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Micròfon",
-        "why": "Perquè el Ghostwriter us pugui sentir. L'àudio es converteix en text en aquest ordinador i no es puja mai enlloc."
+        "why": "Perquè Ghostwriter pugui sentir la veu. L'àudio es converteix en text en aquest ordinador i no es puja mai."
       },
       "accessibility": {
         "name": "Accessibilitat",
-        "why": "Perquè la drecera funcioni a totes les aplicacions i el Ghostwriter pugui escriure el text on tingueu el cursor."
+        "why": "Perquè la drecera funcioni a totes les aplicacions i Ghostwriter pugui escriure el text on hi ha el cursor."
       },
       "errors": {
         "checkFailed": "No s'han pogut comprovar els permisos. Torneu-ho a provar.",
         "requestFailed": "No s'ha pogut sol·licitar el permís. Torneu-ho a provar."
       },
-      "titleMac": "Dos permisos i ja està",
-      "titleWindows": "Un permís i ja està",
+      "titleMac": "Calen dos permisos",
+      "titleWindows": "Cal un permís",
       "subtitleMac": "El macOS pregunta abans que qualsevol aplicació pugui escoltar o escriure.",
       "subtitleWindows": "El Windows pregunta abans que qualsevol aplicació pugui escoltar.",
       "allow": "Permet",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Activeu l'accés al micròfon a Configuració de Windows i torneu aquí.",
       "hintBoth": "Permeteu-los tots dos per continuar",
       "hintMicrophone": "Permeteu el micròfon per continuar",
-      "welcomeBack": "Us donem la benvinguda de nou. Continuem on ho havíeu deixat.",
-      "relaunch": "La drecera no respon després d'això? <relaunch>Reinicieu el Ghostwriter</relaunch> i tornareu a aparèixer just aquí."
+      "welcomeBack": "Et donem la benvinguda de nou. La configuració continua des d'on s'havia aturat.",
+      "relaunch": "La drecera no respon després d'això? <relaunch>Reinicia Ghostwriter</relaunch> per tornar a aquest pas."
     },
     "shell": {
       "back": "Enrere",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Parleu en lloc d'escriure, a qualsevol aplicació",
-      "subtitle": "Trieu les llengües en què dictareu",
+      "subtitle": "Selecció de les llengües de dictat",
       "languagesLabel": "Llengües",
       "noMatch": "Cap llengua coincideix amb «{{query}}». Els models del Ghostwriter cobreixen unes 100 llengües; en trobareu més a la configuració.",
       "appLanguage": "Llengua de l'aplicació",
       "menusIn": "Menús en <b>{{language}}</b>",
       "chinese": {
-        "question": "Parleu {{languages}}. Quins caràcters ha d'escriure el Ghostwriter?",
+        "question": "S'han seleccionat {{languages}}. Quins caràcters ha d'escriure Ghostwriter?",
         "label": "Caràcters xinesos",
         "zh-Hans": "Simplificat",
         "zh-Hant": "Taiwan",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Trieu un model de veu",
-      "subtitle": "El model de veu converteix la vostra parla en text, directament en aquest ordinador",
+      "subtitle": "El model de veu converteix la veu en text en aquest ordinador",
       "label": "Model de veu",
       "lines": {
-        "recommended": "El millor equilibri entre velocitat i precisió per a les vostres llengües",
+        "recommended": "El millor equilibri entre velocitat i precisió per a les llengües seleccionades",
         "faster": "Més ràpid, amb alguns errors més",
         "accurate": "Menys errors, però més lent"
       },
       "shorts": {
-        "recommended": "El millor equilibri per a vós",
+        "recommended": "Millor equilibri",
         "faster": "Més ràpid, uns quants errors més",
         "accurate": "Menys errors, però més lent"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Baixa {{size}} en lloc seu",
       "pauses": "{{name}} es posa en pausa al {{percent}} %",
       "resumeLater": "Torneu-lo a triar per continuar on s'havia quedat",
-      "hint": "Es baixa mentre acabeu la configuració"
+      "hint": "Es baixa mentre continua la configuració"
     },
     "demo": {
       "title": "Parleu a qualsevol aplicació, amb una sola drecera",
-      "hold": "<0>Feu clic on voldríeu escriure.</0> <1>Manteniu premuda la drecera i parleu.</1> <2>Deixeu-la anar i les paraules apareixeran.</2>",
-      "tap": "<0>Feu clic on voldríeu escriure.</0> <1>Premeu la drecera i parleu.</1> <2>Torneu-la a prémer i les paraules apareixeran.</2>",
+      "hold": "<0>Clic on ha d'anar el text.</0> <1>Mantenir premuda la drecera i parlar.</1> <2>Deixar-la anar i les paraules apareixen.</2>",
+      "tap": "<0>Clic on ha d'anar el text.</0> <1>Prémer la drecera i parlar.</1> <2>Tornar-la a prémer i les paraules apareixen.</2>",
       "apps": {
         "messages": "Missatges",
         "notes": "Notes"
@@ -181,45 +181,45 @@
       "noteTitle": "Plans per al cap de setmana",
       "screenLabel": "Un portàtil: algú fa clic en una aplicació, prem la drecera i parla, i les paraules apareixen on ha fet clic.",
       "change": "Canvia",
-      "yourShortcut": "La vostra drecera és",
+      "yourShortcut": "Drecera",
       "pressKeys": "Premeu les tecles noves",
       "addKey": "Ara afegiu-hi una tecla",
       "cancel": "Cancel·la",
-      "tryIt": "Proveu-ho vosaltres mateixos"
+      "tryIt": "Prova-ho"
     },
     "try": {
       "title": "Proveu-ho!",
-      "subtitle": "El Ghostwriter és a la cantonada per guiar-vos",
+      "subtitle": "La guia de la cantonada recorre cada pas",
       "noteLabel": "Nota",
       "placeholder": "Nota nova",
       "hold": "Manteniu premut <keys/> i parleu.",
       "tapNext": "Ara premeu <keys/> una vegada i parleu.",
-      "letGo": "Deixeu anar <keys/> quan acabeu.",
-      "tapAgain": "Torneu a prémer <keys/> quan acabeu.",
+      "letGo": "Deixar anar <keys/> per acabar.",
+      "tapAgain": "Tornar a prémer <keys/> per acabar.",
       "watch": "Mireu la nota.",
       "changeKeys": "Canvia la drecera, {{keys}}",
       "doneHold": "Xoqueu-la! Això era mantenir premut.",
       "doneHoldNext": "Ara, la manera sense mans.",
       "doneTap": "Xoqueu-la! Això era prémer una vegada.",
-      "doneTapNext": "Ara proveu de mantenir-les premudes mentre parleu.",
-      "giveFive": "Ho heu aconseguit! Xoqueu-la",
+      "doneTapNext": "Tot seguit, mantenir-les premudes mentre es parla.",
+      "giveFive": "El dictat funciona",
       "highFive": "Xoqueu-la",
       "slowLine": "{{name}} ha trigat {{wait}} en aquest ordinador. <faster>Proveu un model més ràpid</faster>",
       "nothingTyped": "Mmm, no ha arribat res.",
       "nothingTypedSub": "Feu clic primer a la nota i torneu-ho a provar.",
-      "silent": "No he sentit res.",
+      "silent": "No s'ha sentit res.",
       "silentSub": "Aquest micròfon no ha captat cap so. Proveu-ne un altre:",
-      "noWords": "No he entès cap paraula.",
+      "noWords": "No s'ha reconegut cap paraula.",
       "noWordsSub": "Torneu-ho a provar i digueu una frase sencera.",
       "finish": "Acaba",
       "skip": "Omet",
       "seconds": "{{value}} s"
     },
     "done": {
-      "title": "Tot a punt",
-      "subMac": "El Ghostwriter ja és a la barra de menús. Manteniu premut o premeu <keys/> a qualsevol aplicació per parlar.",
-      "subTray": "El Ghostwriter ja és a la safata del sistema. Manteniu premut o premeu <keys/> a qualsevol aplicació per parlar.",
-      "hint": "Podeu canviar-ho més tard a la configuració",
+      "title": "Configuració acabada",
+      "subMac": "Ghostwriter és a la barra de menús. Mantenir premut o prémer <keys/> a qualsevol aplicació inicia el dictat.",
+      "subTray": "Ghostwriter és a la safata del sistema. Mantenir premut o prémer <keys/> a qualsevol aplicació inicia el dictat.",
+      "hint": "Es poden canviar més tard a la configuració",
       "highFiveLabel": "Xoqueu-la",
       "finish": "Fet",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Vista prèvia en directe",
-      "previewTitle": "Mostra les teves paraules a Ghost Bar mentre parles i les escriu quan acabes",
+      "previewTitle": "Mostra les paraules a Ghost Bar durant la parla i després les escriu al final",
       "translate": "Tradueix",
-      "translateTitle": "Pot convertir el que digueu en text en anglès. Activeu-ho a la configuració"
+      "translateTitle": "Pot convertir la parla en text en anglès. S'activa a la configuració"
     },
     "rubric": {
       "gradeTitle": "Precisió en {{language}}: {{grade}}",
       "accuracyTitle": "Precisió en {{language}}",
-      "overallTitle": "Precisió en les vostres llengües: {{grade}}",
-      "overall": "Precisió en les vostres llengües",
+      "overallTitle": "Precisió en les llengües seleccionades: {{grade}}",
+      "overall": "Precisió en les llengües seleccionades",
       "meaning": {
-        "A": "Molt pocs errors: les paraules solen sortir tal com les dieu",
+        "A": "Molt pocs errors: les paraules solen sortir tal com es diuen",
         "B": "Alguns errors: caldrà corregir alguna paraula de tant en tant",
         "C": "Errors freqüents: pot ser que es perdin alguns detalls",
         "D": "Molts errors: caldrà revisar i corregir el que escriu",
-        "F": "Sovint poc clar: gran part del que digueu pot sortir malament"
+        "F": "Sovint poc clar: gran part de la parla pot sortir malament"
       },
       "unsupported": "Aquest model no entén {{language}}, així que no el pot escriure",
-      "unrated": "Aquest model entén {{language}}, però encara no hem mesurat com de bé",
+      "unrated": "Aquest model entén {{language}}, però la seva precisió encara no s'ha mesurat",
       "speedTitle": "Velocitat: {{speed}}",
       "speedName": {
         "0": "Molt lent",
@@ -269,8 +269,8 @@
         "3": "Les paraules apareixen gairebé a l'instant",
         "4": "Les paraules apareixen a l'instant"
       },
-      "speedPreview": "{{meaning}}, amb una vista prèvia en directe mentre parleu",
-      "untimed": "Encara no hem mesurat com de ràpid és"
+      "speedPreview": "{{meaning}}, amb previsualització en directe durant la parla",
+      "untimed": "La velocitat encara no s'ha mesurat"
     },
     "roles": {
       "recommended": "Recomanat",
@@ -326,7 +326,7 @@
       "none": "Cap model"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Podràs canviar de model quan acabi la transcripció a l'Historial."
+    "lockedWhileTranscribing": "Els models es poden canviar quan l'Historial acabi de transcriure."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "La drecera de teclat per cancel·lar l'enregistrament actual."
           },
           "paste_last": {
-            "description": "Torna a enganxar l'últim dictat. Prem les tecles dues vegades seguides per fer-ne un doble toc",
+            "description": "Enganxa de nou l'últim dictat. Prémer les tecles dues vegades seguides el converteix en doble toc",
             "name": "Drecera per enganxar l'últim"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Automàtica",
         "autoUnavailable": {
           "title": "Automàtica està desactivada",
-          "oneLanguage": "Només una de les teves llengües funciona amb aquest model",
+          "oneLanguage": "Només una de les llengües parlades funciona amb aquest model",
           "undetectable": "No disponible amb {{languages}}",
-          "noMatch": "Cap de les teves llengües funciona amb aquest model"
+          "noMatch": "Cap de les llengües parlades funciona amb aquest model"
         },
         "detectorMissingTitle": "Automàtica necessita una baixada a part",
-        "detectorMissing": "Aquest model no pot saber en quin idioma parles. Automàtica necessita un petit detector d'idioma per esbrinar-ho",
+        "detectorMissing": "Aquest model no pot saber quina llengua es parla. L'opció automàtica necessita un petit detector de llengua per esbrinar-ho",
         "stopDetectorDownload": "Atura la baixada del detector d'idioma"
       },
       "preferredLanguages": {
         "title": "Idiomes que parles",
-        "description": "Les llengües que parleu. El Ghostwriter les utilitza per recomanar models.",
+        "description": "Les llengües de dictat. Ghostwriter les fa servir per recomanar models.",
         "noMatch": "Cap llengua coincideix amb «{{query}}»",
         "weak": "Cap model reconeix bé {{languages}} encara.",
         "unsupported": "{{model}} no pot transcriure aquest idioma. Tria un model per a ell a la pàgina Models.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Manteniu-la premuda per enregistrar o feu una pulsació breu per iniciar o aturar l'enregistrament",
-          "push_to_talk": "Enregistreu mentre manteniu premuda la drecera",
+          "push_to_talk": "Enregistra mentre la drecera es manté premuda",
           "toggle": "Premeu la drecera per iniciar l'enregistrament i torneu-la a prémer per aturar-lo"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Estalvi d'energia",
-        "description": "Fa menys feina en segon pla perquè el dictat gasti menys càrrega, sense alentir l'enganxament. Amb bateria, la previsualització en directe s'actualitza amb menys freqüència i el micròfon no es manté obert entre dictats. Amb una càrrega del 20% o inferior, o amb {{saver}} activat, la previsualització en directe s'atura, Revisió no s'escalfa per endavant i els dictats de menys de 15 paraules se salten Revisió. «Sempre» estalvia energia fins i tot amb el carregador connectat.",
+        "description": "Fa menys feina en segon pla perquè el dictat gasti menys càrrega, sense alentir l'enganxament. Amb bateria, la previsualització en directe s'actualitza amb menys freqüència i el micròfon no es manté obert entre dictats. Amb una càrrega del 20 % o inferior, o amb {{saver}} activat, la previsualització en directe s'atura, Revisió no s'escalfa per endavant i els dictats de menys de 15 paraules se salten Revisió. Sempre estalvia energia, fins i tot amb el carregador connectat.",
         "options": {
           "auto": "Automàtic",
           "always": "Sempre",
@@ -450,7 +450,7 @@
       "changeLanguages": "Canvia les llengües",
       "sections": {
         "yours": "En aquest ordinador",
-        "fits": "Per a les vostres llengües",
+        "fits": "Per a les llengües parlades",
         "untested": "Sense provar"
       },
       "untestedNote": "No s'han provat amb el Ghostwriter. Poden ser més lents o cometre més errors.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}} % de {{total}}, i després canvia",
       "loading": "S'està carregant…",
       "deleteAsk": "Voleu suprimir {{name}}? S'alliberen {{size}}.",
-      "deleteAskActive": "Voleu suprimir {{name}}? El Ghostwriter no podrà transcriure fins que en trieu un altre.",
+      "deleteAskActive": "Voleu suprimir {{name}}? Ghostwriter no podrà transcriure fins que se'n triï un altre.",
       "cancel": "Cancel·la",
       "deleteModel": "Suprimeix {{name}}",
       "cancelDownload": "Atura la baixada de {{name}}",
       "retiredNotice": {
         "title": "Els models antics ja no funcionen amb Ghostwriter",
-        "description": "Ocupen {{size}} a l'ordinador.",
+        "description": "Ocupen {{size}} en aquest ordinador.",
         "delete": "Suprimeix els models",
         "deleteFailed": "No s'han pogut suprimir alguns models antics. Consulteu el registre per a més detalls."
       },
@@ -490,7 +490,7 @@
       "scoresForDescription": "La precisió i la velocitat vénen d'enregistraments de prova fets en aquesta regió, així que altres accents poden puntuar diferent.",
       "addScoreLanguage": "Afegeix un idioma",
       "onThisComputer": "En aquest ordinador",
-      "recommended": "Recomanats per a tu",
+      "recommended": "Recomanat",
       "allModels": "Tots els models",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "El millor per a {{language}}",
         "faster": "Petit i ràpid",
         "accurate": "El més precís",
-        "live": "Paraules en directe mentre parles",
+        "live": "Paraules en directe durant la parla",
         "languages": "{{n}} idiomes"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "So",
       "microphone": {
         "title": "Micròfon",
-        "description": "Selecciona el micròfon preferit",
+        "description": "El micròfon que es fa servir per dictar",
         "placeholder": "Seleccionaun micròfon…",
         "loading": "S'està carregant…",
         "input": "Entrada"
       },
       "channel": {
         "title": "Canal d'entrada",
-        "description": "Seleccioneu el canal d'entrada des del qual voleu enregistrar. Feu servir aquesta opció si la interfície d'àudio té diverses entrades.",
+        "description": "El canal d'entrada des del qual s'enregistra, per a interfícies d'àudio amb diverses entrades.",
         "average": "Fes la mitjana de tots els canals",
         "channel": "Canal {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Dispositiu de sortida",
-        "description": "Selecciona el dispositiu de sortida d'àudio preferit per als avisos sonors",
+        "description": "El dispositiu de sortida d'àudio per als sons de retroacció",
         "placeholder": "Selecciona un dispositiu de sortida…",
         "loading": "S'està carregant…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Cancel·la si no se sent res",
-          "description": "Aturar un dictat en què no has parlat el cancel·la en lloc de transcriure’l."
+          "description": "Un dictat aturat sense cap paraula es cancel·la en lloc de transcriure's."
         },
         "stopWhenSilent": {
           "label": "Atura en silenci",
-          "description": "Cancel·la un dictat si no has dit res des que ha començat."
+          "description": "Cancel·la un dictat si no s'ha dit res des que ha començat."
         },
         "timeout": {
           "label": "Temps de silenci",
-          "description": "Quant espera que comencis a parlar abans de cancel·lar.",
+          "description": "Quant temps s'espera la parla abans de cancel·lar.",
           "seconds": "{{seconds}} s",
           "minutes": "{{minutes}} min",
           "minutesSeconds": "{{minutes}} min {{seconds}} s"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "Mode AirPods",
-        "description": "Passa els AirPods a aquest Mac quan dictes, encara que l'iPhone estigui reproduint àudio"
+        "description": "Mou els AirPods a aquest Mac durant el dictat, encara que un iPhone estigui reproduint àudio"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Obre en iniciar la sessió",
-        "description": "Inicia automàticament el Ghostwriter quan entreu a la sessió de l'ordinador."
+        "description": "Inicia Ghostwriter en iniciar la sessió."
       },
       "showTrayIcon": {
         "label": "Mostra a la barra de menús",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "Quan tanqueu la finestra",
-        "description": "Ghostwriter només sent la vostra drecera mentre s'executa.",
+        "description": "Ghostwriter només sent la drecera mentre s'està executant.",
         "options": {
           "keepRunningMenuBar": "Continua executant-se a la barra de menús",
           "keepRunningTray": "Continua executant-se a la safata del sistema",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Tria l'aspecte de Ghost Bar mentre parles: «Cap» l'amaga, «Mínima» mostra una barra compacta i «En directe» mostra la transcripció en temps real (només models amb transmissió contínua). A Linux es recomana «{none}».",
+          "description": "L'aspecte de Ghost Bar durant el dictat: «Cap» l'amaga, «Mínima» mostra una barra compacta i «En directe» mostra la transcripció en temps real (només models amb transmissió contínua, marcats amb la insígnia Transmissió al selector de models). A Linux es recomana «Cap».",
           "options": {
             "none": "Cap",
             "minimal": "Mínima",
@@ -654,11 +654,11 @@
           "none": "Cap",
           "externalScript": "Script extern"
         },
-        "externalScriptPlaceholder": "/camí/al/vostre/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "Eina d'escriptura",
-        "description": "Trieu l'eina d'escriptura del Linux que s'utilitzarà amb el mètode d'enganxament directe. L'opció automàtica detecta i utilitza la millor eina disponible per al sistema.",
+        "description": "L'eina d'escriptura de Linux que fa servir el mètode d'enganxament directe. L'opció automàtica detecta i utilitza la millor eina disponible.",
         "options": {
           "auto": "Automàtica (recomanada)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Elimina els reinicis",
-        "description": "Elimina les paraules que has deixat a mitges i has tornat a dir: «if I didn’t, if I wouldn’t be» passa a ser «if I wouldn’t be». Només en anglès.",
+        "description": "Elimina les paraules tallades i repetides: «if I didn’t, if I wouldn’t be» passa a «if I wouldn’t be». Només en anglès.",
         "off": "Desactivat",
         "careful": "Reinicis clars",
         "thorough": "Tots els reinicis"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "Format de l'API",
-          "description": "Format de sol·licitud que espera el punt de connexió personalitzat.",
+          "description": "El format de petició que espera el punt de connexió personalitzat.",
           "options": {
             "openai": "Compatible amb OpenAI (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Model",
-          "descriptionCustom": "Introduïu l'identificador de model que espera el punt de connexió personalitzat.",
+          "descriptionCustom": "L'identificador de model que espera el punt de connexió personalitzat.",
           "descriptionDefault": "Trieu un model ofert pel proveïdor seleccionat.",
           "placeholderWithOptions": "Cerqueu o seleccioneu un model",
           "placeholderNoOptions": "Escriviu el nom d'un model",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Introduïu el nom de la indicació",
         "promptInstructions": "Instruccions de la indicació",
         "promptInstructionsPlaceholder": "Escriviu les instruccions que s'executaran després de la transcripció. Exemple: Millora la gramàtica i la claredat del text següol: ${output}",
-        "promptTip": "Consell: utilitzeu <code>${output}</code> per inserir el text transcrit a la indicació.",
+        "promptTip": "Consell: <code>${output}</code> insereix el text transcrit a la indicació.",
         "updatePrompt": "Actualitzeu la indicació",
         "deletePrompt": "Suprimiu la indicació",
         "createPrompt": "Creeu la indicació",
         "cancel": "Cancel·leu",
         "selectToEdit": "Seleccioneu una indicació more amunt per veure'n i editar-ne els detalls.",
-        "createFirst": "Feu clic a «Creeu una indicació nova» més amunt per crear la primera indicació de postprocessament."
+        "createFirst": "«Crea una indicació nova», més amunt, crea la primera indicació de postprocessament."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Executa Revisió a",
         "built_in": "Aquest ordinador",
-        "own_server": "El teu propi servidor",
+        "own_server": "Servidor propi",
         "provider": "Servei en línia"
       },
       "power": {
         "label": "Font d’alimentació",
-        "description": "Revisió s’omet amb l’altra font d’alimentació, i el dictat s’enganxa tal com l’has dit",
+        "description": "Revisió s'omet amb l'altra font d'alimentació, i el dictat s'enganxa tal com s'ha dit",
         "any": "Qualsevol alimentació",
         "plugged_in": "Només endollat",
         "battery": "Només amb bateria"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Models de Revisió",
         "note": "La precisió compara la sortida de cada model amb una edició manual acurada, i la velocitat és com de ràpid edita un dictat típic. Les puntuacions són sobre 10. El verd és 8 o més, el taronja de 4 a 7,9 i el vermell menys de 4.",
-        "downloadFailed": "La baixada s’ha aturat. Comprova la connexió i torna-ho a provar.",
+        "downloadFailed": "La baixada s'ha aturat. Comprova la connexió i torna-ho a provar.",
         "partial": "{{size}}, {{percent}} % baixat",
         "accuracyTip": "El {{percent}} % de les paraules difereix d’una edició manual acurada",
         "speedTip": "{{seconds}} s per a 30 paraules"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Servei",
         "provider": "Servei",
-        "sent": "Tot el que dictis s'envia a {{name}} per a Revisió.",
-        "sentCustom": "Tot el que dictis s'envia a l'adreça de dalt per a Revisió.",
-        "keyPlaceholder": "Enganxa la teva clau"
+        "sent": "Cada dictat s'envia a {{name}} per a Revisió.",
+        "sentCustom": "Cada dictat s'envia a l'adreça de dalt per a Revisió.",
+        "keyPlaceholder": "Clau d'API"
       },
       "server": {
         "title": "Servidor",
         "keyPlaceholder": "Opcional",
-        "sent": "Tot el que dictis s'envia a aquest servidor per a Revisió.",
+        "sent": "Cada dictat s'envia a aquest servidor per a Revisió.",
         "fallback": "Si deixa de respondre, un model integrat descarregat se n'encarrega fins que torni. Ghostwriter el comprova cada minut."
       },
       "address": "Adreça",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Instruccions noves",
         "name": "Nom",
         "text": "Instruccions",
-        "textPlaceholder": "Digues a Revisió com ha d'editar el teu dictat",
-        "tip": "Escriu ${output} on hagi d’anar el teu dictat.",
-        "builtInPlaceholder": "S’usen les instruccions integrades fins que n’escriguis de pròpies",
+        "textPlaceholder": "Instruccions sobre com Revisió edita un dictat",
+        "tip": "${output} indica on va el dictat",
+        "builtInPlaceholder": "S'usen les instruccions integrades fins que se n'escriguin de pròpies",
         "useBuiltIn": "Usa les integrades",
         "save": "Desa",
         "deleteAsk": "Vols suprimir {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "Encara no hi ha dictats.",
       "copyToClipboard": "Copia la transcripció al porta-retalls",
       "copyError": "No s'ha pogut copiar la transcripció al porta-retalls.",
-      "save": "Destaca amb estrella per conservar-lo fins que el suprimeixis",
-      "unsave": "Destacat amb estrella, així que es queda fins que el suprimeixis. Fes clic per treure l'estrella.",
+      "save": "Marca amb estrella per conservar-lo fins que se suprimeixi",
+      "unsave": "Destacat amb estrella, així que es conserva fins que se suprimeixi. Un clic treu l'estrella.",
       "delete": "Suprimeix l'entrada",
       "deleteError": "No s'ha pogut suprimir l'entrada. Torneu-ho a provar.",
       "retranscribe": "Transcriu de nou",
@@ -937,8 +937,8 @@
         "description": "Els enregistraments es xifren al disc i s'esborren definitivament quan se suprimeixen. Amb l'opció desactivada s'esborren (els destacats es queden) i l'àudio només es queda a la memòria.",
         "off": "Desactivat (l'àudio mai es desa)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Substituït pel Diccionari. Es pot desfer a la pàgina del Diccionari",
+      "fixedNoteBefore": "Les paraules amb punts les ha substituït el Diccionari. Es poden desfer a",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Cerca dictats",
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "Els dictats es conserven fins que se suprimeixin.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Comprova si hi ha actualitzacions",
-        "description": "Automàtic comprova en obrir Ghostwriter i cada poques hores. Manual comprova només quan fas clic a «Comprova si hi ha actualitzacions». Mai desactiva les comprovacions d'actualitzacions.",
+        "description": "Cerca versions noves quan s'obre Ghostwriter i cada poques hores, només a petició (manual) o mai.",
         "automatic": "Automàtic",
         "manual": "Manual",
         "never": "Mai",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Executa la introducció",
-        "description": "Fa la introducció de debò des del principi: demana permisos, baixa models i desa les vostres opcions",
+        "description": "Executa la introducció de debò des del principi: demana permisos, baixa models i desa les opcions triades",
         "button": "Executa"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Llindar de correcció de paraules",
-        "description": "Com de semblant ha de ser una paraula sentida a una de les teves abans de substituir-la. Més baix és més estricte."
+        "description": "Com de semblant ha de ser una paraula sentida a una paraula del Diccionari abans de substituir-la. Un valor més baix és més estricte."
       },
       "historyRetention": {
         "title": "Conserva els dictats",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Posa els mitjans en pausa mentre graves",
-        "description": "Posa en pausa la música i els vídeos quan comences a dictar i els reprèn quan acabes"
+        "description": "Posa en pausa la música i els vídeos quan comença el dictat i els reprèn quan s'acaba"
       },
       "appendTrailingSpace": {
         "label": "Afegeix un espai després de cada dictat",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Gestió del teclat",
-        "description": "Com escolta Ghostwriter la teva drecera",
+        "description": "Es canvia si la drecera deixa de respondre",
         "bindingsReset": "Les dreceres de teclat eren incompatibles i s'han restablert als valors per defecte",
         "options": {
           "tauri": "Drecera del sistema",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Marge addicional d'enregistrament",
-        "description": "Continua gravant un moment després de deixar anar, perquè l’última paraula no es talli"
+        "description": "Continua enregistrant una estona després de deixar anar la drecera, perquè no es talli l'última paraula"
       },
       "languageDetectionWindow": {
         "title": "Àudio de detecció d'idioma",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Diagnòstic del teclat",
-        "description": "Comprova durant 10 segons si els esdeveniments del teclat arriben a Ghostwriter. Només es registra el nombre d’esdeveniments, mai quines tecles prems.",
+        "description": "Comprova durant 10 segons si els esdeveniments del teclat arriben a Ghostwriter. Només es registra el nombre d'esdeveniments, mai quines tecles es premen.",
         "run": "Executa la prova",
-        "running": "S'està escoltant… prema la drecera unes quantes vegades (p. ex., Option+Space)",
+        "running": "Escoltant… cal prémer la drecera unes quantes vegades (p. ex. Option+Space)",
         "secureInputLabel": "Entrada segura",
         "enabled": "activada",
         "disabled": "desactivada",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "L'entrada segura bloca els esdeveniments de tecla. Les dreceres amb tecles no poden funcionar fins que es resolgui.",
         "verdictSuspicious": "Han arribat esdeveniments de modificadors, però no de tecles. Alguna cosa suprimeix les tecles tot i que l'entrada segura consta com a desactivada. Informeu-ne al GitHub.",
         "verdictOk": "Els esdeveniments de tecla arriben al Ghostwriter amb normalitat.",
-        "verdictNoEvents": "No s'ha capturat cap esdeveniment. Heu premut alguna tecla durant la prova?",
+        "verdictNoEvents": "No s'ha capturat cap esdeveniment. Cap pulsació de tecla no ha arribat a Ghostwriter durant la prova.",
         "failed": "El diagnòstic ha fallat: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Com Núria",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Paraules personalitzades",
       "filter": "Filter words",
       "newFolder": "Carpeta nova",
       "folderNameLabel": "Nom de la carpeta",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Substitueix el que s'ha sentit per una paraula del Diccionari quan el model de veu no n'estava segur",
       "namesByContext": "Tria els noms pel context",
-      "namesByContextHint": "Quan un dels teus noms sona com una paraula corrent, com Will i will, les paraules del voltant decideixen quina s’escriu",
+      "namesByContextHint": "Quan un nom del Diccionari sona com una paraula corrent, com Will i will, les paraules del voltant decideixen quina s'escriu",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Quan no n’està segur",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Aprèn de les meves edicions",
-      "learnEditsHint": "Quan corregeixes una paraula igual dues vegades a Ghost Bar, Ghostwriter et suggereix afegir-la al diccionari.",
+      "learnEditsHint": "Quan una paraula es corregeix de la mateixa manera dues vegades a Ghost Bar, Ghostwriter suggereix afegir-la al Diccionari.",
       "suggestedTitle": "Suggeriments de les teves correccions",
-      "suggestedHint": "Les has corregit igual dues vegades a Ghost Bar. No canvia res fins que n'afegeixis una.",
+      "suggestedHint": "Aquestes s'han corregit de la mateixa manera dues vegades a Ghost Bar. No canvia res fins que se n'afegeix una.",
       "suggestedClash": "Una altra entrada ja detecta {{heard}}, així que {{word}} no s'ha afegit.",
       "dismiss": "Descarta",
       "onlyWithLabel": "Només amb",
       "onlyWithPlaceholder": "Com ara Rover",
       "onlyWith": ", només amb “{{words}}”",
-      "clashTitle": "Quina paraula volies dir?",
+      "clashTitle": "Quina paraula es volia dir?",
       "clashHint": "Ghostwriter ha après una paraula per a una frase que una altra entrada ja detecta. Tria quina vols conservar.",
       "clashChoice": "{{current}} o {{word}}?",
       "keepWord": "Conserva {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Restaura les paraules originals i atura aquesta substitució",
+      "recentNote": "Desfer restaura les paraules originals i evita que aquella substitució torni a passar.",
       "numbers": {
         "title": "Números",
         "enabled": "Escriu els números amb xifres",
@@ -1326,7 +1326,7 @@
         "spellTen": "Deu",
         "spellHundred": "Cent",
         "numberStyle": "Estil dels números",
-        "numberStyleHint": "Com s’escriuen els milers i els decimals. “Segueix l’idioma” fa servir l’estil habitual de l’idioma de dictat.",
+        "numberStyleHint": "Com s'escriuen els milers i els decimals. «Segons la llengua» fa servir l'estil habitual de la llengua del dictat.",
         "styleLanguage": "Segueix l’idioma",
         "off": "Desactivat",
         "largeNumbers": "Números grans",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Patrons",
-        "empty": "Els patrons que afegeixis apareixen aquí i s'apliquen a cada dictat.",
+        "empty": "Els patrons afegits apareixen aquí i s'apliquen a cada dictat.",
         "add": "Afegeix un patró",
         "addExample": "Afegeix un exemple",
         "addTitle": "Afegeix un patró",
@@ -1360,7 +1360,7 @@
         "edit": "Edita {{name}}",
         "delete": "Suprimeix",
         "save": "Desa",
-        "note": "Els patrons s'executen en l'ordre de la llista, després del teu diccionari, i funcionen en qualsevol idioma.",
+        "note": "Els patrons s'executen en l'ordre de la llista, després del Diccionari, i funcionen en qualsevol llengua.",
         "nameLabel": "Nom",
         "namePlaceholder": "Adreça electrònica",
         "nameTaken": "Un altre patró té aquest nom.",
@@ -1402,7 +1402,7 @@
         "say": "Dir la puntuació",
         "sayHint": "Digues “comma”, “period”, “question mark” o “new line”, o posa “quote” i “unquote” al voltant de les paraules, i s’escriu el signe. Després d’una paraula com “a” o “the” continua sent una paraula, així que “add a comma” es deixa tal qual.",
         "quote": "Cita el que diu la gent",
-        "quoteHint": "Posa cometes al voltant de les paraules que repeteixes d’algú, com ara: and say, “Hey, can I have some money?”",
+        "quoteHint": "Posa cometes al voltant de la parla repetida, com ara: and say, “Hey, can I have some money?”",
         "remove": "Treu",
         "lineBreak": "Salt de línia",
         "spacingBefore": "S’uneix a la paraula anterior",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Pregunta en Cas de Dubte",
       "askToggle": "Pregunta en Cas de Dubte",
-      "askToggleHint": "Quan Ghostwriter no està segur d'una paraula i una segona comprovació hi coincideix, reté el enganxat i et pregunta. Les teves respostes l'ensenyen i, quan coneix una paraula, deixa de preguntar.",
+      "askToggleHint": "Quan Ghostwriter no està segur d'una paraula i una segona comprovació hi coincideix, reté l'enganxament i ho pregunta. Cada resposta l'ensenya, i quan ja coneix una paraula deixa de preguntar.",
       "askHowOften": "Amb Quina Freqüència",
       "askHowOftenHint": "Més pregunta per més paraules. Menys pregunta només quan té força dubtes. En micròfons nous o canviats pregunta més fins que Ghostwriter els coneix.",
       "askLess": "Menys",
       "askBalanced": "Equilibrat",
       "askMore": "Més",
       "askAnswerTime": "Temps de resposta",
-      "askAnswerTimeHint": "Quant temps t'espera la targeta abans de deixar el que s'ha sentit",
+      "askAnswerTimeHint": "Quant temps espera la targeta una resposta abans de conservar el que s'ha sentit",
       "askCardPosition": "Posició de la targeta",
-      "askCardPositionHint": "Arrossega la targeta per moure-la. Es queda on la deixis.",
+      "askCardPositionHint": "La targeta es mou arrossegant-la. Es queda on es deixa anar.",
       "askPositionMiddle": "Al centre",
       "askPositionPill": "Al costat de Ghost Bar",
       "askPositionLeft": "Última posició",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 min",
       "learnedStageAsk": "Encara en pregunta",
       "learnedStageSuggest": "El suggereix primer",
-      "learnedStageAuto": "El corregeix per tu",
+      "learnedStageAuto": "La corregeix automàticament",
       "learnedChosen": "Triada: {{count}}",
       "learnedRejected": "Rebutjada: {{count}}",
       "learnedMics": "Sentida a: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Entra en conflicte amb “{{other}}”, que ja és una paraula del Diccionari",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Afegida manualment, {{date}}",
+      "originEdits": "Apresa de les edicions, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Seccions del diccionari",
@@ -1512,9 +1512,9 @@
     "preparing": "S'està preparant…",
     "checkForUpdates": "Comprova si hi ha actualitzacions",
     "portableUpdateTitle": "Cal actualitzar manualment",
-    "portableUpdateMessage": "Les instal·lacions portables no es poden actualitzar automàticament. Baixa l'instal·lador per al vostre sistema a continuació, executeu-lo i instal·leu-lo a la mateixa carpeta. La carpeta Data/ (configuració, models i enregistraments) es conserva.",
+    "portableUpdateMessage": "Les instal·lacions portables no es poden actualitzar automàticament. Cal baixar l'instal·lador d'aquest sistema amb el botó de sota, executar-lo i instal·lar-lo a la mateixa carpeta. La carpeta Data/ (configuració, models, enregistraments) es conserva al lloc.",
     "portableUpdateButton": "Baixa l'instal·lador",
-    "portableUpdateBrowseMessage": "Les instal·lacions portables no es poden actualitzar automàticament. Baixa l'última versió per al vostre sistema des de GitHub Releases i instal·leu-la a la mateixa carpeta. La carpeta Data/ (configuració, models i enregistraments) es conserva.",
+    "portableUpdateBrowseMessage": "Les instal·lacions portables no es poden actualitzar automàticament. Cal baixar l'última versió d'aquest sistema des de GitHub Releases i instal·lar-la a la mateixa carpeta. La carpeta Data/ (configuració, models, enregistraments) es conserva al lloc.",
     "portableUpdateBrowseButton": "Obriu GitHub Releases"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Error en carregar el directori: {{error}}",
     "micPermissionDeniedTitle": "Accés al micròfon denegat",
     "micPermissionDenied": {
-      "generic": "El sistema operatiu ha denegat l'accés al micròfon. Concediu el permís del micròfon a la configuració del sistema.",
+      "generic": "El sistema operatiu ha denegat l'accés al micròfon. Cal concedir el permís del micròfon a la configuració del sistema.",
       "windows": "Activa l'accés al micròfon a Configuració → Privadesa i seguretat → Micròfon (inclòs l'accés de les aplicacions d'escriptori).",
       "macos": "Concediu l'accés al micròfon a Configuració del sistema → Privadesa i seguretat → Micròfon.",
-      "linux": "Concediu l'accés al micròfon a la configuració de so o de privadesa del sistema."
+      "linux": "Cal concedir l'accés al micròfon a la configuració de so o de privadesa del sistema."
     },
     "noInputDeviceTitle": "No s'ha trobat cap micròfon",
     "noInputDevice": "No s'ha detectat cap dispositiu d'entrada d'àudio. Connecteu un micròfon o uns auriculars amb micròfon i torneu-ho a provar.",
     "microphoneSilentTitle": "El micròfon està en silenci",
-    "microphoneSilent": "El micròfon només ha enviat silenci. Comprova que no estigui silenciat o tria un altre micròfon a Configuració.",
+    "microphoneSilent": "El micròfon només ha enviat silenci. Cal comprovar que no estigui silenciat o triar un altre micròfon a la configuració.",
     "recordingFailedTitle": "No s'ha pogut iniciar l'enregistrament",
     "modelLoadFailed": "Ghostwriter no ha pogut carregar aquest model. Torna-ho a provar o tria'n un altre.",
     "modelLoadFailedTitle": "No s'ha pogut carregar el model",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "No s'ha pogut enganxar el text",
     "pasteFailed": "No s'ha pogut enganxar el text a l'aplicació activa.",
     "pasteBlockedElevatedTitle": "No es pot enganxar en apps admin",
-    "pasteBlockedElevated": "L'aplicació activa s'executa com a administrador, així que Ghostwriter no hi pot enganxar. Pots copiar la transcripció des d'Historial.",
+    "pasteBlockedElevated": "L'aplicació activa s'executa com a administrador, així que Ghostwriter no hi pot enganxar. El dictat es pot copiar des de l'Historial.",
     "postProcessFailedTitle": "Enganxat sense Revisió",
     "postProcessFailed": "Revisió no ha acabat a temps o ha fallat, així que la transcripció s'ha enganxat tal com sonava.",
     "filePostProcessFailedTitle": "Transcrit sense Revisió",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Tema",
-    "description": "Tria si el Ghostwriter segueix el tema del sistema o es manté en mode clar o fosc",
+    "description": "Si Ghostwriter segueix el tema del sistema o es manté clar o fosc",
     "options": {
       "system": "Sistema",
       "light": "Clar",
@@ -1616,7 +1616,7 @@
     "hide": "Amaga el token",
     "valid": "Connectat com a {{name}}",
     "failed": "Token no acceptat: {{reason}}",
-    "required": "Introdueix i prova el teu token de Hugging Face per baixar un model",
+    "required": "Cal introduir i provar un token de Hugging Face per baixar un model",
     "connect": "Connecta amb Hugging Face",
     "getFull": "Aconsegueix un token a huggingface.co",
     "connectedAs": "Hugging Face connectat com a {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Títol",
     "titlePlaceholder": "Un resum breu",
     "descriptionLabel": "Què ha passat?",
-    "descriptionPlaceholder": "Què has fet i què ha anat malament?",
+    "descriptionPlaceholder": "Passos seguits i què ha fallat",
     "includeDiagnostics": "Inclou diagnòstics anònims",
     "seeIncluded": "Mostra què s'inclou",
-    "privacy": "No s'envia res fins que ho enviïs a GitHub. Els diagnòstics mai inclouen el que has dictat.",
+    "privacy": "No s'envia res fins que s'envia a GitHub. Els diagnòstics mai inclouen el text dictat.",
     "continue": "Continua a GitHub",
     "loading": "S'està carregant",
     "unavailable": "Els diagnòstics no estan disponibles."
   },
   "unsure": {
-    "dialogLabel": "Quina paraula volies dir?",
-    "youSaid": "Has dit",
-    "didYouMean": "Volies dir",
+    "dialogLabel": "Quina paraula es volia dir?",
+    "youSaid": "Sentit",
+    "didYouMean": "Suggeriments",
     "replay": "Torna a escoltar",
     "playing": "Reproduint",
     "close": "Tanca",
     "usual": "Habitual",
-    "placeholder": "O escriu el que has dit",
+    "placeholder": "O escriu la paraula correcta",
     "keep": "Conserva «{{heard}}»",
     "hearIt": "Escolta",
     "use": "Usa",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Accepta els termes a Hugging Face",
     "checkAgain": "Comprova de nou",
     "status": {
-      "not_found": "Hugging Face no troba aquest model, o el teu token no el pot veure.",
+      "not_found": "Hugging Face no troba aquest model, o el token no el pot veure.",
       "needs_token": "Aquest model necessita un token de Hugging Face. Introdueix-ne un a sota.",
-      "needs_terms_accepted": "Aquest model demana acceptar primer els seus termes. Accepta'ls a Hugging Face amb el compte del teu token i torna a comprovar.",
+      "needs_terms_accepted": "Aquest model requereix acceptar primer els seus termes. S'accepten a Hugging Face amb el compte al qual pertany el token i després es torna a comprovar.",
       "access_pending": "L'accés a aquest model l'aprova el propietari. Sol·licita'l a Hugging Face i torna a comprovar quan t'el concedeixin.",
       "no_models": "Aquest repositori no té fitxers de model que Ghostwriter pugui fer servir."
     },
     "error": {
       "invalid_link": "Això no és un enllaç de Hugging Face. Enganxa l'enllaç d'un repositori o fitxer, o propietari/nom.",
       "unsupported_host": "Només funcionen els enllaços a huggingface.co.",
-      "network": "No s'ha pogut connectar amb Hugging Face. Revisa la connexió.",
+      "network": "No s'ha pogut accedir a Hugging Face. Comprova la connexió.",
       "timeout": "Hugging Face no ha respost a temps.",
       "bad_response": "Hugging Face ha enviat una resposta inesperada.",
       "not_accessible": "Aquest model encara no es pot descarregar. Necessita un token o acceptar els termes.",

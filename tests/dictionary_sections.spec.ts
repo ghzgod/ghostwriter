@@ -40,7 +40,7 @@ const choose = async (page: Page, current: string, next: string) => {
 };
 
 test.describe("Dictionary sections", () => {
-  test("four equal-width tabs, Words selected and showing Your Words", async ({
+  test("four equal-width tabs, Words selected and showing Custom Words", async ({
     page,
   }) => {
     await open(page, { custom_words: ["Kubernetes"] });
@@ -59,7 +59,7 @@ test.describe("Dictionary sections", () => {
       "false",
     );
     await expect(
-      page.getByRole("heading", { name: "Your Words" }),
+      page.getByRole("heading", { name: "Custom Words" }),
     ).toBeVisible();
     await expect(
       page.getByRole("heading", { name: "Style", exact: true }),

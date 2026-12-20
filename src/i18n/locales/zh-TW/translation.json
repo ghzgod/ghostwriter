@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "官方不支援",
     "migration": {
-      "title": "您的模型需要更新",
+      "title": "模型需要更新",
       "description": "Ghostwriter 現在使用更新的模型類型。請下載新版本以繼續轉錄。舊版本將會移除。",
       "replaces": "取代 {{name}}",
       "oldFormat": "舊格式",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "麥克風",
-        "why": "讓 Ghostwriter 聽得到您說話。音訊只會在這台電腦上轉成文字，絕不會上傳。"
+        "why": "讓 Ghostwriter 能聽到語音。音訊在這台電腦上轉為文字，絕不會上傳。"
       },
       "accessibility": {
         "name": "輔助使用",
-        "why": "讓快捷鍵在每個應用程式中都能使用，也讓 Ghostwriter 能把文字打在游標所在的位置。"
+        "why": "讓快捷鍵在所有 App 中生效，並讓 Ghostwriter 在游標處輸入文字。"
       },
       "errors": {
         "checkFailed": "檢查權限失敗，請重試",
         "requestFailed": "請求權限失敗，請重試"
       },
-      "titleMac": "兩項權限，然後就大功告成",
-      "titleWindows": "一項權限，然後就大功告成",
+      "titleMac": "需要兩項權限",
+      "titleWindows": "需要一項權限",
       "subtitleMac": "macOS 會先詢問，才允許應用程式聆聽或輸入。",
       "subtitleWindows": "Windows 會先詢問，才允許應用程式聆聽。",
       "allow": "允許",
@@ -103,8 +103,8 @@
       "turnOnWindows": "請在「Windows 設定」中開啟麥克風存取權，然後回到這裡。",
       "hintBoth": "請允許兩項權限以繼續",
       "hintMicrophone": "請允許麥克風以繼續",
-      "welcomeBack": "歡迎回來，我們從上次中斷的地方繼續。",
-      "relaunch": "之後快捷鍵沒有反應嗎？<relaunch>重新啟動 Ghostwriter</relaunch>，就會直接回到這裡。"
+      "welcomeBack": "歡迎回來。設定將從中斷的地方繼續。",
+      "relaunch": "之後快捷鍵沒有反應？<relaunch>重新啟動 Ghostwriter</relaunch>即可回到這一步。"
     },
     "shell": {
       "back": "返回",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "在任何應用程式中，用說的取代打字",
-      "subtitle": "選擇您要用來聽寫的語言",
+      "subtitle": "選擇聽寫語言",
       "languagesLabel": "語言",
       "noMatch": "找不到符合「{{query}}」的語言。Ghostwriter 的模型涵蓋約 100 種語言，更多語言可在設定中找到。",
       "appLanguage": "應用程式語言",
       "menusIn": "選單使用<b>{{language}}</b>",
       "chinese": {
-        "question": "您說{{languages}}。Ghostwriter 該使用哪種字體書寫？",
+        "question": "已選擇{{languages}}。Ghostwriter 應使用哪種字元書寫？",
         "label": "中文字體",
         "zh-Hans": "簡體",
         "zh-Hant": "臺灣",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "選擇語音模型",
-      "subtitle": "語音模型會直接在這台電腦上把您的語音轉成文字",
+      "subtitle": "語音模型在這台電腦上把語音轉為文字",
       "label": "語音模型",
       "lines": {
-        "recommended": "最適合您所用語言的速度與準確度平衡",
+        "recommended": "所選語言下速度與準確度的最佳平衡",
         "faster": "速度較快，但錯誤稍多",
         "accurate": "錯誤最少，但速度較慢"
       },
       "shorts": {
-        "recommended": "最適合您的平衡",
+        "recommended": "最佳平衡",
         "faster": "較快，錯誤稍多",
         "accurate": "錯誤最少，但較慢"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "改為下載 {{size}}",
       "pauses": "{{name}} 會在 {{percent}}% 暫停",
       "resumeLater": "再次選擇它即可從中斷處繼續",
-      "hint": "會在您完成設定的同時下載"
+      "hint": "設定繼續進行的同時下載"
     },
     "demo": {
       "title": "一個快捷鍵，在任何應用程式中開口說話",
-      "hold": "<0>點一下想輸入文字的地方。</0><1>按住快捷鍵並開始說話。</1><2>放開後，文字就會出現。</2>",
-      "tap": "<0>點一下想輸入文字的地方。</0><1>輕按快捷鍵並開始說話。</1><2>再按一次，文字就會出現。</2>",
+      "hold": "<0>點擊文字要出現的位置。</0> <1>按住快捷鍵並說話。</1> <2>放開後，文字就會出現。</2>",
+      "tap": "<0>點擊文字要出現的位置。</0> <1>按一下快捷鍵並說話。</1> <2>再按一次，文字就會出現。</2>",
       "apps": {
         "messages": "訊息",
         "notes": "備忘錄"
@@ -181,45 +181,45 @@
       "noteTitle": "週末計畫",
       "screenLabel": "一台筆記型電腦：有人點進應用程式、按下快捷鍵並開始說話，文字就出現在剛才點選的位置。",
       "change": "變更",
-      "yourShortcut": "您的快捷鍵是",
+      "yourShortcut": "快捷鍵",
       "pressKeys": "請按下新的按鍵",
       "addKey": "再加上一個按鍵",
       "cancel": "取消",
-      "tryIt": "親自試試看"
+      "tryIt": "試一試"
     },
     "try": {
       "title": "來試試看吧！",
-      "subtitle": "Ghostwriter 就在角落，陪您一步步操作",
+      "subtitle": "角落裡的引導會逐步說明每個步驟",
       "noteLabel": "備忘錄",
       "placeholder": "新增備忘錄",
       "hold": "按住 <keys/> 並開始說話。",
       "tapNext": "現在輕按 <keys/> 一下，然後說話。",
-      "letGo": "說完後放開 <keys/>。",
-      "tapAgain": "說完後再按一次 <keys/>。",
+      "letGo": "放開 <keys/> 即可結束。",
+      "tapAgain": "再按一次 <keys/> 即可結束。",
       "watch": "看看備忘錄。",
-      "changeKeys": "變更快捷鍵，{{keys}}",
+      "changeKeys": "更改快捷鍵，{{keys}}",
       "doneHold": "擊掌！這就是按住的用法。",
       "doneHoldNext": "接下來，試試免持的方式。",
       "doneTap": "擊掌！這就是輕按的用法。",
-      "doneTapNext": "現在試試邊說話邊按住。",
-      "giveFive": "你學會了！擊個掌吧",
+      "doneTapNext": "接下來，說話時按住它們。",
+      "giveFive": "聽寫可用",
       "highFive": "擊掌",
       "slowLine": "{{name}} 在這台電腦上花了 {{wait}}。<faster>試試更快的模型</faster>",
       "nothingTyped": "嗯，什麼都沒有輸入進去。",
       "nothingTypedSub": "請先點一下備忘錄，再試一次。",
-      "silent": "我什麼都沒聽到。",
+      "silent": "沒有聽到任何聲音。",
       "silentSub": "這支麥克風沒有收到任何聲音。換一支試試：",
-      "noWords": "我沒聽清楚任何字詞。",
+      "noWords": "沒有辨識出任何詞語。",
       "noWordsSub": "再試一次，這次請說完整的一句話。",
       "finish": "完成",
       "skip": "略過",
       "seconds": "{{value}} 秒"
     },
     "done": {
-      "title": "全部設定完成",
-      "subMac": "Ghostwriter 現在位於選單列中。在任何應用程式中按住或輕按 <keys/> 即可開口說話。",
-      "subTray": "Ghostwriter 現在位於系統匣中。在任何應用程式中按住或輕按 <keys/> 即可開口說話。",
-      "hint": "之後可以隨時在「設定」中變更",
+      "title": "設定完成",
+      "subMac": "Ghostwriter 位於選單列。在任意 App 中按住或按下 <keys/> 即可聽寫。",
+      "subTray": "Ghostwriter 位於系統匣。在任意 App 中按住或按下 <keys/> 即可聽寫。",
+      "hint": "這些選項之後可在設定中更改",
       "highFiveLabel": "擊掌",
       "finish": "完成",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "即時預覽",
-      "previewTitle": "說話時在 Ghost Bar 中顯示你的文字,停下後再輸入",
+      "previewTitle": "說話時在 Ghost Bar 中顯示文字，結束時再輸入",
       "translate": "可翻譯",
-      "translateTitle": "可以把您說的話轉成英文文字。請在設定中開啟"
+      "translateTitle": "可將語音轉為英文文字。在設定中開啟"
     },
     "rubric": {
       "gradeTitle": "{{language}}準確度：{{grade}}",
       "accuracyTitle": "{{language}}準確度",
-      "overallTitle": "您所用語言的準確度：{{grade}}",
-      "overall": "您所用語言的準確度",
+      "overallTitle": "所選語言下的準確度：{{grade}}",
+      "overall": "所選語言下的準確度",
       "meaning": {
-        "A": "錯誤非常少：您說的話通常都能原樣呈現",
+        "A": "錯誤很少：文字通常與所說內容一致",
         "B": "有些錯誤：偶爾需要修正幾個字",
         "C": "錯誤頻繁：部分細節可能會遺漏",
         "D": "錯誤很多：需要檢查並修正輸入的內容",
-        "F": "常常聽不清楚：您說的話有許多可能會出錯"
+        "F": "常常不清楚：大部分語音可能被辨識錯誤"
       },
       "unsupported": "這個模型聽不懂{{language}}，所以無法輸入",
-      "unrated": "這個模型聽得懂{{language}}，但我們還沒測量過準確度",
+      "unrated": "此模型能理解{{language}}，但其準確度尚未測量",
       "speedTitle": "速度：{{speed}}",
       "speedName": {
         "0": "非常慢",
@@ -263,14 +263,14 @@
         "4": "非常快"
       },
       "speedMeaning": {
-        "0": "要等很久文字才會出現",
-        "1": "要等一下文字才會出現",
-        "2": "稍等一下文字就會出現",
-        "3": "文字幾乎立刻出現",
-        "4": "文字立刻出現"
+        "0": "等待較長時間後文字才會出現",
+        "1": "等待一段時間後文字才會出現",
+        "2": "等待片刻後文字才會出現",
+        "3": "文字幾乎立即出現",
+        "4": "文字立即出現"
       },
-      "speedPreview": "{{meaning}}，說話時有即時預覽",
-      "untimed": "我們還沒測量過它的速度"
+      "speedPreview": "{{meaning}}，說話時帶即時預覽",
+      "untimed": "速度尚未測量"
     },
     "roles": {
       "recommended": "推薦",
@@ -288,7 +288,7 @@
     "missingLanguage": "缺少某種語言",
     "allLanguages": "全部",
     "downloadingLine": "已下載 {{percent}}%（共 {{total}}）",
-    "customLine": "已從你的模型資料夾加入",
+    "customLine": "從模型資料夾中新增",
     "legacyLine": "較早的下載"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "無模型"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "歷史紀錄中的轉錄完成後才能更換模型。"
+    "lockedWhileTranscribing": "歷史紀錄完成轉寫後即可切換模型。"
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "用於取消目前錄製的鍵盤快捷鍵"
           },
           "paste_last": {
-            "description": "再次貼上最新聽寫。連續按兩次按鍵即可設為雙擊",
+            "description": "再次貼上上一次聽寫。連續按兩次這些鍵即為雙擊",
             "name": "貼上最新快速鍵"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "自動",
         "autoUnavailable": {
           "title": "自動已停用",
-          "oneLanguage": "你的語言中只有一種適用於此模型",
+          "oneLanguage": "在這個模型下，只有一種口語可用",
           "undetectable": "不支援{{languages}}",
-          "noMatch": "你的語言都不適用於此模型"
+          "noMatch": "在這個模型下，所有口語都不可用"
         },
         "detectorMissingTitle": "自動模式需要另外下載",
-        "detectorMissing": "此模型無法分辨你說的是哪種語言。自動模式需要一個小型語言偵測器來判斷",
+        "detectorMissing": "此模型無法判斷所說的語言。「自動」需要一個小型語言偵測器來判斷",
         "stopDetectorDownload": "停止下載語言偵測器"
       },
       "preferredLanguages": {
         "title": "你使用的語言",
-        "description": "您所說的語言。Ghostwriter 會依據這些語言推薦模型。",
+        "description": "聽寫語言。Ghostwriter 用它們來推薦模型。",
         "noMatch": "找不到符合「{{query}}」的語言",
         "weak": "目前還沒有模型能把{{languages}}辨識得很準。",
         "unsupported": "{{model}} 無法轉寫這種語言。請在「模型」頁面為它選擇一個模型。",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "按住錄音，或輕按切換",
-          "push_to_talk": "按住快捷鍵期間錄音",
+          "push_to_talk": "按住快捷鍵時錄音",
           "toggle": "輕按快捷鍵開始錄音，再次輕按停止"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "電源",
         "title": "省電",
-        "description": "減少背景工作，讓聽寫耗電更少，也不會拖慢貼上。使用電池時，即時預覽的更新頻率較低，聽寫之間也不會一直開著麥克風。電量在 20% 以下，或「{{saver}}」開啟時，即時預覽會停止，校對 不會預先暖機，少於 15 個字的聽寫也會略過 校對。選擇「一律」時，即使接上電源也會節省電力。",
+        "description": "減少背景工作，讓聽寫耗電更少，同時不減慢貼上。使用電池時，即時預覽更新頻率降低，聽寫之間不會保持麥克風開啟。電量在 20% 及以下，或 {{saver}} 開啟時，即時預覽會停止，校對不會提前預熱，不足 15 個詞的聽寫會跳過校對。即使接上電源也始終省電。",
         "options": {
           "auto": "自動",
           "always": "一律",
@@ -450,7 +450,7 @@
       "changeLanguages": "變更語言",
       "sections": {
         "yours": "在這台電腦上",
-        "fits": "適用於您的語言",
+        "fits": "適用於口語",
         "untested": "未測試"
       },
       "untestedNote": "尚未經過 Ghostwriter 測試，可能較慢或錯誤較多。",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}}%（共 {{total}}），完成後自動切換",
       "loading": "載入中…",
       "deleteAsk": "要刪除 {{name}} 嗎？這會釋出 {{size}} 的空間。",
-      "deleteAskActive": "要刪除 {{name}} 嗎？在您選擇其他模型之前，Ghostwriter 無法進行轉錄。",
+      "deleteAskActive": "刪除 {{name}}？在選擇其他模型之前，Ghostwriter 無法轉寫。",
       "cancel": "取消",
       "deleteModel": "刪除 {{name}}",
       "cancelDownload": "停止下載 {{name}}",
       "retiredNotice": {
         "title": "舊模型已無法在 Ghostwriter 中使用",
-        "description": "它們佔用了您電腦上 {{size}} 的空間。",
+        "description": "它們在這台電腦上佔用 {{size}}。",
         "delete": "刪除模型",
         "deleteFailed": "部分舊模型無法刪除。請查看記錄檔以了解詳情。"
       },
@@ -481,7 +481,7 @@
       "inUse": "使用中",
       "use": "使用",
       "downloadAction": "下載",
-      "downloadFailed": "下載已停止。請檢查網路連線後重試。",
+      "downloadFailed": "下載已中止。請檢查網路連線後重試。",
       "retry": "重試",
       "notRated": "未評級",
       "deleteAction": "刪除",
@@ -490,7 +490,7 @@
       "scoresForDescription": "準確度與速度來自在此地區錄製的測試錄音，因此其他口音的分數可能不同。",
       "addScoreLanguage": "新增語言",
       "onThisComputer": "在此電腦上",
-      "recommended": "為你推薦",
+      "recommended": "推薦",
       "allModels": "所有模型",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "最適合{{language}}",
         "faster": "小巧快速",
         "accurate": "最準確",
-        "live": "邊說邊顯示文字",
+        "live": "說話時即時顯示文字",
         "languages": "{{n}} 種語言"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "聲音",
       "microphone": {
         "title": "麥克風",
-        "description": "選擇您偏好的麥克風裝置",
+        "description": "用於聽寫的麥克風",
         "placeholder": "選擇麥克風…",
         "loading": "載入中…",
         "input": "輸入"
       },
       "channel": {
         "title": "輸入聲道",
-        "description": "選擇要錄音的輸入聲道。如果您的音訊介面有多個輸入，請使用此選項。",
+        "description": "用於錄音的輸入聲道，適用於有多個輸入的音訊介面。",
         "average": "所有聲道的平均值",
         "channel": "聲道 {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "輸出裝置",
-        "description": "選擇用於聲音回饋的音訊輸出裝置",
+        "description": "提示音使用的音訊輸出裝置",
         "placeholder": "選擇輸出裝置…",
         "loading": "載入中…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "沒有聽到聲音時取消",
-          "description": "停止一段你沒有說話的聽寫時，會直接取消，而不是轉寫。"
+          "description": "沒有語音的已停止聽寫會被取消，而不是轉寫。"
         },
         "stopWhenSilent": {
           "label": "靜音時停止",
-          "description": "聽寫開始後一直沒有說話，就取消這次聽寫。"
+          "description": "開始後若沒有說話，則取消聽寫。"
         },
         "timeout": {
           "label": "靜音逾時",
-          "description": "取消前等待你開始說話的時長。",
+          "description": "取消前等待語音的時長。",
           "seconds": "{{seconds}} 秒",
           "minutes": "{{minutes}} 分",
           "minutesSeconds": "{{minutes}} 分 {{seconds}} 秒"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "AirPods 模式",
-        "description": "聽寫時把 AirPods 切換到這台 Mac，即使 iPhone 正在播放音訊"
+        "description": "聽寫期間將 AirPods 切換到這台 Mac，即使 iPhone 正在播放音訊"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "登入時打開",
-        "description": "登入電腦時自動啟動 Ghostwriter"
+        "description": "登入時啟動 Ghostwriter。"
       },
       "showTrayIcon": {
         "label": "在選單列中顯示",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "關閉視窗時",
-        "description": "Ghostwriter 只有在執行時才能聽到你的快捷鍵。",
+        "description": "Ghostwriter 僅在執行時才能辨識快捷鍵。",
         "options": {
           "keepRunningMenuBar": "在選單列中繼續執行",
           "keepRunningTray": "在系統匣中繼續執行",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "選擇說話時 Ghost Bar 的樣子:「無」會隱藏它,「精簡」顯示精簡列,「即時」即時顯示轉寫文字(僅支援串流的模型)。在 Linux 上建議選「{none}」。",
+          "description": "聽寫時 Ghost Bar 的樣子：「無」會隱藏它，「精簡」顯示精簡列，「即時」即時顯示轉寫文字（僅支援串流的模型，在模型選擇器中帶有串流標記）。在 Linux 上建議選「無」。",
           "options": {
             "none": "無",
             "minimal": "精簡",
@@ -654,11 +654,11 @@
           "none": "無",
           "externalScript": "外部腳本"
         },
-        "externalScriptPlaceholder": "/path/to/your/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "輸入工具",
-        "description": "選擇在直接貼上方式下使用的 Linux 輸入工具。選擇自動會自動偵測並使用系統中可用的最佳工具",
+        "description": "「直接」貼上方式所使用的 Linux 輸入工具。「自動」會偵測並使用可用的最佳工具。",
         "options": {
           "auto": "自動（推薦）"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "刪除重說",
-        "description": "刪除說到一半又重說的詞:「if I didn’t, if I wouldn’t be」會變成「if I wouldn’t be」。僅限英文。",
+        "description": "刪除說到一半又重說的詞：「if I didn’t, if I wouldn’t be」會變成「if I wouldn’t be」。僅限英文。",
         "off": "關閉",
         "careful": "明顯重說",
         "thorough": "所有重說"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "API 格式",
-          "description": "自訂端點所需的請求格式",
+          "description": "自訂端點要求的請求格式。",
           "options": {
             "openai": "相容 OpenAI (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "模型",
-          "descriptionCustom": "輸入自訂端點所需的模型 ID",
+          "descriptionCustom": "自訂端點要求的模型識別碼。",
           "descriptionDefault": "從所選供應商的可用模型中選擇",
           "placeholderWithOptions": "搜尋或選擇模型",
           "placeholderNoOptions": "輸入模型名稱",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "輸入提示詞名稱",
         "promptInstructions": "提示詞指令",
         "promptInstructionsPlaceholder": "撰寫轉錄後要執行的指令。範例：改善以下文字的語法和清晰度: ${output}",
-        "promptTip": "提示：使用 <code>${output}</code> 將轉錄文字插入到您的提示詞中",
+        "promptTip": "提示：<code>${output}</code> 會將轉寫的文字插入提示詞。",
         "updatePrompt": "更新提示詞",
         "deletePrompt": "刪除提示詞",
         "createPrompt": "建立提示詞",
         "cancel": "取消",
         "selectToEdit": "選擇上方的提示詞以檢視和編輯其詳細資訊",
-        "createFirst": "點選上方的「建立新提示詞」來建立您的第一個後處理提示詞"
+        "createFirst": "上方的「新增提示詞」會建立第一個後處理提示詞。"
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "校對 執行位置",
         "built_in": "這部電腦",
-        "own_server": "你自己的伺服器",
+        "own_server": "自行代管的伺服器",
         "provider": "線上服務"
       },
       "power": {
         "label": "電源",
-        "description": "使用另一種電源時會跳過 校對，聽寫內容會依原話貼上",
+        "description": "使用另一種電源時會跳過校對，聽寫內容會依原話貼上",
         "any": "任何電源",
         "plugged_in": "僅接上電源時",
         "battery": "僅使用電池時"
@@ -842,7 +842,7 @@
       "models": {
         "title": "校對 模型",
         "note": "準確度會將每個模型的輸出與細心的人工編輯比較，速度則是編輯一段典型聽寫的快慢。分數滿分為 10。綠色為 8 分以上，橘色為 4 到 7.9，紅色低於 4。",
-        "downloadFailed": "下載已中斷。請檢查網路連線後再試一次。",
+        "downloadFailed": "下載已中止。請檢查網路連線後重試。",
         "partial": "{{size}}，已下載 {{percent}}%",
         "accuracyTip": "有 {{percent}}% 的字詞與細心的人工編輯不同",
         "speedTip": "編輯 30 個字需要 {{seconds}} 秒"
@@ -850,14 +850,14 @@
       "service": {
         "title": "服務",
         "provider": "服務",
-        "sent": "你聽寫的所有內容都會傳送到 {{name}} 供 校對 使用。",
-        "sentCustom": "你聽寫的所有內容都會傳送到上方位址供 校對 使用。",
-        "keyPlaceholder": "貼上你的金鑰"
+        "sent": "每次聽寫都會傳送到 {{name}} 進行校對。",
+        "sentCustom": "每次聽寫都會傳送到上方的位址進行校對。",
+        "keyPlaceholder": "API 金鑰"
       },
       "server": {
         "title": "伺服器",
         "keyPlaceholder": "選填",
-        "sent": "你聽寫的所有內容都會傳送到此伺服器供 校對 使用。",
+        "sent": "每次聽寫都會傳送到這台伺服器進行校對。",
         "fallback": "伺服器沒有回應時，由已下載的內建模型接手，直到它恢復。Ghostwriter 每分鐘檢查一次。"
       },
       "address": "位址",
@@ -879,9 +879,9 @@
         "newPlaceholder": "新指令",
         "name": "名稱",
         "text": "指令",
-        "textPlaceholder": "告訴 校對 如何編輯你的聽寫內容",
-        "tip": "在聽寫文字應出現的位置寫上 ${output}。",
-        "builtInPlaceholder": "在你寫出自己的指令之前，會使用內建指令",
+        "textPlaceholder": "校對器如何編輯聽寫內容的說明",
+        "tip": "${output} 標記聽寫內容的位置",
+        "builtInPlaceholder": "在撰寫自訂說明之前，將使用內建說明",
         "useBuiltIn": "使用內建",
         "save": "儲存",
         "deleteAsk": "要刪除 {{name}} 嗎？"
@@ -909,8 +909,8 @@
       "empty": "還沒有聽寫內容。",
       "copyToClipboard": "複製轉錄到剪貼簿",
       "copyError": "無法將轉錄複製到剪貼簿。",
-      "save": "加星號，保留到你刪除為止",
-      "unsave": "已加星號，所以會保留到你刪除為止。點擊可取消星號。",
+      "save": "加星號，保留到被刪除為止",
+      "unsave": "已加星號，因此會保留到被刪除為止。點擊可取消星號。",
       "delete": "刪除條目",
       "deleteError": "刪除條目失敗，請重試",
       "retranscribe": "重新轉錄",
@@ -937,13 +937,13 @@
         "description": "錄音在磁碟上經過加密,移除時會被永久抹除。關閉後會抹除錄音(加星號的保留),音訊只保留在記憶體中。",
         "off": "關閉(從不儲存音訊)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "已被 Dictionary 取代。可在 Dictionary 頁面還原",
+      "fixedNoteBefore": "帶點的詞已被 Dictionary 取代。還原請前往 ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "搜尋聽寫",
       "noMatches": "沒有符合「{{query}}」的聽寫",
-      "recordingsDescription": "儲存聽寫錄音的資料夾",
+      "recordingsDescription": "聽寫錄音的儲存資料夾",
       "showRecordingsLabel": "在 Finder 中顯示錄音"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "聽寫會保留到被刪除為止。",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "檢查更新",
-        "description": "「自動」會在 Ghostwriter 開啟時和每隔幾小時檢查一次。「手動」僅在你點擊「檢查更新」時檢查。「永不」會關閉更新檢查。",
+        "description": "在 Ghostwriter 開啟時以及每隔幾小時檢查新版本，或僅在請求時檢查（手動），或完全不檢查（從不）。",
         "automatic": "自動",
         "manual": "手動",
         "never": "永不",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "執行新手引導",
-        "description": "從頭實際跑一遍新手引導：會要求權限、下載模型並儲存您的選擇",
+        "description": "從頭真正執行一遍設定：會要求權限、下載模型並儲存所做的選擇",
         "button": "執行"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "詞彙修正閾值",
-        "description": "聽到的字詞與你的字詞多接近時才會被取代。數值越低越嚴格。"
+        "description": "聽到的詞與 Dictionary 中的詞多接近才會被取代。值越低越嚴格。"
       },
       "historyRetention": {
         "title": "保留聽寫記錄",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "錄音時暫停媒體",
-        "description": "開始聽寫時暫停音樂和影片，停止後繼續播放"
+        "description": "聽寫開始時暫停音樂和影片，停止時恢復"
       },
       "appendTrailingSpace": {
         "label": "每次聽寫後加入空格",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "鍵盤處理方式",
-        "description": "Ghostwriter 如何偵測你的快速鍵",
+        "description": "快捷鍵停止回應時可更改此項",
         "bindingsReset": "鍵盤快捷鍵不相容，已重設為預設值",
         "options": {
           "tauri": "系統快捷鍵",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "貼上延遲（後）",
-        "description": "還原剪貼簿前的等待時間"
+        "description": "還原剪貼簿前的等待"
       },
       "holdThreshold": {
         "title": "長按判定時長",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "額外錄音緩衝",
-        "description": "放開後繼續錄音片刻，避免最後一個字被截斷"
+        "description": "放開快捷鍵後繼續短暫錄音，避免最後一個詞被截斷"
       },
       "languageDetectionWindow": {
         "title": "語言偵測音訊",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "鍵盤診斷",
-        "description": "檢查鍵盤事件在 10 秒內是否送達 Ghostwriter。只記錄事件數量，絕不記錄你按了哪些鍵。",
+        "description": "在 10 秒內檢查鍵盤事件是否到達 Ghostwriter。只記錄事件數量，絕不記錄按下了哪些鍵。",
         "run": "執行測試",
-        "running": "正在監聽… 請按幾次您的快捷鍵（例如 Option+Space）",
+        "running": "正在監聽… 請按幾次快捷鍵（例如 Option+Space）",
         "secureInputLabel": "Secure Input",
         "enabled": "已啟用",
         "disabled": "已停用",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input 正在阻擋按鍵事件--在問題解決前，包含一般按鍵的快捷鍵無法運作。",
         "verdictSuspicious": "收到了修飾鍵事件，但沒有按鍵事件--即使 Secure Input 回報為已停用，仍有程式在抑制按鍵。請在 GitHub 上回報此問題。",
         "verdictOk": "按鍵事件正常送達 Ghostwriter。",
-        "verdictNoEvents": "未擷取到任何事件--測試期間您有按鍵嗎？",
+        "verdictNoEvents": "未擷取到事件。測試期間沒有按鍵到達 Ghostwriter。",
         "failed": "診斷失敗：{{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "例如：家豪",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "自訂詞",
       "filter": "Filter words",
       "newFolder": "新增檔案夾",
       "folderNameLabel": "檔案夾名稱",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "當語音模型不確定時，用 Dictionary 中的詞取代聽到的內容",
       "namesByContext": "依上下文選擇名字",
-      "namesByContextHint": "當你的某個名字聽起來像日常單字,例如 Will 和 will,就由前後的字詞決定要寫哪一個",
+      "namesByContextHint": "當 Dictionary 中的名字聽起來像日常用詞時（如 Will 與 will），由前後文決定寫哪一個",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "不確定時",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "從我的修改中學習",
-      "learnEditsHint": "當你在 Ghost Bar 中以相同方式修改同一個詞兩次時，Ghostwriter 會建議把它加入字典。",
+      "learnEditsHint": "當同一個詞在 Ghost Bar 中以相同方式修正兩次後，Ghostwriter 會建議將其加入 Dictionary。",
       "suggestedTitle": "來自你修改的建議",
-      "suggestedHint": "你在 Ghost Bar 中以相同方式改過兩次。在你加入之前不會有任何變化。",
+      "suggestedHint": "這些詞在 Ghost Bar 中以相同方式修正了兩次。在新增其中一個之前不會有任何變化。",
       "suggestedClash": "另一個項目已經比對到 {{heard}}，因此未加入 {{word}}。",
       "dismiss": "忽略",
       "onlyWithLabel": "僅當有",
       "onlyWithPlaceholder": "例如 Rover",
       "onlyWith": "，僅當有「{{words}}」時",
-      "clashTitle": "你指的是哪個詞？",
+      "clashTitle": "指的是哪個詞？",
       "clashHint": "Ghostwriter 為另一個項目已比對到的片語學到了一個詞。請選擇要保留的一個。",
       "clashChoice": "{{current}} 還是 {{word}}？",
       "keepWord": "保留 {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "還原原來的詞並停止此取代",
+      "recentNote": "還原會恢復原來的詞，並使該取代不再發生。",
       "numbers": {
         "title": "數字",
         "enabled": "將數字寫成阿拉伯數字",
@@ -1326,7 +1326,7 @@
         "spellTen": "10",
         "spellHundred": "100",
         "numberStyle": "數字樣式",
-        "numberStyleHint": "千位與小數的寫法。「跟隨語言」使用聽寫語言的常見樣式。",
+        "numberStyleHint": "千位和小數的寫法。「跟隨語言」使用聽寫語言的常用樣式。",
         "styleLanguage": "跟隨語言",
         "off": "關閉",
         "largeNumbers": "大數字",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "模式",
-        "empty": "你新增的模式會顯示在這裡，並在每次聽寫時執行。",
+        "empty": "新增的模式會顯示在這裡，並作用於每次聽寫。",
         "add": "新增模式",
         "addExample": "新增範例",
         "addTitle": "新增模式",
@@ -1360,7 +1360,7 @@
         "edit": "編輯 {{name}}",
         "delete": "刪除",
         "save": "儲存",
-        "note": "模式依清單順序執行，在字典之後，適用於任何語言。",
+        "note": "模式依清單順序在 Dictionary 之後執行，適用於任何語言。",
         "nameLabel": "名稱",
         "namePlaceholder": "電子郵件地址",
         "nameTaken": "另一個模式已使用此名稱。",
@@ -1402,7 +1402,7 @@
         "say": "說出標點",
         "sayHint": "說出「comma」「period」「question mark」或「new line」，或在詞語前後說「quote」和「unquote」，對應的符號就會被輸入。在「a」或「the」這類詞之後，它仍是一般詞語，所以「add a comma」會保持原樣。",
         "quote": "為他人的話加引號",
-        "quoteHint": "為你轉述他人的話加上引號,例如:and say, “Hey, can I have some money?”",
+        "quoteHint": "為重複轉述的話加上引號，例如：and say, “Hey, can I have some money?”",
         "remove": "移除",
         "lineBreak": "換行",
         "spacingBefore": "貼緊前一個詞",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "不確定時詢問",
       "askToggle": "不確定時詢問",
-      "askToggleHint": "當 Ghostwriter 對某個詞不確定，且二次檢查也認同時，它會暫緩貼上並詢問你。你的回答會讓它學習，認識的詞就不再詢問。",
+      "askToggleHint": "當 Ghostwriter 對某個詞不確定，且二次檢查也認同時，會暫緩貼上並發出詢問。每個回答都會讓它學習，認識的詞就不再詢問。",
       "askHowOften": "詢問頻率",
       "askHowOftenHint": "「更多」會詢問更多詞。「更少」只在相當不確定時詢問。新的或更換的麥克風會多問一些，直到 Ghostwriter 熟悉它們。",
       "askLess": "更少",
       "askBalanced": "平衡",
       "askMore": "更多",
       "askAnswerTime": "回答時間",
-      "askAnswerTimeHint": "卡片等你多久後保留聽到的內容",
+      "askAnswerTimeHint": "卡片在保留聽到的內容之前等待回答的時長",
       "askCardPosition": "卡片位置",
-      "askCardPositionHint": "拖曳卡片即可移動。它會停在你放開的位置。",
+      "askCardPositionHint": "拖曳卡片即可移動。它會停在放下的位置。",
       "askPositionMiddle": "置中",
       "askPositionPill": "在 Ghost Bar 旁邊",
       "askPositionLeft": "上次位置",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 分鐘",
       "learnedStageAsk": "仍會詢問",
       "learnedStageSuggest": "優先建議",
-      "learnedStageAuto": "自動為你修正",
+      "learnedStageAuto": "自動修正",
       "learnedChosen": "已選擇：{{count}} 次",
       "learnedRejected": "已拒絕：{{count}} 次",
       "learnedMics": "聽到於：{{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "與「{{other}}」衝突，它已是 Dictionary 中的詞",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "手動新增，{{date}}",
+      "originEdits": "從修改中學習，{{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "字典分區",
@@ -1487,7 +1487,7 @@
       "listening": "聆聽",
       "instantStart": {
         "label": "即時啟動",
-        "description": "麥克風保持待命，第一個字不會被截斷。耗電略多。"
+        "description": "麥克風保持就緒，因此第一個詞不會被截斷。會多耗一點電。"
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "準備中…",
     "checkForUpdates": "檢查更新",
     "portableUpdateTitle": "需要手動更新",
-    "portableUpdateMessage": "可攜式安裝無法自動更新。請透過下方按鈕下載適用於你的系統的安裝程式，執行後安裝到相同資料夾，你的 Data/ 資料夾（設定、模型、錄音）會保留在原處。",
+    "portableUpdateMessage": "可攜式安裝無法自動更新。請在下方下載適用於此系統的安裝程式，執行並安裝到同一資料夾。Data/ 資料夾（設定、模型、錄音）會保留在原處。",
     "portableUpdateButton": "下載安裝程式",
-    "portableUpdateBrowseMessage": "可攜式安裝無法自動更新。請從 GitHub Releases 下載適用於你的系統的最新版本，並安裝到相同資料夾，你的 Data/ 資料夾（設定、模型、錄音）會保留在原處。",
+    "portableUpdateBrowseMessage": "可攜式安裝無法自動更新。請從 GitHub Releases 下載適用於此系統的最新版本，並安裝到同一資料夾。Data/ 資料夾（設定、模型、錄音）會保留在原處。",
     "portableUpdateBrowseButton": "開啟 GitHub Releases"
   },
   "whatsNew": {
@@ -1539,12 +1539,12 @@
       "generic": "作業系統拒絕了麥克風存取。請在系統設定中授予麥克風權限。",
       "windows": "在設定 → 隱私與安全性 → 麥克風（包括桌面應用程式存取）中啟用麥克風存取。",
       "macos": "在系統設定 → 隱私與安全性 → 麥克風中授予麥克風存取權限。",
-      "linux": "在系統的聲音或隱私設定中授予麥克風存取權限。"
+      "linux": "請在系統的聲音或隱私設定中授予麥克風存取權限。"
     },
     "noInputDeviceTitle": "找不到麥克風",
     "noInputDevice": "未偵測到音訊輸入裝置。請連接麥克風或耳機後重試。",
     "microphoneSilentTitle": "麥克風沒有聲音",
-    "microphoneSilent": "麥克風只傳來靜音。請檢查是否已靜音，或在 設定 中選擇其他麥克風。",
+    "microphoneSilent": "麥克風只傳送了靜音。請檢查它是否被靜音，或在設定中選擇其他麥克風。",
     "recordingFailedTitle": "錄音啟動失敗",
     "modelLoadFailed": "Ghostwriter 無法載入此模型。請再試一次或選擇其他模型。",
     "modelLoadFailedTitle": "載入模型失敗",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "貼上文字失敗",
     "pasteFailed": "無法將文字貼上至目前作用中的應用程式。",
     "pasteBlockedElevatedTitle": "無法貼上到系統管理員應用程式",
-    "pasteBlockedElevated": "目前作用中的應用程式以系統管理員身分執行，因此 Ghostwriter 無法貼上到其中。可以從歷史紀錄中複製轉錄內容。",
+    "pasteBlockedElevated": "目前的 App 正以管理員身分執行，因此 Ghostwriter 無法向其貼上。可從歷史紀錄中複製聽寫內容。",
     "postProcessFailedTitle": "未經 校對 貼上",
     "postProcessFailed": "校對 未及時完成或失敗，因此逐字稿已照原樣貼上。",
     "filePostProcessFailedTitle": "未經 校對 轉錄",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "主題",
-    "description": "選擇 Ghostwriter 跟隨系統主題，或維持淺色或深色",
+    "description": "Ghostwriter 是跟隨系統主題，還是保持淺色或深色",
     "options": {
       "system": "跟隨系統",
       "light": "淺色",
@@ -1616,7 +1616,7 @@
     "hide": "隱藏權杖",
     "valid": "已連接為 {{name}}",
     "failed": "權杖未被接受：{{reason}}",
-    "required": "請輸入並測試您的 Hugging Face 權杖以下載模型",
+    "required": "輸入並測試 Hugging Face 權杖以下載模型",
     "connect": "連接 Hugging Face",
     "getFull": "在 huggingface.co 取得權杖",
     "connectedAs": "Hugging Face 已連線為 {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "標題",
     "titlePlaceholder": "簡短摘要",
     "descriptionLabel": "發生了什麼事?",
-    "descriptionPlaceholder": "你做了什麼,哪裡出了問題?",
+    "descriptionPlaceholder": "執行的步驟，以及出了什麼問題",
     "includeDiagnostics": "包含匿名診斷資訊",
     "seeIncluded": "查看包含的內容",
-    "privacy": "在你於 GitHub 上提交之前,不會傳送任何內容。診斷資訊絕不包含你口述的內容。",
+    "privacy": "在 GitHub 上提交之前不會傳送任何內容。診斷資訊絕不包含聽寫的文字。",
     "continue": "在 GitHub 上繼續",
     "loading": "載入中",
     "unavailable": "無法使用診斷資訊。"
   },
   "unsure": {
-    "dialogLabel": "你指的是哪個詞？",
-    "youSaid": "你說的是",
-    "didYouMean": "你的意思是",
+    "dialogLabel": "指的是哪個詞？",
+    "youSaid": "聽到的",
+    "didYouMean": "建議",
     "replay": "再聽一遍",
     "playing": "播放中",
     "close": "關閉",
     "usual": "常用",
-    "placeholder": "或輸入你說的話",
+    "placeholder": "或輸入正確的詞",
     "keep": "保留「{{heard}}」",
     "hearIt": "試聽",
     "use": "使用",
@@ -1693,9 +1693,9 @@
     "acceptTerms": "在 Hugging Face 上接受條款",
     "checkAgain": "再次檢查",
     "status": {
-      "not_found": "Hugging Face 找不到此模型，或你的權杖無權檢視。",
+      "not_found": "Hugging Face 找不到此模型，或權杖無法存取它。",
       "needs_token": "此模型需要 Hugging Face 權杖。請在下方輸入。",
-      "needs_terms_accepted": "此模型要求先接受其條款。請用權杖所屬的帳號在 Hugging Face 上接受，然後再次檢查。",
+      "needs_terms_accepted": "此模型需要先接受其條款。請使用該權杖所屬的帳號在 Hugging Face 上接受，然後再次檢查。",
       "access_pending": "此模型的存取由其擁有者核准。請在 Hugging Face 上申請，核准後再次檢查。",
       "no_models": "此儲存庫中沒有 Ghostwriter 可用的模型檔案。"
     },

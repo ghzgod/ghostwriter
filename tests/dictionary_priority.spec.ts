@@ -178,7 +178,7 @@ test.describe("Dictionary: priority", () => {
     });
     await row(page, "Zed").getByText("Spelling Hint").hover();
     await expect(page.getByRole("tooltip")).toHaveText(
-      "Learned from your edits, Dec 6",
+      "Learned from edits, Dec 6",
     );
     await row(page, "Siobhan").getByText("Spelling Hint").hover();
     await expect(page.getByRole("tooltip")).toHaveCount(0);
@@ -318,7 +318,7 @@ test.describe("Dictionary: conflicts", () => {
     await page.getByRole("textbox", { name: "Heard As" }).fill("postgres");
     await page.getByRole("textbox", { name: "Write As" }).fill("post grass");
     await expect(page.getByRole("alert")).toContainText(
-      "Conflicts with “Postgres”, which is already a word in your dictionary",
+      "Conflicts with “Postgres”, which is already a word in the Dictionary",
     );
     await page.getByRole("textbox", { name: "Heard As" }).fill("");
     await page.getByRole("textbox", { name: "Write As" }).fill("Sun-Dial");

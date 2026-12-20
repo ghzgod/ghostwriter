@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Resmi olarak desteklenmiyor",
     "migration": {
-      "title": "Modellerinizin güncellenmesi gerekiyor",
+      "title": "Modellerin güncellenmesi gerekiyor",
       "description": "Ghostwriter artık daha yeni bir model türü kullanıyor. Transkripsiyona devam etmek için yeni sürümü indirin. Eski sürümler kaldırılacak.",
       "replaces": "{{name}} yerine geçer",
       "oldFormat": "Eski format",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Ghostwriter sizi duyabilsin diye. Ses bu bilgisayarda metne dönüştürülür, hiçbir yere yüklenmez."
+        "why": "Ghostwriter'ın konuşmayı duymasını sağlar. Ses bu bilgisayarda metne dönüştürülür ve hiçbir yere yüklenmez."
       },
       "accessibility": {
         "name": "Erişilebilirlik",
-        "why": "Kısayolunuz her uygulamada çalışsın ve Ghostwriter metni imlecinizin bulunduğu yere yazabilsin diye."
+        "why": "Kısayolun her uygulamada çalışmasını ve Ghostwriter'ın metni imleç konumuna yazmasını sağlar."
       },
       "errors": {
         "checkFailed": "İzinler kontrol edilemedi. Lütfen tekrar deneyin.",
         "requestFailed": "İzin isteği başarısız oldu. Lütfen tekrar deneyin."
       },
-      "titleMac": "İki izin, sonra hazırsınız",
-      "titleWindows": "Bir izin, sonra hazırsınız",
+      "titleMac": "İki izin gerekli",
+      "titleWindows": "Bir izin gerekli",
       "subtitleMac": "macOS, bir uygulamanın dinlemesine veya yazmasına izin vermeden önce sorar.",
       "subtitleWindows": "Windows, bir uygulamanın dinlemesine izin vermeden önce sorar.",
       "allow": "İzin ver",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Windows Ayarları'nda mikrofon erişimini açın, sonra buraya dönün.",
       "hintBoth": "Devam etmek için ikisine de izin verin",
       "hintMicrophone": "Devam etmek için mikrofona izin verin",
-      "welcomeBack": "Tekrar hoş geldiniz. Kaldığınız yerden devam ediyoruz.",
-      "relaunch": "Bundan sonra kısayol yanıt vermiyor mu? <relaunch>Ghostwriter'yi yeniden başlatın</relaunch>, doğrudan buraya döneceksiniz."
+      "welcomeBack": "Tekrar hoş geldiniz. Kurulum kaldığı yerden devam eder.",
+      "relaunch": "Bundan sonra kısayol yanıt vermiyor mu? Bu adıma dönmek için <relaunch>Ghostwriter'ı yeniden başlatın</relaunch>."
     },
     "shell": {
       "back": "Geri",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Yazmak yerine konuşun, her uygulamada",
-      "subtitle": "Konuşacağınız dilleri seçin",
+      "subtitle": "Dikte dilleri seçilir",
       "languagesLabel": "Diller",
       "noMatch": "“{{query}}” ile eşleşen dil yok. Ghostwriter'nin modelleri yaklaşık 100 dili kapsıyor; daha fazlası ayarlarda.",
       "appLanguage": "Uygulama dili",
       "menusIn": "Menüler <b>{{language}}</b> dilinde",
       "chinese": {
-        "question": "{{languages}} konuşuyorsunuz. Ghostwriter hangi karakterleri yazsın?",
+        "question": "{{languages}} seçildi. Ghostwriter hangi karakterleri yazsın?",
         "label": "Çince karakterler",
         "zh-Hans": "Basitleştirilmiş",
         "zh-Hant": "Tayvan",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Bir konuşma modeli seçin",
-      "subtitle": "Konuşma modeli, konuşmanızı doğrudan bu bilgisayarda metne dönüştürür",
+      "subtitle": "Konuşma modeli, konuşmayı bu bilgisayarda metne dönüştürür",
       "label": "Konuşma modeli",
       "lines": {
-        "recommended": "Dilleriniz için hız ve doğruluğun en iyi dengesi",
+        "recommended": "Seçilen diller için hız ve doğruluğun en iyi dengesi",
         "faster": "Daha çabuk, birkaç hata daha fazla",
         "accurate": "En az hata, ama daha yavaş"
       },
       "shorts": {
-        "recommended": "Sizin için en iyi denge",
+        "recommended": "En iyi denge",
         "faster": "Çabuk, biraz daha fazla hata",
         "accurate": "En az hata, ama yavaş"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Bunun yerine {{size}} indir",
       "pauses": "{{name}} %{{percent}} noktasında duraklıyor",
       "resumeLater": "Tekrar seçtiğinizde kaldığı yerden devam eder",
-      "hint": "Kurulumu bitirirken iner"
+      "hint": "Kurulum sürerken indirilir"
     },
     "demo": {
       "title": "Tek kısayolla her uygulamada konuşun",
-      "hold": "<0>Yazacağınız yere tıklayın.</0> <1>Kısayolunuzu basılı tutup konuşun.</1> <2>Bırakın, sözcükleriniz belirsin.</2>",
-      "tap": "<0>Yazacağınız yere tıklayın.</0> <1>Kısayolunuza dokunup konuşun.</1> <2>Tekrar dokunun, sözcükleriniz belirsin.</2>",
+      "hold": "<0>Metnin gideceği yere tıklanır.</0> <1>Kısayol basılı tutulur ve konuşulur.</1> <2>Bırakıldığında sözcükler görünür.</2>",
+      "tap": "<0>Metnin gideceği yere tıklanır.</0> <1>Kısayola bir kez basılır ve konuşulur.</1> <2>Tekrar basıldığında sözcükler görünür.</2>",
       "apps": {
         "messages": "Mesajlar",
         "notes": "Notlar"
@@ -181,45 +181,45 @@
       "noteTitle": "Hafta sonu planları",
       "screenLabel": "Bir dizüstü bilgisayar: biri bir uygulamaya tıklıyor, kısayola basıp konuşuyor ve sözcükler tıkladığı yerde beliriyor.",
       "change": "Değiştir",
-      "yourShortcut": "Kısayolunuz",
+      "yourShortcut": "Kısayol",
       "pressKeys": "Yeni tuşlara basın",
       "addKey": "Şimdi bir tuş ekleyin",
       "cancel": "İptal",
-      "tryIt": "Kendiniz deneyin"
+      "tryIt": "Dene"
     },
     "try": {
       "title": "Bir deneyin!",
-      "subtitle": "Ghostwriter köşede, size yol göstermek için hazır",
+      "subtitle": "Köşedeki rehber her adımı gösterir",
       "noteLabel": "Not",
       "placeholder": "Yeni not",
       "hold": "<keys/> tuşlarını basılı tutun ve konuşun.",
       "tapNext": "Şimdi <keys/> tuşlarına bir kez dokunun, sonra konuşun.",
-      "letGo": "İşiniz bitince <keys/> tuşlarını bırakın.",
-      "tapAgain": "İşiniz bitince <keys/> tuşlarına tekrar dokunun.",
+      "letGo": "Bitirmek için <keys/> bırakılır.",
+      "tapAgain": "Bitirmek için <keys/> tuşlarına tekrar basılır.",
       "watch": "Nota göz atın.",
-      "changeKeys": "Kısayolunuzu değiştirin, {{keys}}",
+      "changeKeys": "Kısayolu değiştir, {{keys}}",
       "doneHold": "Çak bir beşlik! Bu, basılı tutmaydı.",
       "doneHoldNext": "Sıradaki: eller serbest yöntem.",
       "doneTap": "Çak bir beşlik! Bu, dokunmaydı.",
-      "doneTapNext": "Şimdi konuşurken basılı tutmayı deneyin.",
-      "giveFive": "Tamamdır! Çak bir beşlik",
+      "doneTapNext": "Sonraki adım: konuşurken basılı tutulur.",
+      "giveFive": "Dikte çalışıyor",
       "highFive": "Çak bir beşlik",
       "slowLine": "{{name}} bu bilgisayarda {{wait}} sürdü. <faster>Daha hızlı bir model deneyin</faster>",
       "nothingTyped": "Hmm, hiçbir şey yazılmadı.",
       "nothingTypedSub": "Önce nota tıklayın, sonra tekrar deneyin.",
-      "silent": "Hiçbir şey duymadım.",
+      "silent": "Hiçbir şey duyulmadı.",
       "silentSub": "Bu mikrofondan ses gelmedi. Başka birini deneyin:",
-      "noWords": "Hiçbir sözcüğü anlayamadım.",
+      "noWords": "Hiçbir sözcük tanınmadı.",
       "noWordsSub": "Tekrar deneyin ve tam bir cümle söyleyin.",
       "finish": "Bitir",
       "skip": "Atla",
       "seconds": "{{value}} sn"
     },
     "done": {
-      "title": "Hazırsınız",
-      "subMac": "Ghostwriter artık menü çubuğunuzda. Konuşmak için herhangi bir uygulamada <keys/> tuşlarını basılı tutun veya dokunun.",
-      "subTray": "Ghostwriter artık sistem tepsinizde. Konuşmak için herhangi bir uygulamada <keys/> tuşlarını basılı tutun veya dokunun.",
-      "hint": "Bunları daha sonra Ayarlar'dan değiştirebilirsiniz",
+      "title": "Kurulum tamamlandı",
+      "subMac": "Ghostwriter menü çubuğunda. Dikte etmek için herhangi bir uygulamada <keys/> basılı tutulur veya basılır.",
+      "subTray": "Ghostwriter sistem tepsisinde. Dikte etmek için herhangi bir uygulamada <keys/> basılı tutulur veya basılır.",
+      "hint": "Bunlar daha sonra Ayarlar'dan değiştirilebilir",
       "highFiveLabel": "Çak bir beşlik",
       "finish": "Bitti",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Canlı önizleme",
-      "previewTitle": "Konuşurken sözcüklerinizi Ghost Bar'da gösterir, durunca yazar",
+      "previewTitle": "Konuşma sırasında sözcükleri Ghost Bar'da gösterir, sonunda yazar",
       "translate": "Çeviri yapar",
-      "translateTitle": "Söylediklerinizi İngilizce metne çevirebilir. Ayarlardan açın"
+      "translateTitle": "Konuşmayı İngilizce metne çevirebilir. Ayarlar'dan açılır"
     },
     "rubric": {
       "gradeTitle": "{{language}} doğruluğu: {{grade}}",
       "accuracyTitle": "{{language}} doğruluğu",
-      "overallTitle": "Dillerinizdeki doğruluk: {{grade}}",
-      "overall": "Dillerinizdeki doğruluk",
+      "overallTitle": "Seçilen dillerdeki doğruluk: {{grade}}",
+      "overall": "Seçilen Dillerdeki Doğruluk",
       "meaning": {
-        "A": "Çok az hata: sözleriniz genellikle söylediğiniz gibi çıkar",
+        "A": "Çok az hata: sözcükler genellikle söylendiği gibi çıkar",
         "B": "Bazı hatalar: arada bir sözcüğü düzeltmeniz gerekebilir",
         "C": "Sık hatalar: bazı ayrıntılar kaybolabilir",
         "D": "Çok hata: yazdığı metni kontrol edip düzeltmeniz gerekir",
-        "F": "Çoğu zaman belirsiz: söylediklerinizin büyük kısmı yanlış çıkabilir"
+        "F": "Çoğunlukla belirsiz: konuşmanın büyük bölümü yanlış çıkabilir"
       },
       "unsupported": "Bu model {{language}} dilini anlamıyor, bu yüzden yazamaz",
-      "unrated": "Bu model {{language}} dilini anlıyor, ama ne kadar iyi anladığını henüz ölçmedik",
+      "unrated": "Bu model {{language}} dilini anlar, ancak doğruluğu henüz ölçülmedi",
       "speedTitle": "Hız: {{speed}}",
       "speedName": {
         "0": "Çok yavaş",
@@ -263,14 +263,14 @@
         "4": "Çok hızlı"
       },
       "speedMeaning": {
-        "0": "Sözcükleriniz uzun bir beklemeden sonra çıkar",
-        "1": "Sözcükleriniz biraz beklemeden sonra çıkar",
-        "2": "Sözcükleriniz kısa bir beklemeden sonra çıkar",
-        "3": "Sözcükleriniz neredeyse anında çıkar",
-        "4": "Sözcükleriniz anında çıkar"
+        "0": "Sözcükler uzun bir beklemeden sonra görünür",
+        "1": "Sözcükler bir beklemeden sonra görünür",
+        "2": "Sözcükler kısa bir beklemeden sonra görünür",
+        "3": "Sözcükler neredeyse anında görünür",
+        "4": "Sözcükler anında görünür"
       },
-      "speedPreview": "{{meaning}}, siz konuşurken canlı önizleme ile",
-      "untimed": "Ne kadar hızlı olduğunu henüz ölçmedik"
+      "speedPreview": "{{meaning}}, konuşma sırasında canlı önizlemeyle",
+      "untimed": "Hız henüz ölçülmedi"
     },
     "roles": {
       "recommended": "Önerilen",
@@ -288,7 +288,7 @@
     "missingLanguage": "Eksik bir dil var",
     "allLanguages": "Tümü",
     "downloadingLine": "{{total}} içinden %{{percent}} indiriliyor",
-    "customLine": "Model klasörünüzden eklendi",
+    "customLine": "Modeller klasöründen eklendi",
     "legacyLine": "Eski bir indirme"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "Model yok"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Geçmiş'teki yazıya dökme bitince modeli değiştirebilirsiniz."
+    "lockedWhileTranscribing": "Modeller, Geçmiş yazıya dökmeyi bitirdiğinde değiştirilebilir."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "Mevcut kaydı iptal etmek için klavye kısayolu."
           },
           "paste_last": {
-            "description": "Son diktenizi yeniden yapıştırır. Çift dokunma için tuşlara art arda iki kez basın",
+            "description": "Son dikteyi tekrar yapıştırır. Tuşlara art arda iki kez basılarak çift dokunuş yapılır",
             "name": "Sonuncuyu yapıştırma kısayolu"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Otomatik",
         "autoUnavailable": {
           "title": "Otomatik devre dışı",
-          "oneLanguage": "Dillerinizden yalnızca biri bu modelle çalışıyor",
+          "oneLanguage": "Konuşulan dillerden yalnızca biri bu modelle çalışır",
           "undetectable": "{{languages}} ile kullanılamaz",
-          "noMatch": "Dillerinizden hiçbiri bu modelle çalışmıyor"
+          "noMatch": "Konuşulan dillerin hiçbiri bu modelle çalışmaz"
         },
         "detectorMissingTitle": "Otomatik için ayrı bir indirme gerekiyor",
-        "detectorMissing": "Bu model hangi dili konuştuğunuzu anlayamıyor. Otomatik'in bunu anlamak için küçük bir dil algılayıcıya ihtiyacı var",
+        "detectorMissing": "Bu model hangi dilin konuşulduğunu belirleyemez. Otomatik için bunu belirleyecek küçük bir dil algılayıcı gerekir",
         "stopDetectorDownload": "Dil algılayıcının indirilmesini durdur"
       },
       "preferredLanguages": {
         "title": "Konuştuğunuz diller",
-        "description": "Konuştuğunuz diller. Ghostwriter bunları model önermek için kullanır.",
+        "description": "Dikte dilleri. Ghostwriter bunları model önermek için kullanır.",
         "noMatch": "“{{query}}” ile eşleşen dil yok",
         "weak": "Henüz hiçbir model {{languages}} dilini iyi tanımıyor.",
         "unsupported": "{{model}} bu dili yazıya dökemiyor. Bunun için Modeller sayfasında bir model seçin.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Kaydetmek için basılı tutun veya açıp kapatmak için dokunun",
-          "push_to_talk": "Kısayolu basılı tuttuğunuz sürece kaydeder",
+          "push_to_talk": "Kısayol basılı tutulduğu sürece kaydeder",
           "toggle": "Kaydı başlatmak için kısayola dokunun, durdurmak için tekrar dokunun"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Güç",
         "title": "Güç tasarrufu",
-        "description": "Arka planda daha az iş yapar; böylece dikte daha az şarj harcar ve yapıştırma yavaşlamaz. Pilde çalışırken canlı önizleme daha seyrek güncellenir ve mikrofon diktelerin arasında açık tutulmaz. Şarj %20 veya altındayken ya da {{saver}} açıkken canlı önizleme durur, Düzeltme önceden hazırlanmaz ve 15 kelimeden kısa diktelerde Düzeltme atlanır. Her zaman seçeneği, cihaz prize takılıyken bile güç tasarrufu yapar.",
+        "description": "Daha az arka plan işi yapar, böylece dikte daha az şarj harcar ve yapıştırma yavaşlamaz. Pilde canlı önizleme daha seyrek güncellenir ve mikrofon dikteler arasında açık tutulmaz. %20 şarjda veya altında ya da {{saver}} açıkken canlı önizleme durur, Düzeltme önceden ısıtılmaz ve 15 sözcükten kısa diktelerde Düzeltme atlanır. Prize takılıyken bile her zaman güç tasarrufu yapar.",
         "options": {
           "auto": "Otomatik",
           "always": "Her zaman",
@@ -450,7 +450,7 @@
       "changeLanguages": "Dilleri değiştir",
       "sections": {
         "yours": "Bu bilgisayarda",
-        "fits": "Dilleriniz için",
+        "fits": "Konuşulan Diller İçin",
         "untested": "Test edilmemiş"
       },
       "untestedNote": "Ghostwriter ile test edilmedi. Daha yavaş olabilir veya daha fazla hata yapabilir.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{total}} içinden %{{percent}}, sonra geçilir",
       "loading": "Yükleniyor…",
       "deleteAsk": "{{name}} silinsin mi? {{size}} yer açılır.",
-      "deleteAskActive": "{{name}} silinsin mi? Başka bir model seçene kadar Ghostwriter transkripsiyon yapamaz.",
+      "deleteAskActive": "{{name}} silinsin mi? Başka bir model seçilene kadar Ghostwriter yazıya dökemez.",
       "cancel": "İptal",
       "deleteModel": "{{name}} modelini sil",
       "cancelDownload": "{{name}} indirmesini durdur",
       "retiredNotice": {
         "title": "Eski modeller artık Ghostwriter ile çalışmıyor",
-        "description": "Bilgisayarınızda {{size}} yer kaplıyorlar.",
+        "description": "Bunlar bu bilgisayarda {{size}} yer kaplar.",
         "delete": "Modelleri sil",
         "deleteFailed": "Bazı eski modeller silinemedi. Ayrıntılar için günlüğe bakın."
       },
@@ -481,7 +481,7 @@
       "inUse": "Kullanımda",
       "use": "Kullan",
       "downloadAction": "İndir",
-      "downloadFailed": "İndirme durdu. Bağlantınızı kontrol edip yeniden deneyin.",
+      "downloadFailed": "İndirme durdu. Bağlantı kontrol edilip yeniden denenir.",
       "retry": "Yeniden dene",
       "notRated": "Derecelendirilmedi",
       "deleteAction": "Sil",
@@ -490,7 +490,7 @@
       "scoresForDescription": "Doğruluk ve hız, bu bölgede yapılan test kayıtlarından gelir; başka aksanlar farklı puan alabilir.",
       "addScoreLanguage": "Dil Ekle",
       "onThisComputer": "Bu bilgisayarda",
-      "recommended": "Sizin için önerilenler",
+      "recommended": "Önerilen",
       "allModels": "Tüm modeller",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "{{language}} için en iyisi",
         "faster": "Küçük ve hızlı",
         "accurate": "En doğru",
-        "live": "Konuşurken canlı sözcükler",
+        "live": "Konuşma sırasında canlı sözcükler",
         "languages": "{{n}} dil"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "Ses",
       "microphone": {
         "title": "Mikrofon",
-        "description": "Tercih ettiğiniz mikrofon cihazını seçin",
+        "description": "Dikte için kullanılan mikrofon",
         "placeholder": "Mikrofon seçin…",
         "loading": "Yükleniyor…",
         "input": "Giriş"
       },
       "channel": {
         "title": "Giriş Kanalı",
-        "description": "Kayıt yapılacak giriş kanalını seçin. Ses arabiriminizde birden fazla giriş varsa bu seçeneği kullanın.",
+        "description": "Kaydın alınacağı giriş kanalı, birden çok girişi olan ses arayüzleri için.",
         "average": "Tüm kanalların ortalaması",
         "channel": "Kanal {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Çıkış Cihazı",
-        "description": "Geri bildirim sesleri için ses çıkış cihazını seçin",
+        "description": "Geri bildirim sesleri için ses çıkış aygıtı",
         "placeholder": "Çıkış cihazı seçin…",
         "loading": "Yükleniyor…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Hiçbir şey duyulmazsa iptal et",
-          "description": "Hiç konuşmadığınız bir dikteyi durdurmak, onu yazıya dökmek yerine iptal eder."
+          "description": "İçinde konuşma olmayan durdurulmuş bir dikte, yazıya dökülmek yerine iptal edilir."
         },
         "stopWhenSilent": {
           "label": "Sessizken durdur",
-          "description": "Başladığından beri hiçbir şey söylemediyseniz dikteyi iptal eder."
+          "description": "Başladığından beri hiçbir şey söylenmediğinde dikteyi iptal eder."
         },
         "timeout": {
           "label": "Sessizlik zaman aşımı",
-          "description": "İptal etmeden önce konuşmaya başlamanız için ne kadar beklenir.",
+          "description": "İptal etmeden önce konuşma için ne kadar beklenir.",
           "seconds": "{{seconds}} sn",
           "minutes": "{{minutes}} dk",
           "minutesSeconds": "{{minutes}} dk {{seconds}} sn"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "AirPods Modu",
-        "description": "Dikte ettiğinizde, iPhone ses çalıyor olsa bile AirPods'u bu Mac'e taşır"
+        "description": "Bir iPhone ses çalıyor olsa bile dikte sırasında AirPods'u bu Mac'e taşır"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Oturum açınca aç",
-        "description": "Bilgisayara giriş yaptığınızda Ghostwriter otomatik olarak başlatılır."
+        "description": "Ghostwriter'ı oturum açıldığında başlatır."
       },
       "showTrayIcon": {
         "label": "Menü çubuğunda göster",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "Pencereyi kapattığınızda",
-        "description": "Ghostwriter kısayolunuzu yalnızca çalışırken duyar.",
+        "description": "Ghostwriter kısayolu yalnızca çalışırken duyar.",
         "options": {
           "keepRunningMenuBar": "Menü çubuğunda çalışmaya devam et",
           "keepRunningTray": "Sistem tepsisinde çalışmaya devam et",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Konuşurken Ghost Bar'ın nasıl görüneceğini seçin: \"Yok\" gizler, \"Sade\" kompakt bir çubuk gösterir, \"Canlı\" metni gerçek zamanlı gösterir (yalnızca akışı destekleyen modeller). Linux'ta \"{none}\" önerilir.",
+          "description": "Ghost Bar'ın dikte sırasındaki görünümü: \"Yok\" gizler, \"Sade\" kompakt bir çubuk gösterir, \"Canlı\" yazıya dökümü gerçek zamanlı gösterir (yalnızca akışı destekleyen modeller, model seçicide Akış rozetiyle işaretlidir). Linux'ta \"Yok\" önerilir.",
           "options": {
             "none": "Yok",
             "minimal": "Sade",
@@ -654,11 +654,11 @@
           "none": "Yok",
           "externalScript": "Harici Betik"
         },
-        "externalScriptPlaceholder": "/dosya/yolu/betik.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "Yazma Aracı",
-        "description": "Doğrudan yapıştırma yöntemi için hangi Linux yazma aracının kullanılacağını seçin. Otomatik seçeneği, sisteminiz için mevcut en iyi aracı algılar ve kullanır.",
+        "description": "Doğrudan yapıştırma yönteminin kullandığı Linux yazma aracı. Otomatik, mevcut en iyi aracı algılar ve kullanır.",
         "options": {
           "auto": "Otomatik (Önerilen)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Yarım Kalan Başlangıçları Kaldır",
-        "description": "Yarıda kesip yeniden söylediğin sözcükleri siler: “if I didn’t, if I wouldn’t be” ifadesi “if I wouldn’t be” olur. Yalnızca İngilizce.",
+        "description": "Yarıda kesilip yeniden söylenen sözcükleri siler: “if I didn’t, if I wouldn’t be” ifadesi “if I wouldn’t be” olur. Yalnızca İngilizce.",
         "off": "Kapalı",
         "careful": "Net Tekrarlar",
         "thorough": "Tüm Tekrarlar"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "API Biçimi",
-          "description": "Özel uç noktanızın beklediği istek biçimi.",
+          "description": "Özel uç noktanın beklediği istek biçimi.",
           "options": {
             "openai": "OpenAI Uyumlu (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Model",
-          "descriptionCustom": "Özel uç noktanızın beklediği model tanımlayıcısını girin.",
+          "descriptionCustom": "Özel uç noktanın beklediği model tanımlayıcısı.",
           "descriptionDefault": "Seçili sağlayıcının sunduğu bir modeli seçin.",
           "placeholderWithOptions": "Model ara veya seç",
           "placeholderNoOptions": "Model adı yazın",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Prompt adı girin",
         "promptInstructions": "Prompt Talimatları",
         "promptInstructionsPlaceholder": "Transkripsiyondan sonra çalıştırılacak talimatları yazın. Örnek: Aşağıdaki metnin dilbilgisini ve açıklığını iyileştir: ${output}",
-        "promptTip": "İpucu: Transkribe edilen metni promptunuza eklemek için <code>${output}</code> kullanın.",
+        "promptTip": "İpucu: <code>${output}</code> yazıya dökülen metni isteme ekler.",
         "updatePrompt": "Promptu Güncelle",
         "deletePrompt": "Promptu Sil",
         "createPrompt": "Prompt Oluştur",
         "cancel": "İptal",
         "selectToEdit": "Ayrıntılarını görüntülemek ve düzenlemek için yukarıdan bir prompt seçin.",
-        "createFirst": "İlk son işlem promptunuzu oluşturmak için yukarıdaki “Yeni Prompt Oluştur” seçeneğine tıklayın."
+        "createFirst": "Yukarıdaki Yeni İstem Oluştur, ilk son işleme istemini oluşturur."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Düzeltme’i Çalıştır",
         "built_in": "Bu bilgisayar",
-        "own_server": "Kendi sunucunuz",
+        "own_server": "Kendi Barındırılan Sunucu",
         "provider": "Çevrimiçi hizmet"
       },
       "power": {
         "label": "Güç kaynağı",
-        "description": "Düzeltme diğer güç kaynağında atlanır ve dikte ettiğin metin söylendiği gibi yapıştırılır",
+        "description": "Düzeltme diğer güç kaynağında atlanır ve dikte olduğu gibi yapıştırılır",
         "any": "Herhangi bir güç kaynağı",
         "plugged_in": "Yalnızca prize takılıyken",
         "battery": "Yalnızca pildeyken"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Düzeltme modelleri",
         "note": "Doğruluk, her modelin çıktısını titiz bir elle düzenlemeyle karşılaştırır; hız ise tipik bir diktenin ne kadar hızlı düzenlendiğidir. Puanlar 10 üzerindendir. Yeşil 8 ve üzeri, turuncu 4 ile 7,9 arası, kırmızı 4'ün altıdır.",
-        "downloadFailed": "İndirme durdu. Bağlantınızı kontrol edip yeniden deneyin.",
+        "downloadFailed": "İndirme durdu. Bağlantı kontrol edilip yeniden denenir.",
         "partial": "{{size}}, %{{percent}} indirildi",
         "accuracyTip": "Sözcüklerin %{{percent}}’i özenli bir elle düzenlemeden farklı",
         "speedTip": "30 sözcük için {{seconds}} sn"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Hizmet",
         "provider": "Hizmet",
-        "sent": "Dikte ettiğin her şey Düzeltme için {{name}} hizmetine gönderilir.",
-        "sentCustom": "Dikte ettiğin her şey Düzeltme için yukarıdaki adrese gönderilir.",
-        "keyPlaceholder": "Anahtarınızı yapıştırın"
+        "sent": "Her dikte Düzeltme için {{name}} hizmetine gönderilir.",
+        "sentCustom": "Her dikte Düzeltme için yukarıdaki adrese gönderilir.",
+        "keyPlaceholder": "API anahtarı"
       },
       "server": {
         "title": "Sunucu",
         "keyPlaceholder": "İsteğe bağlı",
-        "sent": "Dikte ettiğin her şey Düzeltme için bu sunucuya gönderilir.",
+        "sent": "Her dikte Düzeltme için bu sunucuya gönderilir.",
         "fallback": "Yanıt vermeyi bırakırsa, geri gelene kadar indirilmiş yerleşik bir model devralır. Ghostwriter onu her dakika kontrol eder."
       },
       "address": "Adres",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Yeni yönergeler",
         "name": "Ad",
         "text": "Yönergeler",
-        "textPlaceholder": "Düzeltme'e diktenin nasıl düzenleneceğini söyle",
-        "tip": "Diktenizin gideceği yere ${output} yazın.",
-        "builtInPlaceholder": "Kendinizinkini yazana kadar yerleşik yönergeler kullanılır",
+        "textPlaceholder": "Düzelticinin bir dikteyi nasıl düzenleyeceğine dair talimatlar",
+        "tip": "${output}, diktenin gideceği yeri işaretler",
+        "builtInPlaceholder": "Özel talimatlar yazılana kadar yerleşik talimatlar geçerlidir",
         "useBuiltIn": "Yerleşiği kullan",
         "save": "Kaydet",
         "deleteAsk": "{{name}} silinsin mi?"
@@ -909,8 +909,8 @@
       "empty": "Henüz dikte yok.",
       "copyToClipboard": "Transkripsiyonu panoya kopyala",
       "copyError": "Transkripsiyon panoya kopyalanamadı.",
-      "save": "Silene kadar kalması için yıldızla",
-      "unsave": "Yıldızlandı, bu yüzden sen silene kadar kalır. Yıldızı kaldırmak için tıkla.",
+      "save": "Silinene kadar saklamak için yıldızlanır",
+      "unsave": "Yıldızlı, bu yüzden silinene kadar kalır. Yıldızı kaldırmak için tıklanır.",
       "delete": "Kaydı sil",
       "deleteError": "Kayıt silinemedi. Lütfen tekrar deneyin.",
       "retranscribe": "Yeniden transkribe et",
@@ -937,13 +937,13 @@
         "description": "Kayıtlar diskte şifrelenir ve kaldırıldığında kalıcı olarak silinir. Kapalıyken silinirler (yıldızlılar kalır) ve ses yalnızca bellekte kalır.",
         "off": "Kapalı (ses hiçbir zaman kaydedilmez)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Dictionary tarafından değiştirildi. Dictionary sayfasında geri alınabilir",
+      "fixedNoteBefore": "Noktalı sözcükler Dictionary tarafından değiştirildi. Şu sayfada geri alınabilir: ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Dikteleri Ara",
       "noMatches": "“{{query}}” ile eşleşen dikte yok",
-      "recordingsDescription": "Dikte kayıtlarınızın saklandığı klasör",
+      "recordingsDescription": "Dikte kayıtlarının saklandığı klasör",
       "showRecordingsLabel": "Kayıtları Finder’da Göster"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "Dikteler silinene kadar kalır.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Güncellemeleri kontrol et",
-        "description": "Otomatik, Ghostwriter açılırken ve birkaç saatte bir kontrol eder. Manuel, yalnızca “Güncellemeleri kontrol et” düğmesine tıkladığınızda kontrol eder. Asla, güncelleme kontrolünü kapatır.",
+        "description": "Ghostwriter açıldığında ve birkaç saatte bir yeni sürümlere bakar, yalnızca istek üzerine (manuel) veya hiç bakmaz (asla).",
         "automatic": "Otomatik",
         "manual": "Manuel",
         "never": "Asla",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "İlk Kurulumu Çalıştır",
-        "description": "İlk kurulumu baştan gerçekten uygulayın: izin ister, modelleri indirir ve seçimlerinizi kaydeder",
+        "description": "Kurulumu baştan gerçekten çalıştırır: izin ister, model indirir ve yapılan seçimleri kaydeder",
         "button": "Çalıştır"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Kelime Düzeltme Eşiği",
-        "description": "Duyulan bir sözcüğün değiştirilmeden önce sözcüklerinizden birine ne kadar benzemesi gerektiği. Düşük değer daha katıdır."
+        "description": "Duyulan bir sözcüğün değiştirilmesi için bir Dictionary sözcüğüne ne kadar yakın olması gerektiği. Düşük değer daha katıdır."
       },
       "historyRetention": {
         "title": "Dikteleri sakla",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Kayıt sırasında medyayı duraklat",
-        "description": "Dikte etmeye başladığınızda müzik ve videoları duraklatır, durdurduğunuzda yeniden oynatır"
+        "description": "Dikte başladığında müzik ve videoları duraklatır, bittiğinde devam ettirir"
       },
       "appendTrailingSpace": {
         "label": "Her diktenin ardından boşluk ekle",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Klavye işleme",
-        "description": "Ghostwriter kısayolunuzu nasıl dinler",
+        "description": "Kısayol yanıt vermeyi bırakırsa bu değiştirilir",
         "bindingsReset": "Klavye kısayolları uyumsuzdu ve varsayılan ayarlara sıfırlandı",
         "options": {
           "tauri": "Sistem kısayolu",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "Yapıştırma Gecikmesi (Sonra)",
-        "description": "Panonuz geri yüklenmeden önce bekleme"
+        "description": "Panoyu geri yüklemeden önce bekleme"
       },
       "holdThreshold": {
         "title": "Basılı tutma eşiği",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Ekstra Kayıt Tamponu",
-        "description": "Bıraktıktan sonra kısa süre kayda devam eder, böylece son sözcük kesilmez"
+        "description": "Kısayol bırakıldıktan sonra kısa süre kaydı sürdürür, böylece son sözcük kesilmez"
       },
       "languageDetectionWindow": {
         "title": "Dil Algılama Sesi",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Klavye Tanılaması",
-        "description": "Klavye olaylarının 10 saniye boyunca Ghostwriter’a ulaşıp ulaşmadığını denetler. Yalnızca olay sayıları kaydedilir, hangi tuşlara bastığınız asla kaydedilmez.",
+        "description": "Klavye olaylarının Ghostwriter'a ulaşıp ulaşmadığını 10 saniye boyunca denetler. Yalnızca olay sayıları kaydedilir, hangi tuşlara basıldığı asla kaydedilmez.",
         "run": "Testi çalıştır",
-        "running": "Dinleniyor… kısayolunuza birkaç kez basın (ör. Option+Space)",
+        "running": "Dinleniyor… kısayola birkaç kez basılır (ör. Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "etkin",
         "disabled": "devre dışı",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input tuş olaylarını engelliyor, normal tuş içeren kısayollar bu sorun çözülene kadar çalışamaz.",
         "verdictSuspicious": "Değiştirici olayları geldi ancak hiç tuş olayı gelmedi, Secure Input devre dışı görünmesine rağmen bir şey tuşları bastırıyor. Lütfen bunu GitHub'da bildirin.",
         "verdictOk": "Tuş olayları Ghostwriter'ye normal şekilde ulaşıyor.",
-        "verdictNoEvents": "Hiç olay yakalanmadı, test sırasında herhangi bir tuşa bastınız mı?",
+        "verdictNoEvents": "Olay yakalanmadı. Test sırasında Ghostwriter'a hiçbir tuş basışı ulaşmadı.",
         "failed": "Tanılama başarısız: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Gibi Ahmet",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Özel Sözcükler",
       "filter": "Filter words",
       "newFolder": "Yeni Klasör",
       "folderNameLabel": "Klasör adı",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Konuşma modeli emin olmadığında duyulanı bir Dictionary sözcüğüyle değiştirir",
       "namesByContext": "İsimleri Bağlama Göre Seç",
-      "namesByContextHint": "İsimlerinizden biri Will ve will gibi gündelik bir sözcük gibi duyulduğunda, çevresindeki sözcükler hangisinin yazılacağına karar verir",
+      "namesByContextHint": "Dictionary'deki bir isim, Will ve will gibi gündelik bir sözcüğe benzediğinde, çevresindeki sözcükler hangisinin yazılacağını belirler",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Emin olmadığında",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Düzenlemelerimden öğren",
-      "learnEditsHint": "Ghost Bar'da bir kelimeyi iki kez aynı şekilde düzelttiğinde Ghostwriter onu sözlüğüne eklemeyi önerir.",
+      "learnEditsHint": "Bir sözcük Ghost Bar'da iki kez aynı şekilde düzeltildiğinde Ghostwriter bunu Dictionary'ye eklemeyi önerir.",
       "suggestedTitle": "Düzeltmelerinden öneriler",
-      "suggestedHint": "Bunları Ghost Bar'da iki kez aynı şekilde düzelttin. Birini ekleyene kadar hiçbir şey değişmez.",
+      "suggestedHint": "Bunlar Ghost Bar'da iki kez aynı şekilde düzeltildi. Biri eklenene kadar hiçbir şey değişmez.",
       "suggestedClash": "Başka bir giriş {{heard}} ifadesini zaten yakalıyor, bu yüzden {{word}} eklenmedi.",
       "dismiss": "Yok say",
       "onlyWithLabel": "Yalnızca şununla",
       "onlyWithPlaceholder": "Örneğin Rover",
       "onlyWith": ", yalnızca “{{words}}” ile",
-      "clashTitle": "Hangi Kelimeyi Kastettin?",
+      "clashTitle": "Hangi Kelime Kastedildi?",
       "clashHint": "Ghostwriter, başka bir girişin zaten yakaladığı bir ifade için bir kelime öğrendi. Hangisinin kalacağını seç.",
       "clashChoice": "{{current}} mi, {{word}} mi?",
       "keepWord": "{{word}} kalsın",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Özgün sözcükleri geri yükler ve bu değiştirmeyi durdurur",
+      "recentNote": "Geri alma, özgün sözcükleri geri yükler ve bu değiştirmenin tekrar olmasını durdurur.",
       "numbers": {
         "title": "Sayılar",
         "enabled": "Sayıları rakamla yaz",
@@ -1326,7 +1326,7 @@
         "spellTen": "On",
         "spellHundred": "Yüz",
         "numberStyle": "Sayı Stili",
-        "numberStyleHint": "Binlik ve ondalıkların nasıl yazıldığı. “Dili Takip Et”, dikte dilinin olağan stilini kullanır.",
+        "numberStyleHint": "Binlik ve ondalık basamakların nasıl yazıldığı. Dile Uy, dikte diline özgü olağan biçimi kullanır.",
         "styleLanguage": "Dili Takip Et",
         "off": "Kapalı",
         "largeNumbers": "Büyük Sayılar",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Kalıplar",
-        "empty": "Eklediğiniz kalıplar burada görünür ve her dikte sırasında çalışır.",
+        "empty": "Eklenen kalıplar burada görünür ve her dikteye uygulanır.",
         "add": "Kalıp ekle",
         "addExample": "Örnek ekle",
         "addTitle": "Kalıp ekle",
@@ -1360,7 +1360,7 @@
         "edit": "{{name}} öğesini düzenle",
         "delete": "Sil",
         "save": "Kaydet",
-        "note": "Kalıplar liste sırasına göre, Sözlüğünüzden sonra çalışır ve her dilde işler.",
+        "note": "Kalıplar liste sırasıyla, Dictionary'den sonra çalışır ve her dilde işler.",
         "nameLabel": "Ad",
         "namePlaceholder": "E-posta adresi",
         "nameTaken": "Başka bir kalıpta bu ad var.",
@@ -1402,7 +1402,7 @@
         "say": "Noktalamayı söyle",
         "sayHint": "“comma”, “period”, “question mark” veya “new line” deyin ya da sözcüklerin çevresine “quote” ve “unquote” koyun; işaret yazılır. “a” ya da “the” gibi bir sözcükten sonra sözcük olarak kalır, bu yüzden “add a comma” olduğu gibi bırakılır.",
         "quote": "İnsanların Söylediklerini Tırnağa Al",
-        "quoteHint": "Birinden aktardığınız sözlerin etrafına tırnak işareti koyar, örneğin: and say, “Hey, can I have some money?”",
+        "quoteHint": "Tekrarlanan konuşmanın etrafına tırnak işareti koyar, örneğin: and say, “Hey, can I have some money?”",
         "remove": "Kaldır",
         "lineBreak": "Satır sonu",
         "spacingBefore": "Önceki sözcüğe yapışır",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Emin Olmadığında Sor",
       "askToggle": "Emin Olmadığında Sor",
-      "askToggleHint": "Ghostwriter bir sözcükten emin olmadığında ve ikinci bir kontrol de aynı fikirde olduğunda yapıştırmayı bekletir ve size sorar. Yanıtlarınız onu eğitir; bir sözcüğü öğrendiğinde sormayı bırakır.",
+      "askToggleHint": "Ghostwriter bir sözcükten emin olmadığında ve ikinci bir kontrol de aynı fikirde olduğunda yapıştırmayı bekletir ve sorar. Her yanıt onu eğitir; bir sözcüğü öğrendiğinde sormayı bırakır.",
       "askHowOften": "Ne Sıklıkla",
       "askHowOftenHint": "Daha Fazla, daha çok sözcük için sorar. Daha Az, yalnızca epey emin olmadığında sorar. Yeni veya değişen mikrofonlarda Ghostwriter onları tanıyana kadar daha çok sorar.",
       "askLess": "Daha Az",
       "askBalanced": "Dengeli",
       "askMore": "Daha Fazla",
       "askAnswerTime": "Yanıt Süresi",
-      "askAnswerTimeHint": "Kartın, duyulanı korumadan önce seni ne kadar beklediği",
+      "askAnswerTimeHint": "Kartın, duyulanı olduğu gibi bırakmadan önce yanıt için ne kadar beklediği",
       "askCardPosition": "Kart Konumu",
-      "askCardPositionHint": "Kartı taşımak için sürükle. Bıraktığın yerde kalır.",
+      "askCardPositionHint": "Kartı taşımak için sürüklenir. Bırakıldığı yerde kalır.",
       "askPositionMiddle": "Ortada",
       "askPositionPill": "Ghost Bar'ın Yanında",
       "askPositionLeft": "Son Konum",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 dk",
       "learnedStageAsk": "Hâlâ soruyor",
       "learnedStageSuggest": "Önce bunu öneriyor",
-      "learnedStageAuto": "Sizin yerinize düzeltiyor",
+      "learnedStageAuto": "Otomatik olarak düzeltir",
       "learnedChosen": "Seçilen: {{count}}",
       "learnedRejected": "Reddedilen: {{count}}",
       "learnedMics": "Duyulduğu yer: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "“{{other}}” ile çakışıyor, bu zaten Dictionary'de bir sözcük",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Elle eklendi, {{date}}",
+      "originEdits": "Düzenlemelerden öğrenildi, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Sözlük Bölümleri",
@@ -1487,7 +1487,7 @@
       "listening": "Dinleme",
       "instantStart": {
         "label": "Anında Başlat",
-        "description": "Mikrofon hazır bekler, böylece ilk kelime asla kesilmez. Biraz daha fazla güç kullanır."
+        "description": "Mikrofon hazır tutulur, böylece ilk sözcük asla kesilmez. Biraz daha fazla güç kullanır."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Hazırlanıyor…",
     "checkForUpdates": "Güncellemeleri kontrol et",
     "portableUpdateTitle": "Manuel güncelleme gerekli",
-    "portableUpdateMessage": "Taşınabilir kurulumlar otomatik olarak güncellenemez. Aşağıdan sisteminize uygun yükleyiciyi indirin, çalıştırın ve aynı klasöre kurun, Data/ klasörünüz (ayarlar, modeller, kayıtlar) yerinde kalır.",
+    "portableUpdateMessage": "Taşınabilir kurulumlar otomatik olarak güncellenemez. Bu sistem için yükleyici aşağıdan indirilir, çalıştırılır ve aynı klasöre kurulur. Data/ klasörü (ayarlar, modeller, kayıtlar) yerinde kalır.",
     "portableUpdateButton": "Yükleyiciyi indir",
-    "portableUpdateBrowseMessage": "Taşınabilir kurulumlar otomatik olarak güncellenemez. Sisteminize uygun en son sürümü GitHub Releases’ten indirin ve aynı klasöre kurun, Data/ klasörünüz (ayarlar, modeller, kayıtlar) yerinde kalır.",
+    "portableUpdateBrowseMessage": "Taşınabilir kurulumlar otomatik olarak güncellenemez. Bu sistem için en son sürüm GitHub Releases'tan indirilir ve aynı klasöre kurulur. Data/ klasörü (ayarlar, modeller, kayıtlar) yerinde kalır.",
     "portableUpdateBrowseButton": "GitHub Releases’i aç"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Dizin yüklenirken hata oluştu: {{error}}",
     "micPermissionDeniedTitle": "Mikrofon erişimi reddedildi",
     "micPermissionDenied": {
-      "generic": "Mikrofon erişimi işletim sistemi tarafından reddedildi. Lütfen sistem ayarlarından mikrofon iznini verin.",
+      "generic": "Mikrofon erişimi işletim sistemi tarafından reddedildi. Mikrofon izni sistem ayarlarından verilir.",
       "windows": "Ayarlar → Gizlilik ve güvenlik → Mikrofon (masaüstü uygulama erişimi dahil) bölümünden mikrofon erişimini etkinleştirin.",
       "macos": "Sistem Ayarları → Gizlilik ve Güvenlik → Mikrofon bölümünden mikrofon erişimini verin.",
-      "linux": "Sisteminizin ses veya gizlilik ayarlarından mikrofon erişimini verin."
+      "linux": "Mikrofon erişimi sistemin ses veya gizlilik ayarlarından verilir."
     },
     "noInputDeviceTitle": "Mikrofon bulunamadı",
     "noInputDevice": "Ses giriş aygıtı algılanamadı. Lütfen bir mikrofon veya kulaklık bağlayın ve tekrar deneyin.",
     "microphoneSilentTitle": "Mikrofon sessiz",
-    "microphoneSilent": "Mikrofonunuz yalnızca sessizlik gönderdi. Sesinin kapalı olmadığını kontrol edin veya Ayarlar'dan başka bir mikrofon seçin.",
+    "microphoneSilent": "Mikrofon yalnızca sessizlik gönderdi. Mikrofonun sessize alınmadığı kontrol edilir veya Ayarlar'dan başka bir mikrofon seçilir.",
     "recordingFailedTitle": "Kayıt başlatılamadı",
     "modelLoadFailed": "Ghostwriter bu modeli yükleyemedi. Yeniden deneyin veya başka bir model seçin.",
     "modelLoadFailedTitle": "Model yüklenemedi",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "Metin yapıştırılamadı",
     "pasteFailed": "Metin etkin uygulamaya yapıştırılamadı.",
     "pasteBlockedElevatedTitle": "Yapıştırma engellendi",
-    "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Ghostwriter içine yapıştıramıyor. Metni Geçmiş'ten kopyalayabilirsiniz.",
+    "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Ghostwriter ona yapıştıramaz. Dikte Geçmiş'ten kopyalanabilir.",
     "postProcessFailedTitle": "Düzeltme olmadan yapıştırıldı",
     "postProcessFailed": "Düzeltme zamanında bitmedi veya başarısız oldu, bu yüzden döküm duyulduğu gibi yapıştırıldı.",
     "filePostProcessFailedTitle": "Düzeltme olmadan yazıya döküldü",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Tema",
-    "description": "Ghostwriter'nin sistem temasını izlemesini ya da açık veya koyu kalmasını seçin",
+    "description": "Ghostwriter'ın sistem temasını izleyip izlemediği ya da açık veya koyu kalıp kalmadığı",
     "options": {
       "system": "Sistem",
       "light": "Açık",
@@ -1616,7 +1616,7 @@
     "hide": "Belirteci gizle",
     "valid": "{{name}} olarak bağlandı",
     "failed": "Belirteç kabul edilmedi: {{reason}}",
-    "required": "Bir model indirmek için Hugging Face belirtecinizi girin ve sınayın",
+    "required": "Bir model indirmek için bir Hugging Face jetonu girilip sınanır",
     "connect": "Hugging Face'i bağla",
     "getFull": "huggingface.co'dan jeton al",
     "connectedAs": "Hugging Face {{name}} olarak bağlandı",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Başlık",
     "titlePlaceholder": "Kısa bir özet",
     "descriptionLabel": "Ne oldu?",
-    "descriptionPlaceholder": "Ne yaptınız ve neyin ters gittiği nedir?",
+    "descriptionPlaceholder": "Atılan adımlar ve neyin ters gittiği",
     "includeDiagnostics": "Anonim tanılama verilerini ekle",
     "seeIncluded": "Nelerin eklendiğini gör",
-    "privacy": "GitHub'da göndermediğiniz sürece hiçbir şey gönderilmez. Tanılama verileri asla dikte ettiklerinizi içermez.",
+    "privacy": "GitHub'da gönderilene kadar hiçbir şey gönderilmez. Tanılamalar asla dikte edilen metni içermez.",
     "continue": "GitHub'da devam et",
     "loading": "Yükleniyor",
     "unavailable": "Tanılama verileri kullanılamıyor."
   },
   "unsure": {
-    "dialogLabel": "Hangi sözcüğü kastettiniz?",
-    "youSaid": "Dediğin",
-    "didYouMean": "Şunu mu demek istedin",
+    "dialogLabel": "Hangi kelime kastedildi?",
+    "youSaid": "Duyulan",
+    "didYouMean": "Öneriler",
     "replay": "Tekrar dinle",
     "playing": "Oynatılıyor",
     "close": "Kapat",
     "usual": "Her zamanki",
-    "placeholder": "Ya da ne dediğini yaz",
+    "placeholder": "Veya doğru sözcüğü yazın",
     "keep": "“{{heard}}” kalsın",
     "hearIt": "Dinle",
     "use": "Kullan",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Hugging Face'te koşulları kabul et",
     "checkAgain": "Yeniden kontrol et",
     "status": {
-      "not_found": "Hugging Face bu modeli bulamıyor ya da jetonunuz göremiyor.",
+      "not_found": "Hugging Face bu modeli bulamıyor ya da jeton onu göremiyor.",
       "needs_token": "Bu model bir Hugging Face jetonu gerektiriyor. Aşağıya bir tane girin.",
-      "needs_terms_accepted": "Bu model önce koşullarının kabul edilmesini istiyor. Jetonunuzun ait olduğu hesapla Hugging Face'te kabul edin, sonra yeniden kontrol edin.",
+      "needs_terms_accepted": "Bu model önce şartlarının kabul edilmesini gerektirir. Jetonun ait olduğu hesapla Hugging Face'te kabul edilir, sonra yeniden kontrol edilir.",
       "access_pending": "Bu modele erişimi sahibi onaylıyor. Hugging Face'ten erişim isteyin, verildiğinde yeniden kontrol edin.",
       "no_models": "Bu depoda Ghostwriter'ın kullanabileceği model dosyası yok."
     },
     "error": {
       "invalid_link": "Bu bir Hugging Face bağlantısı değil. Bir depo veya dosya bağlantısı ya da sahip/ad yapıştırın.",
       "unsupported_host": "Yalnızca huggingface.co bağlantıları çalışır.",
-      "network": "Hugging Face'e ulaşılamadı. Bağlantınızı kontrol edin.",
+      "network": "Hugging Face'e ulaşılamadı. Bağlantı kontrol edilir.",
       "timeout": "Hugging Face zamanında yanıt vermedi.",
       "bad_response": "Hugging Face beklenmeyen bir yanıt gönderdi.",
       "not_accessible": "Bu model henüz indirilemiyor. Bir jeton veya kabul edilmiş koşullar gerekiyor.",

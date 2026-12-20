@@ -731,7 +731,7 @@ test.describe("Dictionary: Ask when unsure", () => {
     await expect(glyph).toBeVisible();
     await glyph.hover();
     await expect(page.getByRole("tooltip")).toContainText(
-      "Fixes it for you. Chosen: 7. Turned down: 1. Heard on: MacBook Pro Microphone, AirPods Pro. In: Slack, Mail.",
+      "Fixes it automatically. Chosen: 7. Turned down: 1. Heard on: MacBook Pro Microphone, AirPods Pro. In: Slack, Mail.",
     );
   });
 

@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Hivatalosan nem támogatott",
     "migration": {
-      "title": "A modelljeidet frissíteni kell",
+      "title": "A modelleket frissíteni kell",
       "description": "A Ghostwriter mostantól újabb típusú modellt használ. Töltsd le az új verziót, hogy továbbra is működjön az átírás. A régi verziók törlődnek.",
       "replaces": "Ezt váltja fel: {{name}}",
       "oldFormat": "Régi formátum",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Hogy a Ghostwriter hallja a hangodat. A hang ezen a számítógépen alakul szöveggé, és soha nem töltődik fel."
+        "why": "Lehetővé teszi, hogy a Ghostwriter hallja a beszédet. A hang ezen a számítógépen alakul szöveggé, és soha nem kerül feltöltésre."
       },
       "accessibility": {
         "name": "Kisegítő lehetőségek",
-        "why": "Hogy a billentyűparancs minden alkalmazásban működjön, és a Ghostwriter oda írhassa a szöveget, ahol a kurzor van."
+        "why": "Lehetővé teszi, hogy a billentyűkombináció minden alkalmazásban működjön, és a Ghostwriter a kurzornál írhasson szöveget."
       },
       "errors": {
         "checkFailed": "Az engedélyek ellenőrzése sikertelen. Próbáld újra.",
         "requestFailed": "Az engedély kérése sikertelen. Próbáld újra."
       },
-      "titleMac": "Két engedély, és kész is vagy",
-      "titleWindows": "Egy engedély, és kész is vagy",
+      "titleMac": "Két engedély szükséges",
+      "titleWindows": "Egy engedély szükséges",
       "subtitleMac": "A macOS rákérdez, mielőtt egy alkalmazás hallgathatna vagy gépelhetne.",
       "subtitleWindows": "A Windows rákérdez, mielőtt egy alkalmazás hallgathatna.",
       "allow": "Engedélyezés",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Kapcsold be a mikrofonhozzáférést a Windows beállításaiban, majd gyere vissza ide.",
       "hintBoth": "A folytatáshoz engedélyezd mindkettőt",
       "hintMicrophone": "A folytatáshoz engedélyezd a mikrofont",
-      "welcomeBack": "Üdv újra! Ott folytatjuk, ahol abbahagytad.",
-      "relaunch": "Ezután sem reagál a billentyűparancs? <relaunch>Indítsd újra a Ghostwritert</relaunch>, és pontosan ide térsz vissza."
+      "welcomeBack": "Üdv újra. A beállítás ott folytatódik, ahol megszakadt.",
+      "relaunch": "A billentyűkombináció ezután sem reagál? <relaunch>A Ghostwriter újraindítása</relaunch> visszavisz erre a lépésre."
     },
     "shell": {
       "back": "Vissza",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Beszélj gépelés helyett, bármelyik alkalmazásban",
-      "subtitle": "Válaszd ki a nyelveket, amelyeken diktálni fogsz",
+      "subtitle": "A diktálás nyelveinek kiválasztása",
       "languagesLabel": "Nyelvek",
       "noMatch": "Nincs találat erre: „{{query}}”. A Ghostwriter modelljei körülbelül 100 nyelvet ismernek; a többit a beállításokban találod.",
       "appLanguage": "Az alkalmazás nyelve",
       "menusIn": "Menük nyelve: <b>{{language}}</b>",
       "chinese": {
-        "question": "Beszélt nyelveid: {{languages}}. Milyen írásjegyekkel írjon a Ghostwriter?",
+        "question": "{{languages}} kiválasztva. Melyik karakterekkel írjon a Ghostwriter?",
         "label": "Kínai írásjegyek",
         "zh-Hans": "Egyszerűsített",
         "zh-Hant": "Tajvani",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Válassz beszédmodellt",
-      "subtitle": "A beszédmodell alakítja szöveggé a beszédedet, közvetlenül ezen a számítógépen",
+      "subtitle": "A beszédmodell ezen a számítógépen alakítja szöveggé a beszédet",
       "label": "Beszédmodell",
       "lines": {
-        "recommended": "A sebesség és a pontosság legjobb egyensúlya a nyelveidhez",
+        "recommended": "A sebesség és a pontosság legjobb egyensúlya a kiválasztott nyelvekhez",
         "faster": "Gyorsabb, kicsit több hibával",
         "accurate": "A legkevesebb hiba, de lassabb"
       },
       "shorts": {
-        "recommended": "Számodra a legjobb egyensúly",
+        "recommended": "Legjobb egyensúly",
         "faster": "Gyorsabb, kicsit több hiba",
         "accurate": "Legkevesebb hiba, de lassabb"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Váltás és letöltés ({{size}})",
       "pauses": "{{name}}: a letöltés {{percent}}%-nál szünetel",
       "resumeLater": "Ha újra kiválasztod, ott folytatódik, ahol abbamaradt",
-      "hint": "Letöltődik, amíg befejezed a beállítást"
+      "hint": "A letöltés a beállítás közben zajlik"
     },
     "demo": {
       "title": "Beszélj bármelyik alkalmazásban, egyetlen billentyűparanccsal",
-      "hold": "<0>Kattints oda, ahová gépelnél.</0> <1>Tartsd lenyomva a billentyűparancsot, és beszélj.</1> <2>Engedd el, és megjelennek a szavaid.</2>",
-      "tap": "<0>Kattints oda, ahová gépelnél.</0> <1>Koppints a billentyűparancsra, és beszélj.</1> <2>Koppints újra, és megjelennek a szavaid.</2>",
+      "hold": "<0>Kattintás oda, ahová a szöveg kerül.</0> <1>A billentyűkombináció nyomva tartása és beszéd.</1> <2>Felengedés után megjelennek a szavak.</2>",
+      "tap": "<0>Kattintás oda, ahová a szöveg kerül.</0> <1>Koppintás a billentyűkombinációra és beszéd.</1> <2>Újabb koppintás után megjelennek a szavak.</2>",
       "apps": {
         "messages": "Üzenetek",
         "notes": "Jegyzetek"
@@ -181,45 +181,45 @@
       "noteTitle": "Hétvégi tervek",
       "screenLabel": "Egy laptop: valaki belekattint egy alkalmazásba, megnyomja a billentyűparancsot és beszél, a szavai pedig megjelennek ott, ahová kattintott.",
       "change": "Módosítás",
-      "yourShortcut": "A billentyűparancsod:",
+      "yourShortcut": "Billentyűkombináció",
       "pressKeys": "Nyomd meg az új billentyűket",
       "addKey": "Most adj hozzá még egy billentyűt",
       "cancel": "Mégse",
-      "tryIt": "Próbáld ki magad"
+      "tryIt": "Kipróbálás"
     },
     "try": {
       "title": "Próbáld ki!",
-      "subtitle": "A Ghostwriter ott van a sarokban, és végigvezet rajta",
+      "subtitle": "A sarokban lévő útmutató végigvezet minden lépésen",
       "noteLabel": "Jegyzet",
       "placeholder": "Új jegyzet",
       "hold": "Tartsd lenyomva: <keys/>, és beszélj.",
       "tapNext": "Most koppints egyszer: <keys/>, majd beszélj.",
-      "letGo": "Engedd el: <keys/>, ha végeztél.",
-      "tapAgain": "Koppints újra: <keys/>, ha végeztél.",
+      "letGo": "A befejezéshez a(z) <keys/> felengedése szükséges.",
+      "tapAgain": "A befejezéshez újra koppintani kell: <keys/>.",
       "watch": "Figyeld a jegyzetet.",
-      "changeKeys": "Billentyűparancs módosítása: {{keys}}",
+      "changeKeys": "Billentyűkombináció módosítása, {{keys}}",
       "doneHold": "Pacsi! Ez volt a nyomva tartás.",
       "doneHoldNext": "Jöhet a kézmentes mód.",
       "doneTap": "Csapj bele! Ez volt a koppintás.",
-      "doneTapNext": "Most próbáld nyomva tartani beszéd közben.",
-      "giveFive": "Megy ez! Adj egy pacsit!",
+      "doneTapNext": "Ezután nyomva kell tartani beszéd közben.",
+      "giveFive": "A diktálás működik",
       "highFive": "Pacsi!",
       "slowLine": "{{name}} ezen a számítógépen {{wait}} alatt végzett. <faster>Próbálj gyorsabb modellt</faster>",
       "nothingTyped": "Hmm, nem jelent meg semmi.",
       "nothingTypedSub": "Előbb kattints a jegyzetbe, aztán próbáld újra.",
-      "silent": "Nem hallottam semmit.",
+      "silent": "Nem hallatszott semmi.",
       "silentSub": "Ebből a mikrofonból nem jött hang. Próbálj egy másikat:",
-      "noWords": "Nem értettem egy szót sem.",
+      "noWords": "Nem ismert fel szavakat.",
       "noWordsSub": "Próbáld újra, és mondj egy egész mondatot.",
       "finish": "Befejezés",
       "skip": "Kihagyás",
       "seconds": "{{value}} mp"
     },
     "done": {
-      "title": "Minden kész",
-      "subMac": "A Ghostwriter mostantól a menüsorban van. Bármelyik alkalmazásban tartsd lenyomva vagy koppints: <keys/>, és beszélj.",
-      "subTray": "A Ghostwriter mostantól a tálcán van. Bármelyik alkalmazásban tartsd lenyomva vagy koppints: <keys/>, és beszélj.",
-      "hint": "Ezeket később módosíthatod a Beállításokban",
+      "title": "A beállítás kész",
+      "subMac": "A Ghostwriter a menüsorban van. Bármely alkalmazásban a(z) <keys/> nyomva tartásával vagy koppintásával indítható a diktálás.",
+      "subTray": "A Ghostwriter a tálcán van. Bármely alkalmazásban a(z) <keys/> nyomva tartásával vagy koppintásával indítható a diktálás.",
+      "hint": "Ezek később módosíthatók a Beállítások között",
       "highFiveLabel": "Pacsi",
       "finish": "Kész",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Élő előnézet",
-      "previewTitle": "Beszéd közben a Ghost Bar-ban mutatja a szavaidat, majd leírja őket, amikor abbahagyod",
+      "previewTitle": "A szavakat a Ghost Baron jeleníti meg beszéd közben, majd a végén beírja őket",
       "translate": "Fordít",
-      "translateTitle": "Angol szöveggé tudja alakítani, amit mondasz. A beállításokban kapcsolható be"
+      "translateTitle": "A beszédet angol szöveggé alakíthatja. A beállításokban kapcsolható be"
     },
     "rubric": {
       "gradeTitle": "Pontosság ({{language}}): {{grade}}",
       "accuracyTitle": "Pontosság ({{language}})",
-      "overallTitle": "Pontosság a nyelveiden: {{grade}}",
-      "overall": "Pontosság a nyelveiden",
+      "overallTitle": "Pontosság a kiválasztott nyelveken: {{grade}}",
+      "overall": "Pontosság a kiválasztott nyelveken",
       "meaning": {
-        "A": "Nagyon kevés hiba: a szavaid általában úgy jelennek meg, ahogy mondtad",
+        "A": "Nagyon kevés hiba: a szavak többnyire úgy jelennek meg, ahogy elhangzottak",
         "B": "Néhány hiba: számíts rá, hogy itt-ott ki kell javítanod egy szót",
         "C": "Gyakori hibák: egyes részletek elveszhetnek",
         "D": "Sok hiba: ellenőrizned és javítanod kell, amit beír",
-        "F": "Gyakran érthetetlen: a mondanivalód nagy része hibásan jelenhet meg"
+        "F": "Gyakran nem egyértelmű: a beszéd nagy része hibásan jelenhet meg"
       },
       "unsupported": "Ez a modell nem érti ezt a nyelvet: {{language}}, ezért nem tudja leírni",
-      "unrated": "Ez a modell érti ezt a nyelvet: {{language}}, de még nem mértük, mennyire jól",
+      "unrated": "Ez a modell érti a(z) {{language}} nyelvet, de a pontosságát még nem mérték",
       "speedTitle": "Sebesség: {{speed}}",
       "speedName": {
         "0": "Nagyon lassú",
@@ -263,14 +263,14 @@
         "4": "Nagyon gyors"
       },
       "speedMeaning": {
-        "0": "A szavaid hosszú várakozás után jelennek meg",
-        "1": "A szavaid várakozás után jelennek meg",
-        "2": "A szavaid rövid várakozás után jelennek meg",
-        "3": "A szavaid szinte azonnal megjelennek",
-        "4": "A szavaid azonnal megjelennek"
+        "0": "A szavak hosszú várakozás után jelennek meg",
+        "1": "A szavak várakozás után jelennek meg",
+        "2": "A szavak rövid várakozás után jelennek meg",
+        "3": "A szavak szinte azonnal megjelennek",
+        "4": "A szavak azonnal megjelennek"
       },
       "speedPreview": "{{meaning}}, élő előnézettel beszéd közben",
-      "untimed": "Még nem mértük, milyen gyors"
+      "untimed": "A sebességet még nem mérték"
     },
     "roles": {
       "recommended": "Ajánlott",
@@ -288,7 +288,7 @@
     "missingLanguage": "Hiányzik egy nyelv",
     "allLanguages": "Mind",
     "downloadingLine": "{{percent}}% letöltve ({{total}})",
-    "customLine": "A modellmappádból hozzáadva",
+    "customLine": "A modellmappából hozzáadva",
     "legacyLine": "Régebbi letöltés"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "Nincs modell"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Modellt akkor válthatsz, ha az Előzményekben futó átírás befejeződött."
+    "lockedWhileTranscribing": "A modellek átválthatók, amint az Előzmények befejezték az átírást."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "Billentyűparancs az aktuális felvétel megszakításához."
           },
           "paste_last": {
-            "description": "Újra beilleszti az utolsó diktálást. Dupla koppintáshoz nyomd meg kétszer egymás után a billentyűket",
+            "description": "Újra beilleszti az utolsó diktálást. A billentyűk kétszeri gyors megnyomása dupla koppintásnak számít",
             "name": "Utolsó beillesztésének gyorsbillentyűje"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Automatikus",
         "autoUnavailable": {
           "title": "Az Automatikus mód ki van kapcsolva",
-          "oneLanguage": "A nyelveid közül csak egy működik ezzel a modellel",
+          "oneLanguage": "A beszélt nyelvek közül csak egy működik ezzel a modellel",
           "undetectable": "Nem érhető el ezekkel: {{languages}}",
-          "noMatch": "A nyelveid közül egyik sem működik ezzel a modellel"
+          "noMatch": "A beszélt nyelvek közül egy sem működik ezzel a modellel"
         },
         "detectorMissingTitle": "Az Automatikus módhoz külön letöltés kell",
-        "detectorMissing": "Ez a modell nem tudja megmondani, milyen nyelven beszélsz. Az Automatikus módhoz egy kis nyelvfelismerő kell",
+        "detectorMissing": "Ez a modell nem tudja megállapítani, melyik nyelven beszélnek. Az Automatikus módhoz kis nyelvfelismerő szükséges",
         "stopDetectorDownload": "A nyelvfelismerő letöltésének leállítása"
       },
       "preferredLanguages": {
         "title": "Beszélt nyelveid",
-        "description": "A nyelvek, amelyeken beszélsz. A Ghostwriter ezek alapján ajánl modelleket.",
+        "description": "A diktálás nyelvei. A Ghostwriter ezek alapján ajánl modelleket.",
         "noMatch": "Nincs találat erre: „{{query}}”",
         "weak": "Ezt egyik modell sem ismeri fel még jól: {{languages}}.",
         "unsupported": "A(z) {{model}} nem tudja leírni ezt a nyelvet. Válassz hozzá modellt a Modellek oldalon.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Tartsd nyomva a felvételhez, vagy koppints az indításhoz és a leállításhoz",
-          "push_to_talk": "Addig rögzít, amíg nyomva tartod a billentyűparancsot",
+          "push_to_talk": "Rögzít, amíg a billentyűkombináció nyomva van",
           "toggle": "Koppints a billentyűparancsra a felvétel indításához, és újra a leállításához"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Energiatakarékosság",
-        "description": "Kevesebb háttérmunkát végez, így a diktálás kevesebb töltést használ, a beillesztés lassítása nélkül. Akkumulátoros működéskor az élő előnézet ritkábban frissül, és a mikrofon nem marad nyitva a diktálások között. 20%-os vagy alacsonyabb töltöttségnél, illetve bekapcsolt {{saver}} esetén az élő előnézet leáll, a Lektorálás nem melegszik be előre, és a 15 szónál rövidebb diktálások kihagyják a Lektoráláset. A „Mindig” hálózati tápellátás mellett is energiát takarít meg.",
+        "description": "Kevesebb háttérmunkát végez, így a diktálás kevesebb töltést használ, a beillesztés lassítása nélkül. Akkumulátoron az élő előnézet ritkábban frissül, és a mikrofon nem marad nyitva a diktálások között. 20% vagy az alatti töltésnél, illetve ha a(z) {{saver}} be van kapcsolva, az élő előnézet leáll, a Lektorálás nem melegít be előre, és a 15 szó alatti diktálások kihagyják a Lektorálást. A Mindig akkor is energiát takarít meg, ha a gép töltőn van.",
         "options": {
           "auto": "Automatikus",
           "always": "Mindig",
@@ -450,7 +450,7 @@
       "changeLanguages": "Nyelvek módosítása",
       "sections": {
         "yours": "Ezen a számítógépen",
-        "fits": "A nyelveidhez",
+        "fits": "A beszélt nyelvekhez",
         "untested": "Nem tesztelt"
       },
       "untestedNote": "Nem teszteltük őket a Ghostwriterrel. Lassabbak lehetnek, vagy több hibát véthetnek.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}}% letöltve ({{total}}), utána átvált",
       "loading": "Betöltés…",
       "deleteAsk": "Törlöd ezt: {{name}}? {{size}} szabadul fel.",
-      "deleteAskActive": "Törlöd ezt: {{name}}? A Ghostwriter nem tud átírni, amíg másikat nem választasz.",
+      "deleteAskActive": "Törli a(z) {{name}} modellt? A Ghostwriter nem tud átírni, amíg másik modell nincs kiválasztva.",
       "cancel": "Mégse",
       "deleteModel": "Törlés: {{name}}",
       "cancelDownload": "Letöltés leállítása: {{name}}",
       "retiredNotice": {
         "title": "A régi modellek már nem működnek a Ghostwriterrel",
-        "description": "{{size}} helyet foglalnak a számítógépeden.",
+        "description": "{{size}} helyet foglalnak ezen a számítógépen.",
         "delete": "Modellek törlése",
         "deleteFailed": "Néhány régi modellt nem sikerült törölni. A részleteket a naplóban találod."
       },
@@ -481,7 +481,7 @@
       "inUse": "Használatban",
       "use": "Használat",
       "downloadAction": "Letöltés",
-      "downloadFailed": "A letöltés leállt. Ellenőrizze a kapcsolatot, és próbálja újra.",
+      "downloadFailed": "A letöltés leállt. A kapcsolat ellenőrzése után újra kell próbálni.",
       "retry": "Újra",
       "notRated": "Nem értékelt",
       "deleteAction": "Törlés",
@@ -490,7 +490,7 @@
       "scoresForDescription": "A pontosság és a sebesség az ebben a régióban készült tesztfelvételekből származik, ezért más akcentusoknál eltérhetnek a pontszámok.",
       "addScoreLanguage": "Nyelv hozzáadása",
       "onThisComputer": "Ezen a számítógépen",
-      "recommended": "Ajánlott Önnek",
+      "recommended": "Ajánlott",
       "allModels": "Összes modell",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -512,14 +512,14 @@
       "title": "Hang",
       "microphone": {
         "title": "Mikrofon",
-        "description": "Válaszd ki a használni kívánt mikrofont",
+        "description": "A diktáláshoz használt mikrofon",
         "placeholder": "Mikrofon kiválasztása…",
         "loading": "Betöltés…",
         "input": "Bemenet"
       },
       "channel": {
         "title": "Bemeneti csatorna",
-        "description": "Válaszd ki, melyik bemeneti csatornáról történjen a felvétel. Akkor hasznos, ha a hangkártyádnak több bemenete van.",
+        "description": "A rögzítéshez használt bemeneti csatorna, több bemenetű hangkártyákhoz.",
         "average": "Az összes csatorna átlaga",
         "channel": "{{n}}. csatorna"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Kimeneti eszköz",
-        "description": "Válaszd ki a visszajelző hangokhoz használt hangkimenetet",
+        "description": "A visszajelző hangok hangkimeneti eszköze",
         "placeholder": "Kimeneti eszköz kiválasztása…",
         "loading": "Betöltés…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Megszakítás, ha semmi sem hallatszik",
-          "description": "Ha olyan diktálást állítasz le, amelybe nem beszéltél, azt megszakítja az átírás helyett."
+          "description": "A beszéd nélkül leállított diktálás megszakad, nem kerül átírásra."
         },
         "stopWhenSilent": {
           "label": "Leállítás csendben",
-          "description": "Megszakítja a diktálást, ha a kezdete óta nem mondtál semmit."
+          "description": "Megszakítja a diktálást, ha az indulása óta semmi nem hangzott el."
         },
         "timeout": {
           "label": "Csend időkorlátja",
-          "description": "Mennyi ideig vár arra, hogy megszólalj, mielőtt megszakítja.",
+          "description": "Mennyi ideig vár beszédre a megszakítás előtt.",
           "seconds": "{{seconds}} mp",
           "minutes": "{{minutes}} perc",
           "minutesSeconds": "{{minutes}} perc {{seconds}} mp"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "AirPods mód",
-        "description": "Diktáláskor átteszi az AirPodsot erre a Macre, akkor is, ha az iPhone hangot játszik"
+        "description": "Diktálás közben az AirPodsot erre a Macre helyezi át, akkor is, ha egy iPhone hangot játszik le"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Megnyitás bejelentkezéskor",
-        "description": "A Ghostwriter automatikus indítása, amikor bejelentkezel a számítógépedre."
+        "description": "A Ghostwriter bejelentkezéskor indul."
       },
       "showTrayIcon": {
         "label": "Megjelenítés a menüsorban",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "Az ablak bezárásakor",
-        "description": "A Ghostwriter csak futás közben hallja a billentyűparancsot.",
+        "description": "A Ghostwriter csak futás közben hallja a billentyűkombinációt.",
         "options": {
           "keepRunningMenuBar": "Fusson tovább a menüsorban",
           "keepRunningTray": "Fusson tovább a rendszertálcán",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Válaszd ki, hogyan nézzen ki a Ghost Bar beszéd közben: a(z) „Nincs” elrejti, a(z) „Minimális” kompakt sávot mutat, a(z) „Élő” valós időred mutatja az átiratot (csak streamelésre képes modelleknél). Linuxon a(z) „{none}” ajánlott.",
+          "description": "A Ghost Bar megjelenése diktálás közben: a Nincs elrejti, a Minimális kompakt sávot mutat, az Élő valós időben mutatja az átírást (csak streamelésre képes modellek, a modellválasztóban a Valós idejű jelvénnyel jelölve). Linuxon a Nincs ajánlott.",
           "options": {
             "none": "Nincs",
             "minimal": "Minimális",
@@ -654,11 +654,11 @@
           "none": "Nincs",
           "externalScript": "Külső szkript"
         },
-        "externalScriptPlaceholder": "/path/to/your/script.sh"
+        "externalScriptPlaceholder": "/az/útvonal/script.sh"
       },
       "typingTool": {
         "title": "Gépelőeszköz",
-        "description": "Válaszd ki, melyik linuxos gépelőeszközt használja a Közvetlen beillesztési mód. Az Automatikus felismeri és használja a rendszeredhez legjobban illőt.",
+        "description": "A közvetlen beillesztési módszer által használt Linux gépelőeszköz. Az Automatikus a legjobb elérhetőt észleli és használja.",
         "options": {
           "auto": "Automatikus (ajánlott)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Újrakezdések eltávolítása",
-        "description": "Törli azokat a szavakat, amelyeket megszakítottál és újra kimondtál: „if I didn’t, if I wouldn’t be” így lesz: „if I wouldn’t be”. Csak angolul.",
+        "description": "Elhagyja a félbehagyott és újra elmondott szavakat: “if I didn’t, if I wouldn’t be” helyett “if I wouldn’t be” marad. Csak angolul.",
         "off": "Ki",
         "careful": "Egyértelmű újrakezdések",
         "thorough": "Minden újrakezdés"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "API-formátum",
-          "description": "Az egyéni végpontod által várt kérésformátum.",
+          "description": "Az egyéni végpont által várt kérésformátum.",
           "options": {
             "openai": "OpenAI-kompatibilis (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Modell",
-          "descriptionCustom": "Add meg az egyéni végpontod által várt modellazonosítót.",
+          "descriptionCustom": "Az egyéni végpont által várt modellazonosító.",
           "descriptionDefault": "Válassz a kiválasztott szolgáltató által kínált modellek közül.",
           "placeholderWithOptions": "Modell keresése vagy kiválasztása",
           "placeholderNoOptions": "Írd be a modell nevét",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Add meg a prompt nevét",
         "promptInstructions": "Prompt utasításai",
         "promptInstructionsPlaceholder": "Írd le az átírás után futtatandó utasításokat. Példa: Javítsd a következő szöveg nyelvtanát és érthetőségét: ${output}",
-        "promptTip": "Tipp: a <code>${output}</code> használatával szúrhatod be a promptba az átírt szöveget.",
+        "promptTip": "Tipp: a <code>${output}</code> beszúrja az átírt szöveget a promptba.",
         "updatePrompt": "Prompt frissítése",
         "deletePrompt": "Prompt törlése",
         "createPrompt": "Prompt létrehozása",
         "cancel": "Mégse",
         "selectToEdit": "Válassz ki fent egy promptot a részleteinek megtekintéséhez és szerkesztéséhez.",
-        "createFirst": "Az első utófeldolgozási promptod létrehozásához kattints fent az „Új prompt létrehozása” gombra."
+        "createFirst": "Az Új prompt létrehozása fent létrehozza az első utófeldolgozási promptot."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "A Lektorálás futtatása itt",
         "built_in": "Ez a számítógép",
-        "own_server": "Saját szerver",
+        "own_server": "Saját üzemeltetésű szerver",
         "provider": "Online szolgáltatás"
       },
       "power": {
         "label": "Áramforrás",
-        "description": "A Lektorálás kimarad a másik áramforrásnál, és a diktálás úgy kerül beillesztésre, ahogy elhangzott",
+        "description": "A Lektorálás kimarad a másik áramforrásnál, és a diktálás elhangzott formájában kerül beillesztésre",
         "any": "Bármilyen áramforrás",
         "plugged_in": "Csak töltőre csatlakoztatva",
         "battery": "Csak akkumulátoron"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Lektorálás modellek",
         "note": "A pontosság az egyes modellek kimenetét egy gondos kézi szerkesztéshez hasonlítja, a sebesség pedig azt mutatja, milyen gyorsan szerkeszt egy tipikus diktálást. A pontszámok 10-ből értendők. A zöld 8 vagy több, a narancs 4 és 7,9 között, a piros 4 alatt van.",
-        "downloadFailed": "A letöltés megszakadt. Ellenőrizd a kapcsolatot, és próbáld újra.",
+        "downloadFailed": "A letöltés leállt. A kapcsolat ellenőrzése után újra kell próbálni.",
         "partial": "{{size}}, {{percent}}% letöltve",
         "accuracyTip": "A szavak {{percent}}%-a eltér egy gondos kézi szerkesztéstől",
         "speedTip": "{{seconds}} mp 30 szóhoz"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Szolgáltatás",
         "provider": "Szolgáltatás",
-        "sent": "Minden, amit diktálsz, a Lektorálás miatt a(z) {{name}} szolgáltatásnak lesz elküldve.",
-        "sentCustom": "Minden, amit diktálsz, a Lektorálás miatt a fenti címre lesz elküldve.",
-        "keyPlaceholder": "Illeszd be a kulcsot"
+        "sent": "Minden diktálás a(z) {{name}} szolgáltatásnak kerül elküldésre Lektorálásra.",
+        "sentCustom": "Minden diktálás a fenti címre kerül elküldésre Lektorálásra.",
+        "keyPlaceholder": "API-kulcs"
       },
       "server": {
         "title": "Szerver",
         "keyPlaceholder": "Nem kötelező",
-        "sent": "Minden, amit diktálsz, a Lektorálás miatt erre a szerverre lesz elküldve.",
+        "sent": "Minden diktálás erre a szerverre kerül elküldésre Lektorálásra.",
         "fallback": "Ha nem válaszol, egy letöltött beépített modell veszi át, amíg vissza nem tér. A Ghostwriter percenként ellenőrzi."
       },
       "address": "Cím",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Új utasítások",
         "name": "Név",
         "text": "Utasítások",
-        "textPlaceholder": "Mondd meg a Lektorálásnek, hogyan szerkessze a diktálásodat",
-        "tip": "Írd ide: ${output}, ahová a diktálásnak kerülnie kell.",
-        "builtInPlaceholder": "A beépített utasításokat használja, amíg nem írsz sajátot",
+        "textPlaceholder": "Utasítások arról, hogyan szerkeszti a lektor a diktálást",
+        "tip": "A ${output} jelöli, hová kerül a diktálás",
+        "builtInPlaceholder": "A beépített utasítások érvényesek, amíg egyéniek nincsenek megírva",
         "useBuiltIn": "Beépített használata",
         "save": "Mentés",
         "deleteAsk": "Törlöd ezt: {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "Még nincs diktálás.",
       "copyToClipboard": "Átirat másolása a vágólapra",
       "copyError": "Az átirat vágólapra másolása sikertelen.",
-      "save": "Csillagozza, hogy megmaradjon, amíg nem törli",
-      "unsave": "Csillagozva, ezért megmarad, amíg nem törli. Kattintson a csillag eltávolításához.",
+      "save": "Csillaggal megjelölve törlésig megmarad",
+      "unsave": "Csillaggal jelölve, így törlésig megmarad. Kattintás a csillag eltávolításához.",
       "delete": "Bejegyzés törlése",
       "deleteError": "A bejegyzés törlése sikertelen. Próbáld újra.",
       "retranscribe": "Átírás újra",
@@ -937,13 +937,13 @@
         "description": "A felvételek titkosítva vannak a lemezen, és eltávolításkor véglegesen törlődnek. Kikapcsolva törlődnek (a csillagozottak megmaradnak), és a hang csak a memóriában marad.",
         "off": "Ki (a hang soha nem kerül mentésre)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "A Dictionary cserélte. Visszavonás a Dictionary oldalon",
+      "fixedNoteBefore": "A pontozott szavakat a Dictionary cserélte. Visszavonás a következő oldalon: ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Diktálások keresése",
       "noMatches": "Nincs „{{query}}” kifejezésre illő diktálás",
-      "recordingsDescription": "A mappa, ahová a diktálások felvételei kerülnek",
+      "recordingsDescription": "A mappa, ahová a diktálási felvételek mentésre kerülnek",
       "showRecordingsLabel": "Felvételek megjelenítése a Finderben"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "A diktálások törlésig megmaradnak.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Frissítések keresése",
-        "description": "Az Automatikus a Ghostwriter megnyitásakor és néhány óránként keres. A Kézi csak akkor keres, ha a(z) „Frissítések keresése” gombra kattintasz. A Soha kikapcsolja a frissítések keresését.",
+        "description": "Új verziókat keres a Ghostwriter megnyitásakor és néhány óránként, csak kérésre (kézi), vagy egyáltalán nem (soha).",
         "automatic": "Automatikus",
         "manual": "Kézi",
         "never": "Soha",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Első indítás futtatása",
-        "description": "Az első indítás végigjárása élesben, az elejétől: engedélyeket kér, modelleket tölt le és menti a választásaidat",
+        "description": "Valóban lefuttatja a bevezetést az elejétől: engedélyeket kér, modelleket tölt le és menti a választásokat",
         "button": "Futtatás"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Szójavítási küszöb",
-        "description": "Mennyire kell hasonlítania egy hallott szónak az egyik szavadra, mielőtt lecseréli. Az alacsonyabb szigorúbb."
+        "description": "Mennyire kell egy hallott szónak hasonlítania egy Dictionary-szóra a csere előtt. Alacsonyabb érték szigorúbb."
       },
       "historyRetention": {
         "title": "Diktálások megőrzése",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Média szüneteltetése felvétel közben",
-        "description": "Szünetelteti a zenét és a videókat, amikor elkezdesz diktálni, és újraindítja őket, amikor befejezed"
+        "description": "Szünetelteti a zenét és a videókat a diktálás kezdetekor, és folytatja őket a végén"
       },
       "appendTrailingSpace": {
         "label": "Szóköz minden diktálás után",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Billentyűzetkezelés",
-        "description": "Hogyan figyeli a Ghostwriter a gyorsbillentyűt",
+        "description": "Módosítandó, ha a billentyűkombináció nem reagál",
         "bindingsReset": "A billentyűparancsok nem voltak kompatibilisek, ezért visszaálltak az alapértelmezettekre",
         "options": {
           "tauri": "Rendszer-billentyűparancs",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Extra felvételi puffer",
-        "description": "Az elengedés után még rövid ideig rögzít, hogy az utolsó szó ne vágódjon le"
+        "description": "A billentyűkombináció felengedése után rövid ideig tovább rögzít, hogy az utolsó szó ne vágódjon le"
       },
       "languageDetectionWindow": {
         "title": "Nyelvfelismerési időablak",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Billentyűzet-diagnosztika",
-        "description": "10 másodpercig ellenőrzi, hogy a billentyűzet-események eljutnak-e a Ghostwriterhez. Csak az események száma kerül rögzítésre, soha nem az, hogy mely billentyűket nyomod meg.",
+        "description": "10 másodpercig ellenőrzi, hogy a billentyűesemények eljutnak-e a Ghostwriterhez. Csak az események száma kerül rögzítésre, a lenyomott billentyűk soha.",
         "run": "Teszt futtatása",
-        "running": "Figyelés… nyomd meg néhányszor a billentyűparancsodat (pl. Option+Space)",
+        "running": "Figyel… a billentyűkombináció néhányszor megnyomandó (pl. Option+Space)",
         "secureInputLabel": "Biztonságos bevitel",
         "enabled": "bekapcsolva",
         "disabled": "kikapcsolva",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "A Biztonságos bevitel blokkolja a billentyűeseményeket, a billentyűparancsok nem működhetnek, amíg ez meg nem oldódik.",
         "verdictSuspicious": "Módosítóesemények érkeztek, de billentyűesemények nem: valami elnyeli a billentyűket, bár a Biztonságos bevitel kikapcsoltnak jelzi magát. Jelezd ezt a GitHubon.",
         "verdictOk": "A billentyűesemények rendesen eljutnak a Ghostwriterhez.",
-        "verdictNoEvents": "Nem érkezett esemény. Nyomtál meg billentyűket a teszt alatt?",
+        "verdictNoEvents": "Nem érkezett esemény. A teszt alatt egyetlen billentyűlenyomás sem jutott el a Ghostwriterhez.",
         "failed": "A diagnosztika sikertelen: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Mint Horváth",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Egyéni szavak",
       "filter": "Filter words",
       "newFolder": "Új mappa",
       "folderNameLabel": "Mappa neve",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Lecseréli a hallottat egy Dictionary-szóra, ha a beszédmodell nem volt biztos",
       "namesByContext": "Nevek a szövegkörnyezet alapján",
-      "namesByContextHint": "Ha az egyik neved hétköznapi szónak hangzik, például Will és will, a körülötte lévő szavak döntik el, melyik kerül leírásra",
+      "namesByContextHint": "Ha egy Dictionary-beli név hétköznapi szóhoz hasonlít, mint a Will és a will, a környező szavak döntik el, melyik kerül leírásra",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Ha bizonytalan",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Tanuljon a javításaimból",
-      "learnEditsHint": "Ha egy szót kétszer ugyanúgy javítasz a Ghost Barban, a Ghostwriter felajánlja, hogy add hozzá a szótáradhoz.",
+      "learnEditsHint": "Ha egy szót kétszer ugyanúgy javítanak a Ghost Baron, a Ghostwriter felajánlja a Dictionaryhez adását.",
       "suggestedTitle": "Javaslatok a javításaidból",
-      "suggestedHint": "Ezeket kétszer ugyanúgy javítottad a Ghost Barban. Semmi sem változik, amíg hozzá nem adsz egyet.",
+      "suggestedHint": "Ezeket kétszer ugyanúgy javították a Ghost Baron. Semmi nem változik, amíg egy hozzá nincs adva.",
       "suggestedClash": "Egy másik bejegyzés már elkapja a(z) {{heard}} kifejezést, így a(z) {{word}} nem lett hozzáadva.",
       "dismiss": "Elvetés",
       "onlyWithLabel": "Csak ezzel",
       "onlyWithPlaceholder": "Például Rover",
       "onlyWith": ", csak “{{words}}” mellett",
-      "clashTitle": "Melyik szóra gondoltál?",
+      "clashTitle": "Melyik szó volt a szándék?",
       "clashHint": "A Ghostwriter megtanult egy szót egy olyan kifejezéshez, amelyet egy másik bejegyzés már elkap. Válaszd ki, melyiket tartsd meg.",
       "clashChoice": "{{current}} vagy {{word}}?",
       "keepWord": "{{word}} megtartása",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Visszaállítja az eredeti szavakat, és leállítja ezt a cserét",
+      "recentNote": "A Undo visszaállítja az eredeti szavakat, és megakadályozza a csere ismétlődését.",
       "numbers": {
         "title": "Számok",
         "enabled": "Számok írása számjegyekkel",
@@ -1326,7 +1326,7 @@
         "spellTen": "Tíz",
         "spellHundred": "Száz",
         "numberStyle": "Számstílus",
-        "numberStyleHint": "Hogyan íródnak az ezresek és a tizedesek. A „Nyelv követése” a diktálás nyelvének szokásos stílusát használja.",
+        "numberStyleHint": "Hogyan íródnak az ezresek és a tizedesek. A Nyelv követése a diktálás nyelvének szokásos stílusát használja.",
         "styleLanguage": "Nyelv követése",
         "off": "Ki",
         "largeNumbers": "Nagy számok",
@@ -1360,7 +1360,7 @@
         "edit": "{{name}} szerkesztése",
         "delete": "Törlés",
         "save": "Mentés",
-        "note": "A minták a lista sorrendjéred futnak, a Szótárad után, és bármely nyelven működnek.",
+        "note": "A minták a lista sorrendjében futnak, a Dictionary után, és bármely nyelven működnek.",
         "nameLabel": "Név",
         "namePlaceholder": "E-mail-cím",
         "nameTaken": "Másik minta már ezt a nevet viseli.",
@@ -1402,7 +1402,7 @@
         "say": "Írásjelek kimondása",
         "sayHint": "Mondd, hogy „comma”, „period”, „question mark” vagy „new line”, vagy tedd a „quote” és „unquote” szavakat a szavak köré, és a jel beíródik. Egy olyan szó után, mint az „a” vagy a „the”, szó marad, így az „add a comma” érintetlen marad.",
         "quote": "Idézőjel a mások szavaihoz",
-        "quoteHint": "Idézőjelbe teszi azokat a szavakat, amelyeket valakitől átvesz, például: and say, “Hey, can I have some money?”",
+        "quoteHint": "Idézőjelek közé teszi az idézett beszédet, például: and say, “Hey, can I have some money?”",
         "remove": "Eltávolítás",
         "lineBreak": "Sortörés",
         "spacingBefore": "Az előző szóhoz tapad",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Rákérdezés Bizonytalanság Esetén",
       "askToggle": "Rákérdezés Bizonytalanság Esetén",
-      "askToggleHint": "Ha a Ghostwriter nem biztos egy szóban, és egy második ellenőrzés egyetért vele, visszatartja a beillesztést, és megkérdezi tőled. A válaszaid tanítják, és ha már ismer egy szót, nem kérdez többet.",
+      "askToggleHint": "Ha a Ghostwriter bizonytalan egy szóban, és egy második ellenőrzés egyetért, visszatartja a beillesztést és rákérdez. Minden válasz tanítja, és ha egy szót már ismer, nem kérdez többet.",
       "askHowOften": "Milyen Gyakran",
       "askHowOftenHint": "A Több több szónál kérdez. A Kevesebb csak akkor kérdez, ha elég bizonytalan. Új vagy megváltozott mikrofonoknál többet kérdez, amíg a Ghostwriter meg nem ismeri őket.",
       "askLess": "Kevesebb",
       "askBalanced": "Kiegyensúlyozott",
       "askMore": "Több",
       "askAnswerTime": "Válaszidő",
-      "askAnswerTimeHint": "Mennyi ideig vár a kártya, mielőtt megtartja a hallottat",
+      "askAnswerTimeHint": "Meddig vár a kártya válaszra, mielőtt megtartja a hallottat",
       "askCardPosition": "Kártya helye",
-      "askCardPositionHint": "Húzd a kártyát az áthelyezéshez. Ott marad, ahol elengeded.",
+      "askCardPositionHint": "A kártya húzással mozgatható. Ott marad, ahová elengedik.",
       "askPositionMiddle": "Középen",
       "askPositionPill": "A Ghost Bar mellett",
       "askPositionLeft": "Utolsó hely",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 perc",
       "learnedStageAsk": "Még rákérdez",
       "learnedStageSuggest": "Először ezt javasolja",
-      "learnedStageAuto": "Kijavítja helyetted",
+      "learnedStageAuto": "Automatikusan javítja",
       "learnedChosen": "Választva: {{count}}",
       "learnedRejected": "Elutasítva: {{count}}",
       "learnedMics": "Hallva itt: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Ütközik a(z) “{{other}}” szóval, amely már szó a Dictionaryben",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Kézzel hozzáadva, {{date}}",
+      "originEdits": "Szerkesztésekből tanulva, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Szótár szakaszai",
@@ -1487,7 +1487,7 @@
       "listening": "Hallgatás",
       "instantStart": {
         "label": "Azonnali indítás",
-        "description": "A mikrofon végig készenlétben marad, így az első szó soha nem vágódik le. Kicsit több energiát használ."
+        "description": "A mikrofon készenlétben marad, így az első szó soha nem vágódik le. Valamivel több energiát használ."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Előkészítés…",
     "checkForUpdates": "Frissítések keresése",
     "portableUpdateTitle": "Kézi frissítés szükséges",
-    "portableUpdateMessage": "A hordozható telepítések nem frissíthetők automatikusan. Töltsd le lent a rendszeredhez való telepítőt, futtasd, és telepítsd ugyanabba a mappába: a Data/ mappa (beállítások, modellek, felvételek) a helyén marad.",
+    "portableUpdateMessage": "A hordozható telepítések nem frissíthetők automatikusan. Az alábbi telepítőt le kell tölteni ehhez a rendszerhez, el kell indítani, és ugyanabba a mappába kell telepíteni. A Data/ mappa (beállítások, modellek, felvételek) a helyén marad.",
     "portableUpdateButton": "Telepítő letöltése",
-    "portableUpdateBrowseMessage": "A hordozható telepítések nem frissíthetők automatikusan. Töltsd le a rendszeredhez való legújabb verziót a GitHub Releases oldalról, és telepítsd ugyanabba a mappába: a Data/ mappa (beállítások, modellek, felvételek) a helyén marad.",
+    "portableUpdateBrowseMessage": "A hordozható telepítések nem frissíthetők automatikusan. A legújabb verziót le kell tölteni ehhez a rendszerhez a GitHub Releases oldalról, és ugyanabba a mappába kell telepíteni. A Data/ mappa (beállítások, modellek, felvételek) a helyén marad.",
     "portableUpdateBrowseButton": "GitHub Releases megnyitása"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Hiba a mappa betöltésekor: {{error}}",
     "micPermissionDeniedTitle": "A mikrofonhozzáférés megtagadva",
     "micPermissionDenied": {
-      "generic": "Az operációs rendszer megtagadta a mikrofonhozzáférést. Add meg a mikrofonengedélyt a rendszerbeállításokban.",
+      "generic": "A mikrofonhozzáférést az operációs rendszer megtagadta. A mikrofonengedélyt a rendszerbeállításokban kell megadni.",
       "windows": "Kapcsold be a mikrofonhozzáférést itt: Beállítások → Adatvédelem és biztonság → Mikrofon (az asztali alkalmazások hozzáférését is beleértve).",
       "macos": "Add meg a mikrofonhozzáférést itt: Rendszerbeállítások → Adatvédelem és biztonság → Mikrofon.",
-      "linux": "Add meg a mikrofonhozzáférést a rendszer hang- vagy adatvédelmi beállításaiban."
+      "linux": "A mikrofonhozzáférést a rendszer hang- vagy adatvédelmi beállításaiban kell megadni."
     },
     "noInputDeviceTitle": "Nem található mikrofon",
     "noInputDevice": "Nem található hangbemeneti eszköz. Csatlakoztass mikrofont vagy headsetet, és próbáld újra.",
     "microphoneSilentTitle": "A mikrofon néma",
-    "microphoneSilent": "A mikrofonod csak csendet küldött. Ellenőrizd, hogy nincs-e némítva, vagy válassz másik mikrofont a Beállításokban.",
+    "microphoneSilent": "A mikrofon csak csendet küldött. Ellenőrizni kell, hogy nincs-e elnémítva, vagy másik mikrofont kell választani a Beállításokban.",
     "recordingFailedTitle": "A felvétel indítása sikertelen",
     "modelLoadFailed": "A Ghostwriter nem tudta betölteni ezt a modellt. Próbáld újra, vagy válassz másikat.",
     "modelLoadFailedTitle": "A modell betöltése sikertelen",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "A szöveg beillesztése sikertelen",
     "pasteFailed": "A szöveget nem sikerült beilleszteni az aktív alkalmazásba.",
     "pasteBlockedElevatedTitle": "Rendszergazdai alkalmazásba nem lehet beilleszteni",
-    "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Ghostwriter nem tud beilleszteni bele. Az átiratot az Előzményekből másolhatod ki.",
+    "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Ghostwriter nem tud beilleszteni. A diktálás az Előzményekből másolható.",
     "postProcessFailedTitle": "Beillesztve Lektorálás nélkül",
     "postProcessFailed": "A Lektorálás nem készült el időred vagy hibázott, ezért az átirat úgy lett beillesztve, ahogy elhangzott.",
     "filePostProcessFailedTitle": "Átírva Lektorálás nélkül",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Téma",
-    "description": "Válaszd ki, hogy a Ghostwriter kövesse a rendszer témáját, vagy maradjon világos vagy sötét",
+    "description": "Azt határozza meg, hogy a Ghostwriter a rendszertémát követi, vagy világos vagy sötét marad",
     "options": {
       "system": "Rendszer",
       "light": "Világos",
@@ -1616,7 +1616,7 @@
     "hide": "Token elrejtése",
     "valid": "Csatlakozva: {{name}}",
     "failed": "A token nem fogadható el: {{reason}}",
-    "required": "Adja meg és tesztelje a Hugging Face-tokent a modell letöltéséhez",
+    "required": "Modell letöltéséhez Hugging Face-token megadása és tesztelése szükséges",
     "connect": "Hugging Face csatlakoztatása",
     "getFull": "Token igénylése: huggingface.co",
     "connectedAs": "Hugging Face csatlakoztatva mint {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Cím",
     "titlePlaceholder": "Rövid összefoglaló",
     "descriptionLabel": "Mi történt?",
-    "descriptionPlaceholder": "Mit csináltál, és mi ment félre?",
+    "descriptionPlaceholder": "Elvégzett lépések, és mi ment félre",
     "includeDiagnostics": "Névtelen diagnosztika csatolása",
     "seeIncluded": "A csatolt adatok megtekintése",
-    "privacy": "Semmi sem kerül elküldésre, amíg el nem küldöd a GitHubon. A diagnosztika soha nem tartalmazza, amit diktáltál.",
+    "privacy": "Semmi sem kerül elküldésre, amíg a GitHubon be nincs nyújtva. A diagnosztika soha nem tartalmaz diktált szöveget.",
     "continue": "Folytatás a GitHubon",
     "loading": "Betöltés",
     "unavailable": "A diagnosztika nem érhető el."
   },
   "unsure": {
-    "dialogLabel": "Melyik szóra gondoltál?",
-    "youSaid": "Ezt mondtad",
-    "didYouMean": "Erre gondoltál",
+    "dialogLabel": "Melyik szó volt a szándék?",
+    "youSaid": "Hallott",
+    "didYouMean": "Javaslatok",
     "replay": "Meghallgatás újra",
     "playing": "Lejátszás",
     "close": "Bezárás",
     "usual": "Szokásos",
-    "placeholder": "Vagy írd be, mit mondtál",
+    "placeholder": "Vagy a helyes szó beírása",
     "keep": "„{{heard}}” megtartása",
     "hearIt": "Meghallgatás",
     "use": "Használat",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Feltételek elfogadása a Hugging Face-en",
     "checkAgain": "Ellenőrzés újra",
     "status": {
-      "not_found": "A Hugging Face nem találja ezt a modellt, vagy a tokened nem látja.",
+      "not_found": "A Hugging Face nem találja ezt a modellt, vagy a token nem látja.",
       "needs_token": "Ehhez a modellhez Hugging Face-token kell. Adj meg egyet lent.",
-      "needs_terms_accepted": "Ez a modell előbb a feltételei elfogadását kéri. Fogadd el őket a Hugging Face-en a tokenedhez tartozó fiókkal, majd ellenőrizd újra.",
+      "needs_terms_accepted": "Ez a modell először a feltételei elfogadását kéri. Ezeket a Hugging Face-en kell elfogadni a tokenhez tartozó fiókkal, majd újra ellenőrizni.",
       "access_pending": "A modell elérését a tulajdonosa hagyja jóvá. Kérd a Hugging Face-en, és ellenőrizd újra, ha megkaptad.",
       "no_models": "Ebben az adattárban nincs a Ghostwriter által használható modellfájl."
     },
     "error": {
       "invalid_link": "Ez nem Hugging Face-hivatkozás. Illessz be adattár- vagy fájlhivatkozást, vagy tulajdonos/név párost.",
       "unsupported_host": "Csak a huggingface.co-ra mutató hivatkozások működnek.",
-      "network": "A Hugging Face nem érhető el. Ellenőrizd a kapcsolatot.",
+      "network": "A Hugging Face nem érhető el. A kapcsolat ellenőrzése szükséges.",
       "timeout": "A Hugging Face nem válaszolt időred.",
       "bad_response": "A Hugging Face váratlan választ küldött.",
       "not_accessible": "Ez a modell még nem tölthető le. Token vagy elfogadott feltételek kellenek hozzá.",

@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Stöds inte officiellt",
     "migration": {
-      "title": "Dina modeller behöver uppdateras",
+      "title": "Modellerna behöver uppdateras",
       "description": "Ghostwriter använder nu en nyare typ av modell. Ladda ner den nya versionen för att fortsätta transkribera. Gamla versioner kommer att tas bort.",
       "replaces": "Ersätter {{name}}",
       "oldFormat": "Gammalt format",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Så att Ghostwriter kan höra dig. Ljudet omvandlas till text på den här datorn och laddas aldrig upp."
+        "why": "Gör att Ghostwriter kan höra tal. Ljudet omvandlas till text på den här datorn och laddas aldrig upp."
       },
       "accessibility": {
         "name": "Hjälpmedel",
-        "why": "Så att din genväg fungerar i alla appar och Ghostwriter kan skriva texten där markören står."
+        "why": "Gör att kortkommandot fungerar i alla appar och att Ghostwriter kan skriva text vid markören."
       },
       "errors": {
         "checkFailed": "Misslyckades med att kontrollera behörigheter. Försök igen.",
         "requestFailed": "Misslyckades med att begära behörighet. Försök igen."
       },
-      "titleMac": "Två behörigheter, sedan är du klar",
-      "titleWindows": "En behörighet, sedan är du klar",
+      "titleMac": "Två behörigheter krävs",
+      "titleWindows": "En behörighet krävs",
       "subtitleMac": "macOS frågar innan en app får lyssna eller skriva.",
       "subtitleWindows": "Windows frågar innan en app får lyssna.",
       "allow": "Tillåt",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Slå på mikrofonåtkomst i Inställningar i Windows och kom sedan tillbaka hit.",
       "hintBoth": "Tillåt båda för att fortsätta",
       "hintMicrophone": "Tillåt mikrofonen för att fortsätta",
-      "welcomeBack": "Välkommen tillbaka. Vi fortsätter där du slutade.",
-      "relaunch": "Svarar inte genvägen efter detta? <relaunch>Starta om Ghostwriter</relaunch> så hamnar du direkt här igen."
+      "welcomeBack": "Välkommen tillbaka. Installationen fortsätter där den avbröts.",
+      "relaunch": "Svarar inte kortkommandot efter detta? <relaunch>Starta om Ghostwriter</relaunch> för att återgå till det här steget."
     },
     "shell": {
       "back": "Tillbaka",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Tala i stället för att skriva, i vilken app som helst",
-      "subtitle": "Välj språken du kommer att diktera på",
+      "subtitle": "Välj diktatspråk",
       "languagesLabel": "Språk",
       "noMatch": "Inget språk matchar ”{{query}}”. Ghostwriters modeller täcker cirka 100 språk, fler finns i inställningarna.",
       "appLanguage": "Appspråk",
       "menusIn": "Menyer på <b>{{language}}</b>",
       "chinese": {
-        "question": "Du talar {{languages}}. Vilka tecken ska Ghostwriter skriva?",
+        "question": "{{languages}} valda. Vilka tecken ska Ghostwriter skriva?",
         "label": "Kinesiska tecken",
         "zh-Hans": "Förenklad",
         "zh-Hant": "Taiwan",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Välj en talmodell",
-      "subtitle": "Talmodellen omvandlar ditt tal till text, direkt på den här datorn",
+      "subtitle": "Talmodellen omvandlar tal till text på den här datorn",
       "label": "Talmodell",
       "lines": {
-        "recommended": "Bästa balansen mellan hastighet och noggrannhet för dina språk",
+        "recommended": "Bästa balansen mellan hastighet och noggrannhet för de valda språken",
         "faster": "Snabbare, med några fler fel",
         "accurate": "Minst fel, men långsammare"
       },
       "shorts": {
-        "recommended": "Bäst balans för dig",
+        "recommended": "Bästa balans",
         "faster": "Snabbare, några fler fel",
         "accurate": "Minst fel, men långsammare"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Ladda ner {{size}} i stället",
       "pauses": "{{name}} pausas vid {{percent}} %",
       "resumeLater": "Välj den igen för att fortsätta där den slutade",
-      "hint": "Laddas ner medan du slutför installationen"
+      "hint": "Laddas ned medan installationen fortsätter"
     },
     "demo": {
       "title": "Tala i vilken app som helst, med en enda genväg",
-      "hold": "<0>Klicka där du vill skriva.</0> <1>Håll in genvägen och tala.</1> <2>Släpp, så dyker orden upp.</2>",
-      "tap": "<0>Klicka där du vill skriva.</0> <1>Tryck på genvägen och tala.</1> <2>Tryck igen, så dyker orden upp.</2>",
+      "hold": "<0>Klicka där texten ska hamna.</0> <1>Håll ned kortkommandot och tala.</1> <2>Släpp, så visas orden.</2>",
+      "tap": "<0>Klicka där texten ska hamna.</0> <1>Tryck på kortkommandot och tala.</1> <2>Tryck igen, så visas orden.</2>",
       "apps": {
         "messages": "Meddelanden",
         "notes": "Anteckningar"
@@ -181,45 +181,45 @@
       "noteTitle": "Helgplaner",
       "screenLabel": "En bärbar dator: någon klickar i en app, trycker på genvägen och talar, och orden dyker upp där hen klickade.",
       "change": "Ändra",
-      "yourShortcut": "Din genväg är",
+      "yourShortcut": "Kortkommando",
       "pressKeys": "Tryck de nya tangenterna",
       "addKey": "Lägg nu till en tangent",
       "cancel": "Avbryt",
-      "tryIt": "Prova själv"
+      "tryIt": "Prova"
     },
     "try": {
       "title": "Testa nu!",
-      "subtitle": "Ghostwriter finns i hörnet och guidar dig",
+      "subtitle": "Guiden i hörnet går igenom varje steg",
       "noteLabel": "Anteckning",
       "placeholder": "Ny anteckning",
       "hold": "Håll in <keys/> och tala.",
       "tapNext": "Tryck nu på <keys/> en gång och tala sedan.",
-      "letGo": "Släpp <keys/> när du är klar.",
-      "tapAgain": "Tryck på <keys/> igen när du är klar.",
+      "letGo": "Släpp <keys/> för att avsluta.",
+      "tapAgain": "Tryck på <keys/> igen för att avsluta.",
       "watch": "Titta på anteckningen.",
-      "changeKeys": "Ändra din genväg, {{keys}}",
+      "changeKeys": "Ändra kortkommando, {{keys}}",
       "doneHold": "Femman! Så fungerar det att hålla in.",
       "doneHoldNext": "Nu till det handsfree-sättet.",
       "doneTap": "Klappa till! Så fungerar det att trycka.",
-      "doneTapNext": "Prova nu att hålla in dem medan du talar.",
-      "giveFive": "Du klarade det! Ge mig en femma",
+      "doneTapNext": "Håll sedan ned dem under tiden tal pågår.",
+      "giveFive": "Diktering fungerar",
       "highFive": "Femman",
       "slowLine": "{{name}} tog {{wait}} på den här datorn. <faster>Prova en snabbare modell</faster>",
       "nothingTyped": "Hmm, ingenting dök upp.",
       "nothingTypedSub": "Klicka i anteckningen först och försök sedan igen.",
-      "silent": "Jag hörde ingenting.",
+      "silent": "Inget hördes.",
       "silentSub": "Inget ljud kom från den här mikrofonen. Prova en annan:",
-      "noWords": "Jag uppfattade inga ord.",
+      "noWords": "Inga ord kändes igen.",
       "noWordsSub": "Försök igen och säg en hel mening.",
       "finish": "Slutför",
       "skip": "Hoppa över",
       "seconds": "{{value}} s"
     },
     "done": {
-      "title": "Nu är allt klart",
-      "subMac": "Ghostwriter finns nu i menyraden. Håll in eller tryck på <keys/> i valfri app för att tala.",
-      "subTray": "Ghostwriter finns nu i systemfältet. Håll in eller tryck på <keys/> i valfri app för att tala.",
-      "hint": "Du kan ändra detta senare i Inställningar",
+      "title": "Installationen är klar",
+      "subMac": "Ghostwriter finns i menyraden. Håll ned eller tryck på <keys/> i valfri app för att diktera.",
+      "subTray": "Ghostwriter finns i systemfältet. Håll ned eller tryck på <keys/> i valfri app för att diktera.",
+      "hint": "Detta kan ändras senare i Inställningar",
       "highFiveLabel": "Femman",
       "finish": "Klar",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Liveförhandsvisning",
-      "previewTitle": "Visar dina ord i Ghost Bar medan du talar och skriver dem när du slutar",
+      "previewTitle": "Visar ord i Ghost Bar medan tal pågår och skriver ut dem i slutet",
       "translate": "Översätter",
-      "translateTitle": "Kan göra om det du säger till engelsk text. Slå på det i inställningarna"
+      "translateTitle": "Kan omvandla tal till engelsk text. Aktiveras i inställningarna"
     },
     "rubric": {
       "gradeTitle": "Noggrannhet för {{language}}: {{grade}}",
       "accuracyTitle": "Noggrannhet för {{language}}",
-      "overallTitle": "Noggrannhet för dina språk: {{grade}}",
-      "overall": "Noggrannhet för dina språk",
+      "overallTitle": "Noggrannhet för de valda språken: {{grade}}",
+      "overall": "Noggrannhet för valda språk",
       "meaning": {
-        "A": "Mycket få fel: dina ord blir oftast som du sa dem",
+        "A": "Mycket få fel: orden blir oftast som de sades",
         "B": "Vissa fel: räkna med att rätta ett ord här och där",
         "C": "Ofta fel: vissa detaljer kan gå förlorade",
         "D": "Många fel: räkna med att kontrollera och rätta det som skrivs",
-        "F": "Ofta oklart: mycket av det du säger kan bli fel"
+        "F": "Ofta oklart: stora delar av talet kan bli fel"
       },
       "unsupported": "Den här modellen förstår inte {{language}}, så den kan inte skriva det",
-      "unrated": "Den här modellen förstår {{language}}, men vi har inte mätt hur bra ännu",
+      "unrated": "Den här modellen förstår {{language}}, men dess noggrannhet har inte mätts ännu",
       "speedTitle": "Hastighet: {{speed}}",
       "speedName": {
         "0": "Mycket långsam",
@@ -263,14 +263,14 @@
         "4": "Mycket snabb"
       },
       "speedMeaning": {
-        "0": "Dina ord dyker upp efter lång väntan",
-        "1": "Dina ord dyker upp efter en väntan",
-        "2": "Dina ord dyker upp efter en kort väntan",
-        "3": "Dina ord dyker upp nästan direkt",
-        "4": "Dina ord dyker upp direkt"
+        "0": "Orden visas efter lång väntan",
+        "1": "Orden visas efter väntan",
+        "2": "Orden visas efter kort väntan",
+        "3": "Orden visas nästan direkt",
+        "4": "Orden visas direkt"
       },
-      "speedPreview": "{{meaning}}, med liveförhandsvisning medan du talar",
-      "untimed": "Vi har inte mätt hur snabb den är ännu"
+      "speedPreview": "{{meaning}}, med liveförhandsvisning medan tal pågår",
+      "untimed": "Hastigheten har inte mätts ännu"
     },
     "roles": {
       "recommended": "Rekommenderad",
@@ -288,7 +288,7 @@
     "missingLanguage": "Saknar ett språk",
     "allLanguages": "Alla",
     "downloadingLine": "Laddar ner {{percent}} % av {{total}}",
-    "customLine": "Tillagd från din modellmapp",
+    "customLine": "Tillagd från modellmappen",
     "legacyLine": "En äldre nedladdning"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "Ingen modell"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Du kan byta modell när transkriberingen i Historik är klar."
+    "lockedWhileTranscribing": "Modeller kan bytas när Historik har transkriberat klart."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "Kortkommandot för att avbryta den aktuella inspelningen."
           },
           "paste_last": {
-            "description": "Klistrar in din senaste diktering igen. Tryck på tangenterna två gånger i rad för ett dubbeltryck",
+            "description": "Klistrar in den senaste dikteringen igen. Två tryck på tangenterna i rad ger ett dubbeltryck",
             "name": "Genväg för att klistra in senaste"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Automatiskt",
         "autoUnavailable": {
           "title": "Automatiskt är avstängt",
-          "oneLanguage": "Bara ett av dina språk fungerar med den här modellen",
+          "oneLanguage": "Bara ett av de talade språken fungerar med den här modellen",
           "undetectable": "Inte tillgängligt med {{languages}}",
-          "noMatch": "Inget av dina språk fungerar med den här modellen"
+          "noMatch": "Inget av de talade språken fungerar med den här modellen"
         },
         "detectorMissingTitle": "Automatiskt kräver en separat nedladdning",
-        "detectorMissing": "Den här modellen kan inte avgöra vilket språk du talar. Automatiskt behöver en liten språkidentifiering som tar reda på det",
+        "detectorMissing": "Den här modellen kan inte avgöra vilket språk som talas. Auto behöver en liten språkdetektor för att avgöra det",
         "stopDetectorDownload": "Stoppa nedladdningen av språkidentifieringen"
       },
       "preferredLanguages": {
         "title": "Språk du talar",
-        "description": "Språken du talar. Ghostwriter använder dem för att rekommendera modeller.",
+        "description": "Diktatspråken. Ghostwriter använder dem för att rekommendera modeller.",
         "noMatch": "Inget språk matchar ”{{query}}”",
         "weak": "Ingen modell känner igen {{languages}} bra ännu.",
         "unsupported": "{{model}} kan inte transkribera det här språket. Välj en modell för det på sidan Modeller.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Håll nere för att spela in eller tryck kort för att växla",
-          "push_to_talk": "Spelar in så länge du håller genvägen nedtryckt",
+          "push_to_talk": "Spelar in medan kortkommandot hålls ned",
           "toggle": "Tryck på genvägen för att starta inspelningen, tryck igen för att stoppa"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Ström",
         "title": "Strömsparande",
-        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström, utan att göra inklistringen långsammare. På batteri uppdateras liveförhandsgranskningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, stoppas liveförhandsgranskningen, Korrektur värms inte upp i förväg och dikteringar under 15 ord hoppar över Korrektur. Alltid sparar ström även när datorn är ansluten till elnätet.",
+        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström, utan att göra inklistringen långsammare. På batteri uppdateras liveförhandsvisningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, stoppas liveförhandsvisningen, Korrektur värms inte upp i förväg och dikteringar under 15 ord hoppar över Korrektur. Sparar alltid ström, även när den är ansluten.",
         "options": {
           "auto": "Automatiskt",
           "always": "Alltid",
@@ -450,7 +450,7 @@
       "changeLanguages": "Ändra språk",
       "sections": {
         "yours": "På den här datorn",
-        "fits": "För dina språk",
+        "fits": "För talade språk",
         "untested": "Ej testade"
       },
       "untestedNote": "Inte testade med Ghostwriter. De kan vara långsammare eller göra fler fel.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}} % av {{total}}, sedan byts modell",
       "loading": "Laddar…",
       "deleteAsk": "Ta bort {{name}}? Det frigör {{size}}.",
-      "deleteAskActive": "Ta bort {{name}}? Ghostwriter kan inte transkribera förrän du väljer en annan.",
+      "deleteAskActive": "Ta bort {{name}}? Ghostwriter kan inte transkribera förrän en annan modell har valts.",
       "cancel": "Avbryt",
       "deleteModel": "Ta bort {{name}}",
       "cancelDownload": "Stoppa nedladdningen av {{name}}",
       "retiredNotice": {
         "title": "Gamla modeller fungerar inte längre med Ghostwriter",
-        "description": "De tar upp {{size}} på din dator.",
+        "description": "De tar upp {{size}} på den här datorn.",
         "delete": "Ta bort modeller",
         "deleteFailed": "Vissa gamla modeller kunde inte tas bort. Se loggen för mer information."
       },
@@ -490,7 +490,7 @@
       "scoresForDescription": "Noggrannhet och hastighet kommer från testinspelningar gjorda i den här regionen, så andra accenter kan få andra poäng.",
       "addScoreLanguage": "Lägg till språk",
       "onThisComputer": "På den här datorn",
-      "recommended": "Rekommenderas för dig",
+      "recommended": "Rekommenderad",
       "allModels": "Alla modeller",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "Bäst för {{language}}",
         "faster": "Liten och snabb",
         "accurate": "Mest exakt",
-        "live": "Live-ord medan du talar",
+        "live": "Liveord medan tal pågår",
         "languages": "{{n}} språk"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "Ljud",
       "microphone": {
         "title": "Mikrofon",
-        "description": "Välj din föredragna mikrofonenhet",
+        "description": "Mikrofonen som används för diktering",
         "placeholder": "Välj mikrofon…",
         "loading": "Laddar…",
         "input": "Ingång"
       },
       "channel": {
         "title": "Ingångskanal",
-        "description": "Välj vilken ingångskanal du vill spela in från. Använd detta om ditt ljudgränssnitt har flera ingångar.",
+        "description": "Ingångskanalen att spela in från, för ljudgränssnitt med flera ingångar.",
         "average": "Medelvärde av alla kanaler",
         "channel": "Kanal {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Utmatningsenhet",
-        "description": "Välj din föredragna ljudutmatningsenhet för återkopplingsljud",
+        "description": "Ljudutgångsenheten för återkopplingsljud",
         "placeholder": "Välj utmatningsenhet…",
         "loading": "Laddar…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Avbryt om inget hörs",
-          "description": "Att stoppa ett diktamen du inte talat i avbryter det i stället för att transkribera det."
+          "description": "En diktering som avbryts utan tal avbryts i stället för att transkriberas."
         },
         "stopWhenSilent": {
           "label": "Stoppa vid tystnad",
-          "description": "Avbryter ett diktamen om du inte sagt något sedan det startade."
+          "description": "Avbryter en diktering när inget har sagts sedan starten."
         },
         "timeout": {
           "label": "Tystnadsgräns",
-          "description": "Hur länge det väntas på att du börjar tala innan det avbryts.",
+          "description": "Hur länge det väntas på tal innan dikteringen avbryts.",
           "seconds": "{{seconds}} s",
           "minutes": "{{minutes}} min",
           "minutesSeconds": "{{minutes}} min {{seconds}} s"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "AirPods-läge",
-        "description": "Flyttar AirPods till den här Macen när du dikterar, även om din iPhone spelar ljud"
+        "description": "Flyttar AirPods till den här Macen under diktering, även om en iPhone spelar upp ljud"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Öppna vid inloggning",
-        "description": "Starta Ghostwriter automatiskt när du loggar in på din dator."
+        "description": "Startar Ghostwriter vid inloggning."
       },
       "showTrayIcon": {
         "label": "Visa i menyraden",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "När du stänger fönstret",
-        "description": "Ghostwriter hör bara din genväg medan det körs.",
+        "description": "Ghostwriter hör bara kortkommandot medan det körs.",
         "options": {
           "keepRunningMenuBar": "Fortsätt köra i menyraden",
           "keepRunningTray": "Fortsätt köra i systemfältet",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Välj hur Ghost Bar ser ut medan du talar: \"Ingen\" döljer den, \"Minimal\" visar ett kompakt fält och \"Live\" visar transkriberingen i realtid (endast modeller med streaming). På Linux rekommenderas \"{none}\".",
+          "description": "Hur Ghost Bar ser ut under diktering: Ingen döljer den, Minimal visar ett kompakt fält, Live visar transkriberingen i realtid (endast modeller med streaming, markerade med märket Streaming i modellväljaren). På Linux rekommenderas Ingen.",
           "options": {
             "none": "Ingen",
             "minimal": "Minimal",
@@ -654,11 +654,11 @@
           "none": "Ingen",
           "externalScript": "Externt skript"
         },
-        "externalScriptPlaceholder": "/sökväg/till/ditt/skript.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "Skrivverktyg",
-        "description": "Välj vilket Linux-skrivverktyg som ska användas för metoden Direkt klistra in. Auto kommer automatiskt att upptäcka och använda det bästa tillgängliga verktyget för ditt system.",
+        "description": "Skrivverktyget för Linux som används av inklistringsmetoden Direkt. Auto identifierar och använder det bästa tillgängliga verktyget.",
         "options": {
           "auto": "Auto (Rekommenderas)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Ta bort omstarter",
-        "description": "Tar bort ord du avbröt och sa igen: “if I didn’t, if I wouldn’t be” blir “if I wouldn’t be”. Endast engelska.",
+        "description": "Tar bort avbrutna ord som sagts igen: “if I didn’t, if I wouldn’t be” blir “if I wouldn’t be”. Endast engelska.",
         "off": "Av",
         "careful": "Tydliga omstarter",
         "thorough": "Alla omstarter"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "API-format",
-          "description": "Det förfrågningsformat som din anpassade slutpunkt förväntar sig.",
+          "description": "Begäransformat som den anpassade slutpunkten förväntar sig.",
           "options": {
             "openai": "OpenAI-kompatibelt (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Modell",
-          "descriptionCustom": "Ange den modellidentifierare som förväntas av din anpassade slutpunkt.",
+          "descriptionCustom": "Modellidentifieraren som den anpassade slutpunkten förväntar sig.",
           "descriptionDefault": "Välj en modell som exponeras av den valda leverantören.",
           "placeholderWithOptions": "Sök eller välj en modell",
           "placeholderNoOptions": "Ange ett modellnamn",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Ange namn på prompt",
         "promptInstructions": "Prompt-instruktioner",
         "promptInstructionsPlaceholder": "Skriv instruktionerna som ska köras efter transkription. Exempel: Förbättra grammatik och tydlighet för följande text: ${output}",
-        "promptTip": "Tips: Använd <code>${output}</code> för att infoga den transkriberade texten i din prompt.",
+        "promptTip": "Tips: <code>${output}</code> infogar den transkriberade texten i prompten.",
         "updatePrompt": "Uppdatera prompt",
         "deletePrompt": "Ta bort prompt",
         "createPrompt": "Skapa prompt",
         "cancel": "Avbryt",
         "selectToEdit": "Välj en prompt ovan för att visa och redigera dess detaljer.",
-        "createFirst": "Klicka på 'Skapa ny prompt' ovan för att skapa din första prompt för efterbearbetning."
+        "createFirst": "Skapa ny prompt ovan skapar den första efterbearbetningsprompten."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Kör Korrektur på",
         "built_in": "Den här datorn",
-        "own_server": "Din egen server",
+        "own_server": "Egen server",
         "provider": "Onlinetjänst"
       },
       "power": {
         "label": "Strömkälla",
-        "description": "Korrektur hoppas över på den andra strömkällan, och ditt tal klistras in som det sades",
+        "description": "Korrektur hoppas över på den andra strömkällan, och dikteringen klistras in som den sades",
         "any": "Valfri strömkälla",
         "plugged_in": "Bara ansluten till nätet",
         "battery": "Bara på batteri"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Korrektur-modeller",
         "note": "Noggrannhet jämför varje modells resultat med en noggrann handredigering, och hastighet är hur snabbt den redigerar ett typiskt diktat. Poängen är av 10. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
-        "downloadFailed": "Nedladdningen stoppades. Kontrollera anslutningen och försök igen.",
+        "downloadFailed": "Nedladdningen avbröts. Kontrollera anslutningen och försök igen.",
         "partial": "{{size}}, {{percent}} % nedladdat",
         "accuracyTip": "{{percent}} % av orden skiljer sig från en noggrann manuell redigering",
         "speedTip": "{{seconds}} s för 30 ord"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Tjänst",
         "provider": "Tjänst",
-        "sent": "Allt du dikterar skickas till {{name}} för Korrektur.",
-        "sentCustom": "Allt du dikterar skickas till adressen ovan för Korrektur.",
-        "keyPlaceholder": "Klistra in din nyckel"
+        "sent": "Varje diktering skickas till {{name}} för Korrektur.",
+        "sentCustom": "Varje diktering skickas till adressen ovan för Korrektur.",
+        "keyPlaceholder": "API-nyckel"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Valfritt",
-        "sent": "Allt du dikterar skickas till den här servern för Korrektur.",
+        "sent": "Varje diktering skickas till den här servern för Korrektur.",
         "fallback": "Om den slutar svara tar en nedladdad inbyggd modell över tills den är tillbaka. Ghostwriter kontrollerar den varje minut."
       },
       "address": "Adress",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Nya instruktioner",
         "name": "Namn",
         "text": "Instruktioner",
-        "textPlaceholder": "Berätta för Korrektur hur ditt diktat ska redigeras",
-        "tip": "Skriv ${output} där din diktering ska hamna.",
-        "builtInPlaceholder": "De inbyggda instruktionerna används tills du skriver egna",
+        "textPlaceholder": "Instruktioner för hur korrekturläsaren redigerar en diktering",
+        "tip": "${output} markerar var dikteringen hamnar",
+        "builtInPlaceholder": "De inbyggda instruktionerna gäller tills egna har skrivits",
         "useBuiltIn": "Använd inbyggda",
         "save": "Spara",
         "deleteAsk": "Ta bort {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "Inga dikteringar än.",
       "copyToClipboard": "Kopiera transkription till urklipp",
       "copyError": "Det gick inte att kopiera transkriptionen till urklipp.",
-      "save": "Stjärnmarkera för att behålla den tills du tar bort den",
-      "unsave": "Stjärnmarkerad, så den finns kvar tills du tar bort den. Klicka för att ta bort stjärnan.",
+      "save": "Stjärnmarkering behåller den tills den tas bort",
+      "unsave": "Stjärnmarkerad, så den behålls tills den tas bort. Klicka för att ta bort stjärnan.",
       "delete": "Ta bort post",
       "deleteError": "Misslyckades med att ta bort post. Försök igen.",
       "retranscribe": "Transkribera igen",
@@ -937,13 +937,13 @@
         "description": "Inspelningar krypteras på disken och raderas för gott när de tas bort. Av raderar dem (stjärnmärkta finns kvar) och håller ljudet endast i minnet.",
         "off": "Av (ljud sparas aldrig)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Ersatt av Ordlistan. Kan ångras på sidan Dictionary",
+      "fixedNoteBefore": "Prickade ord ersattes av Ordlistan. De kan ångras på sidan ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Sök dikteringar",
       "noMatches": "Inga dikteringar matchar ”{{query}}”",
-      "recordingsDescription": "Mappen där inspelningarna av dina dikteringar sparas",
+      "recordingsDescription": "Mappen där dikteringsinspelningar sparas",
       "showRecordingsLabel": "Visa inspelningar i Finder"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "Dikteringar behålls tills de tas bort.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Sök efter uppdateringar",
-        "description": "Automatiskt söker när Ghostwriter öppnas och med några timmars mellanrum. Manuellt söker bara när du klickar på ”Sök efter uppdateringar”. Aldrig stänger av sökning efter uppdateringar.",
+        "description": "Söker efter nya versioner när Ghostwriter öppnas och med några timmars mellanrum, bara på begäran (manuell) eller inte alls (aldrig).",
         "automatic": "Automatiskt",
         "manual": "Manuellt",
         "never": "Aldrig",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Kör introduktionen",
-        "description": "Gå igenom introduktionen på riktigt från början: den ber om behörigheter, laddar ner modeller och sparar dina val",
+        "description": "Kör introduktionen på riktigt från början: den ber om behörigheter, laddar ned modeller och sparar de val som görs",
         "button": "Kör"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Tröskelvärde för ordkorrigering",
-        "description": "Hur lik ett hört ord måste vara ett av dina ord innan det ersätts. Lägre är strängare."
+        "description": "Hur nära ett hört ord måste ligga ett ord i Ordlistan innan det ersätts. Lägre är striktare."
       },
       "historyRetention": {
         "title": "Behåll diktering",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Pausa media under inspelning",
-        "description": "Pausar musik och videor när du börjar diktera och spelar upp dem igen när du slutar"
+        "description": "Pausar musik och videor när dikteringen startar och återupptar dem när den slutar"
       },
       "appendTrailingSpace": {
         "label": "Lägg till ett mellanslag efter varje diktering",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Tangentbordshantering",
-        "description": "Hur Ghostwriter lyssnar efter din genväg",
+        "description": "Ändra om kortkommandot slutar svara",
         "bindingsReset": "Kortkommandona var inkompatibla och återställdes till standardvärden",
         "options": {
           "tauri": "Systemgenväg",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "Fördröjning vid klistra in (efter)",
-        "description": "Väntetid innan urklippet återställs"
+        "description": "Väntan innan urklippet återställs"
       },
       "holdThreshold": {
         "title": "Tröskel för hållning",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Extra inspelningsbuffert",
-        "description": "Fortsätter spela in en kort stund efter att du släppt, så att sista ordet inte klipps"
+        "description": "Fortsätter spela in en kort stund efter att kortkommandot släppts, så att det sista ordet inte klipps av"
       },
       "languageDetectionWindow": {
         "title": "Ljud för språkidentifiering",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Tangentbordsdiagnostik",
-        "description": "Kontrollerar i 10 sekunder om tangentbordshändelser når Ghostwriter. Bara antalet händelser sparas, aldrig vilka tangenter du trycker på.",
+        "description": "Kontrollerar i 10 sekunder om tangentbordshändelser når Ghostwriter. Bara antalet händelser registreras, aldrig vilka tangenter som trycks ned.",
         "run": "Kör test",
-        "running": "Lyssnar… tryck på ditt kortkommando några gånger (t.ex. Option+Space)",
+        "running": "Lyssnar… tryck på kortkommandot några gånger (t.ex. Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "aktiverat",
         "disabled": "inaktiverat",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input blockerar tangenthändelser, kortkommandon med en vanlig tangent kan inte fungera förrän det är löst.",
         "verdictSuspicious": "Modifierarhändelser kom fram men inga tangenthändelser, något undertrycker tangenter trots att Secure Input rapporteras som inaktiverat. Rapportera gärna detta på GitHub.",
         "verdictOk": "Tangenthändelser når Ghostwriter som vanligt.",
-        "verdictNoEvents": "Inga händelser fångades, tryckte du på några tangenter under testet?",
+        "verdictNoEvents": "Inga händelser fångades. Inga tangenttryckningar nådde Ghostwriter under testet.",
         "failed": "Diagnostiken misslyckades: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Som Karlsson",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Egna ord",
       "filter": "Filter words",
       "newFolder": "Ny mapp",
       "folderNameLabel": "Mappnamn",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Ersätter det som hördes med ett ord i Ordlistan när talmodellen inte var säker",
       "namesByContext": "Välj namn efter sammanhang",
-      "namesByContextHint": "När ett av dina namn låter som ett vardagligt ord, som Will och will, avgör orden runt omkring vilket som skrivs",
+      "namesByContextHint": "När ett namn i Ordlistan låter som ett vardagligt ord, som Will och will, avgör orden runt omkring vilket som skrivs",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "När den är osäker",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Lär av mina ändringar",
-      "learnEditsHint": "När du rättar ett ord på samma sätt två gånger i Ghost Bar föreslår Ghostwriter att du lägger till det i din ordlista.",
+      "learnEditsHint": "När ett ord rättas på samma sätt två gånger i Ghost Bar föreslår Ghostwriter att det läggs till i Ordlistan.",
       "suggestedTitle": "Förslag från dina rättningar",
-      "suggestedHint": "Du rättade dessa på samma sätt två gånger i Ghost Bar. Inget ändras förrän du lägger till ett.",
+      "suggestedHint": "Dessa rättades på samma sätt två gånger i Ghost Bar. Inget ändras förrän ett läggs till.",
       "suggestedClash": "En annan post fångar redan {{heard}}, så {{word}} lades inte till.",
       "dismiss": "Avvisa",
       "onlyWithLabel": "Endast med",
       "onlyWithPlaceholder": "Till exempel Rover",
       "onlyWith": ", endast med “{{words}}”",
-      "clashTitle": "Vilket ord menade du?",
+      "clashTitle": "Vilket ord avsågs?",
       "clashHint": "Ghostwriter har lärt sig ett ord för en fras som en annan post redan fångar. Välj vilket som ska behållas.",
       "clashChoice": "{{current}} eller {{word}}?",
       "keepWord": "Behåll {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Återställ de ursprungliga orden och stoppa den här ersättningen",
+      "recentNote": "Ångra återställer de ursprungliga orden och hindrar ersättningen från att ske igen.",
       "numbers": {
         "title": "Siffror",
         "enabled": "Skriv tal som siffror",
@@ -1326,7 +1326,7 @@
         "spellTen": "Tio",
         "spellHundred": "Hundra",
         "numberStyle": "Talstil",
-        "numberStyleHint": "Hur tusental och decimaler skrivs. “Följ språket” använder den vanliga stilen för dikteringsspråket.",
+        "numberStyleHint": "Hur tusental och decimaler skrivs. Följ språk använder den vanliga stilen för diktatspråket.",
         "styleLanguage": "Följ språket",
         "off": "Av",
         "largeNumbers": "Stora tal",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Mönster",
-        "empty": "Mönster du lägger till visas här och körs vid varje diktering.",
+        "empty": "Tillagda mönster visas här och körs vid varje diktering.",
         "add": "Lägg till mönster",
         "addExample": "Lägg till ett exempel",
         "addTitle": "Lägg till mönster",
@@ -1360,7 +1360,7 @@
         "edit": "Redigera {{name}}",
         "delete": "Ta bort",
         "save": "Spara",
-        "note": "Mönster körs i listans ordning, efter din ordlista, och fungerar på alla språk.",
+        "note": "Mönster körs i listans ordning, efter Ordlistan, och fungerar på alla språk.",
         "nameLabel": "Namn",
         "namePlaceholder": "E-postadress",
         "nameTaken": "Ett annat mönster har det här namnet.",
@@ -1402,7 +1402,7 @@
         "say": "Säg skiljetecken",
         "sayHint": "Säg “comma”, “period”, “question mark” eller “new line”, eller sätt “quote” och “unquote” runt ord, så skrivs tecknet. Efter ett ord som “a” eller “the” förblir det ett ord, så “add a comma” lämnas orört.",
         "quote": "Citera vad folk säger",
-        "quoteHint": "Sätter citattecken runt ord som du återger från någon, till exempel: and say, “Hey, can I have some money?”",
+        "quoteHint": "Sätter citattecken runt upprepat tal, som: and say, “Hey, can I have some money?”",
         "remove": "Ta bort",
         "lineBreak": "Radbrytning",
         "spacingBefore": "Fäster vid ordet före",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Fråga Vid Osäkerhet",
       "askToggle": "Fråga Vid Osäkerhet",
-      "askToggleHint": "När Ghostwriter är osäker på ett ord och en andra kontroll håller med, håller det inne inklistringen och frågar dig. Dina svar lär det, och när det kan ett ord slutar det fråga.",
+      "askToggleHint": "När Ghostwriter är osäker på ett ord och en andra kontroll håller med, hålls inklistringen tillbaka och en fråga ställs. Varje svar lär programmet, och när ett ord är känt slutar frågorna.",
       "askHowOften": "Hur Ofta",
       "askHowOftenHint": "Mer frågar om fler ord. Mindre frågar bara när det är ganska osäkert. Nya eller ändrade mikrofoner ger fler frågor tills Ghostwriter känner igen dem.",
       "askLess": "Mindre",
       "askBalanced": "Balanserat",
       "askMore": "Mer",
       "askAnswerTime": "Svarstid",
-      "askAnswerTimeHint": "Hur länge kortet väntar på dig innan det behåller det som hördes",
+      "askAnswerTimeHint": "Hur länge kortet väntar på ett svar innan det som hördes behålls",
       "askCardPosition": "Kortets plats",
-      "askCardPositionHint": "Dra i kortet för att flytta det. Det stannar där du släpper det.",
+      "askCardPositionHint": "Dra kortet för att flytta det. Det stannar där det släpps.",
       "askPositionMiddle": "Centrerad",
       "askPositionPill": "Bredvid Ghost Bar",
       "askPositionLeft": "Senaste position",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 min",
       "learnedStageAsk": "Frågar fortfarande om det",
       "learnedStageSuggest": "Föreslår det först",
-      "learnedStageAuto": "Rättar det åt dig",
+      "learnedStageAuto": "Rättar det automatiskt",
       "learnedChosen": "Valt: {{count}}",
       "learnedRejected": "Avvisat: {{count}}",
       "learnedMics": "Hört på: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Står i konflikt med “{{other}}”, som redan är ett ord i Ordlistan",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Tillagt manuellt, {{date}}",
+      "originEdits": "Inlärt från redigeringar, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Ordlistans avsnitt",
@@ -1487,7 +1487,7 @@
       "listening": "Lyssning",
       "instantStart": {
         "label": "Direktstart",
-        "description": "Mikrofonen är redo hela tiden så att första ordet aldrig klipps. Använder lite mer ström."
+        "description": "Mikrofonen hålls redo så att det första ordet aldrig klipps av. Använder lite mer ström."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Förbereder…",
     "checkForUpdates": "Sök efter uppdateringar",
     "portableUpdateTitle": "Manuell uppdatering krävs",
-    "portableUpdateMessage": "Portabla installationer kan inte uppdateras automatiskt. Ladda ner installeraren för ditt system nedan, kör den och installera i samma mapp, din Data/-mapp (inställningar, modeller, inspelningar) behålls.",
+    "portableUpdateMessage": "Portabla installationer kan inte uppdateras automatiskt. Installationsprogrammet för det här systemet laddas ned nedan, körs och installeras i samma mapp. Mappen Data/ (inställningar, modeller, inspelningar) behålls.",
     "portableUpdateButton": "Ladda ner installeraren",
-    "portableUpdateBrowseMessage": "Portabla installationer kan inte uppdateras automatiskt. Ladda ner den senaste versionen för ditt system från GitHub Releases och installera den i samma mapp, din Data/-mapp (inställningar, modeller, inspelningar) behålls.",
+    "portableUpdateBrowseMessage": "Portabla installationer kan inte uppdateras automatiskt. Den senaste versionen för det här systemet laddas ned från GitHub Releases och installeras i samma mapp. Mappen Data/ (inställningar, modeller, inspelningar) behålls.",
     "portableUpdateBrowseButton": "Öppna GitHub Releases"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Fel vid laddning av mapp: {{error}}",
     "micPermissionDeniedTitle": "Mikrofonåtkomst nekad",
     "micPermissionDenied": {
-      "generic": "Mikrofonåtkomst nekades av operativsystemet. Bevilja mikrofonbehörighet i dina systeminställningar.",
+      "generic": "Åtkomst till mikrofonen nekades av operativsystemet. Mikrofonbehörighet beviljas i systeminställningarna.",
       "windows": "Aktivera mikrofonåtkomst i Inställningar → Integritet och säkerhet → Mikrofon (inklusive åtkomst till skrivbordsappar).",
       "macos": "Bevilja mikrofonåtkomst i Systeminställningar → Integritet och säkerhet → Mikrofon.",
-      "linux": "Bevilja mikrofonåtkomst i systemets ljud- eller integritetsinställningar."
+      "linux": "Mikrofonåtkomst beviljas i systemets ljud- eller sekretessinställningar."
     },
     "noInputDeviceTitle": "Ingen mikrofon hittades",
     "noInputDevice": "Ingen ljudenhet hittades. Anslut en mikrofon eller ett headset och försök igen.",
     "microphoneSilentTitle": "Mikrofonen är tyst",
-    "microphoneSilent": "Mikrofonen skickade bara tystnad. Kontrollera att den inte är avstängd, eller välj en annan mikrofon under Inställningar.",
+    "microphoneSilent": "Mikrofonen skickade bara tystnad. Kontrollera att den inte är avstängd, eller välj en annan mikrofon i Inställningar.",
     "recordingFailedTitle": "Inspelningen kunde inte starta",
     "modelLoadFailed": "Ghostwriter kunde inte läsa in den här modellen. Försök igen eller välj en annan.",
     "modelLoadFailedTitle": "Misslyckades med att ladda modell",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "Det gick inte att klistra in texten",
     "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
     "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
-    "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Du kan kopiera transkriptionen från Historik.",
+    "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Dikteringen kan kopieras från Historik.",
     "postProcessFailedTitle": "Inklistrat utan Korrektur",
     "postProcessFailed": "Korrektur blev inte klar i tid eller misslyckades, så utskriften klistrades in som den lät.",
     "filePostProcessFailedTitle": "Transkriberat utan Korrektur",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Tema",
-    "description": "Välj om Ghostwriter ska följa systemets tema eller förbli ljust eller mörkt",
+    "description": "Om Ghostwriter följer systemets tema eller förblir ljust eller mörkt",
     "options": {
       "system": "System",
       "light": "Ljust",
@@ -1616,7 +1616,7 @@
     "hide": "Dölj token",
     "valid": "Ansluten som {{name}}",
     "failed": "Token godkändes inte: {{reason}}",
-    "required": "Ange och testa din Hugging Face-token för att ladda ner en modell",
+    "required": "Ange och testa en Hugging Face-token för att ladda ned en modell",
     "connect": "Anslut Hugging Face",
     "getFull": "Hämta en token på huggingface.co",
     "connectedAs": "Hugging Face anslutet som {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Rubrik",
     "titlePlaceholder": "En kort sammanfattning",
     "descriptionLabel": "Vad hände?",
-    "descriptionPlaceholder": "Vad gjorde du, och vad gick fel?",
+    "descriptionPlaceholder": "Vidtagna steg och vad som gick fel",
     "includeDiagnostics": "Inkludera anonym diagnostik",
     "seeIncluded": "Se vad som ingår",
-    "privacy": "Inget skickas förrän du skickar in det på GitHub. Diagnostiken innehåller aldrig det du har dikterat.",
+    "privacy": "Inget skickas förrän det skickas in på GitHub. Diagnostik innehåller aldrig dikterad text.",
     "continue": "Fortsätt på GitHub",
     "loading": "Läser in",
     "unavailable": "Diagnostik är inte tillgänglig."
   },
   "unsure": {
-    "dialogLabel": "Vilket ord menade du?",
-    "youSaid": "Du sa",
-    "didYouMean": "Menade du",
+    "dialogLabel": "Vilket ord avsågs?",
+    "youSaid": "Hört",
+    "didYouMean": "Förslag",
     "replay": "Lyssna igen",
     "playing": "Spelar upp",
     "close": "Stäng",
     "usual": "Vanligt",
-    "placeholder": "Eller skriv vad du sa",
+    "placeholder": "Eller skriv rätt ord",
     "keep": "Behåll ”{{heard}}”",
     "hearIt": "Lyssna",
     "use": "Använd",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Godkänn villkoren på Hugging Face",
     "checkAgain": "Kontrollera igen",
     "status": {
-      "not_found": "Hugging Face hittar inte modellen, eller så kan din token inte se den.",
+      "not_found": "Hugging Face hittar inte den här modellen, eller så kan token inte se den.",
       "needs_token": "Modellen kräver en Hugging Face-token. Ange en nedan.",
-      "needs_terms_accepted": "Modellen kräver att du först godkänner dess villkor. Godkänn dem på Hugging Face med kontot som din token hör till och kontrollera igen.",
+      "needs_terms_accepted": "Den här modellen kräver att villkoren godkänns först. De godkänns på Hugging Face med det konto som token tillhör, och sedan kontrolleras igen.",
       "access_pending": "Åtkomst till modellen godkänns av ägaren. Be om åtkomst på Hugging Face och kontrollera igen när den har beviljats.",
       "no_models": "Arkivet har inga modellfiler som Ghostwriter kan använda."
     },
     "error": {
       "invalid_link": "Det är inte en Hugging Face-länk. Klistra in en länk till ett arkiv eller en fil, eller ägare/namn.",
       "unsupported_host": "Bara länkar till huggingface.co fungerar.",
-      "network": "Kunde inte nå Hugging Face. Kontrollera anslutningen.",
+      "network": "Hugging Face kunde inte nås. Kontrollera anslutningen.",
       "timeout": "Hugging Face svarade inte i tid.",
       "bad_response": "Hugging Face skickade ett oväntat svar.",
       "not_accessible": "Modellen kan inte laddas ned än. Den kräver en token eller godkända villkor.",
