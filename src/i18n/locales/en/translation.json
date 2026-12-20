@@ -454,7 +454,7 @@
         "untested": "Untested"
       },
       "untestedNote": "Not tested with Ghostwriter. They may be slower or make more mistakes.",
-      "listNote": "Accuracy is how few mistakes it makes, and speed is how fast it transcribes. Scores are out of 10, from test recordings in the language under Scores for. Green is 8 or more, orange 4 to 7.9, red under 4.",
+      "listNote": "Accuracy is how few mistakes it makes, and speed is how fast it transcribes. Scores are out of 10, from test recordings in the language set under Model Scores. Green is 8 or more, orange 4 to 7.9, red under 4.",
       "untestedHidden_one": "{{count}} more model isn’t tuned for dictation. Search to find it.",
       "untestedHidden_other": "{{count}} more models aren’t tuned for dictation. Search to find one.",
       "emptyYours": "No models downloaded yet.",
@@ -486,7 +486,8 @@
       "notRated": "Not Rated",
       "deleteAction": "Delete",
       "moreActions": "More actions for {{name}}",
-      "scoresFor": "Scores For",
+      "scoresTitle": "Model Scores",
+      "scoreLanguage": "Language",
       "scoresForDescription": "Accuracy and speed come from test recordings made in this region, so other accents may score differently.",
       "addScoreLanguage": "Add Language",
       "onThisComputer": "On This Computer",
@@ -503,7 +504,8 @@
         "live": "Live words during speech",
         "languages": "{{n}} languages"
       },
-      "huggingFace": "Model Downloads"
+      "huggingFace": "Model Downloads",
+      "memoryTitle": "Memory"
     },
     "languages": {
       "title": "Languages"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Engine",
       "enable": {
         "label": "Use Proofreading",
         "description": "Drops filler words, applies corrections like “Friday, no, Monday”, and fixes punctuation and numbers"
@@ -819,6 +822,7 @@
         "battery": "Battery Only"
       },
       "test": {
+        "title": "Verification",
         "label": "Test Proofreading",
         "description": "Runs Proofreading on the text below with these settings",
         "run": "Test",
@@ -1158,6 +1162,8 @@
         "title": "Found a Problem?",
         "description": "Opens a prefilled issue on GitHub"
       },
+      "updatesTitle": "Updates",
+      "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Software Update",
         "available": "Version {{version}} is available",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Like Catherine",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "New Word",
       "yourWords": "Custom Words",
       "filter": "Filter words",
       "newFolder": "New Folder",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Built-in marks are English. Added marks work in any language."
       },
-      "askTitle": "Uncertain Words",
+      "askTitle": "Word Confirmation",
       "askToggle": "Ask when unsure",
       "askToggleHint": "When Ghostwriter isn't sure about a word and a second check agrees, it holds the paste and asks. Each answer teaches it, and once it knows a word it stops asking.",
       "askHowOften": "How Often",
@@ -1431,7 +1438,7 @@
       "askMore": "More",
       "askAnswerTime": "Answer Time",
       "askAnswerTimeHint": "How long the card waits for an answer before keeping what was heard",
-      "askCardPosition": "Card Position",
+      "askCardPosition": "Confirmation Card",
       "askCardPositionHint": "Drag the card to move it. It stays where it's dropped.",
       "askPositionMiddle": "Centered",
       "askPositionPill": "Beside Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Experimental Features",
       "intro": "These are experiments. They may change or go away."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Cancel",
       "confirm": "Restore Defaults",
       "resetRow": "Reset to Default"
+    },
+    "typing": {
+      "entryTitle": "Text Entry",
+      "timingTitle": "Paste Timing"
     }
   },
   "footer": {

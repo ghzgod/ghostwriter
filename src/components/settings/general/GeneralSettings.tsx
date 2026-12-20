@@ -46,6 +46,7 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         {/* Cancel shortcut remains hidden on Linux because of dynamic shortcut instability. */}
         {!isLinux && <ShortcutInput shortcutId="cancel" grouped={true} />}
         <ShortcutInput shortcutId="paste_last" grouped={true} />
+        <HoldThreshold grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.general.speech")}>
         <PreferredLanguages grouped={true} />
@@ -54,9 +55,10 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <button
           type="button"
           onClick={onOpenModels}
-          className="flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-2 text-start transition-colors duration-150 first:rounded-t-[10px] last:rounded-b-[10px] hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
+          data-row-size="1"
+          className="row-1 flex w-full cursor-pointer items-center gap-3 px-4 text-start transition-colors duration-150 first:rounded-t-[10px] last:rounded-b-[10px] hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="min-w-0 flex-1">
+          <span className="min-w-0 flex-1 truncate">
             {t("settings.general.speechModel")}
           </span>
           <span className="-me-[6px] flex min-w-0 items-center gap-1 text-text2">
@@ -86,9 +88,6 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <AppLanguageSelector grouped={true} />
         <UpdateChecksMode grouped={true} />
         <ShowWhatsNewOnUpdate grouped={true} />
-      </SettingsGroup>
-      <SettingsGroup>
-        <HoldThreshold grouped={true} />
       </SettingsGroup>
       <RestoreDefaults />
     </SettingsPage>

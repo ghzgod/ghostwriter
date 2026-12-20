@@ -452,7 +452,8 @@ export const NumbersSection: React.FC = () => {
             {format.rules.map((rule) => (
               <div
                 key={phraseKey(rule.said)}
-                className="flex min-h-11 items-center gap-2 px-4 py-2"
+                data-row-size="1"
+                className="row-1 flex items-center gap-2 px-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-1.5">
@@ -480,7 +481,7 @@ export const NumbersSection: React.FC = () => {
                 </Button>
               </div>
             ))}
-            <div className="flex min-h-11 items-center px-4 py-2">
+            <div data-row-size="1" className="row-1 flex items-center px-4">
               <Button variant="secondary" onClick={() => setAddingRule(true)}>
                 {t("settings.dictionary.numbers.ruleAdd")}
               </Button>
@@ -494,7 +495,8 @@ export const NumbersSection: React.FC = () => {
             {phrases.map((phrase) => (
               <div
                 key={phraseKey(phrase)}
-                className="flex min-h-11 items-center gap-2 px-4 py-2"
+                data-row-size="1"
+                className="row-1 flex items-center gap-2 px-4"
               >
                 <span className="min-w-0 flex-1 truncate">{phrase}</span>
                 <Button
@@ -506,7 +508,10 @@ export const NumbersSection: React.FC = () => {
                 </Button>
               </div>
             ))}
-            <div className="flex min-h-11 items-center gap-2 px-4 py-2">
+            <div
+              data-row-size="1"
+              className="row-1 flex items-center gap-2 px-4"
+            >
               <Button variant="secondary" onClick={() => setAddingPhrase(true)}>
                 {t("settings.dictionary.numbers.keepAdd")}
               </Button>

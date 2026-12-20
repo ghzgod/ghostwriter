@@ -240,7 +240,8 @@ export const ModelRow: React.FC<ModelRowProps> = ({
     <div
       data-row={id}
       data-place={place}
-      className={`group/mrow flex min-h-11 items-center gap-2 px-4 py-2${
+      data-row-size="2"
+      className={`group/mrow row-2 flex items-center gap-2 px-4${
         disabled ? " opacity-50" : ""
       }`}
       {...(disabled ? { inert: "" } : {})}
@@ -259,9 +260,9 @@ export const ModelRow: React.FC<ModelRowProps> = ({
         )}
       </span>
       <div className={`min-w-0 flex-1${dimmed}`}>
-        <div className="leading-snug [overflow-wrap:anywhere]">{name}</div>
+        <div className="truncate leading-snug">{name}</div>
         <span
-          className={`mt-0.5 block text-xs tabular-nums ${subFail ? "whitespace-normal text-neg" : "text-text2"}`}
+          className={`mt-0.5 block truncate text-xs tabular-nums ${subFail ? "text-neg" : "text-text2"}`}
         >
           {asking ? askText : sub}
         </span>

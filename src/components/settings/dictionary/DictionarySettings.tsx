@@ -290,6 +290,7 @@ const WordFields: React.FC<FieldsProps> = ({
     <div>
       <div
         className={`${grid} grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] min-h-11 px-4 py-2`}
+        data-row-size="free"
       >
         {fields}
         <div className="col-start-4 row-start-2 flex items-center gap-2">
@@ -448,7 +449,9 @@ const WordRow: React.FC<{
   }
   return (
     <div
-      className={`flex min-h-11 items-center gap-0.5 py-2 pe-4 ${
+      data-row-size="2"
+      data-row-depth={indent ? "1" : undefined}
+      className={`row-2 flex items-center gap-0.5 pe-4 ${
         indent ? "ps-9" : "ps-4"
       } ${dragging ? "opacity-50" : ""}`}
       draggable={onDragStart ? true : undefined}
@@ -500,10 +503,10 @@ const WordRow: React.FC<{
         </div>
         {originNote ? (
           <Tooltip text={originNote} placement="below">
-            <div className="mt-0.5 text-xs text-text2">{sub}</div>
+            <div className="mt-0.5 truncate text-xs text-text2">{sub}</div>
           </Tooltip>
         ) : (
-          <div className="mt-0.5 text-xs text-text2">{sub}</div>
+          <div className="mt-0.5 truncate text-xs text-text2">{sub}</div>
         )}
       </div>
       {moveOptions && onMove && (
@@ -612,9 +615,14 @@ const FolderHeader: React.FC<{
   const pending = React.useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(pending.current), []);
   return (
-    <div className="px-1.5 py-0.5" data-folder={folder.name} {...dropProps}>
+    <div
+      data-row-size="1"
+      className="row-1 flex items-center px-1.5"
+      data-folder={folder.name}
+      {...dropProps}
+    >
       <div
-        className={`group flex h-8 cursor-pointer items-center gap-1.5 rounded-[5px] px-2.5 transition-colors duration-150 ${
+        className={`group flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-1.5 rounded-[5px] px-2.5 transition-colors duration-150 ${
           highlighted
             ? "bg-[color-mix(in_srgb,var(--accent)_12%,transparent)] ring-1 ring-accent ring-inset"
             : "hover:bg-hover"
@@ -1247,7 +1255,7 @@ export const DictionarySettings: React.FC = () => {
       : []),
     {
       value: NEW_FOLDER,
-      // Drawn like the Scores For menu's Add Language.
+      // Drawn like the Model Scores language menu's Add Language.
       label: (
         <span className="flex items-center gap-2">
           <Plus className="size-4 text-text2" aria-hidden="true" />
@@ -1469,8 +1477,11 @@ export const DictionarySettings: React.FC = () => {
   const lang = i18n.language;
 
   return (
-    <SettingsPage title={t("settings.dictionary.title")}>
-      <div className="flex justify-center">
+    <SettingsPage
+      title={t("settings.dictionary.title")}
+      // Across from the title, so the page's sections start where every
+      // other page's do.
+      aside={
         <SegmentedControl
           ariaLabel={t("settings.dictionary.sections.label")}
           idPrefix={SECTION_ID}
@@ -1481,7 +1492,8 @@ export const DictionarySettings: React.FC = () => {
             label: t(`settings.dictionary.sections.${value}`),
           }))}
         />
-      </div>
+      }
+    >
       <div
         role="tabpanel"
         aria-labelledby={`${SECTION_ID}-tab-${section}`}
@@ -1489,7 +1501,7 @@ export const DictionarySettings: React.FC = () => {
       >
         {section === "words" && (
           <>
-            <SettingsGroup>
+            <SettingsGroup title={t("settings.dictionary.addTitle")}>
               <WordFields
                 word={newWord}
                 heard={newHeard}
@@ -1566,7 +1578,8 @@ export const DictionarySettings: React.FC = () => {
                   <div
                     key={`${clash.learned}|${clash.heard}|${clash.word}`}
                     data-clash
-                    className="flex min-h-11 items-center gap-2 px-4 py-2"
+                    data-row-size="1"
+                    className="row-1 flex items-center gap-2 px-4"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-1.5">
                       <span className="truncate text-text2">{clash.heard}</span>
@@ -1609,7 +1622,8 @@ export const DictionarySettings: React.FC = () => {
                   <div
                     key={`${swap.heard}|${swap.word}`}
                     data-suggestion
-                    className="flex min-h-11 items-center gap-2 px-4 py-2"
+                    data-row-size="1"
+                    className="row-1 flex items-center gap-2 px-4"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-1.5">
                       <span className="truncate text-text2">{swap.heard}</span>
@@ -2025,6 +2039,7 @@ export const DictionarySettings: React.FC = () => {
                   />
                 </SettingContainer>
               )}
+              <WordCorrectionThreshold grouped={true} />
             </SettingsGroup>
 
             <SettingsGroup title={t("settings.dictionary.cleanupTitle")}>
@@ -2114,7 +2129,8 @@ export const DictionarySettings: React.FC = () => {
                   {recent.map((change) => (
                     <div
                       key={`${change.entry_id}|${change.from}|${change.to}`}
-                      className="flex min-h-11 items-center gap-2 px-4 py-2"
+                      data-row-size="2"
+                      className="row-2 flex items-center gap-2 px-4"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex min-w-0 items-center gap-1.5">
@@ -2127,7 +2143,7 @@ export const DictionarySettings: React.FC = () => {
                           />
                           <span className="truncate">{change.to}</span>
                         </div>
-                        <div className="mt-0.5 text-xs text-text2">
+                        <div className="mt-0.5 truncate text-xs text-text2">
                           {t(
                             change.kind === "alias"
                               ? "settings.dictionary.aliasWhen"
@@ -2152,10 +2168,6 @@ export const DictionarySettings: React.FC = () => {
                 </p>
               </>
             )}
-
-            <SettingsGroup>
-              <WordCorrectionThreshold grouped={true} />
-            </SettingsGroup>
           </>
         )}
         {section === "numbers" && <NumbersSection />}

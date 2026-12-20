@@ -454,7 +454,7 @@
         "untested": "Não testados"
       },
       "untestedNote": "Não testados com o Ghostwriter. Podem ser mais lentos ou cometer mais erros.",
-      "listNote": "As pontuações são de 10, a partir de gravações de teste no idioma em Pontuações para. Verde é 8 ou mais, laranja de 4 a 7,9 e vermelho abaixo de 4.",
+      "listNote": "As pontuações são de 10, a partir de gravações de teste no idioma em Pontuações dos Modelos. Verde é 8 ou mais, laranja de 4 a 7,9 e vermelho abaixo de 4.",
       "untestedHidden_one": "Mais {{count}} modelo não é otimizado para ditado. Busque para encontrá-lo.",
       "untestedHidden_other": "Mais {{count}} modelos não são otimizados para ditado. Busque para encontrar um.",
       "emptyYours": "Nenhum modelo baixado ainda.",
@@ -486,7 +486,8 @@
       "notRated": "Sem avaliação",
       "deleteAction": "Excluir",
       "moreActions": "Mais ações para {{name}}",
-      "scoresFor": "Pontuações para",
+      "scoresTitle": "Pontuações dos Modelos",
+      "scoreLanguage": "Idioma",
       "scoresForDescription": "A precisão e a velocidade vêm de gravações de teste feitas nesta região, então outros sotaques podem pontuar de forma diferente.",
       "addScoreLanguage": "Adicionar idioma",
       "onThisComputer": "Neste computador",
@@ -503,7 +504,8 @@
         "live": "Palavras ao vivo durante a fala",
         "languages": "{{n}} idiomas"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Memória"
     },
     "languages": {
       "title": "Idiomas"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Usar o Revisão",
         "description": "Remove palavras de preenchimento, aplica correções como “sexta, não, segunda” e corrige pontuação e números"
@@ -819,6 +822,7 @@
         "battery": "Só na bateria"
       },
       "test": {
+        "title": "Verificação",
         "label": "Testar o Revisão",
         "description": "Executa o Revisão no texto abaixo com estas configurações",
         "run": "Testar",
@@ -1158,6 +1162,8 @@
         "title": "Encontrou um problema?",
         "description": "Abre uma issue pré-preenchida no GitHub"
       },
+      "updatesTitle": "Atualizações",
+      "supportTitle": "Suporte",
       "softwareUpdate": {
         "title": "Atualização de software",
         "available": "A versão {{version}} está disponível",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Como Luís",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Palavra Nova",
       "yourWords": "Palavras personalizadas",
       "filter": "Filter words",
       "newFolder": "Nova pasta",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Os sinais integrados são em inglês. Os seus funcionam em qualquer idioma."
       },
-      "askTitle": "Perguntar em Caso de Dúvida",
+      "askTitle": "Confirmação de Palavras",
       "askToggle": "Perguntar em Caso de Dúvida",
       "askToggleHint": "Quando o Ghostwriter não tem certeza de uma palavra e uma segunda verificação concorda, a colagem é retida e uma pergunta é feita. Cada resposta ensina o programa, e quando ele conhece uma palavra, deixa de perguntar.",
       "askHowOften": "Com Que Frequência",
@@ -1431,7 +1438,7 @@
       "askMore": "Mais",
       "askAnswerTime": "Tempo de resposta",
       "askAnswerTimeHint": "Quanto tempo o cartão espera por uma resposta antes de manter o que foi ouvido",
-      "askCardPosition": "Posição do cartão",
+      "askCardPosition": "Cartão de confirmação",
       "askCardPositionHint": "Arrastar o cartão o move. Ele fica onde for solto.",
       "askPositionMiddle": "Centralizada",
       "askPositionPill": "Ao lado da Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Recursos Experimentais",
       "intro": "São experimentos. Podem mudar ou desaparecer."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Cancelar",
       "confirm": "Restaurar padrões",
       "resetRow": "Restaurar o padrão"
+    },
+    "typing": {
+      "entryTitle": "Entrada de Texto",
+      "timingTitle": "Tempo de Colagem"
     }
   },
   "footer": {

@@ -454,7 +454,7 @@
         "untested": "Nieprzetestowane"
       },
       "untestedNote": "Nie testowano z Ghostwriter. Mogą działać wolniej lub popełniać więcej błędów.",
-      "listNote": "Wyniki są w skali do 10, na podstawie nagrań testowych w języku wybranym w ustawieniu Wyniki dla. Zielony to 8 lub więcej, pomarańczowy od 4 do 7,9, czerwony poniżej 4.",
+      "listNote": "Wyniki są w skali do 10, na podstawie nagrań testowych w języku wybranym w ustawieniu Wyniki Modeli. Zielony to 8 lub więcej, pomarańczowy od 4 do 7,9, czerwony poniżej 4.",
       "untestedHidden_one": "{{count}} kolejny model nie jest dostosowany do dyktowania. Użyj wyszukiwania, aby go znaleźć.",
       "untestedHidden_other": "Kolejne modele nie są dostosowane do dyktowania (liczba: {{count}}). Użyj wyszukiwania, aby je znaleźć.",
       "emptyYours": "Nie pobrano jeszcze żadnych modeli.",
@@ -486,7 +486,8 @@
       "notRated": "Brak oceny",
       "deleteAction": "Usuń",
       "moreActions": "Więcej działań dla {{name}}",
-      "scoresFor": "Wyniki dla",
+      "scoresTitle": "Wyniki Modeli",
+      "scoreLanguage": "Język",
       "scoresForDescription": "Dokładność i szybkość pochodzą z nagrań testowych z tego regionu, więc inne akcenty mogą dostać inne wyniki.",
       "addScoreLanguage": "Dodaj język",
       "onThisComputer": "Na tym komputerze",
@@ -503,7 +504,8 @@
         "live": "Słowa na żywo podczas mówienia",
         "languages": "{{n}} języków"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Pamięć"
     },
     "languages": {
       "title": "Języki"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Silnik",
       "enable": {
         "label": "Używaj Korekta",
         "description": "Usuwa wtrącenia, stosuje poprawki typu „piątek, nie, poniedziałek” oraz poprawia interpunkcję i liczby"
@@ -819,6 +822,7 @@
         "battery": "Tylko na baterii"
       },
       "test": {
+        "title": "Weryfikacja",
         "label": "Testuj Korekta",
         "description": "Uruchamia Korekta na tekście poniżej z tymi ustawieniami",
         "run": "Testuj",
@@ -1158,6 +1162,8 @@
         "title": "Znalazłeś(-aś) problem?",
         "description": "Otwiera wstępnie wypełnione zgłoszenie na GitHubie"
       },
+      "updatesTitle": "Aktualizacje",
+      "supportTitle": "Pomoc Techniczna",
       "softwareUpdate": {
         "title": "Aktualizacja oprogramowania",
         "available": "Wersja {{version}} jest dostępna",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Jak Górski",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nowe Słowo",
       "yourWords": "Własne słowa",
       "filter": "Filter words",
       "newFolder": "Nowy folder",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Wbudowane znaki są angielskie. Twoje własne działają w każdym języku."
       },
-      "askTitle": "Pytaj w Razie Wątpliwości",
+      "askTitle": "Potwierdzanie Słów",
       "askToggle": "Pytaj w Razie Wątpliwości",
       "askToggleHint": "Gdy Ghostwriter nie jest pewny słowa, a drugie sprawdzenie to potwierdza, wstrzymuje wklejenie i pyta. Każda odpowiedź uczy program, a gdy zna już słowo, przestaje o nie pytać.",
       "askHowOften": "Jak Często",
@@ -1431,7 +1438,7 @@
       "askMore": "Częściej",
       "askAnswerTime": "Czas na odpowiedź",
       "askAnswerTimeHint": "Jak długo karta czeka na odpowiedź, zanim zachowa usłyszany tekst",
-      "askCardPosition": "Położenie karty",
+      "askCardPosition": "Karta potwierdzenia",
       "askCardPositionHint": "Przeciągnięcie karty przesuwa ją. Zostaje tam, gdzie zostanie upuszczona.",
       "askPositionMiddle": "Pośrodku",
       "askPositionPill": "Obok Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Funkcje Eksperymentalne",
       "intro": "To eksperymenty. Mogą się zmienić lub zniknąć."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Anuluj",
       "confirm": "Przywróć ustawienia domyślne",
       "resetRow": "Przywróć domyślne"
+    },
+    "typing": {
+      "entryTitle": "Wstawianie Tekstu",
+      "timingTitle": "Czas Wklejania"
     }
   },
   "footer": {

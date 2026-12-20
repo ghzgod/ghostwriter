@@ -454,7 +454,7 @@
         "untested": "Të patestuara"
       },
       "untestedNote": "Të patestuara me Ghostwriter. Mund të jenë më të ngadalta ose të bëjnë më shumë gabime.",
-      "listNote": "Saktësia tregon sa pak gabime bën, ndërsa shpejtësia sa shpejt transkripton. Pikët janë nga 10, nga regjistrime provë në gjuhën te Pikët për. E gjelbër është 8 ose më shumë, portokalli 4 deri në 7.9, e kuqe nën 4.",
+      "listNote": "Saktësia tregon sa pak gabime bën, ndërsa shpejtësia sa shpejt transkripton. Pikët janë nga 10, nga regjistrime provë në gjuhën te Rezultatet e modeleve. E gjelbër është 8 ose më shumë, portokalli 4 deri në 7.9, e kuqe nën 4.",
       "untestedHidden_one": "{{count}} model tjetër nuk është përshtatur për diktim. Kërko për ta gjetur.",
       "untestedHidden_other": "{{count}} modele të tjera nuk janë përshtatur për diktim. Kërko për të gjetur një.",
       "emptyYours": "Ende nuk është shkarkuar asnjë model.",
@@ -486,7 +486,8 @@
       "notRated": "Pa vlerësim",
       "deleteAction": "Fshi",
       "moreActions": "Më shumë veprime për {{name}}",
-      "scoresFor": "Pikët për",
+      "scoresTitle": "Rezultatet e modeleve",
+      "scoreLanguage": "Gjuha",
       "scoresForDescription": "Saktësia dhe shpejtësia vijnë nga regjistrime provë të bëra në këtë rajon, ndaj thekset e tjera mund të kenë pikë të ndryshme.",
       "addScoreLanguage": "Shto gjuhë",
       "onThisComputer": "Në këtë kompjuter",
@@ -503,7 +504,8 @@
         "live": "Fjalë të drejtpërdrejta gjatë të folurit",
         "languages": "{{n}} gjuhë"
       },
-      "huggingFace": "Shkarkimet e modeleve"
+      "huggingFace": "Shkarkimet e modeleve",
+      "memoryTitle": "Kujtesa"
     },
     "languages": {
       "title": "Gjuhët"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motori",
       "enable": {
         "label": "Përdor Korrektimin",
         "description": "Heq fjalët plotësuese, zbaton korrigjime si “e premte, jo, e hënë” dhe rregullon pikësimin dhe numrat"
@@ -819,6 +822,7 @@
         "battery": "Vetëm me bateri"
       },
       "test": {
+        "title": "Verifikimi",
         "label": "Provo Korrektimin",
         "description": "Ekzekuton Korrektimin mbi tekstin më poshtë me këto cilësime",
         "run": "Provo",
@@ -1158,6 +1162,8 @@
         "title": "Ke gjetur një problem?",
         "description": "Hap një çështje të plotësuar paraprakisht në GitHub"
       },
+      "updatesTitle": "Përditësimet",
+      "supportTitle": "Mbështetja",
       "softwareUpdate": {
         "title": "Përditësimi i softuerit",
         "available": "Versioni {{version}} është i disponueshëm",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Si Arbër",
       "heardLabel": "Dëgjohet si",
       "add": "Shto",
+      "addTitle": "Fjalë e re",
       "yourWords": "Fjalë të personalizuara",
       "filter": "Filtro fjalët",
       "newFolder": "Dosje e re",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Shenjat e integruara janë në anglisht. Të tuat funksionojnë në çdo gjuhë."
       },
-      "askTitle": "Fjalë të pasigurta",
+      "askTitle": "Konfirmimi i fjalëve",
       "askToggle": "Pyet kur nuk je i sigurt",
       "askToggleHint": "Kur Ghostwriter nuk është i sigurt për një fjalë dhe një kontroll i dytë pajtohet, ngjitja mbahet dhe bëhet një pyetje. Çdo përgjigje e mëson, dhe kur e njeh një fjalë, ndalon së pyeturi.",
       "askHowOften": "Sa shpesh",
@@ -1431,7 +1438,7 @@
       "askMore": "Më shumë",
       "askAnswerTime": "Koha për përgjigje",
       "askAnswerTimeHint": "Sa kohë pret karta për një përgjigje përpara se të mbajë atë që u dëgjua",
-      "askCardPosition": "Pozicioni i kartës",
+      "askCardPosition": "Karta e konfirmimit",
       "askCardPositionHint": "Zvarritja e kartës e zhvendos. Ajo mbetet aty ku lëshohet.",
       "askPositionMiddle": "Në qendër",
       "askPositionPill": "Pranë Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Veçori eksperimentale",
       "intro": "Këto janë eksperimente. Mund të ndryshojnë ose të hiqen."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Anulo",
       "confirm": "Rivendos parazgjedhjet",
       "resetRow": "Rivendos parazgjedhjen"
+    },
+    "typing": {
+      "entryTitle": "Futja e tekstit",
+      "timingTitle": "Koha e ngjitjes"
     }
   },
   "footer": {

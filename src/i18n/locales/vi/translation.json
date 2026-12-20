@@ -454,7 +454,7 @@
         "untested": "Chưa kiểm thử"
       },
       "untestedNote": "Chưa được kiểm thử với Ghostwriter. Chúng có thể chậm hơn hoặc mắc nhiều lỗi hơn.",
-      "listNote": "Điểm trên thang 10, từ các bản ghi thử bằng ngôn ngữ dưới Điểm cho. Xanh lục là 8 trở lên, cam từ 4 đến 7,9, đỏ dưới 4.",
+      "listNote": "Điểm trên thang 10, từ các bản ghi thử bằng ngôn ngữ dưới Điểm Của mô Hình. Xanh lục là 8 trở lên, cam từ 4 đến 7,9, đỏ dưới 4.",
       "untestedHidden_one": "{{count}} mô hình khác chưa được tinh chỉnh cho việc đọc chính tả. Hãy tìm kiếm để thấy nó.",
       "untestedHidden_other": "{{count}} mô hình khác chưa được tinh chỉnh cho việc đọc chính tả. Hãy tìm kiếm để thấy chúng.",
       "emptyYours": "Chưa tải xuống mô hình nào.",
@@ -486,7 +486,8 @@
       "notRated": "Chưa đánh giá",
       "deleteAction": "Xóa",
       "moreActions": "Thêm thao tác cho {{name}}",
-      "scoresFor": "Điểm cho",
+      "scoresTitle": "Điểm Của mô Hình",
+      "scoreLanguage": "Ngôn ngữ",
       "scoresForDescription": "Độ chính xác và tốc độ lấy từ các bản ghi thử thực hiện ở khu vực này, nên giọng vùng khác có thể được điểm khác.",
       "addScoreLanguage": "Thêm ngôn ngữ",
       "onThisComputer": "Trên máy này",
@@ -503,7 +504,8 @@
         "live": "Từ hiện trực tiếp khi đang nói",
         "languages": "{{n}} ngôn ngữ"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Bộ Nhớ"
     },
     "languages": {
       "title": "Ngôn ngữ"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Công Cụ",
       "enable": {
         "label": "Dùng Hiệu đính",
         "description": "Bỏ từ đệm, áp dụng các chỉnh sửa như “thứ Sáu, không, thứ Hai” và sửa dấu câu, số"
@@ -819,6 +822,7 @@
         "battery": "Chỉ khi dùng pin"
       },
       "test": {
+        "title": "Xác Minh",
         "label": "Thử Hiệu đính",
         "description": "Chạy Hiệu đính trên đoạn văn bản bên dưới với các cài đặt này",
         "run": "Thử",
@@ -1158,6 +1162,8 @@
         "title": "Bạn gặp sự cố?",
         "description": "Mở một issue điền sẵn trên GitHub"
       },
+      "updatesTitle": "Cập Nhật",
+      "supportTitle": "Hỗ Trợ",
       "softwareUpdate": {
         "title": "Cập nhật phần mềm",
         "available": "Đã có phiên bản {{version}}",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Như Hòa",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Từ Mới",
       "yourWords": "Từ tùy chỉnh",
       "filter": "Filter words",
       "newFolder": "Thư mục mới",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Các dấu có sẵn dùng tiếng Anh. Dấu của bạn hoạt động ở mọi ngôn ngữ."
       },
-      "askTitle": "Hỏi Khi Chưa Chắc",
+      "askTitle": "Xác Nhận Từ",
       "askToggle": "Hỏi Khi Chưa Chắc",
       "askToggleHint": "Khi Ghostwriter chưa chắc về một từ và lần kiểm tra thứ hai đồng ý, việc dán được giữ lại và có một câu hỏi. Mỗi câu trả lời giúp nó học, và khi đã biết một từ, nó sẽ ngừng hỏi.",
       "askHowOften": "Mức Độ Thường Xuyên",
@@ -1431,7 +1438,7 @@
       "askMore": "Nhiều Hơn",
       "askAnswerTime": "Thời gian trả lời",
       "askAnswerTimeHint": "Thời gian thẻ chờ câu trả lời trước khi giữ nguyên những gì đã nghe",
-      "askCardPosition": "Vị trí thẻ",
+      "askCardPosition": "Thẻ xác nhận",
       "askCardPositionHint": "Kéo thẻ để di chuyển. Thẻ nằm ở chỗ được thả.",
       "askPositionMiddle": "Ở giữa",
       "askPositionPill": "Cạnh Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Tính Năng Thử Nghiệm",
       "intro": "Đây là các thử nghiệm. Chúng có thể thay đổi hoặc biến mất."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Hủy",
       "confirm": "Khôi phục mặc định",
       "resetRow": "Đặt lại về mặc định"
+    },
+    "typing": {
+      "entryTitle": "Nhập Văn Bản",
+      "timingTitle": "Thời Điểm Dán"
     }
   },
   "footer": {

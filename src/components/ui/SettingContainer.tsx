@@ -45,6 +45,8 @@ interface SettingContainerProps {
   settingKeys?: readonly SettingPath[];
   /** False when the row's control draws its own reset (a slider). */
   resetButton?: boolean;
+  /** A leading glyph before the title (a 20px box), as the Models page rows have. */
+  lead?: React.ReactNode;
 }
 
 /** True inside a row's trailing control, where push buttons share widths. */
@@ -90,6 +92,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   detail,
   settingKeys,
   resetButton = true,
+  lead,
 }) => {
   const { t } = useTranslation();
   const { isChanged, reset } = useRowReset(title, settingKeys);
@@ -113,7 +116,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   const heading = (
     <div className={`min-w-0${dim}`}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <h3 className="min-w-0 text-sm font-normal">{title}</h3>
+        <h3 className="min-w-0 truncate text-sm font-normal">{title}</h3>
         {status && (
           <span
             className="inline-flex flex-none text-text2"
@@ -127,7 +130,7 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
       {statusLine && (
         <p
           role="status"
-          className={`mt-0.5 text-xs ${statusTone === "negative" ? "text-neg" : "text-text2"}`}
+          className={`mt-0.5 truncate text-xs ${statusTone === "negative" ? "text-neg" : "text-text2"}`}
         >
           {statusLine}
         </p>
@@ -138,18 +141,28 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
 
   if (layout === "stacked") {
     return (
-      <div className={`group/row px-4 py-2${frame}`}>
+      <div data-row-size="free" className={`group/row px-4 py-2${frame}`}>
         <div className="mb-2">{heading}</div>
         <div className="w-full">{children}</div>
       </div>
     );
   }
 
+  // One of the shared row sizes; only a row with a free-form detail block
+  // keeps a minimum height.
+  const size = detail ? "free" : statusLine ? "2" : "1";
+  const sizeClass =
+    size === "free" ? "min-h-11 py-2" : size === "2" ? "row-2" : "row-1";
+
   return (
     <div
-      className={`group/row flex min-h-11 items-center justify-between gap-3 px-4 py-2${frame}`}
+      data-row-size={size}
+      className={`group/row flex ${sizeClass} items-center justify-between gap-3 px-4${frame}`}
     >
-      <div className={grow ? "shrink-0 max-w-2/3" : "min-w-0 flex-1"}>
+      {lead}
+      <div
+        className={`${grow ? "shrink-0 max-w-2/3" : "min-w-0 flex-1"}${lead ? " -ms-1" : ""}`}
+      >
         {heading}
       </div>
       <div

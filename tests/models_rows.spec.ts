@@ -464,6 +464,10 @@ test("every row's text on the Models page starts at the model names", async ({
     "Hugging Face Token": page.getByRole("heading", {
       name: "Hugging Face Token",
     }),
+    Language: page.getByRole("heading", { name: "Language", exact: true }),
+    "Keep the Model Loaded": page.getByRole("heading", {
+      name: "Keep the Model Loaded",
+    }),
   };
   for (const [name, loc] of Object.entries(others)) {
     const left = await textLeft(loc.first());

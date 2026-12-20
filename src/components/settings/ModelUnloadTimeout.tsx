@@ -5,9 +5,9 @@ import { type ModelUnloadTimeout } from "@/bindings";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 
-export const ModelUnloadTimeoutSetting: React.FC<SettingRowProps> = ({
-  grouped = false,
-}) => {
+export const ModelUnloadTimeoutSetting: React.FC<
+  SettingRowProps & { lead?: React.ReactNode }
+> = ({ grouped = false, lead }) => {
   const { t } = useTranslation();
   const { settings, getSetting, updateSetting } = useSettings();
 
@@ -80,6 +80,7 @@ export const ModelUnloadTimeoutSetting: React.FC<SettingRowProps> = ({
       title={t("settings.advanced.modelUnload.title")}
       description={t("settings.advanced.modelUnload.description")}
       grouped={grouped}
+      lead={lead}
     >
       <Dropdown
         options={options}

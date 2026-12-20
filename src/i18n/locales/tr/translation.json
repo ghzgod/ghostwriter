@@ -454,7 +454,7 @@
         "untested": "Test edilmemiş"
       },
       "untestedNote": "Ghostwriter ile test edilmedi. Daha yavaş olabilir veya daha fazla hata yapabilir.",
-      "listNote": "Puanlar 10 üzerindendir, “Puanlar için” altında seçilen dildeki test kayıtlarından alınır. Yeşil 8 veya üstü, turuncu 4 ile 7,9 arası, kırmızı 4'ün altıdır.",
+      "listNote": "Puanlar 10 üzerindendir, “Model Puanları” altında seçilen dildeki test kayıtlarından alınır. Yeşil 8 veya üstü, turuncu 4 ile 7,9 arası, kırmızı 4'ün altıdır.",
       "untestedHidden_one": "{{count}} model daha yazdırma için ayarlanmamış. Bulmak için arama yapın.",
       "untestedHidden_other": "{{count}} model daha yazdırma için ayarlanmamış. Bulmak için arama yapın.",
       "emptyYours": "Henüz indirilmiş model yok.",
@@ -486,7 +486,8 @@
       "notRated": "Derecelendirilmedi",
       "deleteAction": "Sil",
       "moreActions": "{{name}} için diğer eylemler",
-      "scoresFor": "Puanlar için",
+      "scoresTitle": "Model Puanları",
+      "scoreLanguage": "Dil",
       "scoresForDescription": "Doğruluk ve hız, bu bölgede yapılan test kayıtlarından gelir; başka aksanlar farklı puan alabilir.",
       "addScoreLanguage": "Dil Ekle",
       "onThisComputer": "Bu bilgisayarda",
@@ -503,7 +504,8 @@
         "live": "Konuşma sırasında canlı sözcükler",
         "languages": "{{n}} dil"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Bellek"
     },
     "languages": {
       "title": "Diller"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Düzeltme kullan",
         "description": "Dolgu sözcüklerini atar, “cuma, hayır, pazartesi” gibi düzeltmeleri uygular ve noktalama ile sayıları düzeltir"
@@ -819,6 +822,7 @@
         "battery": "Yalnızca pildeyken"
       },
       "test": {
+        "title": "Doğrulama",
         "label": "Düzeltme'i dene",
         "description": "Düzeltme'i bu ayarlarla aşağıdaki metin üzerinde çalıştırır",
         "run": "Dene",
@@ -1158,6 +1162,8 @@
         "title": "Bir sorun mu buldunuz?",
         "description": "GitHub'da önceden doldurulmuş bir konu açar"
       },
+      "updatesTitle": "Güncellemeler",
+      "supportTitle": "Destek",
       "softwareUpdate": {
         "title": "Yazılım Güncellemesi",
         "available": "{{version}} sürümü mevcut",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Gibi Ahmet",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Yeni Sözcük",
       "yourWords": "Özel Sözcükler",
       "filter": "Filter words",
       "newFolder": "Yeni Klasör",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Yerleşik işaretler İngilizcedir. Kendi işaretleriniz her dilde çalışır."
       },
-      "askTitle": "Emin Olmadığında Sor",
+      "askTitle": "Sözcük Onayı",
       "askToggle": "Emin Olmadığında Sor",
       "askToggleHint": "Ghostwriter bir sözcükten emin olmadığında ve ikinci bir kontrol de aynı fikirde olduğunda yapıştırmayı bekletir ve sorar. Her yanıt onu eğitir; bir sözcüğü öğrendiğinde sormayı bırakır.",
       "askHowOften": "Ne Sıklıkla",
@@ -1431,7 +1438,7 @@
       "askMore": "Daha Fazla",
       "askAnswerTime": "Yanıt Süresi",
       "askAnswerTimeHint": "Kartın, duyulanı olduğu gibi bırakmadan önce yanıt için ne kadar beklediği",
-      "askCardPosition": "Kart Konumu",
+      "askCardPosition": "Onay Kartı",
       "askCardPositionHint": "Kartı taşımak için sürüklenir. Bırakıldığı yerde kalır.",
       "askPositionMiddle": "Ortada",
       "askPositionPill": "Ghost Bar'ın Yanında",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Deneysel Özellikler",
       "intro": "Bunlar deneylerdir. Değişebilir veya kaldırılabilir."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "İptal",
       "confirm": "Varsayılanları Geri Yükle",
       "resetRow": "Varsayılana Sıfırla"
+    },
+    "typing": {
+      "entryTitle": "Metin Girişi",
+      "timingTitle": "Yapıştırma Zamanlaması"
     }
   },
   "footer": {

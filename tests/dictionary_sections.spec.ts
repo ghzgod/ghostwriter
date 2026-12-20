@@ -268,7 +268,7 @@ test.describe("Numbers: your rules", () => {
     });
     await page
       .getByText("nine one one", { exact: true })
-      .locator("xpath=ancestor::div[contains(@class,'min-h-11')][1]")
+      .locator("xpath=ancestor::div[@data-row-size][1]")
       .getByRole("button", { name: "Remove" })
       .click();
     await expect
@@ -281,7 +281,7 @@ test.describe("Numbers: keep as words", () => {
   const row = (page: Page, phrase: string) =>
     page
       .getByText(phrase, { exact: true })
-      .locator("xpath=ancestor::div[contains(@class,'min-h-11')][1]");
+      .locator("xpath=ancestor::div[@data-row-size][1]");
 
   test("lists the built-in phrases and removing one adds it to removed_phrases", async ({
     page,

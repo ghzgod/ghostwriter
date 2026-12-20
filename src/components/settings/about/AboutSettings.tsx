@@ -104,7 +104,7 @@ export const AboutSettings: React.FC = () => {
       </div>
 
       {updateChecksLocked === false && (
-        <SettingsGroup>
+        <SettingsGroup title={t("settings.about.updatesTitle")}>
           <div data-testid="software-update">
             <SettingContainer
               title={t("settings.about.softwareUpdate.title")}
@@ -177,7 +177,7 @@ export const AboutSettings: React.FC = () => {
         </SettingsGroup>
       )}
 
-      <SettingsGroup>
+      <SettingsGroup title={t("settings.about.supportTitle")}>
         <AppDataDirectory grouped={true} />
         <LogDirectory grouped={true} />
         <SettingContainer

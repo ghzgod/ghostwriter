@@ -454,7 +454,7 @@
         "untested": "Netestováno"
       },
       "untestedNote": "Netestováno s Ghostwriter. Mohou být pomalejší nebo dělat více chyb.",
-      "listNote": "Skóre je z 10, z testovacích nahrávek v jazyce pod položkou „Skóre pro“. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
+      "listNote": "Skóre je z 10, z testovacích nahrávek v jazyce pod položkou „Hodnocení Modelů“. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
       "untestedHidden_one": "Další {{count}} model není vyladěn pro diktování. Najdete ho hledáním.",
       "untestedHidden_other": "Dalších {{count}} modelů není vyladěno pro diktování. Najdete je hledáním.",
       "emptyYours": "Zatím nejsou stažené žádné modely.",
@@ -486,7 +486,8 @@
       "notRated": "Bez hodnocení",
       "deleteAction": "Smazat",
       "moreActions": "Další akce pro {{name}}",
-      "scoresFor": "Skóre pro",
+      "scoresTitle": "Hodnocení Modelů",
+      "scoreLanguage": "Jazyk",
       "scoresForDescription": "Přesnost a rychlost vycházejí z testovacích nahrávek z této oblasti, takže jiné akcenty mohou dopadnout jinak.",
       "addScoreLanguage": "Přidat jazyk",
       "onThisComputer": "V tomto počítači",
@@ -503,7 +504,8 @@
         "live": "Slova živě během mluvení",
         "languages": "{{n}} jazyků"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Paměť"
     },
     "languages": {
       "title": "Jazyky"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Modul",
       "enable": {
         "label": "Používat Korektura",
         "description": "Odstraní vycpávková slova, použije opravy jako „pátek, ne, pondělí“ a opraví interpunkci a čísla"
@@ -819,6 +822,7 @@
         "battery": "Jen na baterii"
       },
       "test": {
+        "title": "Ověření",
         "label": "Otestovat Korektura",
         "description": "Spustí Korektura na text níže s těmito nastaveními",
         "run": "Vyzkoušet",
@@ -1158,6 +1162,8 @@
         "title": "Narazili jste na problém?",
         "description": "Otevře předvyplněné hlášení na GitHubu"
       },
+      "updatesTitle": "Aktualizace",
+      "supportTitle": "Podpora",
       "softwareUpdate": {
         "title": "Aktualizace softwaru",
         "available": "Verze {{version}} je k dispozici",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Jako Dvořák",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nové Slovo",
       "yourWords": "Vlastní slova",
       "filter": "Filter words",
       "newFolder": "Nová složka",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Vestavěné znaky jsou anglické. Vaše vlastní fungují v libovolném jazyce."
       },
-      "askTitle": "Ptát se při Nejistotě",
+      "askTitle": "Potvrzení Slov",
       "askToggle": "Ptát se při Nejistotě",
       "askToggleHint": "Když si Ghostwriter není jistý slovem a druhá kontrola s ním souhlasí, pozdrží vložení a zeptá se. Každá odpověď ho učí, a jakmile slovo zná, přestane se ptát.",
       "askHowOften": "Jak Často",
@@ -1431,7 +1438,7 @@
       "askMore": "Častěji",
       "askAnswerTime": "Čas na odpověď",
       "askAnswerTimeHint": "Jak dlouho karta čeká na odpověď, než ponechá slyšené",
-      "askCardPosition": "Poloha karty",
+      "askCardPosition": "Karta potvrzení",
       "askCardPositionHint": "Kartu lze přesunout přetažením. Zůstane tam, kde je puštěna.",
       "askPositionMiddle": "Uprostřed",
       "askPositionPill": "Vedle Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Experimentální Funkce",
       "intro": "Jde o experimenty. Mohou se změnit nebo zmizet."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Zrušit",
       "confirm": "Obnovit výchozí hodnoty",
       "resetRow": "Obnovit výchozí hodnotu"
+    },
+    "typing": {
+      "entryTitle": "Zadávání Textu",
+      "timingTitle": "Časování Vkládání"
     }
   },
   "footer": {

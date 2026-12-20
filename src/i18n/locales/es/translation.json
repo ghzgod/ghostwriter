@@ -454,7 +454,7 @@
         "untested": "Sin probar"
       },
       "untestedNote": "No probados con Ghostwriter. Pueden ser más lentos o cometer más errores.",
-      "listNote": "Las puntuaciones son sobre 10, a partir de grabaciones de prueba en el idioma que aparece en «Puntuaciones para». Verde es 8 o más, naranja de 4 a 7,9 y rojo por debajo de 4.",
+      "listNote": "Las puntuaciones son sobre 10, a partir de grabaciones de prueba en el idioma que aparece en «Puntuaciones de los Modelos». Verde es 8 o más, naranja de 4 a 7,9 y rojo por debajo de 4.",
       "untestedHidden_one": "{{count}} modelo más no está optimizado para dictado. Búscalo para encontrarlo.",
       "untestedHidden_other": "{{count}} modelos más no están optimizados para dictado. Busca para encontrar uno.",
       "emptyYours": "Aún no hay modelos descargados.",
@@ -486,7 +486,8 @@
       "notRated": "Sin valorar",
       "deleteAction": "Eliminar",
       "moreActions": "Más acciones para {{name}}",
-      "scoresFor": "Puntuaciones para",
+      "scoresTitle": "Puntuaciones de los Modelos",
+      "scoreLanguage": "Idioma",
       "scoresForDescription": "La precisión y la velocidad salen de grabaciones de prueba hechas en esta región, así que otros acentos pueden puntuar distinto.",
       "addScoreLanguage": "Añadir idioma",
       "onThisComputer": "En este equipo",
@@ -503,7 +504,8 @@
         "live": "Palabras en directo mientras se habla",
         "languages": "{{n}} idiomas"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Memoria"
     },
     "languages": {
       "title": "Idiomas"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Usar Revisión",
         "description": "Elimina muletillas, aplica correcciones como «viernes, no, lunes» y corrige la puntuación y los números"
@@ -819,6 +822,7 @@
         "battery": "Solo con batería"
       },
       "test": {
+        "title": "Verificación",
         "label": "Probar Revisión",
         "description": "Ejecuta Revisión sobre el texto de abajo con estos ajustes",
         "run": "Probar",
@@ -1158,6 +1162,8 @@
         "title": "¿Encontraste un problema?",
         "description": "Abre una incidencia rellenada en GitHub"
       },
+      "updatesTitle": "Actualizaciones",
+      "supportTitle": "Asistencia",
       "softwareUpdate": {
         "title": "Actualización de software",
         "available": "La versión {{version}} está disponible",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Como Jiménez",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Palabra Nueva",
       "yourWords": "Palabras personalizadas",
       "filter": "Filter words",
       "newFolder": "Nueva carpeta",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Los signos integrados son en inglés. Los tuyos funcionan en cualquier idioma."
       },
-      "askTitle": "Preguntar Cuando Haya Dudas",
+      "askTitle": "Confirmación de Palabras",
       "askToggle": "Preguntar Cuando Haya Dudas",
       "askToggleHint": "Cuando Ghostwriter no está seguro de una palabra y una segunda comprobación coincide, retiene el pegado y pregunta. Cada respuesta le enseña, y cuando ya conoce una palabra deja de preguntar.",
       "askHowOften": "Con Qué Frecuencia",
@@ -1431,7 +1438,7 @@
       "askMore": "Más",
       "askAnswerTime": "Tiempo de respuesta",
       "askAnswerTimeHint": "Cuánto espera la tarjeta una respuesta antes de conservar lo oído",
-      "askCardPosition": "Posición de la tarjeta",
+      "askCardPosition": "Tarjeta de confirmación",
       "askCardPositionHint": "La tarjeta se mueve arrastrándola. Se queda donde se suelta.",
       "askPositionMiddle": "Centrada",
       "askPositionPill": "Junto a Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Funciones Experimentales",
       "intro": "Son experimentos. Pueden cambiar o desaparecer."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Cancelar",
       "confirm": "Restaurar valores predeterminados",
       "resetRow": "Restablecer al valor predeterminado"
+    },
+    "typing": {
+      "entryTitle": "Entrada de Texto",
+      "timingTitle": "Tiempos de Pegado"
     }
   },
   "footer": {

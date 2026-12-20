@@ -87,7 +87,7 @@ export const PostProcessingSettings: React.FC = () => {
 
   return (
     <SettingsPage title={t("sidebar.postProcessing")}>
-      <SettingsGroup>
+      <SettingsGroup title={t("settings.cleanup.engineTitle")}>
         <ToggleSwitch
           grouped
           settingKeys={["post_process_enabled"]}
@@ -149,7 +149,7 @@ export const PostProcessingSettings: React.FC = () => {
           {runsOn === "own_server" && <ServerGroup />}
           {runsOn === "provider" && <ProviderPrompts />}
           {runsOn === "own_server" && <ServerPrompt />}
-          <SettingsGroup rowsHandleOff>
+          <SettingsGroup title={t("settings.cleanup.test.title")} rowsHandleOff>
             <TestRow disabled={!enabled} />
           </SettingsGroup>
           <FailureGroup />

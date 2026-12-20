@@ -454,7 +454,7 @@
         "untested": "테스트되지 않음"
       },
       "untestedNote": "Ghostwriter에서 테스트하지 않았습니다. 더 느리거나 오류가 더 많을 수 있습니다.",
-      "listNote": "점수는 10점 만점이며, '점수 대상'에서 고른 언어로 녹음한 테스트 음성을 기준으로 합니다. 초록은 8 이상, 주황은 4에서 7.9, 빨강은 4 미만입니다.",
+      "listNote": "점수는 10점 만점이며, '모델 점수'에서 고른 언어로 녹음한 테스트 음성을 기준으로 합니다. 초록은 8 이상, 주황은 4에서 7.9, 빨강은 4 미만입니다.",
       "untestedHidden_one": "받아쓰기에 맞춰 조정되지 않은 모델이 {{count}}개 더 있습니다. 검색해서 찾아보세요.",
       "untestedHidden_other": "받아쓰기에 맞춰 조정되지 않은 모델이 {{count}}개 더 있습니다. 검색해서 찾아보세요.",
       "emptyYours": "아직 다운로드한 모델이 없습니다.",
@@ -486,7 +486,8 @@
       "notRated": "평가 없음",
       "deleteAction": "삭제",
       "moreActions": "{{name}} 추가 작업",
-      "scoresFor": "점수 대상",
+      "scoresTitle": "모델 점수",
+      "scoreLanguage": "언어",
       "scoresForDescription": "정확도와 속도는 이 지역에서 녹음한 테스트 음성을 기준으로 하므로, 다른 억양은 점수가 다를 수 있습니다.",
       "addScoreLanguage": "언어 추가",
       "onThisComputer": "이 컴퓨터에서",
@@ -503,7 +504,8 @@
         "live": "말하는 동안 실시간 단어",
         "languages": "{{n}}개 언어"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "메모리"
     },
     "languages": {
       "title": "언어"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "엔진",
       "enable": {
         "label": "교정 사용",
         "description": "군말을 없애고, “금요일, 아니 월요일” 같은 정정을 반영하며, 문장 부호와 숫자를 바로잡습니다"
@@ -819,6 +822,7 @@
         "battery": "배터리 사용 시에만"
       },
       "test": {
+        "title": "검증",
         "label": "교정 테스트",
         "description": "이 설정으로 아래 텍스트에 교정을 실행합니다",
         "run": "테스트",
@@ -1158,6 +1162,8 @@
         "title": "문제를 발견하셨나요?",
         "description": "미리 작성된 이슈를 GitHub에서 엽니다"
       },
+      "updatesTitle": "업데이트",
+      "supportTitle": "지원",
       "softwareUpdate": {
         "title": "소프트웨어 업데이트",
         "available": "버전 {{version}}을(를) 사용할 수 있습니다",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "예: 민재",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "새 단어",
       "yourWords": "사용자 지정 단어",
       "filter": "Filter words",
       "newFolder": "새로운 폴더",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "기본 제공 기호는 영어용입니다. 직접 추가한 기호는 모든 언어에서 작동합니다."
       },
-      "askTitle": "확실하지 않을 때 묻기",
+      "askTitle": "단어 확인",
       "askToggle": "확실하지 않을 때 묻기",
       "askToggleHint": "Ghostwriter가 단어를 확신하지 못하고 두 번째 확인도 동의하면 붙여넣기를 보류하고 질문합니다. 답변마다 학습하며, 단어를 알게 되면 더 이상 묻지 않습니다.",
       "askHowOften": "질문 빈도",
@@ -1431,7 +1438,7 @@
       "askMore": "더 자주",
       "askAnswerTime": "답변 시간",
       "askAnswerTimeHint": "카드가 답변을 기다리는 시간입니다. 지나면 들린 내용이 그대로 유지됩니다",
-      "askCardPosition": "카드 위치",
+      "askCardPosition": "확인 카드",
       "askCardPositionHint": "카드를 끌어서 이동합니다. 놓은 위치에 유지됩니다.",
       "askPositionMiddle": "가운데",
       "askPositionPill": "Ghost Bar 옆",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "실험적 기능",
       "intro": "실험 기능입니다. 바뀌거나 사라질 수 있습니다."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "취소",
       "confirm": "기본값 복원",
       "resetRow": "기본값으로 재설정"
+    },
+    "typing": {
+      "entryTitle": "텍스트 입력",
+      "timingTitle": "붙여넣기 타이밍"
     }
   },
   "footer": {

@@ -27,7 +27,7 @@ const writes = async (page: Page, cmd: string) =>
   (await tauriCalls(page)).filter((c) => c.cmd === cmd).map((c) => c.args);
 
 const row = (page: Page, word: string) =>
-  page.locator("div[draggable], div.min-h-11", { hasText: word }).first();
+  page.locator("div[draggable], div[data-row-size]", { hasText: word }).first();
 
 const WORDS = ["Siobhan", "Kubernetes", "Zed"];
 

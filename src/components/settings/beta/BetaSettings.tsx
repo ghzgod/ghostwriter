@@ -14,11 +14,8 @@ export const BetaSettings: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <SettingsPage title={t("sidebar.beta")}>
-      <p className="-mt-2 ms-4 text-xs text-text2">
-        {t("settings.beta.intro")}
-      </p>
-      <SettingsGroup>
+    <SettingsPage title={t("sidebar.beta")} info={t("settings.beta.intro")}>
+      <SettingsGroup title={t("settings.beta.title")}>
         <KeyboardImplementationSelector grouped={true} />
         <AccelerationSelector grouped={true} />
         <LazyStreamClose grouped={true} />

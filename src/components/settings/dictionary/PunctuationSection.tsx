@@ -310,7 +310,8 @@ export const PunctuationSection: React.FC = () => {
             <div
               key={mark.id}
               data-testid="builtin-mark"
-              className="flex min-h-11 items-center gap-2 px-4 py-2"
+              data-row-size="1"
+              className="row-1 flex items-center gap-2 px-4"
             >
               <div
                 className={`flex min-w-0 flex-1 items-center gap-1.5${spokenPunctuation ? "" : " opacity-50"}`}
@@ -373,7 +374,8 @@ export const PunctuationSection: React.FC = () => {
         {customMarks.map((mark, index) => (
           <div
             key={markKey(mark.said)}
-            className="flex min-h-11 items-center gap-2 px-4 py-2"
+            data-row-size="2"
+            className="row-2 flex items-center gap-2 px-4"
           >
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
@@ -384,7 +386,7 @@ export const PunctuationSection: React.FC = () => {
                 />
                 <span className="truncate">{typedText(mark.typed)}</span>
               </div>
-              <div className="mt-0.5 text-xs text-text2">
+              <div className="mt-0.5 truncate text-xs text-text2">
                 {t(
                   `settings.dictionary.marks.${MARK_SPACING_KEYS[mark.spacing ?? "before"]}`,
                 )}
@@ -411,7 +413,7 @@ export const PunctuationSection: React.FC = () => {
             </Button>
           </div>
         ))}
-        <div className="flex min-h-11 items-center px-4 py-2">
+        <div data-row-size="1" className="row-1 flex items-center px-4">
           <Button
             variant="secondary"
             onClick={() => setTarget({ kind: "add" })}

@@ -454,7 +454,7 @@
         "untested": "Non testati"
       },
       "untestedNote": "Non testati con Ghostwriter. Potrebbero essere più lenti o commettere più errori.",
-      "listNote": "I punteggi sono su 10, da registrazioni di prova nella lingua sotto Punteggi per. Verde da 8 in su, arancione da 4 a 7,9, rosso sotto 4.",
+      "listNote": "I punteggi sono su 10, da registrazioni di prova nella lingua sotto Punteggi dei Modelli. Verde da 8 in su, arancione da 4 a 7,9, rosso sotto 4.",
       "untestedHidden_one": "Un altro modello ({{count}}) non è ottimizzato per la dettatura. Cercalo per trovarlo.",
       "untestedHidden_other": "Altri {{count}} modelli non sono ottimizzati per la dettatura. Cerca per trovarne uno.",
       "emptyYours": "Nessun modello scaricato finora.",
@@ -486,7 +486,8 @@
       "notRated": "Non valutato",
       "deleteAction": "Elimina",
       "moreActions": "Altre azioni per {{name}}",
-      "scoresFor": "Punteggi per",
+      "scoresTitle": "Punteggi dei Modelli",
+      "scoreLanguage": "Lingua",
       "scoresForDescription": "Precisione e velocità derivano da registrazioni di prova fatte in questa regione, quindi altri accenti possono ottenere punteggi diversi.",
       "addScoreLanguage": "Aggiungi lingua",
       "onThisComputer": "Su questo computer",
@@ -503,7 +504,8 @@
         "live": "Parole in tempo reale durante il parlato",
         "languages": "{{n}} lingue"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Memoria"
     },
     "languages": {
       "title": "Lingue"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motore",
       "enable": {
         "label": "Usa Revisione",
         "description": "Elimina le parole di riempimento, applica correzioni come «venerdì, no, lunedì» e sistema punteggiatura e numeri"
@@ -819,6 +822,7 @@
         "battery": "Solo a batteria"
       },
       "test": {
+        "title": "Verifica",
         "label": "Prova Revisione",
         "description": "Esegue Revisione sul testo qui sotto con queste impostazioni",
         "run": "Prova",
@@ -1158,6 +1162,8 @@
         "title": "Hai trovato un problema?",
         "description": "Apre una segnalazione precompilata su GitHub"
       },
+      "updatesTitle": "Aggiornamenti",
+      "supportTitle": "Assistenza",
       "softwareUpdate": {
         "title": "Aggiornamento software",
         "available": "La versione {{version}} è disponibile",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Come Chiara",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nuova Parola",
       "yourWords": "Parole personalizzate",
       "filter": "Filter words",
       "newFolder": "Nuova cartella",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "I segni integrati sono in inglese. I tuoi funzionano in qualsiasi lingua."
       },
-      "askTitle": "Chiedi in Caso di Dubbio",
+      "askTitle": "Conferma delle Parole",
       "askToggle": "Chiedi in Caso di Dubbio",
       "askToggleHint": "Quando Ghostwriter non è sicuro di una parola e un secondo controllo concorda, trattiene l'incolla e chiede conferma. Ogni risposta lo istruisce e, una volta che conosce una parola, smette di chiedere.",
       "askHowOften": "Quanto Spesso",
@@ -1431,7 +1438,7 @@
       "askMore": "Più",
       "askAnswerTime": "Tempo di risposta",
       "askAnswerTimeHint": "Per quanto tempo la scheda attende una risposta prima di mantenere ciò che è stato sentito",
-      "askCardPosition": "Posizione della scheda",
+      "askCardPosition": "Scheda di conferma",
       "askCardPositionHint": "Trascinare la scheda per spostarla. Resta dove viene rilasciata.",
       "askPositionMiddle": "Al centro",
       "askPositionPill": "Accanto a Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Funzioni Sperimentali",
       "intro": "Sono esperimenti. Possono cambiare o sparire."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Annulla",
       "confirm": "Ripristina i valori predefiniti",
       "resetRow": "Ripristina il valore predefinito"
+    },
+    "typing": {
+      "entryTitle": "Inserimento del Testo",
+      "timingTitle": "Tempi di Incolla"
     }
   },
   "footer": {

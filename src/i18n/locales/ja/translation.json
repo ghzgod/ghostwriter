@@ -454,7 +454,7 @@
         "untested": "未テスト"
       },
       "untestedNote": "Ghostwriter ではテストされていません。速度が遅かったり、間違いが多かったりする可能性があります。",
-      "listNote": "スコアは10点満点で、「スコアの対象」で選んだ言語のテスト録音にもとづきます。緑は8以上、オレンジは4〜7.9、赤は4未満です。",
+      "listNote": "スコアは10点満点で、「モデルのスコア」で選んだ言語のテスト録音にもとづきます。緑は8以上、オレンジは4〜7.9、赤は4未満です。",
       "untestedHidden_one": "音声入力向けに調整されていないモデルがあと {{count}} 個あります。検索で見つけられます。",
       "untestedHidden_other": "音声入力向けに調整されていないモデルがあと {{count}} 個あります。検索で見つけられます。",
       "emptyYours": "ダウンロード済みのモデルはまだありません。",
@@ -486,7 +486,8 @@
       "notRated": "未評価",
       "deleteAction": "削除",
       "moreActions": "{{name}} のその他の操作",
-      "scoresFor": "スコアの対象",
+      "scoresTitle": "モデルのスコア",
+      "scoreLanguage": "言語",
       "scoresForDescription": "精度と速度は、この地域で録音したテスト音声にもとづくため、ほかのアクセントではスコアが変わることがあります。",
       "addScoreLanguage": "言語を追加",
       "onThisComputer": "このコンピュータ上",
@@ -503,7 +504,8 @@
         "live": "話している間の言葉をライブ表示",
         "languages": "{{n}}言語"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "メモリ"
     },
     "languages": {
       "title": "言語"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "エンジン",
       "enable": {
         "label": "校正 を使う",
         "description": "つなぎ言葉を取り除き、「金曜、いや月曜」のような言い直しを反映し、句読点と数字を直します"
@@ -819,6 +822,7 @@
         "battery": "バッテリー駆動時のみ"
       },
       "test": {
+        "title": "検証",
         "label": "校正 をテスト",
         "description": "この設定で下のテキストに 校正 を実行します",
         "run": "テスト",
@@ -1158,6 +1162,8 @@
         "title": "問題が見つかりましたか?",
         "description": "入力済みの Issue を GitHub で開きます"
       },
+      "updatesTitle": "アップデート",
+      "supportTitle": "サポート",
       "softwareUpdate": {
         "title": "ソフトウェアアップデート",
         "available": "バージョン {{version}} が利用可能です",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "例: 斎藤",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "新しい単語",
       "yourWords": "カスタム単語",
       "filter": "Filter words",
       "newFolder": "新規フォルダ",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "組み込みの記号は英語用です。自分で追加したものはどの言語でも使えます。"
       },
-      "askTitle": "迷ったときは確認",
+      "askTitle": "単語の確認",
       "askToggle": "迷ったときは確認",
       "askToggleHint": "Ghostwriter が単語に確信を持てず、2 回目のチェックも同意した場合、貼り付けを保留して確認します。回答のたびに学習し、単語を覚えると確認しなくなります。",
       "askHowOften": "確認の頻度",
@@ -1431,7 +1438,7 @@
       "askMore": "多め",
       "askAnswerTime": "回答時間",
       "askAnswerTimeHint": "カードが回答を待つ時間です。経過すると聞き取った内容がそのまま使われます",
-      "askCardPosition": "カードの位置",
+      "askCardPosition": "確認カード",
       "askCardPositionHint": "カードをドラッグして移動できます。ドロップした位置に留まります。",
       "askPositionMiddle": "中央",
       "askPositionPill": "Ghost Bar の隣",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "試験的な機能",
       "intro": "これらは実験的な機能です。変更または削除される場合があります。"
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "キャンセル",
       "confirm": "初期設定に戻す",
       "resetRow": "初期値に戻す"
+    },
+    "typing": {
+      "entryTitle": "テキスト入力",
+      "timingTitle": "貼り付けのタイミング"
     }
   },
   "footer": {

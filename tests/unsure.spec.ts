@@ -55,8 +55,6 @@ test.describe("Ask when unsure pop-up", () => {
     await expect(page.locator(".uq-foot")).toContainText("Hear it");
     await expect(page.getByText("Heard", { exact: true })).toBeVisible();
     await expect(page.getByText("Suggestions", { exact: true })).toBeVisible();
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: "/tmp/gw_unsure.png", scale: "device" });
     expect(errors).toEqual([]);
   });
 

@@ -454,7 +454,7 @@
         "untested": "לא נבדקו"
       },
       "untestedNote": "לא נבדקו עם Ghostwriter. ייתכן שהם איטיים יותר או שיעשו יותר טעויות.",
-      "listNote": "הציונים הם מתוך 10, מהקלטות בדיקה בשפה שמתחת ל״ציונים עבור״. ירוק הוא 8 ומעלה, כתום 4 עד 7.9, אדום מתחת ל-4.",
+      "listNote": "הציונים הם מתוך 10, מהקלטות בדיקה בשפה שמתחת ל״ציוני מודלים״. ירוק הוא 8 ומעלה, כתום 4 עד 7.9, אדום מתחת ל-4.",
       "untestedHidden_one": "עוד מודל {{count}} לא מותאם להכתבה. חפש כדי למצוא אותו.",
       "untestedHidden_other": "עוד {{count}} מודלים לא מותאמים להכתבה. חפש כדי למצוא אותם.",
       "emptyYours": "עדיין לא הורדו מודלים.",
@@ -486,7 +486,8 @@
       "notRated": "ללא דירוג",
       "deleteAction": "מחיקה",
       "moreActions": "פעולות נוספות עבור {{name}}",
-      "scoresFor": "ציונים עבור",
+      "scoresTitle": "ציוני מודלים",
+      "scoreLanguage": "שפה",
       "scoresForDescription": "הדיוק והמהירות מבוססים על הקלטות בדיקה מהאזור הזה, ולכן במבטאים אחרים הציונים עשויים להיות שונים.",
       "addScoreLanguage": "הוספת שפה",
       "onThisComputer": "במחשב הזה",
@@ -503,7 +504,8 @@
         "live": "מילים חיות בזמן הדיבור",
         "languages": "{{n}} שפות"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "זיכרון"
     },
     "languages": {
       "title": "שפות"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "מנוע",
       "enable": {
         "label": "שימוש ב-הגהה",
         "description": "מסיר מילות מילוי, מיישם תיקונים כמו ״שישי, לא, שני״ ומתקן פיסוק ומספרים"
@@ -819,6 +822,7 @@
         "battery": "רק על סוללה"
       },
       "test": {
+        "title": "אימות",
         "label": "בדיקת הגהה",
         "description": "מריץ את הגהה על הטקסט שלמטה עם ההגדרות האלה",
         "run": "בדיקה",
@@ -1158,6 +1162,8 @@
         "title": "מצאת בעיה?",
         "description": "פותח דיווח מלא מראש ב-GitHub"
       },
+      "updatesTitle": "עדכונים",
+      "supportTitle": "תמיכה",
       "softwareUpdate": {
         "title": "עדכון תוכנה",
         "available": "גרסה {{version}} זמינה",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "כמו דוד",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "מילה חדשה",
       "yourWords": "מילים מותאמות",
       "filter": "Filter words",
       "newFolder": "תיקייה חדשה",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "הסימנים המובנים הם באנגלית. הסימנים שלכם עובדים בכל שפה."
       },
-      "askTitle": "לשאול כשיש ספק",
+      "askTitle": "אישור מילים",
       "askToggle": "לשאול כשיש ספק",
       "askToggleHint": "כש-Ghostwriter לא בטוח במילה ובדיקה שנייה מסכימה, הוא מעכב את ההדבקה ושואל. כל תשובה מלמדת אותו, וכשהוא מכיר מילה הוא מפסיק לשאול.",
       "askHowOften": "באיזו תדירות",
@@ -1431,7 +1438,7 @@
       "askMore": "יותר",
       "askAnswerTime": "זמן למענה",
       "askAnswerTimeHint": "כמה זמן הכרטיס ממתין לתשובה לפני ששומר את מה שנשמע",
-      "askCardPosition": "מיקום הכרטיס",
+      "askCardPosition": "כרטיס אישור",
       "askCardPositionHint": "גרירת הכרטיס מזיזה אותו. הוא נשאר במקום ששוחרר.",
       "askPositionMiddle": "במרכז",
       "askPositionPill": "לצד Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "תכונות ניסיוניות",
       "intro": "אלה ניסויים. הם עשויים להשתנות או להיעלם."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "ביטול",
       "confirm": "שחזור ברירות מחדל",
       "resetRow": "איפוס לברירת מחדל"
+    },
+    "typing": {
+      "entryTitle": "הזנת טקסט",
+      "timingTitle": "תזמון ההדבקה"
     }
   },
   "footer": {

@@ -454,7 +454,7 @@
         "untested": "Niet getest"
       },
       "untestedNote": "Niet getest met Ghostwriter. Ze kunnen langzamer zijn of meer fouten maken.",
-      "listNote": "Scores zijn op 10, uit testopnames in de taal onder Scores voor. Groen is 8 of meer, oranje 4 tot 7,9, rood onder 4.",
+      "listNote": "Scores zijn op 10, uit testopnames in de taal onder Modelscores. Groen is 8 of meer, oranje 4 tot 7,9, rood onder 4.",
       "untestedHidden_one": "{{count}} ander model is niet afgestemd op dicteren. Zoek om het te vinden.",
       "untestedHidden_other": "{{count}} andere modellen zijn niet afgestemd op dicteren. Zoek om er een te vinden.",
       "emptyYours": "Nog geen modellen gedownload.",
@@ -486,7 +486,8 @@
       "notRated": "Niet beoordeeld",
       "deleteAction": "Verwijder",
       "moreActions": "Meer acties voor {{name}}",
-      "scoresFor": "Scores voor",
+      "scoresTitle": "Modelscores",
+      "scoreLanguage": "Taal",
       "scoresForDescription": "Nauwkeurigheid en snelheid komen uit testopnames in deze regio, dus andere accenten kunnen anders scoren.",
       "addScoreLanguage": "Taal toevoegen",
       "onThisComputer": "Op deze computer",
@@ -503,7 +504,8 @@
         "live": "Live woorden tijdens het praten",
         "languages": "{{n}} talen"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Geheugen"
     },
     "languages": {
       "title": "Talen"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Engine",
       "enable": {
         "label": "Nalezen gebruiken",
         "description": "Verwijdert stopwoorden, past correcties toe zoals “vrijdag, nee, maandag” en verbetert interpunctie en cijfers"
@@ -819,6 +822,7 @@
         "battery": "Alleen op accu"
       },
       "test": {
+        "title": "Controle",
         "label": "Nalezen testen",
         "description": "Voert Nalezen met deze instellingen uit op de tekst hieronder",
         "run": "Testen",
@@ -1158,6 +1162,8 @@
         "title": "Een probleem gevonden?",
         "description": "Opent een vooraf ingevuld issue op GitHub"
       },
+      "updatesTitle": "Updates",
+      "supportTitle": "Ondersteuning",
       "softwareUpdate": {
         "title": "Software-update",
         "available": "Versie {{version}} is beschikbaar",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Zoals Jansen",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nieuw Woord",
       "yourWords": "Eigen woorden",
       "filter": "Filter words",
       "newFolder": "Nieuwe map",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "De ingebouwde tekens zijn Engels. Je eigen tekens werken in elke taal."
       },
-      "askTitle": "Vragen bij Twijfel",
+      "askTitle": "Woordbevestiging",
       "askToggle": "Vragen bij Twijfel",
       "askToggleHint": "Wanneer Ghostwriter niet zeker is van een woord en een tweede controle het daarmee eens is, wordt het plakken tegengehouden en wordt een vraag gesteld. Elk antwoord leert het programma iets, en zodra een woord bekend is, wordt er niet meer naar gevraagd.",
       "askHowOften": "Hoe Vaak",
@@ -1431,7 +1438,7 @@
       "askMore": "Meer",
       "askAnswerTime": "Antwoordtijd",
       "askAnswerTimeHint": "Hoe lang de kaart op een antwoord wacht voordat het gehoorde wordt behouden",
-      "askCardPosition": "Kaartpositie",
+      "askCardPosition": "Bevestigingskaart",
       "askCardPositionHint": "De kaart slepen om hem te verplaatsen. Hij blijft staan waar hij wordt losgelaten.",
       "askPositionMiddle": "Gecentreerd",
       "askPositionPill": "Naast Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Experimentele Functies",
       "intro": "Dit zijn experimenten. Ze kunnen veranderen of verdwijnen."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Annuleren",
       "confirm": "Standaardwaarden herstellen",
       "resetRow": "Standaardwaarde herstellen"
+    },
+    "typing": {
+      "entryTitle": "Tekstinvoer",
+      "timingTitle": "Timing van Plakken"
     }
   },
   "footer": {

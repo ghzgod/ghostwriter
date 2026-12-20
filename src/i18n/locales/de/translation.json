@@ -454,7 +454,7 @@
         "untested": "Ungetestet"
       },
       "untestedNote": "Nicht mit Ghostwriter getestet. Sie könnten langsamer sein oder mehr Fehler machen.",
-      "listNote": "Die Werte gehen bis 10 und stammen aus Testaufnahmen in der Sprache unter „Punkte für“. Grün steht für 8 oder mehr, Orange für 4 bis 7,9, Rot für unter 4.",
+      "listNote": "Die Werte gehen bis 10 und stammen aus Testaufnahmen in der Sprache unter „Modellpunkte“. Grün steht für 8 oder mehr, Orange für 4 bis 7,9, Rot für unter 4.",
       "untestedHidden_one": "{{count}} weiteres Modell ist nicht für Diktat optimiert. Suche danach, um es zu finden.",
       "untestedHidden_other": "{{count}} weitere Modelle sind nicht für Diktat optimiert. Suche danach, um eines zu finden.",
       "emptyYours": "Noch keine Modelle heruntergeladen.",
@@ -486,7 +486,8 @@
       "notRated": "Nicht bewertet",
       "deleteAction": "Löschen",
       "moreActions": "Weitere Aktionen für {{name}}",
-      "scoresFor": "Punkte für",
+      "scoresTitle": "Modellpunkte",
+      "scoreLanguage": "Sprache",
       "scoresForDescription": "Genauigkeit und Geschwindigkeit stammen aus Testaufnahmen in dieser Region, andere Akzente können daher anders abschneiden.",
       "addScoreLanguage": "Sprache hinzufügen",
       "onThisComputer": "Auf diesem Computer",
@@ -503,7 +504,8 @@
         "live": "Live-Wörter beim Sprechen",
         "languages": "{{n}} Sprachen"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Arbeitsspeicher"
     },
     "languages": {
       "title": "Sprachen"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Engine",
       "enable": {
         "label": "Korrektur verwenden",
         "description": "Entfernt Füllwörter, übernimmt Korrekturen wie „Freitag, nein, Montag“ und korrigiert Satzzeichen und Zahlen"
@@ -819,6 +822,7 @@
         "battery": "Nur im Akkubetrieb"
       },
       "test": {
+        "title": "Überprüfung",
         "label": "Korrektur testen",
         "description": "Führt Korrektur mit diesen Einstellungen auf dem Text unten aus",
         "run": "Testen",
@@ -1158,6 +1162,8 @@
         "title": "Problem gefunden?",
         "description": "Öffnet ein vorausgefülltes Issue auf GitHub"
       },
+      "updatesTitle": "Updates",
+      "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Software-Update",
         "available": "Version {{version}} ist verfügbar",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Wie Meier",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Neues Wort",
       "yourWords": "Eigene Wörter",
       "filter": "Filter words",
       "newFolder": "Neuer Ordner",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Die eingebauten Zeichen sind englisch. Deine eigenen funktionieren in jeder Sprache."
       },
-      "askTitle": "Bei Unsicherheit Nachfragen",
+      "askTitle": "Wortbestätigung",
       "askToggle": "Bei Unsicherheit Nachfragen",
       "askToggleHint": "Wenn Ghostwriter bei einem Wort unsicher ist und eine zweite Prüfung zustimmt, wird das Einfügen angehalten und nachgefragt. Jede Antwort bringt ihm etwas bei, und sobald es ein Wort kennt, fragt es nicht mehr.",
       "askHowOften": "Wie Oft",
@@ -1431,7 +1438,7 @@
       "askMore": "Mehr",
       "askAnswerTime": "Antwortzeit",
       "askAnswerTimeHint": "Wie lange die Karte auf eine Antwort wartet, bevor sie das Gehörte behält",
-      "askCardPosition": "Kartenposition",
+      "askCardPosition": "Bestätigungskarte",
       "askCardPositionHint": "Die Karte lässt sich durch Ziehen verschieben. Sie bleibt, wo sie losgelassen wird.",
       "askPositionMiddle": "Zentriert",
       "askPositionPill": "Neben der Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Experimentelle Funktionen",
       "intro": "Das sind Experimente. Sie können sich ändern oder wegfallen."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Abbrechen",
       "confirm": "Standardwerte wiederherstellen",
       "resetRow": "Auf Standard zurücksetzen"
+    },
+    "typing": {
+      "entryTitle": "Texteingabe",
+      "timingTitle": "Einfüge-Timing"
     }
   },
   "footer": {

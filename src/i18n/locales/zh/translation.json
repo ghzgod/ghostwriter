@@ -454,7 +454,7 @@
         "untested": "未测试"
       },
       "untestedNote": "尚未经过 Ghostwriter 测试，可能更慢或错误更多。",
-      "listNote": "分数满分 10 分，来自「得分适用于」下所选的语言的测试录音。绿色为 8 分及以上，橙色为 4 到 7.9 分，红色为 4 分以下。",
+      "listNote": "分数满分 10 分，来自「模型得分」下所选的语言的测试录音。绿色为 8 分及以上，橙色为 4 到 7.9 分，红色为 4 分以下。",
       "untestedHidden_one": "另有 {{count}} 个模型未针对听写优化，可通过搜索找到。",
       "untestedHidden_other": "另有 {{count}} 个模型未针对听写优化，可通过搜索找到。",
       "emptyYours": "尚未下载任何模型。",
@@ -486,7 +486,8 @@
       "notRated": "未评级",
       "deleteAction": "删除",
       "moreActions": "{{name}} 的更多操作",
-      "scoresFor": "得分适用于",
+      "scoresTitle": "模型得分",
+      "scoreLanguage": "语言",
       "scoresForDescription": "准确度和速度来自在此地区录制的测试录音，因此其他口音的得分可能不同。",
       "addScoreLanguage": "添加语言",
       "onThisComputer": "在此电脑上",
@@ -503,7 +504,8 @@
         "live": "说话时实时显示文字",
         "languages": "{{n}} 种语言"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "内存"
     },
     "languages": {
       "title": "语言"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "引擎",
       "enable": {
         "label": "使用 校对",
         "description": "去掉口头语，应用“周五，不，周一”这类更正，并修正标点和数字"
@@ -819,6 +822,7 @@
         "battery": "仅使用电池时"
       },
       "test": {
+        "title": "验证",
         "label": "测试 校对",
         "description": "用这些设置对下方文字运行 校对",
         "run": "测试",
@@ -1158,6 +1162,8 @@
         "title": "发现问题了?",
         "description": "在 GitHub 上打开预填写的议题"
       },
+      "updatesTitle": "更新",
+      "supportTitle": "支持",
       "softwareUpdate": {
         "title": "软件更新",
         "available": "版本 {{version}} 可用",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "例如：佳怡",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "新词",
       "yourWords": "自定义词",
       "filter": "Filter words",
       "newFolder": "新建文件夹",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "内置标点仅限英语。你自己添加的适用于任何语言。"
       },
-      "askTitle": "不确定时询问",
+      "askTitle": "词语确认",
       "askToggle": "不确定时询问",
       "askToggleHint": "当 Ghostwriter 对某个词不确定，且二次检查也认同时，会暂缓粘贴并发起询问。每个回答都会让它学习，认识的词就不再询问。",
       "askHowOften": "询问频率",
@@ -1431,7 +1438,7 @@
       "askMore": "更多",
       "askAnswerTime": "回答时间",
       "askAnswerTimeHint": "卡片在保留听到的内容之前等待回答的时长",
-      "askCardPosition": "卡片位置",
+      "askCardPosition": "确认卡片",
       "askCardPositionHint": "拖动卡片即可移动。它会停在放下的位置。",
       "askPositionMiddle": "居中",
       "askPositionPill": "在 Ghost Bar 旁边",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "实验性功能",
       "intro": "这些是实验功能,可能会更改或移除。"
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "取消",
       "confirm": "恢复默认设置",
       "resetRow": "重置为默认值"
+    },
+    "typing": {
+      "entryTitle": "文本输入",
+      "timingTitle": "粘贴时机"
     }
   },
   "footer": {

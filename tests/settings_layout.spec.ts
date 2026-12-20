@@ -105,7 +105,7 @@ test.describe("rows live on their new pages", () => {
       page: "Dictionary",
       gone: ["Debug"],
     },
-    { label: "Card Position", page: "Appearance", gone: ["Dictionary"] },
+    { label: "Confirmation Card", page: "Appearance", gone: ["Dictionary"] },
     { label: "Theme", page: "Appearance", gone: ["General"] },
     { label: "Show in menu bar", page: "Appearance", gone: ["General"] },
     { label: "How Text Is Entered", page: "Typing", gone: ["Beta"] },
@@ -123,12 +123,18 @@ test.describe("rows live on their new pages", () => {
     });
   }
 
-  test("Beta lists the experiments with a one-line intro", async ({ page }) => {
+  test("Beta explains itself behind the info button by its title", async ({
+    page,
+  }) => {
     await start(page);
     await open(page, "Beta");
-    await expect(
-      page.getByText("These are experiments. They may change or go away."),
-    ).toBeVisible();
+    const intro = "These are experiments. They may change or go away.";
+    await expect(page.getByText(intro)).toHaveCount(0);
+    await page
+      .getByRole("button", { name: "More information" })
+      .first()
+      .click();
+    await expect(page.getByRole("tooltip")).toContainText(intro);
     await expect(
       page.getByText("Limit detection to spoken languages").first(),
     ).toBeVisible();
@@ -329,5 +335,76 @@ test.describe("Dictionary Numbers and Punctuation reset", () => {
     );
     expect(calls.at(-1)?.args).toEqual({ enabled: true });
     await expect(restore(page)).toBeDisabled();
+  });
+});
+
+/**
+ * Where a page's content starts: its sections, whether each is titled, and
+ * where the first title and the first card sit.
+ */
+const pageStructure = (page: Page) =>
+  page.evaluate(() => {
+    const root = [...document.querySelectorAll(".settings-page")].find((el) =>
+      el.querySelector("section"),
+    );
+    const sections = [...(root?.querySelectorAll("section") ?? [])];
+    const untitled = sections
+      .filter((s) => {
+        const first = s.firstElementChild;
+        return !(first?.tagName === "H2" || first?.querySelector("h2"));
+      })
+      .map((s) => (s.textContent ?? "").slice(0, 40));
+    const first = sections[0];
+    const box = (el: Element | null | undefined) => {
+      const r = el?.getBoundingClientRect();
+      return r ? `${Math.round(r.left)},${Math.round(r.top)}` : "none";
+    };
+    return {
+      untitled,
+      heading: box(first?.querySelector("h2")),
+      card: box(first?.querySelector(".bg-group")),
+    };
+  });
+
+test.describe("Page structure", () => {
+  // Every page reads page title, then titled sections. A page that opened on
+  // an untitled card started 28px higher than its neighbours, so switching
+  // pages made the content jump.
+  const SAME_START = [
+    "General",
+    "Recording",
+    "Models",
+    "Dictionary",
+    "Proofreading",
+    "Typing",
+    "Appearance",
+    "Beta",
+  ];
+
+  test("every page's first section starts at the same place", async ({
+    page,
+  }) => {
+    await start(page, { post_process_enabled: true });
+    const starts: Record<string, string> = {};
+    for (const label of SAME_START) {
+      await open(page, label);
+      const { heading, card } = await pageStructure(page);
+      starts[label] = `title ${heading} card ${card}`;
+    }
+    const expected = starts[SAME_START[0]];
+    expect(starts).toEqual(
+      Object.fromEntries(SAME_START.map((label) => [label, expected])),
+    );
+  });
+
+  test("every section on every page has a title", async ({ page }) => {
+    await start(page, { post_process_enabled: true, debug_mode: true });
+    const untitled: Record<string, string[]> = {};
+    for (const label of [...SAME_START, "About", "Debug"]) {
+      await open(page, label);
+      const found = (await pageStructure(page)).untitled;
+      if (found.length) untitled[label] = found;
+    }
+    expect(untitled).toEqual({});
   });
 });

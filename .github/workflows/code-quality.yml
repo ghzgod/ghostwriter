@@ -55,6 +55,9 @@ jobs:
       - name: Check every settings icon is 16px
         run: bun run check:icon-sizes
 
+      - name: Check settings rows use the fixed sizes
+        run: bun run check:rows
+
       - name: Test keyboard utilities
         run: bun run test:keyboard
 
