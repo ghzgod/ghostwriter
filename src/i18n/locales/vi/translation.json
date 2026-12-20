@@ -1127,7 +1127,25 @@
         "sounds": "Âm thanh",
         "recording": "Ghi âm",
         "keyboard": "Bàn phím",
-        "logs": "Nhật ký"
+        "logs": "Nhật ký",
+        "decisions": "Quyết định khi đọc chính tả"
+      },
+      "decisionLog": {
+        "title": "Lần đọc chính tả gần đây",
+        "description": "Việc mỗi bước đã làm với các từ của từng lần đọc chính tả, được ghi lại khi chế độ gỡ lỗi đang bật. Mỗi từ được giữ dưới dạng ký hiệu giữ chỗ như W1 kèm độ dài và kiểu chữ, còn mỗi mục Dictionary được giữ dưới dạng mã ngắn. Bản sao chỉ thêm văn bản thật cho các lần đọc chính tả được bật trong danh sách.",
+        "count_one": "{{count}} lần đọc chính tả",
+        "count_other": "{{count}} lần đọc chính tả",
+        "withText_one": "{{count}} có văn bản",
+        "withText_other": "{{count}} có văn bản",
+        "copied": "Đã sao chép",
+        "dictation": "Đọc chính tả",
+        "textColumn": "Bao gồm văn bản",
+        "includeText": "Bao gồm văn bản cho {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} thay đổi",
+        "changes_other": "{{count}} thay đổi",
+        "noChanges": "Không có thay đổi",
+        "empty": "Chưa ghi lại lần đọc chính tả nào. Các lần đọc chính tả thực hiện khi chế độ gỡ lỗi đang bật sẽ hiện ở đây."
       }
     },
     "about": {

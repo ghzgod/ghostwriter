@@ -1127,7 +1127,25 @@
         "sounds": "聲音",
         "recording": "錄音",
         "keyboard": "鍵盤",
-        "logs": "記錄檔"
+        "logs": "記錄檔",
+        "decisions": "聽寫決策"
+      },
+      "decisionLog": {
+        "title": "最近的聽寫",
+        "description": "記錄偵錯模式開啟期間，每個步驟對每次聽寫中的詞做了什麼。每個詞以 W1 這樣的預留位置保存，並附帶長度和大小寫，每個 Dictionary 項目以短代碼保存。僅對在清單中開啟的聽寫，複製內容才會附上真實文字。",
+        "count_one": "{{count}} 次聽寫",
+        "count_other": "{{count}} 次聽寫",
+        "withText_one": "{{count}} 次含文字",
+        "withText_other": "{{count}} 次含文字",
+        "copied": "已複製",
+        "dictation": "聽寫",
+        "textColumn": "包含文字",
+        "includeText": "包含 {{at}} 的文字",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} 項變更",
+        "changes_other": "{{count}} 項變更",
+        "noChanges": "無變更",
+        "empty": "尚無聽寫記錄。偵錯模式開啟期間進行的聽寫會顯示在這裡。"
       }
     },
     "about": {

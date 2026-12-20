@@ -498,7 +498,22 @@ pub async fn resolve(
             .ok()
             .flatten()
     };
+    let started = std::time::Instant::now();
     if !get_settings(app).ask_when_unsure || text.trim().is_empty() {
+        if crate::decision_trace::enabled() {
+            let reason = if text.trim().is_empty() {
+                "empty text"
+            } else {
+                "ask_when_unsure is off"
+            };
+            crate::decision_trace::record_step(
+                "ask_when_unsure",
+                false,
+                Some(reason.to_string()),
+                None,
+                Vec::new(),
+            );
+        }
         return unchanged(text);
     }
     let timings = decode
@@ -531,6 +546,12 @@ pub async fn resolve(
         })
         .collect();
     let Some(question) = prepared.question else {
+        trace_unsure(
+            "no doubtful word needed a question",
+            started,
+            &word_changes,
+            None,
+        );
         return Resolved {
             text: prepared.text,
             word_changes,
@@ -641,7 +662,44 @@ pub async fn resolve(
         .await;
     }
     word_changes.shrink_to_fit();
+    let answer_change = meant
+        .as_deref()
+        .map(|meant| crate::decision_trace::StepChange::new("UserAnswer", &question.heard, meant));
+    trace_unsure(
+        &format!(
+            "asked with {} guess(es); {}",
+            question.guesses.len(),
+            if answered { "answered" } else { "dismissed" }
+        ),
+        started,
+        &word_changes,
+        answer_change,
+    );
     Resolved { text, word_changes }
+}
+
+/// Records the Ask When Unsure step in the decision trace.
+fn trace_unsure(
+    note: &str,
+    started: std::time::Instant,
+    fixes: &[WordChange],
+    answer: Option<crate::decision_trace::StepChange>,
+) {
+    if !crate::decision_trace::enabled() {
+        return;
+    }
+    let mut changes: Vec<_> = fixes
+        .iter()
+        .map(crate::decision_trace::StepChange::from_word_change)
+        .collect();
+    changes.extend(answer);
+    crate::decision_trace::record_step(
+        "ask_when_unsure",
+        true,
+        Some(note.to_string()),
+        Some(started),
+        changes,
+    );
 }
 
 /// Waits for the person's reply. Gives up at once if the card never got drawn

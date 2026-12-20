@@ -1127,7 +1127,25 @@
         "sounds": "Suoni",
         "recording": "Registrazione",
         "keyboard": "Tastiera",
-        "logs": "Registri"
+        "logs": "Registri",
+        "decisions": "Decisioni di Dettatura"
+      },
+      "decisionLog": {
+        "title": "Dettature Recenti",
+        "description": "Cosa ha fatto ogni passaggio alle parole di ogni dettatura, registrato mentre la modalità debug è attiva. Ogni parola viene conservata come segnaposto come W1 con lunghezza e maiuscole, e ogni voce di Dictionary come codice breve. La copia aggiunge il testo reale solo per le dettature attivate nell'elenco.",
+        "count_one": "{{count}} dettatura",
+        "count_other": "{{count}} dettature",
+        "withText_one": "{{count}} con testo",
+        "withText_other": "{{count}} con testo",
+        "copied": "Copiato",
+        "dictation": "Dettatura",
+        "textColumn": "Includi Testo",
+        "includeText": "Includi testo per {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} modifica",
+        "changes_other": "{{count}} modifiche",
+        "noChanges": "Nessuna modifica",
+        "empty": "Nessuna dettatura registrata finora. Le dettature fatte con la modalità debug attiva compaiono qui."
       }
     },
     "about": {

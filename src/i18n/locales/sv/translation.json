@@ -1127,7 +1127,25 @@
         "sounds": "Ljud",
         "recording": "Inspelning",
         "keyboard": "Tangentbord",
-        "logs": "Loggar"
+        "logs": "Loggar",
+        "decisions": "Diktatbeslut"
+      },
+      "decisionLog": {
+        "title": "Senaste diktat",
+        "description": "Vad varje steg gjorde med orden i varje diktat, registrerat medan felsökningsläget är på. Varje ord sparas som en platshållare som W1 med sin längd och skiftläge, och varje Dictionary-post som en kort kod. Kopian lägger bara till den riktiga texten för diktat som är påslagna i listan.",
+        "count_one": "{{count}} diktat",
+        "count_other": "{{count}} diktat",
+        "withText_one": "{{count}} med text",
+        "withText_other": "{{count}} med text",
+        "copied": "Kopierad",
+        "dictation": "Diktat",
+        "textColumn": "Inkludera text",
+        "includeText": "Inkludera text för {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} ändring",
+        "changes_other": "{{count}} ändringar",
+        "noChanges": "Inga ändringar",
+        "empty": "Inga diktat har registrerats ännu. Diktat som görs medan felsökningsläget är på visas här."
       }
     },
     "about": {

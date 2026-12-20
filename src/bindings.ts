@@ -204,6 +204,40 @@ async changeDebugModeSetting(enabled: boolean) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * The newest masked traces, newest first.
+ */
+async getDecisionTraces(limit: number) : Promise<Result<MaskedTrace[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_decision_traces", { limit }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * The masked log as JSON lines, with the text joined in only for the
+ * dictations listed.
+ */
+async exportDecisionLog(includeTextFor: string[]) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("export_decision_log", { includeTextFor }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Deletes both decision files.
+ */
+async clearDecisionTraces() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("clear_decision_traces") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async changeWordCorrectionThresholdSetting(threshold: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_word_correction_threshold_setting", { threshold }) };
@@ -554,6 +588,17 @@ async updateWordAliases(aliases: WordAlias[]) : Promise<Result<null, string>> {
 }
 },
 /**
+ * Replaces the spoken marks the person added.
+ */
+async updateCustomMarks(marks: CustomMark[]) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("update_custom_marks", { marks }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * The built-in spoken marks, in the order they are listed.
  */
 async getBuiltinMarks() : Promise<BuiltinMark[]> {
@@ -565,17 +610,6 @@ async getBuiltinMarks() : Promise<BuiltinMark[]> {
 async updateBuiltinMarkEdits(edits: BuiltinMarkEdit[]) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_builtin_mark_edits", { edits }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Replaces the spoken marks the person added.
- */
-async updateCustomMarks(marks: CustomMark[]) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("update_custom_marks", { marks }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2107,6 +2141,38 @@ export type BindingResponse = { success: boolean; binding: ShortcutBinding | nul
  */
 export type BlockedSwap = { heard: string; word: string }
 /**
+ * One built-in mark as the settings page lists it.
+ */
+export type BuiltinMark = { 
+/**
+ * The default phrase, which is also the key for edits.
+ */
+id: string; 
+/**
+ * The text typed by default.
+ */
+typed: string }
+/**
+ * An edit to one built-in spoken mark, kept by the built-in's default phrase.
+ */
+export type BuiltinMarkEdit = { 
+/**
+ * The built-in's default phrase ("comma").
+ */
+id: string; 
+/**
+ * The phrase to catch in its place.
+ */
+said: string; 
+/**
+ * The text typed in its place.
+ */
+typed: string; 
+/**
+ * Whether the built-in runs at all.
+ */
+enabled: boolean }
+/**
  * A spot on screen in logical points: the card's top-left corner.
  */
 export type CardSpot = { x: number; y: number }
@@ -2264,38 +2330,6 @@ export type CustomCleanupModel = { id: string; name: string; repo: string; commi
  * Empty when Hugging Face listed no checksum.
  */
 sha256: string }
-/**
- * One built-in mark as the settings page lists it.
- */
-export type BuiltinMark = { 
-/**
- * The default phrase, which is also the key for edits.
- */
-id: string; 
-/**
- * The text typed by default.
- */
-typed: string }
-/**
- * An edit to one built-in spoken mark, kept by the built-in's default phrase.
- */
-export type BuiltinMarkEdit = { 
-/**
- * The built-in's default phrase ("comma").
- */
-id: string; 
-/**
- * The phrase to catch in its place.
- */
-said: string; 
-/**
- * The text typed in its place.
- */
-typed: string; 
-/**
- * Whether the built-in runs at all.
- */
-enabled: boolean }
 /**
  * A phrase the person says and the text typed in its place.
  */
@@ -2628,6 +2662,54 @@ export type MarkSpacing =
  * Stands as a word of its own, like an emoticon.
  */
 "spaced"
+export type MaskedChange = { kind: string; from: MaskedWord[]; to: MaskedWord[]; 
+/**
+ * Position of the first changed word, when it could be found.
+ */
+word_index: number | null; 
+/**
+ * The model's confidence in the original word, when known.
+ */
+confidence: number | null; 
+/**
+ * Which dictionary entry applied: kind letter, list position and a short
+ * hash. Never the entry's text.
+ */
+rule: string | null }
+export type MaskedStep = { name: string; ran: boolean; 
+/**
+ * Why it was skipped, or a short note on what it did.
+ */
+reason: string | null; duration_ms: number; 
+/**
+ * Which piece of a long recording the step ran on (0 for most).
+ */
+piece: number; changes: MaskedChange[] }
+export type MaskedTrace = { v: number; id: string; 
+/**
+ * Milliseconds since the Unix epoch when the dictation began.
+ */
+at_ms: number; model: string; 
+/**
+ * How the output language was settled, such as `model_detected:en`.
+ */
+language: string; audio_ms: number | null; decode_ms: number | null; total_ms: number; settings: TraceSettings; 
+/**
+ * Shape of each token, from its first use.
+ */
+words: Partial<{ [key in string]: Shape }>; raw_masked: string; final_masked: string; steps: MaskedStep[] }
+/**
+ * One word of a change: its token and shape.
+ */
+export type MaskedWord = ({ letters: number; 
+/**
+ * `lower`, `Title`, `UPPER`, `mixed` or `none` (no cased letter).
+ */
+case: string; has_digits: boolean; 
+/**
+ * `latin`, `cjk` or `other`.
+ */
+script: string }) & { token: string }
 export type ModelInfo = { id: string; name: string; description: string; source: ModelSource; filename: string; size_mb: number; is_recommended: boolean; is_custom: boolean; is_downloaded: boolean; is_downloading: boolean; partial_size: number; 
 /**
  * 0.0 to 1.0; both scores 0 means "unrated" and the UI hides the bars.
@@ -3028,6 +3110,18 @@ recorder_blocked: boolean }
  */
 export type ServerApiKey = string
 /**
+ * What a word looks like, without the word.
+ */
+export type Shape = { letters: number; 
+/**
+ * `lower`, `Title`, `UPPER`, `mixed` or `none` (no cased letter).
+ */
+case: string; has_digits: boolean; 
+/**
+ * `latin`, `cjk` or `other`.
+ */
+script: string }
+/**
  * How key events on the transcribe shortcut turn into a recording.
  */
 export type ShortcutActivation = 
@@ -3159,6 +3253,10 @@ export type TestFailureKind =
  * Light, dark, or whatever the OS prefers.
  */
 export type Theme = "system" | "light" | "dark"
+/**
+ * The settings that steer the decisions. Values only, never user text.
+ */
+export type TraceSettings = { close_match_mode: string; names_by_context: boolean; proofreading: boolean; proofreading_runs_on: string; ask_when_unsure: boolean; ask_sensitivity: string; filler_removal: boolean; custom_fillers: boolean; restart_removal: string; spoken_punctuation: boolean; learn_from_edits: boolean; selected_language: string }
 export type TranscribeAcceleratorSetting = "auto" | "cpu" | "gpu"
 /**
  * Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.

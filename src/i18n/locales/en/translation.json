@@ -1127,7 +1127,25 @@
         "sounds": "Sounds",
         "recording": "Recording",
         "keyboard": "Keyboard",
-        "logs": "Logs"
+        "logs": "Logs",
+        "decisions": "Dictation Decisions"
+      },
+      "decisionLog": {
+        "title": "Recent Dictations",
+        "description": "What each step did to each dictation's words, recorded while debug mode is on. Each word is kept as a placeholder such as W1 with its length and case, and each Dictionary entry as a short code. The copy adds the real text only for dictations switched on in the list.",
+        "count_one": "{{count}} dictation",
+        "count_other": "{{count}} dictations",
+        "withText_one": "{{count}} with text",
+        "withText_other": "{{count}} with text",
+        "copied": "Copied",
+        "dictation": "Dictation",
+        "textColumn": "Include Text",
+        "includeText": "Include text for {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} change",
+        "changes_other": "{{count}} changes",
+        "noChanges": "No changes",
+        "empty": "No dictations recorded yet. Dictations made while debug mode is on appear here."
       }
     },
     "about": {

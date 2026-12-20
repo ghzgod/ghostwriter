@@ -1127,7 +1127,25 @@
         "sounds": "Sons",
         "recording": "Enregistrement",
         "keyboard": "Clavier",
-        "logs": "Journaux"
+        "logs": "Journaux",
+        "decisions": "Décisions de dictée"
+      },
+      "decisionLog": {
+        "title": "Dictées récentes",
+        "description": "Ce que chaque étape a fait aux mots de chaque dictée, enregistré lorsque le mode débogage est activé. Chaque mot est conservé sous forme d'espace réservé comme W1, avec sa longueur et sa casse, et chaque entrée de Dictionary sous forme de code court. La copie n'ajoute le texte réel que pour les dictées activées dans la liste.",
+        "count_one": "{{count}} dictée",
+        "count_other": "{{count}} dictées",
+        "withText_one": "{{count}} avec texte",
+        "withText_other": "{{count}} avec texte",
+        "copied": "Copié",
+        "dictation": "Dictée",
+        "textColumn": "Inclure le texte",
+        "includeText": "Inclure le texte pour {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} modification",
+        "changes_other": "{{count}} modifications",
+        "noChanges": "Aucune modification",
+        "empty": "Aucune dictée enregistrée pour le moment. Les dictées faites lorsque le mode débogage est activé apparaissent ici."
       }
     },
     "about": {

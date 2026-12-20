@@ -1127,7 +1127,25 @@
         "sounds": "소리",
         "recording": "녹음",
         "keyboard": "키보드",
-        "logs": "로그"
+        "logs": "로그",
+        "decisions": "받아쓰기 결정"
+      },
+      "decisionLog": {
+        "title": "최근 받아쓰기",
+        "description": "각 단계가 각 받아쓰기의 단어에 수행한 작업이며, 디버그 모드가 켜져 있는 동안 기록됩니다. 각 단어는 길이와 대소문자 정보를 가진 W1 같은 자리 표시자로, Dictionary의 각 항목은 짧은 코드로 보관됩니다. 복사본에는 목록에서 켠 받아쓰기에 한해서만 실제 텍스트가 추가됩니다.",
+        "count_one": "{{count}}건의 받아쓰기",
+        "count_other": "{{count}}건의 받아쓰기",
+        "withText_one": "{{count}}건 텍스트 포함",
+        "withText_other": "{{count}}건 텍스트 포함",
+        "copied": "복사됨",
+        "dictation": "받아쓰기",
+        "textColumn": "텍스트 포함",
+        "includeText": "{{at}}의 텍스트 포함",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}}개 변경",
+        "changes_other": "{{count}}개 변경",
+        "noChanges": "변경 없음",
+        "empty": "아직 기록된 받아쓰기가 없습니다. 디버그 모드가 켜져 있는 동안 진행한 받아쓰기가 여기에 표시됩니다."
       }
     },
     "about": {

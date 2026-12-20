@@ -1127,7 +1127,25 @@
         "sounds": "Sesler",
         "recording": "Kayıt",
         "keyboard": "Klavye",
-        "logs": "Günlükler"
+        "logs": "Günlükler",
+        "decisions": "Dikte Kararları"
+      },
+      "decisionLog": {
+        "title": "Son Diktelar",
+        "description": "Her adımın her diktenin sözcüklerine ne yaptığı, hata ayıklama modu açıkken kaydedilir. Her sözcük uzunluğu ve harf biçimiyle W1 gibi bir yer tutucu olarak, her Dictionary girdisi ise kısa bir kod olarak saklanır. Kopya, gerçek metni yalnızca listede açılan diktelere ekler.",
+        "count_one": "{{count}} dikte",
+        "count_other": "{{count}} dikte",
+        "withText_one": "{{count}} metinli",
+        "withText_other": "{{count}} metinli",
+        "copied": "Kopyalandı",
+        "dictation": "Dikte",
+        "textColumn": "Metni Dahil Et",
+        "includeText": "{{at}} için metni dahil et",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} değişiklik",
+        "changes_other": "{{count}} değişiklik",
+        "noChanges": "Değişiklik yok",
+        "empty": "Henüz kaydedilmiş dikte yok. Hata ayıklama modu açıkken yapılan diktelerin kaydı burada görünür."
       }
     },
     "about": {

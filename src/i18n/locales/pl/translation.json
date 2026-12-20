@@ -1127,7 +1127,25 @@
         "sounds": "Dźwięki",
         "recording": "Nagrywanie",
         "keyboard": "Klawiatura",
-        "logs": "Dzienniki"
+        "logs": "Dzienniki",
+        "decisions": "Decyzje dyktowania"
+      },
+      "decisionLog": {
+        "title": "Ostatnie dyktowania",
+        "description": "Co każdy krok zrobił ze słowami każdego dyktowania, zapisane przy włączonym trybie debugowania. Każde słowo jest przechowywane jako symbol zastępczy, taki jak W1, z jego długością i wielkością liter, a każdy wpis Dictionary jako krótki kod. Kopia dodaje prawdziwy tekst tylko dla dyktowań włączonych na liście.",
+        "count_one": "{{count}} dyktowanie",
+        "count_other": "{{count}} dyktowań",
+        "withText_one": "{{count}} z tekstem",
+        "withText_other": "{{count}} z tekstem",
+        "copied": "Skopiowano",
+        "dictation": "Dyktowanie",
+        "textColumn": "Uwzględnij tekst",
+        "includeText": "Uwzględnij tekst dla {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} zmiana",
+        "changes_other": "{{count}} zmian",
+        "noChanges": "Brak zmian",
+        "empty": "Nie zapisano jeszcze żadnych dyktowań. Dyktowania wykonane przy włączonym trybie debugowania pojawiają się tutaj."
       }
     },
     "about": {

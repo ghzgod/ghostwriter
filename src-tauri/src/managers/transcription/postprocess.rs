@@ -14,6 +14,7 @@ use crate::audio_toolkit::{
     OutputLanguageEvidence, WordChange, WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
+use crate::decision_trace::StepLog;
 use crate::settings::{
     AliasReplace, AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval,
     WordAlias,
@@ -185,10 +186,19 @@ impl Cleanup<'_> {
     /// Custom words in their own spelling, whatever the model was sure of,
     /// then the names the words around them choose, then the close-match pass
     /// where it is allowed. `english` says the text is English.
-    fn dictionary(&self, text: String, english: bool, changes: &mut Vec<WordChange>) -> String {
-        let (text, spelled) =
-            apply_term_spelling(&text, &self.dictionary.words, &self.settings.blocked_swaps);
-        changes.extend(spelled);
+    fn dictionary(
+        &self,
+        text: String,
+        english: bool,
+        changes: &mut Vec<WordChange>,
+        log: &mut StepLog,
+    ) -> String {
+        let text = log.run_changes("term_spelling", text, changes, |text, changes| {
+            let (text, spelled) =
+                apply_term_spelling(&text, &self.dictionary.words, &self.settings.blocked_swaps);
+            changes.extend(spelled);
+            text
+        });
         let eligibility =
             close_match_eligibility(self.settings, &text, self.confidences, self.prompted);
 
@@ -201,19 +211,28 @@ impl Cleanup<'_> {
             && self.settings.names_by_context
             && self.settings.close_match_mode != CloseMatchMode::Off
         {
-            let context = apply_names_by_context(
-                &text,
-                &self.dictionary.words,
-                self.settings.word_correction_threshold,
-                &self.settings.blocked_swaps,
-            );
-            changes.extend(context.changes);
-            kept = context.keep;
-            text = context.text;
+            text = log.run_changes("names_by_context", text, changes, |text, changes| {
+                let context = apply_names_by_context(
+                    &text,
+                    &self.dictionary.words,
+                    self.settings.word_correction_threshold,
+                    &self.settings.blocked_swaps,
+                );
+                changes.extend(context.changes);
+                kept = context.keep;
+                context.text
+            });
+        } else if log.on() {
+            log.skip("names_by_context", self.names_skip_reason(english));
         }
 
         match eligibility {
-            CloseMatchEligibility::Skip => text,
+            CloseMatchEligibility::Skip => {
+                if log.on() {
+                    log.skip("close_match", self.close_match_skip_reason());
+                }
+                text
+            }
             CloseMatchEligibility::Words(only) => {
                 let only = if kept.contains(&true) {
                     let count = text.split_whitespace().count();
@@ -229,17 +248,42 @@ impl Cleanup<'_> {
                 } else {
                     only
                 };
-                let (fixed, made) = apply_close_matches(
-                    &text,
-                    &self.dictionary.words,
-                    &self.dictionary.heard,
-                    self.settings.word_correction_threshold,
-                    only.as_deref(),
-                    &self.settings.blocked_swaps,
-                );
-                changes.extend(made);
-                fixed
+                log.run_changes("close_match", text, changes, |text, changes| {
+                    let (fixed, made) = apply_close_matches(
+                        &text,
+                        &self.dictionary.words,
+                        &self.dictionary.heard,
+                        self.settings.word_correction_threshold,
+                        only.as_deref(),
+                        &self.settings.blocked_swaps,
+                    );
+                    changes.extend(made);
+                    fixed
+                })
             }
+        }
+    }
+
+    /// Why the names-by-context step did not run, for the decision trace.
+    fn names_skip_reason(&self, english: bool) -> String {
+        if !english {
+            "text is not English".to_string()
+        } else if !self.settings.names_by_context {
+            "names_by_context is off".to_string()
+        } else {
+            format!("close_match_mode={:?}", self.settings.close_match_mode)
+        }
+    }
+
+    /// Why the close-match pass did not run, for the decision trace.
+    fn close_match_skip_reason(&self) -> String {
+        let mode = self.settings.close_match_mode;
+        if self.settings.custom_words.is_empty() && self.settings.word_aliases.is_empty() {
+            "no dictionary entries".to_string()
+        } else if mode == CloseMatchMode::WhenUnsure {
+            format!("mode={mode:?} and no word under threshold")
+        } else {
+            format!("mode={mode:?}")
         }
     }
 
@@ -270,6 +314,29 @@ pub(super) fn post_process_transcription_text(
     output_language: &OutputLanguageEvidence,
     supported_languages: &[String],
 ) -> PostProcessed {
+    post_process_traced(
+        raw,
+        settings,
+        custom_words_already_prompted,
+        confidences,
+        output_language,
+        supported_languages,
+        false,
+    )
+}
+
+/// Same as [`post_process_transcription_text`]; with `traced` set and debug
+/// mode on, each step is recorded in the decision trace of the dictation in
+/// progress. Only a dictation's final text is traced, never a live preview.
+pub(super) fn post_process_traced(
+    raw: String,
+    settings: &AppSettings,
+    custom_words_already_prompted: bool,
+    confidences: &[WordConfidence],
+    output_language: &OutputLanguageEvidence,
+    supported_languages: &[String],
+    traced: bool,
+) -> PostProcessed {
     let cleanup = Cleanup {
         settings,
         confidences,
@@ -277,65 +344,114 @@ pub(super) fn post_process_transcription_text(
         supported: supported_languages,
         dictionary: settings.effective_dictionary(),
     };
+    let mut log = StepLog::new(
+        traced && crate::decision_trace::enabled(),
+        settings,
+        confidences,
+    );
+    let traced_raw = if log.on() { raw.clone() } else { String::new() };
+    let mut traced_evidence = None;
     let mut word_changes = Vec::new();
     let mut completed = false;
     let text = fail_open_text_transform(raw, |raw| {
         let evidence = cleanup.evidence_for(&raw, output_language);
-        let text = cleanup.script(raw, &evidence);
-        let text = cleanup.aliases(text, &mut word_changes);
-        let text = cleanup.unglue(text, &evidence, &mut word_changes);
+        if log.on() {
+            traced_evidence = Some(evidence.clone());
+        }
+        let text = log.run("script_conversion", raw, |text| {
+            cleanup.script(text, &evidence)
+        });
+        let text = log.run_changes("word_aliases", text, &mut word_changes, |text, made| {
+            cleanup.aliases(text, made)
+        });
+        let text = if log.on() && !merged_word_split_applies(settings, &evidence) {
+            log.skip("merged_word_split", "output language is not English");
+            text
+        } else {
+            log.run_changes(
+                "merged_word_split",
+                text,
+                &mut word_changes,
+                |text, made| cleanup.unglue(text, &evidence, made),
+            )
+        };
         let english = cleanup
             .number_language(&text, &evidence)
             .as_deref()
             .is_some_and(crate::languages::is_english);
-        let text = cleanup.dictionary(text, english, &mut word_changes);
+        let text = cleanup.dictionary(text, english, &mut word_changes, &mut log);
         // The spelling of the English they speak (English (UK): "colour"),
         // English only. A form in the person's own dictionary is what they
         // meant, so it stays.
         let text = if english {
-            let keep: std::collections::HashSet<String> = cleanup
-                .dictionary
-                .words
-                .iter()
-                .flat_map(|word| {
-                    word.split(|c: char| !c.is_alphabetic() && c != '\'' && c != '\u{2019}')
-                        .filter(|part| !part.is_empty())
-                        .map(str::to_lowercase)
-                        .collect::<Vec<_>>()
-                })
-                .collect();
-            match crate::audio_toolkit::spelling_for(&settings.spoken_languages) {
-                crate::audio_toolkit::Spelling::American => americanize_spelling(&text, &keep),
-                crate::audio_toolkit::Spelling::British => {
-                    crate::audio_toolkit::britishize_spelling(&text, &keep)
+            log.run("spelling_variant", text, |text| {
+                let keep: std::collections::HashSet<String> = cleanup
+                    .dictionary
+                    .words
+                    .iter()
+                    .flat_map(|word| {
+                        word.split(|c: char| !c.is_alphabetic() && c != '\'' && c != '\u{2019}')
+                            .filter(|part| !part.is_empty())
+                            .map(str::to_lowercase)
+                            .collect::<Vec<_>>()
+                    })
+                    .collect();
+                match crate::audio_toolkit::spelling_for(&settings.spoken_languages) {
+                    crate::audio_toolkit::Spelling::American => americanize_spelling(&text, &keep),
+                    crate::audio_toolkit::Spelling::British => {
+                        crate::audio_toolkit::britishize_spelling(&text, &keep)
+                    }
                 }
-            }
+            })
         } else {
+            log.skip("spelling_variant", "text is not English");
             text
         };
 
-        let text = remove_filler_words(
-            &text,
-            &evidence,
-            &settings.custom_filler_words,
-            settings.filler_word_removal_enabled,
+        let text = log.run_unless(
+            "filler_removal",
+            (!settings.filler_word_removal_enabled).then_some("filler removal is off"),
+            text,
+            |text| {
+                remove_filler_words(
+                    &text,
+                    &evidence,
+                    &settings.custom_filler_words,
+                    settings.filler_word_removal_enabled,
+                )
+            },
         );
         // A phrase said twice after a cut-off start. English only.
-        let text = if settings.restart_removal != RestartRemoval::Off
-            && cleanup
-                .number_language(&text, &evidence)
-                .as_deref()
-                .is_some_and(crate::languages::is_english)
+        let restart_skip = if settings.restart_removal == RestartRemoval::Off {
+            Some("restart_removal=Off")
+        } else if !cleanup
+            .number_language(&text, &evidence)
+            .as_deref()
+            .is_some_and(crate::languages::is_english)
         {
-            remove_restarts(&text, settings.restart_removal)
+            Some("text is not English")
         } else {
-            text
+            None
+        };
+        let text = match restart_skip {
+            None => log.run("restart_removal", text, |text| {
+                remove_restarts(&text, settings.restart_removal)
+            }),
+            Some(reason) => {
+                log.skip("restart_removal", reason);
+                text
+            }
         };
         // Spoken numbers as digits, in the language the text is in.
         let number_language = cleanup.number_language(&text, &evidence);
         let text = match &number_language {
-            Some(language) => format_numbers(&text, language, &settings.number_format),
-            None => text,
+            Some(language) => log.run("numbers", text, |text| {
+                format_numbers(&text, language, &settings.number_format)
+            }),
+            None => {
+                log.skip("numbers", "language unknown");
+                text
+            }
         };
         // Spoken punctuation names as the marks; the built-in names are English.
         let english = number_language
@@ -343,28 +459,53 @@ pub(super) fn post_process_transcription_text(
             .is_some_and(crate::languages::is_english);
         // The person's spoken patterns ("fern at inkwell dot io"), before the marks
         // so a spoken "period" after one still joins it. Any language.
-        let text = apply_spoken_patterns(&text, &settings.spoken_patterns);
-        let text = apply_spoken_marks(
-            &text,
-            settings.spoken_punctuation && english,
-            &settings.custom_marks,
-            &settings.builtin_mark_edits,
+        let text = log.run_unless(
+            "spoken_patterns",
+            settings
+                .spoken_patterns
+                .is_empty()
+                .then_some("no patterns defined"),
+            text,
+            |text| apply_spoken_patterns(&text, &settings.spoken_patterns),
         );
+        let text = log.run("spoken_marks", text, |text| {
+            apply_spoken_marks(
+                &text,
+                settings.spoken_punctuation && english,
+                &settings.custom_marks,
+                &settings.builtin_mark_edits,
+            )
+        });
         // Words repeated from someone, in quote marks. English only, after the
         // spoken marks so the person's own quotes are already in place.
         // The same switch quotes the name a thing is given ("call it The
         // Phantom of the Opera").
         let text = if settings.quote_direct_speech && english {
-            quote_given_names(&quote_direct_speech(&text))
+            log.run("quote_direct_speech", text, |text| {
+                quote_given_names(&quote_direct_speech(&text))
+            })
         } else {
+            log.skip(
+                "quote_direct_speech",
+                if english {
+                    "quote_direct_speech is off"
+                } else {
+                    "text is not English"
+                },
+            );
             text
         };
-        let text = normalize_transcription_output(&text, number_language.as_deref());
+        let text = log.run("normalize_output", text, |text| {
+            normalize_transcription_output(&text, number_language.as_deref())
+        });
         // Quote cues the user taught by editing the pill. Last, so the live
         // preview and the final text agree and Ghost Edit sees the quotes.
         let text = if settings.learn_from_edits {
-            crate::unsure::quotes::apply_quote_cues(&text, &crate::unsure::quotes::rules())
+            log.run("learned_quote_cues", text, |text| {
+                crate::unsure::quotes::apply_quote_cues(&text, &crate::unsure::quotes::rules())
+            })
         } else {
+            log.skip("learned_quote_cues", "learn_from_edits is off");
             text
         };
         completed = true;
@@ -377,6 +518,9 @@ pub(super) fn post_process_transcription_text(
     });
     if !completed {
         word_changes.clear();
+    }
+    if let Some(evidence) = &traced_evidence {
+        log.submit(&traced_raw, evidence);
     }
     PostProcessed { text, word_changes }
 }

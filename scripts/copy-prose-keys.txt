@@ -218,6 +218,16 @@ settings.debug.keyboardDiagnostic.verdictNoEvents
 settings.debug.keyboardDiagnostic.verdictOk
 settings.debug.keyboardDiagnostic.verdictSuspicious
 settings.debug.keyboardImplementation.bindingsReset
+settings.debug.decisionLog.count_one
+settings.debug.decisionLog.count_other
+settings.debug.decisionLog.withText_one
+settings.debug.decisionLog.withText_other
+settings.debug.decisionLog.includeText
+settings.debug.decisionLog.duration
+settings.debug.decisionLog.changes_one
+settings.debug.decisionLog.changes_other
+settings.debug.decisionLog.noChanges
+settings.debug.decisionLog.empty
 settings.debug.liveLogs.empty
 settings.debug.liveLogs.lineCount_one
 settings.debug.liveLogs.lineCount_other
