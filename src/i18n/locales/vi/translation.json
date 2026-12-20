@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Không được hỗ trợ chính thức",
     "migration": {
-      "title": "Các mô hình của bạn cần được cập nhật",
+      "title": "Các mô hình cần được cập nhật",
       "description": "Ghostwriter hiện sử dụng loại mô hình mới hơn. Hãy tải phiên bản mới để tiếp tục chuyển đổi giọng nói. Các phiên bản cũ sẽ bị xóa.",
       "replaces": "Thay thế {{name}}",
       "oldFormat": "Định dạng cũ",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Micrô",
-        "why": "Để Ghostwriter nghe được bạn. Âm thanh được chuyển thành văn bản ngay trên máy tính này và không bao giờ được tải lên."
+        "why": "Cho phép Ghostwriter nghe giọng nói. Âm thanh được chuyển thành văn bản ngay trên máy tính này và không bao giờ được tải lên."
       },
       "accessibility": {
         "name": "Trợ năng",
-        "why": "Để phím tắt của bạn hoạt động trong mọi ứng dụng, và Ghostwriter có thể gõ văn bản vào nơi con trỏ của bạn đang đứng."
+        "why": "Cho phép phím tắt hoạt động trong mọi ứng dụng và cho phép Ghostwriter gõ văn bản tại vị trí con trỏ."
       },
       "errors": {
         "checkFailed": "Không thể kiểm tra quyền. Vui lòng thử lại.",
         "requestFailed": "Không thể yêu cầu quyền. Vui lòng thử lại."
       },
-      "titleMac": "Hai quyền, rồi là xong",
-      "titleWindows": "Một quyền, rồi là xong",
+      "titleMac": "Cần hai quyền",
+      "titleWindows": "Cần một quyền",
       "subtitleMac": "macOS sẽ hỏi trước khi bất kỳ ứng dụng nào được nghe hoặc gõ.",
       "subtitleWindows": "Windows sẽ hỏi trước khi bất kỳ ứng dụng nào được nghe.",
       "allow": "Cho phép",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Bật quyền truy cập micrô trong Cài đặt Windows, rồi quay lại đây.",
       "hintBoth": "Hãy cho phép cả hai để tiếp tục",
       "hintMicrophone": "Hãy cho phép micrô để tiếp tục",
-      "welcomeBack": "Chào mừng bạn quay lại. Tiếp tục từ chỗ bạn đã dừng.",
-      "relaunch": "Phím tắt không phản hồi sau bước này? <relaunch>Khởi chạy lại Ghostwriter</relaunch> và bạn sẽ quay lại đúng chỗ này."
+      "welcomeBack": "Chào mừng trở lại. Quá trình thiết lập tiếp tục từ chỗ đã dừng.",
+      "relaunch": "Phím tắt không phản hồi sau bước này? <relaunch>Khởi chạy lại Ghostwriter</relaunch> để quay lại bước này."
     },
     "shell": {
       "back": "Quay lại",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Nói thay vì gõ, trong mọi ứng dụng",
-      "subtitle": "Chọn các ngôn ngữ bạn sẽ dùng để đọc chính tả",
+      "subtitle": "Chọn các ngôn ngữ đọc chính tả",
       "languagesLabel": "Ngôn ngữ",
       "noMatch": "Không có ngôn ngữ nào khớp với “{{query}}”. Các mô hình của Ghostwriter hỗ trợ khoảng 100 ngôn ngữ; còn nhiều ngôn ngữ khác trong cài đặt.",
       "appLanguage": "Ngôn ngữ ứng dụng",
       "menusIn": "Menu bằng <b>{{language}}</b>",
       "chinese": {
-        "question": "Bạn nói {{languages}}. Ghostwriter nên viết bằng chữ nào?",
+        "question": "Đã chọn {{languages}}. Ghostwriter nên viết bằng ký tự nào?",
         "label": "Chữ Hán",
         "zh-Hans": "Giản thể",
         "zh-Hant": "Đài Loan",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Chọn mô hình giọng nói",
-      "subtitle": "Mô hình giọng nói biến lời nói của bạn thành văn bản, ngay trên máy tính này",
+      "subtitle": "Mô hình giọng nói chuyển giọng nói thành văn bản ngay trên máy tính này",
       "label": "Mô hình giọng nói",
       "lines": {
-        "recommended": "Cân bằng tốt nhất giữa tốc độ và độ chính xác cho các ngôn ngữ của bạn",
+        "recommended": "Sự cân bằng tốt nhất giữa tốc độ và độ chính xác cho các ngôn ngữ đã chọn",
         "faster": "Nhanh hơn, nhưng sai nhiều hơn một chút",
         "accurate": "Ít lỗi nhất, nhưng chậm hơn"
       },
       "shorts": {
-        "recommended": "Cân bằng nhất cho bạn",
+        "recommended": "Cân bằng nhất",
         "faster": "Nhanh hơn, sai nhiều hơn chút",
         "accurate": "Ít lỗi nhất, nhưng chậm hơn"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Tải xuống {{size}} thay thế",
       "pauses": "{{name}} tạm dừng ở {{percent}}%",
       "resumeLater": "Chọn lại để tiếp tục từ chỗ đã dừng",
-      "hint": "Tải xuống trong lúc bạn hoàn tất thiết lập"
+      "hint": "Được tải xuống trong khi quá trình thiết lập tiếp tục"
     },
     "demo": {
       "title": "Nói trong mọi ứng dụng, chỉ với một phím tắt",
-      "hold": "<0>Nhấp vào nơi bạn muốn gõ.</0> <1>Giữ phím tắt và nói.</1> <2>Thả ra, và lời bạn nói sẽ hiện lên.</2>",
-      "tap": "<0>Nhấp vào nơi bạn muốn gõ.</0> <1>Nhấn phím tắt và nói.</1> <2>Nhấn lại, và lời bạn nói sẽ hiện lên.</2>",
+      "hold": "<0>Nhấp vào nơi văn bản sẽ xuất hiện.</0> <1>Giữ phím tắt và nói.</1> <2>Thả ra, và các từ sẽ xuất hiện.</2>",
+      "tap": "<0>Nhấp vào nơi văn bản sẽ xuất hiện.</0> <1>Nhấn phím tắt và nói.</1> <2>Nhấn lại, và các từ sẽ xuất hiện.</2>",
       "apps": {
         "messages": "Tin nhắn",
         "notes": "Ghi chú"
@@ -181,45 +181,45 @@
       "noteTitle": "Kế hoạch cuối tuần",
       "screenLabel": "Một chiếc laptop: ai đó nhấp vào một ứng dụng, nhấn phím tắt và nói, rồi chữ hiện ra ở nơi họ đã nhấp.",
       "change": "Thay đổi",
-      "yourShortcut": "Phím tắt của bạn là",
+      "yourShortcut": "Phím tắt",
       "pressKeys": "Nhấn các phím mới",
       "addKey": "Giờ thêm một phím",
       "cancel": "Hủy",
-      "tryIt": "Tự thử xem"
+      "tryIt": "Dùng thử"
     },
     "try": {
       "title": "Thử xem nào!",
-      "subtitle": "Ghostwriter ở ngay góc màn hình để hướng dẫn bạn",
+      "subtitle": "Phần hướng dẫn ở góc màn hình đi qua từng bước",
       "noteLabel": "Ghi chú",
       "placeholder": "Ghi chú mới",
       "hold": "Giữ <keys/> và nói.",
       "tapNext": "Giờ nhấn <keys/> một lần, rồi nói.",
-      "letGo": "Thả <keys/> ra khi bạn nói xong.",
-      "tapAgain": "Nhấn <keys/> lần nữa khi bạn nói xong.",
+      "letGo": "Thả <keys/> để kết thúc.",
+      "tapAgain": "Nhấn <keys/> lần nữa để kết thúc.",
       "watch": "Nhìn vào ghi chú nhé.",
-      "changeKeys": "Đổi phím tắt của bạn, {{keys}}",
+      "changeKeys": "Đổi phím tắt, {{keys}}",
       "doneHold": "Đập tay nào! Đó là cách giữ phím.",
       "doneHoldNext": "Tiếp theo, cách rảnh tay.",
       "doneTap": "Đập tay nào! Đó là cách nhấn phím.",
-      "doneTapNext": "Giờ thử giữ phím trong lúc nói nhé.",
-      "giveFive": "Bạn làm được rồi! Đập tay nào",
+      "doneTapNext": "Tiếp theo, giữ các phím này trong khi nói.",
+      "giveFive": "Chính tả hoạt động",
       "highFive": "Đập tay",
       "slowLine": "{{name}} mất {{wait}} trên máy tính này. <faster>Thử mô hình nhanh hơn</faster>",
       "nothingTyped": "Ơ, chẳng có gì hiện ra cả.",
       "nothingTypedSub": "Hãy nhấp vào ghi chú trước, rồi thử lại.",
-      "silent": "Mình không nghe thấy gì cả.",
+      "silent": "Không nghe thấy gì.",
       "silentSub": "Micrô này không có âm thanh nào. Thử cái khác nhé:",
-      "noWords": "Mình không bắt được từ nào.",
+      "noWords": "Không nhận dạng được từ nào.",
       "noWordsSub": "Thử lại nhé, và nói cả một câu.",
       "finish": "Hoàn tất",
       "skip": "Bỏ qua",
       "seconds": "{{value}} giây"
     },
     "done": {
-      "title": "Mọi thứ đã sẵn sàng",
-      "subMac": "Ghostwriter giờ đã ở trên thanh menu. Giữ hoặc nhấn <keys/> trong bất kỳ ứng dụng nào để nói.",
-      "subTray": "Ghostwriter giờ đã ở trong khay hệ thống. Giữ hoặc nhấn <keys/> trong bất kỳ ứng dụng nào để nói.",
-      "hint": "Bạn có thể thay đổi những mục này sau trong Cài đặt",
+      "title": "Đã thiết lập xong",
+      "subMac": "Ghostwriter nằm trên thanh menu. Giữ hoặc nhấn <keys/> trong bất kỳ ứng dụng nào để đọc chính tả.",
+      "subTray": "Ghostwriter nằm trong khay hệ thống. Giữ hoặc nhấn <keys/> trong bất kỳ ứng dụng nào để đọc chính tả.",
+      "hint": "Có thể thay đổi các mục này sau trong Cài đặt",
       "highFiveLabel": "Đập tay",
       "finish": "Xong",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Xem trước trực tiếp",
-      "previewTitle": "Hiện lời bạn nói trong Ghost Bar khi đang nói, rồi gõ ra khi bạn dừng",
+      "previewTitle": "Hiện các từ trong Ghost Bar khi đang nói, rồi gõ chúng vào khi kết thúc",
       "translate": "Dịch",
-      "translateTitle": "Có thể chuyển lời bạn nói thành văn bản tiếng Anh. Bật trong cài đặt"
+      "translateTitle": "Có thể chuyển giọng nói thành văn bản tiếng Anh. Bật trong cài đặt"
     },
     "rubric": {
       "gradeTitle": "Độ chính xác {{language}}: {{grade}}",
       "accuracyTitle": "Độ chính xác {{language}}",
-      "overallTitle": "Độ chính xác cho các ngôn ngữ của bạn: {{grade}}",
-      "overall": "Độ chính xác cho các ngôn ngữ của bạn",
+      "overallTitle": "Độ chính xác với các ngôn ngữ đã chọn: {{grade}}",
+      "overall": "Độ chính xác với các ngôn ngữ đã chọn",
       "meaning": {
-        "A": "Rất ít lỗi: lời bạn nói thường được gõ ra đúng như vậy",
+        "A": "Rất ít lỗi: các từ thường ra đúng như đã nói",
         "B": "Có một số lỗi: thỉnh thoảng bạn sẽ phải sửa vài từ",
         "C": "Lỗi khá thường xuyên: một số chi tiết có thể bị mất",
         "D": "Nhiều lỗi: bạn nên kiểm tra và sửa lại những gì nó gõ",
-        "F": "Thường không rõ ràng: phần lớn lời bạn nói có thể bị sai"
+        "F": "Thường không rõ: phần lớn lời nói có thể bị nhận sai"
       },
       "unsupported": "Mô hình này không hiểu {{language}}, nên không thể gõ ngôn ngữ này",
-      "unrated": "Mô hình này hiểu {{language}}, nhưng chúng tôi chưa đo mức độ tốt đến đâu",
+      "unrated": "Mô hình này hiểu {{language}}, nhưng độ chính xác chưa được đo",
       "speedTitle": "Tốc độ: {{speed}}",
       "speedName": {
         "0": "Rất chậm",
@@ -263,14 +263,14 @@
         "4": "Rất nhanh"
       },
       "speedMeaning": {
-        "0": "Chữ của bạn hiện ra sau một lúc lâu",
-        "1": "Chữ của bạn hiện ra sau một lúc",
-        "2": "Chữ của bạn hiện ra sau một lát",
-        "3": "Chữ của bạn hiện ra gần như ngay lập tức",
-        "4": "Chữ của bạn hiện ra ngay lập tức"
+        "0": "Các từ xuất hiện sau một lúc chờ lâu",
+        "1": "Các từ xuất hiện sau một lúc chờ",
+        "2": "Các từ xuất hiện sau một lúc chờ ngắn",
+        "3": "Các từ xuất hiện gần như ngay lập tức",
+        "4": "Các từ xuất hiện ngay lập tức"
       },
-      "speedPreview": "{{meaning}}, có xem trước trực tiếp khi bạn nói",
-      "untimed": "Chúng tôi chưa đo tốc độ của mô hình này"
+      "speedPreview": "{{meaning}}, kèm bản xem trước trực tiếp khi đang nói",
+      "untimed": "Tốc độ chưa được đo"
     },
     "roles": {
       "recommended": "Được đề xuất",
@@ -288,7 +288,7 @@
     "missingLanguage": "Thiếu một ngôn ngữ",
     "allLanguages": "Tất cả",
     "downloadingLine": "Đang tải xuống {{percent}}% của {{total}}",
-    "customLine": "Được thêm từ thư mục mô hình của bạn",
+    "customLine": "Được thêm từ thư mục mô hình",
     "legacyLine": "Một bản tải xuống cũ"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "Không có mô hình"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Bạn có thể đổi mô hình sau khi việc chép lời trong Lịch sử hoàn tất."
+    "lockedWhileTranscribing": "Có thể chuyển mô hình khi Lịch sử chuyển xong văn bản."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "Phím tắt để hủy bản ghi hiện tại."
           },
           "paste_last": {
-            "description": "Dán lại lần đọc chính tả gần nhất. Nhấn phím hai lần liên tiếp để đặt nhấn đúp",
+            "description": "Dán lại lần đọc chính tả gần nhất. Nhấn hai lần liên tiếp các phím này để tính là nhấn đúp",
             "name": "Phím tắt dán lần cuối"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Tự động",
         "autoUnavailable": {
           "title": "Tự động đã tắt",
-          "oneLanguage": "Chỉ một trong các ngôn ngữ của bạn hoạt động với mô hình này",
+          "oneLanguage": "Chỉ một trong các ngôn ngữ nói hoạt động với mô hình này",
           "undetectable": "Không khả dụng với {{languages}}",
-          "noMatch": "Không ngôn ngữ nào của bạn hoạt động với mô hình này"
+          "noMatch": "Không ngôn ngữ nào trong các ngôn ngữ nói hoạt động với mô hình này"
         },
         "detectorMissingTitle": "Tự động cần tải xuống riêng",
-        "detectorMissing": "Mô hình này không nhận biết được bạn đang nói ngôn ngữ nào. Tự động cần một trình nhận diện ngôn ngữ nhỏ để xác định",
+        "detectorMissing": "Mô hình này không thể nhận biết ngôn ngữ đang được nói. Chế độ Tự động cần một bộ nhận dạng ngôn ngữ nhỏ để xác định",
         "stopDetectorDownload": "Dừng tải xuống trình nhận diện ngôn ngữ"
       },
       "preferredLanguages": {
         "title": "Ngôn ngữ bạn nói",
-        "description": "Các ngôn ngữ bạn nói. Ghostwriter dùng chúng để đề xuất mô hình.",
+        "description": "Các ngôn ngữ đọc chính tả. Ghostwriter dùng chúng để đề xuất mô hình.",
         "noMatch": "Không có ngôn ngữ nào khớp với “{{query}}”",
         "weak": "Chưa có mô hình nào nhận dạng tốt {{languages}}.",
         "unsupported": "{{model}} không thể phiên âm ngôn ngữ này. Hãy chọn một mô hình cho nó ở trang Mô hình.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Giữ để ghi âm hoặc nhấn nhanh để bật/tắt",
-          "push_to_talk": "Ghi âm trong lúc bạn giữ phím tắt",
+          "push_to_talk": "Ghi âm trong khi phím tắt được giữ",
           "toggle": "Nhấn phím tắt để bắt đầu ghi âm, nhấn lại để dừng"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Nguồn điện",
         "title": "Tiết kiệm điện",
-        "description": "Giảm công việc chạy nền để đọc chính tả tốn ít pin hơn mà không làm chậm thao tác dán. Khi dùng pin, bản xem trước trực tiếp cập nhật thưa hơn và micrô không được giữ mở giữa các lần đọc chính tả. Khi pin còn từ 20% trở xuống hoặc khi {{saver}} đang bật, bản xem trước trực tiếp sẽ dừng, Hiệu đính không được khởi động trước và các lần đọc chính tả dưới 15 từ sẽ bỏ qua Hiệu đính. Tùy chọn “Luôn bật” tiết kiệm điện ngay cả khi đang cắm sạc.",
+        "description": "Giảm công việc nền để việc đọc chính tả tốn ít pin hơn, mà không làm chậm việc dán. Khi dùng pin, bản xem trước trực tiếp cập nhật ít thường xuyên hơn và micrô không được giữ mở giữa các lần đọc chính tả. Ở mức pin 20% trở xuống, hoặc khi {{saver}} bật, bản xem trước trực tiếp dừng, Hiệu đính không được khởi động trước, và các lần đọc chính tả dưới 15 từ bỏ qua Hiệu đính. Luôn tiết kiệm điện ngay cả khi đang cắm sạc.",
         "options": {
           "auto": "Tự động",
           "always": "Luôn bật",
@@ -450,7 +450,7 @@
       "changeLanguages": "Đổi ngôn ngữ",
       "sections": {
         "yours": "Trên máy tính này",
-        "fits": "Cho các ngôn ngữ của bạn",
+        "fits": "Cho các ngôn ngữ nói",
         "untested": "Chưa kiểm thử"
       },
       "untestedNote": "Chưa được kiểm thử với Ghostwriter. Chúng có thể chậm hơn hoặc mắc nhiều lỗi hơn.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}}% của {{total}}, rồi tự chuyển sang",
       "loading": "Đang tải…",
       "deleteAsk": "Xóa {{name}}? Việc này giải phóng {{size}}.",
-      "deleteAskActive": "Xóa {{name}}? Ghostwriter không thể chuyển đổi giọng nói cho đến khi bạn chọn mô hình khác.",
+      "deleteAskActive": "Xóa {{name}}? Ghostwriter không thể chuyển giọng nói thành văn bản cho đến khi chọn mô hình khác.",
       "cancel": "Hủy",
       "deleteModel": "Xóa {{name}}",
       "cancelDownload": "Dừng tải xuống {{name}}",
       "retiredNotice": {
         "title": "Các mô hình cũ không còn hoạt động với Ghostwriter",
-        "description": "Chúng đang chiếm {{size}} trên máy tính của bạn.",
+        "description": "Chúng chiếm {{size}} trên máy tính này.",
         "delete": "Xóa mô hình",
         "deleteFailed": "Không thể xóa một số mô hình cũ. Hãy kiểm tra nhật ký để biết chi tiết."
       },
@@ -481,7 +481,7 @@
       "inUse": "Đang dùng",
       "use": "Dùng",
       "downloadAction": "Tải xuống",
-      "downloadFailed": "Quá trình tải đã dừng. Kiểm tra kết nối rồi thử lại.",
+      "downloadFailed": "Quá trình tải xuống đã dừng. Kiểm tra kết nối và thử lại.",
       "retry": "Thử lại",
       "notRated": "Chưa đánh giá",
       "deleteAction": "Xóa",
@@ -490,7 +490,7 @@
       "scoresForDescription": "Độ chính xác và tốc độ lấy từ các bản ghi thử thực hiện ở khu vực này, nên giọng vùng khác có thể được điểm khác.",
       "addScoreLanguage": "Thêm ngôn ngữ",
       "onThisComputer": "Trên máy này",
-      "recommended": "Đề xuất cho bạn",
+      "recommended": "Đề xuất",
       "allModels": "Tất cả mô hình",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "Tốt nhất cho {{language}}",
         "faster": "Nhỏ và nhanh",
         "accurate": "Chính xác nhất",
-        "live": "Từ hiện trực tiếp khi bạn nói",
+        "live": "Từ hiện trực tiếp khi đang nói",
         "languages": "{{n}} ngôn ngữ"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "Âm thanh",
       "microphone": {
         "title": "Micrô",
-        "description": "Chọn thiết bị micrô ưa thích của bạn",
+        "description": "Micrô dùng để đọc chính tả",
         "placeholder": "Chọn micrô…",
         "loading": "Đang tải…",
         "input": "Đầu vào"
       },
       "channel": {
         "title": "Kênh đầu vào",
-        "description": "Chọn kênh đầu vào để ghi âm. Sử dụng tùy chọn này nếu giao diện âm thanh của bạn có nhiều đầu vào.",
+        "description": "Kênh đầu vào dùng để ghi âm, cho các giao diện âm thanh có nhiều đầu vào.",
         "average": "Trung bình tất cả các kênh",
         "channel": "Kênh {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Thiết bị đầu ra",
-        "description": "Chọn thiết bị đầu ra âm thanh ưa thích của bạn cho âm thanh phản hồi",
+        "description": "Thiết bị đầu ra âm thanh cho âm báo phản hồi",
         "placeholder": "Chọn thiết bị đầu ra…",
         "loading": "Đang tải…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Hủy nếu không nghe thấy gì",
-          "description": "Dừng một lần đọc chính tả mà bạn chưa nói gì sẽ hủy nó thay vì phiên âm."
+          "description": "Lần đọc chính tả dừng mà không có lời nói sẽ bị hủy thay vì được chuyển thành văn bản."
         },
         "stopWhenSilent": {
           "label": "Dừng khi im lặng",
-          "description": "Hủy lần đọc chính tả nếu bạn chưa nói gì kể từ khi bắt đầu."
+          "description": "Hủy lần đọc chính tả khi chưa có gì được nói kể từ lúc bắt đầu."
         },
         "timeout": {
           "label": "Thời gian chờ im lặng",
-          "description": "Chờ bạn bắt đầu nói bao lâu trước khi hủy.",
+          "description": "Thời gian chờ lời nói trước khi hủy.",
           "seconds": "{{seconds}} giây",
           "minutes": "{{minutes}} phút",
           "minutesSeconds": "{{minutes}} phút {{seconds}} giây"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "Chế độ AirPods",
-        "description": "Chuyển AirPods sang máy Mac này khi bạn đọc, kể cả khi iPhone đang phát âm thanh"
+        "description": "Chuyển AirPods sang máy Mac này trong khi đọc chính tả, ngay cả khi iPhone đang phát âm thanh"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Mở khi đăng nhập",
-        "description": "Tự động khởi động Ghostwriter khi bạn đăng nhập vào máy tính."
+        "description": "Khởi động Ghostwriter khi đăng nhập."
       },
       "showTrayIcon": {
         "label": "Hiện trên thanh menu",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "Khi bạn đóng cửa sổ",
-        "description": "Ghostwriter chỉ nghe phím tắt của bạn khi đang chạy.",
+        "description": "Ghostwriter chỉ nhận phím tắt khi đang chạy.",
         "options": {
           "keepRunningMenuBar": "Tiếp tục chạy trên thanh menu",
           "keepRunningTray": "Tiếp tục chạy trong khay hệ thống",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Chọn giao diện của Ghost Bar khi bạn nói: \"Không có\" ẩn nó, \"Tối giản\" hiện thanh gọn, \"Trực tiếp\" hiện bản ghi theo thời gian thực (chỉ với mô hình hỗ trợ phát trực tuyến). Trên Linux nên chọn \"{none}\".",
+          "description": "Giao diện của Ghost Bar khi đọc chính tả: \"Không có\" ẩn nó, \"Tối giản\" hiện thanh gọn, \"Trực tiếp\" hiện bản ghi theo thời gian thực (chỉ với mô hình hỗ trợ phát trực tuyến, được đánh dấu bằng huy hiệu Phát trực tuyến trong bộ chọn mô hình). Trên Linux nên chọn \"Không có\".",
           "options": {
             "none": "Không có",
             "minimal": "Tối giản",
@@ -654,11 +654,11 @@
           "none": "Không có",
           "externalScript": "Script bên ngoài"
         },
-        "externalScriptPlaceholder": "/duong-dan/toi/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "Công cụ gõ",
-        "description": "Chọn công cụ gõ trên Linux cho phương thức dán trực tiếp. Auto sẽ tự động phát hiện và dùng công cụ tốt nhất có sẵn cho hệ thống của bạn.",
+        "description": "Công cụ gõ trên Linux được phương thức dán Trực tiếp sử dụng. Tự động sẽ phát hiện và dùng công cụ tốt nhất hiện có.",
         "options": {
           "auto": "Auto (Khuyến nghị)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Xóa phần nói lại",
-        "description": "Xóa những từ bạn nói dở rồi nói lại: “if I didn’t, if I wouldn’t be” thành “if I wouldn’t be”. Chỉ áp dụng cho tiếng Anh.",
+        "description": "Xóa các từ bị cắt dở rồi nói lại: “if I didn’t, if I wouldn’t be” thành “if I wouldn’t be”. Chỉ áp dụng cho tiếng Anh.",
         "off": "Tắt",
         "careful": "Nói lại rõ ràng",
         "thorough": "Mọi phần nói lại"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "Định dạng API",
-          "description": "Định dạng yêu cầu mà điểm cuối tùy chỉnh của bạn cần.",
+          "description": "Định dạng yêu cầu mà điểm cuối tùy chỉnh mong đợi.",
           "options": {
             "openai": "Tương thích OpenAI (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Mô hình",
-          "descriptionCustom": "Cung cấp định danh mô hình được yêu cầu bởi điểm cuối tùy chỉnh của bạn.",
+          "descriptionCustom": "Mã định danh mô hình mà điểm cuối tùy chỉnh mong đợi.",
           "descriptionDefault": "Chọn một mô hình được cung cấp bởi nhà cung cấp đã chọn.",
           "placeholderWithOptions": "Tìm kiếm hoặc chọn một mô hình",
           "placeholderNoOptions": "Nhập tên mô hình",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Nhập tên prompt",
         "promptInstructions": "Hướng dẫn Prompt",
         "promptInstructionsPlaceholder": "Viết hướng dẫn để chạy sau khi chuyển đổi. Ví dụ: Cải thiện ngữ pháp và độ rõ ràng cho văn bản sau: ${output}",
-        "promptTip": "Mẹo: Sử dụng <code>${output}</code> để chèn văn bản đã chuyển đổi vào prompt của bạn.",
+        "promptTip": "Mẹo: <code>${output}</code> chèn văn bản đã chuyển vào prompt.",
         "updatePrompt": "Cập nhật Prompt",
         "deletePrompt": "Xóa Prompt",
         "createPrompt": "Tạo Prompt",
         "cancel": "Hủy",
         "selectToEdit": "Chọn một prompt ở trên để xem và chỉnh sửa chi tiết.",
-        "createFirst": "Nhấn 'Tạo Prompt mới' ở trên để tạo prompt xử lý sau đầu tiên của bạn."
+        "createFirst": "Tạo Prompt Mới ở trên sẽ tạo prompt hậu xử lý đầu tiên."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Chạy Hiệu đính trên",
         "built_in": "Máy tính này",
-        "own_server": "Máy chủ của riêng bạn",
+        "own_server": "Máy chủ tự lưu trữ",
         "provider": "Dịch vụ trực tuyến"
       },
       "power": {
         "label": "Nguồn điện",
-        "description": "Hiệu đính bị bỏ qua khi dùng nguồn điện còn lại, và nội dung bạn đọc được dán nguyên như đã nói",
+        "description": "Hiệu đính bị bỏ qua khi dùng nguồn điện còn lại, và lần đọc chính tả được dán nguyên như đã nói",
         "any": "Mọi nguồn điện",
         "plugged_in": "Chỉ khi đang cắm sạc",
         "battery": "Chỉ khi dùng pin"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Mô hình Hiệu đính",
         "note": "Độ chính xác so sánh kết quả của từng mô hình với bản chỉnh tay cẩn thận, còn tốc độ là mức nhanh khi chỉnh một đoạn đọc điển hình. Điểm trên thang 10. Xanh lá là 8 trở lên, cam từ 4 đến 7,9, đỏ dưới 4.",
-        "downloadFailed": "Quá trình tải xuống đã dừng. Hãy kiểm tra kết nối và thử lại.",
+        "downloadFailed": "Quá trình tải xuống đã dừng. Kiểm tra kết nối và thử lại.",
         "partial": "{{size}}, đã tải {{percent}}%",
         "accuracyTip": "{{percent}}% số từ khác với bản chỉnh sửa thủ công kỹ lưỡng",
         "speedTip": "{{seconds}} giây cho 30 từ"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Dịch vụ",
         "provider": "Dịch vụ",
-        "sent": "Mọi thứ bạn đọc được gửi tới {{name}} cho Hiệu đính.",
-        "sentCustom": "Mọi thứ bạn đọc được gửi tới địa chỉ ở trên cho Hiệu đính.",
-        "keyPlaceholder": "Dán khóa của bạn"
+        "sent": "Mỗi lần đọc chính tả được gửi tới {{name}} để Hiệu đính.",
+        "sentCustom": "Mỗi lần đọc chính tả được gửi tới địa chỉ ở trên để Hiệu đính.",
+        "keyPlaceholder": "Khóa API"
       },
       "server": {
         "title": "Máy chủ",
         "keyPlaceholder": "Tùy chọn",
-        "sent": "Mọi thứ bạn đọc được gửi tới máy chủ này cho Hiệu đính.",
+        "sent": "Mỗi lần đọc chính tả được gửi tới máy chủ này để Hiệu đính.",
         "fallback": "Nếu máy chủ ngừng phản hồi, mô hình tích hợp đã tải về sẽ thay thế cho đến khi máy chủ trở lại. Ghostwriter kiểm tra mỗi phút."
       },
       "address": "Địa chỉ",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Hướng dẫn mới",
         "name": "Tên",
         "text": "Hướng dẫn",
-        "textPlaceholder": "Cho Hiệu đính biết cách chỉnh bản đọc của bạn",
-        "tip": "Viết ${output} ở chỗ nội dung bạn đọc sẽ xuất hiện.",
-        "builtInPlaceholder": "Hướng dẫn tích hợp sẵn được dùng cho đến khi bạn viết hướng dẫn riêng",
+        "textPlaceholder": "Hướng dẫn về cách trình hiệu đính chỉnh sửa một lần đọc chính tả",
+        "tip": "${output} đánh dấu vị trí đặt nội dung đọc chính tả",
+        "builtInPlaceholder": "Hướng dẫn tích hợp sẵn được áp dụng cho đến khi có hướng dẫn tùy chỉnh",
         "useBuiltIn": "Dùng bản tích hợp sẵn",
         "save": "Lưu",
         "deleteAsk": "Xóa {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "Chưa có bản đọc chính tả nào.",
       "copyToClipboard": "Sao chép bản ghi vào clipboard",
       "copyError": "Không thể sao chép bản ghi vào bộ nhớ tạm.",
-      "save": "Gắn dấu sao để giữ lại cho đến khi bạn xóa",
-      "unsave": "Đã gắn dấu sao nên được giữ lại cho đến khi bạn xóa. Nhấp để bỏ dấu sao.",
+      "save": "Gắn dấu sao để giữ lại cho đến khi bị xóa",
+      "unsave": "Đã gắn dấu sao, nên được giữ lại cho đến khi bị xóa. Nhấp để bỏ dấu sao.",
       "delete": "Xóa mục",
       "deleteError": "Không thể xóa mục. Vui lòng thử lại.",
       "retranscribe": "Phiên âm lại",
@@ -937,13 +937,13 @@
         "description": "Bản ghi âm được mã hóa trên đĩa và bị xóa vĩnh viễn khi gỡ bỏ. Khi tắt, chúng bị xóa (mục gắn sao được giữ lại) và âm thanh chỉ nằm trong bộ nhớ.",
         "off": "Tắt (không bao giờ lưu âm thanh)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Đã được Dictionary thay thế. Hoàn tác trên trang Dictionary",
+      "fixedNoteBefore": "Các từ có chấm đã được Dictionary thay thế. Hoàn tác trên trang ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Tìm lần đọc chính tả",
       "noMatches": "Không có lần đọc chính tả nào khớp với “{{query}}”",
-      "recordingsDescription": "Thư mục lưu bản ghi âm của các lần đọc chính tả",
+      "recordingsDescription": "Thư mục lưu các bản ghi âm đọc chính tả",
       "showRecordingsLabel": "Hiển thị bản ghi âm trong Finder"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "Các lần đọc chính tả được giữ lại cho đến khi bị xóa.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Kiểm tra cập nhật",
-        "description": "Tự động kiểm tra khi Ghostwriter mở và vài giờ một lần. Thủ công chỉ kiểm tra khi bạn nhấp “Kiểm tra cập nhật”. Không bao giờ tắt việc kiểm tra cập nhật.",
+        "description": "Kiểm tra phiên bản mới khi Ghostwriter mở và vài giờ một lần, chỉ khi có yêu cầu (thủ công), hoặc không bao giờ (never).",
         "automatic": "Tự động",
         "manual": "Thủ công",
         "never": "Không bao giờ",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Chạy hướng dẫn làm quen",
-        "description": "Chạy hướng dẫn làm quen thật từ đầu: nó sẽ xin quyền, tải xuống mô hình và lưu lựa chọn của bạn",
+        "description": "Chạy thật quá trình thiết lập từ đầu: xin quyền, tải mô hình và lưu các lựa chọn đã chọn",
         "button": "Chạy"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Ngưỡng sửa từ",
-        "description": "Một từ nghe được phải gần với từ nào đó của bạn đến mức nào thì mới bị thay thế. Thấp hơn là nghiêm ngặt hơn."
+        "description": "Từ nghe được phải gần với một từ trong Dictionary đến mức nào thì mới bị thay thế. Giá trị thấp hơn nghiêm ngặt hơn."
       },
       "historyRetention": {
         "title": "Giữ bản đọc chép",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Tạm dừng nội dung phát khi ghi âm",
-        "description": "Tạm dừng nhạc và video khi bạn bắt đầu đọc chính tả và phát lại khi bạn dừng"
+        "description": "Tạm dừng nhạc và video khi bắt đầu đọc chính tả và tiếp tục khi kết thúc"
       },
       "appendTrailingSpace": {
         "label": "Thêm dấu cách sau mỗi lần đọc chính tả",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Xử lý bàn phím",
-        "description": "Cách Ghostwriter lắng nghe phím tắt của bạn",
+        "description": "Thay đổi mục này nếu phím tắt ngừng phản hồi",
         "bindingsReset": "Các phím tắt không tương thích và đã được đặt lại về mặc định",
         "options": {
           "tauri": "Phím tắt hệ thống",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "Độ trễ dán (sau)",
-        "description": "Thời gian chờ trước khi khôi phục bảng nhớ tạm của bạn"
+        "description": "Thời gian chờ trước khi khôi phục bộ nhớ tạm"
       },
       "holdThreshold": {
         "title": "Ngưỡng giữ phím",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Bộ đệm ghi âm thêm",
-        "description": "Tiếp tục ghi âm thêm một chút sau khi bạn thả tay, để từ cuối không bị cụt"
+        "description": "Tiếp tục ghi âm trong giây lát sau khi thả phím tắt, để từ cuối không bị cắt"
       },
       "languageDetectionWindow": {
         "title": "Âm thanh nhận diện ngôn ngữ",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Chẩn đoán bàn phím",
-        "description": "Kiểm tra trong 10 giây xem sự kiện bàn phím có đến được Ghostwriter không. Chỉ ghi số lượng sự kiện, không bao giờ ghi bạn nhấn phím nào.",
+        "description": "Kiểm tra trong 10 giây xem các sự kiện bàn phím có đến được Ghostwriter không. Chỉ ghi lại số lượng sự kiện, không bao giờ ghi phím nào được nhấn.",
         "run": "Chạy kiểm tra",
-        "running": "Đang lắng nghe… hãy bấm phím tắt của bạn vài lần (ví dụ: Option+Space)",
+        "running": "Đang lắng nghe… nhấn phím tắt vài lần (ví dụ: Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "đang bật",
         "disabled": "đang tắt",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input đang chặn các sự kiện phím, phím tắt có chứa phím thường không thể hoạt động cho đến khi vấn đề này được xử lý.",
         "verdictSuspicious": "Có sự kiện phím bổ trợ nhưng không có sự kiện phím nào, thứ gì đó đang chặn phím dù Secure Input báo là đang tắt. Vui lòng báo cáo việc này trên GitHub.",
         "verdictOk": "Các sự kiện phím đang đến Ghostwriter bình thường.",
-        "verdictNoEvents": "Không ghi nhận sự kiện nào, bạn có bấm phím nào trong lúc kiểm tra không?",
+        "verdictNoEvents": "Không bắt được sự kiện nào. Không có lần nhấn phím nào đến được Ghostwriter trong lúc kiểm tra.",
         "failed": "Chẩn đoán thất bại: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Như Hòa",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Từ tùy chỉnh",
       "filter": "Filter words",
       "newFolder": "Thư mục mới",
       "folderNameLabel": "Tên thư mục",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Thay từ nghe được bằng một từ trong Dictionary khi mô hình giọng nói chưa chắc chắn",
       "namesByContext": "Chọn tên theo ngữ cảnh",
-      "namesByContextHint": "Khi một tên của bạn nghe giống từ thông thường, như Will và will, các từ xung quanh sẽ quyết định viết từ nào",
+      "namesByContextHint": "Khi một tên trong Dictionary nghe giống một từ thông dụng, như Will và will, các từ xung quanh sẽ quyết định viết từ nào",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Khi không chắc chắn",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Học từ các chỉnh sửa của tôi",
-      "learnEditsHint": "Khi bạn sửa một từ giống nhau hai lần trong Ghost Bar, Ghostwriter sẽ gợi ý thêm từ đó vào từ điển của bạn.",
+      "learnEditsHint": "Khi một từ được sửa theo cùng một cách hai lần trong Ghost Bar, Ghostwriter đề xuất thêm nó vào Dictionary.",
       "suggestedTitle": "Gợi ý từ các lần sửa của bạn",
-      "suggestedHint": "Bạn đã sửa những từ này giống nhau hai lần trong Ghost Bar. Không có gì thay đổi cho đến khi bạn thêm.",
+      "suggestedHint": "Các từ này đã được sửa theo cùng một cách hai lần trong Ghost Bar. Không có gì thay đổi cho đến khi một từ được thêm.",
       "suggestedClash": "Một mục khác đã bắt {{heard}}, nên {{word}} chưa được thêm.",
       "dismiss": "Bỏ qua",
       "onlyWithLabel": "Chỉ khi có",
       "onlyWithPlaceholder": "Ví dụ Rover",
       "onlyWith": ", chỉ khi có “{{words}}”",
-      "clashTitle": "Bạn muốn nói từ nào?",
+      "clashTitle": "Từ nào là từ đúng?",
       "clashHint": "Ghostwriter đã học một từ cho cụm mà một mục khác đã bắt. Hãy chọn từ để giữ lại.",
       "clashChoice": "{{current}} hay {{word}}?",
       "keepWord": "Giữ {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Khôi phục các từ gốc và dừng việc thay thế này",
+      "recentNote": "Hoàn tác khôi phục các từ gốc và ngăn việc thay thế đó xảy ra lại.",
       "numbers": {
         "title": "Số",
         "enabled": "Viết số bằng chữ số",
@@ -1326,7 +1326,7 @@
         "spellTen": "Mười",
         "spellHundred": "Một trăm",
         "numberStyle": "Kiểu số",
-        "numberStyleHint": "Cách viết hàng nghìn và số thập phân. “Theo ngôn ngữ” dùng kiểu thông thường của ngôn ngữ đọc chính tả.",
+        "numberStyleHint": "Cách viết hàng nghìn và phần thập phân. Theo Ngôn ngữ dùng kiểu thông thường của ngôn ngữ đọc chính tả.",
         "styleLanguage": "Theo ngôn ngữ",
         "off": "Tắt",
         "largeNumbers": "Số lớn",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Mẫu",
-        "empty": "Các mẫu bạn thêm sẽ hiện ở đây và chạy trong mọi lần đọc chính tả.",
+        "empty": "Các mẫu đã thêm xuất hiện ở đây và chạy trên mọi lần đọc chính tả.",
         "add": "Thêm mẫu",
         "addExample": "Thêm ví dụ",
         "addTitle": "Thêm mẫu",
@@ -1360,7 +1360,7 @@
         "edit": "Sửa {{name}}",
         "delete": "Xóa",
         "save": "Lưu",
-        "note": "Các mẫu chạy theo thứ tự trong danh sách, sau từ điển của bạn, và dùng được cho mọi ngôn ngữ.",
+        "note": "Các mẫu chạy theo thứ tự trong danh sách, sau Dictionary, và hoạt động với mọi ngôn ngữ.",
         "nameLabel": "Tên",
         "namePlaceholder": "Địa chỉ email",
         "nameTaken": "Một mẫu khác đã có tên này.",
@@ -1402,7 +1402,7 @@
         "say": "Đọc dấu câu",
         "sayHint": "Nói “comma”, “period”, “question mark” hoặc “new line”, hoặc đặt “quote” và “unquote” quanh các từ, và dấu sẽ được gõ. Sau một từ như “a” hay “the” nó vẫn là một từ, nên “add a comma” được giữ nguyên.",
         "quote": "Trích dẫn lời người khác",
-        "quoteHint": "Đặt dấu ngoặc kép quanh những lời bạn thuật lại từ người khác, ví dụ: and say, “Hey, can I have some money?”",
+        "quoteHint": "Đặt dấu ngoặc kép quanh lời nói được thuật lại, ví dụ: and say, “Hey, can I have some money?”",
         "remove": "Xóa",
         "lineBreak": "Ngắt dòng",
         "spacingBefore": "Dính vào từ đứng trước",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Hỏi Khi Chưa Chắc",
       "askToggle": "Hỏi Khi Chưa Chắc",
-      "askToggleHint": "Khi Ghostwriter chưa chắc về một từ và lần kiểm tra thứ hai đồng ý, nó giữ lại việc dán và hỏi bạn. Câu trả lời của bạn giúp nó học, và khi đã biết một từ, nó sẽ ngừng hỏi.",
+      "askToggleHint": "Khi Ghostwriter chưa chắc về một từ và lần kiểm tra thứ hai đồng ý, việc dán được giữ lại và có một câu hỏi. Mỗi câu trả lời giúp nó học, và khi đã biết một từ, nó sẽ ngừng hỏi.",
       "askHowOften": "Mức Độ Thường Xuyên",
       "askHowOftenHint": "Nhiều Hơn hỏi về nhiều từ hơn. Ít Hơn chỉ hỏi khi khá chưa chắc. Micrô mới hoặc đã đổi sẽ được hỏi nhiều hơn cho đến khi Ghostwriter nhận ra chúng.",
       "askLess": "Ít Hơn",
       "askBalanced": "Cân Bằng",
       "askMore": "Nhiều Hơn",
       "askAnswerTime": "Thời gian trả lời",
-      "askAnswerTimeHint": "Thời gian thẻ chờ bạn trước khi giữ nguyên những gì đã nghe",
+      "askAnswerTimeHint": "Thời gian thẻ chờ câu trả lời trước khi giữ nguyên những gì đã nghe",
       "askCardPosition": "Vị trí thẻ",
-      "askCardPositionHint": "Kéo thẻ để di chuyển. Thẻ nằm lại nơi bạn thả.",
+      "askCardPositionHint": "Kéo thẻ để di chuyển. Thẻ nằm ở chỗ được thả.",
       "askPositionMiddle": "Ở giữa",
       "askPositionPill": "Cạnh Ghost Bar",
       "askPositionLeft": "Vị trí gần nhất",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 phút",
       "learnedStageAsk": "Vẫn hỏi về từ này",
       "learnedStageSuggest": "Gợi ý từ này trước",
-      "learnedStageAuto": "Tự sửa giúp bạn",
+      "learnedStageAuto": "Tự động sửa",
       "learnedChosen": "Đã chọn: {{count}}",
       "learnedRejected": "Đã từ chối: {{count}}",
       "learnedMics": "Nghe qua: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Xung đột với “{{other}}”, vốn đã là một từ trong Dictionary",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Thêm thủ công, {{date}}",
+      "originEdits": "Học từ các lần chỉnh sửa, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Các mục từ điển",
@@ -1487,7 +1487,7 @@
       "listening": "Lắng nghe",
       "instantStart": {
         "label": "Bắt đầu tức thì",
-        "description": "Micro luôn sẵn sàng nên từ đầu tiên không bao giờ bị cắt. Tốn thêm một chút điện."
+        "description": "Micrô luôn sẵn sàng để từ đầu tiên không bao giờ bị cắt. Tốn thêm một chút điện năng."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Đang chuẩn bị…",
     "checkForUpdates": "Kiểm tra cập nhật",
     "portableUpdateTitle": "Cần cập nhật thủ công",
-    "portableUpdateMessage": "Bản cài đặt di động không thể cập nhật tự động. Hãy tải trình cài đặt phù hợp với hệ thống của bạn bên dưới, chạy nó và cài vào cùng thư mục, thư mục Data/ (cài đặt, mô hình, bản ghi) của bạn được giữ nguyên.",
+    "portableUpdateMessage": "Bản cài đặt portable không thể cập nhật tự động. Tải trình cài đặt cho hệ thống này ở bên dưới, chạy nó và cài vào cùng thư mục. Thư mục Data/ (cài đặt, mô hình, bản ghi âm) được giữ nguyên tại chỗ.",
     "portableUpdateButton": "Tải trình cài đặt",
-    "portableUpdateBrowseMessage": "Bản cài đặt di động không thể cập nhật tự động. Hãy tải phiên bản mới nhất phù hợp với hệ thống của bạn từ GitHub Releases và cài vào cùng thư mục, thư mục Data/ (cài đặt, mô hình, bản ghi) của bạn được giữ nguyên.",
+    "portableUpdateBrowseMessage": "Bản cài đặt portable không thể cập nhật tự động. Tải phiên bản mới nhất cho hệ thống này từ GitHub Releases và cài vào cùng thư mục. Thư mục Data/ (cài đặt, mô hình, bản ghi âm) được giữ nguyên tại chỗ.",
     "portableUpdateBrowseButton": "Mở GitHub Releases"
   },
   "whatsNew": {
@@ -1536,7 +1536,7 @@
     "loadDirectory": "Lỗi khi tải thư mục: {{error}}",
     "micPermissionDeniedTitle": "Quyền truy cập micrô bị từ chối",
     "micPermissionDenied": {
-      "generic": "Quyền truy cập micrô đã bị hệ điều hành từ chối. Vui lòng cấp quyền micrô trong cài đặt hệ thống.",
+      "generic": "Hệ điều hành đã từ chối quyền truy cập micrô. Cấp quyền micrô trong cài đặt hệ thống.",
       "windows": "Bật quyền truy cập micrô trong Cài đặt → Quyền riêng tư & bảo mật → Micrô (bao gồm quyền truy cập ứng dụng máy tính).",
       "macos": "Cấp quyền truy cập micrô trong Cài đặt hệ thống → Quyền riêng tư & Bảo mật → Micrô.",
       "linux": "Cấp quyền truy cập micrô trong cài đặt âm thanh hoặc quyền riêng tư của hệ thống."
@@ -1544,7 +1544,7 @@
     "noInputDeviceTitle": "Không tìm thấy micrô",
     "noInputDevice": "Không phát hiện thiết bị đầu vào âm thanh nào. Vui lòng kết nối micrô hoặc tai nghe và thử lại.",
     "microphoneSilentTitle": "Micrô không có âm thanh",
-    "microphoneSilent": "Micrô chỉ gửi về khoảng lặng. Hãy kiểm tra xem micrô có bị tắt tiếng không, hoặc chọn micrô khác trong Cài đặt.",
+    "microphoneSilent": "Micrô chỉ gửi về sự im lặng. Kiểm tra xem nó có bị tắt tiếng không, hoặc chọn micrô khác trong Cài đặt.",
     "recordingFailedTitle": "Không thể bắt đầu ghi âm",
     "modelLoadFailed": "Ghostwriter không thể tải mô hình này. Hãy thử lại hoặc chọn mô hình khác.",
     "modelLoadFailedTitle": "Không thể tải mô hình",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "Không thể dán văn bản",
     "pasteFailed": "Không thể dán văn bản vào ứng dụng đang hoạt động.",
     "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng admin",
-    "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Ghostwriter không thể dán vào đó. Bạn có thể sao chép bản chép lời từ Lịch sử.",
+    "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Ghostwriter không thể dán vào đó. Có thể sao chép lần đọc chính tả từ Lịch sử.",
     "postProcessFailedTitle": "Đã dán không qua Hiệu đính",
     "postProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản chép lời được dán nguyên trạng.",
     "filePostProcessFailedTitle": "Đã chép lời không qua Hiệu đính",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Giao diện",
-    "description": "Chọn xem Ghostwriter theo chủ đề hệ thống hay giữ ở chế độ sáng hoặc tối",
+    "description": "Ghostwriter theo giao diện của hệ thống hay giữ nguyên sáng hoặc tối",
     "options": {
       "system": "Hệ thống",
       "light": "Sáng",
@@ -1616,7 +1616,7 @@
     "hide": "Ẩn mã thông báo",
     "valid": "Đã kết nối với tên {{name}}",
     "failed": "Mã thông báo không được chấp nhận: {{reason}}",
-    "required": "Nhập và kiểm tra mã thông báo Hugging Face của bạn để tải mô hình",
+    "required": "Nhập và kiểm tra một token Hugging Face để tải mô hình",
     "connect": "Kết nối Hugging Face",
     "getFull": "Lấy mã thông báo tại huggingface.co",
     "connectedAs": "Hugging Face đã kết nối với tên {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Tiêu đề",
     "titlePlaceholder": "Tóm tắt ngắn gọn",
     "descriptionLabel": "Chuyện gì đã xảy ra?",
-    "descriptionPlaceholder": "Bạn đã làm gì và điều gì đã xảy ra sai?",
+    "descriptionPlaceholder": "Các bước đã thực hiện và điều đã xảy ra sai",
     "includeDiagnostics": "Bao gồm dữ liệu chẩn đoán ẩn danh",
     "seeIncluded": "Xem nội dung được bao gồm",
-    "privacy": "Không có gì được gửi cho đến khi bạn gửi trên GitHub. Dữ liệu chẩn đoán không bao giờ bao gồm nội dung bạn đã đọc.",
+    "privacy": "Không có gì được gửi cho đến khi được gửi trên GitHub. Dữ liệu chẩn đoán không bao giờ gồm văn bản đã đọc chính tả.",
     "continue": "Tiếp tục trên GitHub",
     "loading": "Đang tải",
     "unavailable": "Không có dữ liệu chẩn đoán."
   },
   "unsure": {
-    "dialogLabel": "Bạn muốn nói từ nào?",
-    "youSaid": "Bạn đã nói",
-    "didYouMean": "Ý bạn là",
+    "dialogLabel": "Từ nào là từ đúng?",
+    "youSaid": "Nghe được",
+    "didYouMean": "Gợi ý",
     "replay": "Nghe lại",
     "playing": "Đang phát",
     "close": "Đóng",
     "usual": "Thường dùng",
-    "placeholder": "Hoặc gõ điều bạn đã nói",
+    "placeholder": "Hoặc nhập từ đúng",
     "keep": "Giữ “{{heard}}”",
     "hearIt": "Nghe lại",
     "use": "Dùng",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Chấp nhận điều khoản trên Hugging Face",
     "checkAgain": "Kiểm tra lại",
     "status": {
-      "not_found": "Hugging Face không tìm thấy mô hình này, hoặc token của bạn không thấy được nó.",
+      "not_found": "Hugging Face không tìm thấy mô hình này, hoặc token không thấy được nó.",
       "needs_token": "Mô hình này cần token Hugging Face. Hãy nhập một token bên dưới.",
-      "needs_terms_accepted": "Mô hình này yêu cầu chấp nhận điều khoản trước. Hãy chấp nhận trên Hugging Face bằng tài khoản của token, rồi kiểm tra lại.",
+      "needs_terms_accepted": "Mô hình này yêu cầu chấp nhận điều khoản trước. Chấp nhận trên Hugging Face bằng tài khoản sở hữu token, rồi kiểm tra lại.",
       "access_pending": "Chủ sở hữu duyệt quyền truy cập mô hình này. Hãy yêu cầu trên Hugging Face, rồi kiểm tra lại khi được cấp.",
       "no_models": "Kho này không có tệp mô hình nào Ghostwriter dùng được."
     },
     "error": {
       "invalid_link": "Đây không phải liên kết Hugging Face. Hãy dán liên kết kho hoặc tệp, hoặc chủ sở hữu/tên.",
       "unsupported_host": "Chỉ các liên kết tới huggingface.co mới hoạt động.",
-      "network": "Không kết nối được với Hugging Face. Hãy kiểm tra kết nối.",
+      "network": "Không thể kết nối tới Hugging Face. Kiểm tra kết nối.",
       "timeout": "Hugging Face không phản hồi kịp thời.",
       "bad_response": "Hugging Face trả về phản hồi không mong đợi.",
       "not_accessible": "Chưa thể tải mô hình này. Cần token hoặc điều khoản đã được chấp nhận.",

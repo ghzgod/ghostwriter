@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Tidak didukung secara resmi",
     "migration": {
-      "title": "Model Anda perlu diperbarui",
+      "title": "Model perlu diperbarui",
       "description": "Ghostwriter kini menggunakan jenis model yang lebih baru. Unduh versi baru untuk terus mentranskripsi. Versi lama akan dihapus.",
       "replaces": "Menggantikan {{name}}",
       "oldFormat": "Format lama",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Mikrofon",
-        "why": "Agar Ghostwriter dapat mendengar Anda. Audio diubah menjadi teks di komputer ini dan tidak pernah diunggah."
+        "why": "Memungkinkan Ghostwriter mendengar ucapan. Audio diubah menjadi teks di komputer ini dan tidak pernah diunggah."
       },
       "accessibility": {
         "name": "Aksesibilitas",
-        "why": "Agar pintasan Anda berfungsi di semua aplikasi, dan Ghostwriter dapat mengetik teks di tempat kursor Anda berada."
+        "why": "Memungkinkan pintasan bekerja di semua aplikasi, dan memungkinkan Ghostwriter mengetik teks di posisi kursor."
       },
       "errors": {
         "checkFailed": "Gagal memeriksa izin. Silakan coba lagi.",
         "requestFailed": "Gagal meminta izin. Silakan coba lagi."
       },
-      "titleMac": "Dua izin, lalu selesai",
-      "titleWindows": "Satu izin, lalu selesai",
+      "titleMac": "Dua izin diperlukan",
+      "titleWindows": "Satu izin diperlukan",
       "subtitleMac": "macOS meminta persetujuan sebelum aplikasi apa pun dapat mendengar atau mengetik.",
       "subtitleWindows": "Windows meminta persetujuan sebelum aplikasi apa pun dapat mendengar.",
       "allow": "Izinkan",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Aktifkan akses mikrofon di Setelan Windows, lalu kembali ke sini.",
       "hintBoth": "Izinkan keduanya untuk melanjutkan",
       "hintMicrophone": "Izinkan mikrofon untuk melanjutkan",
-      "welcomeBack": "Selamat datang kembali. Kita lanjutkan dari tadi.",
-      "relaunch": "Pintasan tidak merespons setelah ini? <relaunch>Luncurkan ulang Ghostwriter</relaunch> dan Anda akan kembali tepat ke sini."
+      "welcomeBack": "Selamat datang kembali. Penyiapan dilanjutkan dari tempat terhenti.",
+      "relaunch": "Pintasan tidak merespons setelah ini? <relaunch>Luncurkan ulang Ghostwriter</relaunch> untuk kembali ke langkah ini."
     },
     "shell": {
       "back": "Kembali",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Bicara, bukan mengetik, di aplikasi apa pun",
-      "subtitle": "Pilih bahasa yang akan Anda gunakan untuk mendikte",
+      "subtitle": "Pilih bahasa dikte",
       "languagesLabel": "Bahasa",
       "noMatch": "Tidak ada bahasa yang cocok dengan “{{query}}”. Model Ghostwriter mencakup sekitar 100 bahasa; sisanya ada di pengaturan.",
       "appLanguage": "Bahasa aplikasi",
       "menusIn": "Menu dalam <b>{{language}}</b>",
       "chinese": {
-        "question": "Anda berbicara {{languages}}. Aksara mana yang harus ditulis Ghostwriter?",
+        "question": "{{languages}} dipilih. Karakter mana yang harus ditulis Ghostwriter?",
         "label": "Aksara Mandarin",
         "zh-Hans": "Sederhana",
         "zh-Hant": "Taiwan",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Pilih model ucapan",
-      "subtitle": "Model ucapan mengubah ucapan Anda menjadi teks, langsung di komputer ini",
+      "subtitle": "Model ucapan mengubah ucapan menjadi teks di komputer ini",
       "label": "Model ucapan",
       "lines": {
-        "recommended": "Keseimbangan terbaik antara kecepatan dan akurasi untuk bahasa Anda",
+        "recommended": "Keseimbangan terbaik antara kecepatan dan akurasi untuk bahasa yang dipilih",
         "faster": "Lebih cepat, dengan sedikit lebih banyak kesalahan",
         "accurate": "Paling sedikit kesalahan, tetapi lebih lambat"
       },
       "shorts": {
-        "recommended": "Paling seimbang untuk Anda",
+        "recommended": "Keseimbangan terbaik",
         "faster": "Lebih cepat, sedikit lebih banyak salah",
         "accurate": "Paling sedikit salah, tetapi lebih lambat"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Unduh {{size}} saja",
       "pauses": "{{name}} berhenti sejenak di {{percent}}%",
       "resumeLater": "Pilih lagi untuk melanjutkan dari titik terhenti",
-      "hint": "Diunduh selagi Anda menyelesaikan penyiapan"
+      "hint": "Diunduh selama penyiapan berlanjut"
     },
     "demo": {
       "title": "Bicara di aplikasi apa pun, dengan satu pintasan",
-      "hold": "<0>Klik di tempat Anda ingin mengetik.</0> <1>Tahan pintasan Anda dan bicara.</1> <2>Lepaskan, dan kata-kata Anda muncul.</2>",
-      "tap": "<0>Klik di tempat Anda ingin mengetik.</0> <1>Ketuk pintasan Anda dan bicara.</1> <2>Ketuk lagi, dan kata-kata Anda muncul.</2>",
+      "hold": "<0>Klik di tempat teks akan dimasukkan.</0> <1>Tahan pintasan lalu bicara.</1> <2>Lepaskan, dan kata-kata muncul.</2>",
+      "tap": "<0>Klik di tempat teks akan dimasukkan.</0> <1>Ketuk pintasan lalu bicara.</1> <2>Ketuk lagi, dan kata-kata muncul.</2>",
       "apps": {
         "messages": "Pesan",
         "notes": "Catatan"
@@ -181,45 +181,45 @@
       "noteTitle": "Rencana akhir pekan",
       "screenLabel": "Sebuah laptop: seseorang mengeklik sebuah aplikasi, menekan pintasan lalu berbicara, dan kata-katanya muncul di tempat yang diklik.",
       "change": "Ubah",
-      "yourShortcut": "Pintasan Anda adalah",
+      "yourShortcut": "Pintasan",
       "pressKeys": "Tekan tombol baru",
       "addKey": "Sekarang tambahkan satu tombol",
       "cancel": "Batal",
-      "tryIt": "Coba sendiri"
+      "tryIt": "Coba"
     },
     "try": {
       "title": "Coba sekarang!",
-      "subtitle": "Ghostwriter ada di pojok untuk memandu Anda",
+      "subtitle": "Panduan di sudut menjelaskan setiap langkah",
       "noteLabel": "Catatan",
       "placeholder": "Catatan baru",
       "hold": "Tahan <keys/> dan bicara.",
       "tapNext": "Sekarang ketuk <keys/> sekali, lalu bicara.",
-      "letGo": "Lepaskan <keys/> kalau sudah selesai.",
-      "tapAgain": "Ketuk <keys/> lagi kalau sudah selesai.",
+      "letGo": "Lepaskan <keys/> untuk menyelesaikan.",
+      "tapAgain": "Ketuk <keys/> lagi untuk menyelesaikan.",
       "watch": "Perhatikan catatannya.",
-      "changeKeys": "Ubah pintasan Anda, {{keys}}",
+      "changeKeys": "Ubah pintasan, {{keys}}",
       "doneHold": "Tos! Itu cara menahan.",
       "doneHoldNext": "Selanjutnya, cara tanpa tangan.",
       "doneTap": "Tos! Itu cara mengetuk.",
-      "doneTapNext": "Sekarang coba tahan tombolnya sambil bicara.",
-      "giveFive": "Berhasil! Tos dong",
+      "doneTapNext": "Selanjutnya, tahan tombol tersebut saat berbicara.",
+      "giveFive": "Dikte berfungsi",
       "highFive": "Tos",
       "slowLine": "{{name}} butuh {{wait}} di komputer ini. <faster>Coba model yang lebih cepat</faster>",
       "nothingTyped": "Hmm, tidak ada yang masuk.",
       "nothingTypedSub": "Klik dulu ke dalam catatan, lalu coba lagi.",
-      "silent": "Saya tidak mendengar apa-apa.",
+      "silent": "Tidak ada suara yang terdengar.",
       "silentSub": "Tidak ada suara dari mikrofon ini. Coba yang lain:",
-      "noWords": "Saya tidak menangkap kata apa pun.",
+      "noWords": "Tidak ada kata yang dikenali.",
       "noWordsSub": "Coba lagi, dan ucapkan satu kalimat utuh.",
       "finish": "Selesai",
       "skip": "Lewati",
       "seconds": "{{value}} dtk"
     },
     "done": {
-      "title": "Semua siap",
-      "subMac": "Ghostwriter kini ada di bilah menu Anda. Tahan atau ketuk <keys/> di aplikasi apa pun untuk bicara.",
-      "subTray": "Ghostwriter kini ada di baki sistem Anda. Tahan atau ketuk <keys/> di aplikasi apa pun untuk bicara.",
-      "hint": "Anda dapat mengubahnya nanti di Pengaturan",
+      "title": "Penyiapan selesai",
+      "subMac": "Ghostwriter ada di bilah menu. Tahan atau ketuk <keys/> di aplikasi mana pun untuk mendikte.",
+      "subTray": "Ghostwriter ada di baki sistem. Tahan atau ketuk <keys/> di aplikasi mana pun untuk mendikte.",
+      "hint": "Pengaturan ini dapat diubah nanti di Pengaturan",
       "highFiveLabel": "Tos",
       "finish": "Selesai",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Pratinjau langsung",
-      "previewTitle": "Menampilkan kata-kata Anda di Ghost Bar saat berbicara, lalu mengetiknya saat Anda berhenti",
+      "previewTitle": "Menampilkan kata di Ghost Bar saat berbicara, lalu mengetiknya di akhir",
       "translate": "Menerjemahkan",
-      "translateTitle": "Bisa mengubah ucapan Anda menjadi teks bahasa Inggris. Aktifkan di pengaturan"
+      "translateTitle": "Dapat mengubah ucapan menjadi teks bahasa Inggris. Diaktifkan di pengaturan"
     },
     "rubric": {
       "gradeTitle": "Akurasi {{language}}: {{grade}}",
       "accuracyTitle": "Akurasi {{language}}",
-      "overallTitle": "Akurasi untuk bahasa Anda: {{grade}}",
-      "overall": "Akurasi untuk bahasa Anda",
+      "overallTitle": "Akurasi pada bahasa yang dipilih: {{grade}}",
+      "overall": "Akurasi pada Bahasa yang Dipilih",
       "meaning": {
-        "A": "Sangat sedikit kesalahan: kata-kata Anda biasanya muncul persis seperti yang Anda ucapkan",
+        "A": "Sangat sedikit kesalahan: kata biasanya keluar sesuai ucapan",
         "B": "Ada beberapa kesalahan: sesekali Anda perlu memperbaiki satu-dua kata",
         "C": "Sering salah: sebagian detail mungkin hilang",
         "D": "Banyak kesalahan: periksa dan perbaiki hasil ketikannya",
-        "F": "Sering tidak jelas: banyak ucapan Anda mungkin salah tertulis"
+        "F": "Sering tidak jelas: sebagian besar ucapan mungkin keluar salah"
       },
       "unsupported": "Model ini tidak memahami {{language}}, jadi tidak bisa mengetiknya",
-      "unrated": "Model ini memahami {{language}}, tetapi kami belum mengukur seberapa baik",
+      "unrated": "Model ini memahami {{language}}, tetapi akurasinya belum diukur",
       "speedTitle": "Kecepatan: {{speed}}",
       "speedName": {
         "0": "Sangat lambat",
@@ -263,14 +263,14 @@
         "4": "Sangat cepat"
       },
       "speedMeaning": {
-        "0": "Kata-kata Anda muncul setelah menunggu lama",
-        "1": "Kata-kata Anda muncul setelah menunggu",
-        "2": "Kata-kata Anda muncul setelah menunggu sebentar",
-        "3": "Kata-kata Anda muncul hampir seketika",
-        "4": "Kata-kata Anda muncul seketika"
+        "0": "Kata muncul setelah menunggu lama",
+        "1": "Kata muncul setelah menunggu",
+        "2": "Kata muncul setelah menunggu sebentar",
+        "3": "Kata muncul hampir seketika",
+        "4": "Kata muncul seketika"
       },
-      "speedPreview": "{{meaning}}, dengan pratinjau langsung saat Anda berbicara",
-      "untimed": "Kami belum mengukur seberapa cepat model ini"
+      "speedPreview": "{{meaning}}, dengan pratinjau langsung saat berbicara",
+      "untimed": "Kecepatan belum diukur"
     },
     "roles": {
       "recommended": "Direkomendasikan",
@@ -288,7 +288,7 @@
     "missingLanguage": "Bahasa tidak ada",
     "allLanguages": "Semua",
     "downloadingLine": "Mengunduh {{percent}}% dari {{total}}",
-    "customLine": "Ditambahkan dari folder model Anda",
+    "customLine": "Ditambahkan dari folder model",
     "legacyLine": "Unduhan lama"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "Tanpa model"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "Anda bisa mengganti model setelah transkripsi di Riwayat selesai."
+    "lockedWhileTranscribing": "Model dapat diganti setelah Riwayat selesai mentranskripsi."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "Pintasan keyboard untuk membatalkan perekaman saat ini."
           },
           "paste_last": {
-            "description": "Menempelkan dikte terakhir Anda lagi. Tekan tombolnya dua kali berturut-turut untuk ketuk dua kali",
+            "description": "Menempelkan dikte terakhir lagi. Tekan tombol dua kali berturut-turut untuk membuat ketukan ganda",
             "name": "Pintasan tempel terakhir"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Otomatis",
         "autoUnavailable": {
           "title": "Otomatis dinonaktifkan",
-          "oneLanguage": "Hanya satu bahasa Anda yang berfungsi dengan model ini",
+          "oneLanguage": "Hanya satu dari bahasa yang diucapkan yang berfungsi dengan model ini",
           "undetectable": "Tidak tersedia untuk {{languages}}",
-          "noMatch": "Tidak ada bahasa Anda yang berfungsi dengan model ini"
+          "noMatch": "Tidak ada bahasa yang diucapkan yang berfungsi dengan model ini"
         },
         "detectorMissingTitle": "Otomatis memerlukan unduhan terpisah",
-        "detectorMissing": "Model ini tidak dapat mengenali bahasa yang Anda ucapkan. Otomatis memerlukan pendeteksi bahasa kecil untuk mengenalinya",
+        "detectorMissing": "Model ini tidak dapat mengenali bahasa yang diucapkan. Otomatis memerlukan pendeteksi bahasa kecil untuk menentukannya",
         "stopDetectorDownload": "Hentikan unduhan pendeteksi bahasa"
       },
       "preferredLanguages": {
         "title": "Bahasa yang Anda ucapkan",
-        "description": "Bahasa yang Anda gunakan. Ghostwriter memakainya untuk merekomendasikan model.",
+        "description": "Bahasa dikte. Ghostwriter menggunakannya untuk merekomendasikan model.",
         "noMatch": "Tidak ada bahasa yang cocok dengan “{{query}}”",
         "weak": "Belum ada model yang mengenali {{languages}} dengan baik.",
         "unsupported": "{{model}} tidak dapat mentranskripsi bahasa ini. Pilih model untuknya di halaman Model.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Tahan untuk merekam atau tekan untuk mulai/berhenti",
-          "push_to_talk": "Merekam selama Anda menahan pintasan",
+          "push_to_talk": "Merekam selama pintasan ditahan",
           "toggle": "Ketuk pintasan untuk mulai merekam, lalu ketuk lagi untuk berhenti"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Daya",
         "title": "Hemat daya",
-        "description": "Mengurangi pekerjaan di latar belakang agar dikte memakai lebih sedikit daya, tanpa memperlambat penempelan. Saat memakai baterai, pratinjau langsung diperbarui lebih jarang dan mikrofon tidak dibiarkan terbuka di antara dikte. Pada daya 20% atau kurang, atau saat {{saver}} aktif, pratinjau langsung berhenti, Pemeriksaan teks tidak dipanaskan lebih dulu, dan dikte di bawah 15 kata melewati Pemeriksaan teks. Selalu menghemat daya meski perangkat tercolok ke listrik.",
+        "description": "Mengurangi pekerjaan latar belakang agar dikte menggunakan lebih sedikit daya baterai, tanpa memperlambat penempelan. Pada baterai, pratinjau langsung diperbarui lebih jarang dan mikrofon tidak dibiarkan terbuka di antara dikte. Pada daya 20% atau kurang, atau saat {{saver}} aktif, pratinjau langsung berhenti, Pemeriksaan teks tidak dipanaskan lebih awal, dan dikte di bawah 15 kata melewati Pemeriksaan teks. Selalu menghemat daya meskipun tersambung ke listrik.",
         "options": {
           "auto": "Otomatis",
           "always": "Selalu",
@@ -450,7 +450,7 @@
       "changeLanguages": "Ubah bahasa",
       "sections": {
         "yours": "Di komputer ini",
-        "fits": "Untuk bahasa Anda",
+        "fits": "Untuk Bahasa yang Diucapkan",
         "untested": "Belum diuji"
       },
       "untestedNote": "Belum diuji dengan Ghostwriter. Mungkin lebih lambat atau lebih banyak salah.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}}% dari {{total}}, lalu beralih",
       "loading": "Memuat…",
       "deleteAsk": "Hapus {{name}}? Ini membebaskan {{size}}.",
-      "deleteAskActive": "Hapus {{name}}? Ghostwriter tidak dapat mentranskripsi sampai Anda memilih model lain.",
+      "deleteAskActive": "Hapus {{name}}? Ghostwriter tidak dapat mentranskripsi sampai model lain dipilih.",
       "cancel": "Batal",
       "deleteModel": "Hapus {{name}}",
       "cancelDownload": "Hentikan unduhan {{name}}",
       "retiredNotice": {
         "title": "Model lama tidak lagi berfungsi dengan Ghostwriter",
-        "description": "Model tersebut memakan {{size}} di komputer Anda.",
+        "description": "Memakai {{size}} di komputer ini.",
         "delete": "Hapus model",
         "deleteFailed": "Beberapa model lama tidak dapat dihapus. Periksa log untuk detailnya."
       },
@@ -481,7 +481,7 @@
       "inUse": "Dipakai",
       "use": "Pakai",
       "downloadAction": "Unduh",
-      "downloadFailed": "Unduhan berhenti. Periksa koneksi Anda dan coba lagi.",
+      "downloadFailed": "Unduhan dihentikan. Periksa koneksi lalu coba lagi.",
       "retry": "Coba lagi",
       "notRated": "Belum Dinilai",
       "deleteAction": "Hapus",
@@ -490,7 +490,7 @@
       "scoresForDescription": "Akurasi dan kecepatan berasal dari rekaman uji yang dibuat di wilayah ini, jadi aksen lain bisa mendapat skor berbeda.",
       "addScoreLanguage": "Tambah Bahasa",
       "onThisComputer": "Di komputer ini",
-      "recommended": "Disarankan untuk Anda",
+      "recommended": "Direkomendasikan",
       "allModels": "Semua model",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "Terbaik untuk {{language}}",
         "faster": "Kecil dan cepat",
         "accurate": "Paling akurat",
-        "live": "Kata langsung saat Anda bicara",
+        "live": "Kata langsung saat berbicara",
         "languages": "{{n}} bahasa"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "Suara",
       "microphone": {
         "title": "Mikrofon",
-        "description": "Pilih perangkat mikrofon yang Anda inginkan",
+        "description": "Mikrofon yang digunakan untuk dikte",
         "placeholder": "Pilih mikrofon…",
         "loading": "Memuat…",
         "input": "Input"
       },
       "channel": {
         "title": "Kanal Masukan",
-        "description": "Pilih kanal masukan yang akan direkam. Gunakan ini jika antarmuka audio Anda memiliki beberapa masukan.",
+        "description": "Kanal input untuk merekam, bagi antarmuka audio dengan banyak input.",
         "average": "Rata-ratakan semua kanal",
         "channel": "Kanal {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Perangkat Keluaran",
-        "description": "Pilih perangkat keluaran audio yang Anda inginkan untuk suara umpan balik",
+        "description": "Perangkat output audio untuk suara umpan balik",
         "placeholder": "Pilih perangkat keluaran…",
         "loading": "Memuat…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Batalkan jika tidak ada yang terdengar",
-          "description": "Menghentikan dikte yang tidak Anda ucapkan akan membatalkannya, bukan mentranskripsikannya."
+          "description": "Dikte yang dihentikan tanpa ucapan dibatalkan, bukan ditranskripsi."
         },
         "stopWhenSilent": {
           "label": "Berhenti saat hening",
-          "description": "Membatalkan dikte jika Anda belum mengucapkan apa pun sejak dimulai."
+          "description": "Membatalkan dikte jika tidak ada yang diucapkan sejak dimulai."
         },
         "timeout": {
           "label": "Batas waktu hening",
-          "description": "Berapa lama menunggu Anda mulai berbicara sebelum dibatalkan.",
+          "description": "Berapa lama menunggu ucapan sebelum dibatalkan.",
           "seconds": "{{seconds}} dtk",
           "minutes": "{{minutes}} mnt",
           "minutesSeconds": "{{minutes}} mnt {{seconds}} dtk"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "Mode AirPods",
-        "description": "Memindahkan AirPods ke Mac ini saat Anda berdikte, meski iPhone sedang memutar audio"
+        "description": "Memindahkan AirPods ke Mac ini selama dikte, meskipun iPhone sedang memutar audio"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Buka saat login",
-        "description": "Mulai Ghostwriter secara otomatis saat Anda masuk ke komputer."
+        "description": "Menjalankan Ghostwriter saat login."
       },
       "showTrayIcon": {
         "label": "Tampilkan di bilah menu",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "Saat jendela ditutup",
-        "description": "Ghostwriter hanya mendengar pintasan Anda selama berjalan.",
+        "description": "Ghostwriter hanya mendengar pintasan saat sedang berjalan.",
         "options": {
           "keepRunningMenuBar": "Tetap berjalan di bilah menu",
           "keepRunningTray": "Tetap berjalan di baki sistem",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Pilih tampilan Ghost Bar saat Anda berbicara: \"Tidak Ada\" menyembunyikannya, \"Minimal\" menampilkan bilah ringkas, \"Waktu Nyata\" menampilkan transkripsi secara real time (hanya model yang mendukung streaming). Di Linux disarankan \"{none}\".",
+          "description": "Tampilan Ghost Bar saat dikte: Tidak Ada menyembunyikannya, Minimal menampilkan bilah ringkas, Waktu Nyata menampilkan transkripsi secara waktu nyata (hanya model yang mendukung streaming, ditandai dengan lencana Streaming di pemilih model). Di Linux, Tidak Ada direkomendasikan.",
           "options": {
             "none": "Tidak Ada",
             "minimal": "Minimal",
@@ -654,11 +654,11 @@
           "none": "Tidak Ada",
           "externalScript": "Skrip Eksternal"
         },
-        "externalScriptPlaceholder": "/path/to/your/script.sh"
+        "externalScriptPlaceholder": "/jalur/ke/skrip.sh"
       },
       "typingTool": {
         "title": "Alat Pengetikan",
-        "description": "Pilih alat pengetikan Linux yang digunakan untuk metode tempel Langsung. Otomatis akan mendeteksi dan menggunakan alat terbaik yang tersedia untuk sistem Anda.",
+        "description": "Alat pengetikan Linux yang digunakan oleh metode tempel Langsung. Otomatis mendeteksi dan menggunakan alat terbaik yang tersedia.",
         "options": {
           "auto": "Otomatis (Direkomendasikan)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Hapus Awalan Ulang",
-        "description": "Menghapus kata yang kamu potong lalu ucapkan lagi: “if I didn’t, if I wouldn’t be” menjadi “if I wouldn’t be”. Hanya untuk bahasa Inggris.",
+        "description": "Menghapus kata yang terpotong dan diucapkan ulang: “if I didn’t, if I wouldn’t be” menjadi “if I wouldn’t be”. Hanya bahasa Inggris.",
         "off": "Mati",
         "careful": "Ulangan Jelas",
         "thorough": "Semua Ulangan"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "Format API",
-          "description": "Format permintaan yang diharapkan oleh endpoint kustom Anda.",
+          "description": "Format permintaan yang diharapkan oleh endpoint kustom.",
           "options": {
             "openai": "Kompatibel dengan OpenAI (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Model",
-          "descriptionCustom": "Masukkan pengenal model yang diharapkan oleh endpoint kustom Anda.",
+          "descriptionCustom": "Pengenal model yang diharapkan oleh endpoint kustom.",
           "descriptionDefault": "Pilih model yang disediakan oleh penyedia yang dipilih.",
           "placeholderWithOptions": "Cari atau pilih model",
           "placeholderNoOptions": "Ketik nama model",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Masukkan nama prompt",
         "promptInstructions": "Instruksi Prompt",
         "promptInstructionsPlaceholder": "Tulis instruksi yang dijalankan setelah transkripsi. Contoh: Perbaiki tata bahasa dan kejelasan teks berikut: ${output}",
-        "promptTip": "Tips: Gunakan <code>${output}</code> untuk menyisipkan teks hasil transkripsi ke prompt Anda.",
+        "promptTip": "Tips: <code>${output}</code> menyisipkan teks hasil transkripsi ke dalam prompt.",
         "updatePrompt": "Perbarui Prompt",
         "deletePrompt": "Hapus Prompt",
         "createPrompt": "Buat Prompt",
         "cancel": "Batal",
         "selectToEdit": "Pilih prompt di atas untuk melihat dan mengedit detailnya.",
-        "createFirst": "Klik 'Buat Prompt Baru' di atas untuk membuat prompt pascaproses pertama Anda."
+        "createFirst": "Buat Prompt Baru di atas membuat prompt pascapemrosesan pertama."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Jalankan Pemeriksaan teks di",
         "built_in": "Komputer ini",
-        "own_server": "Server Anda sendiri",
+        "own_server": "Server Hosting Sendiri",
         "provider": "Layanan online"
       },
       "power": {
         "label": "Sumber daya",
-        "description": "Pemeriksaan teks dilewati pada sumber daya yang lain, dan dikte Anda ditempel apa adanya",
+        "description": "Pemeriksaan teks dilewati pada sumber daya lainnya, dan dikte ditempel sebagaimana diucapkan",
         "any": "Sumber daya apa pun",
         "plugged_in": "Hanya saat tersambung ke listrik",
         "battery": "Hanya saat memakai baterai"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Model Pemeriksaan teks",
         "note": "Akurasi membandingkan keluaran tiap model dengan suntingan manual yang cermat, dan kecepatan adalah seberapa cepat model menyunting dikte biasa. Skor dari 10. Hijau 8 atau lebih, oranye 4 sampai 7,9, merah di bawah 4.",
-        "downloadFailed": "Pengunduhan berhenti. Periksa koneksi Anda lalu coba lagi.",
+        "downloadFailed": "Unduhan dihentikan. Periksa koneksi lalu coba lagi.",
         "partial": "{{size}}, {{percent}}% terunduh",
         "accuracyTip": "{{percent}}% kata berbeda dari suntingan manual yang cermat",
         "speedTip": "{{seconds}} dtk untuk 30 kata"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Layanan",
         "provider": "Layanan",
-        "sent": "Semua yang Anda diktekan dikirim ke {{name}} untuk Pemeriksaan teks.",
-        "sentCustom": "Semua yang Anda diktekan dikirim ke alamat di atas untuk Pemeriksaan teks.",
-        "keyPlaceholder": "Tempel kunci Anda"
+        "sent": "Setiap dikte dikirim ke {{name}} untuk Pemeriksaan teks.",
+        "sentCustom": "Setiap dikte dikirim ke alamat di atas untuk Pemeriksaan teks.",
+        "keyPlaceholder": "Kunci API"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Opsional",
-        "sent": "Semua yang Anda diktekan dikirim ke server ini untuk Pemeriksaan teks.",
+        "sent": "Setiap dikte dikirim ke server ini untuk Pemeriksaan teks.",
         "fallback": "Jika server berhenti menjawab, model bawaan yang sudah diunduh mengambil alih sampai server kembali. Ghostwriter memeriksanya setiap menit."
       },
       "address": "Alamat",
@@ -879,9 +879,9 @@
         "newPlaceholder": "Instruksi baru",
         "name": "Nama",
         "text": "Instruksi",
-        "textPlaceholder": "Beri tahu Pemeriksaan teks cara menyunting dikte Anda",
-        "tip": "Tulis ${output} di tempat dikte Anda harus muncul.",
-        "builtInPlaceholder": "Instruksi bawaan dipakai sampai Anda menulis sendiri",
+        "textPlaceholder": "Instruksi tentang cara pemeriksa mengedit dikte",
+        "tip": "${output} menandai tempat dikte ditempatkan",
+        "builtInPlaceholder": "Instruksi bawaan berlaku sampai instruksi kustom ditulis",
         "useBuiltIn": "Pakai bawaan",
         "save": "Simpan",
         "deleteAsk": "Hapus {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "Belum ada dikte.",
       "copyToClipboard": "Salin transkripsi ke papan klip",
       "copyError": "Gagal menyalin transkripsi ke papan klip.",
-      "save": "Beri bintang agar tetap ada sampai kamu menghapusnya",
-      "unsave": "Berbintang, jadi tetap ada sampai kamu menghapusnya. Klik untuk menghapus bintang.",
+      "save": "Beri bintang untuk menyimpannya sampai dihapus",
+      "unsave": "Berbintang, sehingga tetap ada sampai dihapus. Klik untuk menghapus bintang.",
       "delete": "Hapus entri",
       "deleteError": "Gagal menghapus entri. Silakan coba lagi.",
       "retranscribe": "Transkripsikan ulang",
@@ -937,13 +937,13 @@
         "description": "Rekaman dienkripsi di disk dan dihapus permanen saat dibuang. Jika dimatikan, rekaman dihapus (yang berbintang tetap ada) dan audio hanya ada di memori.",
         "off": "Mati (audio tidak pernah disimpan)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Diganti oleh Dictionary. Batalkan di halaman Dictionary",
+      "fixedNoteBefore": "Kata bertitik telah diganti oleh Dictionary. Batalkan di halaman ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Cari Dikte",
       "noMatches": "Tidak ada dikte yang cocok dengan “{{query}}”",
-      "recordingsDescription": "Folder tempat rekaman dikte Anda disimpan",
+      "recordingsDescription": "Folder tempat rekaman dikte disimpan",
       "showRecordingsLabel": "Tampilkan Rekaman di Finder"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "Dikte tetap ada sampai dihapus.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Periksa pembaruan",
-        "description": "Otomatis memeriksa saat Ghostwriter dibuka dan setiap beberapa jam. Manual memeriksa hanya saat Anda mengeklik “Periksa pembaruan”. Tidak pernah mematikan pemeriksaan pembaruan.",
+        "description": "Mencari versi baru saat Ghostwriter dibuka dan setiap beberapa jam, hanya atas permintaan (manual), atau tidak sama sekali (tidak pernah).",
         "automatic": "Otomatis",
         "manual": "Manual",
         "never": "Tidak pernah",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Jalankan Orientasi",
-        "description": "Jalani orientasi sungguhan dari awal: meminta izin, mengunduh model, dan menyimpan pilihan Anda",
+        "description": "Menjalankan orientasi sungguhan dari awal: meminta izin, mengunduh model, dan menyimpan pilihan yang dibuat",
         "button": "Jalankan"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Ambang Koreksi Kata",
-        "description": "Seberapa mirip kata yang terdengar dengan salah satu kata Anda sebelum diganti. Lebih rendah berarti lebih ketat."
+        "description": "Seberapa mirip kata yang terdengar dengan kata Dictionary sebelum diganti. Nilai lebih rendah lebih ketat."
       },
       "historyRetention": {
         "title": "Simpan dikte",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Jeda media saat merekam",
-        "description": "Menjeda musik dan video saat Anda mulai mendikte dan memutarnya kembali saat Anda berhenti"
+        "description": "Menjeda musik dan video saat dikte dimulai dan melanjutkannya saat dikte berhenti"
       },
       "appendTrailingSpace": {
         "label": "Tambahkan spasi setelah setiap dikte",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Penanganan keyboard",
-        "description": "Cara Ghostwriter mendengarkan pintasan Anda",
+        "description": "Ubah jika pintasan berhenti merespons",
         "bindingsReset": "Pintasan keyboard tidak kompatibel dan telah dikembalikan ke nilai awal",
         "options": {
           "tauri": "Pintasan sistem",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "Jeda Tempel (Sesudah)",
-        "description": "Jeda sebelum papan klip Anda dipulihkan"
+        "description": "Jeda sebelum memulihkan clipboard"
       },
       "holdThreshold": {
         "title": "Ambang Waktu Tahan",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Buffer Perekaman Tambahan",
-        "description": "Terus merekam sebentar setelah Anda melepas, agar kata terakhir tidak terpotong"
+        "description": "Terus merekam sebentar setelah pintasan dilepas, agar kata terakhir tidak terpotong"
       },
       "languageDetectionWindow": {
         "title": "Audio Deteksi Bahasa",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Diagnostik Keyboard",
-        "description": "Memeriksa selama 10 detik apakah peristiwa keyboard sampai ke Ghostwriter. Hanya jumlah peristiwa yang dicatat, tidak pernah tombol yang Anda tekan.",
+        "description": "Memeriksa selama 10 detik apakah peristiwa keyboard sampai ke Ghostwriter. Hanya jumlah peristiwa yang dicatat, tidak pernah tombol yang ditekan.",
         "run": "Jalankan uji",
-        "running": "Mendengarkan… tekan pintasan Anda beberapa kali (mis. Option+Space)",
+        "running": "Mendengarkan… tekan pintasan beberapa kali (mis. Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "aktif",
         "disabled": "nonaktif",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input memblokir peristiwa tombol, pintasan keyboard tidak dapat berfungsi sampai masalah ini diselesaikan.",
         "verdictSuspicious": "Peristiwa tombol pengubah diterima, tetapi tidak ada peristiwa tombol, sesuatu memblokir input tombol meskipun Secure Input dilaporkan nonaktif. Harap laporkan ini di GitHub.",
         "verdictOk": "Peristiwa tombol mencapai Ghostwriter secara normal.",
-        "verdictNoEvents": "Tidak ada peristiwa yang tertangkap, apakah Anda menekan tombol selama pengujian?",
+        "verdictNoEvents": "Tidak ada peristiwa yang tertangkap. Tidak ada penekanan tombol yang sampai ke Ghostwriter selama pengujian.",
         "failed": "Diagnostik gagal: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Seperti Muhammad",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "Kata Kustom",
       "filter": "Filter words",
       "newFolder": "Folder Baru",
       "folderNameLabel": "Nama folder",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Mengganti yang terdengar dengan kata Dictionary jika model ucapan tidak yakin",
       "namesByContext": "Pilih Nama Berdasarkan Konteks",
-      "namesByContextHint": "Saat salah satu nama Anda terdengar seperti kata biasa, seperti Will dan will, kata-kata di sekitarnya menentukan mana yang ditulis",
+      "namesByContextHint": "Jika nama di Dictionary terdengar seperti kata sehari-hari, seperti Will dan will, kata-kata di sekitarnya menentukan mana yang ditulis",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Saat tidak yakin",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Belajar dari suntingan saya",
-      "learnEditsHint": "Saat Anda memperbaiki kata dengan cara yang sama dua kali di Ghost Bar, Ghostwriter menyarankan untuk menambahkannya ke kamus Anda.",
+      "learnEditsHint": "Jika sebuah kata dikoreksi dengan cara yang sama dua kali di Ghost Bar, Ghostwriter menyarankan untuk menambahkannya ke Dictionary.",
       "suggestedTitle": "Saran dari suntingan Anda",
-      "suggestedHint": "Anda memperbaiki ini dengan cara yang sama dua kali di Ghost Bar. Tidak ada yang berubah sampai Anda menambahkannya.",
+      "suggestedHint": "Ini dikoreksi dengan cara yang sama dua kali di Ghost Bar. Tidak ada yang berubah sampai salah satunya ditambahkan.",
       "suggestedClash": "Entri lain sudah menangkap {{heard}}, jadi {{word}} tidak ditambahkan.",
       "dismiss": "Abaikan",
       "onlyWithLabel": "Hanya dengan",
       "onlyWithPlaceholder": "Misalnya Rover",
       "onlyWith": ", hanya dengan “{{words}}”",
-      "clashTitle": "Kata Mana yang Anda Maksud?",
+      "clashTitle": "Kata Mana yang Dimaksud?",
       "clashHint": "Ghostwriter mempelajari kata untuk frasa yang sudah ditangkap entri lain. Pilih yang akan dipertahankan.",
       "clashChoice": "{{current}} atau {{word}}?",
       "keepWord": "Pertahankan {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Memulihkan kata asli dan menghentikan penggantian ini",
+      "recentNote": "Undo memulihkan kata asli dan menghentikan penggantian tersebut agar tidak terjadi lagi.",
       "numbers": {
         "title": "Angka",
         "enabled": "Tulis angka sebagai digit",
@@ -1326,7 +1326,7 @@
         "spellTen": "Sepuluh",
         "spellHundred": "Seratus",
         "numberStyle": "Gaya Angka",
-        "numberStyleHint": "Cara ribuan dan desimal ditulis. “Ikuti Bahasa” memakai gaya umum bahasa dikte.",
+        "numberStyleHint": "Cara ribuan dan desimal ditulis. Ikuti Bahasa menggunakan gaya umum untuk bahasa dikte.",
         "styleLanguage": "Ikuti Bahasa",
         "off": "Mati",
         "largeNumbers": "Angka Besar",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Pola",
-        "empty": "Pola yang Anda tambahkan muncul di sini dan dijalankan pada setiap dikte.",
+        "empty": "Pola yang ditambahkan muncul di sini dan dijalankan pada setiap dikte.",
         "add": "Tambah pola",
         "addExample": "Tambah contoh",
         "addTitle": "Tambah pola",
@@ -1360,7 +1360,7 @@
         "edit": "Edit {{name}}",
         "delete": "Hapus",
         "save": "Simpan",
-        "note": "Pola dijalankan sesuai urutan daftar, setelah Kamus Anda, dan berfungsi di bahasa apa pun.",
+        "note": "Pola dijalankan sesuai urutan daftar, setelah Dictionary, dan berfungsi di semua bahasa.",
         "nameLabel": "Nama",
         "namePlaceholder": "Alamat email",
         "nameTaken": "Pola lain sudah memakai nama ini.",
@@ -1402,7 +1402,7 @@
         "say": "Ucapkan tanda baca",
         "sayHint": "Ucapkan “comma”, “period”, “question mark” atau “new line”, atau taruh “quote” dan “unquote” di sekitar kata, lalu tanda itu diketik. Setelah kata seperti “a” atau “the” tetap menjadi kata, jadi “add a comma” dibiarkan.",
         "quote": "Kutip Ucapan Orang",
-        "quoteHint": "Memberi tanda kutip pada kata-kata yang Anda ulangi dari seseorang, misalnya: and say, “Hey, can I have some money?”",
+        "quoteHint": "Memberi tanda kutip pada ucapan yang dikutip, seperti: and say, “Hey, can I have some money?”",
         "remove": "Hapus",
         "lineBreak": "Baris baru",
         "spacingBefore": "Menempel pada kata sebelumnya",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Tanya Saat Ragu",
       "askToggle": "Tanya Saat Ragu",
-      "askToggleHint": "Saat Ghostwriter ragu tentang sebuah kata dan pemeriksaan kedua setuju, ia menahan penempelan dan bertanya kepada Anda. Jawaban Anda mengajarinya, dan setelah mengenal sebuah kata, ia berhenti bertanya.",
+      "askToggleHint": "Jika Ghostwriter tidak yakin tentang suatu kata dan pemeriksaan kedua setuju, penempelan ditahan dan konfirmasi diminta. Setiap jawaban melatihnya, dan setelah mengenal suatu kata, ia berhenti bertanya.",
       "askHowOften": "Seberapa Sering",
       "askHowOftenHint": "Lebih Sering bertanya tentang lebih banyak kata. Lebih Jarang hanya bertanya saat benar-benar ragu. Mikrofon baru atau yang berubah lebih sering ditanyakan sampai Ghostwriter mengenalnya.",
       "askLess": "Lebih Jarang",
       "askBalanced": "Seimbang",
       "askMore": "Lebih Sering",
       "askAnswerTime": "Waktu Menjawab",
-      "askAnswerTimeHint": "Berapa lama kartu menunggu Anda sebelum mempertahankan yang terdengar",
+      "askAnswerTimeHint": "Berapa lama kartu menunggu jawaban sebelum mempertahankan yang terdengar",
       "askCardPosition": "Posisi Kartu",
-      "askCardPositionHint": "Seret kartu untuk memindahkannya. Kartu tetap di tempat Anda melepasnya.",
+      "askCardPositionHint": "Seret kartu untuk memindahkannya. Kartu tetap di tempat ia dilepas.",
       "askPositionMiddle": "Di tengah",
       "askPositionPill": "Di samping Ghost Bar",
       "askPositionLeft": "Posisi terakhir",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 mnt",
       "learnedStageAsk": "Masih menanyakannya",
       "learnedStageSuggest": "Menyarankannya lebih dulu",
-      "learnedStageAuto": "Memperbaikinya untuk Anda",
+      "learnedStageAuto": "Memperbaikinya secara otomatis",
       "learnedChosen": "Dipilih: {{count}}",
       "learnedRejected": "Ditolak: {{count}}",
       "learnedMics": "Terdengar di: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Bertentangan dengan “{{other}}”, yang sudah menjadi kata di Dictionary",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Ditambahkan manual, {{date}}",
+      "originEdits": "Dipelajari dari pengeditan, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Bagian Kamus",
@@ -1487,7 +1487,7 @@
       "listening": "Mendengarkan",
       "instantStart": {
         "label": "Mulai Instan",
-        "description": "Mikrofon tetap siaga sehingga kata pertama tidak pernah terpotong. Memakai sedikit lebih banyak daya."
+        "description": "Mikrofon tetap siaga agar kata pertama tidak pernah terpotong. Menggunakan sedikit lebih banyak daya."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Menyiapkan…",
     "checkForUpdates": "Periksa pembaruan",
     "portableUpdateTitle": "Pembaruan manual diperlukan",
-    "portableUpdateMessage": "Instalasi portabel tidak dapat diperbarui secara otomatis. Unduh penginstal untuk sistem Anda di bawah ini, jalankan, lalu instal ke folder yang sama, folder Data/ Anda (pengaturan, model, rekaman) tetap dipertahankan.",
+    "portableUpdateMessage": "Instalasi portabel tidak dapat diperbarui secara otomatis. Unduh penginstal untuk sistem ini di bawah, jalankan, lalu instal ke folder yang sama. Folder Data/ (pengaturan, model, rekaman) tetap dipertahankan.",
     "portableUpdateButton": "Unduh penginstal",
-    "portableUpdateBrowseMessage": "Instalasi portabel tidak dapat diperbarui secara otomatis. Unduh versi terbaru untuk sistem Anda dari GitHub Releases dan instal ke folder yang sama, folder Data/ Anda (pengaturan, model, rekaman) tetap dipertahankan.",
+    "portableUpdateBrowseMessage": "Instalasi portabel tidak dapat diperbarui secara otomatis. Unduh versi terbaru untuk sistem ini dari GitHub Releases lalu instal ke folder yang sama. Folder Data/ (pengaturan, model, rekaman) tetap dipertahankan.",
     "portableUpdateBrowseButton": "Buka GitHub Releases"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Kesalahan saat memuat direktori: {{error}}",
     "micPermissionDeniedTitle": "Akses Mikrofon Ditolak",
     "micPermissionDenied": {
-      "generic": "Akses mikrofon ditolak oleh sistem operasi. Berikan izin mikrofon di pengaturan sistem Anda.",
+      "generic": "Akses mikrofon ditolak oleh sistem operasi. Berikan izin mikrofon di pengaturan sistem.",
       "windows": "Aktifkan akses mikrofon di Settings → Privacy & security → Microphone (termasuk akses aplikasi desktop).",
       "macos": "Berikan akses mikrofon di System Settings → Privacy & Security → Microphone.",
-      "linux": "Berikan akses mikrofon di pengaturan suara atau privasi sistem Anda."
+      "linux": "Berikan akses mikrofon di pengaturan suara atau privasi sistem."
     },
     "noInputDeviceTitle": "Mikrofon Tidak Ditemukan",
     "noInputDevice": "Tidak ada perangkat masukan audio yang terdeteksi. Hubungkan mikrofon atau headset lalu coba lagi.",
     "microphoneSilentTitle": "Mikrofon Senyap",
-    "microphoneSilent": "Mikrofon Anda hanya mengirim keheningan. Pastikan mikrofon tidak dibisukan, atau pilih mikrofon lain di Pengaturan.",
+    "microphoneSilent": "Mikrofon hanya mengirim keheningan. Periksa apakah tidak dibisukan, atau pilih mikrofon lain di Pengaturan.",
     "recordingFailedTitle": "Gagal Memulai Perekaman",
     "modelLoadFailed": "Ghostwriter tidak dapat memuat model ini. Coba lagi atau pilih model lain.",
     "modelLoadFailedTitle": "Gagal Memuat Model",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "Gagal Menempelkan Teks",
     "pasteFailed": "Teks tidak dapat ditempelkan ke aplikasi aktif.",
     "pasteBlockedElevatedTitle": "Gagal Tempel ke Aplikasi Admin",
-    "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, jadi Ghostwriter tidak dapat menempel ke dalamnya. Anda dapat menyalin transkrip dari Riwayat.",
+    "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, sehingga Ghostwriter tidak dapat menempel ke dalamnya. Dikte dapat disalin dari Riwayat.",
     "postProcessFailedTitle": "Ditempel tanpa Pemeriksaan teks",
     "postProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi transkrip ditempel apa adanya.",
     "filePostProcessFailedTitle": "Ditranskripsi tanpa Pemeriksaan teks",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Tema",
-    "description": "Pilih apakah Ghostwriter mengikuti tema sistem atau selalu menggunakan tema terang atau gelap",
+    "description": "Menentukan apakah Ghostwriter mengikuti tema sistem atau tetap terang atau gelap",
     "options": {
       "system": "Sistem",
       "light": "Terang",
@@ -1616,7 +1616,7 @@
     "hide": "Sembunyikan token",
     "valid": "Terhubung sebagai {{name}}",
     "failed": "Token tidak diterima: {{reason}}",
-    "required": "Masukkan dan uji token Hugging Face Anda untuk mengunduh model",
+    "required": "Masukkan dan uji token Hugging Face untuk mengunduh model",
     "connect": "Hubungkan Hugging Face",
     "getFull": "Dapatkan token di huggingface.co",
     "connectedAs": "Hugging Face terhubung sebagai {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Judul",
     "titlePlaceholder": "Ringkasan singkat",
     "descriptionLabel": "Apa yang terjadi?",
-    "descriptionPlaceholder": "Apa yang Anda lakukan, dan apa yang salah?",
+    "descriptionPlaceholder": "Langkah yang dilakukan, dan apa yang salah",
     "includeDiagnostics": "Sertakan diagnostik anonim",
     "seeIncluded": "Lihat apa saja yang disertakan",
-    "privacy": "Tidak ada yang dikirim sampai Anda mengirimkannya di GitHub. Diagnostik tidak pernah menyertakan apa yang Anda diktekan.",
+    "privacy": "Tidak ada yang dikirim sampai diajukan di GitHub. Diagnostik tidak pernah menyertakan teks yang didiktekan.",
     "continue": "Lanjutkan di GitHub",
     "loading": "Memuat",
     "unavailable": "Diagnostik tidak tersedia."
   },
   "unsure": {
-    "dialogLabel": "Kata mana yang Anda maksud?",
-    "youSaid": "Anda berkata",
-    "didYouMean": "Maksud Anda",
+    "dialogLabel": "Kata mana yang dimaksud?",
+    "youSaid": "Terdengar",
+    "didYouMean": "Saran",
     "replay": "Dengarkan lagi",
     "playing": "Memutar",
     "close": "Tutup",
     "usual": "Biasa",
-    "placeholder": "Atau ketik apa yang Anda katakan",
+    "placeholder": "Atau ketik kata yang benar",
     "keep": "Pertahankan “{{heard}}”",
     "hearIt": "Dengarkan",
     "use": "Pakai",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Setujui Ketentuan di Hugging Face",
     "checkAgain": "Periksa Lagi",
     "status": {
-      "not_found": "Hugging Face tidak menemukan model ini, atau token Anda tidak bisa melihatnya.",
+      "not_found": "Hugging Face tidak dapat menemukan model ini, atau token tidak dapat melihatnya.",
       "needs_token": "Model ini memerlukan token Hugging Face. Masukkan di bawah.",
-      "needs_terms_accepted": "Model ini meminta Anda menyetujui ketentuannya dulu. Setujui di Hugging Face dengan akun pemilik token Anda, lalu periksa lagi.",
+      "needs_terms_accepted": "Model ini mengharuskan penerimaan ketentuannya terlebih dahulu. Terima ketentuan tersebut di Hugging Face dengan akun pemilik token, lalu periksa lagi.",
       "access_pending": "Akses ke model ini disetujui oleh pemiliknya. Minta akses di Hugging Face, lalu periksa lagi setelah diberikan.",
       "no_models": "Repositori ini tidak punya file model yang bisa dipakai Ghostwriter."
     },
     "error": {
       "invalid_link": "Itu bukan tautan Hugging Face. Tempel tautan repositori atau file, atau pemilik/nama.",
       "unsupported_host": "Hanya tautan ke huggingface.co yang berfungsi.",
-      "network": "Tidak bisa menjangkau Hugging Face. Periksa koneksi Anda.",
+      "network": "Tidak dapat menjangkau Hugging Face. Periksa koneksi.",
       "timeout": "Hugging Face tidak merespons tepat waktu.",
       "bad_response": "Hugging Face mengirim jawaban yang tak terduga.",
       "not_accessible": "Model ini belum bisa diunduh. Perlu token atau ketentuan yang disetujui.",

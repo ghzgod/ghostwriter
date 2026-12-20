@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "לא נתמך באופן רשמי",
     "migration": {
-      "title": "המודלים שלך צריכים עדכון",
+      "title": "יש לעדכן את המודלים",
       "description": "Ghostwriter משתמש כעת בסוג חדש יותר של מודלים. יש להוריד את הגרסה החדשה כדי להמשיך לתמלל. גרסאות ישנות יוסרו.",
       "replaces": "מחליף את {{name}}",
       "oldFormat": "פורמט ישן",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "מיקרופון",
-        "why": "כדי ש-Ghostwriter ישמע אותך. השמע הופך לטקסט במחשב הזה ולא מועלה לשום מקום."
+        "why": "מאפשר ל-Ghostwriter לשמוע דיבור. האודיו הופך לטקסט במחשב זה ולעולם לא מועלה."
       },
       "accessibility": {
         "name": "נגישות",
-        "why": "כדי שקיצור המקשים שלך יעבוד בכל אפליקציה, ו-Ghostwriter יוכל להקליד את הטקסט איפה שהסמן נמצא."
+        "why": "מאפשר לקיצור הדרך לפעול בכל אפליקציה, ול-Ghostwriter להקליד טקסט במקום הסמן."
       },
       "errors": {
         "checkFailed": "בדיקת ההרשאות נכשלה. נסה שוב.",
         "requestFailed": "בקשת ההרשאה נכשלה. נסה שוב."
       },
-      "titleMac": "שתי הרשאות ואתה מוכן",
-      "titleWindows": "הרשאה אחת ואתה מוכן",
+      "titleMac": "נדרשות שתי הרשאות",
+      "titleWindows": "נדרשת הרשאה אחת",
       "subtitleMac": "macOS שואלת לפני שאפליקציה יכולה להאזין או להקליד.",
       "subtitleWindows": "Windows שואלת לפני שאפליקציה יכולה להאזין.",
       "allow": "אפשר",
@@ -103,8 +103,8 @@
       "turnOnWindows": "הפעל גישה למיקרופון ב-הגדרות Windows ואז חזור לכאן.",
       "hintBoth": "אשר את שתיהן כדי להמשיך",
       "hintMicrophone": "אשר את המיקרופון כדי להמשיך",
-      "welcomeBack": "ברוך שובך. ממשיכים מהמקום שבו עצרת.",
-      "relaunch": "קיצור המקשים לא מגיב אחרי זה? <relaunch>הפעל מחדש את Ghostwriter</relaunch> ותחזור בדיוק לכאן."
+      "welcomeBack": "ברוכים השבים. ההגדרה ממשיכה מהנקודה שבה נעצרה.",
+      "relaunch": "קיצור הדרך לא מגיב אחרי זה? <relaunch>הפעלה מחדש של Ghostwriter</relaunch> מחזירה לשלב זה."
     },
     "shell": {
       "back": "חזרה",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "דבר במקום להקליד, בכל אפליקציה",
-      "subtitle": "בחר את השפות שבהן תכתיב",
+      "subtitle": "בחירת שפות ההכתבה",
       "languagesLabel": "שפות",
       "noMatch": "אין שפה שתואמת ל„{{query}}”. המודלים של Ghostwriter מכסים כ-100 שפות; עוד שפות זמינות בהגדרות.",
       "appLanguage": "שפת האפליקציה",
       "menusIn": "תפריטים ב<b>{{language}}</b>",
       "chinese": {
-        "question": "אתה מדבר {{languages}}. באילו תווים Ghostwriter צריך לכתוב?",
+        "question": "נבחרו {{languages}}. באילו תווים Ghostwriter צריך לכתוב?",
         "label": "תווים סיניים",
         "zh-Hans": "מפושטת",
         "zh-Hant": "טייוואן",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "בחר מודל דיבור",
-      "subtitle": "מודל הדיבור הופך את הדיבור שלך לטקסט, ישירות במחשב הזה",
+      "subtitle": "מודל הדיבור הופך דיבור לטקסט במחשב זה",
       "label": "מודל דיבור",
       "lines": {
-        "recommended": "האיזון הטוב ביותר בין מהירות לדיוק עבור השפות שלך",
+        "recommended": "האיזון הטוב ביותר בין מהירות לדיוק עבור השפות שנבחרו",
         "faster": "מהיר יותר, עם קצת יותר טעויות",
         "accurate": "הכי פחות טעויות, אבל איטי יותר"
       },
       "shorts": {
-        "recommended": "האיזון הטוב ביותר עבורך",
+        "recommended": "האיזון הטוב ביותר",
         "faster": "מהיר, קצת יותר טעויות",
         "accurate": "הכי פחות טעויות, אבל איטי יותר"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "הורד {{size}} במקום זאת",
       "pauses": "{{name}} נעצר ב-{{percent}}%",
       "resumeLater": "בחר בו שוב כדי להמשיך מהמקום שבו עצר",
-      "hint": "יורד בזמן שאתה מסיים את ההגדרה"
+      "hint": "יורד בזמן שההגדרה נמשכת"
     },
     "demo": {
       "title": "דבר בכל אפליקציה, עם קיצור מקשים אחד",
-      "hold": "<0>לחץ במקום שבו היית מקליד.</0> <1>החזק את קיצור המקשים ודבר.</1> <2>שחרר, והמילים שלך יופיעו.</2>",
-      "tap": "<0>לחץ במקום שבו היית מקליד.</0> <1>הקש על קיצור המקשים ודבר.</1> <2>הקש שוב, והמילים שלך יופיעו.</2>",
+      "hold": "<0>לחיצה במקום שבו הטקסט אמור להופיע.</0> <1>החזקת קיצור הדרך ודיבור.</1> <2>עם השחרור, המילים מופיעות.</2>",
+      "tap": "<0>לחיצה במקום שבו הטקסט אמור להופיע.</0> <1>הקשה על קיצור הדרך ודיבור.</1> <2>הקשה נוספת, והמילים מופיעות.</2>",
       "apps": {
         "messages": "הודעות",
         "notes": "פתקים"
@@ -181,45 +181,45 @@
       "noteTitle": "תוכניות לסוף השבוע",
       "screenLabel": "מחשב נייד: מישהו לוחץ בתוך אפליקציה, מקיש על קיצור המקשים ומדבר, והמילים מופיעות במקום שבו לחץ.",
       "change": "שינוי",
-      "yourShortcut": "קיצור המקשים שלך הוא",
+      "yourShortcut": "קיצור דרך",
       "pressKeys": "לחץ על המקשים החדשים",
       "addKey": "עכשיו הוסף מקש",
       "cancel": "ביטול",
-      "tryIt": "נסה בעצמך"
+      "tryIt": "ניסיון"
     },
     "try": {
       "title": "בוא ננסה!",
-      "subtitle": "Ghostwriter בפינה, ילווה אותך בדרך",
+      "subtitle": "המדריך שבפינה מלווה בכל שלב",
       "noteLabel": "פתק",
       "placeholder": "פתק חדש",
       "hold": "החזק את <keys/> ודבר.",
       "tapNext": "עכשיו הקש פעם אחת על <keys/>, ואז דבר.",
-      "letGo": "שחרר את <keys/> כשתסיים.",
-      "tapAgain": "הקש שוב על <keys/> כשתסיים.",
+      "letGo": "יש לשחרר את <keys/> כדי לסיים.",
+      "tapAgain": "יש להקיש שוב על <keys/> כדי לסיים.",
       "watch": "תסתכל על הפתק.",
-      "changeKeys": "שנה את קיצור המקשים, {{keys}}",
+      "changeKeys": "שינוי קיצור הדרך, {{keys}}",
       "doneHold": "כיף! ככה מחזיקים.",
       "doneHoldNext": "הלאה, בלי ידיים.",
       "doneTap": "תן כאן כיף! ככה מקישים.",
-      "doneTapNext": "עכשיו נסה להחזיק אותם בזמן שאתה מדבר.",
-      "giveFive": "הצלחת! תן כיף",
+      "doneTapNext": "בשלב הבא, החזקה שלהם בזמן דיבור.",
+      "giveFive": "ההכתבה פועלת",
       "highFive": "כיף",
       "slowLine": "{{name}} לקח {{wait}} במחשב הזה. <faster>נסה מודל מהיר יותר</faster>",
       "nothingTyped": "הממ, שום דבר לא נחת.",
       "nothingTypedSub": "לחץ קודם בתוך הפתק, ואז נסה שוב.",
-      "silent": "לא שמעתי כלום.",
+      "silent": "לא נשמע דבר.",
       "silentSub": "לא הגיע צליל מהמיקרופון הזה. נסה אחר:",
-      "noWords": "לא קלטתי מילים.",
+      "noWords": "לא זוהו מילים.",
       "noWordsSub": "נסה שוב, ואמור משפט שלם.",
       "finish": "סיום",
       "skip": "דלג",
       "seconds": "{{value}} שנ׳"
     },
     "done": {
-      "title": "הכול מוכן",
-      "subMac": "Ghostwriter נמצא עכשיו בשורת התפריטים. החזק או הקש על <keys/> בכל אפליקציה כדי לדבר.",
-      "subTray": "Ghostwriter נמצא עכשיו במגש המערכת. החזק או הקש על <keys/> בכל אפליקציה כדי לדבר.",
-      "hint": "אפשר לשנות את אלה אחר כך בהגדרות",
+      "title": "ההגדרה הושלמה",
+      "subMac": "Ghostwriter נמצא בשורת התפריטים. החזקה או הקשה על <keys/> בכל אפליקציה מפעילה הכתבה.",
+      "subTray": "Ghostwriter נמצא במגש המערכת. החזקה או הקשה על <keys/> בכל אפליקציה מפעילה הכתבה.",
+      "hint": "ניתן לשנות את אלה מאוחר יותר בהגדרות",
       "highFiveLabel": "כיף",
       "finish": "סיום",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "תצוגה חיה",
-      "previewTitle": "מציג את המילים שלכם ב-Ghost Bar בזמן הדיבור, ומקליד אותן כשמפסיקים",
+      "previewTitle": "מציג מילים ב-Ghost Bar בזמן הדיבור, ואז מקליד אותן בסוף",
       "translate": "מתרגם",
-      "translateTitle": "יכול להפוך את מה שאתה אומר לטקסט באנגלית. אפשר להפעיל בהגדרות"
+      "translateTitle": "יכול להפוך דיבור לטקסט באנגלית. מופעל בהגדרות"
     },
     "rubric": {
       "gradeTitle": "דיוק ב{{language}}: {{grade}}",
       "accuracyTitle": "דיוק ב{{language}}",
-      "overallTitle": "דיוק בשפות שלך: {{grade}}",
-      "overall": "דיוק בשפות שלך",
+      "overallTitle": "דיוק בשפות שנבחרו: {{grade}}",
+      "overall": "דיוק בשפות שנבחרו",
       "meaning": {
-        "A": "טעויות מעטות מאוד: המילים שלך בדרך כלל יוצאות בדיוק כפי שאמרת אותן",
+        "A": "מעט מאוד טעויות: המילים בדרך כלל יוצאות כפי שנאמרו",
         "B": "כמה טעויות: צפה לתקן מילה פה ושם",
         "C": "טעויות תכופות: חלק מהפרטים עלולים ללכת לאיבוד",
         "D": "הרבה טעויות: צפה לבדוק ולתקן את מה שהוא מקליד",
-        "F": "לעיתים קרובות לא ברור: הרבה ממה שתאמר עלול לצאת שגוי"
+        "F": "לעיתים קרובות לא ברור: חלק גדול מהדיבור עלול לצאת שגוי"
       },
       "unsupported": "המודל הזה לא מבין {{language}}, ולכן לא יכול להקליד בה",
-      "unrated": "המודל הזה מבין {{language}}, אבל עדיין לא מדדנו עד כמה טוב",
+      "unrated": "מודל זה מבין {{language}}, אך הדיוק שלו טרם נמדד",
       "speedTitle": "מהירות: {{speed}}",
       "speedName": {
         "0": "איטי מאוד",
@@ -263,14 +263,14 @@
         "4": "מהיר מאוד"
       },
       "speedMeaning": {
-        "0": "המילים שלך מופיעות אחרי המתנה ארוכה",
-        "1": "המילים שלך מופיעות אחרי המתנה",
-        "2": "המילים שלך מופיעות אחרי המתנה קצרה",
-        "3": "המילים שלך מופיעות כמעט מיד",
-        "4": "המילים שלך מופיעות מיד"
+        "0": "המילים מופיעות אחרי המתנה ארוכה",
+        "1": "המילים מופיעות אחרי המתנה",
+        "2": "המילים מופיעות אחרי המתנה קצרה",
+        "3": "המילים מופיעות כמעט מיד",
+        "4": "המילים מופיעות מיד"
       },
-      "speedPreview": "{{meaning}}, עם תצוגה מקדימה חיה בזמן שאתה מדבר",
-      "untimed": "עדיין לא מדדנו כמה הוא מהיר"
+      "speedPreview": "{{meaning}}, עם תצוגה מקדימה חיה בזמן הדיבור",
+      "untimed": "המהירות טרם נמדדה"
     },
     "roles": {
       "recommended": "מומלץ",
@@ -288,7 +288,7 @@
     "missingLanguage": "חסרה שפה",
     "allLanguages": "הכול",
     "downloadingLine": "מוריד {{percent}}% מתוך {{total}}",
-    "customLine": "נוסף מתיקיית המודלים שלך",
+    "customLine": "נוסף מתיקיית המודלים",
     "legacyLine": "הורדה ישנה יותר"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "אין מודל"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "אפשר יהיה להחליף מודל אחרי שהתמלול בהיסטוריה יסתיים."
+    "lockedWhileTranscribing": "ניתן להחליף מודלים לאחר שההיסטוריה מסיימת לתמלל."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "קיצור המקלדת לביטול ההקלטה הנוכחית."
           },
           "paste_last": {
-            "description": "מדביק שוב את ההכתבה האחרונה. לחצו על המקשים פעמיים ברצף ללחיצה כפולה",
+            "description": "מדביק שוב את ההכתבה האחרונה. הקשה כפולה נוצרת בלחיצה על המקשים פעמיים ברצף",
             "name": "קיצור דרך להדבקת האחרונה"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "אוטומטי",
         "autoUnavailable": {
           "title": "אוטומטי מושבת",
-          "oneLanguage": "רק אחת מהשפות שלך עובדת עם המודל הזה",
+          "oneLanguage": "רק אחת משפות הדיבור פועלת עם מודל זה",
           "undetectable": "לא זמין עם {{languages}}",
-          "noMatch": "אף אחת מהשפות שלך לא עובדת עם המודל הזה"
+          "noMatch": "אף אחת משפות הדיבור אינה פועלת עם מודל זה"
         },
         "detectorMissingTitle": "אוטומטי דורש הורדה נפרדת",
-        "detectorMissing": "המודל הזה לא יכול לזהות באיזו שפה מדברים. אוטומטי צריך גלאי שפה קטן כדי לזהות אותה",
+        "detectorMissing": "מודל זה אינו יכול לזהות באיזו שפה מדברים. מצב אוטומטי דורש גלאי שפה קטן כדי לזהות אותה",
         "stopDetectorDownload": "עצירת ההורדה של גלאי השפה"
       },
       "preferredLanguages": {
         "title": "שפות שאתה מדבר",
-        "description": "השפות שאתה מדבר. Ghostwriter משתמש בהן כדי להמליץ על מודלים.",
+        "description": "שפות ההכתבה. Ghostwriter משתמש בהן כדי להמליץ על מודלים.",
         "noMatch": "אין שפה שתואמת ל„{{query}}”",
         "weak": "עדיין אין מודל שמזהה היטב את {{languages}}.",
         "unsupported": "{{model}} לא יכול לתמלל שפה זו. בחרו לה מודל בעמוד המודלים.",
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "צריכת חשמל",
         "title": "חיסכון באנרגיה",
-        "description": "מבצע פחות עבודת רקע כדי שהכתבה תצרוך פחות סוללה, בלי להאט את ההדבקה. בעבודה על סוללה, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה יותר והמיקרופון לא נשאר פתוח בין הכתבות. בטעינה של 20% ומטה, או כש{{saver}} פועל, התצוגה המקדימה החיה נעצרת, הגהה לא מוכן מראש, והכתבות של פחות מ-15 מילים מדלגות על הגהה. האפשרות ״תמיד״ חוסכת אנרגיה גם כשהמחשב מחובר לחשמל.",
+        "description": "מבצע פחות עבודת רקע כדי שהכתבה תצרוך פחות סוללה, בלי להאט את ההדבקה. בסוללה, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה יותר והמיקרופון לא נשאר פתוח בין הכתבות. בטעינה של 20% ומטה, או כש-{{saver}} פועל, התצוגה המקדימה החיה נעצרת, הגהה לא מתחממת מראש, והכתבות של פחות מ-15 מילים מדלגות על הגהה. תמיד חוסך חשמל גם כשהמחשב מחובר לחשמל.",
         "options": {
           "auto": "אוטומטי",
           "always": "תמיד",
@@ -450,7 +450,7 @@
       "changeLanguages": "שנה שפות",
       "sections": {
         "yours": "במחשב הזה",
-        "fits": "עבור השפות שלך",
+        "fits": "לשפות הדיבור",
         "untested": "לא נבדקו"
       },
       "untestedNote": "לא נבדקו עם Ghostwriter. ייתכן שהם איטיים יותר או שיעשו יותר טעויות.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}}% מתוך {{total}}, ואז עובר אליו",
       "loading": "טוען…",
       "deleteAsk": "למחוק את {{name}}? זה ישחרר {{size}}.",
-      "deleteAskActive": "למחוק את {{name}}? Ghostwriter לא יוכל לתמלל עד שתבחר מודל אחר.",
+      "deleteAskActive": "למחוק את {{name}}? Ghostwriter לא יוכל לתמלל עד שייבחר מודל אחר.",
       "cancel": "ביטול",
       "deleteModel": "מחק את {{name}}",
       "cancelDownload": "הפסק להוריד את {{name}}",
       "retiredNotice": {
         "title": "מודלים ישנים כבר לא עובדים עם Ghostwriter",
-        "description": "הם תופסים {{size}} במחשב שלך.",
+        "description": "תופסים {{size}} במחשב זה.",
         "delete": "מחיקת מודלים",
         "deleteFailed": "לא ניתן היה למחוק חלק מהמודלים הישנים. פרטים נוספים ביומן."
       },
@@ -481,7 +481,7 @@
       "inUse": "בשימוש",
       "use": "השתמש",
       "downloadAction": "הורד",
-      "downloadFailed": "ההורדה נעצרה. בדוק את החיבור ונסה שוב.",
+      "downloadFailed": "ההורדה נעצרה. יש לבדוק את החיבור ולנסות שוב.",
       "retry": "נסה שוב",
       "notRated": "ללא דירוג",
       "deleteAction": "מחיקה",
@@ -490,7 +490,7 @@
       "scoresForDescription": "הדיוק והמהירות מבוססים על הקלטות בדיקה מהאזור הזה, ולכן במבטאים אחרים הציונים עשויים להיות שונים.",
       "addScoreLanguage": "הוספת שפה",
       "onThisComputer": "במחשב הזה",
-      "recommended": "מומלצים עבורך",
+      "recommended": "מומלץ",
       "allModels": "כל המודלים",
       "allCount_one": "All {{count}} model",
       "allCount_other": "All {{count}} models",
@@ -500,7 +500,7 @@
         "pick": "הכי טוב עבור {{language}}",
         "faster": "קטן ומהיר",
         "accurate": "המדויק ביותר",
-        "live": "מילים בזמן אמת בזמן שאתה מדבר",
+        "live": "מילים חיות בזמן הדיבור",
         "languages": "{{n}} שפות"
       },
       "huggingFace": "Hugging Face"
@@ -512,14 +512,14 @@
       "title": "שמע",
       "microphone": {
         "title": "מיקרופון",
-        "description": "בחר את המיקרופון המועדף עליך",
+        "description": "המיקרופון המשמש להכתבה",
         "placeholder": "בחר מיקרופון…",
         "loading": "טוען…",
         "input": "קלט"
       },
       "channel": {
         "title": "ערוץ קלט",
-        "description": "בחרו את ערוץ הקלט שממנו תתבצע ההקלטה. השתמשו באפשרות זו אם לממשק השמע שלכם יש מספר כניסות.",
+        "description": "ערוץ הקלט להקלטה, עבור ממשקי אודיו עם כמה כניסות.",
         "average": "ממוצע של כל הערוצים",
         "channel": "ערוץ {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "התקן פלט",
-        "description": "בחר את התקן השמע המועדף עליך עבור צלילי המשוב",
+        "description": "התקן הפלט לצלילי המשוב",
         "placeholder": "בחר התקן פלט…",
         "loading": "טוען…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "ביטול אם לא נשמע דבר",
-          "description": "עצירת הכתבה שלא דיברת בה מבטלת אותה במקום לתמלל אותה."
+          "description": "הכתבה שנעצרה ללא דיבור מבוטלת במקום להתומלל."
         },
         "stopWhenSilent": {
           "label": "עצירה בשקט",
-          "description": "מבטל הכתבה אם לא אמרת דבר מאז שהתחילה."
+          "description": "מבטל הכתבה כשלא נאמר דבר מאז שהחלה."
         },
         "timeout": {
           "label": "זמן המתנה לשקט",
-          "description": "כמה זמן להמתין שתתחיל לדבר לפני הביטול.",
+          "description": "כמה זמן להמתין לדיבור לפני הביטול.",
           "seconds": "{{seconds}} שנ׳",
           "minutes": "{{minutes}} דק׳",
           "minutesSeconds": "{{minutes}} דק׳ {{seconds}} שנ׳"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "מצב AirPods",
-        "description": "מעביר את ה-AirPods ל-Mac הזה בזמן הכתבה, גם אם ה-iPhone מנגן שמע"
+        "description": "מעביר את ה-AirPods ל-Mac זה בזמן הכתבה, גם כשאייפון מנגן אודיו"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "פתיחה בכניסה למערכת",
-        "description": "הפעל את Ghostwriter אוטומטית כשאתה מתחבר למחשב."
+        "description": "מפעיל את Ghostwriter בכניסה למערכת."
       },
       "showTrayIcon": {
         "label": "הצגה בשורת התפריטים",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "בעת סגירת החלון",
-        "description": "Ghostwriter שומע את קיצור המקשים שלך רק כשהוא פועל.",
+        "description": "Ghostwriter שומע את קיצור הדרך רק בזמן שהוא פועל.",
         "options": {
           "keepRunningMenuBar": "המשך לפעול בשורת התפריטים",
           "keepRunningTray": "המשך לפעול במגש המערכת",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "בחרו איך Ghost Bar נראה בזמן הדיבור: \"ללא\" מסתיר אותו, \"מינימלי\" מציג סרגל קטן, ו\"בזמן אמת\" מציג תמלול בזמן אמת (רק במודלים התומכים בזרימה). ב-Linux מומלץ \"{none}\".",
+          "description": "איך Ghost Bar נראה בזמן הכתבה: ללא מסתיר אותו, מינימלי מציג סרגל קטן, בזמן אמת מציג תמלול בזמן אמת (רק מודלים התומכים בסטרימינג, המסומנים בתג סטרימינג בבורר המודלים). ב-Linux מומלץ ללא.",
           "options": {
             "none": "ללא",
             "minimal": "מינימלי",
@@ -654,11 +654,11 @@
           "none": "ללא",
           "externalScript": "סקריפט חיצוני"
         },
-        "externalScriptPlaceholder": "/path/to/your/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "כלי הקלדה",
-        "description": "בחר איזה כלי הקלדה בלינוקס ישמש עבור הדבקה ישירה. מצב אוטומטי יזהה וישתמש בכלי המתאים ביותר למערכת שלך.",
+        "description": "כלי ההקלדה של Linux המשמש בשיטת ההדבקה הישירה. אוטומטי מזהה ומשתמש בכלי הטוב ביותר הזמין.",
         "options": {
           "auto": "אוטומטי (מומלץ)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "הסרת התחלות חוזרות",
-        "description": "מסיר מילים שהפסקת באמצע ואמרת שוב: “if I didn’t, if I wouldn’t be” הופך ל“if I wouldn’t be”. באנגלית בלבד.",
+        "description": "מסיר מילים שנקטעו ונאמרו שוב: “if I didn’t, if I wouldn’t be” הופך ל-“if I wouldn’t be”. אנגלית בלבד.",
         "off": "כבוי",
         "careful": "התחלות חוזרות ברורות",
         "thorough": "כל ההתחלות החוזרות"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "פורמט API",
-          "description": "פורמט הבקשה שה-endpoint המותאם שלך מצפה לו.",
+          "description": "פורמט הבקשה שנקודת הקצה המותאמת מצפה לו.",
           "options": {
             "openai": "תואם OpenAI (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "מודל",
-          "descriptionCustom": "ספק את מזהה המודל שה-endpoint המותאם שלך מצפה לו.",
+          "descriptionCustom": "מזהה המודל שנקודת הקצה המותאמת מצפה לו.",
           "descriptionDefault": "בחר מודל שהספק הנבחר חושף.",
           "placeholderWithOptions": "חפש או בחר מודל",
           "placeholderNoOptions": "הקלד שם מודל",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "הזן שם לפרומפט",
         "promptInstructions": "הוראות לפרומפט",
         "promptInstructionsPlaceholder": "כתוב את ההוראות שירוצו אחרי התמלול. לדוגמה: שפר דקדוק ובהירות עבור הטקסט הבא: ${output}",
-        "promptTip": "טיפ: השתמש ב-<code>${output}</code> כדי להכניס את הטקסט המתומלל לפרומפט שלך.",
+        "promptTip": "טיפ: <code>${output}</code> מוסיף את הטקסט המתומלל להנחיה.",
         "updatePrompt": "עדכן פרומפט",
         "deletePrompt": "מחק פרומפט",
         "createPrompt": "צור פרומפט",
         "cancel": "ביטול",
         "selectToEdit": "בחר פרומפט למעלה כדי לצפות בפרטים שלו ולערוך אותם.",
-        "createFirst": "לחץ על 'צור פרומפט חדש' למעלה כדי ליצור את פרומפט העיבוד הראשון שלך."
+        "createFirst": "צור פרומפט חדש שלמעלה יוצר את פרומפט העיבוד הנוסף הראשון."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "הרצת הגהה על",
         "built_in": "המחשב הזה",
-        "own_server": "השרת שלך",
+        "own_server": "שרת באירוח עצמי",
         "provider": "שירות מקוון"
       },
       "power": {
         "label": "מקור חשמל",
-        "description": "הגהה מדולג במקור החשמל השני, וההכתבה שלך מודבקת כפי שנאמרה",
+        "description": "הגהה מדולגת במקור החשמל השני, וההכתבה מודבקת כפי שנאמרה",
         "any": "כל מקור חשמל",
         "plugged_in": "רק כשמחובר לחשמל",
         "battery": "רק על סוללה"
@@ -842,7 +842,7 @@
       "models": {
         "title": "מודלים של הגהה",
         "note": "הדיוק משווה את הפלט של כל מודל לעריכה ידנית קפדנית, והמהירות היא כמה מהר הוא עורך הכתבה טיפוסית. הציונים הם מתוך 10. ירוק הוא 8 ומעלה, כתום 4 עד 7.9, אדום מתחת ל-4.",
-        "downloadFailed": "ההורדה נעצרה. בדוק את החיבור ונסה שוב.",
+        "downloadFailed": "ההורדה נעצרה. יש לבדוק את החיבור ולנסות שוב.",
         "partial": "{{size}}, {{percent}}% הורדו",
         "accuracyTip": "{{percent}}% מהמילים שונות מעריכה ידנית קפדנית",
         "speedTip": "{{seconds}} שנ' ל-30 מילים"
@@ -850,14 +850,14 @@
       "service": {
         "title": "שירות",
         "provider": "שירות",
-        "sent": "כל מה שמוכתב נשלח אל {{name}} עבור הגהה.",
-        "sentCustom": "כל מה שמוכתב נשלח אל הכתובת שלמעלה עבור הגהה.",
-        "keyPlaceholder": "הדבק את המפתח שלך"
+        "sent": "כל הכתבה נשלחת אל {{name}} לצורך הגהה.",
+        "sentCustom": "כל הכתבה נשלחת אל הכתובת שלמעלה לצורך הגהה.",
+        "keyPlaceholder": "מפתח API"
       },
       "server": {
         "title": "שרת",
         "keyPlaceholder": "אופציונלי",
-        "sent": "כל מה שמוכתב נשלח אל השרת הזה עבור הגהה.",
+        "sent": "כל הכתבה נשלחת אל שרת זה לצורך הגהה.",
         "fallback": "אם הוא מפסיק לענות, מודל מובנה שהורד מחליף אותו עד שיחזור. Ghostwriter בודק אותו כל דקה."
       },
       "address": "כתובת",
@@ -879,9 +879,9 @@
         "newPlaceholder": "הוראות חדשות",
         "name": "שם",
         "text": "הוראות",
-        "textPlaceholder": "ספרו ל-הגהה איך לערוך את ההכתבה שלכם",
-        "tip": "כתוב ${output} במקום שבו ההכתבה שלך צריכה להופיע.",
-        "builtInPlaceholder": "ההוראות המובנות בשימוש עד שתכתוב הוראות משלך",
+        "textPlaceholder": "הוראות לאופן שבו המגיה עורך הכתבה",
+        "tip": "${output} מסמן היכן ההכתבה ממוקמת",
+        "builtInPlaceholder": "ההוראות המובנות חלות עד שנכתבות הוראות מותאמות",
         "useBuiltIn": "השתמש במובנות",
         "save": "שמור",
         "deleteAsk": "למחוק את {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "עדיין אין הכתבות.",
       "copyToClipboard": "העתק תמלול ללוח",
       "copyError": "לא ניתן להעתיק את התמלול ללוח.",
-      "save": "סמן בכוכב כדי לשמור עד שתמחק",
-      "unsave": "מסומן בכוכב, ולכן יישאר עד שתמחק. לחץ כדי להסיר את הכוכב.",
+      "save": "כוכב לשמירה עד למחיקה",
+      "unsave": "מסומן בכוכב, ולכן נשמר עד למחיקה. לחיצה מסירה את הכוכב.",
       "delete": "מחק רשומה",
       "deleteError": "מחיקת הרשומה נכשלה. נסה שוב.",
       "retranscribe": "תמלל מחדש",
@@ -937,13 +937,13 @@
         "description": "ההקלטות מוצפנות בדיסק ונמחקות לצמיתות כשהן מוסרות. כשהאפשרות כבויה הן נמחקות (אלו המסומנות בכוכב נשארות) והאודיו נשאר בזיכרון בלבד.",
         "off": "כבוי (האודיו אף פעם לא נשמר)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "הוחלף על ידי Dictionary. ניתן לבטל בעמוד Dictionary",
+      "fixedNoteBefore": "מילים מנוקדות הוחלפו על ידי Dictionary. ניתן לבטל בעמוד ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "חיפוש הכתבות",
       "noMatches": "אין הכתבות שתואמות ל-“{{query}}”",
-      "recordingsDescription": "התיקייה שבה נשמרות הקלטות ההכתבות שלך",
+      "recordingsDescription": "התיקייה שבה נשמרות הקלטות ההכתבה",
       "showRecordingsLabel": "הצג הקלטות ב-Finder"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent files",
-      "footnote": "Transcripts stay until you delete them.",
+      "footnote": "הכתבות נשמרות עד למחיקה.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "בדוק עדכונים",
-        "description": "אוטומטי בודק בעת פתיחת Ghostwriter וכל כמה שעות. ידני בודק רק כשלוחצים על \"בדוק עדכונים\". לעולם לא מכבה את בדיקות העדכונים.",
+        "description": "בודק אם יש גרסאות חדשות כש-Ghostwriter נפתח וכל כמה שעות, רק לפי בקשה (ידני), או בכלל לא (לעולם לא).",
         "automatic": "אוטומטי",
         "manual": "ידני",
         "never": "לעולם לא",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "הרצת היכרות ראשונית",
-        "description": "עבור על תהליך ההיכרות באמת מההתחלה: הוא מבקש הרשאות, מוריד מודלים ושומר את הבחירות שלך",
+        "description": "מריץ את ההדרכה האמיתית מההתחלה: מבקש הרשאות, מוריד מודלים ושומר את הבחירות שנעשו",
         "button": "הרץ"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "סף תיקון מילים",
-        "description": "עד כמה מילה שנשמעה צריכה להידמות לאחת המילים שלך לפני שתוחלף. ערך נמוך יותר מחמיר יותר."
+        "description": "עד כמה מילה שנשמעה צריכה להיות קרובה למילה ב-Dictionary לפני שהיא מוחלפת. ערך נמוך יותר מחמיר יותר."
       },
       "historyRetention": {
         "title": "שמירת הכתבות",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "השהיית מדיה בזמן ההקלטה",
-        "description": "משהה מוזיקה וסרטונים כשמתחילים להכתיב ומפעיל אותם שוב כשמסיימים"
+        "description": "משהה מוזיקה וסרטונים כשההכתבה מתחילה וממשיך אותם כשהיא נעצרת"
       },
       "appendTrailingSpace": {
         "label": "הוספת רווח אחרי כל הכתבה",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "טיפול במקלדת",
-        "description": "איך Ghostwriter מאזין לקיצור שלך",
+        "description": "לשינוי כשקיצור הדרך מפסיק להגיב",
         "bindingsReset": "קיצורי המקלדת לא היו תואמים ואופסו לברירות המחדל",
         "options": {
           "tauri": "קיצור מערכת",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "השהיית הדבקה (אחרי)",
-        "description": "המתנה לפני שחזור הלוח שלך"
+        "description": "המתנה לפני שחזור הלוח"
       },
       "holdThreshold": {
         "title": "סף לחיצה ארוכה",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "באפר הקלטה נוסף",
-        "description": "ממשיך להקליט רגע קצר אחרי שמרפים, כדי שהמילה האחרונה לא תיחתך"
+        "description": "ממשיך להקליט לזמן קצר אחרי שחרור קיצור הדרך, כדי שהמילה האחרונה לא תיחתך"
       },
       "languageDetectionWindow": {
         "title": "שמע לזיהוי שפה",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "אבחון מקלדת",
-        "description": "בודק במשך 10 שניות אם אירועי מקלדת מגיעים אל Ghostwriter. נרשמת רק כמות האירועים, אף פעם לא אילו מקשים לחצת.",
+        "description": "בודק במשך 10 שניות אם אירועי מקלדת מגיעים ל-Ghostwriter. נרשם רק מספר האירועים, לעולם לא המקשים שנלחצו.",
         "run": "הרץ בדיקה",
-        "running": "מאזין… הקש על קיצור המקשים שלך כמה פעמים (למשל Option+Space)",
+        "running": "מאזין… יש ללחוץ על קיצור הדרך כמה פעמים (למשל Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "מופעל",
         "disabled": "מושבת",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input חוסם אירועי מקשים, קיצורים הכוללים מקש רגיל לא יוכלו לפעול עד שהבעיה תיפתר.",
         "verdictSuspicious": "הגיעו אירועים של מקשי החלפה אך לא אירועי מקשים, משהו מדכא מקשים למרות ש-Secure Input מדווח כמושבת. אנא דווח על כך ב-GitHub.",
         "verdictOk": "אירועי מקשים מגיעים ל-Ghostwriter כרגיל.",
-        "verdictNoEvents": "לא נקלטו אירועים, האם הקשת על מקשים במהלך הבדיקה?",
+        "verdictNoEvents": "לא נקלטו אירועים. אף לחיצת מקש לא הגיעה ל-Ghostwriter במהלך הבדיקה.",
         "failed": "האבחון נכשל: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "כמו דוד",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your words",
+      "yourWords": "מילים מותאמות",
       "filter": "Filter words",
       "newFolder": "תיקייה חדשה",
       "folderNameLabel": "שם התיקייה",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic corrections",
       "closeMatch": "Fix close matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "מחליף את מה שנשמע במילה מ-Dictionary כשמודל הדיבור לא היה בטוח",
       "namesByContext": "בחירת שמות לפי ההקשר",
-      "namesByContextHint": "כששם אחד שלך נשמע כמו מילה יומיומית, כמו Will ו-will, המילים סביבו קובעות מה ייכתב",
+      "namesByContextHint": "כששם ב-Dictionary נשמע כמו מילה יומיומית, כמו Will ו-will, המילים שסביבו קובעות איזו תיכתב",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "כשיש ספק",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "למד מהעריכות שלי",
-      "learnEditsHint": "כשאתה מתקן מילה באותה דרך פעמיים ב-Ghost Bar, Ghostwriter מציע להוסיף אותה למילון שלך.",
+      "learnEditsHint": "כשמילה מתוקנת באותו אופן פעמיים ב-Ghost Bar, Ghostwriter מציע להוסיף אותה ל-Dictionary.",
       "suggestedTitle": "הצעות מהתיקונים שלך",
-      "suggestedHint": "תיקנת אותן באותה דרך פעמיים ב-Ghost Bar. שום דבר לא משתנה עד שתוסיף אחת.",
+      "suggestedHint": "אלה תוקנו באותו אופן פעמיים ב-Ghost Bar. דבר לא משתנה עד שאחת מהן מתווספת.",
       "suggestedClash": "ערך אחר כבר תופס את {{heard}}, לכן {{word}} לא נוסף.",
       "dismiss": "דחה",
       "onlyWithLabel": "רק עם",
       "onlyWithPlaceholder": "למשל Rover",
       "onlyWith": ", רק עם “{{words}}”",
-      "clashTitle": "באיזו מילה התכוונת?",
+      "clashTitle": "לאיזו מילה הכוונה?",
       "clashHint": "Ghostwriter למד מילה לביטוי שערך אחר כבר תופס. בחר איזו מהן לשמור.",
       "clashChoice": "{{current}} או {{word}}?",
       "keepWord": "שמור את {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "משחזר את המילים המקוריות ומפסיק את ההחלפה הזו",
+      "recentNote": "Undo משחזר את המילים המקוריות ומונע את הישנות ההחלפה.",
       "numbers": {
         "title": "מספרים",
         "enabled": "כתיבת מספרים כספרות",
@@ -1326,7 +1326,7 @@
         "spellTen": "עשר",
         "spellHundred": "מאה",
         "numberStyle": "סגנון מספרים",
-        "numberStyleHint": "איך נכתבים אלפים ושברים עשרוניים. “לפי השפה” משתמש בסגנון הרגיל של שפת ההכתבה.",
+        "numberStyleHint": "איך נכתבים אלפים ושברים עשרוניים. לפי השפה משתמש בסגנון הרגיל של שפת ההכתבה.",
         "styleLanguage": "לפי השפה",
         "off": "כבוי",
         "largeNumbers": "מספרים גדולים",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "תבניות",
-        "empty": "תבניות שתוסיפו יופיעו כאן ויפעלו בכל הכתבה.",
+        "empty": "תבניות שנוספו מופיעות כאן ורצות בכל הכתבה.",
         "add": "הוספת תבנית",
         "addExample": "הוספת דוגמה",
         "addTitle": "הוספת תבנית",
@@ -1360,7 +1360,7 @@
         "edit": "עריכת {{name}}",
         "delete": "מחק",
         "save": "שמור",
-        "note": "התבניות פועלות לפי סדר הרשימה, אחרי המילון שלכם, ועובדות בכל שפה.",
+        "note": "תבניות רצות לפי סדר הרשימה, אחרי Dictionary, ופועלות בכל שפה.",
         "nameLabel": "שם",
         "namePlaceholder": "כתובת אימייל",
         "nameTaken": "לתבנית אחרת יש כבר את השם הזה.",
@@ -1402,7 +1402,7 @@
         "say": "אמירת פיסוק",
         "sayHint": "אמרו “comma”, “period”, “question mark” או “new line”, או שימו “quote” ו-“unquote” סביב מילים, והסימן יוקלד. אחרי מילה כמו “a” או “the” זו נשארת מילה, ולכן “add a comma” נשאר כפי שהוא.",
         "quote": "ציטוט דברי אחרים",
-        "quoteHint": "מוסיף מרכאות סביב מילים שאתה חוזר עליהן מאדם אחר, למשל: and say, “Hey, can I have some money?”",
+        "quoteHint": "שם מרכאות סביב דיבור מצוטט, כמו: and say, “Hey, can I have some money?”",
         "remove": "הסרה",
         "lineBreak": "ירידת שורה",
         "spacingBefore": "נצמד למילה שלפניו",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "לשאול כשיש ספק",
       "askToggle": "לשאול כשיש ספק",
-      "askToggleHint": "כש-Ghostwriter לא בטוח במילה ובדיקה שנייה מסכימה, הוא מעכב את ההדבקה ושואל אותך. התשובות שלך מלמדות אותו, וכשהוא מכיר מילה הוא מפסיק לשאול.",
+      "askToggleHint": "כש-Ghostwriter לא בטוח במילה ובדיקה שנייה מסכימה, הוא מעכב את ההדבקה ושואל. כל תשובה מלמדת אותו, וכשהוא מכיר מילה הוא מפסיק לשאול.",
       "askHowOften": "באיזו תדירות",
       "askHowOftenHint": "יותר שואל על יותר מילים. פחות שואל רק כשיש ספק רב. על מיקרופונים חדשים או שהשתנו הוא שואל יותר עד ש-Ghostwriter מכיר אותם.",
       "askLess": "פחות",
       "askBalanced": "מאוזן",
       "askMore": "יותר",
       "askAnswerTime": "זמן למענה",
-      "askAnswerTimeHint": "כמה זמן הכרטיס ממתין לך לפני שישאיר את מה שנשמע",
+      "askAnswerTimeHint": "כמה זמן הכרטיס ממתין לתשובה לפני ששומר את מה שנשמע",
       "askCardPosition": "מיקום הכרטיס",
-      "askCardPositionHint": "גרור את הכרטיס כדי להזיז אותו. הוא נשאר במקום שבו תעזוב אותו.",
+      "askCardPositionHint": "גרירת הכרטיס מזיזה אותו. הוא נשאר במקום ששוחרר.",
       "askPositionMiddle": "במרכז",
       "askPositionPill": "לצד Ghost Bar",
       "askPositionLeft": "המיקום האחרון",
@@ -1444,7 +1444,7 @@
       "askMinute": "דקה",
       "learnedStageAsk": "עדיין שואל עליה",
       "learnedStageSuggest": "מציע אותה קודם",
-      "learnedStageAuto": "מתקן אותה בשבילך",
+      "learnedStageAuto": "מתקן אותה אוטומטית",
       "learnedChosen": "נבחרה: {{count}}",
       "learnedRejected": "נדחתה: {{count}}",
       "learnedMics": "נשמעה ב: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "מתנגשת עם “{{other}}”, שכבר קיימת כמילה ב-Dictionary",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "נוספה ידנית, {{date}}",
+      "originEdits": "נלמדה מתיקונים, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "חלקי המילון",
@@ -1487,7 +1487,7 @@
       "listening": "האזנה",
       "instantStart": {
         "label": "התחלה מיידית",
-        "description": "המיקרופון נשאר מוכן כך שהמילה הראשונה לא נחתכת לעולם. צורך מעט יותר חשמל."
+        "description": "המיקרופון נשאר מוכן כך שהמילה הראשונה אף פעם לא נחתכת. צורך מעט יותר חשמל."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "מכין…",
     "checkForUpdates": "בדוק עדכונים",
     "portableUpdateTitle": "נדרש עדכון ידני",
-    "portableUpdateMessage": "התקנות ניידות אינן מתעדכנות אוטומטית. הורד למטה את המתקין המתאים למערכת שלך, הפעל אותו והתקן לאותה תיקייה, תיקיית Data/ (הגדרות, מודלים, הקלטות) נשמרת במקומה.",
+    "portableUpdateMessage": "התקנות ניידות אינן ניתנות לעדכון אוטומטי. יש להוריד את תוכנית ההתקנה למערכת זו למטה, להריץ אותה ולהתקין לאותה תיקייה. התיקייה Data/ (הגדרות, מודלים, הקלטות) נשמרת במקומה.",
     "portableUpdateButton": "הורדת המתקין",
-    "portableUpdateBrowseMessage": "התקנות ניידות אינן מתעדכנות אוטומטית. הורד את הגרסה האחרונה המתאימה למערכת שלך מ-GitHub Releases והתקן אותה לאותה תיקייה, תיקיית Data/ (הגדרות, מודלים, הקלטות) נשמרת במקומה.",
+    "portableUpdateBrowseMessage": "התקנות ניידות אינן ניתנות לעדכון אוטומטי. יש להוריד את הגרסה העדכנית למערכת זו מ-GitHub Releases ולהתקין לאותה תיקייה. התיקייה Data/ (הגדרות, מודלים, הקלטות) נשמרת במקומה.",
     "portableUpdateBrowseButton": "פתח את GitHub Releases"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "שגיאה בטעינת תיקייה: {{error}}",
     "micPermissionDeniedTitle": "הגישה למיקרופון נדחתה",
     "micPermissionDenied": {
-      "generic": "מערכת ההפעלה חסמה את הגישה למיקרופון. תן הרשאת מיקרופון בהגדרות המערכת.",
+      "generic": "הגישה למיקרופון נדחתה על ידי מערכת ההפעלה. יש להעניק הרשאת מיקרופון בהגדרות המערכת.",
       "windows": "הפעל גישה למיקרופון ב-Settings > Privacy & security > Microphone, כולל גישה לאפליקציות שולחן עבודה.",
       "macos": "תן גישה למיקרופון ב-System Settings > Privacy & Security > Microphone.",
-      "linux": "תן גישה למיקרופון דרך הגדרות השמע או הפרטיות במערכת שלך."
+      "linux": "יש להעניק גישה למיקרופון בהגדרות הצליל או הפרטיות של המערכת."
     },
     "noInputDeviceTitle": "לא נמצא מיקרופון",
     "noInputDevice": "לא זוהה התקן קלט שמע. חבר מיקרופון או אוזנייה ונסה שוב.",
     "microphoneSilentTitle": "המיקרופון שקט",
-    "microphoneSilent": "המיקרופון שלח רק שקט. ודאו שהוא לא מושתק, או בחרו מיקרופון אחר בהגדרות.",
+    "microphoneSilent": "המיקרופון שלח רק שקט. יש לוודא שהוא לא מושתק, או לבחור מיקרופון אחר בהגדרות.",
     "recordingFailedTitle": "הפעלת ההקלטה נכשלה",
     "modelLoadFailed": "Ghostwriter לא הצליח לטעון את המודל הזה. נסו שוב או בחרו מודל אחר.",
     "modelLoadFailedTitle": "טעינת המודל נכשלה",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "ההדבקה נכשלה",
     "pasteFailed": "לא ניתן היה להדביק את הטקסט ביישום הפעיל.",
     "pasteBlockedElevatedTitle": "לא ניתן להדביק ביישומי מנהל",
-    "pasteBlockedElevated": "היישום הפעיל רץ כמנהל מערכת, ולכן Ghostwriter לא יכול להדביק בו. אפשר להעתיק את התמלול מההיסטוריה.",
+    "pasteBlockedElevated": "האפליקציה הפעילה פועלת כמנהל מערכת, ולכן Ghostwriter לא יכול להדביק לתוכה. ניתן להעתיק את ההכתבה מההיסטוריה.",
     "postProcessFailedTitle": "הודבק בלי הגהה",
     "postProcessFailed": "הגהה לא סיים בזמן או נכשל, ולכן התמלול הודבק כפי שנשמע.",
     "filePostProcessFailedTitle": "תומלל בלי הגהה",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "ערכת נושא",
-    "description": "בחר אם Ghostwriter יעקוב אחר ערכת הנושא של המערכת או יישאר בהיר או כהה",
+    "description": "קובע אם Ghostwriter עוקב אחר ערכת הנושא של המערכת או נשאר בהיר או כהה",
     "options": {
       "system": "מערכת",
       "light": "בהיר",
@@ -1616,7 +1616,7 @@
     "hide": "הסתרת האסימון",
     "valid": "מחובר בתור {{name}}",
     "failed": "האסימון לא התקבל: {{reason}}",
-    "required": "הזינו ובדקו את אסימון Hugging Face כדי להוריד מודל",
+    "required": "יש להזין ולבדוק אסימון Hugging Face כדי להוריד מודל",
     "connect": "חיבור ל-Hugging Face",
     "getFull": "קבל אסימון ב-huggingface.co",
     "connectedAs": "Hugging Face מחובר בשם {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "כותרת",
     "titlePlaceholder": "סיכום קצר",
     "descriptionLabel": "מה קרה?",
-    "descriptionPlaceholder": "מה עשית ומה השתבש?",
+    "descriptionPlaceholder": "השלבים שבוצעו, ומה השתבש",
     "includeDiagnostics": "לכלול נתוני אבחון אנונימיים",
     "seeIncluded": "הצגת הנתונים שייכללו",
-    "privacy": "שום דבר לא נשלח עד שתשלח זאת ב-GitHub. נתוני האבחון אינם כוללים לעולם את מה שהכתבת.",
+    "privacy": "דבר אינו נשלח עד שהדיווח מוגש ב-GitHub. האבחון לעולם אינו כולל טקסט מוכתב.",
     "continue": "המשך ב-GitHub",
     "loading": "טוען",
     "unavailable": "נתוני האבחון אינם זמינים."
   },
   "unsure": {
-    "dialogLabel": "באיזו מילה התכוונת?",
-    "youSaid": "אמרת",
-    "didYouMean": "האם התכוונת",
+    "dialogLabel": "לאיזו מילה הכוונה?",
+    "youSaid": "נשמע",
+    "didYouMean": "הצעות",
     "replay": "האזן שוב",
     "playing": "מנגן",
     "close": "סגירה",
     "usual": "רגיל",
-    "placeholder": "או הקלד מה שאמרת",
+    "placeholder": "או הקלדת המילה הנכונה",
     "keep": "השאר “{{heard}}”",
     "hearIt": "האזן",
     "use": "השתמש",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "אישור התנאים ב-Hugging Face",
     "checkAgain": "בדיקה חוזרת",
     "status": {
-      "not_found": "Hugging Face לא מוצא את המודל הזה, או שהאסימון שלך לא רואה אותו.",
+      "not_found": "Hugging Face לא מוצא את המודל הזה, או שהאסימון לא יכול לראות אותו.",
       "needs_token": "המודל הזה דורש אסימון Hugging Face. הזינו אחד למטה.",
-      "needs_terms_accepted": "המודל הזה דורש קודם לאשר את התנאים שלו. אשרו אותם ב-Hugging Face עם החשבון של האסימון ובדקו שוב.",
+      "needs_terms_accepted": "מודל זה דורש תחילה קבלת התנאים שלו. יש לקבל אותם ב-Hugging Face עם החשבון שאליו שייך האסימון, ואז לבדוק שוב.",
       "access_pending": "הגישה למודל הזה מאושרת על ידי הבעלים שלו. בקשו גישה ב-Hugging Face ובדקו שוב לאחר שתינתן.",
       "no_models": "במאגר הזה אין קובצי מודל ש-Ghostwriter יכול להשתמש בהם."
     },
     "error": {
       "invalid_link": "זה לא קישור של Hugging Face. הדביקו קישור למאגר או לקובץ, או בעלים/שם.",
       "unsupported_host": "רק קישורים אל huggingface.co עובדים.",
-      "network": "לא ניתן להגיע ל-Hugging Face. בדקו את החיבור.",
+      "network": "לא ניתן להגיע ל-Hugging Face. יש לבדוק את החיבור.",
       "timeout": "Hugging Face לא הגיב בזמן.",
       "bad_response": "Hugging Face שלח תשובה לא צפויה.",
       "not_accessible": "עדיין אי אפשר להוריד את המודל הזה. נדרש אסימון או תנאים מאושרים.",

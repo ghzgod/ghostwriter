@@ -387,7 +387,7 @@ test("dictionary", async ({ page }) => {
   await expect(page.getByText("Kubernetes").first()).toBeVisible();
   // Scroll the word list up under the title.
   await page
-    .getByText("Your Words", { exact: true })
+    .getByText("Custom Words", { exact: true })
     .evaluate((el) => el.scrollIntoView({ block: "start" }));
   await shot(page, "dictionary");
 });

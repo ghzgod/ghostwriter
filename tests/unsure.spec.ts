@@ -49,10 +49,12 @@ test.describe("Ask when unsure pop-up", () => {
       "true",
     );
     await expect(page.getByText("Usual")).toBeVisible();
-    await expect(page.getByPlaceholder("Or type what you said")).toBeFocused();
+    await expect(
+      page.getByPlaceholder("Or type the correct word"),
+    ).toBeFocused();
     await expect(page.locator(".uq-foot")).toContainText("Hear it");
-    await expect(page.getByText("You said", { exact: true })).toBeVisible();
-    await expect(page.getByText("Did you mean", { exact: true })).toBeVisible();
+    await expect(page.getByText("Heard", { exact: true })).toBeVisible();
+    await expect(page.getByText("Suggestions", { exact: true })).toBeVisible();
     await page.waitForTimeout(300);
     await page.screenshot({ path: "/tmp/gw_unsure.png", scale: "device" });
     expect(errors).toEqual([]);
@@ -94,7 +96,7 @@ test.describe("Ask when unsure pop-up", () => {
   }) => {
     await open(page);
     await page.getByRole("dialog").waitFor();
-    await page.getByPlaceholder("Or type what you said").fill("Siobhán");
+    await page.getByPlaceholder("Or type the correct word").fill("Siobhán");
     await page.keyboard.press("Enter");
     await expect
       .poll(
@@ -164,7 +166,9 @@ test.describe("Ask when unsure pop-up", () => {
     await open(page, { ...question, guesses: [], preselected: null });
     await page.getByRole("dialog").waitFor();
     await expect(page.getByRole("option")).toHaveCount(0);
-    await expect(page.getByPlaceholder("Or type what you said")).toBeFocused();
+    await expect(
+      page.getByPlaceholder("Or type the correct word"),
+    ).toBeFocused();
   });
 
   test("a dismissal removes the card", async ({ page }) => {
@@ -188,7 +192,7 @@ test.describe("Ask when unsure pop-up", () => {
   }) => {
     await open(page, { ...question, guesses: [], preselected: null });
     await page.getByRole("dialog").waitFor();
-    await expect(page.getByText("Did you mean")).toHaveCount(0);
+    await expect(page.getByText("Suggestions")).toHaveCount(0);
     await expect(page.locator(".uq-foot")).not.toContainText("return");
     await page.keyboard.press("Enter");
     await expect
@@ -205,7 +209,7 @@ test.describe("Ask when unsure pop-up", () => {
     await open(page, { ...question, guesses: [], preselected: null });
     await page.getByRole("dialog").waitFor();
     await expect(page.locator(".uq-foot")).not.toContainText("Use");
-    await page.getByPlaceholder("Or type what you said").fill("Siobhan");
+    await page.getByPlaceholder("Or type the correct word").fill("Siobhan");
     await expect(page.locator(".uq-foot")).toContainText("Use");
   });
 

@@ -122,7 +122,7 @@ test("a suggestion for a phrase another entry rewrites asks which word", async (
   await expect(page.locator("[data-suggestion]")).toHaveCount(0);
   const row = page.locator("[data-clash]");
   await expect(row).toHaveCount(1);
-  await expect(page.getByText("Which Word Did You Mean?")).toBeVisible();
+  await expect(page.getByText("Which Word Was Meant?")).toBeVisible();
   await expect(row).toContainText("Sure or Sew?");
   await row.getByRole("button", { name: "Use Sew", exact: true }).click();
   await expect

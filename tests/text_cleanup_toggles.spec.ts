@@ -26,7 +26,7 @@ test.describe("Quote what people say", () => {
     const quote = page.getByRole("checkbox", { name: "Quote what people say" });
     await expect(quote).toBeChecked();
     await expect(await rowInfo(page, "Quote what people say")).toHaveText(
-      "Puts quote marks around words you repeat from someone, like: and say, “Hey, can I have some money?”",
+      "Puts quote marks around repeated speech, like: and say, “Hey, can I have some money?”",
     );
 
     const say = await page.getByText("Say punctuation").boundingBox();
@@ -62,7 +62,7 @@ test.describe("Choose names by context", () => {
     });
     await expect(names).toBeChecked();
     await expect(await rowInfo(page, "Choose names by context")).toHaveText(
-      "When one of your names sounds like an everyday word, like Will and will, the words around it decide which one is written",
+      "When a name in the Dictionary sounds like an everyday word, like Will and will, the words around it decide which one is written",
     );
 
     const close = await page

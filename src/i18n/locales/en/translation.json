@@ -43,7 +43,7 @@
   "onboarding": {
     "customModelDescription": "Not officially supported",
     "migration": {
-      "title": "Your models need an update",
+      "title": "Models need an update",
       "description": "Ghostwriter now uses a newer kind of model. Download the new version to keep transcribing. Old versions will be removed.",
       "replaces": "Replaces {{name}}",
       "oldFormat": "Old format",
@@ -81,18 +81,18 @@
     "permissions": {
       "microphone": {
         "name": "Microphone",
-        "why": "So Ghostwriter can hear you. Audio is turned into text on this computer and never uploaded."
+        "why": "Lets Ghostwriter hear speech. Audio is turned into text on this computer and never uploaded."
       },
       "accessibility": {
         "name": "Accessibility",
-        "why": "So your shortcut works in every app, and Ghostwriter can type the text where your cursor is."
+        "why": "Lets the shortcut work in every app, and lets Ghostwriter type text at the cursor."
       },
       "errors": {
         "checkFailed": "Failed to check permissions. Please try again.",
         "requestFailed": "Failed to request permission. Please try again."
       },
-      "titleMac": "Two permissions, then you're set",
-      "titleWindows": "One permission, then you're set",
+      "titleMac": "Two permissions required",
+      "titleWindows": "One permission required",
       "subtitleMac": "macOS asks before any app can listen or type.",
       "subtitleWindows": "Windows asks before any app can listen.",
       "allow": "Allow",
@@ -103,8 +103,8 @@
       "turnOnWindows": "Turn on microphone access in Windows Settings, then come back here.",
       "hintBoth": "Allow both to continue",
       "hintMicrophone": "Allow the microphone to continue",
-      "welcomeBack": "Welcome back. Picking up where you left off.",
-      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch Ghostwriter</relaunch> and you'll land right back here."
+      "welcomeBack": "Welcome back. Setup resumes where it stopped.",
+      "relaunch": "Shortcut not responding after this? <relaunch>Relaunch Ghostwriter</relaunch> to return to this step."
     },
     "shell": {
       "back": "Back",
@@ -113,13 +113,13 @@
     },
     "welcome": {
       "title": "Speak instead of typing, in any app",
-      "subtitle": "Pick the languages you will dictate in",
+      "subtitle": "Pick the dictation languages",
       "languagesLabel": "Languages",
       "noMatch": "No language matches “{{query}}”. Ghostwriter's models cover about 100 languages; more are in settings.",
       "appLanguage": "App Language",
       "menusIn": "Menus in <b>{{language}}</b>",
       "chinese": {
-        "question": "You speak {{languages}}. Which characters should Ghostwriter write?",
+        "question": "{{languages}} selected. Which characters should Ghostwriter write?",
         "label": "Chinese Characters",
         "zh-Hans": "Simplified",
         "zh-Hant": "Taiwan",
@@ -149,15 +149,15 @@
     },
     "model": {
       "title": "Choose a speech model",
-      "subtitle": "The speech model turns your speech into text, right on this computer",
+      "subtitle": "The speech model turns speech into text on this computer",
       "label": "Speech Model",
       "lines": {
-        "recommended": "The best balance of speed and accuracy for your languages",
+        "recommended": "The best balance of speed and accuracy for the selected languages",
         "faster": "Quicker, with a few more mistakes",
         "accurate": "Fewest mistakes, but slower"
       },
       "shorts": {
-        "recommended": "Best balance for you",
+        "recommended": "Best balance",
         "faster": "Quicker, a few more mistakes",
         "accurate": "Fewest mistakes, but slower"
       },
@@ -167,12 +167,12 @@
       "downloadInstead": "Download {{size}} Instead",
       "pauses": "{{name}} pauses at {{percent}}%",
       "resumeLater": "Pick it again to pick up where it left off",
-      "hint": "Downloads while you finish setup"
+      "hint": "Downloads while setup continues"
     },
     "demo": {
       "title": "Talk in any app, with one shortcut",
-      "hold": "<0>Click where you’d type.</0> <1>Hold your shortcut and talk.</1> <2>Let go, and your words appear.</2>",
-      "tap": "<0>Click where you’d type.</0> <1>Tap your shortcut and talk.</1> <2>Tap again, and your words appear.</2>",
+      "hold": "<0>Click where the text goes.</0> <1>Hold the shortcut and talk.</1> <2>Let go, and the words appear.</2>",
+      "tap": "<0>Click where the text goes.</0> <1>Tap the shortcut and talk.</1> <2>Tap again, and the words appear.</2>",
       "apps": {
         "messages": "Messages",
         "notes": "Notes"
@@ -181,45 +181,45 @@
       "noteTitle": "Weekend plans",
       "screenLabel": "A laptop: someone clicks into an app, presses the shortcut and talks, and the words appear where they clicked.",
       "change": "Change",
-      "yourShortcut": "Your shortcut is",
+      "yourShortcut": "Shortcut",
       "pressKeys": "Press the new keys",
       "addKey": "Now add a key",
       "cancel": "Cancel",
-      "tryIt": "Try It Yourself"
+      "tryIt": "Try It"
     },
     "try": {
       "title": "Give it a try!",
-      "subtitle": "Ghostwriter's in the corner to help walk you through it",
+      "subtitle": "The guide in the corner walks through each step",
       "noteLabel": "Note",
       "placeholder": "New note",
       "hold": "Hold <keys/> and talk.",
       "tapNext": "Now tap <keys/> once, then talk.",
-      "letGo": "Let go of <keys/> when you're done.",
-      "tapAgain": "Tap <keys/> again when you're done.",
+      "letGo": "Let go of <keys/> to finish.",
+      "tapAgain": "Tap <keys/> again to finish.",
       "watch": "Watch the note.",
-      "changeKeys": "Change your shortcut, {{keys}}",
+      "changeKeys": "Change shortcut, {{keys}}",
       "doneHold": "High five! That's holding.",
       "doneHoldNext": "Next, the hands-free way.",
       "doneTap": "Up top! That's tapping.",
-      "doneTapNext": "Now try holding them while you talk.",
-      "giveFive": "You got it! Give me five",
+      "doneTapNext": "Next, hold them while talking.",
+      "giveFive": "Dictation works",
       "highFive": "High Five",
       "slowLine": "{{name}} took {{wait}} on this computer. <faster>Try a faster model</faster>",
       "nothingTyped": "Hmm, nothing landed.",
       "nothingTypedSub": "Click into the note first, then try again.",
-      "silent": "I didn't hear anything.",
+      "silent": "Nothing was heard.",
       "silentSub": "No sound came from this microphone. Try another:",
-      "noWords": "I didn't catch any words.",
+      "noWords": "No words were recognized.",
       "noWordsSub": "Try again, and say a whole sentence.",
       "finish": "Finish",
       "skip": "Skip",
       "seconds": "{{value}}s"
     },
     "done": {
-      "title": "You're all set",
-      "subMac": "Ghostwriter's in your menu bar now. Hold or tap <keys/> in any app to talk.",
-      "subTray": "Ghostwriter's in your system tray now. Hold or tap <keys/> in any app to talk.",
-      "hint": "You can change these later in Settings",
+      "title": "Setup complete",
+      "subMac": "Ghostwriter is in the menu bar. Hold or tap <keys/> in any app to dictate.",
+      "subTray": "Ghostwriter is in the system tray. Hold or tap <keys/> in any app to dictate.",
+      "hint": "These can be changed later in Settings",
       "highFiveLabel": "High five",
       "finish": "Done",
       "panel": {
@@ -236,24 +236,24 @@
   "modelTable": {
     "tags": {
       "preview": "Live Preview",
-      "previewTitle": "Shows your words in the Ghost Bar while you talk, then types them when you stop",
+      "previewTitle": "Shows words in the Ghost Bar during speech, then types them at the end",
       "translate": "Translates",
-      "translateTitle": "Can turn what you say into English text. Turn it on in settings"
+      "translateTitle": "Can turn speech into English text. Turn it on in settings"
     },
     "rubric": {
       "gradeTitle": "{{language}} accuracy: {{grade}}",
       "accuracyTitle": "{{language}} accuracy",
-      "overallTitle": "Accuracy in your languages: {{grade}}",
-      "overall": "Accuracy in Your Languages",
+      "overallTitle": "Accuracy in the selected languages: {{grade}}",
+      "overall": "Accuracy in Selected Languages",
       "meaning": {
-        "A": "Very few mistakes: your words usually come out as you said them",
+        "A": "Very few mistakes: words usually come out as spoken",
         "B": "Some mistakes: expect to fix a word here and there",
         "C": "Frequent mistakes: some details may get lost",
         "D": "Many mistakes: expect to check and correct what it types",
-        "F": "Often unclear: much of what you say may come out wrong"
+        "F": "Often unclear: much of the speech may come out wrong"
       },
       "unsupported": "This model doesn't understand {{language}}, so it can't type it",
-      "unrated": "This model understands {{language}}, but we haven't measured how well yet",
+      "unrated": "This model understands {{language}}, but its accuracy hasn't been measured yet",
       "speedTitle": "Speed: {{speed}}",
       "speedName": {
         "0": "Very Slow",
@@ -263,14 +263,14 @@
         "4": "Very Fast"
       },
       "speedMeaning": {
-        "0": "Your words appear after a long wait",
-        "1": "Your words appear after a wait",
-        "2": "Your words appear after a short wait",
-        "3": "Your words appear almost right away",
-        "4": "Your words appear right away"
+        "0": "Words appear after a long wait",
+        "1": "Words appear after a wait",
+        "2": "Words appear after a short wait",
+        "3": "Words appear almost right away",
+        "4": "Words appear right away"
       },
-      "speedPreview": "{{meaning}}, with a live preview while you talk",
-      "untimed": "We haven't measured how fast it is yet"
+      "speedPreview": "{{meaning}}, with a live preview during speech",
+      "untimed": "Speed hasn't been measured yet"
     },
     "roles": {
       "recommended": "Recommended",
@@ -288,7 +288,7 @@
     "missingLanguage": "Missing a Language",
     "allLanguages": "All",
     "downloadingLine": "Downloading {{percent}}% of {{total}}",
-    "customLine": "Added from your models folder",
+    "customLine": "Added from the models folder",
     "legacyLine": "An older download"
   },
   "languagePicker": {
@@ -326,7 +326,7 @@
       "none": "No Model"
     },
     "downloadSpeed": "{{speed}} MB/s",
-    "lockedWhileTranscribing": "You can switch models once History finishes transcribing."
+    "lockedWhileTranscribing": "Models can be switched once History finishes transcribing."
   },
   "settings": {
     "modelSettings": {
@@ -353,7 +353,7 @@
             "description": "Stops a dictation and throws it away"
           },
           "paste_last": {
-            "description": "Pastes your last dictation again. Press the keys twice in a row to make it a double tap",
+            "description": "Pastes the last dictation again. Press the keys twice in a row to make it a double tap",
             "name": "Paste Last Shortcut"
           }
         },
@@ -370,17 +370,17 @@
         "auto": "Auto",
         "autoUnavailable": {
           "title": "Auto Is Unavailable",
-          "oneLanguage": "Only one of your languages works with this model",
+          "oneLanguage": "Only one of the spoken languages works with this model",
           "undetectable": "Not available with {{languages}}",
-          "noMatch": "None of your languages work with this model"
+          "noMatch": "None of the spoken languages work with this model"
         },
         "detectorMissingTitle": "Auto needs a separate download",
-        "detectorMissing": "This model can't tell which language you're speaking. Auto needs a small language detector to figure it out",
+        "detectorMissing": "This model can't tell which language is being spoken. Auto needs a small language detector to figure it out",
         "stopDetectorDownload": "Stop downloading the language detector"
       },
       "preferredLanguages": {
         "title": "Spoken Languages",
-        "description": "The languages you speak. Ghostwriter uses them to recommend models.",
+        "description": "The dictation languages. Ghostwriter uses them to recommend models.",
         "noMatch": "No language matches “{{query}}”",
         "weak": "No model recognizes {{languages}} well yet.",
         "unsupported": "{{model}} can't transcribe this. Pick a model for it on the Models page.",
@@ -396,7 +396,7 @@
         },
         "descriptions": {
           "hold_or_toggle": "Hold to record or tap to toggle",
-          "push_to_talk": "Records while you hold the shortcut",
+          "push_to_talk": "Records while the shortcut is held",
           "toggle": "Tap the shortcut to start recording, tap again to stop"
         }
       },
@@ -409,7 +409,7 @@
       "powerSaving": {
         "heading": "Power",
         "title": "Power Saving",
-        "description": "Does less background work so dictation uses less charge, without slowing your paste. On battery, the live preview updates less often and the microphone isn't kept open between dictations. At 20% charge or below, or with {{saver}} on, the live preview stops, Proofreading doesn't warm up ahead of time, and dictations under 15 words skip Proofreading. Always saves power even when plugged in.",
+        "description": "Does less background work so dictation uses less charge, without slowing the paste. On battery, the live preview updates less often and the microphone isn't kept open between dictations. At 20% charge or below, or with {{saver}} on, the live preview stops, Proofreading doesn't warm up ahead of time, and dictations under 15 words skip Proofreading. Always saves power even when plugged in.",
         "options": {
           "auto": "Automatic",
           "always": "Always",
@@ -450,7 +450,7 @@
       "changeLanguages": "Change Languages",
       "sections": {
         "yours": "On This Computer",
-        "fits": "For Your Languages",
+        "fits": "For Spoken Languages",
         "untested": "Untested"
       },
       "untestedNote": "Not tested with Ghostwriter. They may be slower or make more mistakes.",
@@ -464,13 +464,13 @@
       "downloadingThenUse": "{{percent}}% of {{total}}, then switches",
       "loading": "Loading…",
       "deleteAsk": "Delete {{name}}? It frees {{size}}.",
-      "deleteAskActive": "Delete {{name}}? Ghostwriter can’t transcribe until you pick another.",
+      "deleteAskActive": "Delete {{name}}? Ghostwriter can’t transcribe until another model is picked.",
       "cancel": "Cancel",
       "deleteModel": "Delete {{name}}",
       "cancelDownload": "Stop downloading {{name}}",
       "retiredNotice": {
         "title": "Old models no longer work with Ghostwriter",
-        "description": "They're taking up {{size}} on your computer.",
+        "description": "They take up {{size}} on this computer.",
         "delete": "Delete Models",
         "deleteFailed": "Some old models couldn't be deleted. Check the log for details."
       },
@@ -481,7 +481,7 @@
       "inUse": "In Use",
       "use": "Use",
       "downloadAction": "Download",
-      "downloadFailed": "Download stopped. Check your connection and try again.",
+      "downloadFailed": "Download stopped. Check the connection and try again.",
       "retry": "Retry",
       "notRated": "Not Rated",
       "deleteAction": "Delete",
@@ -490,7 +490,7 @@
       "scoresForDescription": "Accuracy and speed come from test recordings made in this region, so other accents may score differently.",
       "addScoreLanguage": "Add Language",
       "onThisComputer": "On This Computer",
-      "recommended": "Recommended for You",
+      "recommended": "Recommended",
       "allModels": "All Models",
       "allCount_one": "All {{count}} Model",
       "allCount_other": "All {{count}} Models",
@@ -500,7 +500,7 @@
         "pick": "Best for {{language}}",
         "faster": "Tiny and fast",
         "accurate": "Most accurate",
-        "live": "Live words as you talk",
+        "live": "Live words during speech",
         "languages": "{{n}} languages"
       },
       "huggingFace": "Model Downloads"
@@ -512,14 +512,14 @@
       "title": "Sound",
       "microphone": {
         "title": "Microphone",
-        "description": "Select your preferred microphone device",
+        "description": "The microphone used for dictation",
         "placeholder": "Select microphone…",
         "loading": "Loading…",
         "input": "Input"
       },
       "channel": {
         "title": "Input Channel",
-        "description": "Select which input channel to record from. Use this if your audio interface has multiple inputs.",
+        "description": "The input channel to record from, for audio interfaces with multiple inputs.",
         "average": "Average All Channels",
         "channel": "Channel {{n}}"
       },
@@ -529,7 +529,7 @@
       },
       "outputDevice": {
         "title": "Output Device",
-        "description": "Select your preferred audio output device for feedback sounds",
+        "description": "The audio output device for feedback sounds",
         "placeholder": "Select output device…",
         "loading": "Loading…"
       },
@@ -562,15 +562,15 @@
       "silence": {
         "cancelWhenNothingHeard": {
           "label": "Cancel if nothing is heard",
-          "description": "Stopping a dictation you never spoke into cancels it instead of transcribing."
+          "description": "A dictation stopped with no speech in it is canceled instead of transcribed."
         },
         "stopWhenSilent": {
           "label": "Stop when silent",
-          "description": "Cancels a dictation when you haven’t said anything since it started."
+          "description": "Cancels a dictation when nothing has been said since it started."
         },
         "timeout": {
           "label": "Silence Timeout",
-          "description": "How long to wait for you to start speaking before cancelling.",
+          "description": "How long to wait for speech before canceling.",
           "seconds": "{{seconds}} s",
           "minutes": "{{minutes}} min",
           "minutesSeconds": "{{minutes}} min {{seconds}} s"
@@ -578,7 +578,7 @@
       },
       "airpodsMode": {
         "label": "AirPods Mode",
-        "description": "Moves AirPods to this Mac when you dictate, even if your iPhone is playing audio"
+        "description": "Moves AirPods to this Mac during dictation, even if an iPhone is playing audio"
       },
       "acceleration": {
         "transcribe": {
@@ -591,7 +591,7 @@
       },
       "autostart": {
         "label": "Open at login",
-        "description": "Automatically start Ghostwriter when you log in to your computer."
+        "description": "Starts Ghostwriter at login."
       },
       "showTrayIcon": {
         "label": "Show in menu bar",
@@ -599,7 +599,7 @@
       },
       "closeWindowAction": {
         "label": "When the Window Closes",
-        "description": "Ghostwriter only hears your shortcut while it's running.",
+        "description": "Ghostwriter only hears the shortcut while it's running.",
         "options": {
           "keepRunningMenuBar": "Keep Running in the Menu Bar",
           "keepRunningTray": "Keep Running in the System Tray",
@@ -609,7 +609,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Choose how the Ghost Bar looks while you talk: None hides it, Minimal shows a compact bar, Live shows transcription in real time as you speak (streaming-capable models only, look for the Streaming badge in the model picker). On Linux, None is recommended.",
+          "description": "How the Ghost Bar looks during dictation: None hides it, Minimal shows a compact bar, Live shows transcription in real time (streaming-capable models only, marked with the Streaming badge in the model picker). On Linux, None is recommended.",
           "options": {
             "none": "None",
             "minimal": "Minimal",
@@ -654,11 +654,11 @@
           "none": "Don't Enter Text",
           "externalScript": "Run a Script"
         },
-        "externalScriptPlaceholder": "/path/to/your/script.sh"
+        "externalScriptPlaceholder": "/path/to/script.sh"
       },
       "typingTool": {
         "title": "Typing Tool",
-        "description": "Choose which Linux typing tool to use for Direct paste method. Auto will automatically detect and use the best available tool for your system.",
+        "description": "The Linux typing tool used by the Direct paste method. Auto detects and uses the best available tool.",
         "options": {
           "auto": "Auto (Recommended)"
         }
@@ -721,7 +721,7 @@
       },
       "restartRemoval": {
         "title": "Remove Restarts",
-        "description": "Drops words you cut off and said again: “if I didn’t, if I wouldn’t be” becomes “if I wouldn’t be”. English only.",
+        "description": "Drops words cut off and said again: “if I didn’t, if I wouldn’t be” becomes “if I wouldn’t be”. English only.",
         "off": "Off",
         "careful": "Clear Restarts",
         "thorough": "All Restarts"
@@ -749,7 +749,7 @@
         },
         "apiFormat": {
           "title": "API Format",
-          "description": "Request format expected by your custom endpoint.",
+          "description": "Request format expected by the custom endpoint.",
           "options": {
             "openai": "OpenAI Compatible (Chat Completions)",
             "anthropic": "Anthropic Messages"
@@ -771,7 +771,7 @@
         },
         "model": {
           "title": "Model",
-          "descriptionCustom": "Provide the model identifier expected by your custom endpoint.",
+          "descriptionCustom": "The model identifier expected by the custom endpoint.",
           "descriptionDefault": "Choose a model exposed by the selected provider.",
           "placeholderWithOptions": "Search or select a model",
           "placeholderNoOptions": "Type a model name",
@@ -791,13 +791,13 @@
         "promptLabelPlaceholder": "Enter prompt name",
         "promptInstructions": "Prompt Instructions",
         "promptInstructionsPlaceholder": "Write the instructions to run after transcription. Example: Improve grammar and clarity for the following text: ${output}",
-        "promptTip": "Tip: Use <code>${output}</code> to insert the transcribed text in your prompt.",
+        "promptTip": "Tip: <code>${output}</code> inserts the transcribed text into the prompt.",
         "updatePrompt": "Update Prompt",
         "deletePrompt": "Delete Prompt",
         "createPrompt": "Create Prompt",
         "cancel": "Cancel",
         "selectToEdit": "Select a prompt above to view and edit its details.",
-        "createFirst": "Click 'Create New Prompt' above to create your first post-processing prompt."
+        "createFirst": "Create New Prompt above creates the first post-processing prompt."
       }
     },
     "cleanup": {
@@ -808,12 +808,12 @@
       "runsOn": {
         "label": "Run Proofreading On",
         "built_in": "This Computer",
-        "own_server": "Your Own Server",
+        "own_server": "Self-Hosted Server",
         "provider": "Online Service"
       },
       "power": {
         "label": "Power Source",
-        "description": "Proofreading is skipped on the other power source, and your dictation is pasted as spoken",
+        "description": "Proofreading is skipped on the other power source, and the dictation is pasted as spoken",
         "any": "Any Power",
         "plugged_in": "Plugged in Only",
         "battery": "Battery Only"
@@ -842,7 +842,7 @@
       "models": {
         "title": "Proofreading Models",
         "note": "Accuracy compares each model’s output with a careful hand edit, and speed is how fast it edits a typical dictation. Scores are out of 10. Green is 8 or more, orange 4 to 7.9, red under 4.",
-        "downloadFailed": "Download stopped. Check your connection and try again.",
+        "downloadFailed": "Download stopped. Check the connection and try again.",
         "partial": "{{size}}, {{percent}}% downloaded",
         "accuracyTip": "{{percent}}% of words differ from a careful hand edit",
         "speedTip": "{{seconds}} s to edit 30 words"
@@ -850,14 +850,14 @@
       "service": {
         "title": "Service",
         "provider": "Provider",
-        "sent": "Everything you dictate is sent to {{name}} for Proofreading.",
-        "sentCustom": "Everything you dictate is sent to the address above for Proofreading.",
-        "keyPlaceholder": "Paste your key"
+        "sent": "Every dictation is sent to {{name}} for Proofreading.",
+        "sentCustom": "Every dictation is sent to the address above for Proofreading.",
+        "keyPlaceholder": "API key"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Optional",
-        "sent": "Everything you dictate is sent to this server for Proofreading.",
+        "sent": "Every dictation is sent to this server for Proofreading.",
         "fallback": "If it stops answering, a downloaded built-in model takes over until it's back. Ghostwriter checks it every minute."
       },
       "address": "Address",
@@ -879,9 +879,9 @@
         "newPlaceholder": "New instructions",
         "name": "Name",
         "text": "Instructions",
-        "textPlaceholder": "Tell the proofreader how to edit your dictation",
-        "tip": "Put ${output} where your dictation should go",
-        "builtInPlaceholder": "The built-in instructions are used until you write your own",
+        "textPlaceholder": "Instructions for how the proofreader edits a dictation",
+        "tip": "${output} marks where the dictation goes",
+        "builtInPlaceholder": "The built-in instructions apply until custom ones are written",
         "useBuiltIn": "Use Built-In",
         "save": "Save",
         "deleteAsk": "Delete {{name}}?"
@@ -909,8 +909,8 @@
       "empty": "No dictations yet.",
       "copyToClipboard": "Copy transcription to clipboard",
       "copyError": "Failed to copy transcription to clipboard.",
-      "save": "Star to keep it until you delete it",
-      "unsave": "Starred, so it stays until you delete it. Click to unstar.",
+      "save": "Star to keep it until deleted",
+      "unsave": "Starred, so it stays until deleted. Click to unstar.",
       "delete": "Delete Entry",
       "deleteError": "Failed to delete entry. Please try again.",
       "retranscribe": "Transcribe Again",
@@ -937,13 +937,13 @@
         "description": "Recordings are encrypted on disk and erased for good when removed. Off erases them (starred ones stay) and keeps audio in memory only.",
         "off": "Off (Audio Never Saved)"
       },
-      "fixedWordTitle": "Replaced by your dictionary. Undo it on the Dictionary page",
-      "fixedNoteBefore": "Dotted words were replaced by your dictionary. Undo them on the ",
+      "fixedWordTitle": "Replaced by the Dictionary. Undo it on the Dictionary page",
+      "fixedNoteBefore": "Dotted words were replaced by the Dictionary. Undo them on the ",
       "fixedNoteLink": "Dictionary page",
       "fixedNoteAfter": ".",
       "searchPlaceholder": "Search Dictations",
       "noMatches": "No dictations match “{{query}}”",
-      "recordingsDescription": "The folder where your dictation recordings are saved",
+      "recordingsDescription": "The folder where dictation recordings are saved",
       "showRecordingsLabel": "Show Recordings in Finder"
     },
     "files": {
@@ -952,7 +952,7 @@
       "chooseFiles": "Choose Files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent Files",
-      "footnote": "Dictations stay until you delete them.",
+      "footnote": "Dictations stay until deleted.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -992,7 +992,7 @@
       },
       "updateChecks": {
         "title": "Check for Updates",
-        "description": "Looks for new versions when Ghostwriter opens and every few hours, only when you ask (manual), or not at all (never).",
+        "description": "Looks for new versions when Ghostwriter opens and every few hours, only on request (manual), or not at all (never).",
         "automatic": "Automatic",
         "manual": "Manual",
         "never": "Never",
@@ -1019,7 +1019,7 @@
       },
       "onboardingRun": {
         "title": "Run Onboarding",
-        "description": "Go through onboarding for real from the start: it asks for permissions, downloads models and saves your choices",
+        "description": "Runs onboarding for real from the start: it asks for permissions, downloads models and saves the choices made",
         "button": "Run"
       },
       "modelMigration": {
@@ -1033,7 +1033,7 @@
       },
       "wordCorrectionThreshold": {
         "title": "Word Correction Threshold",
-        "description": "How close a heard word must be to one of your words before it is replaced. Lower is stricter."
+        "description": "How close a heard word must be to a Dictionary word before it is replaced. Lower is stricter."
       },
       "historyRetention": {
         "title": "Keep Dictations",
@@ -1058,7 +1058,7 @@
       },
       "pauseMediaWhileRecording": {
         "label": "Pause media while recording",
-        "description": "Pauses music and videos when you start dictating and plays them again when you stop"
+        "description": "Pauses music and videos when dictation starts and resumes them when it stops"
       },
       "appendTrailingSpace": {
         "label": "Add a space after each dictation",
@@ -1066,7 +1066,7 @@
       },
       "keyboardImplementation": {
         "title": "Keyboard Handling",
-        "description": "Change this if your shortcut stops responding",
+        "description": "Change this if the shortcut stops responding",
         "bindingsReset": "Keyboard shortcuts were incompatible and reset to defaults",
         "options": {
           "tauri": "System Shortcut",
@@ -1080,7 +1080,7 @@
       },
       "pasteDelayAfter": {
         "title": "Paste Delay (After)",
-        "description": "Wait before restoring your clipboard"
+        "description": "Wait before restoring the clipboard"
       },
       "holdThreshold": {
         "title": "Hold Threshold",
@@ -1092,7 +1092,7 @@
       },
       "recordingBuffer": {
         "title": "Extra Recording Buffer",
-        "description": "Keeps recording briefly after you let go, so the last word isn’t cut"
+        "description": "Keeps recording briefly after the shortcut is released, so the last word isn’t cut"
       },
       "languageDetectionWindow": {
         "title": "Language Detection Audio",
@@ -1100,9 +1100,9 @@
       },
       "keyboardDiagnostic": {
         "title": "Keyboard Diagnostic",
-        "description": "Checks whether keyboard events reach Ghostwriter for 10 seconds. Only event counts are recorded, never which keys you press.",
+        "description": "Checks whether keyboard events reach Ghostwriter for 10 seconds. Only event counts are recorded, never which keys are pressed.",
         "run": "Run Test",
-        "running": "Listening… press your shortcut a few times (e.g. Option+Space)",
+        "running": "Listening… press the shortcut a few times (e.g. Option+Space)",
         "secureInputLabel": "Secure Input",
         "enabled": "enabled",
         "disabled": "disabled",
@@ -1115,7 +1115,7 @@
         "verdictBlocked": "Secure Input is blocking key events, keyed shortcuts cannot work until it is resolved.",
         "verdictSuspicious": "Modifier events arrived but no key events, something is suppressing keys even though Secure Input reports disabled. Please report this on GitHub.",
         "verdictOk": "Key events are reaching Ghostwriter normally.",
-        "verdictNoEvents": "No events captured, did you press any keys during the test?",
+        "verdictNoEvents": "No events captured. No key presses reached Ghostwriter during the test.",
         "failed": "Diagnostic failed: {{error}}"
       },
       "groups": {
@@ -1177,7 +1177,7 @@
       "heardPlaceholder": "Like Catherine",
       "heardLabel": "Heard As",
       "add": "Add",
-      "yourWords": "Your Words",
+      "yourWords": "Custom Words",
       "filter": "Filter words",
       "newFolder": "New Folder",
       "folderNameLabel": "Folder Name",
@@ -1272,24 +1272,24 @@
       "save": "Save",
       "automatic": "Automatic Corrections",
       "closeMatch": "Fix Close Matches",
-      "closeMatchHint": "Replaces what it heard with one of your words when the speech model wasn’t sure",
+      "closeMatchHint": "Replaces what was heard with a Dictionary word when the speech model wasn’t sure",
       "namesByContext": "Choose names by context",
-      "namesByContextHint": "When one of your names sounds like an everyday word, like Will and will, the words around it decide which one is written",
+      "namesByContextHint": "When a name in the Dictionary sounds like an everyday word, like Will and will, the words around it decide which one is written",
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "When Uncertain",
       "closeMatchAlways": "Always",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Learn from edits",
-      "learnEditsHint": "When you fix a word the same way twice in the Ghost Bar, Ghostwriter suggests adding it to your Dictionary.",
+      "learnEditsHint": "When a word is fixed the same way twice in the Ghost Bar, Ghostwriter suggests adding it to the Dictionary.",
       "suggestedTitle": "Suggested From Edits",
-      "suggestedHint": "You fixed these the same way twice in the Ghost Bar. Nothing changes until you add one.",
+      "suggestedHint": "These were fixed the same way twice in the Ghost Bar. Nothing changes until one is added.",
       "suggestedClash": "Another entry already catches {{heard}}, so {{word}} wasn't added.",
       "dismiss": "Dismiss",
       "onlyWithLabel": "Only With",
       "onlyWithPlaceholder": "Like Rover",
       "onlyWith": ", only with “{{words}}”",
-      "clashTitle": "Which Word Did You Mean?",
+      "clashTitle": "Which Word Was Meant?",
       "clashHint": "Ghostwriter learned a word for a phrase another entry already catches. Pick the one to keep.",
       "clashChoice": "{{current}} or {{word}}?",
       "keepWord": "Keep {{word}}",
@@ -1300,8 +1300,8 @@
       "aliasWhen": "Always replace, {{when}}",
       "whenAt": "{{day}} {{time}}",
       "undo": "Undo",
-      "undoTitle": "Put back what you said and stop this replacement",
-      "recentNote": "Undo puts back what you said and stops that replacement from happening again.",
+      "undoTitle": "Restore the original words and stop this replacement",
+      "recentNote": "Undo restores the original words and stops that replacement from happening again.",
       "numbers": {
         "title": "Numbers",
         "enabled": "Write numbers as digits",
@@ -1326,7 +1326,7 @@
         "spellTen": "Ten",
         "spellHundred": "One Hundred",
         "numberStyle": "Number Style",
-        "numberStyleHint": "How thousands and decimals are written. Follow Language uses the usual style for your dictation language.",
+        "numberStyleHint": "How thousands and decimals are written. Follow Language uses the usual style for the dictation language.",
         "styleLanguage": "Follow Language",
         "off": "Off",
         "largeNumbers": "Large Numbers",
@@ -1352,7 +1352,7 @@
       },
       "patterns": {
         "title": "Patterns",
-        "empty": "Patterns you add appear here and run on every dictation.",
+        "empty": "Added patterns appear here and run on every dictation.",
         "add": "Add Pattern",
         "addExample": "Add an Example",
         "addTitle": "Add Pattern",
@@ -1360,7 +1360,7 @@
         "edit": "Edit {{name}}",
         "delete": "Delete",
         "save": "Save",
-        "note": "Patterns run in list order, after your Dictionary, and work in any language.",
+        "note": "Patterns run in list order, after the Dictionary, and work in any language.",
         "nameLabel": "Name",
         "namePlaceholder": "Email Address",
         "nameTaken": "Another pattern has this name.",
@@ -1402,7 +1402,7 @@
         "say": "Say punctuation",
         "sayHint": "Say comma, period, question mark or new line, or put quote and unquote around words, and the mark is typed. After a word like \"a\" or \"the\" it stays a word, so \"add a comma\" is left alone.",
         "quote": "Quote what people say",
-        "quoteHint": "Puts quote marks around words you repeat from someone, like: and say, “Hey, can I have some money?”",
+        "quoteHint": "Puts quote marks around repeated speech, like: and say, “Hey, can I have some money?”",
         "remove": "Remove",
         "lineBreak": "Line Break",
         "spacingBefore": "Joins the Word Before",
@@ -1423,16 +1423,16 @@
       },
       "askTitle": "Uncertain Words",
       "askToggle": "Ask when unsure",
-      "askToggleHint": "When Ghostwriter isn't sure about a word and a second check agrees, it holds the paste and asks you. Your answers teach it, and once it knows a word it stops asking.",
+      "askToggleHint": "When Ghostwriter isn't sure about a word and a second check agrees, it holds the paste and asks. Each answer teaches it, and once it knows a word it stops asking.",
       "askHowOften": "How Often",
       "askHowOftenHint": "More asks about more words. Less asks only when it's quite unsure. New or changed microphones are asked about more until Ghostwriter knows them.",
       "askLess": "Less",
       "askBalanced": "Balanced",
       "askMore": "More",
       "askAnswerTime": "Answer Time",
-      "askAnswerTimeHint": "How long the card waits for you before keeping what was heard",
+      "askAnswerTimeHint": "How long the card waits for an answer before keeping what was heard",
       "askCardPosition": "Card Position",
-      "askCardPositionHint": "Drag the card to move it. It stays where you leave it.",
+      "askCardPositionHint": "Drag the card to move it. It stays where it's dropped.",
       "askPositionMiddle": "Centered",
       "askPositionPill": "Beside Ghost Bar",
       "askPositionLeft": "Last Position",
@@ -1444,7 +1444,7 @@
       "askMinute": "1 min",
       "learnedStageAsk": "Still asks about it",
       "learnedStageSuggest": "Suggests it first",
-      "learnedStageAuto": "Fixes it for you",
+      "learnedStageAuto": "Fixes it automatically",
       "learnedChosen": "Chosen: {{count}}",
       "learnedRejected": "Turned down: {{count}}",
       "learnedMics": "Heard on: {{list}}",
@@ -1464,15 +1464,15 @@
       "folderPriorityNone": "No Default Priority",
       "setPriority": "Set Priority",
       "conflictReplaced": "Conflicts with “{{other}}”, which already replaces this",
-      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in your dictionary",
+      "conflictIsWord": "Conflicts with “{{other}}”, which is already a word in the Dictionary",
       "conflictSame": "Conflicts with “{{other}}”, which is the same word apart from spacing or hyphens",
       "conflictLoop": "“{{a}}” is heard as “{{x}}”, and “{{b}}” is heard as “{{y}}”",
       "mergeInto": "Merge Into “{{name}}”",
       "conflictsTitle": "Conflicts",
       "conflictPair": "“{{a}}” and “{{b}}”",
       "keepNamed": "Keep “{{word}}”",
-      "originYou": "Added by you, {{date}}",
-      "originEdits": "Learned from your edits, {{date}}",
+      "originYou": "Added manually, {{date}}",
+      "originEdits": "Learned from edits, {{date}}",
       "originAsk": "Learned from Ask When Unsure, {{date}}",
       "sections": {
         "label": "Dictionary Sections",
@@ -1487,7 +1487,7 @@
       "listening": "Listening",
       "instantStart": {
         "label": "Instant start",
-        "description": "The microphone stays ready so your first word is never cut off. Uses a little more power."
+        "description": "The microphone stays ready so the first word is never cut off. Uses a little more power."
       }
     },
     "appearance": {
@@ -1512,9 +1512,9 @@
     "preparing": "Preparing…",
     "checkForUpdates": "Check for Updates",
     "portableUpdateTitle": "Manual Update Required",
-    "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for your system below, run it, and install to the same folder, your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateMessage": "Portable installs cannot be updated automatically. Download the installer for this system below, run it, and install to the same folder. The Data/ folder (settings, models, recordings) is kept in place.",
     "portableUpdateButton": "Download Installer",
-    "portableUpdateBrowseMessage": "Portable installs cannot be updated automatically. Download the latest version for your system from GitHub Releases and install it to the same folder, your Data/ folder (settings, models, recordings) is kept in place.",
+    "portableUpdateBrowseMessage": "Portable installs cannot be updated automatically. Download the latest version for this system from GitHub Releases and install it to the same folder. The Data/ folder (settings, models, recordings) is kept in place.",
     "portableUpdateBrowseButton": "Open GitHub Releases"
   },
   "whatsNew": {
@@ -1536,15 +1536,15 @@
     "loadDirectory": "Error loading directory: {{error}}",
     "micPermissionDeniedTitle": "Microphone Access Denied",
     "micPermissionDenied": {
-      "generic": "Microphone access was denied by the operating system. Please grant microphone permission in your system settings.",
+      "generic": "Microphone access was denied by the operating system. Grant microphone permission in the system settings.",
       "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
       "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
-      "linux": "Grant microphone access in your system's sound or privacy settings."
+      "linux": "Grant microphone access in the system's sound or privacy settings."
     },
     "noInputDeviceTitle": "No Microphone Found",
     "noInputDevice": "No audio input device was detected. Please connect a microphone or headset and try again.",
     "microphoneSilentTitle": "Microphone Is Silent",
-    "microphoneSilent": "Your microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
+    "microphoneSilent": "The microphone sent only silence. Check that it isn't muted, or choose a different microphone in Settings.",
     "recordingFailedTitle": "Failed to Start Recording",
     "modelLoadFailed": "Ghostwriter couldn't load this model. Try again or choose a different one.",
     "modelLoadFailedTitle": "Failed to Load Model",
@@ -1554,7 +1554,7 @@
     "pasteFailedTitle": "Failed to Paste Text",
     "pasteFailed": "Text could not be pasted into the active application.",
     "pasteBlockedElevatedTitle": "Can't Paste Into Admin Apps",
-    "pasteBlockedElevated": "The active application is running as administrator, so Ghostwriter can't paste into it. You can copy the dictation from History.",
+    "pasteBlockedElevated": "The active application is running as administrator, so Ghostwriter can't paste into it. The dictation can be copied from History.",
     "postProcessFailedTitle": "Pasted Without Proofreading",
     "postProcessFailed": "Proofreading didn't finish in time or failed, so the dictation was pasted as heard.",
     "filePostProcessFailedTitle": "Transcribed Without Proofreading",
@@ -1581,7 +1581,7 @@
   },
   "theme": {
     "title": "Theme",
-    "description": "Choose whether Ghostwriter follows your system theme or stays light or dark",
+    "description": "Whether Ghostwriter follows the system theme or stays light or dark",
     "options": {
       "system": "System",
       "light": "Light",
@@ -1616,7 +1616,7 @@
     "hide": "Hide Token",
     "valid": "Connected as {{name}}",
     "failed": "Token not accepted: {{reason}}",
-    "required": "Enter and test your Hugging Face token to download a model",
+    "required": "Enter and test a Hugging Face token to download a model",
     "connect": "Connect Hugging Face",
     "getFull": "Get a Token on huggingface.co",
     "connectedAs": "Hugging Face connected as {{name}}",
@@ -1628,23 +1628,23 @@
     "titleLabel": "Title",
     "titlePlaceholder": "A short summary",
     "descriptionLabel": "What Happened?",
-    "descriptionPlaceholder": "What did you do, and what went wrong?",
+    "descriptionPlaceholder": "Steps taken, and what went wrong",
     "includeDiagnostics": "Include Anonymous Diagnostics",
     "seeIncluded": "See What's Included",
-    "privacy": "Nothing is sent until you submit it on GitHub. Diagnostics never include what you dictated.",
+    "privacy": "Nothing is sent until it's submitted on GitHub. Diagnostics never include dictated text.",
     "continue": "Continue on GitHub",
     "loading": "Loading",
     "unavailable": "Diagnostics are unavailable."
   },
   "unsure": {
-    "dialogLabel": "Which word did you mean?",
-    "youSaid": "You said",
-    "didYouMean": "Did you mean",
+    "dialogLabel": "Which word was meant?",
+    "youSaid": "Heard",
+    "didYouMean": "Suggestions",
     "replay": "Hear it again",
     "playing": "Playing",
     "close": "Close",
     "usual": "Usual",
-    "placeholder": "Or type what you said",
+    "placeholder": "Or type the correct word",
     "keep": "Keep “{{heard}}”",
     "hearIt": "Hear it",
     "use": "Use",
@@ -1693,16 +1693,16 @@
     "acceptTerms": "Accept Terms on Hugging Face",
     "checkAgain": "Check Again",
     "status": {
-      "not_found": "Hugging Face can't find this model, or your token can't see it.",
+      "not_found": "Hugging Face can't find this model, or the token can't see it.",
       "needs_token": "This model needs a Hugging Face token. Enter one below.",
-      "needs_terms_accepted": "This model asks you to accept its terms first. Accept them on Hugging Face with the account your token belongs to, then check again.",
+      "needs_terms_accepted": "This model requires accepting its terms first. Accept them on Hugging Face with the account the token belongs to, then check again.",
       "access_pending": "Access to this model is approved by its owner. Request it on Hugging Face, then check again once it is granted.",
       "no_models": "This repository has no model files Ghostwriter can use."
     },
     "error": {
       "invalid_link": "That isn't a Hugging Face link. Paste a repository or file link, or owner/name.",
       "unsupported_host": "Only links to huggingface.co work.",
-      "network": "Couldn't reach Hugging Face. Check your connection.",
+      "network": "Couldn't reach Hugging Face. Check the connection.",
       "timeout": "Hugging Face didn't respond in time.",
       "bad_response": "Hugging Face sent an unexpected answer.",
       "not_accessible": "This model can't be downloaded yet. It needs a token or accepted terms.",

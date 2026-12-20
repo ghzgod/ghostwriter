@@ -316,7 +316,7 @@ test.describe("review fixes", () => {
   }) => {
     await openModels(page);
     const sub = row(page, UNRATED_ID);
-    await expect(sub).toContainText("Added from your models folder, 640 MB");
+    await expect(sub).toContainText("Added from the models folder, 640 MB");
     await expect(sub).not.toContainText("Not scored");
     await expect(sub).not.toContainText(".,");
   });
