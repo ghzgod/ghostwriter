@@ -1127,7 +1127,25 @@
         "sounds": "声音",
         "recording": "录音",
         "keyboard": "键盘",
-        "logs": "日志"
+        "logs": "日志",
+        "decisions": "听写决策"
+      },
+      "decisionLog": {
+        "title": "最近的听写",
+        "description": "记录调试模式开启期间，每个步骤对每次听写中的词做了什么。每个词以 W1 这样的占位符保存，并附带长度和大小写，每个 Dictionary 条目以短代码保存。仅对在列表中开启的听写，复制内容才会附上真实文本。",
+        "count_one": "{{count}} 次听写",
+        "count_other": "{{count}} 次听写",
+        "withText_one": "{{count}} 次含文本",
+        "withText_other": "{{count}} 次含文本",
+        "copied": "已复制",
+        "dictation": "听写",
+        "textColumn": "包含文本",
+        "includeText": "包含 {{at}} 的文本",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} 处更改",
+        "changes_other": "{{count}} 处更改",
+        "noChanges": "无更改",
+        "empty": "尚无听写记录。调试模式开启期间进行的听写会显示在这里。"
       }
     },
     "about": {

@@ -82,6 +82,13 @@ impl TranscriptionManager {
             .setup
             .spoken_language(outcome.model_detected_language.as_deref());
         let PostProcessed { text, word_changes } = finish_text(outcome, &settings);
+        if crate::decision_trace::enabled() {
+            crate::decision_trace::set_model(self.get_current_model());
+            crate::decision_trace::set_decode(
+                n_samples as f64 / RATE,
+                began.elapsed().as_secs_f64(),
+            );
+        }
 
         // Input PCM is 16 kHz mono, so audio length in seconds is
         // samples / 16000; the factor reads e.g. 4.00x for four times faster

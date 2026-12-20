@@ -2,6 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { LogLevelSelector } from "./LogLevelSelector";
 import { LiveLogViewer } from "./LiveLogViewer";
+import { DecisionLog } from "./DecisionLog";
 import { LanguageDetectionWindow } from "./LanguageDetectionWindow";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
 import { WhatsNewPreview } from "./WhatsNewPreview";
@@ -44,6 +45,9 @@ export const DebugSettings: React.FC<DebugSettingsProps> = ({
           <KeyboardDiagnostic />
         </SettingsGroup>
       )}
+      <SettingsGroup title={t("settings.debug.groups.decisions")}>
+        <DecisionLog grouped={true} />
+      </SettingsGroup>
       <SettingsGroup title={t("settings.debug.groups.logs")}>
         <LogLevelSelector grouped={true} />
         <LiveLogViewer grouped={true} />

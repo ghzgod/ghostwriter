@@ -1127,7 +1127,25 @@
         "sounds": "Lyde",
         "recording": "Optagelse",
         "keyboard": "Tastatur",
-        "logs": "Logfiler"
+        "logs": "Logfiler",
+        "decisions": "Diktatbeslutninger"
+      },
+      "decisionLog": {
+        "title": "Seneste diktater",
+        "description": "Hvad hvert trin gjorde ved ordene i hvert diktat, optaget mens fejlfindingstilstand er slået til. Hvert ord gemmes som en pladsholder som W1 med sin længde og store/små bogstaver, og hver Dictionary-post som en kort kode. Kopien tilføjer kun den rigtige tekst for diktater, der er slået til på listen.",
+        "count_one": "{{count}} diktat",
+        "count_other": "{{count}} diktater",
+        "withText_one": "{{count}} med tekst",
+        "withText_other": "{{count}} med tekst",
+        "copied": "Kopieret",
+        "dictation": "Diktat",
+        "textColumn": "Inkluder tekst",
+        "includeText": "Inkluder tekst for {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} ændring",
+        "changes_other": "{{count}} ændringer",
+        "noChanges": "Ingen ændringer",
+        "empty": "Ingen diktater optaget endnu. Diktater lavet mens fejlfindingstilstand er slået til vises her."
       }
     },
     "about": {

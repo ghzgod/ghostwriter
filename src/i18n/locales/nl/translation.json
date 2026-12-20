@@ -1127,7 +1127,25 @@
         "sounds": "Geluiden",
         "recording": "Opnemen",
         "keyboard": "Toetsenbord",
-        "logs": "Logboeken"
+        "logs": "Logboeken",
+        "decisions": "Dicteerbeslissingen"
+      },
+      "decisionLog": {
+        "title": "Recente dictaten",
+        "description": "Wat elke stap met de woorden van elk dictaat deed, vastgelegd terwijl de probleemoplossingsmodus aan staat. Elk woord wordt bewaard als tijdelijke aanduiding zoals W1 met lengte en hoofdlettergebruik, en elk Dictionary-item als korte code. De kopie voegt de echte tekst alleen toe voor dictaten die in de lijst zijn ingeschakeld.",
+        "count_one": "{{count}} dictaat",
+        "count_other": "{{count}} dictaten",
+        "withText_one": "{{count}} met tekst",
+        "withText_other": "{{count}} met tekst",
+        "copied": "Gekopieerd",
+        "dictation": "Dictaat",
+        "textColumn": "Tekst opnemen",
+        "includeText": "Tekst opnemen voor {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} wijziging",
+        "changes_other": "{{count}} wijzigingen",
+        "noChanges": "Geen wijzigingen",
+        "empty": "Nog geen dictaten vastgelegd. Dictaten die zijn gemaakt terwijl de probleemoplossingsmodus aan staat, verschijnen hier."
       }
     },
     "about": {

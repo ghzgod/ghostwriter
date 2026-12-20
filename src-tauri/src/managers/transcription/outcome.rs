@@ -3,7 +3,7 @@
 use log::debug;
 use transcribe_cpp::Transcript;
 
-use super::postprocess::{post_process_transcription_text, PostProcessed};
+use super::postprocess::{post_process_traced, PostProcessed};
 use super::setup::RunSetup;
 use crate::audio_toolkit::chunking;
 use crate::audio_toolkit::{word_confidences, WordChange, WordConfidence};
@@ -70,7 +70,7 @@ pub(super) fn finish_text(outcome: RunOutcome, settings: &AppSettings) -> PostPr
         .setup
         .output_language(settings, outcome.model_detected_language);
     debug!("Output language evidence: {:?}", evidence);
-    post_process_transcription_text(
+    post_process_traced(
         outcome.text,
         settings,
         // Fuzzy correction is pointless when the model was handed the words.
@@ -78,6 +78,7 @@ pub(super) fn finish_text(outcome: RunOutcome, settings: &AppSettings) -> PostPr
         &outcome.confidences,
         &evidence,
         &outcome.setup.languages,
+        true,
     )
 }
 

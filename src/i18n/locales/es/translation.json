@@ -1127,7 +1127,25 @@
         "sounds": "Sonidos",
         "recording": "Grabación",
         "keyboard": "Teclado",
-        "logs": "Registros"
+        "logs": "Registros",
+        "decisions": "Decisiones del dictado"
+      },
+      "decisionLog": {
+        "title": "Dictados recientes",
+        "description": "Lo que hizo cada paso con las palabras de cada dictado, registrado mientras el modo de depuración está activado. Cada palabra se guarda como marcador como W1 con su longitud y uso de mayúsculas, y cada entrada de Dictionary como código corto. La copia solo añade el texto real de los dictados activados en la lista.",
+        "count_one": "{{count}} dictado",
+        "count_other": "{{count}} dictados",
+        "withText_one": "{{count}} con texto",
+        "withText_other": "{{count}} con texto",
+        "copied": "Copiado",
+        "dictation": "Dictado",
+        "textColumn": "Incluir texto",
+        "includeText": "Incluir texto de {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} cambio",
+        "changes_other": "{{count}} cambios",
+        "noChanges": "Sin cambios",
+        "empty": "Aún no hay dictados registrados. Los dictados hechos con el modo de depuración activado aparecen aquí."
       }
     },
     "about": {

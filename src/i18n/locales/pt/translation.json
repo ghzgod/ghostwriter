@@ -1127,7 +1127,25 @@
         "sounds": "Sons",
         "recording": "Gravação",
         "keyboard": "Teclado",
-        "logs": "Registros"
+        "logs": "Registros",
+        "decisions": "Decisões do Ditado"
+      },
+      "decisionLog": {
+        "title": "Ditados Recentes",
+        "description": "O que cada etapa fez com as palavras de cada ditado, registrado enquanto o modo de depuração está ativado. Cada palavra é mantida como marcador como W1 com seu comprimento e caixa, e cada entrada do Dictionary como código curto. A cópia só adiciona o texto real para ditados ativados na lista.",
+        "count_one": "{{count}} ditado",
+        "count_other": "{{count}} ditados",
+        "withText_one": "{{count}} com texto",
+        "withText_other": "{{count}} com texto",
+        "copied": "Copiado",
+        "dictation": "Ditado",
+        "textColumn": "Incluir Texto",
+        "includeText": "Incluir texto de {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} alteração",
+        "changes_other": "{{count}} alterações",
+        "noChanges": "Sem alterações",
+        "empty": "Nenhum ditado registrado ainda. Os ditados feitos com o modo de depuração ativado aparecem aqui."
       }
     },
     "about": {

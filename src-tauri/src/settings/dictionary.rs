@@ -188,7 +188,9 @@ pub struct WordAlias {
     /// Words one of which must be in the same sentence for the phrases to be
     /// rewritten, so "red" becomes "Redd" only beside "Rover". Empty means
     /// any sentence.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    // Left out of the JSON when empty. `default` comes last because specta
+    // reads these in order and `skip_serializing_if` would unset optional.
+    #[serde(skip_serializing_if = "Vec::is_empty", default)]
     pub only_with: Vec<String>,
 }
 

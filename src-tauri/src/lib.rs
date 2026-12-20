@@ -10,6 +10,7 @@ mod cleanup;
 pub mod cli;
 mod clipboard;
 mod commands;
+mod decision_trace;
 mod dock_icon;
 pub mod engine_supervisor;
 mod helpers;
@@ -736,6 +737,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::power::change_power_saving_setting,
             commands::power::get_power_state,
             shortcut::change_debug_mode_setting,
+            decision_trace::get_decision_traces,
+            decision_trace::export_decision_log,
+            decision_trace::clear_decision_traces,
             shortcut::change_word_correction_threshold_setting,
             shortcut::change_extra_recording_buffer_setting,
             shortcut::change_language_detection_setting,
@@ -1237,6 +1241,7 @@ pub fn run(cli_args: CliArgs) {
             // Build the runtime first: its Trace logs would re-enter spawn() mid-init and deadlock.
             let _ = tauri::async_runtime::handle();
             WEBVIEW_LOG_STREAMING.store(settings.debug_mode, Ordering::Relaxed);
+            decision_trace::set_enabled(settings.debug_mode);
             let app_handle = app.handle().clone();
             app.manage(TranscriptionCoordinator::new(app_handle.clone()));
 

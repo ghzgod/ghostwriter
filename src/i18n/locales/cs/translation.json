@@ -1127,7 +1127,25 @@
         "sounds": "Zvuky",
         "recording": "Nahrávání",
         "keyboard": "Klávesnice",
-        "logs": "Protokoly"
+        "logs": "Protokoly",
+        "decisions": "Rozhodnutí diktování"
+      },
+      "decisionLog": {
+        "title": "Nedávná diktování",
+        "description": "Co každý krok udělal se slovy každého diktování, zaznamenáno při zapnutém režimu ladění. Každé slovo se uchovává jako zástupná značka typu W1 s délkou a velikostí písmen, každá položka Dictionary jako krátký kód. Kopie přidá skutečný text jen u diktování zapnutých v seznamu.",
+        "count_one": "{{count}} diktování",
+        "count_other": "{{count}} diktování",
+        "withText_one": "{{count}} s textem",
+        "withText_other": "{{count}} s textem",
+        "copied": "Zkopírováno",
+        "dictation": "Diktování",
+        "textColumn": "Zahrnout text",
+        "includeText": "Zahrnout text pro {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} změna",
+        "changes_other": "{{count}} změn",
+        "noChanges": "Beze změn",
+        "empty": "Zatím nejsou zaznamenána žádná diktování. Diktování pořízená při zapnutém režimu ladění se zobrazí zde."
       }
     },
     "about": {

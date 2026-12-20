@@ -1127,7 +1127,25 @@
         "sounds": "Töne",
         "recording": "Aufnahme",
         "keyboard": "Tastatur",
-        "logs": "Protokolle"
+        "logs": "Protokolle",
+        "decisions": "Diktatentscheidungen"
+      },
+      "decisionLog": {
+        "title": "Letzte Diktate",
+        "description": "Was jeder Schritt mit den Wörtern jedes Diktats gemacht hat, aufgezeichnet bei aktivem Debug-Modus. Jedes Wort wird als Platzhalter wie W1 mit Länge und Groß-/Kleinschreibung gespeichert, jeder Dictionary-Eintrag als kurzer Code. Die Kopie enthält den echten Text nur bei Diktaten, die in der Liste eingeschaltet sind.",
+        "count_one": "{{count}} Diktat",
+        "count_other": "{{count}} Diktate",
+        "withText_one": "{{count}} mit Text",
+        "withText_other": "{{count}} mit Text",
+        "copied": "Kopiert",
+        "dictation": "Diktat",
+        "textColumn": "Text einbeziehen",
+        "includeText": "Text einbeziehen für {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} Änderung",
+        "changes_other": "{{count}} Änderungen",
+        "noChanges": "Keine Änderungen",
+        "empty": "Noch keine Diktate aufgezeichnet. Diktate, die bei aktivem Debug-Modus entstehen, erscheinen hier."
       }
     },
     "about": {

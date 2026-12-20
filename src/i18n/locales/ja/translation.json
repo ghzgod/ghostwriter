@@ -1127,7 +1127,25 @@
         "sounds": "サウンド",
         "recording": "録音",
         "keyboard": "キーボード",
-        "logs": "ログ"
+        "logs": "ログ",
+        "decisions": "音声入力の判定"
+      },
+      "decisionLog": {
+        "title": "最近の音声入力",
+        "description": "各ステップが各音声入力の単語に何をしたかを、デバッグモードがオンの間に記録します。各単語は長さと大文字小文字の情報を持つW1のようなプレースホルダーとして、Dictionaryの各項目は短いコードとして保持されます。コピーには、リストでオンにした音声入力についてのみ実際のテキストが追加されます。",
+        "count_one": "{{count}} 件の音声入力",
+        "count_other": "{{count}} 件の音声入力",
+        "withText_one": "{{count}} 件テキストあり",
+        "withText_other": "{{count}} 件テキストあり",
+        "copied": "コピーしました",
+        "dictation": "音声入力",
+        "textColumn": "テキストを含める",
+        "includeText": "{{at}} のテキストを含める",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} 件の変更",
+        "changes_other": "{{count}} 件の変更",
+        "noChanges": "変更なし",
+        "empty": "音声入力はまだ記録されていません。デバッグモードがオンの間に行った音声入力がここに表示されます。"
       }
     },
     "about": {

@@ -1127,7 +1127,25 @@
         "sounds": "Hangok",
         "recording": "Felvétel",
         "keyboard": "Billentyűzet",
-        "logs": "Naplók"
+        "logs": "Naplók",
+        "decisions": "Diktálási döntések"
+      },
+      "decisionLog": {
+        "title": "Legutóbbi diktálások",
+        "description": "Mit tett az egyes lépés az egyes diktálások szavaival, a hibakeresési mód bekapcsolt állapotában rögzítve. Minden szó helyőrzőként, például W1 formában marad meg a hosszával és a kis- és nagybetűs írásmódjával, minden Dictionary-bejegyzés pedig rövid kódként. A másolat a valódi szöveget csak a listában bekapcsolt diktálásokhoz adja.",
+        "count_one": "{{count}} diktálás",
+        "count_other": "{{count}} diktálás",
+        "withText_one": "{{count}} szöveggel",
+        "withText_other": "{{count}} szöveggel",
+        "copied": "Másolva",
+        "dictation": "Diktálás",
+        "textColumn": "Szöveg belefoglalása",
+        "includeText": "Szöveg belefoglalása: {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} változás",
+        "changes_other": "{{count}} változás",
+        "noChanges": "Nincs változás",
+        "empty": "Még nincs rögzített diktálás. A hibakeresési mód bekapcsolt állapotában készült diktálások itt jelennek meg."
       }
     },
     "about": {

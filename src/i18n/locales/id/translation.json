@@ -1127,7 +1127,25 @@
         "sounds": "Suara",
         "recording": "Perekaman",
         "keyboard": "Papan ketik",
-        "logs": "Log"
+        "logs": "Log",
+        "decisions": "Keputusan Dikte"
+      },
+      "decisionLog": {
+        "title": "Dikte Terbaru",
+        "description": "Apa yang dilakukan setiap langkah pada kata-kata setiap dikte, direkam saat mode debug aktif. Setiap kata disimpan sebagai placeholder seperti W1 beserta panjang dan huruf besar-kecilnya, dan setiap entri Dictionary sebagai kode pendek. Salinan hanya menambahkan teks asli untuk dikte yang diaktifkan di daftar.",
+        "count_one": "{{count}} dikte",
+        "count_other": "{{count}} dikte",
+        "withText_one": "{{count}} dengan teks",
+        "withText_other": "{{count}} dengan teks",
+        "copied": "Disalin",
+        "dictation": "Dikte",
+        "textColumn": "Sertakan Teks",
+        "includeText": "Sertakan teks untuk {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} perubahan",
+        "changes_other": "{{count}} perubahan",
+        "noChanges": "Tidak ada perubahan",
+        "empty": "Belum ada dikte yang direkam. Dikte yang dibuat saat mode debug aktif muncul di sini."
       }
     },
     "about": {

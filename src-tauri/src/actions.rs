@@ -111,6 +111,13 @@ fn end_dictation_ui(app: &AppHandle, session: u64, reason: &'static str) {
     }
 }
 
+/// Ends a dictation that was cancelled: its trace is written with the reason,
+/// then the overlay is hidden.
+fn end_cancelled_dictation(app: &AppHandle, session: u64, reason: &'static str) {
+    crate::decision_trace::abandon(app, reason);
+    end_dictation_ui(app, session, reason);
+}
+
 /// Reports a failure of the dictation `session`: on the overlay while it owns
 /// it, otherwise only in the tray and footer.
 fn raise_dictation_failure(app: &AppHandle, session: u64, notice: Notice) {
@@ -561,6 +568,43 @@ pub(crate) async fn process_transcription_output(
     .await
 }
 
+/// Records the Proofreading pass in the decision trace.
+fn trace_proofreading(
+    ran: bool,
+    before: &str,
+    processed: &ProcessedTranscription,
+    started: Instant,
+) {
+    let (reason, changes) = if !ran {
+        (
+            Some("skipped for this dictation (off, one word, or power tier)".to_string()),
+            Vec::new(),
+        )
+    } else if processed.post_process_failed {
+        (
+            Some("failed; typed the bare transcript".to_string()),
+            Vec::new(),
+        )
+    } else if let Some(percent) = processed.skipped_while_downloading {
+        (
+            Some(format!("skipped, model downloading ({percent}%)")),
+            Vec::new(),
+        )
+    } else {
+        let after = processed.post_processed_text.as_deref().unwrap_or(before);
+        (None, crate::decision_trace::StepChange::diff(before, after))
+    };
+    let ran =
+        ran && !processed.post_process_failed && processed.skipped_while_downloading.is_none();
+    crate::decision_trace::record_step(
+        "proofreading",
+        ran,
+        reason,
+        ran.then_some(started),
+        changes,
+    );
+}
+
 impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
         // Cleanup with nothing downloaded is switched off before this
@@ -596,6 +640,7 @@ impl ShortcutAction for TranscribeAction {
         // yet costs more than the wait it saves.
         // A dictation that skips Ghost Edit for its power source leaves it cold.
         let settings_now = get_settings(app);
+        crate::decision_trace::begin(app);
         let power_skip = crate::helpers::saver::begin_cleanup_power(
             settings_now.cleanup_power,
             settings_now.cleanup_runs_on,
@@ -879,7 +924,7 @@ impl ShortcutAction for TranscribeAction {
                 if rm.was_cancelled_since(cancel_generation) {
                     debug!("Transcription operation cancelled after recording stop");
                     tm.cancel_stream();
-                    end_dictation_ui(&ah, session, "cancelled after recording stop");
+                    end_cancelled_dictation(&ah, session, "cancelled after recording stop");
                     return;
                 }
 
@@ -945,7 +990,7 @@ impl ShortcutAction for TranscribeAction {
 
                     if rm.was_cancelled_since(cancel_generation) {
                         debug!("Transcription operation cancelled before output handling");
-                        end_dictation_ui(&ah, session, "cancelled before output handling");
+                        end_cancelled_dictation(&ah, session, "cancelled before output handling");
                         return;
                     }
 
@@ -977,7 +1022,7 @@ impl ShortcutAction for TranscribeAction {
                             .await
                             else {
                                 debug!("Transcription operation cancelled while asking");
-                                end_dictation_ui(&ah, session, "cancelled while asking");
+                                end_cancelled_dictation(&ah, session, "cancelled while asking");
                                 return;
                             };
                             let transcription = resolved.text;
@@ -1001,6 +1046,8 @@ impl ShortcutAction for TranscribeAction {
                                 }
                             }
                             let post_started = Instant::now();
+                            let traced_before =
+                                crate::decision_trace::enabled().then(|| transcription.clone());
                             let Some(processed) = complete_unless_cancelled(
                                 process_transcription_output(&ah, &transcription, post_process),
                                 || rm.was_cancelled_since(cancel_generation),
@@ -1008,17 +1055,24 @@ impl ShortcutAction for TranscribeAction {
                             .await
                             else {
                                 debug!("Transcription operation cancelled during output handling");
-                                end_dictation_ui(&ah, session, "cancelled during output handling");
+                                end_cancelled_dictation(
+                                    &ah,
+                                    session,
+                                    "cancelled during output handling",
+                                );
                                 return;
                             };
 
                             if post_process {
                                 trace.mark_post_process(post_started, Instant::now());
                             }
+                            if let Some(before) = traced_before {
+                                trace_proofreading(post_process, &before, &processed, post_started);
+                            }
 
                             if rm.was_cancelled_since(cancel_generation) {
                                 debug!("Transcription operation cancelled before paste");
-                                end_dictation_ui(&ah, session, "cancelled before paste");
+                                end_cancelled_dictation(&ah, session, "cancelled before paste");
                                 return;
                             }
 
@@ -1068,7 +1122,7 @@ impl ShortcutAction for TranscribeAction {
                             .await
                             else {
                                 debug!("Transcription operation cancelled during hook");
-                                end_dictation_ui(&ah, session, "cancelled during hook");
+                                end_cancelled_dictation(&ah, session, "cancelled during hook");
                                 return;
                             };
 
@@ -1094,7 +1148,37 @@ impl ShortcutAction for TranscribeAction {
                                         (None, Vec::new(), String::new(), Vec::new(), Vec::new())
                                     }
                                 };
+                            // What the person changed in the live text, for the trace.
+                            let edit_changes = match &edited_text {
+                                Some(edited) if crate::decision_trace::enabled() => {
+                                    crate::decision_trace::StepChange::diff(&final_text, edited)
+                                }
+                                _ => Vec::new(),
+                            };
                             let final_text = edited_text.clone().unwrap_or(final_text);
+                            if crate::decision_trace::enabled() {
+                                let learn_on = crate::settings::get_settings(&ah).learn_from_edits;
+                                let note = if edited_text.is_none() {
+                                    "no edit of the live text".to_string()
+                                } else {
+                                    format!(
+                                        "{} swap(s), {} quote cue(s) added, {} removed; learn_from_edits {}",
+                                        edit_swaps.len(),
+                                        quote_adds.len(),
+                                        quote_removes.len(),
+                                        if learn_on { "on" } else { "off" }
+                                    )
+                                };
+                                // The person's own changes, and what the learner was given.
+                                crate::decision_trace::record_step(
+                                    "live_edit",
+                                    edited_text.is_some(),
+                                    Some(note),
+                                    None,
+                                    edit_changes,
+                                );
+                            }
+                            crate::decision_trace::finish(&ah, &final_text);
 
                             // Why the row will have no text, if it will not.
                             let outcome = match (final_text.is_empty(), input_silent) {
@@ -1179,7 +1263,7 @@ impl ShortcutAction for TranscribeAction {
                                 debug!(
                                     "Transcription operation cancelled after transcription error"
                                 );
-                                end_dictation_ui(
+                                end_cancelled_dictation(
                                     &ah,
                                     session,
                                     "cancelled after transcription error",

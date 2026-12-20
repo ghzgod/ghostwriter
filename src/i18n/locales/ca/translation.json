@@ -1127,7 +1127,25 @@
         "sounds": "Sons",
         "recording": "Enregistrament",
         "keyboard": "Teclat",
-        "logs": "Registres"
+        "logs": "Registres",
+        "decisions": "Decisions de dictat"
+      },
+      "decisionLog": {
+        "title": "Dictats recents",
+        "description": "Què ha fet cada pas amb les paraules de cada dictat, enregistrat mentre el mode de depuració està activat. Cada paraula es conserva com a marcador com W1 amb la seva longitud i caixa, i cada entrada de Dictionary com a codi curt. La còpia només afegeix el text real dels dictats activats a la llista.",
+        "count_one": "{{count}} dictat",
+        "count_other": "{{count}} dictats",
+        "withText_one": "{{count}} amb text",
+        "withText_other": "{{count}} amb text",
+        "copied": "Copiat",
+        "dictation": "Dictat",
+        "textColumn": "Inclou el text",
+        "includeText": "Inclou el text de {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} canvi",
+        "changes_other": "{{count}} canvis",
+        "noChanges": "Sense canvis",
+        "empty": "Encara no hi ha dictats enregistrats. Els dictats fets amb el mode de depuració activat apareixen aquí."
       }
     },
     "about": {

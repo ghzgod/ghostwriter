@@ -1127,7 +1127,25 @@
         "sounds": "Tingujt",
         "recording": "Regjistrimi",
         "keyboard": "Tastiera",
-        "logs": "Regjistrat"
+        "logs": "Regjistrat",
+        "decisions": "Vendimet e Diktimit"
+      },
+      "decisionLog": {
+        "title": "Diktimet e Fundit",
+        "description": "Çfarë bëri çdo hap me fjalët e çdo diktimi, e regjistruar kur modaliteti Debug është i ndezur. Çdo fjalë ruhet si vendmbajtëse si W1 me gjatësinë dhe shkronjat e saj, dhe çdo zë i Fjalor si kod i shkurtër. Kopja shton tekstin e vërtetë vetëm për diktimet e ndezura në listë.",
+        "count_one": "{{count}} diktim",
+        "count_other": "{{count}} diktime",
+        "withText_one": "{{count}} me tekst",
+        "withText_other": "{{count}} me tekst",
+        "copied": "U kopjua",
+        "dictation": "Diktim",
+        "textColumn": "Përfshi Tekstin",
+        "includeText": "Përfshi tekstin për {{at}}",
+        "duration": "{{ms}} ms",
+        "changes_one": "{{count}} ndryshim",
+        "changes_other": "{{count}} ndryshime",
+        "noChanges": "Pa ndryshime",
+        "empty": "Ende nuk ka diktime të regjistruara. Diktimet e bëra kur modaliteti Debug është i ndezur shfaqen këtu."
       }
     },
     "about": {
