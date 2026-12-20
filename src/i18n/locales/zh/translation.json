@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "不确定时",
       "closeMatchAlways": "Always",
-      "americanSpelling": "美式拼写",
-      "americanSpellingHint": "将英式拼写写成美国的拼法，例如把 honoured 写成 honored。词典中的词语保持你输入的样子。",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "从我的修改中学习",

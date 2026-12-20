@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Wenn unsicher",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Amerikanische Schreibweise",
-      "americanSpellingHint": "Schreibt britische Schreibweisen wie in den USA, etwa honoured als honored. Wörter in Ihrem Wörterbuch bleiben, wie Sie sie geschrieben haben.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Aus meinen Korrekturen lernen",

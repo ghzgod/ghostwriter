@@ -226,10 +226,6 @@ pub struct AppSettings {
     /// quote marks. English only.
     #[serde(default = "defaults::yes")]
     pub quote_direct_speech: bool,
-    /// Whether English dictation is written in American spelling ("honoured"
-    /// becomes "honored"). Words in the person's dictionary are left as they are.
-    #[serde(default = "defaults::yes")]
-    pub american_spelling: bool,
     /// The person's own spoken marks, in any language.
     #[serde(default)]
     pub custom_marks: Vec<CustomMark>,
@@ -441,7 +437,6 @@ impl AppSettings {
             number_format: NumberFormat::default(),
             spoken_punctuation: true,
             quote_direct_speech: true,
-            american_spelling: true,
             custom_marks: Vec::new(),
             spoken_patterns: defaults::spoken_patterns(),
             word_correction_threshold: defaults::correction_threshold(),

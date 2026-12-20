@@ -106,6 +106,7 @@ pub(super) fn upgrade_in_place(settings: &mut AppSettings, raw: &Value) -> bool 
     run.whats_new_blank();
     run.activation_from_push_to_talk();
     run.backfill_spoken_languages();
+    run.english_variant();
     run.script_from_language_intent();
     run.split_traditional();
     run.schema_ladder();
@@ -199,6 +200,32 @@ impl Upgrade<'_> {
         if script != ChineseScript::AsTranscribed {
             self.settings.selected_language = "zh".to_owned();
         }
+        self.touched = true;
+    }
+
+    /// English is picked as English (US) or English (UK), which also decides
+    /// the spelling. A plain "en" becomes the one the old American Spelling
+    /// switch and the OS point to: switched off, or a British-region English
+    /// first among the OS languages, is English (UK).
+    fn english_variant(&mut self) {
+        let Some(at) = self
+            .settings
+            .spoken_languages
+            .iter()
+            .position(|code| code.eq_ignore_ascii_case("en"))
+        else {
+            return;
+        };
+        let switched_off =
+            self.raw.get("american_spelling").and_then(Value::as_bool) == Some(false);
+        let british_os = crate::audio_toolkit::spelling_for(os_languages())
+            == crate::audio_toolkit::Spelling::British;
+        self.settings.spoken_languages[at] = if switched_off || british_os {
+            "en-GB"
+        } else {
+            "en-US"
+        }
+        .to_owned();
         self.touched = true;
     }
 

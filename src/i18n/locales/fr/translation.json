@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "En cas de doute",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Orthographe américaine",
-      "americanSpellingHint": "Écrit les orthographes britanniques à l'américaine, comme honoured en honored. Les mots de votre dictionnaire restent tels que vous les avez écrits.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Apprendre de mes corrections",

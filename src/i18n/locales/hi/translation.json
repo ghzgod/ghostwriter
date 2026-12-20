@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "अनिश्चित होने पर",
       "closeMatchAlways": "Always",
-      "americanSpelling": "अमेरिकी वर्तनी",
-      "americanSpellingHint": "ब्रिटिश वर्तनी को अमेरिका की तरह लिखता है, जैसे honoured को honored। आपके शब्दकोश के शब्द वैसे ही रहते हैं जैसे आपने लिखे।",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "मेरे संपादनों से सीखें",

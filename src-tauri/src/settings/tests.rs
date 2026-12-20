@@ -1334,7 +1334,6 @@ fn newer_fields_default_when_missing_from_an_old_store() {
             "custom_marks",
             "spoken_patterns",
             "learn_from_edits",
-            "american_spelling",
         ] {
             map.remove(key);
         }
@@ -1350,7 +1349,6 @@ fn newer_fields_default_when_missing_from_an_old_store() {
     assert!(old.spoken_punctuation && old.custom_marks.is_empty());
     assert_eq!(old.spoken_patterns, get_default_settings().spoken_patterns);
     assert!(old.learn_from_edits);
-    assert!(old.american_spelling);
 }
 
 #[test]

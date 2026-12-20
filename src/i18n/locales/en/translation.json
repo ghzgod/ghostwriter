@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "When Uncertain",
       "closeMatchAlways": "Always",
-      "americanSpelling": "American Spelling",
-      "americanSpellingHint": "Writes British spellings the way they're spelled in the US, like honoured as honored. Words in your Dictionary stay as you wrote them.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Learn from my edits",

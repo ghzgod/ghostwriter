@@ -1,5 +1,6 @@
-//! Writes English dictation in American spelling: "honoured" becomes
-//! "honored". The speech models sometimes type British forms.
+//! Writes English dictation in the spelling of the English the person speaks:
+//! American ("honoured" becomes "honored") or British ("color" becomes
+//! "colour"). The speech models mix the two.
 //!
 //! The pairs live in `british_american.txt`, one "british american" per line,
 //! every inflection listed. Words that are also ordinary American words with
@@ -21,6 +22,74 @@ fn table() -> &'static HashMap<&'static str, &'static str> {
             })
             .collect()
     })
+}
+
+/// American words a British writer also uses, with another meaning or in
+/// another sense ("check", "tire", a computer "program", a verb "license").
+const NOT_BRITISHIZED: &[&str] = &[
+    "check",
+    "checks",
+    "checkered",
+    "tire",
+    "tires",
+    "program",
+    "programs",
+    "meter",
+    "meters",
+    "license",
+    "licenses",
+    "practice",
+    "practiced",
+    "practices",
+    "practicing",
+    "gram",
+    "grams",
+    "kilogram",
+    "kilograms",
+    "eon",
+    "eons",
+];
+
+/// American to British: the table read backwards, without the words above.
+fn reverse_table() -> &'static HashMap<&'static str, &'static str> {
+    static TABLE: OnceLock<HashMap<&'static str, &'static str>> = OnceLock::new();
+    TABLE.get_or_init(|| {
+        let mut reverse = HashMap::new();
+        for line in PAIRS.lines() {
+            let mut words = line.split_whitespace();
+            if let (Some(british), Some(american)) = (words.next(), words.next()) {
+                if !NOT_BRITISHIZED.contains(&american) {
+                    // The first British form listed wins ("judgement").
+                    reverse.entry(american).or_insert(british);
+                }
+            }
+        }
+        reverse
+    })
+}
+
+/// Which way English is spelled.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spelling {
+    American,
+    British,
+}
+
+/// Regions that write British spelling.
+const BRITISH_REGIONS: &[&str] = &["gb", "uk", "au", "nz", "ie", "za"];
+
+/// The spelling of the first English among `spoken` that names a region
+/// ("en-GB": British), or American when none does.
+pub fn spelling_for(spoken: &[String]) -> Spelling {
+    let region = spoken
+        .iter()
+        .filter(|code| crate::languages::is_english(code))
+        .find_map(|code| code.split(['-', '_']).skip(1).find(|tag| tag.len() == 2))
+        .map(str::to_ascii_lowercase);
+    match region {
+        Some(r) if BRITISH_REGIONS.contains(&r.as_str()) => Spelling::British,
+        _ => Spelling::American,
+    }
 }
 
 fn is_apostrophe(c: char) -> bool {
@@ -48,7 +117,11 @@ fn match_case(word: &str, american: &str) -> Option<String> {
 }
 
 /// Rewrites one run of letters and apostrophes, or returns `None` to keep it.
-fn americanize_word(run: &str, keep: &HashSet<String>) -> Option<String> {
+fn respell_word(
+    run: &str,
+    keep: &HashSet<String>,
+    table: &HashMap<&'static str, &'static str>,
+) -> Option<String> {
     let trimmed = run.trim_matches(is_apostrophe);
     if trimmed.is_empty() {
         return None;
@@ -74,8 +147,8 @@ fn americanize_word(run: &str, keep: &HashSet<String>) -> Option<String> {
     if keep.contains(&lower) {
         return None;
     }
-    let american = table().get(lower.as_str())?;
-    let cased = match_case(base, american)?;
+    let respelled = table.get(lower.as_str())?;
+    let cased = match_case(base, respelled)?;
     Some(format!("{lead}{cased}{possessive}{tail}"))
 }
 
@@ -86,11 +159,25 @@ fn americanize_word(run: &str, keep: &HashSet<String>) -> Option<String> {
 /// (the person's own dictionary) is never touched. Text with nothing to
 /// change comes back byte-identical.
 pub fn americanize_spelling(text: &str, keep: &HashSet<String>) -> String {
+    respell(text, keep, table())
+}
+
+/// Replaces American spellings with British ones, whole words only, the same
+/// way.
+pub fn britishize_spelling(text: &str, keep: &HashSet<String>) -> String {
+    respell(text, keep, reverse_table())
+}
+
+fn respell(
+    text: &str,
+    keep: &HashSet<String>,
+    table: &HashMap<&'static str, &'static str>,
+) -> String {
     let mut out = String::with_capacity(text.len());
     let mut run_start: Option<usize> = None;
     let flush = |out: &mut String, start: usize, end: usize| {
         let run = &text[start..end];
-        match americanize_word(run, keep) {
+        match respell_word(run, keep, table) {
             Some(changed) => out.push_str(&changed),
             None => out.push_str(run),
         }
@@ -117,6 +204,30 @@ mod tests {
 
     fn none() -> HashSet<String> {
         HashSet::new()
+    }
+
+    #[test]
+    fn british_english_writes_british_spelling() {
+        assert_eq!(
+            britishize_spelling("My favorite color, organized.", &none()),
+            "My favourite colour, organised."
+        );
+        assert_eq!(britishize_spelling("Color", &none()), "Colour");
+        // An American word with a British sense of its own stays.
+        assert_eq!(
+            britishize_spelling("check the program and the tire", &none()),
+            "check the program and the tire"
+        );
+    }
+
+    #[test]
+    fn the_spelling_follows_the_english_spoken() {
+        let codes = |c: &[&str]| c.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        assert_eq!(spelling_for(&codes(&["en-GB"])), Spelling::British);
+        assert_eq!(spelling_for(&codes(&["es", "en-AU"])), Spelling::British);
+        assert_eq!(spelling_for(&codes(&["en-US"])), Spelling::American);
+        assert_eq!(spelling_for(&codes(&["en"])), Spelling::American);
+        assert_eq!(spelling_for(&codes(&[])), Spelling::American);
     }
 
     #[test]

@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Når den er i tvivl",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Amerikansk stavemåde",
-      "americanSpellingHint": "Skriver britiske stavemåder på amerikansk, som honoured til honored. Ord i din ordbog bliver, som du skrev dem.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Lær af mine rettelser",

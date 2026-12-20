@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Když si není jistý",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Americký pravopis",
-      "americanSpellingHint": "Britský pravopis zapisuje podle americké normy, například honoured jako honored. Slova ve vašem slovníku zůstanou tak, jak jste je napsali.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Učit se z mých úprav",

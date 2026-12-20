@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Когато не е сигурен",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Американски правопис",
-      "americanSpellingHint": "Записва британските изписвания по американски, например honoured като honored. Думите във вашия речник остават така, както сте ги написали.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Учи от моите корекции",

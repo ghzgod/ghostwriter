@@ -1,6 +1,6 @@
 import { test, expect, type Page } from "./test";
 import { installModelApp, speechModels } from "./modelFixtures";
-import { collectErrors } from "./tauriMock";
+import { collectErrors, tauriCalls } from "./tauriMock";
 
 // The model in use transcribes English, Spanish and German only.
 const models = () =>
@@ -10,7 +10,7 @@ const models = () =>
   }));
 const modelName = () => models()[0].name;
 
-const open = async (page: Page, spoken: string[] = ["en"]) => {
+const open = async (page: Page, spoken: string[] = ["en-US"]) => {
   await page.setViewportSize({ width: 1100, height: 900 });
   await installModelApp(page, {
     settings: { spoken_languages: spoken },
@@ -60,6 +60,34 @@ test.describe("Languages You Speak and the current model", () => {
     expect(errors).toEqual([]);
   });
 
+  test("English (UK) takes the place of English (US), with its own flag", async ({
+    page,
+  }) => {
+    await open(page, ["en-US", "es"]);
+    await expect(
+      page.getByRole("button", { name: "Remove English (US)" }),
+    ).toHaveCount(1);
+    await openMenu(page);
+    await page.getByPlaceholder("Search languages").fill("british");
+    const uk = languageRow(page, "en-GB");
+    await expect(uk).toContainText("English (UK)");
+    await expect(uk.locator("svg")).toHaveCount(1);
+    await uk.click();
+    await expect(
+      page.getByRole("button", { name: "Remove English (UK)" }),
+    ).toHaveCount(1);
+    await expect(
+      page.getByRole("button", { name: "Remove English (US)" }),
+    ).toHaveCount(0);
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page))
+          .filter((c) => c.cmd === "change_spoken_languages_setting")
+          .map((c) => c.args),
+      )
+      .toEqual([{ languages: ["en-GB", "es"] }]);
+  });
+
   test("Enter on an unsupported search adds nothing", async ({ page }) => {
     await open(page);
     await openMenu(page);
@@ -83,7 +111,7 @@ test.describe("Languages You Speak and the current model", () => {
   test("a picked language the model can't transcribe stays, says so, and can be removed", async ({
     page,
   }) => {
-    await open(page, ["en", "ja"]);
+    await open(page, ["en-US", "ja"]);
     await expect(
       page.getByText(`${modelName()} can't transcribe Japanese.`, {
         exact: true,

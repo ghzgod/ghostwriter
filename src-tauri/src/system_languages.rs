@@ -72,8 +72,9 @@ fn read() -> Read {
 
 /// Up to [`MAX_GUESSED`] picker languages from `tags`, deduplicated, plus English.
 pub fn suggested_languages<'a>(tags: impl IntoIterator<Item = &'a str>) -> Vec<String> {
+    let tags: Vec<&str> = tags.into_iter().collect();
     let mut languages: Vec<String> = Vec::new();
-    for language in tags.into_iter().map(crate::catalog::language_identity) {
+    for language in tags.iter().copied().map(crate::catalog::language_identity) {
         if languages.len() == MAX_GUESSED {
             break;
         }
@@ -83,6 +84,17 @@ pub fn suggested_languages<'a>(tags: impl IntoIterator<Item = &'a str>) -> Vec<S
     }
     if !languages.iter().any(|l| l == "en") {
         languages.push("en".to_string());
+    }
+    // English is picked as English (US) or (UK), from the first English tag.
+    let tags: Vec<String> = tags.iter().map(|t| t.to_string()).collect();
+    let english = match crate::audio_toolkit::spelling_for(&tags) {
+        crate::audio_toolkit::Spelling::British => "en-GB",
+        crate::audio_toolkit::Spelling::American => "en-US",
+    };
+    for language in &mut languages {
+        if language == "en" {
+            *language = english.to_string();
+        }
     }
     languages
 }
@@ -124,16 +136,17 @@ mod tests {
     #[test]
     fn suggests_offered_languages_in_order_with_english() {
         for (tags, languages) in [
-            (vec!["en-US", "zh-Hant-US"], vec!["en", "zh"]),
-            (vec!["zh-Hans-CN", "en-GB"], vec!["zh", "en"]),
-            (vec!["yue-Hant-HK"], vec!["yue", "en"]),
-            (vec!["en-US", "en-GB"], vec!["en"]),
+            (vec!["en-US", "zh-Hant-US"], vec!["en-US", "zh"]),
+            (vec!["zh-Hans-CN", "en-GB"], vec!["zh", "en-GB"]),
+            (vec!["yue-Hant-HK"], vec!["yue", "en-US"]),
+            (vec!["en-US", "en-GB"], vec!["en-US"]),
+            (vec!["en-AU"], vec!["en-GB"]),
             (
                 vec!["de-DE", "nb-NO", "no", "fr-FR", "es-ES"],
-                vec!["de", "nb", "fr", "en"],
+                vec!["de", "nb", "fr", "en-US"],
             ),
-            (vec!["xx-YY"], vec!["en"]),
-            (vec![], vec!["en"]),
+            (vec!["xx-YY"], vec!["en-US"]),
+            (vec![], vec!["en-US"]),
         ] {
             assert_eq!(suggested_languages(tags.clone()), languages, "{tags:?}");
         }

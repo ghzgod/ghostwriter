@@ -7,8 +7,10 @@ import {
   languageList,
   languageName,
   searchLanguages,
+  SPOKEN_LANGUAGES,
   type Language,
 } from "@/lib/constants/languages";
+import { languageIdentity } from "@/lib/models/core";
 import { cjkSubsetFont } from "@/lib/utils/cjkFont";
 import { LanguageFlag } from "./LanguageFlag";
 
@@ -190,7 +192,7 @@ export const useLanguagePicker = ({
   const inputRef = useRef<HTMLInputElement>(null);
 
   const matches = useMemo(() => {
-    const found = searchLanguages(query, ui);
+    const found = searchLanguages(query, ui, SPOKEN_LANGUAGES);
     if (!suggestion || query) return found;
     return [
       ...found.filter((l) => l.code === suggestion),
@@ -204,9 +206,15 @@ export const useLanguagePicker = ({
 
   const toggle = (code: string) => {
     if (!languages.includes(code) && blocked?.(code)) return;
+    // One English: picking English (UK) replaces English (US) in its place.
+    const same = languages.find(
+      (c) => c !== code && languageIdentity(c) === languageIdentity(code),
+    );
     const next = languages.includes(code)
       ? languages.filter((c) => c !== code)
-      : [...languages, code];
+      : same
+        ? languages.map((c) => (c === same ? code : c))
+        : [...languages, code];
     if (!next.length && keepOne) return;
     onChange(next);
     setQuery("");

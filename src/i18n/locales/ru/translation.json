@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Когда нет уверенности",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Американское написание",
-      "americanSpellingHint": "Записывает британское написание по-американски, например honoured как honored. Слова из вашего словаря остаются такими, как вы их написали.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Учиться на моих правках",

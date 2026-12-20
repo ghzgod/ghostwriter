@@ -1274,21 +1274,36 @@ fn word_changes_come_back_with_the_text() {
 }
 
 #[test]
-fn american_spelling_is_on_by_default_and_can_be_turned_off() {
+fn spelling_follows_the_english_spoken() {
     let supported = strings(&["en", "es"]);
     let en = Evidence::UserSelected("en".into());
-    let settings = AppSettings::default();
-    assert_eq!(
-        finished_text("I'm honoured", &settings, true, &en, &supported),
-        "I'm honored"
-    );
-    let off = AppSettings {
-        american_spelling: false,
+    let speaks = |codes: &[&str]| AppSettings {
+        spoken_languages: strings(codes),
         ..Default::default()
     };
     assert_eq!(
-        finished_text("I'm honoured", &off, true, &en, &supported),
-        "I'm honoured"
+        finished_text("I'm honoured", &speaks(&["en-US"]), true, &en, &supported),
+        "I'm honored"
+    );
+    assert_eq!(
+        finished_text(
+            "my favorite color",
+            &speaks(&["en-GB"]),
+            true,
+            &en,
+            &supported
+        ),
+        "my favourite colour"
+    );
+    assert_eq!(
+        finished_text(
+            "I'm honoured",
+            &AppSettings::default(),
+            true,
+            &en,
+            &supported
+        ),
+        "I'm honored"
     );
 }
 

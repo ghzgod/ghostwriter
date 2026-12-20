@@ -13,12 +13,24 @@ export interface Language {
 // Intl names "nb" Norwegian Bokmål; people say Norwegian.
 const NAME_CODES: Record<string, string> = { nb: "no" };
 
-/** A language's name in the UI language ("Chinese", "Chinesisch"). */
+/**
+ * English is picked as one of these, and the one picked sets the spelling
+ * ("color" or "colour"). Short region names, as people say them.
+ */
+const ENGLISH_REGIONS: Record<string, string> = {
+  "en-us": "US",
+  "en-gb": "UK",
+};
+export const ENGLISH_VARIANTS = ["en-US", "en-GB"] as const;
+
+/** A language's name in the UI language ("Chinese", "Chinesisch", "English (UK)"). */
 export const languageName = (code: string, uiLanguage: string): string => {
   try {
     const names = new Intl.DisplayNames([uiLanguage, "en"], {
       type: "language",
     });
+    const region = ENGLISH_REGIONS[code.toLowerCase()];
+    if (region) return `${names.of("en") ?? "English"} (${region})`;
     return names.of(NAME_CODES[code] ?? code) ?? code;
   } catch {
     return code;
@@ -65,6 +77,10 @@ const RANK = new Map(LANGUAGES.map((l, i) => [l.code, i]));
 
 /** The language for any code a model or setting uses ("nb-NO", "jw"). */
 export const getLanguage = (code: string): Language => {
+  const english = ENGLISH_VARIANTS.find(
+    (v) => v.toLowerCase() === code.toLowerCase(),
+  );
+  if (english) return { code: english, native: endonym(english) };
   const identity = languageIdentity(code);
   return BY_CODE.get(identity) ?? { code: identity, native: endonym(identity) };
 };
@@ -88,8 +104,15 @@ export const languagesOf = (codes: readonly string[]): Language[] =>
     )
     .map(getLanguage);
 
+/** What the spoken-language picker offers: English as English (US) and (UK). */
+export const SPOKEN_LANGUAGES: Language[] = LANGUAGES.flatMap((l) =>
+  l.code === "en" ? ENGLISH_VARIANTS.map((v) => getLanguage(v)) : [l],
+);
+
 // What people might type that isn't the endonym or the name.
 const ALIASES: Record<string, string[]> = {
+  "en-US": ["american", "usa", "united states"],
+  "en-GB": ["british", "united kingdom", "england", "britain"],
   zh: [
     "chinese",
     "mandarin",

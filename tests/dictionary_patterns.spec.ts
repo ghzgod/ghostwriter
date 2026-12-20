@@ -120,22 +120,4 @@ test.describe("Dictionary patterns", () => {
       .click();
     await expect.poll(() => saves(page)).toEqual([[]]);
   });
-
-  test("American spelling is a switch in Automatic Corrections", async ({
-    page,
-  }) => {
-    await installTauriMock(page);
-    await page.goto("/");
-    await page.locator('p[title="Dictionary"]').click();
-    await page
-      .getByRole("checkbox", { name: "American Spelling" })
-      .click({ force: true });
-    await expect
-      .poll(async () =>
-        (await tauriCalls(page))
-          .filter((c) => c.cmd === "change_american_spelling_setting")
-          .map((c) => c.args),
-      )
-      .toEqual([{ enabled: false }]);
-  });
 });

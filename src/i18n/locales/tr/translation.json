@@ -1278,8 +1278,6 @@
       "closeMatchOff": "Off",
       "closeMatchWhenUnsure": "Emin olmadığında",
       "closeMatchAlways": "Always",
-      "americanSpelling": "Amerikan yazımı",
-      "americanSpellingHint": "İngiliz yazımlarını ABD'de yazıldığı gibi yazar, örneğin honoured yerine honored. Sözlüğünüzdeki kelimeler yazdığınız gibi kalır.",
       "markReplaced": "Mark replaced words in History",
       "markReplacedHint": "Underlines them with dots so a wrong fix is easy to spot",
       "learnEdits": "Düzenlemelerimden öğren",
