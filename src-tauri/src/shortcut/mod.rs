@@ -20,13 +20,15 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::audio_toolkit::{clean_custom_marks, clean_spoken_patterns};
+use crate::audio_toolkit::{
+    builtin_marks, clean_builtin_mark_edits, clean_custom_marks, clean_spoken_patterns, BuiltinMark,
+};
 use crate::settings::{
-    self, get_settings, AutoSubmitKey, BlockedSwap, ChineseScript, ClipboardHandling,
-    CloseMatchMode, CustomMark, KeyboardImplementation, LLMPrompt, LanguageDetectionMode,
-    NumberFormat, OverlayPosition, OverlayStyle, PasteMethod, PatternTest, RestartRemoval,
-    ShortcutActivation, ShortcutBinding, SoundTheme, SpokenPattern, Theme, TypingTool, VadBackend,
-    WordAlias,
+    self, get_settings, AutoSubmitKey, BlockedSwap, BuiltinMarkEdit, ChineseScript,
+    ClipboardHandling, CloseMatchMode, CustomMark, KeyboardImplementation, LLMPrompt,
+    LanguageDetectionMode, NumberFormat, OverlayPosition, OverlayStyle, PasteMethod, PatternTest,
+    RestartRemoval, ShortcutActivation, ShortcutBinding, SoundTheme, SpokenPattern, Theme,
+    TypingTool, VadBackend, WordAlias,
 };
 use crate::tray;
 
@@ -1340,6 +1342,26 @@ pub fn update_word_aliases(app: AppHandle, aliases: Vec<WordAlias>) -> Result<()
 pub fn update_dictionary_meta(app: AppHandle, meta: Vec<settings::WordMeta>) -> Result<(), String> {
     let mut settings = settings::get_settings(&app);
     settings.dictionary_meta = meta;
+    settings::write_settings(&app, settings);
+    Ok(())
+}
+
+/// The built-in spoken marks, in the order they are listed.
+#[tauri::command]
+#[specta::specta]
+pub fn get_builtin_marks() -> Vec<BuiltinMark> {
+    builtin_marks()
+}
+
+/// Replaces the edits to the built-in spoken marks.
+#[tauri::command]
+#[specta::specta]
+pub fn update_builtin_mark_edits(
+    app: AppHandle,
+    edits: Vec<BuiltinMarkEdit>,
+) -> Result<(), String> {
+    let mut settings = settings::get_settings(&app);
+    settings.builtin_mark_edits = clean_builtin_mark_edits(edits);
     settings::write_settings(&app, settings);
     Ok(())
 }

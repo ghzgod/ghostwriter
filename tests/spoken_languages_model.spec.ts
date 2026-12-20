@@ -27,7 +27,7 @@ const openMenu = async (page: Page) => {
   await expect(page.getByPlaceholder("Search languages")).toBeVisible();
 };
 
-test.describe("Languages You Speak and the current model", () => {
+test.describe("Spoken Languages and the current model", () => {
   test("a language the model can't transcribe is disabled, the rest can be added", async ({
     page,
   }) => {

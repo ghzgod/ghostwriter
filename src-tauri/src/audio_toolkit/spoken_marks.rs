@@ -5,7 +5,9 @@ use std::cmp::Reverse;
 use std::collections::HashSet;
 
 use super::text::push_restoring_capital;
-use crate::settings::{CustomMark, MarkSpacing};
+use crate::settings::{BuiltinMarkEdit, CustomMark, MarkSpacing};
+use serde::Serialize;
+use specta::Type;
 
 /// The marks a model's own guess at punctuation leaves on the word before a
 /// spoken mark. The spoken mark replaces them.
@@ -115,7 +117,7 @@ impl Rule {
 
 /// The person's rules, then the built-in ones; longer phrases first within
 /// each group, so "open quote" wins over "quote".
-fn rule_table(builtin: bool, custom: &[CustomMark]) -> Vec<Rule> {
+fn rule_table(builtin: bool, custom: &[CustomMark], edits: &[BuiltinMarkEdit]) -> Vec<Rule> {
     let longest_first = |mut rules: Vec<Rule>| {
         rules.sort_by_key(|rule| Reverse(rule.said.len()));
         rules
@@ -130,7 +132,13 @@ fn rule_table(builtin: bool, custom: &[CustomMark]) -> Vec<Rule> {
         table.extend(longest_first(
             BUILTIN_MARKS
                 .iter()
-                .filter_map(|&(said, typed, kind)| Rule::new(said, typed, kind))
+                .filter_map(|&(said, typed, kind)| {
+                    match edits.iter().find(|edit| edit.id == said) {
+                        Some(edit) if !edit.enabled => None,
+                        Some(edit) => Rule::new(&edit.said, &edit.typed, kind),
+                        None => Rule::new(said, typed, kind),
+                    }
+                })
                 .collect(),
         ));
     }
@@ -289,8 +297,13 @@ impl Writer {
 /// built-ins, which run only when `builtin` is set. A mark name stays a word
 /// after "a", "the" and the like, so "add a comma" is left alone. Returns
 /// `text` unchanged when nothing matched.
-pub fn apply_spoken_marks(text: &str, builtin: bool, custom: &[CustomMark]) -> String {
-    let speech = Speech::new(text, rule_table(builtin, custom));
+pub fn apply_spoken_marks(
+    text: &str,
+    builtin: bool,
+    custom: &[CustomMark],
+    edits: &[BuiltinMarkEdit],
+) -> String {
+    let speech = Speech::new(text, rule_table(builtin, custom, edits));
     let mut writer = Writer::default();
     let mut at = 0;
     while at < speech.words.len() {
@@ -333,12 +346,61 @@ pub fn clean_custom_marks(marks: Vec<CustomMark>) -> Vec<CustomMark> {
         .collect()
 }
 
+/// One built-in mark as the settings page lists it.
+#[derive(Clone, Debug, Type, Serialize)]
+pub struct BuiltinMark {
+    /// The default phrase, which is also the key for edits.
+    pub id: String,
+    /// The text typed by default.
+    pub typed: String,
+}
+
+/// The built-in marks in table order.
+pub fn builtin_marks() -> Vec<BuiltinMark> {
+    BUILTIN_MARKS
+        .iter()
+        .map(|&(said, typed, _)| BuiltinMark {
+            id: said.to_string(),
+            typed: typed.to_string(),
+        })
+        .collect()
+}
+
+/// The edits worth saving: known built-ins only, one per id (the first wins),
+/// phrase and text non-empty, and none that equal the default.
+pub fn clean_builtin_mark_edits(edits: Vec<BuiltinMarkEdit>) -> Vec<BuiltinMarkEdit> {
+    let mut seen = HashSet::new();
+    edits
+        .into_iter()
+        .filter_map(|edit| {
+            let (_, default_typed, _) = BUILTIN_MARKS.iter().find(|m| m.0 == edit.id)?;
+            if !seen.insert(edit.id.clone()) {
+                return None;
+            }
+            let said = edit.said.trim().to_string();
+            let typed = edit.typed.trim_matches([' ', '\t']).to_string();
+            if said.is_empty() || typed.is_empty() {
+                return None;
+            }
+            if edit.enabled && said.to_lowercase() == edit.id && typed == *default_typed {
+                return None;
+            }
+            Some(BuiltinMarkEdit {
+                id: edit.id,
+                said,
+                typed,
+                enabled: edit.enabled,
+            })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn say(text: &str) -> String {
-        apply_spoken_marks(text, true, &[])
+        apply_spoken_marks(text, true, &[], &[])
     }
 
     fn mark(said: &str, typed: &str, spacing: MarkSpacing) -> CustomMark {
@@ -445,7 +507,7 @@ mod tests {
     fn a_spaced_custom_mark_stands_as_its_own_word() {
         let custom = [mark("smiley", ":)", MarkSpacing::Spaced)];
         assert_eq!(
-            apply_spoken_marks("thanks Smiley see you", true, &custom),
+            apply_spoken_marks("thanks Smiley see you", true, &custom, &[]),
             "thanks :) see you"
         );
     }
@@ -454,7 +516,7 @@ mod tests {
     fn a_custom_mark_joins_the_word_after() {
         let custom = [mark("at sign", "@", MarkSpacing::After)];
         assert_eq!(
-            apply_spoken_marks("email at sign kit", false, &custom),
+            apply_spoken_marks("email at sign kit", false, &custom, &[]),
             "email @kit"
         );
     }
@@ -463,7 +525,7 @@ mod tests {
     fn a_custom_mark_overrides_a_built_in_phrase() {
         let custom = [mark("comma", "\u{FF0C}", MarkSpacing::Before)];
         assert_eq!(
-            apply_spoken_marks("yes comma no", true, &custom),
+            apply_spoken_marks("yes comma no", true, &custom, &[]),
             "yes\u{FF0C} no"
         );
     }
@@ -471,13 +533,16 @@ mod tests {
     #[test]
     fn custom_marks_work_without_the_built_ins() {
         let custom = [mark("coma", ",", MarkSpacing::Before)];
-        assert_eq!(apply_spoken_marks("si coma no", false, &custom), "si, no");
+        assert_eq!(
+            apply_spoken_marks("si coma no", false, &custom, &[]),
+            "si, no"
+        );
     }
 
     #[test]
     fn built_in_words_stay_when_built_ins_are_off() {
         let text = "I went home period new line ok";
-        assert_eq!(apply_spoken_marks(text, false, &[]), text);
+        assert_eq!(apply_spoken_marks(text, false, &[], &[]), text);
     }
 
     #[test]
@@ -496,5 +561,71 @@ mod tests {
                 mark("break", "\n", MarkSpacing::Before),
             ]
         );
+    }
+
+    fn edit(id: &str, said: &str, typed: &str, enabled: bool) -> BuiltinMarkEdit {
+        BuiltinMarkEdit {
+            id: id.into(),
+            said: said.into(),
+            typed: typed.into(),
+            enabled,
+        }
+    }
+
+    #[test]
+    fn an_edited_built_in_types_its_new_text() {
+        let edits = [edit("comma", "comma", ";", true)];
+        assert_eq!(
+            apply_spoken_marks("yes comma no", true, &[], &edits),
+            "yes; no"
+        );
+    }
+
+    #[test]
+    fn an_edited_built_in_is_caught_by_its_new_phrase_only() {
+        let edits = [edit("comma", "kama", ",", true)];
+        assert_eq!(
+            apply_spoken_marks("yes kama no", true, &[], &edits),
+            "yes, no"
+        );
+        assert_eq!(
+            apply_spoken_marks("yes comma no", true, &[], &edits),
+            "yes comma no"
+        );
+    }
+
+    #[test]
+    fn a_disabled_built_in_stays_words() {
+        let edits = [edit("comma", "comma", ",", false)];
+        assert_eq!(
+            apply_spoken_marks("yes comma no", true, &[], &edits),
+            "yes comma no"
+        );
+    }
+
+    #[test]
+    fn cleaning_built_in_edits_drops_defaults_and_unknown_ids() {
+        let cleaned = clean_builtin_mark_edits(vec![
+            edit("comma", "Comma", ",", true),
+            edit("nonsense", "x", "y", true),
+            edit("colon", " kolon ", " : ", true),
+            edit("colon", "other", ":", true),
+            edit("period", "", ".", true),
+            edit("semicolon", "semicolon", ";", false),
+        ]);
+        assert_eq!(
+            cleaned,
+            vec![
+                edit("colon", "kolon", ":", true),
+                edit("semicolon", "semicolon", ";", false),
+            ]
+        );
+    }
+
+    #[test]
+    fn the_built_in_list_follows_the_table() {
+        let marks = builtin_marks();
+        assert_eq!(marks.len(), BUILTIN_MARKS.len());
+        assert_eq!(marks[0].id, "comma");
     }
 }

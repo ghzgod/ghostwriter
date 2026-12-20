@@ -1415,6 +1415,10 @@
         "typedLabel": "入力する文字",
         "typedPlaceholder": ":)",
         "spacingLabel": "間隔",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "組み込みの記号は英語用です。自分で追加したものはどの言語でも使えます。"
       },
       "askTitle": "迷ったときは確認",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "これらは実験的な機能です。変更または削除される場合があります。"
-    },
-    "moreOptions": {
-      "title": "その他のオプション"
     },
     "restore": {
       "button": "初期設定に戻す…",

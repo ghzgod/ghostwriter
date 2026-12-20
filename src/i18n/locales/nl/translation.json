@@ -1415,6 +1415,10 @@
         "typedLabel": "Typ",
         "typedPlaceholder": ":)",
         "spacingLabel": "Spatiëring",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "De ingebouwde tekens zijn Engels. Je eigen tekens werken in elke taal."
       },
       "askTitle": "Vragen bij Twijfel",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Dit zijn experimenten. Ze kunnen veranderen of verdwijnen."
-    },
-    "moreOptions": {
-      "title": "Meer opties"
     },
     "restore": {
       "button": "Standaardwaarden herstellen…",

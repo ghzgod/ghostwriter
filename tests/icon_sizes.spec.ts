@@ -110,7 +110,7 @@ test("icons are one size on every settings page", async ({ page }) => {
   await page.getByRole("button", { name: "Edit Email Address" }).click();
   const words = page
     .getByRole("dialog")
-    .getByRole("textbox", { name: "Only When I Mention" });
+    .getByRole("textbox", { name: "Only When Mentioned" });
   await words.fill("email");
   await words.press("Enter");
   await scan("Dictionary / Patterns / edit dialog");

@@ -1415,6 +1415,10 @@
         "typedLabel": "Digita",
         "typedPlaceholder": ":)",
         "spacingLabel": "Spaziatura",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "I segni integrati sono in inglese. I tuoi funzionano in qualsiasi lingua."
       },
       "askTitle": "Chiedi in Caso di Dubbio",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Sono esperimenti. Possono cambiare o sparire."
-    },
-    "moreOptions": {
-      "title": "Altre opzioni"
     },
     "restore": {
       "button": "Ripristina i valori predefiniti…",

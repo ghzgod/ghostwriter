@@ -1415,6 +1415,10 @@
         "typedLabel": "اكتب",
         "typedPlaceholder": ":)",
         "spacingLabel": "التباعد",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "العلامات المدمجة بالإنجليزية. أما علاماتك فتعمل بأي لغة."
       },
       "askTitle": "اسأل عند عدم التأكد",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "هذه تجارب. قد تتغير أو تختفي."
-    },
-    "moreOptions": {
-      "title": "خيارات إضافية"
     },
     "restore": {
       "button": "استعادة الإعدادات الافتراضية…",

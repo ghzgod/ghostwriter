@@ -20,7 +20,6 @@ import { AppLanguageSelector } from "../AppLanguageSelector";
 import { ShowWhatsNewOnUpdate } from "../ShowWhatsNewOnUpdate";
 import { UpdateChecksMode } from "../UpdateChecksMode";
 import { HoldThreshold } from "../debug/HoldThreshold";
-import { MoreOptions } from "../../ui/MoreOptions";
 import { RestoreDefaults } from "../../ui/RestoreDefaults";
 
 interface GeneralSettingsProps {
@@ -88,9 +87,9 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
         <UpdateChecksMode grouped={true} />
         <ShowWhatsNewOnUpdate grouped={true} />
       </SettingsGroup>
-      <MoreOptions pageId="general">
+      <SettingsGroup>
         <HoldThreshold grouped={true} />
-      </MoreOptions>
+      </SettingsGroup>
       <RestoreDefaults />
     </SettingsPage>
   );

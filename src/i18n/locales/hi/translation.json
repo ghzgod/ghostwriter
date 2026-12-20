@@ -1415,6 +1415,10 @@
         "typedLabel": "टाइप करें",
         "typedPlaceholder": ":)",
         "spacingLabel": "दूरी",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "अंतर्निहित चिह्न अंग्रेज़ी के हैं। आपके अपने चिह्न किसी भी भाषा में काम करते हैं।"
       },
       "askTitle": "अनिश्चित होने पर पूछें",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "ये प्रयोग हैं। ये बदल सकते हैं या हट सकते हैं।"
-    },
-    "moreOptions": {
-      "title": "और विकल्प"
     },
     "restore": {
       "button": "डिफ़ॉल्ट बहाल करें…",

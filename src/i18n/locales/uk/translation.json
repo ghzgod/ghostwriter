@@ -1415,6 +1415,10 @@
         "typedLabel": "Друкувати",
         "typedPlaceholder": ":)",
         "spacingLabel": "Пробіли",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Вбудовані знаки працюють англійською. Ваші власні працюють будь-якою мовою."
       },
       "askTitle": "Питати при Сумнівах",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Це експерименти. Вони можуть змінитися або зникнути."
-    },
-    "moreOptions": {
-      "title": "Додатково"
     },
     "restore": {
       "button": "Відновити типові значення…",

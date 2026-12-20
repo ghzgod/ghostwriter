@@ -1415,6 +1415,10 @@
         "typedLabel": "Shkruaj",
         "typedPlaceholder": ":)",
         "spacingLabel": "Hapësira",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Shenjat e integruara janë në anglisht. Të tuat funksionojnë në çdo gjuhë."
       },
       "askTitle": "Fjalë të pasigurta",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Këto janë eksperimente. Mund të ndryshojnë ose të hiqen."
-    },
-    "moreOptions": {
-      "title": "Më shumë opsione"
     },
     "restore": {
       "button": "Rivendos parazgjedhjet…",

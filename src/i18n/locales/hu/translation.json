@@ -1415,6 +1415,10 @@
         "typedLabel": "Beírandó",
         "typedPlaceholder": ":)",
         "spacingLabel": "Térköz",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "A beépített jelek angolul működnek. A sajátjaid bármely nyelven."
       },
       "askTitle": "Rákérdezés Bizonytalanság Esetén",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Ezek kísérletek. Megváltozhatnak vagy megszűnhetnek."
-    },
-    "moreOptions": {
-      "title": "További beállítások"
     },
     "restore": {
       "button": "Alapértékek visszaállítása…",

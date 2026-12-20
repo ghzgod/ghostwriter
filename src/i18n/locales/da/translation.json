@@ -1415,6 +1415,10 @@
         "typedLabel": "Skriv",
         "typedPlaceholder": ":)",
         "spacingLabel": "Afstand",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "De indbyggede tegn er engelske. Dine egne virker på alle sprog."
       },
       "askTitle": "Spørg Ved Tvivl",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Det er eksperimenter. De kan ændre sig eller forsvinde."
-    },
-    "moreOptions": {
-      "title": "Flere valgmuligheder"
     },
     "restore": {
       "button": "Gendan standarder…",

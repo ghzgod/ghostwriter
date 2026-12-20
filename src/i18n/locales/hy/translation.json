@@ -1415,6 +1415,10 @@
         "typedLabel": "Տպել",
         "typedPlaceholder": ":)",
         "spacingLabel": "Հեռավորություն",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Ներկառուցված նշանները անգլերեն են։ Ձերը աշխատում են ցանկացած լեզվով։"
       },
       "askTitle": "Հարցնել անորոշության դեպքում",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Սրանք փորձարկումներ են։ Դրանք կարող են փոխվել կամ անհետանալ։"
-    },
-    "moreOptions": {
-      "title": "Լրացուցիչ ընտրանքներ"
     },
     "restore": {
       "button": "Վերականգնել լռելյայնները…",

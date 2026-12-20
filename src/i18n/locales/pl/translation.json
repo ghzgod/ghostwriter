@@ -1415,6 +1415,10 @@
         "typedLabel": "Wpisz",
         "typedPlaceholder": ":)",
         "spacingLabel": "Odstęp",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Wbudowane znaki są angielskie. Twoje własne działają w każdym języku."
       },
       "askTitle": "Pytaj w Razie Wątpliwości",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "To eksperymenty. Mogą się zmienić lub zniknąć."
-    },
-    "moreOptions": {
-      "title": "Więcej opcji"
     },
     "restore": {
       "button": "Przywróć ustawienia domyślne…",

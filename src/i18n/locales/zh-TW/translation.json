@@ -1415,6 +1415,10 @@
         "typedLabel": "輸入",
         "typedPlaceholder": ":)",
         "spacingLabel": "間距",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "內建標點僅限英語。你自己新增的適用於任何語言。"
       },
       "askTitle": "不確定時詢問",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "這些是實驗功能，可能會變更或移除。"
-    },
-    "moreOptions": {
-      "title": "更多選項"
     },
     "restore": {
       "button": "還原預設值…",

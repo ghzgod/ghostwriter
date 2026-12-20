@@ -29,10 +29,10 @@ pub use cleanup::{
 pub use dictionary::PatternPart;
 pub use dictionary::{
     clamp_unsure_answer_secs, clamp_unsure_card_limit_secs, AliasReplace, AskSensitivity,
-    BlockedSwap, CardSpot, ClockStyle, CloseMatchMode, CustomMark, DictionaryFolder, MarkSpacing,
-    NumberFormat, NumberRule, NumberStyle, PartKind, PatternPiece, PatternProblem, PatternTest,
-    PhoneStyle, RestartRemoval, SpokenPattern, SuggestedSwap, UnsureCardPosition, WordAlias,
-    WordMeta, WordOrigin, WordPriority,
+    BlockedSwap, BuiltinMarkEdit, CardSpot, ClockStyle, CloseMatchMode, CustomMark,
+    DictionaryFolder, MarkSpacing, NumberFormat, NumberRule, NumberStyle, PartKind, PatternPiece,
+    PatternProblem, PatternTest, PhoneStyle, RestartRemoval, SpokenPattern, SuggestedSwap,
+    UnsureCardPosition, WordAlias, WordMeta, WordOrigin, WordPriority,
 };
 pub use dictionary_rules::{new_conflicts, EffectiveDictionary};
 pub use engine::{

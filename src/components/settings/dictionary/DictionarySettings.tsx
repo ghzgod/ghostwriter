@@ -40,7 +40,6 @@ import { Dialog } from "../../ui/Dialog";
 import { Dropdown, type DropdownOption } from "../../ui/Dropdown";
 import { IconButton } from "../../ui/IconButton";
 import { Input } from "../../ui/Input";
-import { MoreOptions } from "../../ui/MoreOptions";
 import { RestoreDefaults } from "../../ui/RestoreDefaults";
 import { FillerWordRemoval } from "../FillerWordRemoval";
 import { RestartRemoval } from "../RestartRemoval";
@@ -2154,9 +2153,9 @@ export const DictionarySettings: React.FC = () => {
               </>
             )}
 
-            <MoreOptions pageId="dictionary">
+            <SettingsGroup>
               <WordCorrectionThreshold grouped={true} />
-            </MoreOptions>
+            </SettingsGroup>
           </>
         )}
         {section === "numbers" && <NumbersSection />}

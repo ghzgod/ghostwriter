@@ -348,6 +348,7 @@ pub(super) fn post_process_transcription_text(
             &text,
             settings.spoken_punctuation && english,
             &settings.custom_marks,
+            &settings.builtin_mark_edits,
         );
         // Words repeated from someone, in quote marks. English only, after the
         // spoken marks so the person's own quotes are already in place.

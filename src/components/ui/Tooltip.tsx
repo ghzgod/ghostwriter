@@ -143,7 +143,7 @@ export const Tooltip: React.FC<TooltipProps> = ({
               left: place?.left ?? -9999,
               visibility: place ? "visible" : "hidden",
             }}
-            className="pointer-events-none fixed z-[9999] w-max max-w-[248px] rounded-[9px] bg-plum px-[11px] py-[7px] text-start font-ui text-label leading-[17px] text-background shadow-[0_8px_24px_-10px_rgba(0,0,0,0.45)]"
+            className="pointer-events-none fixed z-[9999] w-max max-w-[248px] rounded-[9px] bg-group px-[11px] py-[7px] text-start font-ui text-label leading-[17px] text-text shadow-[0_0_0_0.5px_var(--edge),0_8px_24px_rgba(0,0,0,0.28)]"
           >
             {title && <b className="block font-semibold">{title}</b>}
             {/* Block, not inline: WebKit applies a grid's margin in an inline span only
@@ -152,8 +152,10 @@ export const Tooltip: React.FC<TooltipProps> = ({
             <span
               aria-hidden="true"
               style={{ left: place?.arrow ?? 0 }}
-              className={`absolute size-[8px] -translate-x-1/2 rotate-45 rounded-[1.5px] bg-plum ${
-                place?.below ? "-top-[3.5px]" : "-bottom-[3.5px]"
+              className={`absolute size-[8px] -translate-x-1/2 rotate-45 rounded-[1.5px] bg-group ${
+                place?.below
+                  ? "-top-[3.5px] shadow-[-0.5px_-0.5px_0_0_var(--edge)]"
+                  : "-bottom-[3.5px] shadow-[0.5px_0.5px_0_0_var(--edge)]"
               }`}
             />
           </div>,

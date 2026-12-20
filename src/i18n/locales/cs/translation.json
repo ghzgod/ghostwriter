@@ -1415,6 +1415,10 @@
         "typedLabel": "Napsat",
         "typedPlaceholder": ":)",
         "spacingLabel": "Mezery",
+        "edit": "Edit…",
+        "editTitle": "Edit Spoken Punctuation",
+        "save": "Save",
+        "restore": "Restore {{said}}",
         "note": "Vestavěné znaky jsou anglické. Vaše vlastní fungují v libovolném jazyce."
       },
       "askTitle": "Ptát se při Nejistotě",
@@ -1491,9 +1495,6 @@
     },
     "beta": {
       "intro": "Jde o experimenty. Mohou se změnit nebo zmizet."
-    },
-    "moreOptions": {
-      "title": "Další možnosti"
     },
     "restore": {
       "button": "Obnovit výchozí hodnoty…",

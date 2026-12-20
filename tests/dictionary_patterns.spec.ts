@@ -74,11 +74,11 @@ test.describe("Dictionary patterns", () => {
     expect(box && viewport && box.y + box.height <= viewport.height).toBe(true);
   });
 
-  test("Only When I Mention takes words as chips", async ({ page }) => {
+  test("Only When Mentioned takes words as chips", async ({ page }) => {
     await openPatterns(page, { spoken_patterns: [email] });
     await page.getByRole("button", { name: "Edit Email Address" }).click();
     const dialog = page.getByRole("dialog");
-    const words = dialog.getByRole("textbox", { name: "Only When I Mention" });
+    const words = dialog.getByRole("textbox", { name: "Only When Mentioned" });
     // A chip field is as tall as a text field, empty or holding a row of chips.
     const fieldHeight = async () =>
       (await words.locator("..").boundingBox())!.height;
