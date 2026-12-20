@@ -4,7 +4,9 @@ import {
   ChevronRight,
   KeyRound,
   LayoutList,
+  Languages,
   Link2,
+  MemoryStick,
   Plus,
   Search,
 } from "lucide-react";
@@ -79,14 +81,15 @@ const AllModelsRow: React.FC<{
     <button
       type="button"
       onClick={onOpen}
-      className={`flex min-h-11 w-full cursor-pointer items-center gap-2 px-4 py-2 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${className}`}
+      data-row-size="2"
+      className={`row-2 flex w-full cursor-pointer items-center gap-2 px-4 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${className}`}
     >
       <Lead icon={LayoutList} />
       <span className="min-w-0 flex-1">
-        <span className="block">
+        <span className="block truncate">
           {t("settings.models.allCount", { count: total })}
         </span>
-        <span className="block text-xs text-text2">
+        <span className="block truncate text-xs text-text2">
           {t("settings.models.allCaption")}
         </span>
       </span>
@@ -108,15 +111,16 @@ const AddFromHfRow: React.FC<{ onOpen: () => void; className?: string }> = ({
     <button
       type="button"
       onClick={onOpen}
-      className={`flex min-h-11 w-full cursor-pointer items-center gap-2 px-4 py-2 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${className}`}
+      data-row-size="1"
+      className={`row-1 flex w-full cursor-pointer items-center gap-2 px-4 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${className}`}
     >
       <Lead icon={Link2} />
-      <span className="min-w-0 flex-1">{t("hfLink.addAction")}</span>
+      <span className="min-w-0 flex-1 truncate">{t("hfLink.addAction")}</span>
     </button>
   );
 };
 
-/** The Scores for option that opens the language search instead of choosing. */
+/** The Language menu option that opens the language search instead of choosing. */
 const ADD_LANGUAGE = "__add__";
 
 /** The Models page: what's on this computer, three picks, then everything. */
@@ -199,69 +203,76 @@ export const ModelsSettings: React.FC = () => {
   const scoreLabel = (code: string) => (
     <span className="flex items-center">
       <LanguageFlag code={benchmarkFlagCode(code)} />
-      {benchmarkLabel(languageName(code, i18n.language), code, i18n.language)}
+      {benchmarkLabel(
+        languageName(code.split(/[-_]/)[0], i18n.language),
+        code,
+        i18n.language,
+      )}
     </span>
   );
-  // A scope for the whole page, so it heads the content as a row, the way
-  // System Settings puts a page's scope popup above what it changes. It is a
-  // menu even with one language, so the user can add a language from it.
-  const scoreRow = (
-    <SettingContainer
-      title={t("settings.models.scoresFor")}
-      description={t("settings.models.scoresForDescription")}
-      control="free"
-    >
-      <div
-        ref={scoreRef}
-        onBlur={(e) => {
-          const to = e.relatedTarget as Node | null;
-          if (
-            scoreRef.current?.contains(to) ||
-            addMenuRef.current?.contains(to)
-          )
-            return;
-          closeAdd();
-        }}
-        onKeyDown={(e) => {
-          if (e.key !== "Escape" || !addOpen) return;
-          e.preventDefault();
-          e.stopPropagation();
-          closeAdd();
-          scoreRef.current?.querySelector("button")?.focus();
-        }}
+  // The language the scores on this page come from. It is a menu even with
+  // one language, so a language can be added from it.
+  const scoreGroup = (
+    <SettingsGroup title={t("settings.models.scoresTitle")}>
+      <SettingContainer
+        title={t("settings.models.scoreLanguage")}
+        description={t("settings.models.scoresForDescription")}
+        grouped
+        control="free"
+        lead={<Lead icon={Languages} />}
       >
-        <Dropdown
-          options={[
-            ...spokenList.map((l) => ({ value: l, label: scoreLabel(l) })),
-            {
-              value: ADD_LANGUAGE,
-              separatorBefore: true,
-              label: (
-                <span className="flex items-center gap-2">
-                  <Plus className="size-4 text-text2" aria-hidden="true" />
-                  {t("settings.models.addScoreLanguage")}
-                </span>
-              ),
-            },
-          ]}
-          selectedValue={scoreLang}
-          onSelect={(v) => {
-            if (v !== ADD_LANGUAGE) return setChosen(v);
-            setPinned(spokenList);
-            setAddOpen(true);
+        <div
+          ref={scoreRef}
+          onBlur={(e) => {
+            const to = e.relatedTarget as Node | null;
+            if (
+              scoreRef.current?.contains(to) ||
+              addMenuRef.current?.contains(to)
+            )
+              return;
+            closeAdd();
           }}
-          triggerLabel={scoreLabel(scoreLang)}
-        />
-        {addOpen && (
-          <LanguageMenu
-            picker={picker}
-            pinned={pinned}
-            highlightFirst={false}
-            menuRef={addMenuRef}
+          onKeyDown={(e) => {
+            if (e.key !== "Escape" || !addOpen) return;
+            e.preventDefault();
+            e.stopPropagation();
+            closeAdd();
+            scoreRef.current?.querySelector("button")?.focus();
+          }}
+        >
+          <Dropdown
+            options={[
+              ...spokenList.map((l) => ({ value: l, label: scoreLabel(l) })),
+              {
+                value: ADD_LANGUAGE,
+                separatorBefore: true,
+                label: (
+                  <span className="flex items-center gap-2">
+                    <Plus className="size-4 text-text2" aria-hidden="true" />
+                    {t("settings.models.addScoreLanguage")}
+                  </span>
+                ),
+              },
+            ]}
+            selectedValue={scoreLang}
+            onSelect={(v) => {
+              if (v !== ADD_LANGUAGE) return setChosen(v);
+              setPinned(spokenList);
+              setAddOpen(true);
+            }}
+            triggerLabel={scoreLabel(scoreLang)}
           />
-        )}
-      </div>
-    </SettingContainer>
+          {addOpen && (
+            <LanguageMenu
+              picker={picker}
+              pinned={pinned}
+              highlightFirst={false}
+              menuRef={addMenuRef}
+            />
+          )}
+        </div>
+      </SettingContainer>
+    </SettingsGroup>
   );
 
   /* ---------------- all models ---------------- */
@@ -278,7 +289,7 @@ export const ModelsSettings: React.FC = () => {
           onClick: () => setView("overview"),
         }}
       >
-        {scoreRow}
+        {scoreGroup}
         <div className="flex flex-wrap items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search
@@ -377,7 +388,7 @@ export const ModelsSettings: React.FC = () => {
   return (
     <SettingsPage title={t("settings.models.title")}>
       <RetiredModelsNotice />
-      {scoreRow}
+      {scoreGroup}
       <section>
         <SectionHead
           title={t("settings.models.onThisComputer")}
@@ -427,7 +438,7 @@ export const ModelsSettings: React.FC = () => {
         </section>
       )}
       {picks.length === 0 && (
-        <SettingsGroup>
+        <SettingsGroup title={t("settings.models.allModels")}>
           <AllModelsRow
             total={total}
             onOpen={() => setView("all")}
@@ -442,8 +453,11 @@ export const ModelsSettings: React.FC = () => {
       <SettingsGroup title={t("settings.models.huggingFace")}>
         <HfTokenField hf={hf} variant="row" lead={<Lead icon={KeyRound} />} />
       </SettingsGroup>
-      <SettingsGroup>
-        <ModelUnloadTimeoutSetting grouped={true} />
+      <SettingsGroup title={t("settings.models.memoryTitle")}>
+        <ModelUnloadTimeoutSetting
+          grouped={true}
+          lead={<Lead icon={MemoryStick} />}
+        />
       </SettingsGroup>
       <RestoreDefaults />
       {hfDialog}

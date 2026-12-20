@@ -26,7 +26,8 @@ const VersionRow: React.FC<VersionRowProps> = ({ note, installed, last }) => {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen(!open)}
-        className={`flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-2 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${
+        data-row-size="1"
+        className={`row-1 flex w-full cursor-pointer items-center gap-3 px-4 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${
           open && !last
             ? "rounded-none"
             : open
@@ -36,7 +37,7 @@ const VersionRow: React.FC<VersionRowProps> = ({ note, installed, last }) => {
                 : ""
         }`}
       >
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 truncate">
           <span className="tabular-nums">{note.version}</span>
           {installed && (
             <span className="ms-2 text-xs text-text2">

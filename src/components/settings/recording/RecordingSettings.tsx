@@ -31,8 +31,6 @@ export const RecordingSettings: React.FC = () => {
         <VoiceActivityDetection grouped={true} />
         <SilenceSettings grouped={true} />
         <LongFormChunking grouped={true} />
-      </SettingsGroup>
-      <SettingsGroup>
         <RecordingBuffer grouped={true} />
       </SettingsGroup>
       <RestoreDefaults />

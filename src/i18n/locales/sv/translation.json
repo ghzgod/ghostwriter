@@ -454,7 +454,7 @@
         "untested": "Ej testade"
       },
       "untestedNote": "Inte testade med Ghostwriter. De kan vara långsammare eller göra fler fel.",
-      "listNote": "Poängen är av 10, från testinspelningar på språket under Poäng för. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
+      "listNote": "Poängen är av 10, från testinspelningar på språket under Modellpoäng. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
       "untestedHidden_one": "{{count}} modell till är inte anpassad för diktering. Sök för att hitta den.",
       "untestedHidden_other": "{{count}} modeller till är inte anpassade för diktering. Sök för att hitta en.",
       "emptyYours": "Inga modeller nedladdade än.",
@@ -486,7 +486,8 @@
       "notRated": "Inte betygsatt",
       "deleteAction": "Ta bort",
       "moreActions": "Fler åtgärder för {{name}}",
-      "scoresFor": "Poäng för",
+      "scoresTitle": "Modellpoäng",
+      "scoreLanguage": "Språk",
       "scoresForDescription": "Noggrannhet och hastighet kommer från testinspelningar gjorda i den här regionen, så andra accenter kan få andra poäng.",
       "addScoreLanguage": "Lägg till språk",
       "onThisComputer": "På den här datorn",
@@ -503,7 +504,8 @@
         "live": "Liveord medan tal pågår",
         "languages": "{{n}} språk"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Minne"
     },
     "languages": {
       "title": "Språk"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Använd Korrektur",
         "description": "Tar bort utfyllnadsord, tillämpar rättelser som ”fredag, nej, måndag” och rättar skiljetecken och siffror"
@@ -819,6 +822,7 @@
         "battery": "Bara på batteri"
       },
       "test": {
+        "title": "Verifiering",
         "label": "Testa Korrektur",
         "description": "Kör Korrektur på texten nedan med de här inställningarna",
         "run": "Testa",
@@ -1158,6 +1162,8 @@
         "title": "Hittat ett problem?",
         "description": "Öppnar ett förifyllt ärende på GitHub"
       },
+      "updatesTitle": "Uppdateringar",
+      "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Programuppdatering",
         "available": "Version {{version}} är tillgänglig",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Som Karlsson",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nytt Ord",
       "yourWords": "Egna ord",
       "filter": "Filter words",
       "newFolder": "Ny mapp",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "De inbyggda tecknen är engelska. Dina egna fungerar på alla språk."
       },
-      "askTitle": "Fråga Vid Osäkerhet",
+      "askTitle": "Ordbekräftelse",
       "askToggle": "Fråga Vid Osäkerhet",
       "askToggleHint": "När Ghostwriter är osäker på ett ord och en andra kontroll håller med, hålls inklistringen tillbaka och en fråga ställs. Varje svar lär programmet, och när ett ord är känt slutar frågorna.",
       "askHowOften": "Hur Ofta",
@@ -1431,7 +1438,7 @@
       "askMore": "Mer",
       "askAnswerTime": "Svarstid",
       "askAnswerTimeHint": "Hur länge kortet väntar på ett svar innan det som hördes behålls",
-      "askCardPosition": "Kortets plats",
+      "askCardPosition": "Bekräftelsekort",
       "askCardPositionHint": "Dra kortet för att flytta det. Det stannar där det släpps.",
       "askPositionMiddle": "Centrerad",
       "askPositionPill": "Bredvid Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Experimentella Funktioner",
       "intro": "Det här är experiment. De kan ändras eller försvinna."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Avbryt",
       "confirm": "Återställ standardvärden",
       "resetRow": "Återställ till standard"
+    },
+    "typing": {
+      "entryTitle": "Textinmatning",
+      "timingTitle": "Tidpunkt för Inklistring"
     }
   },
   "footer": {

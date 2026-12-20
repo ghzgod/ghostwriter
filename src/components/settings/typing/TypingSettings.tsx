@@ -16,14 +16,14 @@ export const TypingSettings: React.FC = () => {
 
   return (
     <SettingsPage title={t("sidebar.typing")}>
-      <SettingsGroup>
+      <SettingsGroup title={t("settings.typing.entryTitle")}>
         <PasteMethodSetting grouped={true} />
         <TypingToolSetting grouped={true} />
         <AutoSubmit grouped={true} />
         <ClipboardHandlingSetting grouped={true} />
         <AppendTrailingSpace grouped={true} />
       </SettingsGroup>
-      <SettingsGroup>
+      <SettingsGroup title={t("settings.typing.timingTitle")}>
         <PasteDelay grouped={true} />
         <PasteDelay
           grouped={true}

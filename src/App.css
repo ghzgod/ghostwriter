@@ -325,6 +325,19 @@ body {
   padding-inline: 24px;
   padding-inline-end: calc(24px + var(--scrollbar-w, 0px));
 }
+/* Every settings row uses one of these sizes (data-row-size 1, 2 or free) and
+   tests/row_sizes.spec.ts enforces it in CI. row-1 is one line of text, row-2
+   a title plus one subtitle line. Rows truncate instead of wrapping. */
+@layer components {
+  .row-1 {
+    height: 44px;
+    min-height: 44px;
+  }
+  .row-2 {
+    height: 52px;
+    min-height: 52px;
+  }
+}
 /* Body copy: no single-word last lines. */
 @layer base {
   p {

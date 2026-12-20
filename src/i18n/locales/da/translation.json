@@ -454,7 +454,7 @@
         "untested": "Ikke testet"
       },
       "untestedNote": "Ikke testet med Ghostwriter. De kan være langsommere eller lave flere fejl.",
-      "listNote": "Score er ud af 10, fra testoptagelser på det sprog, der står under „Score for“. Grøn er 8 eller mere, orange 4 til 7,9, rød under 4.",
+      "listNote": "Score er ud af 10, fra testoptagelser på det sprog, der står under „Modelscores“. Grøn er 8 eller mere, orange 4 til 7,9, rød under 4.",
       "untestedHidden_one": "{{count}} model mere er ikke tilpasset diktering. Søg for at finde den.",
       "untestedHidden_other": "{{count}} modeller mere er ikke tilpasset diktering. Søg for at finde dem.",
       "emptyYours": "Ingen modeller hentet endnu.",
@@ -486,7 +486,8 @@
       "notRated": "Ikke vurderet",
       "deleteAction": "Slet",
       "moreActions": "Flere handlinger for {{name}}",
-      "scoresFor": "Score for",
+      "scoresTitle": "Modelscores",
+      "scoreLanguage": "Sprog",
       "scoresForDescription": "Nøjagtighed og hastighed stammer fra testoptagelser fra denne region, så andre accenter kan score anderledes.",
       "addScoreLanguage": "Tilføj sprog",
       "onThisComputer": "På denne computer",
@@ -503,7 +504,8 @@
         "live": "Ord live under tale",
         "languages": "{{n}} sprog"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Hukommelse"
     },
     "languages": {
       "title": "Sprog"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Brug Korrektur",
         "description": "Fjerner fyldord, anvender rettelser som “fredag, nej, mandag” og retter tegnsætning og tal"
@@ -819,6 +822,7 @@
         "battery": "Kun på batteri"
       },
       "test": {
+        "title": "Verifikation",
         "label": "Test Korrektur",
         "description": "Kører Korrektur på teksten nedenfor med disse indstillinger",
         "run": "Test",
@@ -1158,6 +1162,8 @@
         "title": "Har du fundet et problem?",
         "description": "Åbner en udfyldt sag på GitHub"
       },
+      "updatesTitle": "Opdateringer",
+      "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Softwareopdatering",
         "available": "Version {{version}} er tilgængelig",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Som Kristian",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nyt Ord",
       "yourWords": "Egne ord",
       "filter": "Filter words",
       "newFolder": "Ny mappe",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "De indbyggede tegn er engelske. Dine egne virker på alle sprog."
       },
-      "askTitle": "Spørg Ved Tvivl",
+      "askTitle": "Bekræftelse af Ord",
       "askToggle": "Spørg Ved Tvivl",
       "askToggleHint": "Når Ghostwriter er i tvivl om et ord, og en anden kontrol er enig, holdes indsættelsen tilbage, og der spørges. Hvert svar lærer det noget, og når det kender et ord, holder det op med at spørge.",
       "askHowOften": "Hvor Ofte",
@@ -1431,7 +1438,7 @@
       "askMore": "Mere",
       "askAnswerTime": "Svartid",
       "askAnswerTimeHint": "Hvor længe kortet venter på svar, før det beholder det hørte",
-      "askCardPosition": "Kortets placering",
+      "askCardPosition": "Bekræftelseskort",
       "askCardPositionHint": "Kortet flyttes ved at trække i det. Det bliver, hvor det slippes.",
       "askPositionMiddle": "Midtstillet",
       "askPositionPill": "Ved siden af Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Eksperimentelle Funktioner",
       "intro": "Det er eksperimenter. De kan ændre sig eller forsvinde."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Annuller",
       "confirm": "Gendan standarder",
       "resetRow": "Nulstil til standard"
+    },
+    "typing": {
+      "entryTitle": "Tekstindtastning",
+      "timingTitle": "Timing af Indsættelse"
     }
   },
   "footer": {

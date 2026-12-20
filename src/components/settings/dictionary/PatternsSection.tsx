@@ -604,14 +604,18 @@ export const PatternsSection: React.FC = () => {
     <>
       <SettingsGroup title={t(`${P}.title`)}>
         {patterns.length === 0 && (
-          <div className="flex min-h-11 items-center px-4 py-3 text-text2">
+          <div
+            data-row-size="1"
+            className="row-1 flex items-center px-4 text-text2"
+          >
             {t(`${P}.empty`)}
           </div>
         )}
         {patterns.map((pattern, index) => (
           <div
             key={nameKey(pattern.name)}
-            className="flex min-h-11 items-center gap-3 px-4 py-2 hover:bg-hover"
+            data-row-size="2"
+            className="row-2 flex items-center gap-3 px-4 hover:bg-hover"
           >
             <button
               type="button"
@@ -647,7 +651,7 @@ export const PatternsSection: React.FC = () => {
             </button>
           </div>
         ))}
-        <div className="flex min-h-11 items-center gap-2 px-4 py-2">
+        <div data-row-size="1" className="row-1 flex items-center gap-2 px-4">
           <Button
             variant="secondary"
             onClick={() => {

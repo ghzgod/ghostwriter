@@ -544,7 +544,7 @@ test.describe("Proofreading power row", () => {
   });
 });
 
-test.describe("Models: Scores for", () => {
+test.describe("Models: score language", () => {
   test("adds a language from the dropdown and scores for it", async ({
     page,
   }) => {
@@ -559,9 +559,11 @@ test.describe("Models: Scores for", () => {
     ).toBeVisible();
     await page.getByRole("button", { name: "Add Language" }).click();
 
+    // Typed key by key, as a person does: the list filtering under the
+    // field is the typing's own result, which a bare fill() doesn't signal.
     await page
       .getByRole("textbox", { name: "Search languages" })
-      .fill("Spanish");
+      .pressSequentially("Spanish");
     await page
       .getByRole("button", { name: /Spanish/ })
       .first()
@@ -632,7 +634,7 @@ test.describe("Dictionary: Ask when unsure", () => {
   }) => {
     await openDictionary(page);
     await expect(page.getByText("Answer Time")).toBeVisible();
-    await expect(page.getByText("Card Position")).toHaveCount(0);
+    await expect(page.getByText("Confirmation Card")).toHaveCount(0);
     await expect(page.getByText("Card Load Limit")).toBeVisible();
     await expect(page.getByRole("button", { name: /30 s/ })).toBeEnabled();
     await expect(page.getByRole("button", { name: /2 s/ })).toBeEnabled();
@@ -886,7 +888,7 @@ test.describe("Dictionary: Ask when unsure", () => {
         .click();
       await page
         .getByText("smiley", { exact: true })
-        .locator("xpath=ancestor::div[contains(@class,'min-h-11')][1]")
+        .locator("xpath=ancestor::div[@data-row-size][1]")
         .getByRole("button", { name: "Edit…" })
         .click();
       await page.getByPlaceholder(":)").fill(":D");

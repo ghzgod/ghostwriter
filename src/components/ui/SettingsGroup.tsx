@@ -7,6 +7,7 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft } from "lucide-react";
+import { InfoTooltip } from "./InfoTooltip";
 import { PageRegistryProvider } from "./settingsReset";
 
 /**
@@ -51,7 +52,8 @@ const useGroupWidths = (): GroupWidths => {
 };
 
 interface SettingsGroupProps {
-  title?: string;
+  /** Every group is titled, so each page reads page title, then section titles. */
+  title: string;
   description?: string;
   /** Trailing content on the title row, e.g. column headings. */
   actions?: React.ReactNode;
@@ -83,24 +85,22 @@ export const SettingsGroup: React.FC<SettingsGroupProps> = ({
   const groupWidths = useGroupWidths();
   return (
     <section>
-      {title && header ? (
+      {header ? (
         <div className="mb-2 flex h-5 items-start gap-2 ps-4 pe-4">
           {header}
         </div>
-      ) : title && actions ? (
+      ) : actions ? (
         <div className="mb-2 flex h-5 items-start gap-2 ps-4 pe-4">
-          <h2 className="min-w-0 flex-1 text-sm leading-5 font-semibold text-text">
+          <h2 className="flex-1 text-sm leading-5 font-semibold whitespace-nowrap text-text">
             {title}
           </h2>
           {/* Centred on the 20px row, so a taller button overhangs both sides and the row stays a plain heading's height. */}
           <div className="self-center">{actions}</div>
         </div>
       ) : (
-        title && (
-          <h2 className="mb-2 ms-4 text-sm leading-5 font-semibold text-text">
-            {title}
-          </h2>
-        )
+        <h2 className="mb-2 ms-4 text-sm leading-5 font-semibold text-text">
+          {title}
+        </h2>
       )}
       {description && (
         <p className="-mt-1 mb-2 ms-4 text-xs text-text2">{description}</p>
@@ -126,6 +126,8 @@ export const SettingsPage: React.FC<{
   title: React.ReactNode;
   /** Across from the title: a button or select. */
   aside?: React.ReactNode;
+  /** What the page is, behind an info button beside the title. */
+  info?: string;
   /** The title is for assistive tech only (About draws its own header). */
   hideTitle?: boolean;
   /**
@@ -134,11 +136,11 @@ export const SettingsPage: React.FC<{
    */
   back?: { label: string; onClick: () => void };
   children: React.ReactNode;
-}> = ({ title, aside, hideTitle = false, back, children }) => {
+}> = ({ title, aside, info, hideTitle = false, back, children }) => {
   const toolbar = useContext(ToolbarSlotContext);
   const header = (
     <>
-      <div className="relative min-w-0">
+      <div className="relative flex min-w-0 items-center gap-1.5">
         {back && (
           // Outside the h1: on macOS the title ignores the pointer so the
           // window drags through it, and a button inside would too.
@@ -161,6 +163,7 @@ export const SettingsPage: React.FC<{
         >
           {title}
         </h1>
+        {info && <InfoTooltip text={info} placement="below" />}
       </div>
       {aside}
     </>
@@ -174,14 +177,10 @@ export const SettingsPage: React.FC<{
           ) : (
             createPortal(header, toolbar)
           )
+        ) : hideTitle ? (
+          <h1 className="sr-only">{title}</h1>
         ) : (
-          <div
-            className={
-              hideTitle
-                ? "sr-only"
-                : "mb-5 flex min-h-7 items-center justify-between"
-            }
-          >
+          <div className="mb-5 flex min-h-7 items-center justify-between">
             {header}
           </div>
         )}

@@ -36,14 +36,17 @@ export const CleanupModels: React.FC = () => {
         <button
           type="button"
           onClick={() => setHfOpen(true)}
-          className="flex min-h-11 w-full cursor-pointer items-center gap-2 px-4 py-2 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
+          data-row-size="1"
+          className="row-1 flex w-full cursor-pointer items-center gap-2 px-4 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
         >
           <Link2
             className="size-4 flex-none text-text2"
             strokeWidth={1.75}
             aria-hidden="true"
           />
-          <span className="min-w-0 flex-1">{t("hfLink.addAction")}</span>
+          <span className="min-w-0 flex-1 truncate">
+            {t("hfLink.addAction")}
+          </span>
         </button>
       </SettingsGroup>
       <AddFromHuggingFace

@@ -454,7 +454,7 @@
         "untested": "Belum diuji"
       },
       "untestedNote": "Belum diuji dengan Ghostwriter. Mungkin lebih lambat atau lebih banyak salah.",
-      "listNote": "Skor dari 10, dari rekaman uji dalam bahasa di bawah Skor untuk. Hijau 8 atau lebih, oranye 4 sampai 7,9, merah di bawah 4.",
+      "listNote": "Skor dari 10, dari rekaman uji dalam bahasa di bawah Skor Model. Hijau 8 atau lebih, oranye 4 sampai 7,9, merah di bawah 4.",
       "untestedHidden_one": "{{count}} model lagi tidak disetel untuk dikte. Cari untuk menemukannya.",
       "untestedHidden_other": "{{count}} model lagi tidak disetel untuk dikte. Cari untuk menemukannya.",
       "emptyYours": "Belum ada model yang diunduh.",
@@ -486,7 +486,8 @@
       "notRated": "Belum Dinilai",
       "deleteAction": "Hapus",
       "moreActions": "Tindakan lain untuk {{name}}",
-      "scoresFor": "Skor untuk",
+      "scoresTitle": "Skor Model",
+      "scoreLanguage": "Bahasa",
       "scoresForDescription": "Akurasi dan kecepatan berasal dari rekaman uji yang dibuat di wilayah ini, jadi aksen lain bisa mendapat skor berbeda.",
       "addScoreLanguage": "Tambah Bahasa",
       "onThisComputer": "Di komputer ini",
@@ -503,7 +504,8 @@
         "live": "Kata langsung saat berbicara",
         "languages": "{{n}} bahasa"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Memori"
     },
     "languages": {
       "title": "Bahasa"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Mesin",
       "enable": {
         "label": "Gunakan Pemeriksaan teks",
         "description": "Membuang kata pengisi, menerapkan koreksi seperti “Jumat, eh, Senin”, dan memperbaiki tanda baca serta angka"
@@ -819,6 +822,7 @@
         "battery": "Hanya saat memakai baterai"
       },
       "test": {
+        "title": "Verifikasi",
         "label": "Uji Pemeriksaan teks",
         "description": "Menjalankan Pemeriksaan teks pada teks di bawah dengan pengaturan ini",
         "run": "Uji",
@@ -1158,6 +1162,8 @@
         "title": "Menemukan masalah?",
         "description": "Membuka isu yang sudah terisi di GitHub"
       },
+      "updatesTitle": "Pembaruan",
+      "supportTitle": "Dukungan",
       "softwareUpdate": {
         "title": "Pembaruan Perangkat Lunak",
         "available": "Versi {{version}} tersedia",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Seperti Muhammad",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Kata Baru",
       "yourWords": "Kata Kustom",
       "filter": "Filter words",
       "newFolder": "Folder Baru",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Tanda bawaan berbahasa Inggris. Tanda buatan Anda berfungsi di bahasa apa pun."
       },
-      "askTitle": "Tanya Saat Ragu",
+      "askTitle": "Konfirmasi Kata",
       "askToggle": "Tanya Saat Ragu",
       "askToggleHint": "Jika Ghostwriter tidak yakin tentang suatu kata dan pemeriksaan kedua setuju, penempelan ditahan dan konfirmasi diminta. Setiap jawaban melatihnya, dan setelah mengenal suatu kata, ia berhenti bertanya.",
       "askHowOften": "Seberapa Sering",
@@ -1431,7 +1438,7 @@
       "askMore": "Lebih Sering",
       "askAnswerTime": "Waktu Menjawab",
       "askAnswerTimeHint": "Berapa lama kartu menunggu jawaban sebelum mempertahankan yang terdengar",
-      "askCardPosition": "Posisi Kartu",
+      "askCardPosition": "Kartu konfirmasi",
       "askCardPositionHint": "Seret kartu untuk memindahkannya. Kartu tetap di tempat ia dilepas.",
       "askPositionMiddle": "Di tengah",
       "askPositionPill": "Di samping Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Fitur Eksperimental",
       "intro": "Ini adalah eksperimen. Bisa berubah atau dihapus."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Batal",
       "confirm": "Pulihkan Default",
       "resetRow": "Setel Ulang ke Default"
+    },
+    "typing": {
+      "entryTitle": "Entri Teks",
+      "timingTitle": "Waktu Penempelan"
     }
   },
   "footer": {

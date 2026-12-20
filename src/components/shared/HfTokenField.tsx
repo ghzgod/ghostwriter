@@ -211,12 +211,13 @@ export const HfTokenField: React.FC<HfTokenFieldProps> = ({
   if (row)
     return (
       <div
-        className={`group/row flex min-h-11 items-center gap-3 px-4 py-2 ${className}`}
+        data-row-size={hf.status === "ok" || hf.status === "error" ? "2" : "1"}
+        className={`group/row flex ${hf.status === "ok" || hf.status === "error" ? "row-2" : "row-1"} items-center gap-3 px-4 ${className}`}
       >
         {lead}
         <div className={`min-w-0 flex-1 ${lead ? "-ms-1" : ""}`}>
           <div className="flex min-w-0 items-center gap-1.5">
-            <h3 className="min-w-0 text-sm font-normal">
+            <h3 className="min-w-0 truncate text-sm font-normal">
               {t("hfToken.rowLabel")}
             </h3>
             <span className="inline-flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
@@ -224,7 +225,7 @@ export const HfTokenField: React.FC<HfTokenFieldProps> = ({
             </span>
           </div>
           {(hf.status === "ok" || hf.status === "error") && (
-            <div className="mt-0.5 text-xs">{status}</div>
+            <div className="mt-0.5 truncate text-xs">{status}</div>
           )}
         </div>
         {field}

@@ -454,7 +454,7 @@
         "untested": "Nem tesztelt"
       },
       "untestedNote": "Nem teszteltük őket a Ghostwriterrel. Lassabbak lehetnek, vagy több hibát véthetnek.",
-      "listNote": "A pontszámok 10-ből értendők, a „Pontszámok ehhez” alatt kiválasztott nyelven készült tesztfelvételekből. Zöld: 8 vagy több, narancs: 4 és 7,9 között, piros: 4 alatt.",
+      "listNote": "A pontszámok 10-ből értendők, a „Modellek Pontszámai” alatt kiválasztott nyelven készült tesztfelvételekből. Zöld: 8 vagy több, narancs: 4 és 7,9 között, piros: 4 alatt.",
       "untestedHidden_one": "Még {{count}} modell nincs diktálásra hangolva. Kereséssel megtalálod.",
       "untestedHidden_other": "Még {{count}} modell nincs diktálásra hangolva. Kereséssel megtalálod őket.",
       "emptyYours": "Még nincs letöltött modell.",
@@ -486,7 +486,8 @@
       "notRated": "Nem értékelt",
       "deleteAction": "Törlés",
       "moreActions": "További műveletek: {{name}}",
-      "scoresFor": "Pontszámok ehhez",
+      "scoresTitle": "Modellek Pontszámai",
+      "scoreLanguage": "Nyelv",
       "scoresForDescription": "A pontosság és a sebesség az ebben a régióban készült tesztfelvételekből származik, ezért más akcentusoknál eltérhetnek a pontszámok.",
       "addScoreLanguage": "Nyelv hozzáadása",
       "onThisComputer": "Ezen a számítógépen",
@@ -503,7 +504,8 @@
         "live": "Élő szavak beszéd közben",
         "languages": "{{n}} nyelv"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Memória"
     },
     "languages": {
       "title": "Nyelvek"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Lektorálás használata",
         "description": "Eltávolítja a töltelékszavakat, alkalmazza a javításokat, például „péntek, nem, hétfő”, és helyesbíti az írásjeleket és a számokat"
@@ -819,6 +822,7 @@
         "battery": "Csak akkumulátoron"
       },
       "test": {
+        "title": "Ellenőrzés",
         "label": "Lektorálás tesztelése",
         "description": "Lefuttatja a Lektoráláset a lenti szövegen ezekkel a beállításokkal",
         "run": "Teszt",
@@ -1158,6 +1162,8 @@
         "title": "Hibát találtál?",
         "description": "Előre kitöltött hibajegyet nyit meg a GitHubon"
       },
+      "updatesTitle": "Frissítések",
+      "supportTitle": "Támogatás",
       "softwareUpdate": {
         "title": "Szoftverfrissítés",
         "available": "A(z) {{version}} verzió elérhető",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Mint Horváth",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Új Szó",
       "yourWords": "Egyéni szavak",
       "filter": "Filter words",
       "newFolder": "Új mappa",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "A beépített jelek angolul működnek. A sajátjaid bármely nyelven."
       },
-      "askTitle": "Rákérdezés Bizonytalanság Esetén",
+      "askTitle": "Szavak Megerősítése",
       "askToggle": "Rákérdezés Bizonytalanság Esetén",
       "askToggleHint": "Ha a Ghostwriter bizonytalan egy szóban, és egy második ellenőrzés egyetért, visszatartja a beillesztést és rákérdez. Minden válasz tanítja, és ha egy szót már ismer, nem kérdez többet.",
       "askHowOften": "Milyen Gyakran",
@@ -1431,7 +1438,7 @@
       "askMore": "Több",
       "askAnswerTime": "Válaszidő",
       "askAnswerTimeHint": "Meddig vár a kártya válaszra, mielőtt megtartja a hallottat",
-      "askCardPosition": "Kártya helye",
+      "askCardPosition": "Megerősítő kártya",
       "askCardPositionHint": "A kártya húzással mozgatható. Ott marad, ahová elengedik.",
       "askPositionMiddle": "Középen",
       "askPositionPill": "A Ghost Bar mellett",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Kísérleti Funkciók",
       "intro": "Ezek kísérletek. Megváltozhatnak vagy megszűnhetnek."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Mégse",
       "confirm": "Alapértékek visszaállítása",
       "resetRow": "Visszaállítás alapértékre"
+    },
+    "typing": {
+      "entryTitle": "Szövegbevitel",
+      "timingTitle": "Beillesztés Időzítése"
     }
   },
   "footer": {

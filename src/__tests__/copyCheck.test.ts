@@ -122,7 +122,7 @@ describe("checkCopy", () => {
       problems({
         settings: {
           dictionary: {
-            askTitle: "Uncertain Words",
+            askTitle: "Word Confirmation",
             askToggle: "Ask when unsure",
           },
         },

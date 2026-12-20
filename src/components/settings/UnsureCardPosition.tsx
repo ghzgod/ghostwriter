@@ -7,7 +7,7 @@ import { IconButton } from "../ui/IconButton";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
 
-/** Where the Uncertain Words question card appears, with a button to see it. */
+/** Where the word confirmation card appears, with a button to see it. */
 export const UnsureCardPosition: React.FC<SettingRowProps> = ({
   grouped = false,
 }) => {

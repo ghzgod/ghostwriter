@@ -454,7 +454,7 @@
         "untested": "Non testés"
       },
       "untestedNote": "Non testés avec Ghostwriter. Ils peuvent être plus lents ou faire plus d'erreurs.",
-      "listNote": "Les scores sont sur 10, d'après des enregistrements de test dans la langue indiquée sous « Scores pour ». Vert à partir de 8, orange de 4 à 7,9, rouge sous 4.",
+      "listNote": "Les scores sont sur 10, d'après des enregistrements de test dans la langue indiquée sous « Scores des Modèles ». Vert à partir de 8, orange de 4 à 7,9, rouge sous 4.",
       "untestedHidden_one": "{{count}} autre modèle n'est pas adapté à la dictée. Utilisez la recherche pour le trouver.",
       "untestedHidden_other": "{{count}} autres modèles ne sont pas adaptés à la dictée. Utilisez la recherche pour en trouver un.",
       "emptyYours": "Aucun modèle téléchargé pour l’instant.",
@@ -486,7 +486,8 @@
       "notRated": "Non évalué",
       "deleteAction": "Supprimer",
       "moreActions": "Plus d'actions pour {{name}}",
-      "scoresFor": "Scores pour",
+      "scoresTitle": "Scores des Modèles",
+      "scoreLanguage": "Langue",
       "scoresForDescription": "La précision et la vitesse viennent d'enregistrements de test faits dans cette région, donc d'autres accents peuvent obtenir d'autres scores.",
       "addScoreLanguage": "Ajouter une langue",
       "onThisComputer": "Sur cet ordinateur",
@@ -503,7 +504,8 @@
         "live": "Mots en direct pendant la prise de parole",
         "languages": "{{n}} langues"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Mémoire"
     },
     "languages": {
       "title": "Langues"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Moteur",
       "enable": {
         "label": "Utiliser Relecture",
         "description": "Supprime les mots parasites, applique les corrections comme « vendredi, non, lundi » et corrige la ponctuation et les nombres"
@@ -819,6 +822,7 @@
         "battery": "Sur batterie uniquement"
       },
       "test": {
+        "title": "Vérification",
         "label": "Tester Relecture",
         "description": "Lance Relecture sur le texte ci-dessous avec ces réglages",
         "run": "Tester",
@@ -1158,6 +1162,8 @@
         "title": "Un problème ?",
         "description": "Ouvre un ticket prérempli sur GitHub"
       },
+      "updatesTitle": "Mises à Jour",
+      "supportTitle": "Assistance",
       "softwareUpdate": {
         "title": "Mise à jour du logiciel",
         "available": "La version {{version}} est disponible",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Comme Mathieu",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Nouveau Mot",
       "yourWords": "Mots personnalisés",
       "filter": "Filter words",
       "newFolder": "Nouveau dossier",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Les signes intégrés sont en anglais. Les vôtres fonctionnent dans toutes les langues."
       },
-      "askTitle": "Demander en Cas de Doute",
+      "askTitle": "Confirmation des Mots",
       "askToggle": "Demander en Cas de Doute",
       "askToggleHint": "Lorsque Ghostwriter n'est pas sûr d'un mot et qu'une seconde vérification concorde, le collage est retenu et une question est posée. Chaque réponse lui apprend quelque chose, et dès qu'il connaît un mot, il cesse de demander.",
       "askHowOften": "Fréquence",
@@ -1431,7 +1438,7 @@
       "askMore": "Plus",
       "askAnswerTime": "Délai de réponse",
       "askAnswerTimeHint": "Durée d'attente d'une réponse par la carte avant de conserver ce qui a été entendu",
-      "askCardPosition": "Position de la carte",
+      "askCardPosition": "Carte de Confirmation",
       "askCardPositionHint": "La carte se déplace en la faisant glisser. Elle reste là où elle est déposée.",
       "askPositionMiddle": "Centrée",
       "askPositionPill": "À côté de Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Fonctions Expérimentales",
       "intro": "Ce sont des expériences. Elles peuvent changer ou disparaître."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Annuler",
       "confirm": "Rétablir les valeurs par défaut",
       "resetRow": "Rétablir la valeur par défaut"
+    },
+    "typing": {
+      "entryTitle": "Saisie du Texte",
+      "timingTitle": "Délais de Collage"
     }
   },
   "footer": {

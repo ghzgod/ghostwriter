@@ -16,8 +16,6 @@ export const AppearanceSettings: React.FC = () => {
     <SettingsPage title={t("sidebar.appearance")}>
       <SettingsGroup title={t("settings.appearance.ghostBar")}>
         <ShowOverlay grouped={true} />
-      </SettingsGroup>
-      <SettingsGroup title={t("settings.dictionary.askTitle")}>
         <UnsureCardPosition grouped={true} />
       </SettingsGroup>
       <SettingsGroup title={t("settings.advanced.groups.app")}>

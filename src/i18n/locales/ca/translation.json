@@ -454,7 +454,7 @@
         "untested": "Sense provar"
       },
       "untestedNote": "No s'han provat amb el Ghostwriter. Poden ser més lents o cometre més errors.",
-      "listNote": "Les puntuacions són sobre 10, a partir d'enregistraments de prova en l'idioma de «Puntuacions per a». Verd és 8 o més, taronja de 4 a 7,9 i vermell per sota de 4.",
+      "listNote": "Les puntuacions són sobre 10, a partir d'enregistraments de prova en l'idioma de «Puntuacions dels Models». Verd és 8 o més, taronja de 4 a 7,9 i vermell per sota de 4.",
       "untestedHidden_one": "{{count}} model més no està ajustat per al dictat. Cerqueu-lo per trobar-lo.",
       "untestedHidden_other": "{{count}} models més no estan ajustats per al dictat. Cerqueu per trobar-ne algun.",
       "emptyYours": "Encara no hi ha cap model baixat.",
@@ -486,7 +486,8 @@
       "notRated": "Sense valoració",
       "deleteAction": "Suprimeix",
       "moreActions": "Més accions per a {{name}}",
-      "scoresFor": "Puntuacions per a",
+      "scoresTitle": "Puntuacions dels Models",
+      "scoreLanguage": "Idioma",
       "scoresForDescription": "La precisió i la velocitat vénen d'enregistraments de prova fets en aquesta regió, així que altres accents poden puntuar diferent.",
       "addScoreLanguage": "Afegeix un idioma",
       "onThisComputer": "En aquest ordinador",
@@ -503,7 +504,8 @@
         "live": "Paraules en directe durant la parla",
         "languages": "{{n}} idiomes"
       },
-      "huggingFace": "Hugging Face"
+      "huggingFace": "Hugging Face",
+      "memoryTitle": "Memòria"
     },
     "languages": {
       "title": "Llengües"
@@ -801,6 +803,7 @@
       }
     },
     "cleanup": {
+      "engineTitle": "Motor",
       "enable": {
         "label": "Utilitza Revisió",
         "description": "Elimina les paraules de farciment, aplica correccions com «divendres, no, dilluns» i corregeix la puntuació i els números"
@@ -819,6 +822,7 @@
         "battery": "Només amb bateria"
       },
       "test": {
+        "title": "Verificació",
         "label": "Prova Revisió",
         "description": "Executa Revisió sobre el text de sota amb aquests ajustos",
         "run": "Prova",
@@ -1158,6 +1162,8 @@
         "title": "Has trobat un problema?",
         "description": "Obre una incidència ja emplenada a GitHub"
       },
+      "updatesTitle": "Actualitzacions",
+      "supportTitle": "Assistència",
       "softwareUpdate": {
         "title": "Actualització del programari",
         "available": "La versió {{version}} està disponible",
@@ -1177,6 +1183,7 @@
       "heardPlaceholder": "Com Núria",
       "heardLabel": "Heard As",
       "add": "Add",
+      "addTitle": "Paraula Nova",
       "yourWords": "Paraules personalitzades",
       "filter": "Filter words",
       "newFolder": "Carpeta nova",
@@ -1421,7 +1428,7 @@
         "restore": "Restore {{said}}",
         "note": "Els signes integrats són en anglès. Els teus funcionen en qualsevol idioma."
       },
-      "askTitle": "Pregunta en Cas de Dubte",
+      "askTitle": "Confirmació de Paraules",
       "askToggle": "Pregunta en Cas de Dubte",
       "askToggleHint": "Quan Ghostwriter no està segur d'una paraula i una segona comprovació hi coincideix, reté l'enganxament i ho pregunta. Cada resposta l'ensenya, i quan ja coneix una paraula deixa de preguntar.",
       "askHowOften": "Amb Quina Freqüència",
@@ -1431,7 +1438,7 @@
       "askMore": "Més",
       "askAnswerTime": "Temps de resposta",
       "askAnswerTimeHint": "Quant temps espera la targeta una resposta abans de conservar el que s'ha sentit",
-      "askCardPosition": "Posició de la targeta",
+      "askCardPosition": "Targeta de confirmació",
       "askCardPositionHint": "La targeta es mou arrossegant-la. Es queda on es deixa anar.",
       "askPositionMiddle": "Al centre",
       "askPositionPill": "Al costat de Ghost Bar",
@@ -1494,6 +1501,7 @@
       "ghostBar": "Ghost Bar"
     },
     "beta": {
+      "title": "Funcions Experimentals",
       "intro": "Són experiments. Poden canviar o desaparèixer."
     },
     "restore": {
@@ -1503,6 +1511,10 @@
       "cancel": "Cancel·la",
       "confirm": "Restaura els valors per defecte",
       "resetRow": "Restableix el valor per defecte"
+    },
+    "typing": {
+      "entryTitle": "Introducció de Text",
+      "timingTitle": "Temps d'enganxament"
     }
   },
   "footer": {
