@@ -844,8 +844,8 @@ mod tests {
     fn file_names_use_the_listed_endings() {
         let patterns = all_on();
         assert_eq!(
-            apply_spoken_patterns("open notes dot md please", &patterns),
-            "open notes.md please"
+            apply_spoken_patterns("open notes dot txt please", &patterns),
+            "open notes.txt please"
         );
         assert_eq!(
             apply_spoken_patterns("open notes dot xyzzy please", &patterns),
