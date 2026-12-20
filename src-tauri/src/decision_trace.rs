@@ -1202,7 +1202,7 @@ mod tests {
     #[test]
     fn paths_and_emails_are_masked() {
         let mut masker = Masker::default();
-        assert_eq!(masker.text("/home/zorbel/quantix.txt"), "/W1/W2/W3.W4");
+        assert_eq!(masker.text("/srv/zorbel/quantix.txt"), "/W1/W2/W3.W4");
         assert_eq!(masker.text("don't stop-gap"), "W5 W6");
     }
 
