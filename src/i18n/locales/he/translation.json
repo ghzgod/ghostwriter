@@ -449,7 +449,7 @@
       "title": "מודלים",
       "changeLanguages": "שנה שפות",
       "sections": {
-        "yours": "במחשב הזה",
+        "yours": "הורדו",
         "fits": "לשפות הדיבור",
         "untested": "לא נבדקו"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "שפה",
       "scoresForDescription": "הדיוק והמהירות מבוססים על הקלטות בדיקה מהאזור הזה, ולכן במבטאים אחרים הציונים עשויים להיות שונים.",
       "addScoreLanguage": "הוספת שפה",
-      "onThisComputer": "במחשב הזה",
+      "onThisComputer": "הורדו",
       "recommended": "מומלץ",
       "allModels": "כל המודלים",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "מסיר מילות מילוי, מיישם תיקונים כמו ״שישי, לא, שני״ ומתקן פיסוק ומספרים"
       },
       "runsOn": {
-        "label": "הרצת הגהה על",
+        "label": "מנוע הגהה",
+        "description": "היכן ההגהה רצה: מודל במחשב הזה, שרת באירוח עצמי או שירות מקוון",
         "built_in": "המחשב הזה",
         "own_server": "שרת באירוח עצמי",
         "provider": "שירות מקוון"
@@ -854,6 +855,7 @@
       "service": {
         "title": "שירות",
         "provider": "שירות",
+        "providerDescription": "השירות המקוון שמבצע הגהה לכל הכתבה",
         "sent": "כל הכתבה נשלחת אל {{name}} לצורך הגהה.",
         "sentCustom": "כל הכתבה נשלחת אל הכתובת שלמעלה לצורך הגהה.",
         "keyPlaceholder": "מפתח API"
@@ -865,23 +867,29 @@
         "fallback": "אם הוא מפסיק לענות, מודל מובנה שהורד מחליף אותו עד שיחזור. Ghostwriter בודק אותו כל דקה."
       },
       "address": "כתובת",
+      "addressDescription": "כתובת הבסיס של ה-API, לדוגמה http://localhost:8080/v1",
       "speaks": "פורמט API",
+      "speaksDescription": "פורמט הבקשות שהשרת מקבל",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "מפתח API",
+      "apiKeyDescription": "נשלח עם כל בקשה לצורך אימות. שרתים ללא אימות אינם דורשים מפתח",
       "showKey": "הצג מפתח",
       "hideKey": "הסתר מפתח",
       "model": "מודל",
+      "modelDescription": "המודל שמבצע הגהה לכל הכתבה. כפתור הרענון טוען מחדש את הרשימה",
       "modelPlaceholder": "הקלד שם מודל",
       "refresh": "רענון מודלים",
       "prompt": {
         "title": "הוראות",
         "saved": "הוראות שמורות",
+        "savedDescription": "ההוראות המשמשות להגהה. חדש מוסיף ערכה נוספת",
         "new": "חדש",
         "newPlaceholder": "הוראות חדשות",
         "name": "שם",
+        "nameDescription": "השם המופיע ברשימת הוראות שמורות",
         "text": "הוראות",
         "textPlaceholder": "הוראות לאופן שבו המגיה עורך הכתבה",
         "tip": "${output} מסמן היכן ההכתבה ממוקמת",
@@ -891,13 +899,15 @@
         "deleteAsk": "למחוק את {{name}}?"
       },
       "fail": {
-        "title": "אם הגהה איטי או נכשל",
+        "title": "זמן קצוב וחלופה",
         "waitUpTo": "המתנה של עד",
+        "waitUpToDescription": "כמה זמן הכתבה ממתינה להגהה לפני שהחלופה נכנסת לפעולה",
         "seconds_one": "שנייה {{count}}",
         "seconds_other": "{{count}} שניות",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "אם תם הזמן",
+        "whatToType": "בעת תום הזמן",
+        "whatToTypeDescription": "מה מוקלד כשההגהה נכשלת או נמשכת יותר מ״המתנה של עד״",
         "type_uncleaned": "הקלד את הטקסט המקורי",
         "type_nothing": "אל תקליד דבר"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "שמירת הכתבות",
+        "description": "כמה זמן הכתבות נשארות בהיסטוריה לפני שהן נמחקות",
         "placeholder": "בחר למשך כמה זמן לשמור…",
         "off": "כבוי (לא לשמור הכתבות)",
         "forever": "לתמיד",
@@ -1184,6 +1195,7 @@
       "supportTitle": "תמיכה",
       "softwareUpdate": {
         "title": "עדכון תוכנה",
+        "description": "בודק אם קיימת גרסה חדשה יותר של Ghostwriter ומתקין אותה",
         "available": "גרסה {{version}} זמינה",
         "failed": "לא ניתן להתחבר לשרת העדכונים",
         "checking": "בודק…",

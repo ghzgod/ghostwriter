@@ -469,9 +469,9 @@ test.describe("Proofreading power row", () => {
     await page.goto("/");
     await sidebarItem(page, "Proofreading").click();
     await expect(heading(page, "Proofreading").first()).toBeVisible();
-    // The Run Proofreading On row is always there, so the page has settled.
+    // The Proofreading Backend row is always there, so the page has settled.
     await expect(
-      page.getByText("Run Proofreading On", { exact: true }),
+      page.getByText("Proofreading Backend", { exact: true }),
     ).toBeVisible();
   };
 

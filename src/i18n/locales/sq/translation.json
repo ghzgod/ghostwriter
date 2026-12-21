@@ -449,7 +449,7 @@
       "title": "Modelet",
       "changeLanguages": "Ndrysho gjuhët",
       "sections": {
-        "yours": "Në këtë kompjuter",
+        "yours": "Të shkarkuara",
         "fits": "Për gjuhët e folura",
         "untested": "Të patestuara"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Gjuha",
       "scoresForDescription": "Saktësia dhe shpejtësia vijnë nga regjistrime provë të bëra në këtë rajon, ndaj thekset e tjera mund të kenë pikë të ndryshme.",
       "addScoreLanguage": "Shto gjuhë",
-      "onThisComputer": "Në këtë kompjuter",
+      "onThisComputer": "Të shkarkuara",
       "recommended": "E rekomanduar",
       "allModels": "Të gjitha modelet",
       "allCount_one": "Të gjitha: {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Heq fjalët plotësuese, zbaton korrigjime si “e premte, jo, e hënë” dhe rregullon pikësimin dhe numrat"
       },
       "runsOn": {
-        "label": "Ekzekuto Korrektimin në",
+        "label": "Mbështetja e Korrektimit",
+        "description": "Ku ekzekutohet korrektimi: një model në këtë kompjuter, një server i vetë-strehuar ose një shërbim në internet",
         "built_in": "Ky kompjuter",
         "own_server": "Server i vetë-strehuar",
         "provider": "Shërbim në internet"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Shërbimi",
         "provider": "Ofruesi",
+        "providerDescription": "Shërbimi në internet që korrigjon çdo diktim",
         "sent": "Çdo diktim dërgohet te {{name}} për Korrektim.",
         "sentCustom": "Çdo diktim dërgohet te adresa më sipër për Korrektim.",
         "keyPlaceholder": "Çelësi API"
@@ -865,23 +867,29 @@
         "fallback": "Nëse ndalon së përgjigjuri, një model i integruar i shkarkuar e zëvendëson derisa të kthehet. Ghostwriter e kontrollon çdo minutë."
       },
       "address": "Adresa",
+      "addressDescription": "URL bazë e API-t, për shembull http://localhost:8080/v1",
       "speaks": "Formati API",
+      "speaksDescription": "Formati i kërkesave që pranon serveri",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Çelësi API",
+      "apiKeyDescription": "Dërgohet me çdo kërkesë për vërtetim. Serverët pa vërtetim nuk kanë nevojë për të",
       "showKey": "Shfaq çelësin",
       "hideKey": "Fshih çelësin",
       "model": "Modeli",
+      "modelDescription": "Modeli që korrigjon çdo diktim. Butoni i rifreskimit ringarkon listën",
       "modelPlaceholder": "Shkruaj emrin e një modeli",
       "refresh": "Rifresko modelet",
       "prompt": {
         "title": "Udhëzimet e korrektimit",
         "saved": "Udhëzimet e ruajtura",
+        "savedDescription": "Udhëzimet e përdorura për korrektim. Ri shton një grup tjetër",
         "new": "I ri",
         "newPlaceholder": "Udhëzime të reja",
         "name": "Emri",
+        "nameDescription": "Emri i shfaqur te Udhëzimet e ruajtura",
         "text": "Udhëzimet",
         "textPlaceholder": "Udhëzime se si e redakton një diktim korrektuesi",
         "tip": "${output} shënon ku futet diktimi",
@@ -891,13 +899,15 @@
         "deleteAsk": "Të fshihet {{name}}?"
       },
       "fail": {
-        "title": "Nëse Korrektimi është i ngadaltë ose dështon",
+        "title": "Koha e pritjes dhe alternativa",
         "waitUpTo": "Pritja maksimale",
+        "waitUpToDescription": "Sa pret një diktim për korrektimin para se të zbatohet alternativa",
         "seconds_one": "{{count}} sekondë",
         "seconds_other": "{{count}} sekonda",
         "dynamicWait": "Pritje dinamike",
         "dynamicWaitDescription": "Lejon deri në dyfishin e pritjes maksimale kur CPU është e zënë",
-        "whatToType": "Nëse mbaron koha",
+        "whatToType": "Kur mbaron koha",
+        "whatToTypeDescription": "Ç’shtypet kur korrektimi dështon ose kalon Pritja maksimale",
         "type_uncleaned": "Shtyp tekstin origjinal",
         "type_nothing": "Mos shtyp asgjë"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Ruaj diktimet",
+        "description": "Sa kohë qëndrojnë diktimet në Historik para se të fshihen",
         "placeholder": "Zgjidh sa kohë të ruhen…",
         "off": "Joaktiv (mos i ruaj diktimet)",
         "forever": "Përgjithmonë",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Mbështetja",
       "softwareUpdate": {
         "title": "Përditësimi i softuerit",
+        "description": "Kontrollon për një version më të ri të Ghostwriter dhe e instalon",
         "available": "Versioni {{version}} është i disponueshëm",
         "failed": "Nuk u arrit serveri i përditësimeve",
         "checking": "Po kontrollohet…",

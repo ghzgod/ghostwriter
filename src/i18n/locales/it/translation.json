@@ -449,7 +449,7 @@
       "title": "Modelli",
       "changeLanguages": "Cambia lingue",
       "sections": {
-        "yours": "Su questo computer",
+        "yours": "Scaricati",
         "fits": "Per le lingue parlate",
         "untested": "Non testati"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Lingua",
       "scoresForDescription": "Precisione e velocità derivano da registrazioni di prova fatte in questa regione, quindi altri accenti possono ottenere punteggi diversi.",
       "addScoreLanguage": "Aggiungi lingua",
-      "onThisComputer": "Su questo computer",
+      "onThisComputer": "Scaricati",
       "recommended": "Consigliati",
       "allModels": "Tutti i modelli",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Elimina le parole di riempimento, applica correzioni come «venerdì, no, lunedì» e sistema punteggiatura e numeri"
       },
       "runsOn": {
-        "label": "Esegui Revisione su",
+        "label": "Backend di Revisione",
+        "description": "Dove viene eseguita la revisione: un modello su questo computer, un server self-hosted o un servizio online",
         "built_in": "Questo computer",
         "own_server": "Server self-hosted",
         "provider": "Servizio online"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Servizio",
         "provider": "Servizio",
+        "providerDescription": "Il servizio online che rivede ogni dettato",
         "sent": "Ogni dettatura viene inviata a {{name}} per la Revisione.",
         "sentCustom": "Ogni dettatura viene inviata all'indirizzo sopra per la Revisione.",
         "keyPlaceholder": "Chiave API"
@@ -865,23 +867,29 @@
         "fallback": "Se smette di rispondere, un modello integrato scaricato subentra finché non torna. Ghostwriter lo controlla ogni minuto."
       },
       "address": "Indirizzo",
+      "addressDescription": "URL di base dell’API, ad esempio http://localhost:8080/v1",
       "speaks": "Formato API",
+      "speaksDescription": "Il formato di richiesta accettato dal server",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Chiave API",
+      "apiKeyDescription": "Inviata con ogni richiesta per l’autenticazione. I server senza autenticazione non la richiedono",
       "showKey": "Mostra chiave",
       "hideKey": "Nascondi chiave",
       "model": "Modello",
+      "modelDescription": "Il modello che rivede ogni dettato. Il pulsante di aggiornamento ricarica l’elenco",
       "modelPlaceholder": "Digita il nome di un modello",
       "refresh": "Aggiorna modelli",
       "prompt": {
         "title": "Istruzioni",
         "saved": "Istruzioni salvate",
+        "savedDescription": "Le istruzioni usate per la revisione. Nuova aggiunge un altro set",
         "new": "Nuova",
         "newPlaceholder": "Nuove istruzioni",
         "name": "Nome",
+        "nameDescription": "Il nome mostrato in Istruzioni salvate",
         "text": "Istruzioni",
         "textPlaceholder": "Istruzioni su come il correttore modifica una dettatura",
         "tip": "${output} indica dove va la dettatura",
@@ -891,13 +899,15 @@
         "deleteAsk": "Eliminare {{name}}?"
       },
       "fail": {
-        "title": "Se Revisione è lento o fallisce",
+        "title": "Timeout e alternativa",
         "waitUpTo": "Attendi fino a",
+        "waitUpToDescription": "Quanto un dettato attende la revisione prima che venga applicata l’alternativa",
         "seconds_one": "{{count}} secondo",
         "seconds_other": "{{count}} secondi",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "Se scade il tempo",
+        "whatToType": "Alla scadenza del tempo",
+        "whatToTypeDescription": "Cosa viene digitato quando la revisione fallisce o supera Attendi fino a",
         "type_uncleaned": "Digita il testo originale",
         "type_nothing": "Non digitare nulla"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Conserva i dettati",
+        "description": "Per quanto tempo i dettati restano in Cronologia prima di essere eliminati",
         "placeholder": "Seleziona per quanto tempo…",
         "off": "Disattivato (non salvare i dettati)",
         "forever": "Per sempre",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Assistenza",
       "softwareUpdate": {
         "title": "Aggiornamento software",
+        "description": "Cerca una versione più recente di Ghostwriter e la installa",
         "available": "La versione {{version}} è disponibile",
         "failed": "Impossibile raggiungere il server degli aggiornamenti",
         "checking": "Controllo…",

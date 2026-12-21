@@ -449,7 +449,7 @@
       "title": "模型",
       "changeLanguages": "更改语言",
       "sections": {
-        "yours": "在这台电脑上",
+        "yours": "已下载",
         "fits": "适用于口语",
         "untested": "未测试"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "语言",
       "scoresForDescription": "准确度和速度来自在此地区录制的测试录音，因此其他口音的得分可能不同。",
       "addScoreLanguage": "添加语言",
-      "onThisComputer": "在此电脑上",
+      "onThisComputer": "已下载",
       "recommended": "推荐",
       "allModels": "所有模型",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "去掉口头语，应用“周五，不，周一”这类更正，并修正标点和数字"
       },
       "runsOn": {
-        "label": "校对 运行位置",
+        "label": "校对后端",
+        "description": "校对的运行位置：这台电脑上的模型、自托管服务器或在线服务",
         "built_in": "这台电脑",
         "own_server": "自托管服务器",
         "provider": "在线服务"
@@ -854,6 +855,7 @@
       "service": {
         "title": "服务",
         "provider": "服务",
+        "providerDescription": "负责校对每条听写的在线服务",
         "sent": "每次听写都会发送到 {{name}} 进行校对。",
         "sentCustom": "每次听写都会发送到上方的地址进行校对。",
         "keyPlaceholder": "API 密钥"
@@ -865,23 +867,29 @@
         "fallback": "服务器无响应时，由已下载的内置模型接手，直到它恢复。Ghostwriter 每分钟检查一次。"
       },
       "address": "地址",
+      "addressDescription": "API 的基础 URL，例如 http://localhost:8080/v1",
       "speaks": "接口格式",
+      "speaksDescription": "服务器接受的请求格式",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API 密钥",
+      "apiKeyDescription": "随每次请求发送以进行身份验证。无需验证的服务器不需要密钥",
       "showKey": "显示密钥",
       "hideKey": "隐藏密钥",
       "model": "模型",
+      "modelDescription": "负责校对每条听写的模型。刷新按钮会重新加载列表",
       "modelPlaceholder": "输入模型名称",
       "refresh": "刷新模型",
       "prompt": {
         "title": "指令",
         "saved": "已保存的指令",
+        "savedDescription": "校对所用的指令。“新建”会添加另一组指令",
         "new": "新建",
         "newPlaceholder": "新指令",
         "name": "名称",
+        "nameDescription": "显示在“已保存的指令”中的名称",
         "text": "指令",
         "textPlaceholder": "校对器如何编辑听写内容的说明",
         "tip": "${output} 标记听写内容的位置",
@@ -891,13 +899,15 @@
         "deleteAsk": "要删除 {{name}} 吗？"
       },
       "fail": {
-        "title": "如果 校对 很慢或失败",
+        "title": "超时与回退",
         "waitUpTo": "最长等待",
+        "waitUpToDescription": "听写等待校对的时长，超时后启用回退",
         "seconds_one": "{{count}} 秒",
         "seconds_other": "{{count}} 秒",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "超时时",
+        "whatToTypeDescription": "校对失败或超过“最长等待”时输入的内容",
         "type_uncleaned": "输入原始文本",
         "type_nothing": "什么都不输入"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "保留听写记录",
+        "description": "听写在删除前保留在历史记录中的时长",
         "placeholder": "选择保留时长…",
         "off": "关闭(不保存听写记录)",
         "forever": "永久",
@@ -1184,6 +1195,7 @@
       "supportTitle": "支持",
       "softwareUpdate": {
         "title": "软件更新",
+        "description": "检查 Ghostwriter 的新版本并安装",
         "available": "版本 {{version}} 可用",
         "failed": "无法连接更新服务器",
         "checking": "检查中…",

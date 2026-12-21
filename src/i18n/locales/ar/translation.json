@@ -449,7 +449,7 @@
       "title": "النماذج",
       "changeLanguages": "تغيير اللغات",
       "sections": {
-        "yours": "على هذا الكمبيوتر",
+        "yours": "المنزَّلة",
         "fits": "للغات المنطوقة",
         "untested": "غير مختبرة"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "اللغة",
       "scoresForDescription": "الدقة والسرعة من تسجيلات اختبار في هذه المنطقة، لذا قد تختلف النتائج مع لهجات أخرى.",
       "addScoreLanguage": "إضافة لغة",
-      "onThisComputer": "على هذا الكمبيوتر",
+      "onThisComputer": "المنزَّلة",
       "recommended": "موصى به",
       "allModels": "كل النماذج",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "يحذف كلمات الحشو، ويطبّق التصحيحات مثل «الجمعة، لا، الاثنين»، ويصحّح علامات الترقيم والأرقام"
       },
       "runsOn": {
-        "label": "تشغيل التدقيق اللغوي على",
+        "label": "الواجهة الخلفية للتدقيق اللغوي",
+        "description": "مكان تشغيل التدقيق اللغوي: نموذج على هذا الكمبيوتر أو خادم مستضاف ذاتيًا أو خدمة عبر الإنترنت",
         "built_in": "هذا الكمبيوتر",
         "own_server": "خادم مستضاف ذاتيًا",
         "provider": "خدمة عبر الإنترنت"
@@ -854,6 +855,7 @@
       "service": {
         "title": "الخدمة",
         "provider": "الخدمة",
+        "providerDescription": "الخدمة عبر الإنترنت التي تتولى التدقيق اللغوي لكل إملاء",
         "sent": "يُرسل كل إملاء إلى {{name}} من أجل التدقيق اللغوي.",
         "sentCustom": "يُرسل كل إملاء إلى العنوان أعلاه من أجل التدقيق اللغوي.",
         "keyPlaceholder": "مفتاح API"
@@ -865,23 +867,29 @@
         "fallback": "إذا توقف عن الرد، يتولى نموذج مدمج تم تنزيله المهمة حتى يعود. يتحقق Ghostwriter منه كل دقيقة."
       },
       "address": "العنوان",
+      "addressDescription": "عنوان URL الأساسي لواجهة API، مثل http://localhost:8080/v1",
       "speaks": "صيغة API",
+      "speaksDescription": "صيغة الطلبات التي يقبلها الخادم",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "مفتاح API",
+      "apiKeyDescription": "يُرسل مع كل طلب للمصادقة. الخوادم التي لا تتطلب مصادقة لا تحتاج إليه",
       "showKey": "إظهار المفتاح",
       "hideKey": "إخفاء المفتاح",
       "model": "النموذج",
+      "modelDescription": "النموذج الذي يتولى التدقيق اللغوي لكل إملاء. يعيد زر التحديث تحميل القائمة",
       "modelPlaceholder": "اكتب اسم نموذج",
       "refresh": "تحديث النماذج",
       "prompt": {
         "title": "التعليمات",
         "saved": "التعليمات المحفوظة",
+        "savedDescription": "التعليمات المستخدمة في التدقيق اللغوي. يضيف زر جديد مجموعة أخرى",
         "new": "جديد",
         "newPlaceholder": "تعليمات جديدة",
         "name": "الاسم",
+        "nameDescription": "الاسم المعروض في التعليمات المحفوظة",
         "text": "التعليمات",
         "textPlaceholder": "تعليمات حول كيفية تحرير المدقق اللغوي للإملاء",
         "tip": "يحدد ${output} موضع الإملاء",
@@ -891,13 +899,15 @@
         "deleteAsk": "حذف {{name}}؟"
       },
       "fail": {
-        "title": "إذا كان التدقيق اللغوي بطيئاً أو فشل",
+        "title": "المهلة والحل الاحتياطي",
         "waitUpTo": "الانتظار حتى",
+        "waitUpToDescription": "مدة انتظار الإملاء للتدقيق اللغوي قبل تطبيق الحل الاحتياطي",
         "seconds_one": "{{count}} ثانية",
         "seconds_other": "{{count}} ثوانٍ",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "إذا انتهت المهلة",
+        "whatToType": "عند انتهاء المهلة",
+        "whatToTypeDescription": "ما يُكتب عند فشل التدقيق اللغوي أو تجاوزه مدة الانتظار حتى",
         "type_uncleaned": "كتابة النص الأصلي",
         "type_nothing": "عدم كتابة شيء"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "الاحتفاظ بالإملاءات",
+        "description": "مدة بقاء الإملاءات في السجل قبل حذفها",
         "placeholder": "اختر مدة الاحتفاظ…",
         "off": "إيقاف (عدم حفظ الإملاءات)",
         "forever": "للأبد",
@@ -1184,6 +1195,7 @@
       "supportTitle": "الدعم",
       "softwareUpdate": {
         "title": "تحديث البرنامج",
+        "description": "يتحقق من وجود إصدار أحدث من Ghostwriter ويثبّته",
         "available": "الإصدار {{version}} متاح",
         "failed": "تعذر الوصول إلى خادم التحديثات",
         "checking": "جارٍ التحقق…",

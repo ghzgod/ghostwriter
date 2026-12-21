@@ -449,7 +449,7 @@
       "title": "モデル",
       "changeLanguages": "言語を変更",
       "sections": {
-        "yours": "このコンピューター上",
+        "yours": "ダウンロード済み",
         "fits": "話す言語向け",
         "untested": "未テスト"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "言語",
       "scoresForDescription": "精度と速度は、この地域で録音したテスト音声にもとづくため、ほかのアクセントではスコアが変わることがあります。",
       "addScoreLanguage": "言語を追加",
-      "onThisComputer": "このコンピュータ上",
+      "onThisComputer": "ダウンロード済み",
       "recommended": "推奨",
       "allModels": "すべてのモデル",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "つなぎ言葉を取り除き、「金曜、いや月曜」のような言い直しを反映し、句読点と数字を直します"
       },
       "runsOn": {
-        "label": "校正 の実行場所",
+        "label": "校正のバックエンド",
+        "description": "校正の実行場所：このコンピューター上のモデル、セルフホストサーバー、またはオンラインサービス",
         "built_in": "このコンピューター",
         "own_server": "セルフホストサーバー",
         "provider": "オンラインサービス"
@@ -854,6 +855,7 @@
       "service": {
         "title": "サービス",
         "provider": "サービス",
+        "providerDescription": "音声入力ごとに校正を行うオンラインサービス",
         "sent": "すべてのディクテーションは、校正のために {{name}} に送信されます。",
         "sentCustom": "すべてのディクテーションは、校正のために上記のアドレスに送信されます。",
         "keyPlaceholder": "API キー"
@@ -865,23 +867,29 @@
         "fallback": "応答しなくなったら、戻るまでダウンロード済みの内蔵モデルが代わりに処理します。Ghostwriter は毎分確認します。"
       },
       "address": "アドレス",
+      "addressDescription": "API のベース URL。例：http://localhost:8080/v1",
       "speaks": "API 形式",
+      "speaksDescription": "サーバーが受け付けるリクエスト形式",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API キー",
+      "apiKeyDescription": "認証のため各リクエストに付与されます。認証のないサーバーでは不要です",
       "showKey": "キーを表示",
       "hideKey": "キーを隠す",
       "model": "モデル",
+      "modelDescription": "音声入力ごとに校正を行うモデル。更新ボタンで一覧を再読み込みします",
       "modelPlaceholder": "モデル名を入力",
       "refresh": "モデルを更新",
       "prompt": {
         "title": "指示",
         "saved": "保存済みの指示",
+        "savedDescription": "校正に使用する指示。「新規」で別のセットを追加します",
         "new": "新規",
         "newPlaceholder": "新しい指示",
         "name": "名前",
+        "nameDescription": "「保存済みの指示」に表示される名前",
         "text": "指示",
         "textPlaceholder": "校正がディクテーションをどのように編集するかの指示",
         "tip": "${output} は、ディクテーションが入る位置を示します",
@@ -891,13 +899,15 @@
         "deleteAsk": "{{name}} を削除しますか?"
       },
       "fail": {
-        "title": "校正 が遅い、または失敗したとき",
+        "title": "タイムアウトとフォールバック",
         "waitUpTo": "待つ時間の上限",
+        "waitUpToDescription": "フォールバックが適用されるまで、音声入力が校正を待つ時間",
         "seconds_one": "{{count}} 秒",
         "seconds_other": "{{count}} 秒",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "タイムアウト時",
+        "whatToTypeDescription": "校正が失敗した場合、または「待つ時間の上限」を超えた場合に入力される内容",
         "type_uncleaned": "元のテキストを入力",
         "type_nothing": "何も入力しない"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "音声入力の保存",
+        "description": "音声入力が削除されるまで履歴に残る期間",
         "placeholder": "保存期間を選択…",
         "off": "オフ(音声入力を保存しない)",
         "forever": "無期限",
@@ -1184,6 +1195,7 @@
       "supportTitle": "サポート",
       "softwareUpdate": {
         "title": "ソフトウェアアップデート",
+        "description": "Ghostwriter の新しいバージョンを確認してインストールします",
         "available": "バージョン {{version}} が利用可能です",
         "failed": "アップデートサーバーに接続できませんでした",
         "checking": "確認中…",

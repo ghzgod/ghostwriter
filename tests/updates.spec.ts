@@ -324,7 +324,7 @@ test.describe("updates on the About page", () => {
     const before = await height();
     await takeLayoutShifts(page);
     await row.getByRole("button", { name: "Check for Updates" }).click();
-    await expect(row.getByRole("button")).toBeDisabled();
+    await expect(row.locator("button[data-check-updates]")).toBeDisabled();
     expect(await height()).toBe(before);
     await answerCheck(page);
     await expect(row.getByText("Last checked this minute")).toBeVisible();

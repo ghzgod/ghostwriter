@@ -449,7 +449,7 @@
       "title": "Models",
       "changeLanguages": "Change Languages",
       "sections": {
-        "yours": "On This Computer",
+        "yours": "Downloaded",
         "fits": "For Spoken Languages",
         "untested": "Untested"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Language",
       "scoresForDescription": "Accuracy and speed come from test recordings made in this region, so other accents may score differently.",
       "addScoreLanguage": "Add Language",
-      "onThisComputer": "On This Computer",
+      "onThisComputer": "Downloaded",
       "recommended": "Recommended",
       "allModels": "All Models",
       "allCount_one": "All {{count}} Model",
@@ -809,7 +809,8 @@
         "description": "Drops filler words, applies corrections like “Friday, no, Monday”, and fixes punctuation and numbers"
       },
       "runsOn": {
-        "label": "Run Proofreading On",
+        "label": "Proofreading Backend",
+        "description": "Where proofreading runs: a model on this computer, a self-hosted server, or an online service",
         "built_in": "This Computer",
         "own_server": "Self-Hosted Server",
         "provider": "Online Service"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Service",
         "provider": "Provider",
+        "providerDescription": "The online service that proofreads each dictation",
         "sent": "Every dictation is sent to {{name}} for Proofreading.",
         "sentCustom": "Every dictation is sent to the address above for Proofreading.",
         "keyPlaceholder": "API key"
@@ -865,23 +867,29 @@
         "fallback": "If it stops answering, a downloaded built-in model takes over until it's back. Ghostwriter checks it every minute."
       },
       "address": "Address",
+      "addressDescription": "Base URL of the API, such as http://localhost:8080/v1",
       "speaks": "API Format",
+      "speaksDescription": "The request format the server accepts",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API Key",
+      "apiKeyDescription": "Sent with each request to authenticate. Servers without authentication need none",
       "showKey": "Show Key",
       "hideKey": "Hide Key",
       "model": "Model",
+      "modelDescription": "The model that proofreads each dictation. The refresh button reloads the list",
       "modelPlaceholder": "Type a model name",
       "refresh": "Refresh Models",
       "prompt": {
         "title": "Proofreading Instructions",
         "saved": "Saved Instructions",
+        "savedDescription": "The instructions used for proofreading. New adds another set",
         "new": "New",
         "newPlaceholder": "New instructions",
         "name": "Name",
+        "nameDescription": "The name listed in Saved Instructions",
         "text": "Instructions",
         "textPlaceholder": "Instructions for how the proofreader edits a dictation",
         "tip": "${output} marks where the dictation goes",
@@ -891,13 +899,15 @@
         "deleteAsk": "Delete {{name}}?"
       },
       "fail": {
-        "title": "If Proofreading Is Slow or Fails",
+        "title": "Timeout and Fallback",
         "waitUpTo": "Maximum Wait",
+        "waitUpToDescription": "How long a dictation waits for proofreading before the fallback applies",
         "seconds_one": "{{count}} Second",
         "seconds_other": "{{count}} Seconds",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "If It Times Out",
+        "whatToType": "On Timeout",
+        "whatToTypeDescription": "What is typed when proofreading fails or takes longer than the Maximum Wait",
         "type_uncleaned": "Type the Original Text",
         "type_nothing": "Type Nothing"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Keep Dictations",
+        "description": "How long dictations stay in History before they are deleted",
         "placeholder": "Select how long to keep…",
         "off": "Off (Don't Save Dictations)",
         "forever": "Forever",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Software Update",
+        "description": "Checks for a newer version of Ghostwriter and installs it",
         "available": "Version {{version}} is available",
         "failed": "Couldn't reach the update server",
         "checking": "Checking…",

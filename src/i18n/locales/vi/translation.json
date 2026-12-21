@@ -449,7 +449,7 @@
       "title": "Mô hình",
       "changeLanguages": "Đổi ngôn ngữ",
       "sections": {
-        "yours": "Trên máy tính này",
+        "yours": "Đã tải xuống",
         "fits": "Cho các ngôn ngữ nói",
         "untested": "Chưa kiểm thử"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Ngôn ngữ",
       "scoresForDescription": "Độ chính xác và tốc độ lấy từ các bản ghi thử thực hiện ở khu vực này, nên giọng vùng khác có thể được điểm khác.",
       "addScoreLanguage": "Thêm ngôn ngữ",
-      "onThisComputer": "Trên máy này",
+      "onThisComputer": "Đã tải xuống",
       "recommended": "Đề xuất",
       "allModels": "Tất cả mô hình",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Bỏ từ đệm, áp dụng các chỉnh sửa như “thứ Sáu, không, thứ Hai” và sửa dấu câu, số"
       },
       "runsOn": {
-        "label": "Chạy Hiệu đính trên",
+        "label": "Phần phụ trợ Hiệu đính",
+        "description": "Nơi Hiệu đính chạy: mô hình trên máy tính này, máy chủ tự lưu trữ hoặc dịch vụ trực tuyến",
         "built_in": "Máy tính này",
         "own_server": "Máy chủ tự lưu trữ",
         "provider": "Dịch vụ trực tuyến"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Dịch vụ",
         "provider": "Dịch vụ",
+        "providerDescription": "Dịch vụ trực tuyến hiệu đính từng bản đọc chép",
         "sent": "Mỗi lần đọc chính tả được gửi tới {{name}} để Hiệu đính.",
         "sentCustom": "Mỗi lần đọc chính tả được gửi tới địa chỉ ở trên để Hiệu đính.",
         "keyPlaceholder": "Khóa API"
@@ -865,23 +867,29 @@
         "fallback": "Nếu máy chủ ngừng phản hồi, mô hình tích hợp đã tải về sẽ thay thế cho đến khi máy chủ trở lại. Ghostwriter kiểm tra mỗi phút."
       },
       "address": "Địa chỉ",
+      "addressDescription": "URL gốc của API, ví dụ http://localhost:8080/v1",
       "speaks": "Định dạng API",
+      "speaksDescription": "Định dạng yêu cầu mà máy chủ chấp nhận",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Khóa API",
+      "apiKeyDescription": "Được gửi kèm mỗi yêu cầu để xác thực. Máy chủ không xác thực thì không cần",
       "showKey": "Hiện khóa",
       "hideKey": "Ẩn khóa",
       "model": "Mô hình",
+      "modelDescription": "Mô hình hiệu đính từng bản đọc chép. Nút làm mới sẽ tải lại danh sách",
       "modelPlaceholder": "Nhập tên mô hình",
       "refresh": "Làm mới mô hình",
       "prompt": {
         "title": "Hướng dẫn",
         "saved": "Hướng dẫn đã lưu",
+        "savedDescription": "Hướng dẫn dùng cho Hiệu đính. Mới thêm một bộ khác",
         "new": "Mới",
         "newPlaceholder": "Hướng dẫn mới",
         "name": "Tên",
+        "nameDescription": "Tên hiển thị trong Hướng dẫn đã lưu",
         "text": "Hướng dẫn",
         "textPlaceholder": "Hướng dẫn về cách trình hiệu đính chỉnh sửa một lần đọc chính tả",
         "tip": "${output} đánh dấu vị trí đặt nội dung đọc chính tả",
@@ -891,13 +899,15 @@
         "deleteAsk": "Xóa {{name}}?"
       },
       "fail": {
-        "title": "Nếu Hiệu đính chậm hoặc lỗi",
+        "title": "Hết thời gian và phương án dự phòng",
         "waitUpTo": "Chờ tối đa",
+        "waitUpToDescription": "Thời gian một bản đọc chép chờ Hiệu đính trước khi áp dụng phương án dự phòng",
         "seconds_one": "{{count}} giây",
         "seconds_other": "{{count}} giây",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Nếu hết thời gian",
+        "whatToTypeDescription": "Nội dung được gõ khi Hiệu đính lỗi hoặc vượt quá Chờ tối đa",
         "type_uncleaned": "Gõ văn bản gốc",
         "type_nothing": "Không gõ gì"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Giữ bản đọc chép",
+        "description": "Thời gian các bản đọc chép lưu trong Lịch sử trước khi bị xóa",
         "placeholder": "Chọn thời gian giữ…",
         "off": "Tắt (không lưu bản đọc chép)",
         "forever": "Mãi mãi",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Hỗ Trợ",
       "softwareUpdate": {
         "title": "Cập nhật phần mềm",
+        "description": "Kiểm tra phiên bản Ghostwriter mới hơn và cài đặt",
         "available": "Đã có phiên bản {{version}}",
         "failed": "Không thể kết nối máy chủ cập nhật",
         "checking": "Đang kiểm tra…",

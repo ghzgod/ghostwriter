@@ -449,7 +449,7 @@
       "title": "Modeller",
       "changeLanguages": "Ändra språk",
       "sections": {
-        "yours": "På den här datorn",
+        "yours": "Nedladdade",
         "fits": "För talade språk",
         "untested": "Ej testade"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Språk",
       "scoresForDescription": "Noggrannhet och hastighet kommer från testinspelningar gjorda i den här regionen, så andra accenter kan få andra poäng.",
       "addScoreLanguage": "Lägg till språk",
-      "onThisComputer": "På den här datorn",
+      "onThisComputer": "Nedladdade",
       "recommended": "Rekommenderad",
       "allModels": "Alla modeller",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Tar bort utfyllnadsord, tillämpar rättelser som ”fredag, nej, måndag” och rättar skiljetecken och siffror"
       },
       "runsOn": {
-        "label": "Kör Korrektur på",
+        "label": "Korrekturbackend",
+        "description": "Var korrekturen körs: en modell på den här datorn, en egen server eller en onlinetjänst",
         "built_in": "Den här datorn",
         "own_server": "Egen server",
         "provider": "Onlinetjänst"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Tjänst",
         "provider": "Tjänst",
+        "providerDescription": "Onlinetjänsten som korrekturläser varje diktering",
         "sent": "Varje diktering skickas till {{name}} för Korrektur.",
         "sentCustom": "Varje diktering skickas till adressen ovan för Korrektur.",
         "keyPlaceholder": "API-nyckel"
@@ -865,23 +867,29 @@
         "fallback": "Om den slutar svara tar en nedladdad inbyggd modell över tills den är tillbaka. Ghostwriter kontrollerar den varje minut."
       },
       "address": "Adress",
+      "addressDescription": "API:ets bas-URL, till exempel http://localhost:8080/v1",
       "speaks": "API-format",
+      "speaksDescription": "Det förfrågningsformat som servern accepterar",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API-nyckel",
+      "apiKeyDescription": "Skickas med varje förfrågan för autentisering. Servrar utan autentisering behöver ingen",
       "showKey": "Visa nyckel",
       "hideKey": "Dölj nyckel",
       "model": "Modell",
+      "modelDescription": "Modellen som korrekturläser varje diktering. Uppdateringsknappen läser in listan på nytt",
       "modelPlaceholder": "Skriv ett modellnamn",
       "refresh": "Uppdatera modeller",
       "prompt": {
         "title": "Instruktioner",
         "saved": "Sparade instruktioner",
+        "savedDescription": "Instruktionerna som används för korrektur. Ny lägger till ytterligare en uppsättning",
         "new": "Ny",
         "newPlaceholder": "Nya instruktioner",
         "name": "Namn",
+        "nameDescription": "Namnet som visas under Sparade instruktioner",
         "text": "Instruktioner",
         "textPlaceholder": "Instruktioner för hur korrekturläsaren redigerar en diktering",
         "tip": "${output} markerar var dikteringen hamnar",
@@ -891,13 +899,15 @@
         "deleteAsk": "Ta bort {{name}}?"
       },
       "fail": {
-        "title": "Om Korrektur är långsam eller misslyckas",
+        "title": "Tidsgräns och reservläge",
         "waitUpTo": "Vänta upp till",
+        "waitUpToDescription": "Hur länge en diktering väntar på korrektur innan reservläget träder in",
         "seconds_one": "{{count}} sekund",
         "seconds_other": "{{count}} sekunder",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Vid tidsgräns",
+        "whatToTypeDescription": "Vad som skrivs när korrekturen misslyckas eller tar längre tid än Vänta upp till",
         "type_uncleaned": "Skriv den ursprungliga texten",
         "type_nothing": "Skriv ingenting"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Behåll diktering",
+        "description": "Hur länge dikteringar finns kvar i Historik innan de raderas",
         "placeholder": "Välj hur länge…",
         "off": "Av (spara inte dikteringar)",
         "forever": "För alltid",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Programuppdatering",
+        "description": "Söker efter en nyare version av Ghostwriter och installerar den",
         "available": "Version {{version}} är tillgänglig",
         "failed": "Det gick inte att nå uppdateringsservern",
         "checking": "Söker…",

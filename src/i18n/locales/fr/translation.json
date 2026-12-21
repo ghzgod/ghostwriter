@@ -449,7 +449,7 @@
       "title": "Modèles",
       "changeLanguages": "Modifier les langues",
       "sections": {
-        "yours": "Sur cet ordinateur",
+        "yours": "Téléchargés",
         "fits": "Pour les langues parlées",
         "untested": "Non testés"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Langue",
       "scoresForDescription": "La précision et la vitesse viennent d'enregistrements de test faits dans cette région, donc d'autres accents peuvent obtenir d'autres scores.",
       "addScoreLanguage": "Ajouter une langue",
-      "onThisComputer": "Sur cet ordinateur",
+      "onThisComputer": "Téléchargés",
       "recommended": "Recommandé",
       "allModels": "Tous les modèles",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Supprime les mots parasites, applique les corrections comme « vendredi, non, lundi » et corrige la ponctuation et les nombres"
       },
       "runsOn": {
-        "label": "Exécuter Relecture sur",
+        "label": "Moteur de Relecture",
+        "description": "Où s’exécute la relecture : un modèle sur cet ordinateur, un serveur auto-hébergé ou un service en ligne",
         "built_in": "Cet ordinateur",
         "own_server": "Serveur auto-hébergé",
         "provider": "Service en ligne"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Service",
         "provider": "Service",
+        "providerDescription": "Le service en ligne qui relit chaque dictée",
         "sent": "Chaque dictée est envoyée à {{name}} pour la Relecture.",
         "sentCustom": "Chaque dictée est envoyée à l'adresse ci-dessus pour la Relecture.",
         "keyPlaceholder": "Clé API"
@@ -865,23 +867,29 @@
         "fallback": "S'il ne répond plus, un modèle intégré téléchargé prend le relais jusqu'à son retour. Ghostwriter le vérifie chaque minute."
       },
       "address": "Adresse",
+      "addressDescription": "URL de base de l’API, par exemple http://localhost:8080/v1",
       "speaks": "Format d’API",
+      "speaksDescription": "Le format de requête accepté par le serveur",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Clé API",
+      "apiKeyDescription": "Envoyée avec chaque requête pour l’authentification. Les serveurs sans authentification n’en ont pas besoin",
       "showKey": "Afficher la clé",
       "hideKey": "Masquer la clé",
       "model": "Modèle",
+      "modelDescription": "Le modèle qui relit chaque dictée. Le bouton d’actualisation recharge la liste",
       "modelPlaceholder": "Saisissez un nom de modèle",
       "refresh": "Actualiser les modèles",
       "prompt": {
         "title": "Instructions",
         "saved": "Instructions enregistrées",
+        "savedDescription": "Les instructions utilisées pour la relecture. Nouvelle en ajoute un autre jeu",
         "new": "Nouvelle",
         "newPlaceholder": "Nouvelles instructions",
         "name": "Nom",
+        "nameDescription": "Le nom affiché dans Instructions enregistrées",
         "text": "Instructions",
         "textPlaceholder": "Instructions sur la façon dont la Relecture modifie une dictée",
         "tip": "${output} indique où va la dictée",
@@ -891,13 +899,15 @@
         "deleteAsk": "Supprimer {{name}} ?"
       },
       "fail": {
-        "title": "Si Relecture est lent ou échoue",
+        "title": "Délai et solution de repli",
         "waitUpTo": "Attendre jusqu’à",
+        "waitUpToDescription": "Durée d’attente de la relecture avant l’application de la solution de repli",
         "seconds_one": "{{count}} seconde",
         "seconds_other": "{{count}} secondes",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "En cas de délai dépassé",
+        "whatToTypeDescription": "Ce qui est saisi quand la relecture échoue ou dépasse Attendre jusqu’à",
         "type_uncleaned": "Saisir le texte d’origine",
         "type_nothing": "Ne rien saisir"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Conserver les dictées",
+        "description": "Durée de conservation des dictées dans Historique avant leur suppression",
         "placeholder": "Choisir la durée…",
         "off": "Désactivé (ne pas enregistrer les dictées)",
         "forever": "Toujours",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Assistance",
       "softwareUpdate": {
         "title": "Mise à jour du logiciel",
+        "description": "Recherche une version plus récente de Ghostwriter et l’installe",
         "available": "La version {{version}} est disponible",
         "failed": "Impossible de joindre le serveur de mises à jour",
         "checking": "Recherche…",

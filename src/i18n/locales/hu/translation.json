@@ -449,7 +449,7 @@
       "title": "Modellek",
       "changeLanguages": "Nyelvek módosítása",
       "sections": {
-        "yours": "Ezen a számítógépen",
+        "yours": "Letöltött",
         "fits": "A beszélt nyelvekhez",
         "untested": "Nem tesztelt"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Nyelv",
       "scoresForDescription": "A pontosság és a sebesség az ebben a régióban készült tesztfelvételekből származik, ezért más akcentusoknál eltérhetnek a pontszámok.",
       "addScoreLanguage": "Nyelv hozzáadása",
-      "onThisComputer": "Ezen a számítógépen",
+      "onThisComputer": "Letöltött",
       "recommended": "Ajánlott",
       "allModels": "Összes modell",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Eltávolítja a töltelékszavakat, alkalmazza a javításokat, például „péntek, nem, hétfő”, és helyesbíti az írásjeleket és a számokat"
       },
       "runsOn": {
-        "label": "A Lektorálás futtatása itt",
+        "label": "Lektorálás háttérrendszere",
+        "description": "Hol fut a lektorálás: egy modell ezen a számítógépen, egy saját üzemeltetésű szerver vagy egy online szolgáltatás",
         "built_in": "Ez a számítógép",
         "own_server": "Saját üzemeltetésű szerver",
         "provider": "Online szolgáltatás"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Szolgáltatás",
         "provider": "Szolgáltatás",
+        "providerDescription": "Az online szolgáltatás, amely lektorálja az egyes diktálásokat",
         "sent": "Minden diktálás a(z) {{name}} szolgáltatásnak kerül elküldésre Lektorálásra.",
         "sentCustom": "Minden diktálás a fenti címre kerül elküldésre Lektorálásra.",
         "keyPlaceholder": "API-kulcs"
@@ -865,23 +867,29 @@
         "fallback": "Ha nem válaszol, egy letöltött beépített modell veszi át, amíg vissza nem tér. A Ghostwriter percenként ellenőrzi."
       },
       "address": "Cím",
+      "addressDescription": "Az API alap URL-címe, például http://localhost:8080/v1",
       "speaks": "API-formátum",
+      "speaksDescription": "A szerver által elfogadott kérésformátum",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API-kulcs",
+      "apiKeyDescription": "Hitelesítésül minden kéréssel együtt elküldésre kerül. A hitelesítés nélküli szerverekhez nem szükséges",
       "showKey": "Kulcs megjelenítése",
       "hideKey": "Kulcs elrejtése",
       "model": "Modell",
+      "modelDescription": "A modell, amely lektorálja az egyes diktálásokat. A frissítés gomb újratölti a listát",
       "modelPlaceholder": "Írd be a modell nevét",
       "refresh": "Modellek frissítése",
       "prompt": {
         "title": "Utasítások",
         "saved": "Mentett utasítások",
+        "savedDescription": "A lektoráláshoz használt utasítások. Az Új újabb készletet ad hozzá",
         "new": "Új",
         "newPlaceholder": "Új utasítások",
         "name": "Név",
+        "nameDescription": "A Mentett utasítások között megjelenő név",
         "text": "Utasítások",
         "textPlaceholder": "Utasítások arról, hogyan szerkeszti a lektor a diktálást",
         "tip": "A ${output} jelöli, hová kerül a diktálás",
@@ -891,13 +899,15 @@
         "deleteAsk": "Törlöd ezt: {{name}}?"
       },
       "fail": {
-        "title": "Ha a Lektorálás lassú vagy hibázik",
+        "title": "Időkorlát és tartalék",
         "waitUpTo": "Várakozás legfeljebb",
+        "waitUpToDescription": "Mennyi ideig vár egy diktálás a lektorálásra, mielőtt a tartalék lép életbe",
         "seconds_one": "{{count}} másodperc",
         "seconds_other": "{{count}} másodperc",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Időtúllépés esetén",
+        "whatToTypeDescription": "Mi kerül beírásra, ha a lektorálás meghiúsul, vagy tovább tart, mint a Várakozás legfeljebb érték",
         "type_uncleaned": "Az eredeti szöveg beírása",
         "type_nothing": "Ne írjon be semmit"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Diktálások megőrzése",
+        "description": "Mennyi ideig maradnak a diktálások az Előzményekben a törlésük előtt",
         "placeholder": "Válassza ki a megőrzési időt…",
         "off": "Ki (diktálások nem mentése)",
         "forever": "Örökre",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Támogatás",
       "softwareUpdate": {
         "title": "Szoftverfrissítés",
+        "description": "Új Ghostwriter-verziót keres, és telepíti azt",
         "available": "A(z) {{version}} verzió elérhető",
         "failed": "A frissítési kiszolgáló nem érhető el",
         "checking": "Keresés…",

@@ -449,7 +449,7 @@
       "title": "模型",
       "changeLanguages": "變更語言",
       "sections": {
-        "yours": "在這台電腦上",
+        "yours": "已下載",
         "fits": "適用於口語",
         "untested": "未測試"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "語言",
       "scoresForDescription": "準確度與速度來自在此地區錄製的測試錄音，因此其他口音的分數可能不同。",
       "addScoreLanguage": "新增語言",
-      "onThisComputer": "在此電腦上",
+      "onThisComputer": "已下載",
       "recommended": "推薦",
       "allModels": "所有模型",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "移除贅詞，套用「週五，不對，週一」這類更正，並修正標點與數字"
       },
       "runsOn": {
-        "label": "校對 執行位置",
+        "label": "校對後端",
+        "description": "校對的執行位置：這部電腦上的模型、自行代管的伺服器或線上服務",
         "built_in": "這部電腦",
         "own_server": "自行代管的伺服器",
         "provider": "線上服務"
@@ -854,6 +855,7 @@
       "service": {
         "title": "服務",
         "provider": "服務",
+        "providerDescription": "負責校對每則聽寫的線上服務",
         "sent": "每次聽寫都會傳送到 {{name}} 進行校對。",
         "sentCustom": "每次聽寫都會傳送到上方的位址進行校對。",
         "keyPlaceholder": "API 金鑰"
@@ -865,23 +867,29 @@
         "fallback": "伺服器沒有回應時，由已下載的內建模型接手，直到它恢復。Ghostwriter 每分鐘檢查一次。"
       },
       "address": "位址",
+      "addressDescription": "API 的基礎 URL，例如 http://localhost:8080/v1",
       "speaks": "介面格式",
+      "speaksDescription": "伺服器接受的請求格式",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API 金鑰",
+      "apiKeyDescription": "隨每次請求傳送以進行身分驗證。無需驗證的伺服器不需要金鑰",
       "showKey": "顯示金鑰",
       "hideKey": "隱藏金鑰",
       "model": "模型",
+      "modelDescription": "負責校對每則聽寫的模型。重新整理按鈕會重新載入清單",
       "modelPlaceholder": "輸入模型名稱",
       "refresh": "重新整理模型",
       "prompt": {
         "title": "指令",
         "saved": "已儲存的指令",
+        "savedDescription": "校對所用的指令。「新增」會加入另一組指令",
         "new": "新增",
         "newPlaceholder": "新指令",
         "name": "名稱",
+        "nameDescription": "顯示在「已儲存的指令」中的名稱",
         "text": "指令",
         "textPlaceholder": "校對器如何編輯聽寫內容的說明",
         "tip": "${output} 標記聽寫內容的位置",
@@ -891,13 +899,15 @@
         "deleteAsk": "要刪除 {{name}} 嗎？"
       },
       "fail": {
-        "title": "如果 校對 很慢或失敗",
+        "title": "逾時與備援",
         "waitUpTo": "最長等待",
+        "waitUpToDescription": "聽寫等待校對的時長，逾時後啟用備援",
         "seconds_one": "{{count}} 秒",
         "seconds_other": "{{count}} 秒",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "逾時時",
+        "whatToTypeDescription": "校對失敗或超過「最長等待」時輸入的內容",
         "type_uncleaned": "輸入原始文字",
         "type_nothing": "什麼都不輸入"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "保留聽寫記錄",
+        "description": "聽寫在刪除前保留在歷史紀錄中的時長",
         "placeholder": "選擇保留時間…",
         "off": "關閉(不儲存聽寫記錄)",
         "forever": "永久",
@@ -1184,6 +1195,7 @@
       "supportTitle": "支援",
       "softwareUpdate": {
         "title": "軟體更新",
+        "description": "檢查 Ghostwriter 的新版本並安裝",
         "available": "版本 {{version}} 可供使用",
         "failed": "無法連線至更新伺服器",
         "checking": "檢查中…",

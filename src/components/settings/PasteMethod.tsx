@@ -80,11 +80,7 @@ export const PasteMethodSetting: React.FC<SettingRowProps> = React.memo(
       <SettingContainer
         settingKeys={["paste_method"]}
         title={t("settings.advanced.pasteMethod.title")}
-        description={
-          osType === "macos"
-            ? ""
-            : t("settings.advanced.pasteMethod.description")
-        }
+        description={t("settings.advanced.pasteMethod.description")}
         grouped={grouped}
         tooltipPosition="bottom"
         control="free"

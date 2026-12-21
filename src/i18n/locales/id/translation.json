@@ -449,7 +449,7 @@
       "title": "Model",
       "changeLanguages": "Ubah bahasa",
       "sections": {
-        "yours": "Di komputer ini",
+        "yours": "Terunduh",
         "fits": "Untuk Bahasa yang Diucapkan",
         "untested": "Belum diuji"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Bahasa",
       "scoresForDescription": "Akurasi dan kecepatan berasal dari rekaman uji yang dibuat di wilayah ini, jadi aksen lain bisa mendapat skor berbeda.",
       "addScoreLanguage": "Tambah Bahasa",
-      "onThisComputer": "Di komputer ini",
+      "onThisComputer": "Terunduh",
       "recommended": "Direkomendasikan",
       "allModels": "Semua model",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Membuang kata pengisi, menerapkan koreksi seperti “Jumat, eh, Senin”, dan memperbaiki tanda baca serta angka"
       },
       "runsOn": {
-        "label": "Jalankan Pemeriksaan teks di",
+        "label": "Backend Pemeriksaan teks",
+        "description": "Tempat pemeriksaan teks dijalankan: model di komputer ini, server hosting sendiri, atau layanan online",
         "built_in": "Komputer ini",
         "own_server": "Server Hosting Sendiri",
         "provider": "Layanan online"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Layanan",
         "provider": "Layanan",
+        "providerDescription": "Layanan online yang memeriksa teks setiap dikte",
         "sent": "Setiap dikte dikirim ke {{name}} untuk Pemeriksaan teks.",
         "sentCustom": "Setiap dikte dikirim ke alamat di atas untuk Pemeriksaan teks.",
         "keyPlaceholder": "Kunci API"
@@ -865,23 +867,29 @@
         "fallback": "Jika server berhenti menjawab, model bawaan yang sudah diunduh mengambil alih sampai server kembali. Ghostwriter memeriksanya setiap menit."
       },
       "address": "Alamat",
+      "addressDescription": "URL dasar API, misalnya http://localhost:8080/v1",
       "speaks": "Format API",
+      "speaksDescription": "Format permintaan yang diterima server",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Kunci API",
+      "apiKeyDescription": "Dikirim bersama setiap permintaan untuk autentikasi. Server tanpa autentikasi tidak memerlukannya",
       "showKey": "Tampilkan kunci",
       "hideKey": "Sembunyikan kunci",
       "model": "Model",
+      "modelDescription": "Model yang memeriksa teks setiap dikte. Tombol muat ulang memuat ulang daftar",
       "modelPlaceholder": "Ketik nama model",
       "refresh": "Segarkan model",
       "prompt": {
         "title": "Instruksi",
         "saved": "Instruksi tersimpan",
+        "savedDescription": "Instruksi yang digunakan untuk pemeriksaan teks. Baru menambahkan satu set lagi",
         "new": "Baru",
         "newPlaceholder": "Instruksi baru",
         "name": "Nama",
+        "nameDescription": "Nama yang ditampilkan di Instruksi tersimpan",
         "text": "Instruksi",
         "textPlaceholder": "Instruksi tentang cara pemeriksa mengedit dikte",
         "tip": "${output} menandai tempat dikte ditempatkan",
@@ -891,13 +899,15 @@
         "deleteAsk": "Hapus {{name}}?"
       },
       "fail": {
-        "title": "Jika Pemeriksaan teks lambat atau gagal",
+        "title": "Waktu Habis dan Cadangan",
         "waitUpTo": "Tunggu hingga",
+        "waitUpToDescription": "Berapa lama dikte menunggu pemeriksaan teks sebelum cadangan diterapkan",
         "seconds_one": "{{count}} detik",
         "seconds_other": "{{count}} detik",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "Jika waktu habis",
+        "whatToType": "Jika Waktu Habis",
+        "whatToTypeDescription": "Teks yang diketik saat pemeriksaan teks gagal atau melebihi Tunggu hingga",
         "type_uncleaned": "Ketik teks asli",
         "type_nothing": "Jangan ketik apa pun"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Simpan dikte",
+        "description": "Berapa lama dikte tersimpan di Riwayat sebelum dihapus",
         "placeholder": "Pilih berapa lama…",
         "off": "Mati (jangan simpan dikte)",
         "forever": "Selamanya",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Dukungan",
       "softwareUpdate": {
         "title": "Pembaruan Perangkat Lunak",
+        "description": "Memeriksa versi Ghostwriter yang lebih baru dan memasangnya",
         "available": "Versi {{version}} tersedia",
         "failed": "Tidak dapat menjangkau server pembaruan",
         "checking": "Memeriksa…",

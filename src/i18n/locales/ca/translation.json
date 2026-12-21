@@ -449,7 +449,7 @@
       "title": "Models",
       "changeLanguages": "Canvia les llengües",
       "sections": {
-        "yours": "En aquest ordinador",
+        "yours": "Baixats",
         "fits": "Per a les llengües parlades",
         "untested": "Sense provar"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Idioma",
       "scoresForDescription": "La precisió i la velocitat vénen d'enregistraments de prova fets en aquesta regió, així que altres accents poden puntuar diferent.",
       "addScoreLanguage": "Afegeix un idioma",
-      "onThisComputer": "En aquest ordinador",
+      "onThisComputer": "Baixats",
       "recommended": "Recomanat",
       "allModels": "Tots els models",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Elimina les paraules de farciment, aplica correccions com «divendres, no, dilluns» i corregeix la puntuació i els números"
       },
       "runsOn": {
-        "label": "Executa Revisió a",
+        "label": "Motor de Revisió",
+        "description": "On s’executa la revisió: un model en aquest ordinador, un servidor propi o un servei en línia",
         "built_in": "Aquest ordinador",
         "own_server": "Servidor propi",
         "provider": "Servei en línia"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Servei",
         "provider": "Servei",
+        "providerDescription": "El servei en línia que revisa cada dictat",
         "sent": "Cada dictat s'envia a {{name}} per a Revisió.",
         "sentCustom": "Cada dictat s'envia a l'adreça de dalt per a Revisió.",
         "keyPlaceholder": "Clau d'API"
@@ -865,23 +867,29 @@
         "fallback": "Si deixa de respondre, un model integrat descarregat se n'encarrega fins que torni. Ghostwriter el comprova cada minut."
       },
       "address": "Adreça",
+      "addressDescription": "URL base de l’API, per exemple http://localhost:8080/v1",
       "speaks": "Format d’API",
+      "speaksDescription": "El format de sol·licitud que accepta el servidor",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Clau d’API",
+      "apiKeyDescription": "S’envia amb cada sol·licitud per autenticar-la. Els servidors sense autenticació no en necessiten",
       "showKey": "Mostra la clau",
       "hideKey": "Amaga la clau",
       "model": "Model",
+      "modelDescription": "El model que revisa cada dictat. El botó d’actualitzar torna a carregar la llista",
       "modelPlaceholder": "Escriu el nom d’un model",
       "refresh": "Actualitza els models",
       "prompt": {
         "title": "Instruccions",
         "saved": "Instruccions desades",
+        "savedDescription": "Les instruccions que s’usen per a la revisió. Nova n’afegeix un altre conjunt",
         "new": "Nova",
         "newPlaceholder": "Instruccions noves",
         "name": "Nom",
+        "nameDescription": "El nom que apareix a Instruccions desades",
         "text": "Instruccions",
         "textPlaceholder": "Instruccions sobre com Revisió edita un dictat",
         "tip": "${output} indica on va el dictat",
@@ -891,13 +899,15 @@
         "deleteAsk": "Vols suprimir {{name}}?"
       },
       "fail": {
-        "title": "Si Revisió és lent o falla",
+        "title": "Temps d’espera i alternativa",
         "waitUpTo": "Espera fins a",
+        "waitUpToDescription": "Quant de temps espera un dictat la revisió abans d’aplicar l’alternativa",
         "seconds_one": "{{count}} segon",
         "seconds_other": "{{count}} segons",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "Si s’esgota el temps",
+        "whatToType": "En esgotar-se el temps",
+        "whatToTypeDescription": "Què s’escriu quan la revisió falla o triga més que Espera fins a",
         "type_uncleaned": "Escriu el text original",
         "type_nothing": "No escriguis res"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Conserva els dictats",
+        "description": "Quant de temps es conserven els dictats a Historial abans de suprimir-los",
         "placeholder": "Selecciona quant de temps…",
         "off": "Desactivat (no desis els dictats)",
         "forever": "Per sempre",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Assistència",
       "softwareUpdate": {
         "title": "Actualització del programari",
+        "description": "Cerca una versió més recent de Ghostwriter i la instal·la",
         "available": "La versió {{version}} està disponible",
         "failed": "No s’ha pogut connectar amb el servidor d’actualitzacions",
         "checking": "Comprovant…",
