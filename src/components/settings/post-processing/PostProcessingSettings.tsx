@@ -20,6 +20,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { RestoreDefaults } from "@/components/ui/RestoreDefaults";
 import { formatBytes } from "@/lib/utils/format";
 import { notify } from "@/stores/noticeStore";
+import { usePageDataStore } from "@/stores/pageDataStore";
 import { CleanupModels } from "./CleanupModels";
 import { FailureGroup } from "./FailureGroup";
 import { ProviderGroup } from "./ProviderGroup";
@@ -41,19 +42,12 @@ export const PostProcessingSettings: React.FC = () => {
   const runsOn = getSetting("cleanup_runs_on") ?? "built_in";
   const power = getSetting("cleanup_power") ?? "any";
   // A desktop has nothing to choose, so the power row shows on a laptop only.
-  const [hasBattery, setHasBattery] = useState(false);
+  // Read at startup, so the row is there from the page's first frame.
+  const hasBattery = usePageDataStore((s) => s.power?.has_battery ?? false);
+  const loadPower = usePageDataStore((s) => s.loadPower);
   useEffect(() => {
-    let active = true;
-    commands
-      .getPowerState()
-      .then((status) => {
-        if (active) setHasBattery(status.has_battery);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
+    void loadPower();
+  }, [loadPower]);
   // The default model, while the user is being asked to download it.
   const [asking, setAsking] = useState<CleanupModelInfo | null>(null);
   // Off: the groups stay in place with dimmed rows that can't be touched, so nothing shifts.

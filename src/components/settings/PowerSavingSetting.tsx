@@ -1,11 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { BatteryLow, BatteryMedium, Plug } from "lucide-react";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
 import { desktopOs, osType } from "@/lib/utils/os";
-import { commands, type PowerSaving, type PowerStatus } from "@/bindings";
+import { type PowerSaving, type PowerStatus } from "@/bindings";
+import { usePageDataStore } from "@/stores/pageDataStore";
 
 /** How often the status glyph asks again while the page is open. */
 const POLL_MS = 10_000;
@@ -41,27 +42,18 @@ export const PowerSavingSetting: React.FC<PowerSavingProps> = React.memo(
   ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
-    const [status, setStatus] = useState<PowerStatus | null>(null);
+    // Read at startup, so the status glyph is there from the page's first
+    // frame instead of pushing the title's info button aside.
+    const status = usePageDataStore((s) => s.power);
+    const loadPower = usePageDataStore((s) => s.loadPower);
     const selected = (getSetting("power_saving") || "auto") as PowerSaving;
 
     // Polled only while this page is open.
     useEffect(() => {
-      let active = true;
-      const read = () => {
-        commands
-          .getPowerState()
-          .then((next) => {
-            if (active) setStatus(next);
-          })
-          .catch(() => {});
-      };
-      read();
-      const timer = setInterval(read, POLL_MS);
-      return () => {
-        active = false;
-        clearInterval(timer);
-      };
-    }, [selected]);
+      void loadPower();
+      const timer = setInterval(() => void loadPower(), POLL_MS);
+      return () => clearInterval(timer);
+    }, [selected, loadPower]);
 
     const options = [
       { value: "auto", label: t("settings.general.powerSaving.options.auto") },

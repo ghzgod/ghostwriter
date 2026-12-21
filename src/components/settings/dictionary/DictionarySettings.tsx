@@ -22,7 +22,6 @@ import {
   type AliasReplace,
   type AskSensitivity,
   type CloseMatchMode,
-  type LearnedEntry,
   type RecentWordChange,
   type SuggestedSwap,
   type WordCount,
@@ -33,6 +32,7 @@ import { useSettings } from "@/hooks/useSettings";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { osType } from "@/lib/utils/os";
 import { notify } from "@/stores/noticeStore";
+import { usePageDataStore } from "@/stores/pageDataStore";
 import { useSettingsStore } from "@/stores/settingsStore";
 import { formatDayLabel, formatTime } from "@/utils/dateFormat";
 import { Button } from "../../ui/Button";
@@ -106,7 +106,6 @@ import { noteClass } from "./sectionStyles";
 
 // More words than this and the list gets a filter field.
 const FILTER_FROM = 12;
-const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const MAX_WORD_LENGTH = 50;
 /** The Move To choice that takes words out of their folder. */
 const NO_FOLDER = "\u0000none";
@@ -759,10 +758,15 @@ export const DictionarySettings: React.FC = () => {
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [counts, setCounts] = useState<WordCount[]>([]);
-  const [everyday, setEveryday] = useState<Set<string>>(new Set());
-  const [recent, setRecent] = useState<RecentWordChange[]>([]);
-  const [learned, setLearned] = useState<LearnedEntry[]>([]);
+  // Read at startup and kept, so the page's sections are there from its
+  // first frame; read again on each visit and when history changes.
+  const counts = usePageDataStore((s) => s.dictionaryCounts);
+  const everydayList = usePageDataStore((s) => s.everydayAliases);
+  const everyday = useMemo(() => new Set(everydayList), [everydayList]);
+  const recent = usePageDataStore((s) => s.recentWordChanges);
+  const learned = usePageDataStore((s) => s.learned);
+  const loadLearned = usePageDataStore((s) => s.loadLearned);
+  const loadStats = usePageDataStore((s) => s.loadDictionaryStats);
   // Folders only group the list. `creatingFolder` holds the proposed name.
   const [creatingFolder, setCreatingFolder] = useState<string | null>(null);
   // The words that go into the folder being named, when it was asked for
@@ -815,17 +819,6 @@ export const DictionarySettings: React.FC = () => {
   const conflicts = useMemo(() => findConflicts(lists), [lists]);
   const pairs = useMemo(() => conflictPairs(conflicts), [conflicts]);
 
-  // What the pop-up has learned. An older backend without the command leaves
-  // the list empty.
-  const loadLearned = useCallback(async () => {
-    try {
-      const result = await commands.getLearnedEntries();
-      setLearned(Array.isArray(result) ? result : []);
-    } catch {
-      setLearned([]);
-    }
-  }, []);
-
   // Answers happen in another window, so read again when this one regains focus.
   useEffect(() => {
     void loadLearned();
@@ -845,38 +838,6 @@ export const DictionarySettings: React.FC = () => {
     );
     await loadLearned();
   };
-
-  // A backend that doesn't know these commands yet leaves the lists empty.
-  const loadStats = useCallback(async () => {
-    try {
-      const result = await commands.getDictionaryCounts();
-      setCounts(
-        result.status === "ok" && Array.isArray(result.data) ? result.data : [],
-      );
-    } catch {
-      setCounts([]);
-    }
-    try {
-      const phrases = await commands.getEverydayAliases();
-      setEveryday(
-        new Set(
-          Array.isArray(phrases) ? phrases.map((p) => p.toLowerCase()) : [],
-        ),
-      );
-    } catch {
-      setEveryday(new Set());
-    }
-    try {
-      const result = await commands.getRecentWordChanges(Date.now() - WEEK_MS);
-      setRecent(
-        result.status === "ok" && Array.isArray(result.data)
-          ? [...result.data].sort((x, y) => y.timestamp - x.timestamp)
-          : [],
-      );
-    } catch {
-      setRecent([]);
-    }
-  }, []);
 
   useEffect(() => {
     void loadStats();

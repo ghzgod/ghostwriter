@@ -284,6 +284,7 @@ export const FilesSettings: React.FC = () => {
     fetchPage: commands.getFileTranscriptions,
     accepts: (entry) => !!entry.source_name,
     reobserveOnGrowth: true,
+    cacheKey: "files",
   });
 
   const deleteEntry = async (id: number) => {

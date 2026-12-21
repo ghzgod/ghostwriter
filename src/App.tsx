@@ -40,6 +40,11 @@ import { WhatsNewGate } from "./components/whats-new";
 import { useSettings } from "./hooks/useSettings";
 import { useAppIcon } from "./hooks/useAppIcon";
 import { useSettingsStore } from "./stores/settingsStore";
+import {
+  capped,
+  preloadMicrophone,
+  preloadPageData,
+} from "./stores/pageDataStore";
 import { commands } from "@/bindings";
 import { noteOpenSection, takeReopenSection } from "@/lib/reopenAfterUpdate";
 import { deleteRetiredModel } from "@/lib/models/retired";
@@ -175,6 +180,7 @@ function App() {
       });
       refreshAudioDevices();
       refreshOutputDevices();
+      void preloadMicrophone();
     }
   }, [onboardingStep, refreshAudioDevices, refreshOutputDevices]);
 
@@ -247,6 +253,8 @@ function App() {
   };
 
   const checkOnboardingStatus = async () => {
+    // Rows that depend on these are drawn from the first frame of their page.
+    const pageData = preloadPageData();
     try {
       const settingsResult = await commands.getAppSettings();
       const hasCompletedOnboarding =
@@ -296,6 +304,8 @@ function App() {
           }
         }
 
+        // Permissions are settled here, so asking the microphone is safe.
+        await capped(Promise.all([pageData, preloadMicrophone()]));
         await finishReturningUser(retiredModelId);
       } else {
         // New user - start full onboarding

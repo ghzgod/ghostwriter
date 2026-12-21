@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { events, type HistoryEntry } from "@/bindings";
+import { commands, events, type HistoryEntry } from "@/bindings";
 
 const PAGE_SIZE = 30;
 
@@ -21,7 +21,25 @@ interface Options {
   reobserveOnGrowth?: boolean;
   /** When this changes (a search query, say) the list reloads from page 1. */
   resetKey?: string;
+  /**
+   * Keeps the unfiltered list (empty `resetKey`) between visits under this
+   * name, so the page opens on it instead of a loading line that the list
+   * then pushes down. It's read again quietly on each visit.
+   */
+  cacheKey?: string;
 }
+
+const cache = new Map<string, Page>();
+
+/** Reads the first page of History and of Transcribe Files at startup. */
+export const preloadHistory = async () => {
+  const [history, files] = await Promise.all([
+    commands.getHistoryEntries(null, PAGE_SIZE, null).catch(() => null),
+    commands.getFileTranscriptions(null, PAGE_SIZE).catch(() => null),
+  ]);
+  if (history?.status === "ok") cache.set("history", history.data);
+  if (files?.status === "ok") cache.set("files", files.data);
+};
 
 /**
  * A paged, infinitely scrolling list of history entries that stays in step
@@ -32,10 +50,12 @@ export const useHistoryFeed = ({
   accepts,
   reobserveOnGrowth = false,
   resetKey = "",
+  cacheKey,
 }: Options) => {
-  const [entries, setEntries] = useState<HistoryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [hasMore, setHasMore] = useState(true);
+  const cached = cacheKey && !resetKey ? cache.get(cacheKey) : undefined;
+  const [entries, setEntries] = useState<HistoryEntry[]>(cached?.entries ?? []);
+  const [loading, setLoading] = useState(!cached);
+  const [hasMore, setHasMore] = useState(cached?.has_more ?? true);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const entriesRef = useRef<HistoryEntry[]>([]);
   const loadingRef = useRef(false);
@@ -50,6 +70,11 @@ export const useHistoryFeed = ({
   useEffect(() => {
     entriesRef.current = entries;
   }, [entries]);
+
+  useEffect(() => {
+    if (cacheKey && !resetKey && !loading)
+      cache.set(cacheKey, { entries, has_more: hasMore });
+  }, [cacheKey, resetKey, loading, entries, hasMore]);
 
   const loadPage = useCallback(async (cursor?: number, quiet = false) => {
     const isFirstPage = cursor === undefined;
@@ -87,8 +112,9 @@ export const useHistoryFeed = ({
   // The first run is the initial load; a later change of `resetKey` swaps the
   // list in place, without flashing the loading line.
   const firstRun = useRef(true);
+  const startedCached = useRef(!!cached);
   useEffect(() => {
-    const quiet = !firstRun.current;
+    const quiet = !firstRun.current || startedCached.current;
     firstRun.current = false;
     void loadPage(undefined, quiet);
   }, [loadPage, resetKey]);

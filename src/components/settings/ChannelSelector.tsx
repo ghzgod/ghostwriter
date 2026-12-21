@@ -1,41 +1,25 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
-import { commands } from "@/bindings";
+import { deviceName, usePageDataStore } from "@/stores/pageDataStore";
 import { useSettings } from "../../hooks/useSettings";
 
 export const ChannelSelector: React.FC<SettingRowProps> = React.memo(
   ({ grouped = false }) => {
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating, isLoading } = useSettings();
-    const [channelCount, setChannelCount] = useState(1);
-
     const selectedMicrophone = getSetting("selected_microphone") || "default";
     const selectedChannel = getSetting("selected_channel");
-
+    // Known from startup for the selected microphone, so the row doesn't
+    // appear a moment after the page; asked again in case it changed.
+    const channelCount = usePageDataStore(
+      (s) => s.channels[deviceName(selectedMicrophone)] ?? 1,
+    );
+    const loadChannels = usePageDataStore((s) => s.loadChannels);
     useEffect(() => {
-      let cancelled = false;
-      setChannelCount(1);
-
-      const fetchChannels = async () => {
-        try {
-          const deviceName =
-            selectedMicrophone === "Default" ? "default" : selectedMicrophone;
-          const result = await commands.getMicrophoneChannels(deviceName);
-          if (!cancelled && result.status === "ok") {
-            setChannelCount(result.data);
-          }
-        } catch (error) {
-          console.error("Failed to get microphone channel count:", error);
-        }
-      };
-
-      void fetchChannels();
-      return () => {
-        cancelled = true;
-      };
-    }, [selectedMicrophone]);
+      void loadChannels(selectedMicrophone);
+    }, [selectedMicrophone, loadChannels]);
 
     // Don't render if the device only has one channel.
     if (channelCount <= 1) {

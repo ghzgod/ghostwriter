@@ -92,6 +92,7 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       (matchesQuery(entry.transcription_text, query) ||
         matchesQuery(entry.post_processed_text ?? "", query)),
     resetKey: query,
+    cacheKey: "history",
   });
 
   const toggleSaved = async (id: number) => {

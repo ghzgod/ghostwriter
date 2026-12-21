@@ -3,8 +3,8 @@ import { useTranslation } from "react-i18next";
 import { notify } from "@/stores/noticeStore";
 import { Loader2, Trash2, TriangleAlert } from "lucide-react";
 import { Button } from "../../ui/Button";
-import { commands, type RetiredModel } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
+import { usePageDataStore } from "@/stores/pageDataStore";
 import { deleteRetiredModel } from "@/lib/models/retired";
 import { formatModelSize } from "@/lib/utils/format";
 
@@ -16,12 +16,14 @@ import { formatModelSize } from "@/lib/utils/format";
 const RetiredModelsNotice: React.FC = () => {
   const { t } = useTranslation();
   const { currentModel } = useModelStore();
-  const [onDisk, setOnDisk] = useState<RetiredModel[]>([]);
+  // Read at startup, so the notice is there from the page's first frame.
+  const onDisk = usePageDataStore((s) => s.retiredModels);
+  const loadRetiredModels = usePageDataStore((s) => s.loadRetiredModels);
   const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
-    commands.getRetiredModels().then(setOnDisk);
-  }, []);
+    void loadRetiredModels();
+  }, [loadRetiredModels]);
 
   const retired = onDisk.filter((m) => m.id !== currentModel);
 
@@ -37,7 +39,7 @@ const RetiredModelsNotice: React.FC = () => {
     for (const model of retired) {
       if (await deleteRetiredModel(model.id)) deleted += 1;
     }
-    setOnDisk(await commands.getRetiredModels());
+    await loadRetiredModels();
     setDeleting(false);
 
     if (deleted < retired.length) {
