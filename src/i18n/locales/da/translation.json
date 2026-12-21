@@ -449,7 +449,7 @@
       "title": "Modeller",
       "changeLanguages": "Skift sprog",
       "sections": {
-        "yours": "På denne computer",
+        "yours": "Downloadet",
         "fits": "Til talte sprog",
         "untested": "Ikke testet"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Sprog",
       "scoresForDescription": "Nøjagtighed og hastighed stammer fra testoptagelser fra denne region, så andre accenter kan score anderledes.",
       "addScoreLanguage": "Tilføj sprog",
-      "onThisComputer": "På denne computer",
+      "onThisComputer": "Downloadet",
       "recommended": "Anbefalet",
       "allModels": "Alle modeller",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Fjerner fyldord, anvender rettelser som “fredag, nej, mandag” og retter tegnsætning og tal"
       },
       "runsOn": {
-        "label": "Kør Korrektur på",
+        "label": "Korrektur-backend",
+        "description": "Hvor korrektur kører: en model på denne computer, en selvhostet server eller en onlinetjeneste",
         "built_in": "Denne computer",
         "own_server": "Selvhostet server",
         "provider": "Onlinetjeneste"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Tjeneste",
         "provider": "Tjeneste",
+        "providerDescription": "Onlinetjenesten, der korrekturlæser hvert diktat",
         "sent": "Hver diktering sendes til {{name}} til Korrektur.",
         "sentCustom": "Hver diktering sendes til adressen ovenfor til Korrektur.",
         "keyPlaceholder": "API-nøgle"
@@ -865,23 +867,29 @@
         "fallback": "Hvis den holder op med at svare, tager en downloadet indbygget model over, indtil den er tilbage. Ghostwriter tjekker den hvert minut."
       },
       "address": "Adresse",
+      "addressDescription": "API'ets basis-URL, for eksempel http://localhost:8080/v1",
       "speaks": "API-format",
+      "speaksDescription": "Det anmodningsformat, serveren accepterer",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API-nøgle",
+      "apiKeyDescription": "Sendes med hver anmodning til godkendelse. Servere uden godkendelse behøver ingen",
       "showKey": "Vis nøgle",
       "hideKey": "Skjul nøgle",
       "model": "Model",
+      "modelDescription": "Modellen, der korrekturlæser hvert diktat. Opdateringsknappen genindlæser listen",
       "modelPlaceholder": "Skriv et modelnavn",
       "refresh": "Opdater modeller",
       "prompt": {
         "title": "Instruktioner",
         "saved": "Gemte instruktioner",
+        "savedDescription": "Instruktionerne, der bruges til korrektur. Ny tilføjer endnu et sæt",
         "new": "Ny",
         "newPlaceholder": "Nye instruktioner",
         "name": "Navn",
+        "nameDescription": "Navnet, der vises under Gemte instruktioner",
         "text": "Instruktioner",
         "textPlaceholder": "Instruktioner til, hvordan Korrektur redigerer en diktering",
         "tip": "${output} markerer, hvor dikteringen skal stå",
@@ -891,13 +899,15 @@
         "deleteAsk": "Slet {{name}}?"
       },
       "fail": {
-        "title": "Hvis Korrektur er langsom eller fejler",
+        "title": "Timeout og reserve",
         "waitUpTo": "Vent op til",
+        "waitUpToDescription": "Hvor længe et diktat venter på korrektur, før reserven træder i kraft",
         "seconds_one": "{{count}} sekund",
         "seconds_other": "{{count}} sekunder",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
-        "whatToType": "Hvis tiden går",
+        "whatToType": "Ved timeout",
+        "whatToTypeDescription": "Hvad der skrives, når korrektur fejler eller tager længere end Vent op til",
         "type_uncleaned": "Skriv den oprindelige tekst",
         "type_nothing": "Skriv ingenting"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Behold diktater",
+        "description": "Hvor længe diktater bliver i Historik, før de slettes",
         "placeholder": "Vælg hvor længe…",
         "off": "Fra (gem ikke diktater)",
         "forever": "For altid",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Support",
       "softwareUpdate": {
         "title": "Softwareopdatering",
+        "description": "Søger efter en nyere version af Ghostwriter og installerer den",
         "available": "Version {{version}} er tilgængelig",
         "failed": "Kunne ikke nå opdateringsserveren",
         "checking": "Tjekker…",

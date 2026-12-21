@@ -449,7 +449,7 @@
       "title": "Modeller",
       "changeLanguages": "Dilleri değiştir",
       "sections": {
-        "yours": "Bu bilgisayarda",
+        "yours": "İndirilenler",
         "fits": "Konuşulan Diller İçin",
         "untested": "Test edilmemiş"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Dil",
       "scoresForDescription": "Doğruluk ve hız, bu bölgede yapılan test kayıtlarından gelir; başka aksanlar farklı puan alabilir.",
       "addScoreLanguage": "Dil Ekle",
-      "onThisComputer": "Bu bilgisayarda",
+      "onThisComputer": "İndirilenler",
       "recommended": "Önerilen",
       "allModels": "Tüm modeller",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Dolgu sözcüklerini atar, “cuma, hayır, pazartesi” gibi düzeltmeleri uygular ve noktalama ile sayıları düzeltir"
       },
       "runsOn": {
-        "label": "Düzeltme’i Çalıştır",
+        "label": "Düzeltme Arka Ucu",
+        "description": "Düzeltmenin çalıştığı yer: bu bilgisayardaki bir model, kendi barındırılan sunucu veya çevrimiçi hizmet",
         "built_in": "Bu bilgisayar",
         "own_server": "Kendi Barındırılan Sunucu",
         "provider": "Çevrimiçi hizmet"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Hizmet",
         "provider": "Hizmet",
+        "providerDescription": "Her dikteyi düzelten çevrimiçi hizmet",
         "sent": "Her dikte Düzeltme için {{name}} hizmetine gönderilir.",
         "sentCustom": "Her dikte Düzeltme için yukarıdaki adrese gönderilir.",
         "keyPlaceholder": "API anahtarı"
@@ -865,23 +867,29 @@
         "fallback": "Yanıt vermeyi bırakırsa, geri gelene kadar indirilmiş yerleşik bir model devralır. Ghostwriter onu her dakika kontrol eder."
       },
       "address": "Adres",
+      "addressDescription": "API’nin temel URL’si, örneğin http://localhost:8080/v1",
       "speaks": "API biçimi",
+      "speaksDescription": "Sunucunun kabul ettiği istek biçimi",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API anahtarı",
+      "apiKeyDescription": "Kimlik doğrulama için her istekle birlikte gönderilir. Kimlik doğrulaması olmayan sunucularda gerekmez",
       "showKey": "Anahtarı göster",
       "hideKey": "Anahtarı gizle",
       "model": "Model",
+      "modelDescription": "Her dikteyi düzelten model. Yenile düğmesi listeyi yeniden yükler",
       "modelPlaceholder": "Bir model adı yazın",
       "refresh": "Modelleri yenile",
       "prompt": {
         "title": "Yönergeler",
         "saved": "Kayıtlı yönergeler",
+        "savedDescription": "Düzeltme için kullanılan yönergeler. Yeni, bir küme daha ekler",
         "new": "Yeni",
         "newPlaceholder": "Yeni yönergeler",
         "name": "Ad",
+        "nameDescription": "Kayıtlı yönergeler bölümünde görünen ad",
         "text": "Yönergeler",
         "textPlaceholder": "Düzelticinin bir dikteyi nasıl düzenleyeceğine dair talimatlar",
         "tip": "${output}, diktenin gideceği yeri işaretler",
@@ -891,13 +899,15 @@
         "deleteAsk": "{{name}} silinsin mi?"
       },
       "fail": {
-        "title": "Düzeltme yavaşsa veya başarısız olursa",
+        "title": "Zaman Aşımı ve Yedek Çözüm",
         "waitUpTo": "En fazla bekle",
+        "waitUpToDescription": "Yedek çözüm uygulanmadan önce bir diktenin düzeltmeyi ne kadar bekleyeceği",
         "seconds_one": "{{count}} saniye",
         "seconds_other": "{{count}} saniye",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Zaman aşımında",
+        "whatToTypeDescription": "Düzeltme başarısız olduğunda veya En fazla bekle süresini aştığında yazılan şey",
         "type_uncleaned": "Özgün metni yaz",
         "type_nothing": "Hiçbir şey yazma"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Dikteleri sakla",
+        "description": "Diktelerin silinmeden önce Geçmiş içinde ne kadar kalacağı",
         "placeholder": "Saklama süresini seçin…",
         "off": "Kapalı (dikteleri kaydetme)",
         "forever": "Süresiz",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Destek",
       "softwareUpdate": {
         "title": "Yazılım Güncellemesi",
+        "description": "Ghostwriter’ın daha yeni bir sürümünü arar ve yükler",
         "available": "{{version}} sürümü mevcut",
         "failed": "Güncelleme sunucusuna ulaşılamadı",
         "checking": "Kontrol ediliyor…",

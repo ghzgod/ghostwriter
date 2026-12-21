@@ -50,8 +50,7 @@ export const HistoryRetention: React.FC<HistoryRetentionProps> = React.memo(
     return (
       <SettingContainer
         title={t("settings.debug.historyRetention.title")}
-        // What starring does is told on each star's hover, not here.
-        description=""
+        description={t("settings.debug.historyRetention.description")}
         grouped={grouped}
       >
         <Dropdown

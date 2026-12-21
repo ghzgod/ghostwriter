@@ -71,7 +71,7 @@ export const ProviderPrompts: React.FC = () => {
     >
       <SettingContainer
         title={t("settings.cleanup.prompt.saved")}
-        description=""
+        description={t("settings.cleanup.prompt.savedDescription")}
         grouped
       >
         <Dropdown
@@ -86,7 +86,7 @@ export const ProviderPrompts: React.FC = () => {
       </SettingContainer>
       <SettingContainer
         title={t("settings.cleanup.prompt.name")}
-        description=""
+        description={t("settings.cleanup.prompt.nameDescription")}
         grouped
         control="free"
       >

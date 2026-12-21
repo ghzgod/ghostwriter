@@ -449,7 +449,7 @@
       "title": "Modellen",
       "changeLanguages": "Talen wijzigen",
       "sections": {
-        "yours": "Op deze computer",
+        "yours": "Gedownload",
         "fits": "Voor gesproken talen",
         "untested": "Niet getest"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Taal",
       "scoresForDescription": "Nauwkeurigheid en snelheid komen uit testopnames in deze regio, dus andere accenten kunnen anders scoren.",
       "addScoreLanguage": "Taal toevoegen",
-      "onThisComputer": "Op deze computer",
+      "onThisComputer": "Gedownload",
       "recommended": "Aanbevolen",
       "allModels": "Alle modellen",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Verwijdert stopwoorden, past correcties toe zoals “vrijdag, nee, maandag” en verbetert interpunctie en cijfers"
       },
       "runsOn": {
-        "label": "Nalezen uitvoeren op",
+        "label": "Backend voor Nalezen",
+        "description": "Waar het nalezen draait: een model op deze computer, een zelf gehoste server of een onlinedienst",
         "built_in": "Deze computer",
         "own_server": "Zelf gehoste server",
         "provider": "Onlinedienst"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Dienst",
         "provider": "Dienst",
+        "providerDescription": "De onlinedienst die elk dictaat nakijkt",
         "sent": "Elk dictaat wordt voor Nalezen naar {{name}} gestuurd.",
         "sentCustom": "Elk dictaat wordt voor Nalezen naar het bovenstaande adres gestuurd.",
         "keyPlaceholder": "API-sleutel"
@@ -865,23 +867,29 @@
         "fallback": "Als hij niet meer antwoordt, neemt een gedownload ingebouwd model het over tot hij terug is. Ghostwriter controleert hem elke minuut."
       },
       "address": "Adres",
+      "addressDescription": "Basis-URL van de API, bijvoorbeeld http://localhost:8080/v1",
       "speaks": "API-formaat",
+      "speaksDescription": "Het aanvraagformaat dat de server accepteert",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "API-sleutel",
+      "apiKeyDescription": "Wordt met elke aanvraag meegestuurd voor authenticatie. Servers zonder authenticatie hebben er geen nodig",
       "showKey": "Sleutel tonen",
       "hideKey": "Sleutel verbergen",
       "model": "Model",
+      "modelDescription": "Het model dat elk dictaat nakijkt. De vernieuwknop laadt de lijst opnieuw",
       "modelPlaceholder": "Typ een modelnaam",
       "refresh": "Modellen vernieuwen",
       "prompt": {
         "title": "Instructies",
         "saved": "Opgeslagen instructies",
+        "savedDescription": "De instructies die voor het nalezen worden gebruikt. Nieuw voegt nog een set toe",
         "new": "Nieuw",
         "newPlaceholder": "Nieuwe instructies",
         "name": "Naam",
+        "nameDescription": "De naam die onder Opgeslagen instructies wordt getoond",
         "text": "Instructies",
         "textPlaceholder": "Instructies voor hoe de nalezer een dictaat bewerkt",
         "tip": "${output} markeert waar het dictaat komt",
@@ -891,13 +899,15 @@
         "deleteAsk": "{{name}} verwijderen?"
       },
       "fail": {
-        "title": "Als Nalezen traag is of mislukt",
+        "title": "Time-out en terugval",
         "waitUpTo": "Wacht maximaal",
+        "waitUpToDescription": "Hoe lang een dictaat op het nalezen wacht voordat de terugval wordt toegepast",
         "seconds_one": "{{count}} seconde",
         "seconds_other": "{{count}} seconden",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Bij time-out",
+        "whatToTypeDescription": "Wat wordt getypt wanneer het nalezen mislukt of langer duurt dan Wacht maximaal",
         "type_uncleaned": "De originele tekst typen",
         "type_nothing": "Niets typen"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Dictaten bewaren",
+        "description": "Hoe lang dictaten in Geschiedenis blijven voordat ze worden verwijderd",
         "placeholder": "Kies hoe lang…",
         "off": "Uit (dictaten niet opslaan)",
         "forever": "Voor altijd",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Ondersteuning",
       "softwareUpdate": {
         "title": "Software-update",
+        "description": "Zoekt naar een nieuwere versie van Ghostwriter en installeert die",
         "available": "Versie {{version}} is beschikbaar",
         "failed": "Updateserver niet bereikbaar",
         "checking": "Controleren…",

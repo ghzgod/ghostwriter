@@ -34,7 +34,7 @@ export const ProviderGroup: React.FC = () => {
       <SettingsGroup title={t("settings.cleanup.service.title")}>
         <SettingContainer
           title={t("settings.cleanup.service.provider")}
-          description=""
+          description={t("settings.cleanup.service.providerDescription")}
           grouped
         >
           <Dropdown
@@ -46,7 +46,7 @@ export const ProviderGroup: React.FC = () => {
         {editable && (
           <SettingContainer
             title={t("settings.cleanup.address")}
-            description=""
+            description={t("settings.cleanup.addressDescription")}
             grouped
             control="free"
           >
@@ -63,7 +63,7 @@ export const ProviderGroup: React.FC = () => {
         {editable && (
           <SettingContainer
             title={t("settings.cleanup.speaks")}
-            description=""
+            description={t("settings.cleanup.speaksDescription")}
             grouped
           >
             <Dropdown
@@ -91,7 +91,7 @@ export const ProviderGroup: React.FC = () => {
         )}
         <SettingContainer
           title={t("settings.cleanup.apiKey")}
-          description=""
+          description={t("settings.cleanup.apiKeyDescription")}
           grouped
           control="free"
         >

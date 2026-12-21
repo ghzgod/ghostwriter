@@ -94,7 +94,7 @@ export const PostProcessingSettings: React.FC = () => {
         <SettingContainer
           settingKeys={["cleanup_runs_on"]}
           title={t("settings.cleanup.runsOn.label")}
-          description=""
+          description={t("settings.cleanup.runsOn.description")}
           grouped
           disabled={!enabled}
         >

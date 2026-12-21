@@ -28,7 +28,7 @@ export const ServerGroup: React.FC = () => {
       <SettingsGroup title={t("settings.cleanup.server.title")}>
         <SettingContainer
           title={t("settings.cleanup.address")}
-          description=""
+          description={t("settings.cleanup.addressDescription")}
           grouped
           control="free"
         >
@@ -43,7 +43,7 @@ export const ServerGroup: React.FC = () => {
         </SettingContainer>
         <SettingContainer
           title={t("settings.cleanup.apiKey")}
-          description=""
+          description={t("settings.cleanup.apiKeyDescription")}
           grouped
           control="free"
         >

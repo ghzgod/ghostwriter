@@ -449,7 +449,7 @@
       "title": "Modele",
       "changeLanguages": "Zmień języki",
       "sections": {
-        "yours": "Na tym komputerze",
+        "yours": "Pobrane",
         "fits": "Dla używanych języków",
         "untested": "Nieprzetestowane"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Język",
       "scoresForDescription": "Dokładność i szybkość pochodzą z nagrań testowych z tego regionu, więc inne akcenty mogą dostać inne wyniki.",
       "addScoreLanguage": "Dodaj język",
-      "onThisComputer": "Na tym komputerze",
+      "onThisComputer": "Pobrane",
       "recommended": "Zalecane",
       "allModels": "Wszystkie modele",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Usuwa wtrącenia, stosuje poprawki typu „piątek, nie, poniedziałek” oraz poprawia interpunkcję i liczby"
       },
       "runsOn": {
-        "label": "Uruchom Korekta na",
+        "label": "Silnik Korekty",
+        "description": "Gdzie działa korekta: model na tym komputerze, własny serwer lub usługa online",
         "built_in": "Ten komputer",
         "own_server": "Własny serwer",
         "provider": "Usługa online"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Usługa",
         "provider": "Usługa",
+        "providerDescription": "Usługa online, która wykonuje korektę każdego dyktowania",
         "sent": "Każde dyktowanie jest wysyłane do {{name}} w celu Korekty.",
         "sentCustom": "Każde dyktowanie jest wysyłane pod powyższy adres w celu Korekty.",
         "keyPlaceholder": "Klucz API"
@@ -865,23 +867,29 @@
         "fallback": "Gdy przestanie odpowiadać, pobrany wbudowany model przejmie pracę, dopóki nie wróci. Ghostwriter sprawdza go co minutę."
       },
       "address": "Adres",
+      "addressDescription": "Bazowy adres URL API, na przykład http://localhost:8080/v1",
       "speaks": "Format API",
+      "speaksDescription": "Format żądań akceptowany przez serwer",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Klucz API",
+      "apiKeyDescription": "Wysyłany z każdym żądaniem w celu uwierzytelnienia. Serwery bez uwierzytelniania nie wymagają klucza",
       "showKey": "Pokaż klucz",
       "hideKey": "Ukryj klucz",
       "model": "Model",
+      "modelDescription": "Model, który wykonuje korektę każdego dyktowania. Przycisk odświeżania ponownie wczytuje listę",
       "modelPlaceholder": "Wpisz nazwę modelu",
       "refresh": "Odśwież modele",
       "prompt": {
         "title": "Instrukcje",
         "saved": "Zapisane instrukcje",
+        "savedDescription": "Instrukcje używane do korekty. Nowa dodaje kolejny zestaw",
         "new": "Nowa",
         "newPlaceholder": "Nowe instrukcje",
         "name": "Nazwa",
+        "nameDescription": "Nazwa wyświetlana w sekcji Zapisane instrukcje",
         "text": "Instrukcje",
         "textPlaceholder": "Instrukcje dotyczące tego, jak korektor edytuje dyktowanie",
         "tip": "${output} oznacza miejsce, w którym trafia dyktowanie",
@@ -891,13 +899,15 @@
         "deleteAsk": "Usunąć {{name}}?"
       },
       "fail": {
-        "title": "Gdy Korekta działa wolno lub zawodzi",
+        "title": "Limit czasu i zastępstwo",
         "waitUpTo": "Czekaj najwyżej",
+        "waitUpToDescription": "Jak długo dyktowanie czeka na korektę, zanim zadziała zastępstwo",
         "seconds_one": "{{count}} sekunda",
         "seconds_other": "{{count}} sekund",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Po przekroczeniu czasu",
+        "whatToTypeDescription": "Co jest wpisywane, gdy korekta zawiedzie lub potrwa dłużej niż Czekaj najwyżej",
         "type_uncleaned": "Wpisz oryginalny tekst",
         "type_nothing": "Nie wpisuj nic"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Zachowuj dyktowania",
+        "description": "Jak długo dyktowania pozostają w Historii, zanim zostaną usunięte",
         "placeholder": "Wybierz okres przechowywania…",
         "off": "Wyłączone (nie zapisuj dyktowań)",
         "forever": "Zawsze",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Pomoc Techniczna",
       "softwareUpdate": {
         "title": "Aktualizacja oprogramowania",
+        "description": "Sprawdza dostępność nowszej wersji Ghostwritera i ją instaluje",
         "available": "Wersja {{version}} jest dostępna",
         "failed": "Nie można połączyć się z serwerem aktualizacji",
         "checking": "Sprawdzanie…",

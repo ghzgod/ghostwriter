@@ -449,7 +449,7 @@
       "title": "Modely",
       "changeLanguages": "Změnit jazyky",
       "sections": {
-        "yours": "V tomto počítači",
+        "yours": "Stažené",
         "fits": "Pro mluvené jazyky",
         "untested": "Netestováno"
       },
@@ -490,7 +490,7 @@
       "scoreLanguage": "Jazyk",
       "scoresForDescription": "Přesnost a rychlost vycházejí z testovacích nahrávek z této oblasti, takže jiné akcenty mohou dopadnout jinak.",
       "addScoreLanguage": "Přidat jazyk",
-      "onThisComputer": "V tomto počítači",
+      "onThisComputer": "Stažené",
       "recommended": "Doporučeno",
       "allModels": "Všechny modely",
       "allCount_one": "All {{count}} model",
@@ -809,7 +809,8 @@
         "description": "Odstraní vycpávková slova, použije opravy jako „pátek, ne, pondělí“ a opraví interpunkci a čísla"
       },
       "runsOn": {
-        "label": "Spustit Korektura na",
+        "label": "Backend Korektury",
+        "description": "Kde běží korektura: model v tomto počítači, vlastní server nebo online služba",
         "built_in": "Tento počítač",
         "own_server": "Vlastní server",
         "provider": "Online služba"
@@ -854,6 +855,7 @@
       "service": {
         "title": "Služba",
         "provider": "Služba",
+        "providerDescription": "Online služba, která provádí korekturu každého diktátu",
         "sent": "Každý diktát se pro Korekturu odešle na {{name}}.",
         "sentCustom": "Každý diktát se pro Korekturu odešle na výše uvedenou adresu.",
         "keyPlaceholder": "Klíč API"
@@ -865,23 +867,29 @@
         "fallback": "Když přestane odpovídat, převezme práci stažený vestavěný model, dokud se nevrátí. Ghostwriter ho kontroluje každou minutu."
       },
       "address": "Adresa",
+      "addressDescription": "Základní URL adresa API, například http://localhost:8080/v1",
       "speaks": "Formát API",
+      "speaksDescription": "Formát požadavků, který server přijímá",
       "format": {
         "openai": "OpenAI",
         "anthropic": "Anthropic"
       },
       "apiKey": "Klíč API",
+      "apiKeyDescription": "Odesílá se s každým požadavkem k ověření. Servery bez ověřování klíč nepotřebují",
       "showKey": "Zobrazit klíč",
       "hideKey": "Skrýt klíč",
       "model": "Model",
+      "modelDescription": "Model, který provádí korekturu každého diktátu. Tlačítko obnovení znovu načte seznam",
       "modelPlaceholder": "Zadejte název modelu",
       "refresh": "Obnovit modely",
       "prompt": {
         "title": "Pokyny",
         "saved": "Uložené pokyny",
+        "savedDescription": "Pokyny používané při korektuře. Možnost Nový přidá další sadu",
         "new": "Nový",
         "newPlaceholder": "Nové pokyny",
         "name": "Název",
+        "nameDescription": "Název zobrazený v části Uložené pokyny",
         "text": "Pokyny",
         "textPlaceholder": "Pokyny, jak Korektura upravuje diktát",
         "tip": "${output} označuje, kam diktát přijde",
@@ -891,13 +899,15 @@
         "deleteAsk": "Smazat {{name}}?"
       },
       "fail": {
-        "title": "Když je Korektura pomalý nebo selže",
+        "title": "Časový limit a záloha",
         "waitUpTo": "Čekat nejvýše",
+        "waitUpToDescription": "Jak dlouho diktát čeká na korekturu, než se použije záloha",
         "seconds_one": "{{count}} sekunda",
         "seconds_other": "{{count}} sekund",
         "dynamicWait": "Dynamic Wait",
         "dynamicWaitDescription": "Allows up to twice the Maximum Wait while the CPU is busy",
         "whatToType": "Při vypršení času",
+        "whatToTypeDescription": "Co se napíše, když korektura selže nebo trvá déle než Čekat nejvýše",
         "type_uncleaned": "Napsat původní text",
         "type_nothing": "Nepsat nic"
       },
@@ -1041,6 +1051,7 @@
       },
       "historyRetention": {
         "title": "Uchovávat diktáty",
+        "description": "Jak dlouho diktáty zůstávají v Historii, než se smažou",
         "placeholder": "Vyberte dobu uchování…",
         "off": "Vypnuto (neukládat diktáty)",
         "forever": "Navždy",
@@ -1184,6 +1195,7 @@
       "supportTitle": "Podpora",
       "softwareUpdate": {
         "title": "Aktualizace softwaru",
+        "description": "Vyhledá novější verzi aplikace Ghostwriter a nainstaluje ji",
         "available": "Verze {{version}} je k dispozici",
         "failed": "Nelze se připojit k serveru aktualizací",
         "checking": "Kontroluji…",

@@ -108,7 +108,7 @@ export const AboutSettings: React.FC = () => {
           <div data-testid="software-update">
             <SettingContainer
               title={t("settings.about.softwareUpdate.title")}
-              description=""
+              description={t("settings.about.softwareUpdate.description")}
               statusLine={updateStatus}
               statusTone={showFailure ? "negative" : "default"}
               detail={
