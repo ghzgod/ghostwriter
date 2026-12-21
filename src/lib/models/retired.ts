@@ -1,3 +1,4 @@
+import { usePageDataStore } from "@/stores/pageDataStore";
 import { commands, type ModelInfo, type RetiredModel } from "@/bindings";
 
 // Retired (ONNX) models are defined in the backend (`RETIRED_ONNX_MODELS`);
@@ -29,5 +30,7 @@ export const deleteRetiredModel = async (modelId: string): Promise<boolean> => {
   if (result.status === "error") {
     console.warn(`Failed to delete retired model ${modelId}:`, result.error);
   }
+  // The Models page's notice lists what is left.
+  void usePageDataStore.getState().loadRetiredModels();
   return result.status === "ok";
 };

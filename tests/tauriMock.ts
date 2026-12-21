@@ -264,6 +264,12 @@ export interface TauriMockOptions {
    * and shows its Reset button.
    */
   everyRowChanged?: boolean;
+  /**
+   * Milliseconds every command waits before answering, as the real backend
+   * does. Without it every answer lands before the first paint, so a row that
+   * appears only once its answer arrives never shows up as a late jump.
+   */
+  latencyMs?: number;
 }
 
 /** A value of the same shape that differs from `v` everywhere. */
@@ -298,9 +304,10 @@ export async function installTauriMock(
       table.get_app_settings ?? DEFAULT_SETTINGS,
     );
   const platform = options.platform ?? "linux";
+  const latencyMs = options.latencyMs ?? 0;
 
   await page.addInitScript(
-    ({ table, platform }) => {
+    ({ table, platform, latencyMs }) => {
       const callbacks = new Map<number, (payload: unknown) => void>();
       const listeners = new Map<string, Map<number, number>>();
       let nextId = 1;
@@ -353,6 +360,8 @@ export async function installTauriMock(
               ?.delete(args?.eventId as number);
             return null;
           }
+          if (latencyMs > 0)
+            await new Promise((done) => setTimeout(done, latencyMs));
           return cmd in table ? table[cmd] : null;
         },
       };
@@ -367,7 +376,7 @@ export async function installTauriMock(
       w.__tauriListenerCount = (event: string) =>
         listeners.get(event)?.size ?? 0;
     },
-    { table, platform },
+    { table, platform, latencyMs },
   );
 }
 

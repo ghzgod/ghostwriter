@@ -1,31 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { useTranslation } from "react-i18next";
-import { commands } from "@/bindings";
+import { usePageDataStore } from "@/stores/pageDataStore";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 import { DeviceDropdown } from "./DeviceDropdown";
 
 export const ClamshellMicrophoneSelector: React.FC<SettingRowProps> =
   React.memo(({ grouped = false }) => {
     const { t } = useTranslation();
-    const [isLaptop, setIsLaptop] = useState<boolean>(false);
-
-    useEffect(() => {
-      const checkIsLaptop = async () => {
-        try {
-          const result = await commands.isLaptop();
-          if (result.status === "ok") {
-            setIsLaptop(result.data);
-          } else {
-            setIsLaptop(false);
-          }
-        } catch (error) {
-          console.error("Failed to check if device is laptop:", error);
-          setIsLaptop(false);
-        }
-      };
-
-      checkIsLaptop();
-    }, []);
+    // Read at startup, so the row is there from the page's first frame.
+    const isLaptop = usePageDataStore((s) => s.isLaptop);
 
     // Only render on laptops
     if (!isLaptop) {
