@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Написано слів",
     "timeSaved": "Заощаджено часу на набір",
+    "downloads": "Завантаження",
     "version": "Версія",
     "timeHoursMinutes": "{{hours}} год {{minutes}} хв",
     "timeHours": "{{hours}} год",

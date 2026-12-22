@@ -1,5 +1,6 @@
 pub mod audio;
 pub mod dictionary;
+pub mod downloads;
 pub mod history;
 pub mod models;
 pub mod power;

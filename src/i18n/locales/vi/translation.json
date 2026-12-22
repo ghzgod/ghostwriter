@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Số từ đã viết",
     "timeSaved": "Thời gian gõ phím tiết kiệm",
+    "downloads": "Lượt tải xuống",
     "version": "Phiên bản",
     "timeHoursMinutes": "{{hours}} giờ {{minutes}} phút",
     "timeHours": "{{hours}} giờ",

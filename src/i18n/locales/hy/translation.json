@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Գրված բառեր",
     "timeSaved": "Խնայված մուտքագրման ժամանակ",
+    "downloads": "Ներբեռնումներ",
     "version": "Տարբերակ",
     "timeHoursMinutes": "{{hours}} ժ {{minutes}} ր",
     "timeHours": "{{hours}} ժ",

@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Skrevne ord",
     "timeSaved": "Sparet skrivetid",
+    "downloads": "Downloads",
     "version": "Version",
     "timeHoursMinutes": "{{hours}} t {{minutes}} min",
     "timeHours": "{{hours}} t",

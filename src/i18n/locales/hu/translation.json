@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Leírt szavak",
     "timeSaved": "Megtakarított gépelési idő",
+    "downloads": "Letöltések",
     "version": "Verzió",
     "timeHoursMinutes": "{{hours}} ó {{minutes}} p",
     "timeHours": "{{hours}} ó",

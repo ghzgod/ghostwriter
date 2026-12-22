@@ -183,6 +183,7 @@ export const TITLE_KEYS = new Set<string>([
   "settings.general.appIcon.custom",
   "splash.wordsWritten",
   "splash.timeSaved",
+  "splash.downloads",
   "splash.version",
   "onboarding.migration.retry",
   "onboarding.migration.chooseAnother",

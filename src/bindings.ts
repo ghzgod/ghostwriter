@@ -1112,6 +1112,14 @@ async isPortable() : Promise<boolean> {
 async isUpdateChecksLocked() : Promise<boolean> {
     return await TAURI_INVOKE("is_update_checks_locked");
 },
+/**
+ * Ghostwriter's installer downloads across every release, or None when it
+ * has never been read. A saved count older than a day is returned at once
+ * and refreshed in the background.
+ */
+async getDownloadCount() : Promise<number | null> {
+    return await TAURI_INVOKE("get_download_count");
+},
 async getAppDirPath() : Promise<Result<string, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_app_dir_path") };

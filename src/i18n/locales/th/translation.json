@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "คำที่เขียน",
     "timeSaved": "เวลาพิมพ์ที่ประหยัดได้",
+    "downloads": "ยอดดาวน์โหลด",
     "version": "เวอร์ชัน",
     "timeHoursMinutes": "{{hours}} ชม. {{minutes}} นาที",
     "timeHours": "{{hours}} ชม.",

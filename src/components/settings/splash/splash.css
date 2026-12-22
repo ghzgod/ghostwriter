@@ -1,4 +1,4 @@
-/* The home page: a riding ghost, the name typed out, three facts. */
+/* The home page: a riding ghost, the name typed out, the facts. */
 .splash {
   display: grid;
   flex: 1 1 auto;
@@ -9,6 +9,8 @@
 }
 .splash-stage {
   display: grid;
+  /* Full width, so a wider facts row never resizes or moves the stage. */
+  justify-self: stretch;
   justify-items: center;
   gap: 22px;
 }
@@ -37,6 +39,11 @@
   display: flex;
   gap: 40px;
   margin-top: 6px;
+}
+.splash-facts[data-loading="true"] {
+  /* The row count is known only once the facts are in, so nothing shows
+     until then and the centered row never slides sideways. */
+  visibility: hidden;
 }
 .splash-fact {
   display: grid;
