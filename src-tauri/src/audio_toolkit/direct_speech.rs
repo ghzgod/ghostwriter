@@ -9,12 +9,16 @@
 //! punctuation feature writes for "quote ... unquote".
 //!
 //! Cases left alone: a cue after "as" or "like" ("As I said, Monday works"),
-//! a speaking word used as a noun ("a text, Tom"), indirect speech (no comma),
+//! a speaking word used as a noun ("a shout, Tom"), indirect speech (no comma),
 //! text the person already quoted, a span holding a quote mark, a span that
 //! opens with "I" and does not end in "?" or "!" ("I said, I think we
 //! should"), a weekday or month, a capitalized name followed by a comma ("I
 //! said, Sarah, come here"; a word in the English list such as "Hey," does
-//! count), and a list of names ("asked Sarah, Tom, and Bob").
+//! count), a list of names ("asked Sarah, Tom, and Bob"), and a lone name or
+//! rank that ends the sentence ("I told him, Major.").
+//!
+//! "Text", "reply", "message" and "answer" are not cues: they are nouns far
+//! more often ("sorry for the long text, Captain"). Their past forms are.
 
 use super::text::{is_listed_english_word, lower_word, word_spans};
 
@@ -30,14 +34,8 @@ const SPEAKING: &[&str] = &[
     "tell",
     "tells",
     "told",
-    "text",
-    "texts",
     "texted",
-    "reply",
-    "replies",
     "replied",
-    "answer",
-    "answers",
     "answered",
     "yell",
     "yells",
@@ -51,15 +49,43 @@ const SPEAKING: &[&str] = &[
     "write",
     "writes",
     "wrote",
-    "message",
-    "messages",
     "messaged",
 ];
 
 /// Speaking words that are also ordinary nouns ("a text", "the answer").
 const NOUN_LIKE: &[&str] = &[
-    "say", "ask", "text", "texts", "reply", "replies", "answer", "answers", "message", "messages",
-    "yell", "yells", "shout", "shouts", "whisper", "whispers",
+    "say", "ask", "yell", "yells", "shout", "shouts", "whisper", "whispers",
+];
+
+/// Ranks and titles a person is addressed by. One alone at the end of a
+/// sentence ("Sorry I missed you, Doc.") is an address, not speech.
+const TITLES: &[&str] = &[
+    "chief",
+    "sir",
+    "ma'am",
+    "boss",
+    "captain",
+    "cap",
+    "sergeant",
+    "sarge",
+    "major",
+    "colonel",
+    "general",
+    "lieutenant",
+    "commander",
+    "admiral",
+    "officer",
+    "doc",
+    "doctor",
+    "coach",
+    "professor",
+    "detective",
+    "corporal",
+    "private",
+    "gunny",
+    "skipper",
+    "chef",
+    "madam",
 ];
 
 /// Words before a noun-like speaking word that make it a noun.
@@ -332,6 +358,14 @@ fn quoted_span_end(
             return None;
         }
     }
+    // A lone name or rank closing the sentence ("I told him, Major.") is
+    // the person being addressed. A lone reply ("He said, Hi.") still counts.
+    if end == first && !span.ends_with(['?', '!']) {
+        let core = lowered.replace('\u{2019}', "'");
+        if TITLES.contains(&core.as_str()) || !is_listed_english_word(&core) {
+            return None;
+        }
+    }
     // "I said, I think we should go." is as likely a thought as speech.
     if is_first_person(word) && !span.ends_with(['?', '!']) {
         return None;
@@ -409,6 +443,17 @@ mod tests {
                 "I wrote, Are we still on? Nobody replied.",
                 "I wrote, \"Are we still on?\" Nobody replied.",
             ),
+            ("He said, No.", "He said, \"No.\""),
+            ("She asked, Sarah?", "She asked, \"Sarah?\""),
+            ("He yelled, Coach!", "He yelled, \"Coach!\""),
+            (
+                "She messaged me, Running late. Sorry.",
+                "She messaged me, \"Running late.\" Sorry.",
+            ),
+            (
+                "He replied, Sounds good, Coach.",
+                "He replied, \"Sounds good, Coach.\"",
+            ),
             ("He said, Hi.\nNext line.", "He said, \"Hi.\"\nNext line."),
             (
                 "I want to say, Hey, hold on. Then I left.",
@@ -445,6 +490,15 @@ mod tests {
             "If he goes, They will follow.",
             "it looks like, The best option.",
             "In reply, Tom was fine.",
+            "Sorry for the long text, Captain.",
+            "Sorry for the long text, captain.",
+            "Thanks for the quick reply, Sarah.",
+            "Got your last message, Tom.",
+            "Here is my final answer, Boss.",
+            "Text her, Running late.",
+            "I told him, Major.",
+            "He said, Sarah",
+            "I asked, Sir.",
             "That was my say, The end.",
             "no speaking words here, Truly.",
             "He said, the rest is lowercase.",
