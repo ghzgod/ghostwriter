@@ -1,5 +1,9 @@
 # Ghostwriter
 
+[![GitHub stars](https://img.shields.io/github/stars/ghzgod/ghostwriter?style=flat&logo=github)](https://github.com/ghzgod/ghostwriter/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/ghzgod/ghostwriter/total?style=flat)](https://github.com/ghzgod/ghostwriter/releases)
+[![Latest release](https://img.shields.io/github/v/release/ghzgod/ghostwriter?include_prereleases&style=flat)](https://github.com/ghzgod/ghostwriter/releases)
+
 <img src="docs/images/promo.png" alt="Ghostwriter: you talk, your ghost writes" width="100%" />
 
 Ghostwriter is a desktop speech-to-text app for Windows, macOS and Linux. Press a shortcut, speak, and the transcription is pasted into whatever app has focus. Speech recognition runs locally on your machine.
