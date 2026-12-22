@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Napsaná slova",
     "timeSaved": "Ušetřený čas psaní",
+    "downloads": "Stažení",
     "version": "Verze",
     "timeHoursMinutes": "{{hours}} h {{minutes}} min",
     "timeHours": "{{hours}} h",

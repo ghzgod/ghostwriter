@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Geschreven woorden",
     "timeSaved": "Bespaarde typtijd",
+    "downloads": "Downloads",
     "version": "Versie",
     "timeHoursMinutes": "{{hours}} u {{minutes}} min",
     "timeHours": "{{hours}} u",

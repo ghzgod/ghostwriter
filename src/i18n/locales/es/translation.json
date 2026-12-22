@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Palabras escritas",
     "timeSaved": "Tiempo de escritura ahorrado",
+    "downloads": "Descargas",
     "version": "Versión",
     "timeHoursMinutes": "{{hours}} h {{minutes}} min",
     "timeHours": "{{hours}} h",

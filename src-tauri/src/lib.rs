@@ -844,6 +844,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::cancel_operation,
             commands::is_portable,
             commands::is_update_checks_locked,
+            commands::downloads::get_download_count,
             commands::get_app_dir_path,
             commands::get_app_settings,
             commands::get_default_settings,

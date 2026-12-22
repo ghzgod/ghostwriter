@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "已寫字數",
     "timeSaved": "節省的打字時間",
+    "downloads": "下載次數",
     "version": "版本",
     "timeHoursMinutes": "{{hours}}小時{{minutes}}分鐘",
     "timeHours": "{{hours}}小時",

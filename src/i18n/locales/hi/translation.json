@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "लिखे गए शब्द",
     "timeSaved": "बचा टाइपिंग समय",
+    "downloads": "डाउनलोड",
     "version": "संस्करण",
     "timeHoursMinutes": "{{hours}} घं {{minutes}} मि",
     "timeHours": "{{hours}} घं",

@@ -14,7 +14,12 @@ interface Facts {
   words: string;
   saved: string;
   version: string;
+  /** Unknown until GitHub has answered once; the row is left out until then. */
+  downloads: string | null;
 }
+
+/** Longest the facts wait for the download count before showing without it. */
+const DOWNLOADS_WAIT_MS = 1500;
 
 const RiderGhost: React.FC<{ className: string; face?: boolean }> = ({
   className,
@@ -44,9 +49,16 @@ export const SplashPage: React.FC = () => {
   useEffect(() => {
     let live = true;
     (async () => {
-      const [totals, version] = await Promise.all([
+      const [totals, version, downloads] = await Promise.all([
         commands.getUsageTotals().catch(() => null),
         getVersion().catch(() => ""),
+        // A first read from GitHub can be slow; it is saved for next time.
+        Promise.race([
+          commands.getDownloadCount().catch(() => null),
+          new Promise<null>((done) =>
+            setTimeout(() => done(null), DOWNLOADS_WAIT_MS),
+          ),
+        ]),
       ]);
       if (!live) return;
       const { words, speech_ms } =
@@ -64,6 +76,8 @@ export const SplashPage: React.FC = () => {
         words: formatCount(words, i18n.language),
         saved: text,
         version: formatVersion(version),
+        downloads:
+          downloads === null ? null : formatCount(downloads, i18n.language),
       });
     })();
     return () => {
@@ -74,6 +88,9 @@ export const SplashPage: React.FC = () => {
   const rows: [string, string | undefined][] = [
     [t("splash.wordsWritten"), facts?.words],
     [t("splash.timeSaved"), facts?.saved],
+    ...(facts?.downloads
+      ? [[t("splash.downloads"), facts.downloads] as [string, string]]
+      : []),
     [t("splash.version"), facts?.version],
   ];
 
@@ -100,7 +117,7 @@ export const SplashPage: React.FC = () => {
           ))}
           <span className="splash-caret" aria-hidden="true" />
         </h1>
-        <dl className="splash-facts">
+        <dl className="splash-facts" data-loading={facts === null}>
           {rows.map(([label, value]) => (
             <div className="splash-fact" key={label}>
               <dt>

@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Kata yang ditulis",
     "timeSaved": "Waktu mengetik yang dihemat",
+    "downloads": "Unduhan",
     "version": "Versi",
     "timeHoursMinutes": "{{hours}} j {{minutes}} mnt",
     "timeHours": "{{hours}} j",

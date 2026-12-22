@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Написано слов",
     "timeSaved": "Сэкономлено времени на набор",
+    "downloads": "Загрузки",
     "version": "Версия",
     "timeHoursMinutes": "{{hours}} ч {{minutes}} мин",
     "timeHours": "{{hours}} ч",

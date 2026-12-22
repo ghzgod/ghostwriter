@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Fjalë të shkruara",
     "timeSaved": "Kohë e kursyer në shkrim",
+    "downloads": "Shkarkime",
     "version": "Versioni",
     "timeHoursMinutes": "{{hours}} orë {{minutes}} min",
     "timeHours": "{{hours}} orë",

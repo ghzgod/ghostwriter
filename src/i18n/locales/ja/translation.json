@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "書いた単語数",
     "timeSaved": "節約したタイピング時間",
+    "downloads": "ダウンロード数",
     "version": "バージョン",
     "timeHoursMinutes": "{{hours}}時間{{minutes}}分",
     "timeHours": "{{hours}}時間",

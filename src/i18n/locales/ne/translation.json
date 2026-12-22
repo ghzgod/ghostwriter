@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "लेखिएका शब्द",
     "timeSaved": "बचत भएको टाइपिङ समय",
+    "downloads": "डाउनलोडहरू",
     "version": "संस्करण",
     "timeHoursMinutes": "{{hours}} घण्टा {{minutes}} मिनेट",
     "timeHours": "{{hours}} घण्टा",

@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "./test";
 import { installModelApp } from "./modelFixtures";
 import { installTauriMock, waitForListener } from "./tauriMock";
+import { readFileSync } from "node:fs";
 
 // Regenerates the README images from the mocked Tauri IPC, so they show only
 // fake demo data. Skipped unless GW_SCREENSHOTS=1 (bun run screenshots).
@@ -18,10 +19,15 @@ test.use({ deviceScaleFactor: 2, colorScheme: "dark" });
 const sidebarItem = (page: Page, label: string) =>
   page.locator(`p[title="${label}"]`);
 
+const { version } = JSON.parse(readFileSync("package.json", "utf8")) as {
+  version: string;
+};
+
 const MAC = {
   "plugin:macos-permissions|check_accessibility_permission": true,
   "plugin:macos-permissions|check_microphone_permission": true,
-  "plugin:app|version": "2.0.0-beta.1",
+  // The version being released, so the images match it.
+  "plugin:app|version": version,
 };
 
 const shot = async (page: Page, name: string) => {

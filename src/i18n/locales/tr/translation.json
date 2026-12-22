@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "Yazılan kelimeler",
     "timeSaved": "Kazanılan yazma süresi",
+    "downloads": "İndirmeler",
     "version": "Sürüm",
     "timeHoursMinutes": "{{hours}} sa {{minutes}} dk",
     "timeHours": "{{hours}} sa",

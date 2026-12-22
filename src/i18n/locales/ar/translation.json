@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "الكلمات المكتوبة",
     "timeSaved": "وقت الكتابة الموفَّر",
+    "downloads": "التنزيلات",
     "version": "الإصدار",
     "timeHoursMinutes": "{{hours}} س {{minutes}} د",
     "timeHours": "{{hours}} س",

@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "작성한 단어 수",
     "timeSaved": "절약한 입력 시간",
+    "downloads": "다운로드 수",
     "version": "버전",
     "timeHoursMinutes": "{{hours}} 시간 {{minutes}} 분",
     "timeHours": "{{hours}} 시간",

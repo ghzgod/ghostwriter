@@ -17,6 +17,7 @@
   "splash": {
     "wordsWritten": "מילים שנכתבו",
     "timeSaved": "זמן הקלדה שנחסך",
+    "downloads": "הורדות",
     "version": "גרסה",
     "timeHoursMinutes": "{{hours}} שע׳ {{minutes}} דק׳",
     "timeHours": "{{hours}} שע׳",
