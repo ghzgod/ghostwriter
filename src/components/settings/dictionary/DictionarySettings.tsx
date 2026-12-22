@@ -1,4 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowRight,
   ChevronRight,
@@ -15,6 +21,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import {
   commands,
@@ -109,6 +116,9 @@ const FILTER_FROM = 12;
 const MAX_WORD_LENGTH = 50;
 /** The Move To choice that takes words out of their folder. */
 const NO_FOLDER = "\u0000none";
+
+/** Marks an element words can be dropped on; the value is a folder name or NO_FOLDER. */
+type DropProps = { "data-drop-target": string };
 /** The Move To menu's last item: a new folder for the words. */
 const NEW_FOLDER = "\u0000new";
 /** The folder priority choice that leaves each word to its own. */
@@ -392,9 +402,8 @@ const WordRow: React.FC<{
   moveValue?: string | null;
   onMove?: (value: string) => void;
   dragging?: boolean;
-  onDragStart?: (e: React.DragEvent) => void;
-  onDragEnd?: () => void;
-  dropProps?: React.HTMLAttributes<HTMLDivElement>;
+  onDragStart?: (e: React.PointerEvent) => void;
+  dropProps?: DropProps;
 }> = ({
   entry,
   count,
@@ -413,7 +422,6 @@ const WordRow: React.FC<{
   onMove,
   dragging = false,
   onDragStart,
-  onDragEnd,
   dropProps,
 }) => {
   const { t } = useTranslation();
@@ -453,9 +461,8 @@ const WordRow: React.FC<{
       className={`row-2 flex items-center gap-0.5 pe-4 ${
         indent ? "ps-9" : "ps-4"
       } ${dragging ? "opacity-50" : ""}`}
-      draggable={onDragStart ? true : undefined}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
+      data-movable={onDragStart ? "" : undefined}
+      onPointerDown={onDragStart}
       {...dropProps}
     >
       <input
@@ -593,7 +600,7 @@ const FolderHeader: React.FC<{
   /** The folder's default priority menu. */
   priorityOptions: DropdownOption[];
   onPriority: (value: string) => void;
-  dropProps: React.HTMLAttributes<HTMLDivElement>;
+  dropProps: DropProps;
 }> = ({
   folder,
   count,
@@ -775,6 +782,11 @@ export const DictionarySettings: React.FC = () => {
   const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
   const [dragWords, setDragWords] = useState<string[] | null>(null);
   const [dropOver, setDropOver] = useState<string | null>(null);
+  // Where the pointer is while words are dragged, for the chip under it.
+  const [dragAt, setDragAt] = useState<{ x: number; y: number } | null>(null);
+  // Ends the drag in progress: removes its window listeners.
+  const stopDragging = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopDragging.current?.(), []);
   const [priorityFilter, setPriorityFilter] = useState<"all" | WordPriority>(
     "all",
   );
@@ -1238,40 +1250,145 @@ export const DictionarySettings: React.FC = () => {
       startNewFolder(words);
       return;
     }
-    editFolders((f) =>
-      moveWordsToFolder(f, words, target === NO_FOLDER ? null : target),
-    );
+    const dest = target === NO_FOLDER ? null : target;
+    const current = currentFolders();
+    const moving = words.filter((w) => folderOf(current, w) !== dest);
+    if (moving.length === 0) return;
+    editFolders((f) => moveWordsToFolder(f, moving, dest));
+    const word = moving[0];
+    const count = moving.length;
+    let title: string;
+    if (dest === null) {
+      title =
+        count === 1
+          ? t("settings.dictionary.movedWordOut", { word })
+          : t("settings.dictionary.movedCountOut", { count });
+    } else {
+      title =
+        count === 1
+          ? t("settings.dictionary.movedWordTo", { word, folder: dest })
+          : t("settings.dictionary.movedCountTo", { count, folder: dest });
+    }
+    notify({ title });
   };
 
-  const startDrag = (e: React.DragEvent, word: string) => {
+  // Rows move with pointer events, not HTML drag and drop: the window's
+  // native file drop handler takes every drag over the webview, so a drop
+  // never reaches the page.
+  const startDrag = (e: React.PointerEvent, word: string) => {
+    if (e.button !== 0 || stopDragging.current) return;
+    // React passes up events from a row's open menu, which is portaled out.
+    if (!e.currentTarget.contains(e.target as Node)) return;
+    const control = (e.target as HTMLElement).closest(
+      "input, button, select, textarea, a, [role=button], [role=combobox]",
+    );
+    if (control) return;
     const words = selected.has(word) ? [...selected] : [word];
-    e.dataTransfer.effectAllowed = "move";
-    e.dataTransfer.setData("text/plain", words.join("\n"));
-    // After the browser has taken its drag image, so the row does not dim in it.
-    setTimeout(() => setDragWords(words), 0);
+    const from = { x: e.clientX, y: e.clientY };
+    let at = from;
+    let started = false;
+    let over: string | null = null;
+    let frame = 0;
+    // The list scrolls with the page, so dragging near its edge scrolls it.
+    let scroller: HTMLElement | null = e.currentTarget.parentElement;
+    while (
+      scroller &&
+      !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)
+    ) {
+      scroller = scroller.parentElement;
+    }
+
+    const hitTest = () => {
+      const under = document.elementFromPoint(at.x, at.y);
+      over =
+        under?.closest<HTMLElement>("[data-drop-target]")?.dataset.dropTarget ??
+        null;
+      setDropOver(over);
+    };
+    const autoScroll = () => {
+      frame = 0;
+      if (!started || !scroller) return;
+      const box = scroller.getBoundingClientRect();
+      const edge = 48;
+      let step = 0;
+      if (at.y < box.top + edge) step = -Math.ceil((box.top + edge - at.y) / 4);
+      else if (at.y > box.bottom - edge)
+        step = Math.ceil((at.y - (box.bottom - edge)) / 4);
+      if (step === 0) return;
+      const before = scroller.scrollTop;
+      scroller.scrollTop += step;
+      if (scroller.scrollTop !== before) hitTest();
+      frame = requestAnimationFrame(autoScroll);
+    };
+    const finish = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", finish);
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("scroll", onScroll, true);
+      cancelAnimationFrame(frame);
+      document.body.style.removeProperty("user-select");
+      document.documentElement.classList.remove("dragging-words");
+      stopDragging.current = null;
+      setDragWords(null);
+      setDropOver(null);
+      setDragAt(null);
+    };
+    const onMove = (ev: PointerEvent) => {
+      at = { x: ev.clientX, y: ev.clientY };
+      if (!started) {
+        if (Math.hypot(at.x - from.x, at.y - from.y) < 4) return;
+        started = true;
+        window.getSelection()?.removeAllRanges();
+        document.body.style.userSelect = "none";
+        document.documentElement.classList.add("dragging-words");
+        setDragWords(words);
+      }
+      setDragAt(at);
+      hitTest();
+      if (!frame) frame = requestAnimationFrame(autoScroll);
+    };
+    // A wheel scroll moves the list under a still pointer.
+    const onScroll = () => {
+      if (started) hitTest();
+    };
+    const onUp = (ev: PointerEvent) => {
+      let target: string | null = null;
+      if (started) {
+        at = { x: ev.clientX, y: ev.clientY };
+        hitTest();
+        target = over;
+      }
+      finish();
+      if (target !== null) moveTo(words, target);
+    };
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") finish();
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", finish);
+    window.addEventListener("keydown", onKey);
+    window.addEventListener("scroll", onScroll, true);
+    stopDragging.current = finish;
   };
-  const endDrag = () => {
-    setDragWords(null);
-    setDropOver(null);
+  // Keeps the chip beside the pointer and inside the window: it flips to the
+  // pointer's other side near the right or bottom edge.
+  const placeChip = (chip: HTMLDivElement | null) => {
+    if (!chip || !dragAt) return;
+    const gap = 4;
+    const { width, height } = chip.getBoundingClientRect();
+    let left = dragAt.x + 12;
+    if (left + width > window.innerWidth - gap) left = dragAt.x - 12 - width;
+    let top = dragAt.y + 10;
+    if (top + height > window.innerHeight - gap) top = dragAt.y - 10 - height;
+    chip.style.left = `${Math.max(gap, left)}px`;
+    chip.style.top = `${Math.max(gap, top)}px`;
   };
-  /** Drop handling for a folder (by name) or the unfiled area (NO_FOLDER). */
-  const dropProps = (target: string): React.HTMLAttributes<HTMLDivElement> => ({
-    onDragOver: (e) => {
-      if (!dragWords) return;
-      e.preventDefault();
-      e.dataTransfer.dropEffect = "move";
-      if (dropOver !== target) setDropOver(target);
-    },
-    onDragLeave: (e) => {
-      if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
-      setDropOver((cur) => (cur === target ? null : cur));
-    },
-    onDrop: (e) => {
-      if (!dragWords) return;
-      e.preventDefault();
-      moveTo(dragWords, target);
-      endDrag();
-    },
+  /** Marks a folder (by name) or the unfiled area (NO_FOLDER) as a drop target. */
+  const dropProps = (target: string): DropProps => ({
+    "data-drop-target": target,
   });
 
   const rowProps = (entry: DictionaryEntry, home: string | null) => ({
@@ -1297,8 +1414,7 @@ export const DictionarySettings: React.FC = () => {
           moveValue: home ?? NO_FOLDER,
           onMove: (value: string) => moveTo([entry.word], value),
           dragging: dragWords?.includes(entry.word) ?? false,
-          onDragStart: (e: React.DragEvent) => startDrag(e, entry.word),
-          onDragEnd: endDrag,
+          onDragStart: (e: React.PointerEvent) => startDrag(e, entry.word),
           dropProps: dropProps(home ?? NO_FOLDER),
         }
       : {}),
@@ -1905,6 +2021,22 @@ export const DictionarySettings: React.FC = () => {
                     </div>
                   </div>
                 )}
+                {dragWords &&
+                  dragAt &&
+                  createPortal(
+                    <div
+                      ref={placeChip}
+                      data-drag-chip=""
+                      className="pointer-events-none fixed z-[9999] max-w-[240px] truncate rounded-[10px] bg-group px-2.5 py-1 font-ui text-[13px] text-text shadow-[0_0_0_0.5px_var(--edge),0_8px_24px_rgba(0,0,0,0.28)]"
+                    >
+                      {dragWords.length === 1
+                        ? dragWords[0]
+                        : t("settings.dictionary.dragCount", {
+                            count: dragWords.length,
+                          })}
+                    </div>,
+                    document.body,
+                  )}
               </SettingsGroup>
             )}
 

@@ -415,3 +415,9 @@ input[type="range"]::-moz-range-thumb {
     0 0 0 0.5px rgba(0, 0, 0, 0.28),
     0 1px 3px rgba(0, 0, 0, 0.38);
 }
+
+/* While dictionary words are dragged, every element shows the grabbing hand. */
+:root.dragging-words,
+:root.dragging-words * {
+  cursor: grabbing !important;
+}
