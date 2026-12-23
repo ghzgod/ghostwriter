@@ -152,8 +152,22 @@ function validateTranslations(): void {
 
     // Find extra keys (keys in language but not in reference)
     const langKeyPaths = getAllKeyPaths(langData);
+    // A plural form English lacks ("_few" in Russian) belongs when the
+    // language uses that form and English has the same key's "_other".
+    const pluralForms = new Intl.PluralRules(lang).resolvedOptions()
+      .pluralCategories as string[];
+    const isOwnPluralForm = (keyPath: string[]): boolean => {
+      const last = keyPath[keyPath.length - 1];
+      const match = /^(.*)_(zero|one|two|few|many|other)$/.exec(last);
+      if (!match || !pluralForms.includes(match[2])) return false;
+      return hasKeyPath(referenceData, [
+        ...keyPath.slice(0, -1),
+        `${match[1]}_other`,
+      ]);
+    };
     const extra = langKeyPaths.filter(
-      (keyPath) => !hasKeyPath(referenceData, keyPath),
+      (keyPath) =>
+        !hasKeyPath(referenceData, keyPath) && !isOwnPluralForm(keyPath),
     );
 
     results[lang] = {

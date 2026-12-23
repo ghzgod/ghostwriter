@@ -442,3 +442,11 @@ settings.dictionary.patterns.problemUnknownSlot
 settings.dictionary.patterns.problemBadRegex
 settings.dictionary.patterns.addWord
 settings.dictionary.patterns.removeWord
+settings.dictionary.movedWordTo
+settings.dictionary.movedCountTo_other
+settings.dictionary.movedWordOut
+settings.dictionary.movedCountOut_other
+settings.dictionary.dragCount_one
+settings.dictionary.dragCount_other
+settings.dictionary.movedCountTo_one
+settings.dictionary.movedCountOut_one

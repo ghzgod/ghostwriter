@@ -221,10 +221,10 @@ test.describe("Dictionary: folder rows share the word rows' columns", () => {
         { name: "Data", icon: "🤖", words: ["Zed"], collapsed: true },
       ],
     });
-    const word = "div[draggable]:not([data-folder] *)";
+    const word = "div[data-movable]:not([data-folder] *)";
     const box = await centre(page, `${word} input[type=checkbox]`);
     const bars = await centre(page, `${word} button[aria-expanded]`);
-    const text = await textStart(page, "div[draggable] *", "Kubernetes");
+    const text = await textStart(page, "div[data-movable] *", "Kubernetes");
 
     const header = '[data-folder="Data"]';
     near(

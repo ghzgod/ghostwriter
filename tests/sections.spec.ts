@@ -981,7 +981,7 @@ test.describe("Dictionary: folders", () => {
           ).folders,
       );
   const row = (page: Page, word: string) =>
-    page.locator("div[draggable]", { hasText: word });
+    page.locator("div[data-movable]", { hasText: word });
 
   test("no folders: the list has no folder UI beyond the button", async ({
     page,
@@ -989,7 +989,7 @@ test.describe("Dictionary: folders", () => {
     await open(page);
     await expect(page.getByText("Siobhan")).toBeVisible();
     await expect(page.locator("[data-folder]")).toHaveCount(0);
-    await expect(page.locator("div[draggable]")).toHaveCount(0);
+    await expect(page.locator("div[data-movable]")).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: "New Folder" }),
     ).toBeVisible();
@@ -1137,7 +1137,7 @@ test.describe("Dictionary: folders", () => {
       ],
     });
     const order = await page
-      .locator("[data-folder], div[draggable]")
+      .locator("[data-folder], div[data-movable]")
       .evaluateAll((els) =>
         els.map((e) => e.getAttribute("data-folder") ?? e.textContent ?? ""),
       );
@@ -1166,9 +1166,27 @@ test.describe("Dictionary: folders", () => {
     expect((await folderWrites(page)).at(-1)?.[0].name).toBe("Code");
   });
 
+  // The app window's native file drop handler takes every HTML drag over the
+  // webview: the cursor shows a plus and the drop never reaches the page.
+  // Swallowing the same events here keeps a browser run honest.
+  const blockHtmlDrag = (page: Page) =>
+    page.addInitScript(() => {
+      for (const type of ["dragstart", "dragenter", "dragover", "drop"]) {
+        window.addEventListener(
+          type,
+          (e) => {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+          },
+          true,
+        );
+      }
+    });
+
   test("drag a word onto a folder", async ({ page }) => {
     // The tabs above the list push the folder to the window's edge at 720px.
     await page.setViewportSize({ width: 1280, height: 900 });
+    await blockHtmlDrag(page);
     await open(page, {
       dictionary_folders: [{ name: "People", words: [], collapsed: false }],
     });
@@ -1176,6 +1194,168 @@ test.describe("Dictionary: folders", () => {
     await expect
       .poll(async () => (await folderWrites(page)).at(-1)?.[0].words)
       .toEqual(["Siobhan"]);
+    await expect(
+      page.getByText("Moved Siobhan to People").last(),
+    ).toBeVisible();
+  });
+
+  test("dragging shows the word under the pointer; Escape or an empty drop moves nothing", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await blockHtmlDrag(page);
+    await open(page, {
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    // Nothing relies on HTML drag and drop, which never drops in the window.
+    expect(await page.locator('[draggable="true"]').count()).toBe(0);
+
+    const target = page.locator('[data-folder="People"]');
+    const from = (await row(page, "Siobhan")
+      .getByText("Siobhan")
+      .boundingBox())!;
+    const to = (await target.boundingBox())!;
+    const dragOver = async () => {
+      await page.mouse.move(from.x + 4, from.y + from.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+        steps: 8,
+      });
+    };
+
+    await dragOver();
+    const chip = page.locator("[data-drag-chip]");
+    await expect(chip).toHaveText("Siobhan");
+    await page.keyboard.press("Escape");
+    await expect(chip).toHaveCount(0);
+    await page.mouse.up();
+
+    // Let go away from any folder.
+    await page.mouse.move(from.x + 4, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 4, from.y + 200, { steps: 8 });
+    await page.mouse.up();
+    await expect(chip).toHaveCount(0);
+    expect(await folderWrites(page)).toEqual([]);
+
+    await dragOver();
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await folderWrites(page)).at(-1)?.[0].words)
+      .toEqual(["Siobhan"]);
+  });
+
+  test("the drag chip stays inside the window at its edges", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 840, height: 640 });
+    await blockHtmlDrag(page);
+    await open(page, {
+      custom_words: ["Supercalifragilisticexpialidocious", "Zed"],
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    const from = (await row(page, "Zed").getByText("Zed").boundingBox())!;
+    await page.mouse.move(from.x + 4, from.y + from.height / 2);
+    await page.mouse.down();
+    const chip = page.locator("[data-drag-chip]");
+    for (const [x, y] of [
+      [835, 300],
+      [400, 636],
+      [835, 636],
+    ]) {
+      await page.mouse.move(x, y, { steps: 4 });
+      await expect(chip).toBeVisible();
+      const box = (await chip.boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(840);
+      expect(box.y + box.height).toBeLessThanOrEqual(640);
+    }
+    await page.keyboard.press("Escape");
+    await page.mouse.up();
+  });
+
+  test("dragging to the window's edge scrolls to a folder below", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 700 });
+    await blockHtmlDrag(page);
+    const many = Array.from({ length: 30 }, (_, i) => `Word${i + 10}`);
+    await open(page, {
+      custom_words: ["Aardvark", ...many],
+      dictionary_folders: [{ name: "Zoo", words: [], collapsed: false }],
+    });
+    const target = page.locator('[data-folder="Zoo"]');
+    const from = (await row(page, "Aardvark")
+      .getByText("Aardvark")
+      .boundingBox())!;
+    await page.mouse.move(from.x + 4, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 4, 696, { steps: 6 });
+    await expect
+      .poll(async () => {
+        const box = await target.boundingBox();
+        return box !== null && box.y + box.height < 640;
+      })
+      .toBe(true);
+    const box = (await target.boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, {
+      steps: 4,
+    });
+    await page.mouse.up();
+    await expect
+      .poll(async () => (await folderWrites(page)).at(-1)?.[0].words)
+      .toEqual(["Aardvark"]);
+  });
+
+  test("pressing inside a row's open menu never starts a drag", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await blockHtmlDrag(page);
+    await open(page, {
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    await row(page, "Siobhan")
+      .getByRole("button", { name: /Move Siobhan to a folder/ })
+      .click();
+    const menu = page.locator('body > div[class*="z-[60]"]').last();
+    await expect(menu).toBeVisible();
+    const m = (await menu.boundingBox())!;
+    await page.mouse.move(m.x + 2, m.y + 2);
+    await page.mouse.down();
+    await page.mouse.move(m.x + 60, m.y + 80, { steps: 6 });
+    await expect(page.locator("[data-drag-chip]")).toHaveCount(0);
+    await page.mouse.up();
+  });
+
+  test("dragging selected words moves them all and says how many", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await blockHtmlDrag(page);
+    await open(page, {
+      dictionary_folders: [{ name: "People", words: [], collapsed: false }],
+    });
+    await page.getByRole("checkbox", { name: "Select Siobhan" }).check();
+    await page.getByRole("checkbox", { name: "Select Zed" }).check();
+    const from = (await row(page, "Zed").getByText("Zed").boundingBox())!;
+    const to = (await page.locator('[data-folder="People"]').boundingBox())!;
+    await page.mouse.move(from.x + 4, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, {
+      steps: 8,
+    });
+    await expect(page.locator("[data-drag-chip]")).toHaveText("2 words");
+    await page.mouse.up();
+    await expect
+      .poll(async () =>
+        [...((await folderWrites(page)).at(-1)?.[0].words ?? [])].sort(),
+      )
+      .toEqual(["Siobhan", "Zed"]);
+    await expect(
+      page.getByText("Moved 2 words to People").last(),
+    ).toBeVisible();
   });
 });
 
