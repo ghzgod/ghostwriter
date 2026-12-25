@@ -185,6 +185,7 @@ export const TITLE_KEYS = new Set<string>([
   "splash.timeSaved",
   "splash.downloads",
   "splash.version",
+  "splash.updated",
   "onboarding.migration.retry",
   "onboarding.migration.chooseAnother",
   "onboarding.migration.download",

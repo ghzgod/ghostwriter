@@ -243,6 +243,7 @@ export const DEFAULT_COMMANDS: CommandTable = {
     problem: null,
   },
   get_recent_word_changes: [],
+  get_last_updated: null,
   get_decision_traces: [],
   get_power_state: {
     has_battery: true,

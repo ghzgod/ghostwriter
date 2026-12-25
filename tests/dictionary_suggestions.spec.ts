@@ -176,13 +176,13 @@ const REDD = {
   word_aliases: [{ word: "Redd", heard: ["red"] }],
 };
 
-test("Only With ties an entry to a word in the same sentence", async ({
+test("Context Words tie an entry to a word in the same sentence", async ({
   page,
 }) => {
   await open(page, [], true, { settings: REDD });
   await page.getByRole("button", { name: /^Edit Redd/ }).click();
-  const only = page.getByRole("textbox", { name: "Only With" });
-  await expect(only).toHaveAttribute("placeholder", "Like Rover");
+  const only = page.getByRole("textbox", { name: "Context Words" });
+  await expect(only).toHaveAttribute("placeholder", "Like sister, birthday");
   await only.fill("Rover");
   await only.press("Enter");
   await expect
@@ -211,16 +211,54 @@ test("a row tied to a word says so", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("Only With lines up with the rule beside it", async ({ page }) => {
+test("Context Words line up with the rule beside them and the word above", async ({
+  page,
+}) => {
   await open(page, [], true, { settings: REDD });
   await page.getByRole("button", { name: /^Edit Redd/ }).click();
-  const only = page.getByRole("textbox", { name: "Only With" });
+  const only = page.getByRole("textbox", { name: "Context Words" });
   const rule = page.getByRole("group", { name: "When to Replace" });
   const [a, b] = [await only.boundingBox(), await rule.boundingBox()];
   expect(
     a && b && Math.abs(a.y + a.height / 2 - (b.y + b.height / 2)),
   ).toBeLessThanOrEqual(1);
   expect(a && b && Math.abs(a.height - b.height)).toBeLessThanOrEqual(1);
+  const word = await page
+    .getByRole("textbox", { name: "Write As" })
+    .last()
+    .boundingBox();
+  expect(a && word && Math.abs(a.x - word.x)).toBeLessThanOrEqual(1);
+  expect(a && word && Math.abs(a.width - word.width)).toBeLessThanOrEqual(1);
+});
+
+test("the first context word moves a rule that waits for doubt to By Context", async ({
+  page,
+}) => {
+  await open(page, [], true, {
+    settings: {
+      ...REDD,
+      word_aliases: [{ word: "Redd", heard: ["red"], replace: "when_unsure" }],
+    },
+  });
+  await page.getByRole("button", { name: /^Edit Redd/ }).click();
+  const rule = page.getByRole("group", { name: "When to Replace" });
+  await expect(rule).toContainText("When Uncertain");
+  const words = page.getByRole("textbox", { name: "Context Words" });
+  await words.fill("Rover, garage");
+  await expect(rule).toContainText("By Context");
+  await words.press("Enter");
+  await expect
+    .poll(async () => (await callsTo(page, "update_word_aliases")).at(-1))
+    .toEqual({
+      aliases: [
+        {
+          word: "Redd",
+          heard: ["red"],
+          replace: "by_context",
+          only_with: ["Rover", "garage"],
+        },
+      ],
+    });
 });
 
 test("the example words are plain, in the language you speak", async ({

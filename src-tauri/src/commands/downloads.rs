@@ -164,6 +164,14 @@ pub async fn get_download_count(app: AppHandle) -> Option<u64> {
     }
 }
 
+/// Reads the count at launch when it is due, so Home has it on first open.
+pub fn warm(app: &AppHandle) {
+    let app = app.clone();
+    tauri::async_runtime::spawn(async move {
+        get_download_count(app).await;
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

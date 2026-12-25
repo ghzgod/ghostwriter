@@ -1,0 +1,145 @@
+# Keys whose text is right although it matches the English: names, units, key caps, cognates.
+# A key alone allows every language; "key de nl" allows only those. Read by `check:translations`.
+footer.portableUpdateButton da
+hfLink.placeholder
+hfLink.urlLabel da de nl
+hfToken.placeholder
+hfToken.test da
+hfToken.title da de hu nl sv
+modelSelector.downloadSpeed
+modelSelector.status.error ca es
+modelSelector.streaming da de fr id nl
+notices.errorMany ca
+notices.errorOne ca es
+onboarding.demo.apps.messages fr
+onboarding.demo.apps.notes ca fr
+onboarding.done.highFiveLabel de nl
+onboarding.done.panel.name
+onboarding.model.model ca cs da id nl pl tr
+onboarding.models.breeze-asr.name
+onboarding.models.large.name
+onboarding.models.medium.name
+onboarding.models.small.name
+onboarding.models.turbo.name
+onboarding.permissions.microphone.name fr
+onboarding.try.highFive de nl
+onboarding.try.noteLabel da fr
+onboarding.try.seconds ca cs de es fr it nl pl pt sq sv
+onboarding.welcome.chinese.zh-HK ca es fr id it pt sq tr
+onboarding.welcome.chinese.zh-Hant ca da de id it nl pt sv
+settings.about.acknowledgments.ggml.title da de
+settings.about.softwareUpdate.title de nl
+settings.about.supportTitle da de sv
+settings.about.updatesTitle de nl
+settings.about.version.title da de fr sv
+settings.advanced.acceleration.transcribe.title da sv
+settings.advanced.autoSubmit.options.cmdEnter ar bg he hi hy ja ko ne sq th uk zh-TW
+settings.advanced.autoSubmit.options.ctrlEnter ar bg he hi hy ja ko ne sq th uk zh-TW
+settings.advanced.autoSubmit.options.ctrlEnterOther
+settings.advanced.autoSubmit.options.enter ar bg he hi hy ja ko ne sq th uk zh-TW
+settings.advanced.autoSubmit.options.enterOther
+settings.advanced.autoSubmit.options.superEnter
+settings.advanced.groups.app da de it nl sv
+settings.advanced.overlay.color.options.graphite fr
+settings.advanced.overlay.color.options.paper ca
+settings.advanced.overlay.position.options.notch da de it nl sq sv
+settings.advanced.overlay.position.options.top da
+settings.advanced.overlay.style.options.live da de fr nl sv
+settings.advanced.overlay.style.options.minimal da de fr id sq sv
+settings.advanced.overlay.style.title
+settings.advanced.pasteMethod.externalScriptPlaceholder
+settings.advanced.pasteMethod.options.clipboardCtrlShiftV sq
+settings.advanced.pasteMethod.options.clipboardShiftInsert sq
+settings.advanced.silence.timeout.minutes ca cs da de es fr it nl pl pt sq sv
+settings.advanced.silence.timeout.minutesSeconds ca cs da de es fr it nl pl pt sq sv
+settings.advanced.silence.timeout.seconds ca cs da de es fr it nl pl pt sq sv
+settings.advanced.vadBackend.options.earshot ar bg he hi hy ja ko ne ru th uk zh zh-TW
+settings.advanced.vadBackend.options.silero ar bg he hi hy ja ko ne ru sq th uk zh zh-TW
+settings.appearance.ghostBar
+settings.cleanup.engineTitle de nl
+settings.cleanup.format.anthropic
+settings.cleanup.format.openai
+settings.cleanup.model ca cs da id nl pl tr
+settings.cleanup.prompt.name de
+settings.cleanup.prompt.text fr
+settings.cleanup.server.keyPlaceholder de
+settings.cleanup.server.title cs da de id it nl sv
+settings.cleanup.service.title fr
+settings.cleanup.speaks da de sv
+settings.cleanup.test.run da
+settings.debug.decisionLog.duration ca cs da de es fr hi hu id it ja ko ne nl pl pt sq sv tr vi zh zh-TW
+settings.debug.historyRetention.week1 nl
+settings.debug.keyboardDiagnostic.mouse id it pt
+settings.debug.keyboardDiagnostic.secureInputLabel ar da de es fr he hi it ja ko ne nl pt sq sv vi zh zh-TW
+settings.debug.liveLogs.live da de nl sv
+settings.debug.liveLogs.pause da fr
+settings.debug.liveLogs.title da de
+settings.debug.logLevel.title de
+settings.debug.onboardingPreview.screens.demo da de id it nl pl sq sv tr vi
+settings.debug.onboardingPreview.screens.model ca cs da id nl pl tr
+settings.debug.title de id it sq
+settings.debug.updateChecks.manual ca es id pt
+settings.dictionary.askMinute ca cs da de es fr it nl pl pt sq sv
+settings.dictionary.askSeconds ca cs da de es fr it nl pl pt sq sv
+settings.dictionary.folderIconNone id pl
+settings.dictionary.icons.bank da de hu id nl pl sv
+settings.dictionary.icons.camera nl
+settings.dictionary.icons.globe fr
+settings.dictionary.icons.laptop de hu id nl pl pt sq
+settings.dictionary.icons.memo id
+settings.dictionary.learnedApps de it nl zh-TW
+settings.dictionary.marks.quoteHint ca cs da de es fr hu id it nl pl pt sq sv tr vi
+settings.dictionary.marks.saidPlaceholder da de fr nl sv
+settings.dictionary.numbers.enabledHint hi ja ko ne
+settings.dictionary.numbers.moneyHint hi ja ko ne
+settings.dictionary.numbers.ordinals ca
+settings.dictionary.numbers.ordinalsHint hi ja ko ne
+settings.dictionary.numbers.percentHint hi ja ko ne
+settings.dictionary.numbers.phoneNumbersHint hi ja ko ne
+settings.dictionary.numbers.styleTitle fr
+settings.dictionary.numbers.timesHint hi ja ko ne
+settings.dictionary.numbers.yearsHint hi ja ko ne
+settings.dictionary.patterns.nameLabel de
+settings.dictionary.patterns.partsLabel ca
+settings.dictionary.patterns.saidPlaceholder
+settings.dictionary.patterns.saidPlaceholderRegex
+settings.dictionary.patterns.typedPlaceholder
+settings.files.durationMinutes ca cs da de es fr it nl pl pt sq sv
+settings.files.durationSeconds ca cs da de es fr it nl pl pt sq sv
+settings.files.exportMd
+settings.files.exportTxt ca cs de sv
+settings.general.appIcon.options.graphite fr
+settings.general.appIcon.options.paper ca
+settings.general.language.auto sq
+settings.general.title ca es
+settings.models.huggingFace ar bg he hi hy ja ko ne ru th uk zh zh-TW
+settings.models.title ca
+settings.postProcessing.api.apiFormat.options.anthropic
+settings.postProcessing.api.apiFormat.title da de sv
+settings.postProcessing.api.apiKey.placeholder
+settings.postProcessing.api.baseUrl.placeholder
+settings.postProcessing.api.baseUrl.placeholderAnthropic
+settings.postProcessing.api.model.title ca cs da id nl pl tr
+settings.postProcessing.api.provider.title it nl
+settings.postProcessing.api.title
+settings.postProcessing.prompts.title cs da de es fr it nl pl pt sv
+settings.sound.microphone.input id
+settings.sound.microphone.title fr
+settings.sound.packs.marimba ca cs da de es fr hu id it nl pl pt sq sv tr vi
+settings.sound.packs.pop ca cs da es fr hu id it nl pl pt sq sv tr vi
+settings.sound.packs.tick sv
+settings.sound.volume.title fr id it nl pt
+sidebar.beta ca cs da de es id it pl pt sq sv tr vi
+sidebar.debug de id it sq
+sidebar.general ca es
+sidebar.models ca
+splash.downloads da de nl pt
+splash.timeHours ca cs es fr it pt sv
+splash.timeHoursMinutes ca cs es fr it pt sv
+splash.timeMinutes ca cs da de es fr it nl pl pt sq sv
+splash.version da de fr sv
+theme.options.system da de pl sv
+tray.model ca cs da id nl pl tr
+unsure.didYouMean fr
+unsure.keyEsc
+unsure.keyReturn bg he hy id ja ko nl pt sq th tr vi zh-TW

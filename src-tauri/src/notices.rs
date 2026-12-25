@@ -114,6 +114,8 @@ pub struct Notice {
     pub source: NoticeSource,
     /// What only Rust knows, such as a model name or a raw error.
     pub detail: Option<String>,
+    /// When it happened, in Unix seconds.
+    pub at: i64,
 }
 
 impl Notice {
@@ -123,6 +125,7 @@ impl Notice {
             level: code.level(),
             source,
             detail: None,
+            at: chrono::Utc::now().timestamp(),
         }
     }
 
@@ -256,12 +259,20 @@ pub fn dismiss_overlay_notice(app: AppHandle) {
 mod tests {
     use super::*;
 
+    // One fixed time, so equal notices compare equal across a second's edge.
+    fn notice(code: NoticeCode, source: NoticeSource) -> Notice {
+        Notice {
+            at: 0,
+            ..Notice::new(code, source)
+        }
+    }
+
     fn dictation(code: NoticeCode) -> Notice {
-        Notice::new(code, NoticeSource::Dictation)
+        notice(code, NoticeSource::Dictation)
     }
 
     fn file(code: NoticeCode) -> Notice {
-        Notice::new(code, NoticeSource::File)
+        notice(code, NoticeSource::File)
     }
 
     #[test]
@@ -278,6 +289,13 @@ mod tests {
                 file(NoticeCode::FileTranscriptionFailed),
             ]
         );
+    }
+
+    #[test]
+    fn a_notice_carries_the_time_it_happened() {
+        let before = chrono::Utc::now().timestamp();
+        let at = Notice::new(NoticeCode::PostProcessFailed, NoticeSource::Dictation).at;
+        assert!((before..=chrono::Utc::now().timestamp()).contains(&at));
     }
 
     #[test]

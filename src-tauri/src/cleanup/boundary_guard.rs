@@ -585,4 +585,25 @@ mod tests {
         let raw = "I hate the word \"unfortunately\"";
         assert_eq!(guard(raw, raw), raw);
     }
+
+    #[test]
+    fn quotes_around_a_phrase_spoken_about_survive_ghost_edit() {
+        // Real replies of the built-in model to these texts.
+        for (raw, cleaned) in [
+            (
+                "So um when I say \"blue folder\", I uh mean the one on the shelf.",
+                "So when I say \"blue folder,\" I mean the one on the shelf.",
+            ),
+            (
+                "You can say things like, \"play some music\", which is nice.",
+                "You can say things like, \"Play some music,\" which is nice.",
+            ),
+            (
+                "People say things like \"send a note to my editor\" and uh it goes to the wrong person.",
+                "People say things like \"send a note to my editor,\" and it goes to the wrong person.",
+            ),
+        ] {
+            assert_eq!(guard(raw, cleaned), cleaned);
+        }
+    }
 }

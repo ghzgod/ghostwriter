@@ -16,6 +16,31 @@ export const formatTime = (timestamp: number, locale: string): string => {
   }
 };
 
+/** Date with its year ("Mar 4, 2026"), in the user's locale. */
+export const formatShortDate = (timestamp: number, locale: string): string => {
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }).format(new Date(timestamp * 1000));
+  } catch {
+    return String(timestamp);
+  }
+};
+
+/** Full date and time ("Mar 4, 2026, 2:32 PM"), in the user's locale. */
+export const formatDateTime = (timestamp: number, locale: string): string => {
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date(timestamp * 1000));
+  } catch {
+    return String(timestamp);
+  }
+};
+
 /** "Today", "Yesterday", or the weekday and date, localized. */
 export const formatDayLabel = (timestamp: number, locale: string): string => {
   try {

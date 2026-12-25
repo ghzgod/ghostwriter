@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "./test";
+import { takeLayoutShifts } from "./layoutShift";
 import { collectErrors, installTauriMock } from "./tauriMock";
 
 const brand = (page: Page) =>
@@ -89,6 +90,117 @@ test.describe("splash page", () => {
     await expect(facts.nth(2)).toContainText("Downloads");
     await expect(facts.nth(2)).toContainText("1,234");
     await expect(facts.nth(3)).toContainText("Version");
+  });
+
+  test("the update date shows last, with its year", async ({ page }) => {
+    await installTauriMock(page, {
+      commands: {
+        get_usage_totals: { words: 1248000, speech_ms: 9000 * 60_000 },
+        get_download_count: 1234,
+        // Noon UTC, so the day is the same in every nearby time zone.
+        get_last_updated: Date.UTC(2026, 2, 14, 12) / 1000,
+        "plugin:app|version": "2.0.0-beta.27",
+      },
+    });
+    // The smallest the window goes.
+    await page.setViewportSize({ width: 840, height: 640 });
+    await page.goto("/");
+    await brand(page).click();
+    const facts = page.locator(".splash-fact");
+    await expect(facts).toHaveCount(5);
+    await expect(facts.nth(3)).toContainText("Version");
+    await expect(facts.nth(4)).toContainText("Updated");
+    await expect(facts.nth(4)).toContainText("Mar 14, 2026");
+    // One line each, inside the page.
+    const heights = await page
+      .locator(".splash-fact strong")
+      .evaluateAll((all) => all.map((el) => el.getBoundingClientRect().height));
+    expect(new Set(heights).size).toBe(1);
+    const nav = (await page.locator("nav.sidebar").boundingBox())!;
+    const first = (await facts.first().boundingBox())!;
+    const last = (await facts.last().boundingBox())!;
+    expect(first.y).toBe(last.y);
+    expect(first.x).toBeGreaterThan(nav.x + nav.width + 14);
+    expect(last.x + last.width).toBeLessThan(840 - 14);
+  });
+
+  test("the facts fit one line in every language and never move the name", async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    const facts = {
+      get_usage_totals: { words: 1248000, speech_ms: 9000 * 60_000 },
+      get_download_count: 1234,
+      "plugin:app|version": "2.0.0-beta.27",
+    };
+    await installTauriMock(page, {
+      latencyMs: 400,
+      commands: { ...facts, get_last_updated: Math.floor(Date.now() / 1000) },
+    });
+    await page.setViewportSize({ width: 880, height: 680 });
+    await page.goto("/");
+    await brand(page).click();
+    const row = page.locator(".splash-facts");
+    const name = page.locator(".splash-word");
+    await expect(row).toHaveAttribute("data-loading", "true");
+    const before = (await name.boundingBox())!.y;
+    await expect(row).toHaveAttribute("data-loading", "false");
+    expect((await name.boundingBox())!.y).toBeCloseTo(before, 0);
+
+    // Every language, with its widest month in the date.
+    const wrapped = await page.evaluate(async () => {
+      const url = "/src/i18n/index.ts";
+      const { default: i18n } = await import(/* @vite-ignore */ url);
+      const bad: string[] = [];
+      for (const lang of Object.keys(i18n.options.resources)) {
+        await i18n.changeLanguage(lang);
+        await new Promise((done) => setTimeout(done, 700));
+        const all = [...document.querySelectorAll(".splash-fact")];
+        const date = all[4].querySelector("strong")!;
+        for (let month = 0; month < 12; month++) {
+          date.textContent = new Intl.DateTimeFormat(lang, {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          }).format(new Date(2026, month, 28));
+          const tops = all.map((el) => el.getBoundingClientRect().top);
+          if (new Set(tops).size > 1) bad.push(`${lang} month ${month + 1}`);
+        }
+      }
+      return bad;
+    });
+    expect(wrapped).toEqual([]);
+
+    // At the smallest window some take two lines; the name stays where a
+    // single line puts it, and the second line stays on the page.
+    await page.setViewportSize({ width: 840, height: 640 });
+    const moved = await page.evaluate(async () => {
+      const url = "/src/i18n/index.ts";
+      const { default: i18n } = await import(/* @vite-ignore */ url);
+      const top = () =>
+        document.querySelector(".splash-word")!.getBoundingClientRect().top;
+      await i18n.changeLanguage("en");
+      await new Promise((done) => setTimeout(done, 700));
+      const start = top();
+      const bad: string[] = [];
+      let twoLines = 0;
+      for (const lang of ["ca", "hy", "pt", "ru"]) {
+        await i18n.changeLanguage(lang);
+        await new Promise((done) => setTimeout(done, 700));
+        const boxes = [...document.querySelectorAll(".splash-fact")].map((el) =>
+          el.getBoundingClientRect(),
+        );
+        if (new Set(boxes.map((b) => b.top)).size > 1) twoLines++;
+        if (Math.abs(top() - start) > 0.5) bad.push(`${lang} moved`);
+        if (boxes.some((b) => b.bottom > window.innerHeight))
+          bad.push(`${lang} cut off`);
+      }
+      return { bad, twoLines };
+    });
+    expect(moved.bad).toEqual([]);
+    expect(moved.twoLines).toBeGreaterThan(0);
+    // Switching languages moves the page on purpose; the guard needn't see it.
+    await takeLayoutShifts(page);
   });
 
   test("with no download count the row is left out", async ({ page }) => {

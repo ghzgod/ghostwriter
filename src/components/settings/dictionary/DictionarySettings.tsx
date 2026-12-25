@@ -28,6 +28,7 @@ import {
   events,
   type AliasReplace,
   type AskSensitivity,
+  type ChangeKind,
   type CloseMatchMode,
   type RecentWordChange,
   type SuggestedSwap,
@@ -46,6 +47,7 @@ import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
 import { Dropdown, type DropdownOption } from "../../ui/Dropdown";
 import { IconButton } from "../../ui/IconButton";
+import { InfoTooltip } from "../../ui/InfoTooltip";
 import { Input } from "../../ui/Input";
 import { RestoreDefaults } from "../../ui/RestoreDefaults";
 import { FillerWordRemoval } from "../FillerWordRemoval";
@@ -163,7 +165,8 @@ interface FieldsProps {
    * window and the buttons never move.
    */
   stacked?: boolean;
-  /** Shown before the buttons. */
+  /** More fields, on the grid lines of the first two: their captions in
+   *  the third row, the fields in the fourth. Stacked only. */
   extra?: React.ReactNode;
   conflict?: FieldsConflict | null;
   children: React.ReactNode;
@@ -189,6 +192,16 @@ const exampleLocale = (
   return fallback;
 };
 
+const useExampleLocale = (): string => {
+  const { i18n } = useTranslation();
+  const spoken = useSettingsStore((state) => state.settings?.spoken_languages);
+  return exampleLocale(
+    spoken,
+    (code) => i18n.hasResourceBundle(code, "translation"),
+    i18n.language,
+  );
+};
+
 const WordFields: React.FC<FieldsProps> = ({
   word,
   heard,
@@ -202,13 +215,8 @@ const WordFields: React.FC<FieldsProps> = ({
   conflict = null,
   children,
 }) => {
-  const { t, i18n } = useTranslation();
-  const spoken = useSettingsStore((s) => s.settings?.spoken_languages);
-  const lng = exampleLocale(
-    spoken,
-    (code) => i18n.hasResourceBundle(code, "translation"),
-    i18n.language,
-  );
+  const { t } = useTranslation();
+  const lng = useExampleLocale();
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (isComposingKeyEvent(e.nativeEvent)) return;
     if (e.key === "Enter") {
@@ -285,10 +293,9 @@ const WordFields: React.FC<FieldsProps> = ({
             className={`${grid} grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]`}
           >
             {fields}
-          </div>
-          <div className="flex min-h-6 items-center gap-2">
             {extra}
-            <span className="flex-1" />
+          </div>
+          <div className="flex min-h-6 items-center justify-end gap-2">
             {children}
           </div>
         </div>
@@ -303,7 +310,6 @@ const WordFields: React.FC<FieldsProps> = ({
       >
         {fields}
         <div className="col-start-4 row-start-2 flex items-center gap-2">
-          {extra}
           {children}
         </div>
       </div>
@@ -430,7 +436,7 @@ const WordRow: React.FC<{
   const key =
     mode === "when_unsure"
       ? "aliasUnsure"
-      : mode === "by_context"
+      : mode === "by_context" && !entry.onlyWith?.length
         ? "aliasContext"
         : "alias";
   if (entry.heard.length === 1) {
@@ -724,6 +730,22 @@ const FolderHeader: React.FC<{
 const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 
 /** "today 2:32 PM" and "yesterday 5:47 PM"; older days keep their name. */
+/** Why a recent correction was made, for each kind of rewrite. */
+const CHANGE_REASON: Record<ChangeKind, string> = {
+  alias: "settings.dictionary.reasons.alias",
+  close_match: "settings.dictionary.reasons.closeMatch",
+  spelling: "settings.dictionary.reasons.spelling",
+  name: "settings.dictionary.reasons.name",
+  split: "settings.dictionary.reasons.split",
+  learned: "settings.dictionary.reasons.learned",
+};
+
+/** A very long word cut short, so the time after it stays in view. */
+const shortWord = (word: string) => {
+  const letters = [...word];
+  return letters.length > 24 ? `${letters.slice(0, 23).join("")}…` : word;
+};
+
 const whenLabel = (
   ms: number,
   lang: string,
@@ -759,6 +781,7 @@ export const DictionarySettings: React.FC = () => {
   const [editWordText, setEditWordText] = useState("");
   const [editHeardText, setEditHeardText] = useState("");
   const [editReplace, setEditReplace] = useState<AliasReplace>("always");
+  const exampleLng = useExampleLocale();
   const [editOnlyWithText, setEditOnlyWithText] = useState("");
   const [addFolder, setAddFolder] = useState<string>(NO_FOLDER);
   const [section, setSection] = useState<DictionarySection>("words");
@@ -938,6 +961,17 @@ export const DictionarySettings: React.FC = () => {
     setEditWordText(entry.word);
     setEditHeardText(entry.heard.join(", "));
     setEditOnlyWithText((entry.onlyWith ?? []).join(", "));
+  };
+  // The first context word moves a rule that waits for doubt to By Context,
+  // so the word alone is enough.
+  const editOnlyWith = (text: string) => {
+    if (
+      !editOnlyWithText.trim() &&
+      text.trim() &&
+      editReplace === "when_unsure"
+    )
+      setEditReplace("by_context");
+    setEditOnlyWithText(text);
   };
   const cancelEdit = () => setEditing(null);
   const editedWord = normalizeWord(editWordText);
@@ -1507,10 +1541,15 @@ export const DictionarySettings: React.FC = () => {
       extra={
         splitHeard(editHeardText).length > 0 && (
           <>
+            <span
+              aria-hidden="true"
+              className="col-start-1 row-start-3 mt-1 text-xs text-text2"
+            >
+              {t("settings.dictionary.replaceLabel")}
+            </span>
             <div
               role="group"
-              className="grid shrink-0"
-              title={t("settings.dictionary.replaceLabel")}
+              className="col-start-1 row-start-4 grid justify-self-start"
               aria-label={t("settings.dictionary.replaceLabel")}
             >
               <Dropdown
@@ -1519,12 +1558,18 @@ export const DictionarySettings: React.FC = () => {
                 onSelect={(value) => setEditReplace(value as AliasReplace)}
               />
             </div>
+            <span className="col-start-3 row-start-3 mt-1 flex items-center gap-1 text-xs text-text2">
+              <span aria-hidden="true">
+                {t("settings.dictionary.onlyWithLabel")}
+              </span>
+              <InfoTooltip text={t("settings.dictionary.onlyWithHint")} />
+            </span>
             <Input
               type="text"
               data-only-with
-              className="w-48 min-w-0"
+              className="col-start-3 row-start-4 w-full min-w-0"
               value={editOnlyWithText}
-              onChange={(e) => setEditOnlyWithText(e.target.value)}
+              onChange={(e) => editOnlyWith(e.target.value)}
               onKeyDown={(e) => {
                 if (isComposingKeyEvent(e.nativeEvent)) return;
                 if (e.key === "Enter") {
@@ -1535,7 +1580,9 @@ export const DictionarySettings: React.FC = () => {
                   cancelEdit();
                 }
               }}
-              placeholder={t("settings.dictionary.onlyWithPlaceholder")}
+              placeholder={t("settings.dictionary.onlyWithPlaceholder", {
+                lng: exampleLng,
+              })}
               aria-label={t("settings.dictionary.onlyWithLabel")}
             />
           </>
@@ -2237,12 +2284,10 @@ export const DictionarySettings: React.FC = () => {
                           <span className="truncate">{change.to}</span>
                         </div>
                         <div className="mt-0.5 truncate text-xs text-text2">
-                          {t(
-                            change.kind === "alias"
-                              ? "settings.dictionary.aliasWhen"
-                              : "settings.dictionary.closeMatchWhen",
-                            { when: whenLabel(change.timestamp, lang, t) },
-                          )}
+                          {t(CHANGE_REASON[change.kind], {
+                            word: shortWord(change.to),
+                            when: whenLabel(change.timestamp, lang, t),
+                          })}
                         </div>
                       </div>
                       <Button

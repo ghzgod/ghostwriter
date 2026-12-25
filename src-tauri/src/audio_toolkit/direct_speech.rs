@@ -147,7 +147,7 @@ const ABBREVIATIONS: &[&str] = &[
 ];
 
 /// Every kind of double quote mark.
-const QUOTE_MARKS: &[char] = &[
+pub(super) const QUOTE_MARKS: &[char] = &[
     '"', '\u{201C}', '\u{201D}', '\u{201E}', '\u{00AB}', '\u{00BB}',
 ];
 
@@ -155,7 +155,7 @@ fn is_capitalized(word: &str) -> bool {
     word.chars().next().is_some_and(char::is_uppercase)
 }
 
-fn ends_in_comma(word: &str) -> bool {
+pub(super) fn ends_in_comma(word: &str) -> bool {
     word.ends_with(',')
 }
 
@@ -171,7 +171,7 @@ fn is_first_person(word: &str) -> bool {
 
 /// Whether a word closes a sentence: it ends in "?" or "!", or in "." and is
 /// not an abbreviation or an initial.
-fn ends_sentence(word: &str) -> bool {
+pub(super) fn ends_sentence(word: &str) -> bool {
     match word.chars().next_back() {
         Some('?') | Some('!') => true,
         Some('.') => {
@@ -196,7 +196,7 @@ fn before(words: &[&str], i: usize, back: usize) -> String {
 }
 
 /// Whether the speaking word at `index` introduces speech here.
-fn speaking_word_at(words: &[&str], index: usize) -> bool {
+pub(super) fn speaking_word_at(words: &[&str], index: usize) -> bool {
     let word = lower_word(words[index]);
     let prev = before(words, index, 1);
     // "As I said," and "Like you said," are asides, not quotes.

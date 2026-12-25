@@ -431,8 +431,10 @@ fn invariants(
         .cloned()
         .collect();
     if got.changes.iter().any(|c| {
-        c.kind == ChangeKind::CloseMatch
-            && low.iter().any(|w| key(w) == key(&c.to))
+        matches!(
+            c.kind,
+            ChangeKind::CloseMatch | ChangeKind::Spelling | ChangeKind::Name
+        ) && low.iter().any(|w| key(w) == key(&c.to))
             && !effective.words.iter().any(|w| key(w) == key(&c.to))
     }) {
         bad.push("low_word_not_close_matched");
@@ -495,6 +497,10 @@ fn render_changes(changes: &[WordChange]) -> String {
                 match c.kind {
                     ChangeKind::Alias => "alias",
                     ChangeKind::CloseMatch => "close",
+                    ChangeKind::Spelling => "spelling",
+                    ChangeKind::Name => "name",
+                    ChangeKind::Split => "split",
+                    ChangeKind::Learned => "learned",
                 },
                 esc(&c.from),
                 esc(&c.to)

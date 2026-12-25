@@ -19,6 +19,7 @@
     "timeSaved": "Kohë e kursyer në shkrim",
     "downloads": "Shkarkime",
     "version": "Versioni",
+    "updated": "Përditësuar",
     "timeHoursMinutes": "{{hours}} orë {{minutes}} min",
     "timeHours": "{{hours}} orë",
     "timeMinutes": "{{minutes}} min",
@@ -302,7 +303,7 @@
   },
   "modelSelector": {
     "custom": "I personalizuar",
-    "streaming": "Streaming",
+    "streaming": "Në kohë reale",
     "active": "Aktiv",
     "noModelsAvailable": "Nuk ka modele",
     "verifying": "Po verifikohet {{modelName}}…",
@@ -604,8 +605,8 @@
         "label": "Kur e mbyll dritaren",
         "description": "Ghostwriter e dëgjon shkurtoren vetëm kur është në punë.",
         "options": {
-          "keepRunningMenuBar": "Vazhdo të punosh në shiritin e menysë",
-          "keepRunningTray": "Vazhdo të punosh në tabakanë e sistemit",
+          "keepRunningMenuBar": "Qëndro në shiritin e menysë",
+          "keepRunningTray": "Qëndro në tabakanë e sistemit",
           "quit": "Dil nga Ghostwriter"
         }
       },
@@ -616,7 +617,7 @@
           "options": {
             "none": "Asnjë",
             "minimal": "Minimal",
-            "live": "Live"
+            "live": "Drejtpërdrejt"
           }
         },
         "position": {
@@ -1298,15 +1299,15 @@
       "aliasUnsureOne": "Dëgjohet si “{{a}}”, zëvendësohet kur nuk jam i sigurt",
       "aliasUnsureTwo": "Dëgjohet si “{{a}}” dhe “{{b}}”, zëvendësohet kur nuk jam i sigurt",
       "aliasUnsureMore": "Dëgjohet si “{{a}}”, “{{b}}” dhe {{count}} të tjera, zëvendësohet kur nuk jam i sigurt",
-      "aliasContextOne": "Heard as “{{a}}”, replaced by context",
-      "aliasContextTwo": "Heard as “{{a}}” and “{{b}}”, replaced by context",
-      "aliasContextMore": "Heard as “{{a}}”, “{{b}}” and {{count}} more, replaced by context",
+      "aliasContextOne": "Dëgjohet si “{{a}}”, zëvendësohet sipas kontekstit",
+      "aliasContextTwo": "Dëgjohet si “{{a}}” dhe “{{b}}”, zëvendësohet sipas kontekstit",
+      "aliasContextMore": "Dëgjohet si “{{a}}”, “{{b}}” dhe edhe {{count}}, zëvendësohet sipas kontekstit",
       "replaceAlways": "Gjithmonë",
       "replaceWhenUnsure": "Kur është i pasigurt",
       "replaceByContext": "Sipas kontekstit",
       "replaceAlwaysHint": "Sa herë që dëgjohet",
       "replaceWhenUnsureHint": "Vetëm kur modeli i të folurit dyshonte te fjalët",
-      "replaceByContextHint": "Korrektimi vendos nga fjalia. Pa të, vetëm kur ka pasiguri",
+      "replaceByContextHint": "Kur fjalia ka një fjalë konteksti. Nëse nuk është dhënë asnjë, vendos korrektimi ose pasiguria",
       "replaceLabel": "Kur të zëvendësohet",
       "fixed_one": ", e rregulluar një herë",
       "fixed_other": ", e rregulluar {{count}} herë",
@@ -1332,8 +1333,9 @@
       "suggestedHint": "Këto u korrigjuan njëlloj dy herë në Ghost Bar. Asgjë nuk ndryshon derisa të shtohet njëra.",
       "suggestedClash": "Një hyrje tjetër e kap tashmë {{heard}}, ndaj {{word}} nuk u shtua.",
       "dismiss": "Hidhe poshtë",
-      "onlyWithLabel": "Vetëm me",
-      "onlyWithPlaceholder": "Si Rover",
+      "onlyWithLabel": "Fjalë konteksti",
+      "onlyWithPlaceholder": "Si motra, ditëlindja",
+      "onlyWithHint": "Të ndara me presje. Zëvendësohet vetëm kur njëra prej tyre është në të njëjtën fjali",
       "onlyWith": ", vetëm me “{{words}}”",
       "clashTitle": "Cila fjalë synohej?",
       "clashHint": "Ghostwriter mësoi një fjalë për një frazë që një hyrje tjetër e kap tashmë. Zgjidh cilën ta mbash.",
@@ -1342,8 +1344,14 @@
       "useWord": "Përdor {{word}}",
       "recent": "Korrigjimet e fundit",
       "thisWeek": "Këtë javë",
-      "closeMatchWhen": "Përputhje e afërt, {{when}}",
-      "aliasWhen": "Zëvendëso gjithmonë, {{when}}",
+      "reasons": {
+        "alias": "Shënuar si e keqdëgjuar, {{when}}",
+        "closeMatch": "Tingëllon si {{word}}, {{when}}",
+        "spelling": "Drejtshkrimi i fjalorit, {{when}}",
+        "name": "Emër i zgjedhur sipas kontekstit, {{when}}",
+        "split": "Fjalë të ngjitura u ndanë, {{when}}",
+        "learned": "Mësuar nga korrigjime të mëparshme, {{when}}"
+      },
       "whenAt": "{{day}} {{time}}",
       "undo": "Zhbëj",
       "undoTitle": "Rikthe fjalët origjinale dhe ndale këtë zëvendësim",
@@ -1390,10 +1398,10 @@
         "keepRestore": "Rikthe frazat e integruara",
         "keepDialogTitle": "Shto frazë",
         "keepLabel": "Fraza",
-        "ruleSaidPlaceholder": "nine one one",
+        "ruleSaidPlaceholder": "nëntë një një",
         "ruleTypedPlaceholder": "911",
-        "keepPlaceholder": "catch twenty two",
-        "largeWords": "2 million",
+        "keepPlaceholder": "me katër sy",
+        "largeWords": "2 milionë",
         "coverage": "Shifrat funksionojnë në anglisht, daneze, holandeze, frënge, gjermane, italiane, portugeze dhe spanjolle. Orët, vitet dhe numrat e telefonit janë vetëm në anglisht për momentin."
       },
       "patterns": {
@@ -1461,10 +1469,10 @@
         "typedLabel": "Shkruaj",
         "typedPlaceholder": ":)",
         "spacingLabel": "Hapësira",
-        "edit": "Edit…",
-        "editTitle": "Edit Spoken Punctuation",
-        "save": "Save",
-        "restore": "Restore {{said}}",
+        "edit": "Ndrysho…",
+        "editTitle": "Ndrysho pikësimin e folur",
+        "save": "Ruaj",
+        "restore": "Rikthe {{said}}",
         "note": "Shenjat e integruara janë në anglisht. Të tuat funksionojnë në çdo gjuhë."
       },
       "askTitle": "Konfirmimi i fjalëve",

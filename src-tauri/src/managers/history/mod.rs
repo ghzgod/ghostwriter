@@ -200,18 +200,26 @@ impl HistoryManager {
     pub fn get_recent_word_changes(&self, since_ms: i64) -> Result<Vec<RecentWordChange>> {
         let conn = self.connect()?;
         let rows = entries::with_rewrites(&conn, since_ms.div_euclid(1000))?;
+        let settings = crate::settings::get_settings(&self.app_handle);
+        let dictionary: std::collections::HashSet<String> = settings
+            .custom_words
+            .iter()
+            .chain(settings.word_aliases.iter().map(|alias| &alias.word))
+            .map(|word| crate::audio_toolkit::build_match_key(word))
+            .collect();
         Ok(rows
             .into_iter()
             .flat_map(|(entry_id, secs, raw)| {
                 words::decode(raw)
                     .into_iter()
-                    .map(move |c| RecentWordChange {
+                    .map(|c| RecentWordChange {
                         entry_id,
                         timestamp: secs.saturating_mul(1000),
+                        kind: words::reason(&c, &dictionary),
                         from: c.from,
                         to: c.to,
-                        kind: c.kind,
                     })
+                    .collect::<Vec<_>>()
             })
             .take(RECENT_CHANGES_LIMIT)
             .collect())

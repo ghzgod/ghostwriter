@@ -5,6 +5,7 @@ pub mod history;
 pub mod models;
 pub mod power;
 pub mod transcription;
+pub mod updated_at;
 
 use crate::settings::{
     get_settings, update_checks_forced_disabled, write_settings, AppSettings, LogLevel,

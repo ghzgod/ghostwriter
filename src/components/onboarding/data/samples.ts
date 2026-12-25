@@ -6,7 +6,7 @@ import {
 type Mode = "hold" | "tap";
 
 /** What the demo "dictates" per language: sample speech, so not in the i18n files. */
-const SAMPLE_SPEECH: ReadonlyArray<readonly [string, string]> = [
+export const SAMPLE_SPEECH: ReadonlyArray<readonly [string, string]> = [
   [
     "it",
     "Possiamo spostare la revisione del design di domani alle tre? Vorrei un po' più di tempo per finire i prototipi.",

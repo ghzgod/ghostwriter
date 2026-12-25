@@ -784,3 +784,44 @@ fn secure_delete_pragma_zeroes_freed_bytes() {
     let bytes = std::fs::read(&path).unwrap();
     assert!(!bytes.windows(14).any(|w| w == b"deadbeefcafe01"));
 }
+
+/// Old entries call every rewrite but an alias a close match; the list tells
+/// spelling fixes and split words apart from real ones.
+#[test]
+fn old_close_matches_get_their_real_reason() {
+    use crate::managers::history::words::reason;
+    let dictionary = ["quillmark".to_string()].into();
+    for (from, to, stored, want) in [
+        (
+            "BlueLamp",
+            "Blue Lamp",
+            ChangeKind::CloseMatch,
+            ChangeKind::Split,
+        ),
+        (
+            "quill mark",
+            "Quillmark",
+            ChangeKind::CloseMatch,
+            ChangeKind::Spelling,
+        ),
+        (
+            "quilmarc",
+            "Quillmark",
+            ChangeKind::CloseMatch,
+            ChangeKind::CloseMatch,
+        ),
+        (
+            "quill mark",
+            "Quillmark",
+            ChangeKind::Alias,
+            ChangeKind::Alias,
+        ),
+    ] {
+        let change = WordChange {
+            from: from.into(),
+            to: to.into(),
+            kind: stored,
+        };
+        assert_eq!(reason(&change, &dictionary), want, "{from}");
+    }
+}

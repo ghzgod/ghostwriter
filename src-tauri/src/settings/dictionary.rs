@@ -39,9 +39,10 @@ pub enum AliasReplace {
     Always,
     /// Only if the speech model doubted what it wrote.
     WhenUnsure,
-    /// Proofreading reads the sentence and decides ("Coast Writer" in a
-    /// sentence about the app, not the comic). Without Proofreading, the same
-    /// as `WhenUnsure`.
+    /// The sentence decides. With context words (`WordAlias::only_with`), one
+    /// of them in the sentence is enough. With none, Proofreading reads the
+    /// sentence ("Coast Writer" the app, not the comic); when it is off or its
+    /// model can't be told about the entry, the same as `WhenUnsure`.
     ByContext,
 }
 
@@ -185,7 +186,7 @@ pub struct WordAlias {
     /// is rewritten always.
     #[serde(default)]
     pub replace: Option<AliasReplace>,
-    /// Words one of which must be in the same sentence for the phrases to be
+    /// The context words: one of them must be in the same sentence for the phrases to be
     /// rewritten, so "red" becomes "Redd" only beside "Rover". Empty means
     /// any sentence.
     // Left out of the JSON when empty. `default` comes last because specta
@@ -195,6 +196,12 @@ pub struct WordAlias {
 }
 
 impl WordAlias {
+    /// Whether Proofreading is the one to decide: by context, with no context
+    /// words to decide it here.
+    pub fn waits_for_proofreading(&self) -> bool {
+        self.replace == Some(AliasReplace::ByContext) && self.only_with.is_empty()
+    }
+
     /// The rule for one phrase. Judging phrase by phrase stops a single
     /// everyday phrase from holding back the entry's other phrases.
     pub fn replace_for(&self, heard: &str) -> AliasReplace {

@@ -105,9 +105,7 @@ test.describe("Dictionary: replacing by context", () => {
       .getByRole("button")
       .click();
     const choice = menu(page).getByRole("button", { name: /^By Context/ });
-    await expect(choice).toContainText(
-      "Proofreading decides from the sentence",
-    );
+    await expect(choice).toContainText("When the sentence has a context word");
     await choice.click();
     await page.getByRole("button", { name: "Save", exact: true }).click();
 

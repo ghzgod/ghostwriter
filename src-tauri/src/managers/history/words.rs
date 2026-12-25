@@ -2,7 +2,7 @@
 //! them.
 
 use super::model::WordCount;
-use crate::audio_toolkit::WordChange;
+use crate::audio_toolkit::{build_match_key, ChangeKind, WordChange};
 use regex::Regex;
 use std::collections::HashSet;
 
@@ -19,6 +19,21 @@ pub fn decode(raw: Option<String>) -> Vec<WordChange> {
     raw.as_deref()
         .and_then(|j| serde_json::from_str(j).ok())
         .unwrap_or_default()
+}
+
+/// The reason to show for a stored rewrite. Entries saved before the reasons
+/// were told apart call every one but an alias a close match; one that kept
+/// the same letters was a spelling fix if the dictionary has the word, and
+/// joined words split apart if not.
+pub fn reason(change: &WordChange, dictionary: &HashSet<String>) -> ChangeKind {
+    let to = build_match_key(&change.to);
+    if change.kind != ChangeKind::CloseMatch || to != build_match_key(&change.from) {
+        change.kind
+    } else if dictionary.contains(&to) {
+        ChangeKind::Spelling
+    } else {
+        ChangeKind::Split
+    }
 }
 
 fn is_word_char(c: char) -> bool {

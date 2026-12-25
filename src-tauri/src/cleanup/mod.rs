@@ -73,16 +73,32 @@ fn protected_words_line(words: &[String]) -> Option<String> {
 /// Most by-context entries named to the model.
 const BY_CONTEXT_CAP: usize = 20;
 
+/// Whether Proofreading is on with a model that can be told about by-context
+/// entries. A built-in model trained on one fixed prompt can't be, so the text
+/// pipeline keeps those entries.
+pub(crate) fn decides_by_context(settings: &AppSettings) -> bool {
+    settings.post_process_enabled
+        && match settings.cleanup_runs_on {
+            CleanupRunsOn::BuiltIn => settings
+                .cleanup_model_id
+                .as_deref()
+                .and_then(catalog::find)
+                .is_some_and(|m| m.format == PromptFormat::Chat && m.system_prompt.is_none()),
+            CleanupRunsOn::OwnServer | CleanupRunsOn::Provider => true,
+        }
+}
+
 /// The line that hands the by-context dictionary entries to the model:
 /// "\"coast writer\" may be Ghostwriter". The text pipeline leaves these
-/// phrases alone while Proofreading is on, so the model decides from the
-/// sentence. Empty when no entry replaces by context.
+/// phrases alone while [`decides_by_context`], so the model decides from the
+/// sentence. An entry with context words is settled by them instead. Empty when
+/// no entry is left to the model.
 fn by_context_line(settings: &AppSettings) -> Option<String> {
     let pairs: Vec<String> = settings
         .effective_dictionary()
         .aliases
         .iter()
-        .filter(|alias| alias.replace == Some(crate::settings::AliasReplace::ByContext))
+        .filter(|alias| alias.waits_for_proofreading())
         .flat_map(|alias| {
             alias
                 .heard
@@ -1081,5 +1097,33 @@ mod tests {
         // Any other rule is the text pipeline's alone.
         settings.word_aliases = vec![alias(Some(AliasReplace::Always))];
         assert!(by_context_line(&settings).is_none());
+        // Context words decide in the pipeline too.
+        let mut defined = alias(Some(AliasReplace::ByContext));
+        defined.only_with = vec!["app".into()];
+        settings.word_aliases = vec![defined];
+        assert!(by_context_line(&settings).is_none());
+    }
+
+    #[test]
+    fn only_a_model_that_takes_a_prompt_decides_by_context() {
+        use crate::settings::get_default_settings;
+        let mut settings = get_default_settings();
+        settings.cleanup_runs_on = CleanupRunsOn::BuiltIn;
+        settings.post_process_enabled = true;
+        for model in catalog::CATALOG {
+            settings.cleanup_model_id = Some(model.id.to_string());
+            assert_eq!(
+                decides_by_context(&settings),
+                model.format == PromptFormat::Chat && model.system_prompt.is_none(),
+                "{}",
+                model.id
+            );
+        }
+        settings.cleanup_model_id = Some("s1-mini".into());
+        assert!(!decides_by_context(&settings));
+        settings.cleanup_runs_on = CleanupRunsOn::OwnServer;
+        assert!(decides_by_context(&settings));
+        settings.post_process_enabled = false;
+        assert!(!decides_by_context(&settings));
     }
 }

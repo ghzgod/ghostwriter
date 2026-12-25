@@ -9,8 +9,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import subsetFont from "subset-font";
 import { LANGUAGE_METADATA } from "../src/i18n/languages";
-import { CHINESE_SCRIPTS } from "../src/components/onboarding/data/languages";
-import { SAMPLES } from "../src/components/onboarding/data/samples";
+import { CHINESE_SCRIPTS } from "../src/lib/utils/languageSuggestions";
+import { SAMPLE_SPEECH } from "../src/components/onboarding/data/samples";
 
 const SOURCE_URL =
   "https://github.com/notofonts/noto-cjk/raw/Sans2.004/Sans/Variable/OTF/NotoSansCJKsc-VF.otf";
@@ -25,6 +25,22 @@ const OUT = join(import.meta.dir, "../src/assets/fonts/cjk-subset.woff2");
 // Script extensions so shared marks (ー, 。) and full-width forms (？) count.
 const CJK =
   /[\p{scx=Han}\p{scx=Hangul}\p{scx=Hiragana}\p{scx=Katakana}\uff00-\uffef]/gu;
+
+/**
+ * Names that differ between ICU versions. The webview's ICU is not the one that
+ * runs this script, so both spellings are always in the font.
+ */
+const ICU_VARIANTS = [
+  "中华人民共和国香港特别行政区",
+  "中華人民共和國香港特別行政區",
+  "중국 특별행정구",
+  "中国大陆",
+  "中國大陸",
+  "중국 본토",
+  "粵語",
+  "廣東話",
+  "アイヌ・イタㇰ",
+];
 
 const intlNames = (): string[] => {
   const a = "abcdefghijklmnopqrstuvwxyz";
@@ -54,9 +70,10 @@ const intlNames = (): string[] => {
 const characters = (): string => {
   const text = [
     ...intlNames(),
+    ...ICU_VARIANTS,
     ...Object.values(LANGUAGE_METADATA).map((l) => l.nativeName),
     ...CHINESE_SCRIPTS.map((s) => s.native),
-    ...Object.values(SAMPLES),
+    ...SAMPLE_SPEECH.map(([, speech]) => speech),
   ].join("");
   return [...new Set(text.match(CJK))].sort().join("");
 };
