@@ -459,6 +459,9 @@ test.describe("onboarding characterization", () => {
     // The note had the focus, so the guide doesn't ask for a click into it.
     await expect(page.getByText("Hmm, nothing landed.")).toBeVisible();
     await expect(page.getByText(/Click into the note first/)).toHaveCount(0);
+    // It then makes way for the instruction again.
+    await page.clock.fastForward(5500);
+    await expect(page.getByText("Hmm, nothing landed.")).toHaveCount(0);
     await phase("started");
     await phase("stopped");
     await done();

@@ -36,6 +36,8 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               tag_name: `v${{ steps.get-version.outputs.version }}`,
+              // The tag goes on the commit that was built, not on a later push.
+              target_commitish: context.sha,
               name: `v${{ steps.get-version.outputs.version }}`,
               draft: true,
               prerelease: ${{ contains(steps.get-version.outputs.version, '-') }},
@@ -76,6 +78,8 @@ jobs:
 
     uses: ./.github/workflows/build.yml
     with:
+      # A Mac job can run again after a later push: always build this commit.
+      ref: ${{ github.sha }}
       platform: ${{ matrix.platform }}
       target: ${{ matrix.target }}
       build-args: ${{ matrix.args }}

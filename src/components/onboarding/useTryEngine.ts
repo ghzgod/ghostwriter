@@ -155,8 +155,18 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
         return;
       }
       // Text that was copied, saved or discarded never reached the note either.
-      if (!landed || outcome !== "typed")
-        return setResult({ kind: "nothingTyped", focused: landed });
+      if (!landed || outcome !== "typed") {
+        setResult({ kind: "nothingTyped", focused: landed });
+        // With the note in focus there is nothing to put right first, so the
+        // guide goes back to asking for another try.
+        if (landed)
+          timers.arm(
+            "result",
+            () => setResult((r) => (r.kind === "nothingTyped" ? NO_RESULT : r)),
+            NO_WORDS_LINGER_MS,
+          );
+        return;
+      }
 
       // Read fresh: this listener outlives the render that made it.
       const before = useOnboardingStore.getState().lessons;

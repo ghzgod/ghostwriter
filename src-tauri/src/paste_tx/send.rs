@@ -27,15 +27,51 @@ pub(crate) fn same_target<F: PartialEq>(
     before: Option<&Target<F>>,
     now: Option<&Target<F>>,
 ) -> bool {
+    matches(before, now, never_told())
+}
+
+fn matches<F: PartialEq>(
+    before: Option<&Target<F>>,
+    now: Option<&Target<F>>,
+    never_told: bool,
+) -> bool {
     let linux = cfg!(target_os = "linux");
     match (before, now) {
         // Linux tools identify the window itself. Elsewhere the app or window
         // alone is not enough: the focus inside it can have moved.
         (Some(before), Some(now)) => before == now && (linux || before.focus.is_some()),
         // Many Linux desktops, such as GNOME on Wayland, never say which window
-        // is active. Treating that as a change would turn Send off there for good.
-        (None, None) => linux,
+        // is active. Treating that as a change would turn Send off there for
+        // good. Where a tool can say it, no answer is a doubt like any other.
+        (None, None) => never_told,
         _ => false,
+    }
+}
+
+/// No tool here can name the active window, so its silence means nothing.
+#[cfg(target_os = "linux")]
+fn never_told() -> bool {
+    window_tool().is_none_or(|tool| !crate::primary_selection::which(tool))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn never_told() -> bool {
+    false
+}
+
+/// The program that names the active window on this desktop, if there is one.
+#[cfg(target_os = "linux")]
+fn window_tool() -> Option<&'static str> {
+    if !crate::utils::is_wayland() {
+        Some("xdotool")
+    } else if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
+        Some("hyprctl")
+    } else if std::env::var_os("SWAYSOCK").is_some() {
+        Some("swaymsg")
+    } else if crate::utils::is_kde_wayland() {
+        Some("kdotool")
+    } else {
+        None
     }
 }
 
@@ -164,20 +200,15 @@ pub(crate) fn capture() -> Option<Target> {
             _ => None,
         }
     };
-    let window = if !crate::utils::is_wayland() {
-        ask("xdotool", &["getactivewindow"]).map(|id| id.trim().to_string())
-    } else if std::env::var_os("HYPRLAND_INSTANCE_SIGNATURE").is_some() {
-        ask("hyprctl", &["activewindow", "-j"]).and_then(|json| {
+    let window = match window_tool()? {
+        "hyprctl" => ask("hyprctl", &["activewindow", "-j"]).and_then(|json| {
             let value: serde_json::Value = serde_json::from_str(&json).ok()?;
             value.get("address")?.as_str().map(str::to_string)
-        })
-    } else if std::env::var_os("SWAYSOCK").is_some() {
-        ask("swaymsg", &["-t", "get_tree"])
-            .and_then(|json| focused_node(&serde_json::from_str(&json).ok()?))
-    } else if crate::utils::is_kde_wayland() {
-        ask("kdotool", &["getactivewindow"]).map(|id| id.trim().to_string())
-    } else {
-        None
+        }),
+        "swaymsg" => ask("swaymsg", &["-t", "get_tree"])
+            .and_then(|json| focused_node(&serde_json::from_str(&json).ok()?)),
+        // xdotool and kdotool take the same command.
+        tool => ask(tool, &["getactivewindow"]).map(|id| id.trim().to_string()),
     };
     window
         .filter(|id| !matches!(id.trim(), "" | "0" | "0x0" | "null"))
@@ -380,7 +411,14 @@ mod tests {
     }
 
     #[test]
-    fn a_desktop_that_never_names_its_window_keeps_send() {
-        assert_eq!(same_target::<u8>(None, None), cfg!(target_os = "linux"));
+    fn only_a_desktop_that_never_names_its_window_may_stay_silent() {
+        assert!(matches::<u8>(None, None, true));
+        assert!(!matches::<u8>(None, None, false));
+        let a = Target {
+            app: "10".to_string(),
+            focus: Some(1u8),
+        };
+        assert!(!matches(None, Some(&a), true));
+        assert!(!matches(Some(&a), None, true));
     }
 }

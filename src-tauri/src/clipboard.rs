@@ -1059,6 +1059,9 @@ fn send_after_entry(
     std::thread::sleep(Duration::from_millis(50));
     let app = app_handle.clone();
     let sent = with_enigo(app_handle, move |enigo| {
+        // Asking what has the focus can take a moment, so it comes before the
+        // checks of what may have changed meanwhile.
+        let same_target = send::same_target(target.as_ref(), send::capture().as_ref());
         let facts = SendFacts {
             // Nothing on these paths reports a read.
             read: true,
@@ -1066,7 +1069,7 @@ fn send_after_entry(
             newer: plan.newer(),
             cancelled: plan.cancelled(&app),
             settled_early: false,
-            same_target: send::same_target(target.as_ref(), send::capture().as_ref()),
+            same_target,
         };
         Ok(send::send_if_allowed(facts, || {
             send_return_key(enigo, plan.key)

@@ -147,8 +147,13 @@ fn settle(
         Err(_) => (false, true, false, true),
     };
 
-    let still_ours =
-        !ownership_lost && NSPasteboard::generalPasteboard().changeCount() == p.change_count;
+    // Asking the app what has the focus can take a moment, so it comes before
+    // every check of what may have changed meanwhile.
+    let same_target =
+        p.plan.is_some() && send::same_target(p.target.as_ref(), send::capture().as_ref());
+    let is_ours =
+        || !ownership_lost && NSPasteboard::generalPasteboard().changeCount() == p.change_count;
+    let still_ours = is_ours();
 
     // A failed chord is reported as a failed paste, not as an unsent one.
     if unconfirmed && !settled_early {
@@ -160,7 +165,7 @@ fn settle(
             newer: plan.newer(),
             cancelled: plan.cancelled(app_handle),
             settled_early,
-            same_target: send::same_target(p.target.as_ref(), send::capture().as_ref()),
+            same_target,
         };
         let sent = send::send_if_allowed(facts, || match enigo {
             Some(e) => send_return_key(e, plan.key),
@@ -179,7 +184,8 @@ fn settle(
         }
     }
 
-    if !still_ours {
+    // Read again: pressing the key took time too.
+    if !is_ours() {
         info!("[reliable-paste] clipboard changed externally; leaving it untouched");
     } else if p.preserve_transcript && !injection_failed {
         // The user asked for the transcript to stay on the clipboard: replace

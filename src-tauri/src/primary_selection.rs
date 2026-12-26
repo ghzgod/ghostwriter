@@ -199,7 +199,7 @@ fn use_wl_clipboard() -> bool {
 }
 
 #[cfg(target_os = "linux")]
-fn which(tool: &str) -> bool {
+pub(crate) fn which(tool: &str) -> bool {
     Command::new("which")
         .arg(tool)
         .output()
