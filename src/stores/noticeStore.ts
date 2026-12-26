@@ -13,6 +13,8 @@ export interface LocalNotice {
   level: NoticeLevel;
   title: string;
   detail?: string;
+  /** When it happened, in Unix seconds. */
+  at: number;
   action?: { label: string; onClick: () => void };
   /** Waits in the footer after its toast, like a backend notice. */
   kept: boolean;
@@ -107,7 +109,15 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
       const id = key ?? `${title}|${detail ?? ""}`;
       return {
         local: [
-          { id, level, title, detail, action, kept: key !== undefined },
+          {
+            id,
+            level,
+            title,
+            detail,
+            at: Math.floor(Date.now() / 1000),
+            action,
+            kept: key !== undefined,
+          },
           ...local.filter((notice) => notice.id !== id),
         ],
         toasts: panelOpen ? toasts : [...new Set([...toasts, id])],

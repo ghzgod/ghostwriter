@@ -7,6 +7,7 @@ import { BugReportDialog } from "@/components/bug-report/BugReportDialog";
 import { noticeDetail, noticeDisplay, noticeTitleText } from "@/lib/notices";
 import { useBugReportStore } from "@/stores/bugReportStore";
 import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
+import { formatDateTime } from "@/utils/dateFormat";
 
 // Longer than a usual toast: a notice can carry a raw error worth reading.
 const TOAST_MS = 8000;
@@ -16,6 +17,8 @@ interface NoticeRowProps {
   title: string;
   explanation?: string;
   detail?: string | null;
+  /** When it happened, in Unix seconds. */
+  at: number;
   action?: LocalNotice["action"];
   onDismiss: () => void;
 }
@@ -25,10 +28,11 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
   title,
   explanation,
   detail,
+  at,
   action,
   onDismiss,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const color = level === "error" ? "text-error" : "text-warning";
 
   return (
@@ -38,6 +42,12 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
         <p className="text-sm font-medium text-text">{title}</p>
         {explanation && <p className="mt-0.5">{explanation}</p>}
         {detail && <p className="mt-0.5 text-ink-3">{detail}</p>}
+        <time
+          dateTime={new Date(at * 1000).toISOString()}
+          className="mt-1 block tabular-nums"
+        >
+          {formatDateTime(at, i18n.language)}
+        </time>
         {action && (
           <button
             type="button"
@@ -128,11 +138,12 @@ export const NoticePanel: React.FC = () => {
   const rows: (NoticeRowProps & { id: string })[] = [
     ...local
       .filter((notice) => isShown(notice.id))
-      .map(({ id, level, title, detail, action }) => ({
+      .map(({ id, level, title, detail, at, action }) => ({
         id,
         level,
         title,
         detail,
+        at,
         action,
         onDismiss: () => clearLocal(id),
       })),
@@ -146,6 +157,7 @@ export const NoticePanel: React.FC = () => {
           title: noticeTitleText(t, notice.code, notice.detail),
           explanation: explanation?.(t),
           detail: noticeDetail(notice.code, notice.detail),
+          at: notice.at,
           onDismiss: () => dismiss(notice),
         };
       }),

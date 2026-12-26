@@ -37,8 +37,21 @@
 
 .splash-facts {
   display: flex;
-  gap: 40px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 40px;
+  /* One line's height. A second line hangs below it, so the name stays put
+     however many lines the facts turn out to need. */
+  height: 42px;
   margin-top: 6px;
+}
+.splash-facts:has(> :nth-child(5)) {
+  /* All five share the room there is, and half the page's side padding, so
+     long labels still fit one line. */
+  justify-content: space-evenly;
+  width: calc(100% + 32px);
+  max-width: 660px;
+  column-gap: 16px;
 }
 .splash-facts[data-loading="true"] {
   /* The row count is known only once the facts are in, so nothing shows
@@ -47,6 +60,7 @@
 }
 .splash-fact {
   display: grid;
+  white-space: nowrap;
   gap: 2px;
   text-align: center;
 }

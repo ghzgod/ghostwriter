@@ -1120,6 +1120,13 @@ async isUpdateChecksLocked() : Promise<boolean> {
 async getDownloadCount() : Promise<number | null> {
     return await TAURI_INVOKE("get_download_count");
 },
+/**
+ * Unix seconds when this computer first ran the current version, or None
+ * when that was never saved.
+ */
+async getLastUpdated() : Promise<number | null> {
+    return await TAURI_INVOKE("get_last_updated");
+},
 async getAppDirPath() : Promise<Result<string, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_app_dir_path") };
@@ -1859,9 +1866,10 @@ export type AliasReplace =
  */
 "when_unsure" | 
 /**
- * Proofreading reads the sentence and decides ("Coast Writer" in a
- * sentence about the app, not the comic). Without Proofreading, the same
- * as `WhenUnsure`.
+ * The sentence decides. With context words (`WordAlias::only_with`), one
+ * of them in the sentence is enough. With none, Proofreading reads the
+ * sentence ("Coast Writer" the app, not the comic); when it is off or its
+ * model can't be told about the entry, the same as `WhenUnsure`.
  */
 "by_context"
 export type AppSettings = { 
@@ -2195,7 +2203,23 @@ export type ChangeKind =
 /**
  * A similar-sounding word swapped for a dictionary word.
  */
-"close_match"
+"close_match" | 
+/**
+ * The right word, rewritten in the dictionary's own spelling.
+ */
+"spelling" | 
+/**
+ * A name chosen over an everyday word by the words around it.
+ */
+"name" | 
+/**
+ * Everyday words the model joined, split apart. No dictionary word.
+ */
+"split" | 
+/**
+ * A swap learned from earlier edits and answers.
+ */
+"learned"
 /**
  * Which Chinese script the output is converted to. Traditional names its
  * region (Taiwan or Hong Kong forms) instead of guessing it.
@@ -2762,7 +2786,11 @@ export type Notice = { code: NoticeCode; level: NoticeLevel; source: NoticeSourc
 /**
  * What only Rust knows, such as a model name or a raw error.
  */
-detail: string | null }
+detail: string | null; 
+/**
+ * When it happened, in Unix seconds.
+ */
+at: number }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
@@ -3438,7 +3466,7 @@ heard?: string[];
  */
 replace?: AliasReplace | null; 
 /**
- * Words one of which must be in the same sentence for the phrases to be
+ * The context words: one of them must be in the same sentence for the phrases to be
  * rewritten, so "red" becomes "Redd" only beside "Rover". Empty means
  * any sentence.
  */

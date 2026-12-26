@@ -4,6 +4,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import { commands } from "@/bindings";
 import { GHOST, WAVE } from "../../icons/GhostIcon";
 import { formatCount, formatVersion, timeSaved } from "@/lib/utils/usage";
+import { formatShortDate } from "@/utils/dateFormat";
 import "./splash.css";
 
 const NAME = "Ghostwriter";
@@ -16,6 +17,8 @@ interface Facts {
   version: string;
   /** Unknown until GitHub has answered once; the row is left out until then. */
   downloads: string | null;
+  /** When this computer got the running version; left out if not saved. */
+  updated: string | null;
 }
 
 /** Longest the facts wait for the download count before showing without it. */
@@ -49,9 +52,10 @@ export const SplashPage: React.FC = () => {
   useEffect(() => {
     let live = true;
     (async () => {
-      const [totals, version, downloads] = await Promise.all([
+      const [totals, version, updated, downloads] = await Promise.all([
         commands.getUsageTotals().catch(() => null),
         getVersion().catch(() => ""),
+        commands.getLastUpdated().catch(() => null),
         // A first read from GitHub can be slow; it is saved for next time.
         Promise.race([
           commands.getDownloadCount().catch(() => null),
@@ -76,6 +80,8 @@ export const SplashPage: React.FC = () => {
         words: formatCount(words, i18n.language),
         saved: text,
         version: formatVersion(version),
+        updated:
+          updated === null ? null : formatShortDate(updated, i18n.language),
         downloads:
           downloads === null ? null : formatCount(downloads, i18n.language),
       });
@@ -92,6 +98,9 @@ export const SplashPage: React.FC = () => {
       ? [[t("splash.downloads"), facts.downloads] as [string, string]]
       : []),
     [t("splash.version"), facts?.version],
+    ...(facts?.updated
+      ? [[t("splash.updated"), facts.updated] as [string, string]]
+      : []),
   ];
 
   return (

@@ -542,7 +542,7 @@ pub async fn resolve(
         .map(|f| WordChange {
             from: f.from.clone(),
             to: f.to.clone(),
-            kind: ChangeKind::Alias,
+            kind: ChangeKind::Learned,
         })
         .collect();
     let Some(question) = prepared.question else {

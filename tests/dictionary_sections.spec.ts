@@ -39,6 +39,48 @@ const choose = async (page: Page, current: string, next: string) => {
   await menuItem(page, next).click();
 };
 
+test("each recent correction says why it was made", async ({ page }) => {
+  const rows = [
+    ["alias", "quill mark", "Quillmark", "Listed as misheard"],
+    ["close_match", "quilmarc", "Quillmark", "Sounds like Quillmark"],
+    ["spelling", "quillmark", "Quillmark", "Dictionary spelling"],
+    ["name", "will", "Will", "Name chosen by context"],
+    ["split", "BlueLamp", "Blue Lamp", "Joined words split"],
+    ["learned", "quell mark", "Quillmark", "Learned from earlier fixes"],
+    [
+      "close_match",
+      "quilmarks",
+      "Quillmark".repeat(5),
+      "Sounds like Quillmark",
+    ],
+  ];
+  await installTauriMock(page, {
+    commands: {
+      get_recent_word_changes: rows.map(([kind, from, to], i) => ({
+        kind,
+        from,
+        to,
+        timestamp: Date.now(),
+        entry_id: i + 1,
+      })),
+    },
+  });
+  await page.goto("/");
+  await page.locator('p[title="Dictionary"]').click();
+  for (const [, from, , reason] of rows) {
+    const row = page
+      .locator("div.row-2")
+      .filter({ has: page.getByText(from, { exact: true }) })
+      .filter({ hasText: reason });
+    await expect(row).toHaveCount(1);
+    await expect(row).toContainText(/, today \d/);
+  }
+  // A very long word is cut short, never the time after it.
+  const long = page.getByText(/^Sounds like Quillmark.*…, today/);
+  await expect(long).toHaveCount(1);
+  expect(await long.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+});
+
 test.describe("Dictionary sections", () => {
   test("four equal-width tabs, Words selected and showing Custom Words", async ({
     page,

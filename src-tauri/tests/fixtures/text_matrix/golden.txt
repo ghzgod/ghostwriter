@@ -286,7 +286,7 @@
   "contact bob_smith@example.org"  {all}
 == 98 [email] "the email is first dot last at example dot com"
   "the email is first.last@example.com"  {otherwise}
-  "the Email is first.last@example.com" +[close:"email">"Email"]  {22,25,37}
+  "the Email is first.last@example.com" +[spelling:"email">"Email"]  {22,25,37}
 == 99 [email] "please copy sales at example dot org on the thread"
   "please copy sales at example.org on the thread"  {all}
 == 100 [url] "go to www dot example dot com slash docs"
@@ -309,7 +309,7 @@
   "run kubectl get pods dash dash all dash namespaces" +[alias:"kube cuddle">"kubectl"]  {4,7,8,15,19,24,26,31,36,39}
 == 108 [cli] "type docker run dash dash rm dash it ubuntu"
   "type docker run dash dash rm dash it ubuntu"  {otherwise}
-  "type Docker run dash dash rm dash it ubuntu" +[close:"docker">"Docker"]  {3,7,12,15,18,26,29,31,35,39}
+  "type Docker run dash dash rm dash it ubuntu" +[spelling:"docker">"Docker"]  {3,7,12,15,18,26,29,31,35,39}
 == 109 [cli] "use git commit dash m and then git push"
   "use git commit dash m and then git push"  {all}
 == 110 [cli] "the flag is dash dash verbose or dash v"
@@ -326,49 +326,49 @@
   "kubectl get pods"  {all}
 == 116 [cli] "run terraform plan then terraform apply"
   "run terraform plan then terraform apply"  {otherwise}
-  "run Terraform plan then Terraform apply" +[close:"terraform">"Terraform" close:"terraform">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+  "run Terraform plan then Terraform apply" +[spelling:"terraform">"Terraform" spelling:"terraform">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
 == 117 [cli] "run ansible playbook dash i inventory site dot yml"
   "run ansible playbook dash i inventory site dot yml"  {otherwise}
-  "run Ansible playbook dash i inventory site dot yml" +[close:"ansible">"Ansible"]  {2,7,11,15,17,21,26,31,34,39}
+  "run Ansible playbook dash i inventory site dot yml" +[spelling:"ansible">"Ansible"]  {2,7,11,15,17,21,26,31,34,39}
 == 118 [mixedcase] "KUBERNETES is the platform we use"
   "KUBERNETES is the platform we use"  {otherwise}
-  "Kubernetes is the platform we use" +[close:"KUBERNETES">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+  "Kubernetes is the platform we use" +[spelling:"KUBERNETES">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
 == 119 [mixedcase] "kubernetes is the platform we use"
   "kubernetes is the platform we use"  {otherwise}
-  "Kubernetes is the platform we use" +[close:"kubernetes">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+  "Kubernetes is the platform we use" +[spelling:"kubernetes">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
 == 120 [mixedcase] "Postgresql is the database we use"
   "Postgresql is the database we use"  {otherwise}
-  "PostgreSQL is the database we use" +[close:"Postgresql">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+  "PostgreSQL is the database we use" +[spelling:"Postgresql">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
 == 121 [mixedcase] "the grafana dashboard is down"
-  "the Grafana dashboard is down" +[close:"grafana">"Grafana"]  {otherwise}
+  "the Grafana dashboard is down" +[spelling:"grafana">"Grafana"]  {otherwise}
   "the grafana dashboard is down"  {0,3,4,5,8,12,13,14,18,19,22,23,24,25,29,30,32,35,36,37}
 == 122 [mixedcase] "GRAFANA ALERTS ARE FIRING"
   "GRAFANA ALERTS ARE FIRING"  {otherwise}
-  "Grafana ALERTS ARE FIRING" +[close:"GRAFANA">"Grafana"]  {1,2,6,7,9,10,11,15,16,17,20,21,26,27,28,31,33,34,38,39}
+  "Grafana ALERTS ARE FIRING" +[spelling:"GRAFANA">"Grafana"]  {1,2,6,7,9,10,11,15,16,17,20,21,26,27,28,31,33,34,38,39}
 == 123 [mixedcase] "Prometheus and grafana work together"
-  "Prometheus and Grafana work together" +[close:"grafana">"Grafana"]  {otherwise}
+  "Prometheus and Grafana work together" +[spelling:"grafana">"Grafana"]  {otherwise}
   "Prometheus and grafana work together"  {0,3,4,5,8,12,13,14,18,19,22,23,24,25,29,30,32,35,36,37}
 == 124 [mixedcase] "I use pOsTgReSqL for storage"
   "I use pOsTgReSqL for storage"  {otherwise}
-  "I use PostgreSQL for storage" +[close:"pOsTgReSqL">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
+  "I use PostgreSQL for storage" +[spelling:"pOsTgReSqL">"PostgreSQL"]  {1,7,9,15,16,26,28,31,33,39}
 == 125 [mixedcase] "The TERRAFORM module is outdated"
   "The TERRAFORM module is outdated"  {otherwise}
-  "The Terraform module is outdated" +[close:"TERRAFORM">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
+  "The Terraform module is outdated" +[spelling:"TERRAFORM">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
 == 126 [mixedcase] "iPhone and macOS and iOS are Apple platforms"
   "iPhone and macOS and iOS are Apple platforms"  {all}
 == 127 [mixedcase] "NASA and the ESA share data"
   "NASA and the ESA share data"  {all}
 == 128 [hyphen] "the e-mail arrived and the email bounced"
   "the e-mail arrived and the email bounced"  {otherwise}
-  "the Email arrived and the Email bounced" +[close:"e-mail">"Email" close:"email">"Email"]  {22,25,37}
+  "the Email arrived and the Email bounced" +[spelling:"e-mail">"Email" spelling:"email">"Email"]  {22,25,37}
 == 129 [hyphen] "connect to the wifi or the Wi-Fi network"
   "connect to the wifi or the Wi-Fi network"  {otherwise}
-  "connect to the Wi-Fi or the Wi-Fi network" +[close:"wifi">"Wi-Fi"]  {5,7,13,15,22,25,26,31,37,39}
+  "connect to the Wi-Fi or the Wi-Fi network" +[spelling:"wifi">"Wi-Fi"]  {5,7,13,15,22,25,26,31,37,39}
 == 130 [hyphen] "a well-known state-of-the-art tool"
   "a well-known state-of-the-art tool"  {all}
 == 131 [hyphen] "node.js and nodejs and NodeJS are the same"
   "node.js and nodejs and NodeJS are the same"  {otherwise}
-  "Node.js and Node.js and Node.js are the same" +[close:"node.js">"Node.js" close:"nodejs">"Node.js" close:"NodeJS">"Node.js"]  {5,7,13,15,22,25,26,31,37,39}
+  "Node.js and Node.js and Node.js are the same" +[spelling:"node.js">"Node.js" spelling:"nodejs">"Node.js" spelling:"NodeJS">"Node.js"]  {5,7,13,15,22,25,26,31,37,39}
 == 132 [hyphen] "the build-time and run-time settings differ"
   "the build-time and run-time settings differ"  {all}
 == 133 [hyphen] "a twenty-one year old and a thirty-two year old"
@@ -435,7 +435,7 @@
 == 158 [nearmiss] "deb ian is the base image"
   "deb ian is the base image"  {otherwise}
   "Debian is the base image" +[alias:"deb ian">"Debian"]  {3,12,18,29,35}
-  "Debian is the base image" +[close:"deb ian">"Debian"]  {7,15,26,31,39}
+  "Debian is the base image" +[spelling:"deb ian">"Debian"]  {7,15,26,31,39}
 == 159 [nearmiss] "dock her runs the containers"
   "dock her runs the containers"  {otherwise}
   "Docker runs the containers" +[alias:"dock her">"Docker"]  {18,35}
@@ -462,7 +462,7 @@
   "the kitchen is red is what she said"  {all}
 == 168 [everyday] "we will rust up the old bike"
   "we will rust up the old bike"  {otherwise}
-  "we will Rustup the old bike" +[close:"rust up">"Rustup"]  {7,12,15,26,31,39}
+  "we will Rustup the old bike" +[spelling:"rust up">"Rustup"]  {7,12,15,26,31,39}
 == 169 [everyday] "the crone told the story"
   "the crone told the story"  {all}
 == 170 [everyday] "please dock her paycheck for nothing"
@@ -470,7 +470,7 @@
   "please Docker paycheck for nothing" +[alias:"dock her">"Docker"]  {18,35}
 == 171 [everyday] "they are going to rust up later"
   "they are going to rust up later"  {otherwise}
-  "they are going to Rustup later" +[close:"rust up">"Rustup"]  {7,12,15,26,31,39}
+  "they are going to Rustup later" +[spelling:"rust up">"Rustup"]  {7,12,15,26,31,39}
 == 172 [everyday] "ask him for the answer"
   "ask him for the answer"  {all}
 == 173 [everyday] "the engine x marks the spot"
@@ -488,10 +488,10 @@
   "my wire shark is a toy"  {otherwise}
   "my Wireshark is a toy" +[alias:"wire shark">"Wireshark"]  {3,7,12,15,18,26,29,31,35,39}
 == 178 [glued] "BookRed is not a word in the old notes"
-  "Book Red is not a word in the old notes" +[close:"BookRed">"Book Red"]  {otherwise}
+  "Book Red is not a word in the old notes" +[split:"BookRed">"Book Red"]  {otherwise}
   "BookRed is not a word in the old notes"  {3,5,9,13,14,19,20,21,24,30,31}
 == 179 [glued] "the HelloWorld program prints a greeting"
-  "the Hello World program prints a greeting" +[close:"HelloWorld">"Hello World"]  {otherwise}
+  "the Hello World program prints a greeting" +[split:"HelloWorld">"Hello World"]  {otherwise}
   "the HelloWorld program prints a greeting"  {3,5,9,13,14,19,20,21,24,30,31}
 == 180 [glued] "PostgreSQLServer needs a restart"
   "PostgreSQLServer needs a restart"  {all}
@@ -629,13 +629,13 @@
 == 240 [alias_heard] "dev ian and deb ian and Debian"
   "dev ian and deb ian and Debian"  {otherwise}
   "Debian and Debian and Debian" +[alias:"dev ian">"Debian" alias:"deb ian">"Debian"]  {3,12,18,29,35}
-  "dev ian and Debian and Debian" +[close:"deb ian">"Debian"]  {7,15,31,39}
-  "Debian and Debian and Debian" +[close:"deb ian">"Debian" close:"dev ian">"Debian"]  {26}
+  "dev ian and Debian and Debian" +[spelling:"deb ian">"Debian"]  {7,15,31,39}
+  "Debian and Debian and Debian" +[spelling:"deb ian">"Debian" close:"dev ian">"Debian"]  {26}
 == 241 [alias_heard] "rust up and rustup and Rustup"
   "rust up and rustup and Rustup"  {otherwise}
-  "Rustup and Rustup and Rustup" +[close:"rust up">"Rustup" close:"rustup">"Rustup"]  {7,15,26,31,39}
-  "rust up and Rustup and Rustup" +[close:"rustup">"Rustup"]  {3,18,29,35}
-  "Rustup and Rustup and Rustup" +[close:"rustup">"Rustup" close:"rust up">"Rustup"]  {12}
+  "Rustup and Rustup and Rustup" +[spelling:"rust up">"Rustup" spelling:"rustup">"Rustup"]  {7,15,26,31,39}
+  "rust up and Rustup and Rustup" +[spelling:"rustup">"Rustup"]  {3,18,29,35}
+  "Rustup and Rustup and Rustup" +[spelling:"rustup">"Rustup" spelling:"rust up">"Rustup"]  {12}
 == 242 [alias_heard] "Kubernetes Kubernetes Kubernetes"
   "Kubernetes"  {all}
 == 243 [alias_heard] "PostgreSQL post gress PostgreSQL"

@@ -10,14 +10,13 @@ use crate::audio_toolkit::{
     americanize_spelling, apply_close_matches, apply_names_by_context, apply_spoken_marks,
     apply_spoken_patterns, apply_term_spelling, apply_word_aliases, detect_output_language,
     format_numbers, normalize_transcription_output, quote_direct_speech, quote_given_names,
-    remove_filler_words, remove_restarts, split_merged_words, unsure_word_flags,
+    quote_mentions, remove_filler_words, remove_restarts, split_merged_words, unsure_word_flags,
     OutputLanguageEvidence, WordChange, WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::decision_trace::StepLog;
 use crate::settings::{
-    AliasReplace, AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval,
-    WordAlias,
+    AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval, WordAlias,
 };
 
 /// Post-processed text and every word the dictionary rewrote in it.
@@ -138,16 +137,17 @@ impl Cleanup<'_> {
 
     /// Exact "misheard as" phrases, for every model and every mode. A word
     /// with no known confidence counts as sure, so a when-unsure alias leaves
-    /// it alone. With Proofreading on, a by-context alias is left for it to
-    /// decide from the sentence (see `cleanup::with_personal_spellings`).
+    /// it alone. A by-context alias with no context words is left for
+    /// Proofreading to decide from the sentence, when its model can be told
+    /// about it (see `cleanup::decides_by_context`).
     fn aliases(&self, text: String, changes: &mut Vec<WordChange>) -> String {
         let flags = unsure_word_flags(&text, self.confidences, true);
-        let proofread = self.settings.post_process_enabled;
+        let proofread = crate::cleanup::decides_by_context(self.settings);
         let aliases: Vec<WordAlias> = self
             .dictionary
             .aliases
             .iter()
-            .filter(|alias| !(proofread && alias.replace == Some(AliasReplace::ByContext)))
+            .filter(|alias| !(proofread && alias.waits_for_proofreading()))
             .cloned()
             .collect();
         let (text, made) =
@@ -478,11 +478,12 @@ pub(super) fn post_process_traced(
         });
         // Words repeated from someone, in quote marks. English only, after the
         // spoken marks so the person's own quotes are already in place.
-        // The same switch quotes the name a thing is given ("call it The
+        // The same switch quotes a phrase spoken about ("when I say red
+        // tokens, I mean") and the name a thing is given ("call it The
         // Phantom of the Opera").
         let text = if settings.quote_direct_speech && english {
             log.run("quote_direct_speech", text, |text| {
-                quote_given_names(&quote_direct_speech(&text))
+                quote_given_names(&quote_mentions(&quote_direct_speech(&text)))
             })
         } else {
             log.skip(

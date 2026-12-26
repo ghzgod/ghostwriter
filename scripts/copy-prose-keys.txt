@@ -240,9 +240,13 @@ settings.dictionary.aliasContextOne
 settings.dictionary.aliasContextTwo
 settings.dictionary.aliasContextMore
 settings.dictionary.aliasUnsureTwo
-settings.dictionary.aliasWhen
+settings.dictionary.reasons.alias
+settings.dictionary.reasons.closeMatch
+settings.dictionary.reasons.spelling
+settings.dictionary.reasons.name
+settings.dictionary.reasons.split
+settings.dictionary.reasons.learned
 settings.dictionary.askPositionInPill
-settings.dictionary.closeMatchWhen
 settings.dictionary.collapseFolder
 settings.dictionary.delete
 settings.dictionary.deleteFolder
@@ -421,6 +425,7 @@ settings.dictionary.numbers.coverage
 settings.dictionary.numbers.spellOutUpTo
 settings.dictionary.suggestedClash
 settings.dictionary.onlyWith
+settings.dictionary.onlyWithHint
 settings.dictionary.clashChoice
 settings.dictionary.patterns.empty
 settings.dictionary.patterns.note

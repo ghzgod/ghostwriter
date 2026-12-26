@@ -339,6 +339,14 @@ pub enum ChangeKind {
     Alias,
     /// A similar-sounding word swapped for a dictionary word.
     CloseMatch,
+    /// The right word, rewritten in the dictionary's own spelling.
+    Spelling,
+    /// A name chosen over an everyday word by the words around it.
+    Name,
+    /// Everyday words the model joined, split apart. No dictionary word.
+    Split,
+    /// A swap learned from earlier edits and answers.
+    Learned,
 }
 
 /// One word or phrase the dictionary rewrote.
@@ -467,7 +475,8 @@ pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
 type AliasEntry<'a> = (Vec<String>, &'a str, bool, AliasReplace, &'a [String], bool);
 
 /// Whether the sentence holding word `at` has one of `phrases` in it, as
-/// whole words ignoring case. A sentence ends after a word ending in ".",
+/// whole words ignoring case. A phrase in lowercase also counts in its plural
+/// or singular ("token" finds "tokens"); a name is matched as written. A sentence ends after a word ending in ".",
 /// "!" or "?" (a closing quote or bracket after it is fine).
 fn sentence_has(words: &[&str], keys: &[String], at: usize, phrases: &[String]) -> bool {
     let ends = |w: &str| {
@@ -485,7 +494,18 @@ fn sentence_has(words: &[&str], keys: &[String], at: usize, phrases: &[String]) 
             .map(build_match_key)
             .filter(|k| !k.is_empty())
             .collect();
-        !want.is_empty() && sentence.windows(want.len()).any(|w| w == want.as_slice())
+        let Some((last, rest)) = want.split_last() else {
+            return false;
+        };
+        let plural = last.len() > 2 && !phrase.chars().any(char::is_uppercase);
+        let same = |key: &String| {
+            key == last
+                || (plural
+                    && (key.strip_suffix('s') == Some(last) || last.strip_suffix('s') == Some(key)))
+        };
+        sentence
+            .windows(want.len())
+            .any(|w| w[..rest.len()] == *rest && same(&w[rest.len()]))
     })
 }
 
@@ -505,7 +525,8 @@ fn sentence_has(words: &[&str], keys: &[String], at: usize, phrases: &[String]) 
 /// counts as false). `Always` aliases ignore the flags.
 ///
 /// An alias with `only_with` words matches only in a sentence that also has
-/// one of them, as whole words ignoring case.
+/// one of them, as whole words ignoring case. For a `ByContext` alias that is
+/// enough; without such words it needs the flags, like `WhenUnsure`.
 pub fn apply_word_aliases(
     text: &str,
     aliases: &[WordAlias],
@@ -584,7 +605,13 @@ pub fn apply_word_aliases(
             if !clean_inside {
                 continue;
             }
-            if matches!(mode, AliasReplace::WhenUnsure | AliasReplace::ByContext) {
+            // By context, a context word in the sentence stands in for doubt.
+            let needs_doubt = match mode {
+                AliasReplace::Always => false,
+                AliasReplace::WhenUnsure => true,
+                AliasReplace::ByContext => only_with.is_empty(),
+            };
+            if needs_doubt {
                 let flagged = unsure.is_some_and(|flags| {
                     (i..i + n).all(|k| flags.get(k).copied().unwrap_or(false))
                 });
@@ -826,7 +853,12 @@ pub fn apply_close_matches(
 
             // Preserve case from first word.
             let corrected = preserve_case_pattern(ngram_words[0], replacement);
-            let (spliced, change) = splice(ngram_words, &corrected, ChangeKind::CloseMatch);
+            let kind = if already_term {
+                ChangeKind::Spelling
+            } else {
+                ChangeKind::CloseMatch
+            };
+            let (spliced, change) = splice(ngram_words, &corrected, kind);
             changes.extend(change);
             result.push(spliced + tails[i + n - 1]);
             i += n;
@@ -1052,11 +1084,8 @@ pub fn apply_names_by_context(
             (true, false) => "'s",
             (true, true) => "\u{2019}s",
         };
-        let (spliced, change) = splice(
-            &words[i..i + 1],
-            &format!("{name}{tail}"),
-            ChangeKind::CloseMatch,
-        );
+        let (spliced, change) =
+            splice(&words[i..i + 1], &format!("{name}{tail}"), ChangeKind::Name);
         if change.is_none() {
             continue;
         }
@@ -1144,7 +1173,7 @@ pub fn apply_term_spelling(
             if is_blocked(blocked, &from, term) {
                 continue;
             }
-            let (spliced, change) = splice(ngram_words, term, ChangeKind::CloseMatch);
+            let (spliced, change) = splice(ngram_words, term, ChangeKind::Spelling);
             changes.extend(change);
             result.push(spliced);
             i += n;
@@ -1290,7 +1319,7 @@ pub fn split_merged_words(
             changes.push(WordChange {
                 from: core.to_string(),
                 to: split.clone(),
-                kind: ChangeKind::CloseMatch,
+                kind: ChangeKind::Split,
             });
             format!("{prefix}{split}{suffix}")
         })
@@ -2864,6 +2893,33 @@ mod tests {
         assert_eq!(run("Red from rovers"), "Red from rovers");
     }
 
+    #[test]
+    fn a_context_word_settles_a_by_context_alias_without_doubt() {
+        let entry = WordAlias {
+            only_with: vec!["pager".into(), "night shift".into()],
+            replace: Some(AliasReplace::ByContext),
+            ..alias("Kestral", &["kestrel"])
+        };
+        let aliases = [entry];
+        let run = |text: &str| {
+            let sure = vec![false; text.split_whitespace().count()];
+            apply_word_aliases(text, &aliases, &[], Some(&sure)).0
+        };
+        assert_eq!(run("kestrel has the pager"), "Kestral has the pager");
+        assert_eq!(run("two pagers for kestrel."), "two pagers for Kestral.");
+        assert_eq!(
+            run("kestrel took the night shifts"),
+            "Kestral took the night shifts"
+        );
+        assert_eq!(run("a kestrel on the roof"), "a kestrel on the roof");
+        // Doubt alone is not enough once the context is defined.
+        let text = "a kestrel on the roof";
+        assert_eq!(
+            apply_word_aliases(text, &aliases, &[], Some(&[true; 5])).0,
+            text
+        );
+    }
+
     fn swap(heard: &str, word: &str) -> BlockedSwap {
         BlockedSwap {
             heard: heard.to_string(),
@@ -3377,7 +3433,7 @@ mod tests {
             assert_eq!(out, expected, "{input}");
             assert_eq!(context.text, expected, "{input}");
             assert_eq!(context.changes.len(), 1, "{input}");
-            assert_eq!(context.changes[0].kind, ChangeKind::CloseMatch);
+            assert_eq!(context.changes[0].kind, ChangeKind::Name);
         }
     }
 
@@ -3570,7 +3626,7 @@ mod term_spelling_tests {
         let (out, ch) = apply_term_spelling("night owl labs", &terms(&["Night Owl Labs"]), &[]);
         assert_eq!(out, "Night Owl Labs");
         assert_eq!(ch.len(), 1);
-        assert_eq!(ch[0].kind, ChangeKind::CloseMatch);
+        assert_eq!(ch[0].kind, ChangeKind::Spelling);
     }
 
     #[test]

@@ -5,6 +5,7 @@ pub(crate) mod cpu_engine;
 pub mod direct_speech;
 pub mod given_names;
 pub mod lang_id;
+pub mod mentions;
 pub mod numbers;
 pub mod pauses;
 pub mod spelling;
@@ -21,6 +22,7 @@ pub use audio::{
 pub use direct_speech::quote_direct_speech;
 pub use given_names::quote_given_names;
 pub use lang_id::detect_output_language;
+pub use mentions::quote_mentions;
 pub use numbers::{builtin_number_phrases, format_numbers};
 pub use pauses::{cap_pauses, cap_pauses_counted, MAX_PAUSE_MS};
 pub use spelling::{americanize_spelling, britishize_spelling, spelling_for, Spelling};

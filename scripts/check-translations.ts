@@ -2,6 +2,7 @@ import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 import { checkCopy } from "./copy-check";
+import { parseSameAsEnglish, untranslatedKeys } from "./untranslated-check";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -15,6 +16,8 @@ interface ValidationResult {
   valid: boolean;
   missing: string[][];
   extra: string[][];
+  /** Keys still shown in English. */
+  untranslated: string[];
 }
 
 function getLanguages(): string[] {
@@ -60,6 +63,20 @@ function getAllKeyPaths(
     }
   }
   return paths;
+}
+
+/** Every text by its dotted key. */
+function flatten(obj: TranslationData, prefix = ""): Record<string, string> {
+  const texts: Record<string, string> = {};
+  for (const [key, value] of Object.entries(obj)) {
+    if (typeof value === "string") texts[prefix + key] = value;
+    else
+      Object.assign(
+        texts,
+        flatten(value as TranslationData, `${prefix}${key}.`),
+      );
+  }
+  return texts;
 }
 
 function hasKeyPath(obj: TranslationData, keyPath: string[]): boolean {
@@ -133,6 +150,21 @@ function validateTranslations(): void {
       colorize("✓ EN copy: Title Case and sentence case rules pass\n", "green"),
     );
   }
+  // Strings that may match the English one: names, units, cognates.
+  const sameAsEnglish = parseSameAsEnglish(
+    fs.readFileSync(path.join(__dirname, "same-as-english.txt"), "utf8"),
+  );
+  const englishTexts = flatten(referenceData);
+  const unknown = [...sameAsEnglish.keys()].filter((k) => !(k in englishTexts));
+  if (unknown.length > 0) {
+    hasErrors = true;
+    console.log(
+      colorize("✗ same-as-english.txt lists keys that don't exist:", "red"),
+    );
+    unknown.forEach((key) => console.log(`    - ${key}`));
+    console.log("");
+  }
+
   const results: Record<string, ValidationResult> = {};
 
   // Validate each language
@@ -141,7 +173,12 @@ function validateTranslations(): void {
 
     if (!langData) {
       hasErrors = true;
-      results[lang] = { valid: false, missing: [], extra: [] };
+      results[lang] = {
+        valid: false,
+        missing: [],
+        extra: [],
+        untranslated: [],
+      };
       continue;
     }
 
@@ -170,13 +207,18 @@ function validateTranslations(): void {
         !hasKeyPath(referenceData, keyPath) && !isOwnPluralForm(keyPath),
     );
 
-    results[lang] = {
-      valid: missing.length === 0 && extra.length === 0,
-      missing,
-      extra,
-    };
+    const untranslated = untranslatedKeys(
+      lang,
+      englishTexts,
+      flatten(langData),
+      sameAsEnglish,
+    );
+    const valid =
+      missing.length === 0 && extra.length === 0 && untranslated.length === 0;
 
-    if (missing.length > 0 || extra.length > 0) {
+    results[lang] = { valid, missing, extra, untranslated };
+
+    if (!valid) {
       hasErrors = true;
     }
   }
@@ -190,7 +232,10 @@ function validateTranslations(): void {
 
     if (result.valid) {
       console.log(
-        colorize(`✓ ${lang.toUpperCase()}: All keys present`, "green"),
+        colorize(
+          `✓ ${lang.toUpperCase()}: All keys present and translated`,
+          "green",
+        ),
       );
     } else {
       console.log(colorize(`✗ ${lang.toUpperCase()}: Issues found`, "red"));
@@ -227,6 +272,16 @@ function validateTranslations(): void {
             colorize(`    ... and ${result.extra.length - 10} more`, "yellow"),
           );
         }
+      }
+
+      if (result.untranslated.length > 0) {
+        console.log(
+          colorize(
+            `  ${result.untranslated.length} still in English (translate, or list in scripts/same-as-english.txt):`,
+            "yellow",
+          ),
+        );
+        result.untranslated.forEach((key) => console.log(`    - ${key}`));
       }
 
       console.log("");

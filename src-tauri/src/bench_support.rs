@@ -73,6 +73,10 @@ impl TextProfile {
                 kind: match c.kind {
                     crate::audio_toolkit::ChangeKind::Alias => "alias",
                     crate::audio_toolkit::ChangeKind::CloseMatch => "close_match",
+                    crate::audio_toolkit::ChangeKind::Spelling => "spelling",
+                    crate::audio_toolkit::ChangeKind::Name => "name",
+                    crate::audio_toolkit::ChangeKind::Split => "split",
+                    crate::audio_toolkit::ChangeKind::Learned => "learned",
                 },
             })
             .collect();

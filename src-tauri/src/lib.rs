@@ -217,6 +217,9 @@ fn should_force_show_permissions_window(app: &AppHandle) -> bool {
 }
 
 fn initialize_core_logic(app_handle: &AppHandle) {
+    commands::updated_at::note_running_version(app_handle);
+    commands::downloads::warm(app_handle);
+
     // Note: Enigo (keyboard/mouse simulation) is NOT initialized here.
     // The frontend is responsible for calling the `initialize_enigo` command
     // after onboarding completes. This avoids triggering permission dialogs
@@ -845,6 +848,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::is_portable,
             commands::is_update_checks_locked,
             commands::downloads::get_download_count,
+            commands::updated_at::get_last_updated,
             commands::get_app_dir_path,
             commands::get_app_settings,
             commands::get_default_settings,
