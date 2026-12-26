@@ -24,10 +24,12 @@ use objc2_foundation::{NSArray, NSInteger, NSObject, NSString};
 use tauri::{AppHandle, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
+use super::send::{self, SendFacts, SendPlan, Target};
 use super::{evaluate, send_chord, TxState, WaitDecision};
-use crate::clipboard::send_return_key;
+use crate::clipboard::{report_after_paste, send_return_key};
 use crate::input::EnigoState;
-use crate::settings::{AutoSubmitKey, ClipboardHandling, PasteMethod};
+use crate::notices::NoticeCode;
+use crate::settings::{ClipboardHandling, PasteMethod};
 
 /// Concealment marker types declared alongside the text so that well-behaved
 /// third-party clipboard managers (Maccy, Paste, ...) skip the transcript.
@@ -99,8 +101,9 @@ struct MacPending {
     saved_image: Option<tauri::image::Image<'static>>,
     change_count: NSInteger,
     provider: Option<Retained<GhostwriterPasteProvider>>,
-    auto_submit: bool,
-    auto_submit_key: AutoSubmitKey,
+    plan: Option<SendPlan>,
+    /// Where the chord was sent.
+    target: Option<Target>,
     /// ClipboardHandling::CopyToClipboard, instead of restoring, settle by
     /// re-writing the transcript as plain text (without the concealment
     /// markers), so clipboard managers record it and it outlives the promise.
@@ -114,7 +117,7 @@ struct MacPending {
 /// settles it before snapshotting (see `flush_pending`).
 static PENDING: Mutex<Option<Arc<Mutex<MacPending>>>> = Mutex::new(None);
 
-/// Settles a transaction exactly once: sends the owed auto-submit Enter and
+/// Settles a transaction exactly once: presses Send if it is safe to and
 /// restores the previous clipboard, guarded so we never clobber a newer copy.
 /// Must run on the main thread. Uses the already-locked enigo when called
 /// from within `paste` (which holds the lock), otherwise locks it itself.
@@ -122,6 +125,7 @@ fn settle(
     pending: &Arc<Mutex<MacPending>>,
     app_handle: &AppHandle,
     enigo: Option<&mut enigo::Enigo>,
+    settled_early: bool,
 ) {
     let mut p = match pending.lock() {
         Ok(p) => p,
@@ -132,38 +136,59 @@ fn settle(
     }
     p.settled = true;
 
-    let (receipt_seen, ownership_lost) = match p.state.lock() {
-        Ok(st) => (st.any_receipt_after_injection(), st.ownership_lost),
-        Err(_) => (false, true),
+    let (receipt_seen, ownership_lost, injection_failed) = match p.state.lock() {
+        Ok(st) => (
+            st.any_receipt_after_injection(),
+            st.ownership_lost,
+            st.injection_failed,
+        ),
+        Err(_) => (false, true, false),
     };
-
-    // Auto-submit only once the target demonstrably read the transcript;
-    // pressing Enter after an unconfirmed paste could submit stale content.
-    if p.auto_submit && receipt_seen {
-        match enigo {
-            Some(e) => {
-                let _ = send_return_key(e, p.auto_submit_key);
-            }
-            None => {
-                if let Some(enigo_state) = app_handle.try_state::<EnigoState>() {
-                    if let Ok(mut e) = enigo_state.0.lock() {
-                        let _ = send_return_key(&mut e, p.auto_submit_key);
-                    }
-                }
-            }
-        }
-    }
 
     let still_ours =
         !ownership_lost && NSPasteboard::generalPasteboard().changeCount() == p.change_count;
+
+    // A failed chord is reported as a failed paste, not as an unsent one.
+    if let Some(plan) = p.plan.filter(|_| !injection_failed) {
+        let facts = SendFacts {
+            read: receipt_seen,
+            ownership_lost: !still_ours,
+            newer: plan.newer(),
+            cancelled: plan.cancelled(app_handle),
+            settled_early,
+            same_target: send::same_target(p.target.as_ref(), send::capture().as_ref()),
+        };
+        let sent = send::send_if_allowed(facts, || match enigo {
+            Some(e) => send_return_key(e, plan.key),
+            None => {
+                let state = app_handle
+                    .try_state::<EnigoState>()
+                    .ok_or("Enigo state not initialized")?;
+                let mut e = state.0.lock().map_err(|e| e.to_string())?;
+                send_return_key(&mut e, plan.key)
+            }
+        });
+        if !sent && settled_early {
+            send::owe_unsent();
+        } else if !sent {
+            report_after_paste(app_handle, Some(plan.session), NoticeCode::TextNotSent);
+        }
+    }
+
     if !still_ours {
         info!("[reliable-paste] clipboard changed externally; leaving it untouched");
-    } else if p.preserve_transcript {
+    } else if p.preserve_transcript && !injection_failed {
         // The user asked for the transcript to stay on the clipboard: replace
         // the concealed promise with plain text so clipboard managers record
         // it and it survives this app exiting.
-        let _ = app_handle.clipboard().write_text(&p.transcript);
-        info!("[reliable-paste] left transcript on clipboard as plain text");
+        match app_handle.clipboard().write_text(&p.transcript) {
+            Ok(()) => info!("[reliable-paste] left transcript on clipboard as plain text"),
+            Err(e) => {
+                error!("[reliable-paste] could not leave the transcript on the clipboard: {e}");
+                let session = p.plan.map(|plan| plan.session);
+                report_after_paste(app_handle, session, NoticeCode::ClipboardCopyFailed);
+            }
+        }
     } else {
         let clipboard = app_handle.clipboard();
         if let Some(text) = &p.saved_text {
@@ -189,7 +214,7 @@ fn flush_pending(app_handle: &AppHandle, enigo: &mut enigo::Enigo) {
         Err(_) => None,
     };
     if let Some(previous) = previous {
-        settle(&previous, app_handle, Some(enigo));
+        settle(&previous, app_handle, Some(enigo), true);
     }
 }
 
@@ -240,7 +265,7 @@ fn spawn_waiter(pending: Arc<Mutex<MacPending>>, app_handle: AppHandle) {
         let pending_for_finish = pending.clone();
         let app_for_finish = app_handle.clone();
         let _ = app_handle.run_on_main_thread(move || {
-            settle(&pending_for_finish, &app_for_finish, None);
+            settle(&pending_for_finish, &app_for_finish, None, false);
             if let Ok(mut slot) = PENDING.lock() {
                 let is_us = slot
                     .as_ref()
@@ -259,10 +284,9 @@ pub(super) fn run(
     app_handle: &AppHandle,
     paste_method: &PasteMethod,
     enigo: &mut enigo::Enigo,
-    auto_submit: bool,
-    auto_submit_key: AutoSubmitKey,
+    plan: Option<SendPlan>,
     clipboard_handling: ClipboardHandling,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     // Settle any previous transaction first so the snapshot below captures the
     // user's original clipboard, not the previous transcript.
     flush_pending(app_handle, enigo);
@@ -297,12 +321,16 @@ pub(super) fn run(
     }
     info!("[reliable-paste] published transcript as lazy promise (changeCount {change_count})");
 
+    let target = plan.and_then(|_| send::capture());
+
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
     if let Ok(mut st) = state.lock() {
         st.injected_at = Some(Instant::now());
     }
-    match send_chord(enigo, paste_method) {
+    let chord = send_chord(enigo, paste_method);
+    let key_sent = chord.is_ok();
+    match chord {
         Ok(()) => {
             info!("[reliable-paste] paste chord sent ({paste_method:?})");
         }
@@ -322,8 +350,8 @@ pub(super) fn run(
         saved_image,
         change_count,
         provider: Some(provider),
-        auto_submit,
-        auto_submit_key,
+        plan,
+        target,
         preserve_transcript: clipboard_handling == ClipboardHandling::CopyToClipboard,
         transcript: text.to_string(),
         settled: false,
@@ -333,5 +361,5 @@ pub(super) fn run(
     }
     spawn_waiter(pending, app_handle.clone());
 
-    Ok(())
+    Ok(key_sent)
 }

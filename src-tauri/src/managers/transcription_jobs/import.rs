@@ -4,10 +4,11 @@ use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::path::Path;
 
 use anyhow::{anyhow, Result};
-use log::error;
 
-use crate::audio_toolkit::{decode_audio_file, save_wav_file};
+use super::types::NO_STORED_AUDIO;
+use crate::audio_toolkit::decode_audio_file;
 use crate::managers::transcription::panic_payload_message;
+use crate::recordings::{self, StoredAudio};
 
 /// Reads `path` into samples. A malformed file may panic the decoder, which
 /// is reported as a read failure instead of unwinding the caller.
@@ -28,24 +29,31 @@ pub(super) fn read_samples(path: &Path) -> Result<Vec<f32>> {
     Ok(samples)
 }
 
-/// Name the stored recording of an import gets.
-pub(super) fn recording_name() -> String {
-    format!(
-        "ghostwriter-file-{}.wav",
-        chrono::Utc::now().timestamp_millis()
-    )
+/// Decodes `path` once, so an unreadable file is reported at once, and seals a
+/// copy into `dir` when audio is kept. Nothing is written otherwise, and the
+/// samples are not held for the queue.
+pub(super) fn import_audio(path: &Path, dir: &Path, keep: bool) -> Result<StoredAudio> {
+    let samples = read_samples(path)?;
+    if !keep {
+        return Ok(StoredAudio::none());
+    }
+    recordings::store_recording(dir, recordings::IMPORT_PREFIX, &samples)
 }
 
-/// Writes `samples` to `target`. The data goes to a sibling file that is then
-/// renamed, so a crash never leaves a partial recording under the real name.
-pub(super) fn store_recording(target: &Path, samples: &[f32]) -> Result<()> {
-    let partial = target.with_extension("wav.partial");
-    let stored = save_wav_file(&partial, samples)
-        .and_then(|()| std::fs::rename(&partial, target).map_err(Into::into));
-    if stored.is_err() {
-        remove_recording(&partial);
+/// The samples a job transcribes: the stored recording, else the file it was
+/// imported from, which is only known until Ghostwriter quits.
+pub(super) fn job_samples(
+    file_name: &str,
+    source: Option<&Path>,
+    stored: impl FnOnce() -> Result<Vec<f32>>,
+) -> Result<Vec<f32>> {
+    if !file_name.is_empty() {
+        return stored().map_err(|e| anyhow!("Failed to load audio: {}", e));
     }
-    stored
+    match source.filter(|path| path.is_file()) {
+        Some(path) => read_samples(path),
+        None => Err(anyhow!(NO_STORED_AUDIO)),
+    }
 }
 
 /// What the entry shows as its source: the file's name, or the whole path
@@ -54,15 +62,5 @@ pub(super) fn source_label(path: &Path) -> String {
     match path.file_name() {
         Some(name) => name.to_string_lossy().into_owned(),
         None => path.display().to_string(),
-    }
-}
-
-/// Best-effort cleanup; the caller is already reporting the failure.
-pub(super) fn remove_recording(path: &Path) {
-    match std::fs::remove_file(path) {
-        Err(e) if e.kind() != std::io::ErrorKind::NotFound => {
-            error!("Failed to remove {}: {}", path.display(), e);
-        }
-        _ => {}
     }
 }

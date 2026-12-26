@@ -74,7 +74,7 @@ export const PostProcessingSettings: React.FC = () => {
     const model = asking;
     setAsking(null);
     if (!model) return;
-    await updateSetting("post_process_enabled", true);
+    if (!(await updateSetting("post_process_enabled", true))) return;
     const r = await commands.downloadCleanupModel(model.id);
     if (r.status === "error" && r.error) notify({ title: r.error });
   };

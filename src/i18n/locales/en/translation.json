@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Keep Running in the Menu Bar",
           "keepRunningTray": "Keep Running in the System Tray",
+          "keepRunningDock": "Keep Running in the Dock",
+          "keepRunningMinimized": "Keep Running, Minimized",
           "quit": "Quit Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Typing Tool",
-        "description": "The Linux typing tool used by the Direct paste method. Auto detects and uses the best available tool.",
+        "description": "The Linux tool behind Type It Out. Auto uses the best one installed.",
         "options": {
           "auto": "Auto (Recommended)"
         }
@@ -922,6 +924,8 @@
       "title": "History",
       "recordings": "Recordings",
       "loading": "Loading history…",
+      "loadFailed": "History could not be loaded.",
+      "cleanupIncomplete": "Setting saved. Some recordings could not be removed.",
       "empty": "No dictations yet.",
       "copyToClipboard": "Copy transcription to clipboard",
       "copyError": "Failed to copy transcription to clipboard.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Nothing recognizable was heard",
       "mediaFiles": "Audio and video",
       "fileUnsupported": "Couldn't read audio from {{name}}.",
+      "fileNotAdded": "{{name}} could not be added.",
       "transcribeFailed": "Transcription failed. Please try again.",
       "waiting": "Waiting to transcribe",
       "transcribingPercent": "Transcribing, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Keep Recordings",
         "description": "Recordings are encrypted on disk and erased for good when removed. Off erases them (starred ones stay) and keeps audio in memory only.",
-        "off": "Off (Audio Never Saved)"
+        "off": "Off (Audio Never Saved)",
+        "descriptionHistoryOff": "Keep Dictations is off, so new dictations save no audio."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Delete {{count}} Dictation?",
+        "entriesTitle_other": "Delete {{count}} Dictations?",
+        "entriesBody": "The text and audio are erased for good. Starred dictations and transcribed files are kept.",
+        "entriesConfirm_one": "Delete {{count}} Dictation",
+        "entriesConfirm_other": "Delete {{count}} Dictations",
+        "recordingsTitle_one": "Delete {{count}} Recording?",
+        "recordingsTitle_other": "Delete {{count}} Recordings?",
+        "recordingsBody": "The audio is erased for good. Transcripts stay in History, and starred recordings are kept.",
+        "recordingsConfirm_one": "Delete {{count}} Recording",
+        "recordingsConfirm_other": "Delete {{count}} Recordings",
+        "recordingsToo_one": "The audio of {{count}} more dictation is erased too. Its text stays.",
+        "recordingsToo_other": "The audio of {{count}} more dictations is erased too. Their text stays.",
+        "failed": "Setting Not Changed"
+      },
+      "deleteConfirm": {
+        "title": "Delete This Dictation?",
+        "body": "Its text and audio are erased for good.",
+        "bodyStarred": "It is starred. Its text and audio are erased for good."
       },
       "fixedWordTitle": "Replaced by the Dictionary. Undo it on the Dictionary page",
       "fixedNoteBefore": "Dotted words were replaced by the Dictionary. Undo them on the ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Search Dictations",
       "noMatches": "No dictations match “{{query}}”",
       "recordingsDescription": "The folder where dictation recordings are saved",
-      "showRecordingsLabel": "Show Recordings in Finder"
+      "openRecordingsLabel": "Open Recordings Folder"
     },
     "files": {
       "title": "Transcribe Files",
@@ -968,7 +994,12 @@
       "chooseFiles": "Choose Files",
       "formats": "MP3, WAV, M4A, MP4 and more",
       "recent": "Recent Files",
-      "footnote": "Dictations stay until deleted.",
+      "footnote": "Transcripts stay until deleted.",
+      "copyKept": "An encrypted audio copy is kept, so a file can be transcribed again.",
+      "copyNotKept": "Keep Recordings is off, so no audio copy is kept. To transcribe a file again, choose the original.",
+      "deleteTitle": "Delete This Transcript?",
+      "deleteBody": "The transcript of “{{name}}” and any audio copy in Ghostwriter are erased for good. The original file is not touched.",
+      "loadFailed": "Files could not be loaded.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, less than a minute left",
       "percentLeft": "{{percent}}%, about {{minutes}} min left",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Logs",
         "description": "Diagnostic files",
-        "showLabel": "Show Logs in Finder"
+        "openLabel": "Open Log Folder"
       },
       "logLevel": {
         "title": "Log Level",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Reliable Paste (Beta)",
-        "description": "Checks that the text arrived before going on"
+        "description": "Restores the clipboard as soon as the text has been read from it, with no set delay"
       },
       "recordingBuffer": {
         "title": "Extra Recording Buffer",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "App Data Folder",
         "description": "Models, history and settings",
-        "showLabel": "Show App Data Folder in Finder"
+        "openLabel": "Open App Data Folder"
       },
       "versionHistory": {
         "title": "Version History",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Text Entry",
-      "timingTitle": "Paste Timing"
+      "timingTitle": "Paste Timing",
+      "keptNowhere": "Dictated text is not kept anywhere with these settings. To save it, turn on the clipboard copy above, or Keep Dictations in History."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Delete",
     "close": "Close",
     "showInFinder": "Show in Finder",
+    "openFolder": "Open Folder",
+    "showInFileExplorer": "Show in File Explorer",
+    "showInFolder": "Show in Folder",
+    "showNamedInFinder": "Show {{name}} in Finder",
+    "showNamedInFileExplorer": "Show {{name}} in File Explorer",
+    "showNamedInFolder": "Show {{name}} in Folder",
+    "openFolderError": "Folder Could Not Be Opened",
+    "showFileError": "File Could Not Be Shown",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "More information",
+    "moreInformationAbout": "More information on {{name}}",
     "copy": "Copy",
     "clear": "Clear",
-    "noOptionsFound": "No options found"
+    "noOptionsFound": "No options found",
+    "tryAgain": "Try Again"
   },
   "errors": {
     "loadDirectory": "Error loading directory: {{error}}",
+    "settingNotSaved": "Setting not saved.",
     "micPermissionDeniedTitle": "Microphone Access Denied",
     "micPermissionDenied": {
       "generic": "Microphone access was denied by the operating system. Grant microphone permission in the system settings.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Text could not be pasted into the active application.",
     "pasteBlockedElevatedTitle": "Can't Paste Into Admin Apps",
     "pasteBlockedElevated": "The active application is running as administrator, so Ghostwriter can't paste into it. The dictation can be copied from History.",
+    "pasteBlockedElevatedNotSaved": "The active application is running as administrator, so it does not accept pasted text.",
+    "textNotSentTitle": "Text Entered but Not Sent",
+    "textNotSent": "The text was entered, but the send key was not pressed.",
+    "clipboardCopyFailedTitle": "Clipboard Copy Failed",
+    "clipboardCopyFailed": "The text could not be copied to the clipboard. Text that was already entered does not need pasting again.",
+    "lastDictationUnavailableTitle": "Last Dictation Unavailable",
+    "lastDictationUnavailable": "Nothing was pasted or copied. The latest dictation has no saved text, or Keep Dictations is off.",
+    "lastDictationPendingTitle": "Dictation Still Saving",
+    "lastDictationPending": "Nothing was pasted or copied. The latest dictation has not finished saving.",
+    "textDiscardedTitle": "Text Not Kept",
+    "textDiscarded": "The text was not entered, copied or saved to History.",
     "postProcessFailedTitle": "Pasted Without Proofreading",
     "postProcessFailed": "Proofreading didn't finish in time or failed, so the dictation was pasted as heard.",
     "filePostProcessFailedTitle": "Transcribed Without Proofreading",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Microphone Too Quiet",
     "micClippingTitle": "Microphone Distorting",
     "fileTranscriptionFailedTitle": "File Transcription Failed",
+    "fileAudioNotKept": "No audio copy of this file was kept. Choose the original file again.",
     "transcriptionFailedTitle": "Transcription Failed",
     "cleanupSkippedPercent": "Proofreading Skipped: Model at {{percent}}%"
   },

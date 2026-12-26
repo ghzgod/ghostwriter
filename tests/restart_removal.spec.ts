@@ -37,7 +37,7 @@ test.describe("Remove Restarts", () => {
     await sidebarItem(page, "Dictionary").click();
 
     await row(page).locator("button[aria-expanded]").click();
-    await page.getByRole("button", { name: "All Restarts" }).click();
+    await page.getByRole("option", { name: "All Restarts" }).click();
 
     await expect
       .poll(async () =>

@@ -25,7 +25,7 @@ test.describe("Check for Updates mode", () => {
     await installTauriMock(page, { settings: { update_checks_enabled: true } });
     await page.goto("/");
     await trigger(page).click();
-    await page.getByRole("button", { name: "Manual" }).click();
+    await page.getByRole("option", { name: "Manual" }).click();
 
     await expect
       .poll(async () =>
@@ -48,7 +48,7 @@ test.describe("Check for Updates mode", () => {
     await installTauriMock(page, { settings: { update_checks_enabled: true } });
     await page.goto("/");
     await trigger(page).click();
-    await page.getByRole("button", { name: "Never" }).click();
+    await page.getByRole("option", { name: "Never" }).click();
 
     await expect
       .poll(async () =>

@@ -617,7 +617,7 @@ const DIALOGS: {
       await page.getByRole("button", { name: "Edit Email Address" }).click();
       const dialog = page.getByRole("dialog");
       // A part listing its words as chips, a mention chip, and a try-it result.
-      await dialog.getByRole("button", { name: "A Name" }).click();
+      await dialog.getByRole("button", { name: "What name can be" }).click();
       await page
         .locator("div.fixed.z-\\[60\\] > button")
         .filter({ hasText: "One of These Words" })
@@ -689,7 +689,7 @@ test("a pop-up menu opens with its top edge level with its button", async ({
   await installTauriMock(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Typing" }).first().click();
-  const trigger = page.getByRole("button", { name: "Paste", exact: true });
+  const trigger = page.getByRole("button", { name: /, Paste$/ });
   await trigger.scrollIntoViewIfNeeded();
   const before = await trigger.boundingBox();
   await trigger.click();
@@ -878,7 +878,7 @@ test("each layout rule flags its fault", async ({ page }) => {
     caption.textContent = "Explains the setting under its title";
     title.parentElement!.after(caption);
     const info = rows
-      .map((r) => r.querySelector('button[aria-label="More information"]'))
+      .map((r) => r.querySelector('button[aria-label^="More information"]'))
       .find(Boolean) as HTMLElement;
     info.style.transform = "translateY(3px)";
     const target = rows[rows.indexOf(withReset) + 1].querySelector("h3")!;

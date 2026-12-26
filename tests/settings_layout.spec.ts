@@ -168,7 +168,7 @@ test.describe("Every option shows", () => {
 
 test.describe("row reset", () => {
   const reset = (page: Page, label: string) =>
-    row(page, label).getByRole("button", { name: "Reset to Default" });
+    row(page, label).getByRole("button", { name: /^Reset .+ to default$/ });
 
   test("shows only for a changed row and restores the default", async ({
     page,
@@ -286,7 +286,7 @@ test.describe("Dictionary Numbers and Punctuation reset", () => {
     await open(page, "Dictionary");
     await page.getByRole("tab", { name: "Numbers" }).click();
     const reset = row(page, "Number Style").getByRole("button", {
-      name: "Reset to Default",
+      name: /^Reset .+ to default$/,
     });
     await expect(reset).toBeVisible();
     await reset.click();
@@ -322,7 +322,7 @@ test.describe("Dictionary Numbers and Punctuation reset", () => {
     await page.getByRole("tab", { name: "Punctuation" }).click();
     await expect(
       row(page, "Say punctuation").getByRole("button", {
-        name: "Reset to Default",
+        name: /^Reset .+ to default$/,
       }),
     ).toBeVisible();
     await expect(restore(page)).toBeEnabled();

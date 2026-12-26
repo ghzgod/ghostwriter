@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Tiếp tục chạy trên thanh menu",
           "keepRunningTray": "Tiếp tục chạy trong khay hệ thống",
+          "keepRunningDock": "Tiếp tục chạy trong Dock",
+          "keepRunningMinimized": "Tiếp tục chạy ở dạng thu nhỏ",
           "quit": "Thoát Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Công cụ gõ",
-        "description": "Công cụ gõ trên Linux được phương thức dán Trực tiếp sử dụng. Tự động sẽ phát hiện và dùng công cụ tốt nhất hiện có.",
+        "description": "Công cụ trên Linux đứng sau phương thức Trực tiếp. Tự động sẽ dùng công cụ tốt nhất đã cài đặt.",
         "options": {
           "auto": "Auto (Khuyến nghị)"
         }
@@ -922,6 +924,8 @@
       "title": "Lịch sử",
       "recordings": "Bản ghi",
       "loading": "Đang tải lịch sử…",
+      "loadFailed": "Không thể tải Lịch sử.",
+      "cleanupIncomplete": "Đã lưu cài đặt. Không thể gỡ bỏ một số bản ghi âm.",
       "empty": "Chưa có bản đọc chính tả nào.",
       "copyToClipboard": "Sao chép bản ghi vào clipboard",
       "copyError": "Không thể sao chép bản ghi vào bộ nhớ tạm.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Không nghe thấy gì nhận dạng được",
       "mediaFiles": "Âm thanh và video",
       "fileUnsupported": "Không thể đọc âm thanh từ {{name}}.",
+      "fileNotAdded": "Không thể thêm {{name}}.",
       "transcribeFailed": "Chép lời thất bại. Vui lòng thử lại.",
       "waiting": "Đang chờ chép lời",
       "transcribingPercent": "Đang chép lời, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Giữ bản ghi âm",
         "description": "Bản ghi âm được mã hóa trên đĩa và bị xóa vĩnh viễn khi gỡ bỏ. Khi tắt, chúng bị xóa (mục gắn sao được giữ lại) và âm thanh chỉ nằm trong bộ nhớ.",
-        "off": "Tắt (không bao giờ lưu âm thanh)"
+        "off": "Tắt (không bao giờ lưu âm thanh)",
+        "descriptionHistoryOff": "“Giữ bản đọc chép” đang tắt, nên các bản đọc chép mới không lưu âm thanh."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Xóa {{count}} bản đọc chép?",
+        "entriesTitle_other": "Xóa {{count}} bản đọc chép?",
+        "entriesBody": "Văn bản và âm thanh sẽ bị xóa vĩnh viễn. Bản đọc chép gắn dấu sao và các tệp đã phiên âm được giữ lại.",
+        "entriesConfirm_one": "Xóa {{count}} bản đọc chép",
+        "entriesConfirm_other": "Xóa {{count}} bản đọc chép",
+        "recordingsTitle_one": "Xóa {{count}} bản ghi âm?",
+        "recordingsTitle_other": "Xóa {{count}} bản ghi âm?",
+        "recordingsBody": "Âm thanh sẽ bị xóa vĩnh viễn. Bản phiên âm vẫn nằm trong Lịch sử, và các bản ghi âm gắn dấu sao được giữ lại.",
+        "recordingsConfirm_one": "Xóa {{count}} bản ghi âm",
+        "recordingsConfirm_other": "Xóa {{count}} bản ghi âm",
+        "recordingsToo_one": "Âm thanh của {{count}} bản đọc chép nữa cũng bị xóa. Văn bản vẫn được giữ.",
+        "recordingsToo_other": "Âm thanh của {{count}} bản đọc chép nữa cũng bị xóa. Văn bản vẫn được giữ.",
+        "failed": "Chưa thay đổi cài đặt"
+      },
+      "deleteConfirm": {
+        "title": "Xóa bản đọc chép này?",
+        "body": "Văn bản và âm thanh của bản này sẽ bị xóa vĩnh viễn.",
+        "bodyStarred": "Bản này đã gắn dấu sao. Văn bản và âm thanh sẽ bị xóa vĩnh viễn."
       },
       "fixedWordTitle": "Đã được Từ điển thay thế. Hoàn tác trên trang Từ điển",
       "fixedNoteBefore": "Các từ có chấm đã được Từ điển thay thế. Hoàn tác trên trang ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Tìm lần đọc chính tả",
       "noMatches": "Không có lần đọc chính tả nào khớp với “{{query}}”",
       "recordingsDescription": "Thư mục lưu các bản ghi âm đọc chính tả",
-      "showRecordingsLabel": "Hiển thị bản ghi âm trong Finder"
+      "openRecordingsLabel": "Mở thư mục bản ghi âm"
     },
     "files": {
       "title": "Tệp thành văn bản",
@@ -968,7 +994,12 @@
       "chooseFiles": "Chọn tệp",
       "formats": "MP3, WAV, M4A, MP4 và nhiều định dạng khác",
       "recent": "Tệp gần đây",
-      "footnote": "Các lần đọc chính tả được giữ lại cho đến khi bị xóa.",
+      "footnote": "Bản phiên âm được giữ lại cho đến khi bị xóa.",
+      "copyKept": "Một bản sao âm thanh đã mã hóa được giữ lại để có thể phiên âm lại tệp.",
+      "copyNotKept": "“Giữ bản ghi âm” đang tắt, nên không giữ bản sao âm thanh. Để phiên âm lại một tệp, hãy chọn tệp gốc.",
+      "deleteTitle": "Xóa bản phiên âm này?",
+      "deleteBody": "Bản phiên âm của “{{name}}” và mọi bản sao âm thanh trong Ghostwriter sẽ bị xóa vĩnh viễn. Tệp gốc không bị động đến.",
+      "loadFailed": "Không thể tải các tệp.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, còn chưa đến một phút",
       "percentLeft": "{{percent}}%, còn khoảng {{minutes}} phút",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Nhật ký",
         "description": "Tệp chẩn đoán",
-        "showLabel": "Hiện nhật ký trong Finder"
+        "openLabel": "Mở thư mục nhật ký"
       },
       "logLevel": {
         "title": "Mức nhật ký",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Dán đáng tin cậy (Beta)",
-        "description": "Kiểm tra văn bản đã đến nơi trước khi tiếp tục"
+        "description": "Khôi phục clipboard ngay khi văn bản đã được đọc từ đó, không có độ trễ định sẵn"
       },
       "recordingBuffer": {
         "title": "Bộ đệm ghi âm thêm",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Thư mục dữ liệu ứng dụng",
         "description": "Mô hình, lịch sử và cài đặt",
-        "showLabel": "Hiện thư mục dữ liệu ứng dụng trong Finder"
+        "openLabel": "Mở thư mục dữ liệu ứng dụng"
       },
       "versionHistory": {
         "title": "Lịch sử phiên bản",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Nhập Văn Bản",
-      "timingTitle": "Thời Điểm Dán"
+      "timingTitle": "Thời Điểm Dán",
+      "keptNowhere": "Với các cài đặt này, văn bản đọc chép không được giữ ở đâu cả. Để lưu lại, hãy bật tùy chọn giữ bản sao trên clipboard ở trên, hoặc “Giữ bản đọc chép” trong Lịch sử."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Xóa",
     "close": "Đóng",
     "showInFinder": "Hiển thị trong Finder",
+    "openFolder": "Mở thư mục",
+    "showInFileExplorer": "Hiển thị trong File Explorer",
+    "showInFolder": "Hiển thị trong thư mục",
+    "showNamedInFinder": "Hiển thị {{name}} trong Finder",
+    "showNamedInFileExplorer": "Hiển thị {{name}} trong File Explorer",
+    "showNamedInFolder": "Hiển thị {{name}} trong thư mục",
+    "openFolderError": "Không thể mở thư mục",
+    "showFileError": "Không thể hiển thị tệp",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Thông tin thêm",
+    "moreInformationAbout": "Thông tin thêm về {{name}}",
     "copy": "Sao chép",
     "clear": "Xóa",
-    "noOptionsFound": "Không tìm thấy tùy chọn"
+    "noOptionsFound": "Không tìm thấy tùy chọn",
+    "tryAgain": "Thử lại"
   },
   "errors": {
     "loadDirectory": "Lỗi khi tải thư mục: {{error}}",
+    "settingNotSaved": "Chưa lưu cài đặt.",
     "micPermissionDeniedTitle": "Quyền truy cập micrô bị từ chối",
     "micPermissionDenied": {
       "generic": "Hệ điều hành đã từ chối quyền truy cập micrô. Cấp quyền micrô trong cài đặt hệ thống.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Không thể dán văn bản vào ứng dụng đang hoạt động.",
     "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng admin",
     "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Ghostwriter không thể dán vào đó. Có thể sao chép lần đọc chính tả từ Lịch sử.",
+    "pasteBlockedElevatedNotSaved": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên không nhận văn bản được dán.",
+    "textNotSentTitle": "Đã nhập nhưng chưa gửi",
+    "textNotSent": "Văn bản đã được nhập, nhưng phím gửi chưa được nhấn.",
+    "clipboardCopyFailedTitle": "Sao chép thất bại",
+    "clipboardCopyFailed": "Không thể sao chép văn bản vào clipboard. Văn bản đã nhập không cần dán lại.",
+    "lastDictationUnavailableTitle": "Không có bản đọc mới nhất",
+    "lastDictationUnavailable": "Không có gì được dán hay sao chép. Lần đọc chính tả mới nhất không có văn bản đã lưu, hoặc “Giữ bản đọc chép” đang tắt.",
+    "lastDictationPendingTitle": "Đang lưu bản đọc chép",
+    "lastDictationPending": "Không có gì được dán hay sao chép. Lần đọc chính tả mới nhất chưa lưu xong.",
+    "textDiscardedTitle": "Không giữ lại văn bản",
+    "textDiscarded": "Văn bản không được nhập, sao chép hay lưu vào Lịch sử.",
     "postProcessFailedTitle": "Đã dán không qua Hiệu đính",
     "postProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản chép lời được dán nguyên trạng.",
     "filePostProcessFailedTitle": "Đã chép lời không qua Hiệu đính",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Micro quá nhỏ",
     "micClippingTitle": "Micro bị méo tiếng",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
+    "fileAudioNotKept": "Không giữ bản sao âm thanh của tệp này. Hãy chọn lại tệp gốc.",
     "transcriptionFailedTitle": "Phiên âm thất bại",
     "cleanupSkippedPercent": "Bỏ qua Hiệu đính: đã tải {{percent}}%"
   },

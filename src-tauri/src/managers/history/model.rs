@@ -94,6 +94,32 @@ impl HistoryOutcome {
     }
 }
 
+/// What applying a retention setting removed.
+#[derive(Type, Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CleanupReport {
+    pub removed_entries: u32,
+    /// Entries that kept their text and lost their audio.
+    pub removed_recordings: u32,
+    /// Recording files that could not be erased.
+    pub failed: u32,
+}
+
+/// Which retention setting a preview is about.
+#[derive(Type, Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+pub enum RetentionKind {
+    History,
+    Recording,
+}
+
+/// What a retention setting would remove if applied now.
+#[derive(Type, Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RetentionImpact {
+    pub entries: u32,
+    /// Entries that would keep their text and lose only their audio.
+    pub recordings: u32,
+}
+
 /// A page of entries and whether older ones remain.
 #[derive(Type, Serialize, Deserialize, Clone, Debug)]
 pub struct PaginatedHistory {

@@ -16,7 +16,7 @@ interface UseSettingsReturn {
   updateSetting: <K extends keyof Settings>(
     key: K,
     value: Settings[K],
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   resetSetting: (key: keyof Settings) => Promise<void>;
   /** True when the setting holds its default value (false until defaults load). */
   isDefault: (key: keyof Settings) => boolean;

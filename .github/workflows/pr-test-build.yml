@@ -12,6 +12,7 @@ jobs:
   build-test:
     permissions:
       contents: write
+      actions: read
     strategy:
       fail-fast: false
       matrix:

@@ -73,10 +73,10 @@ mod seam {
         pairs(retention::expired(conn, r, now, Target::Recordings).unwrap())
     }
     pub fn clear_recordings(conn: &Connection, dir: &Path, v: &[(i64, String)]) {
-        retention::drop_recordings(conn, dir, &stale(v)).unwrap()
+        retention::drop_recordings(conn, dir, &stale(v)).unwrap();
     }
     pub fn erase_entry(conn: &Connection, dir: &Path, id: i64, name: &str) {
-        retention::remove_entry(conn, dir, id, name).unwrap()
+        retention::remove_entry(conn, dir, id, name).unwrap();
     }
     pub fn sweep(conn: &Connection, dir: &Path) {
         files::sweep_orphans(conn, dir)
@@ -824,4 +824,16 @@ fn old_close_matches_get_their_real_reason() {
         };
         assert_eq!(reason(&change, &dictionary), want, "{from}");
     }
+}
+
+#[test]
+fn equal_timestamps_page_the_later_entry_first() {
+    let mut conn = Connection::open_in_memory().unwrap();
+    seam::migrate_only(&mut conn);
+    seam::insert(&conn, &entry(100, "first"), None);
+    let second = seam::insert(&conn, &entry(100, "second"), None);
+    assert_eq!(
+        seam::page(&conn, None, Some(1), false).entries[0].id,
+        second
+    );
 }

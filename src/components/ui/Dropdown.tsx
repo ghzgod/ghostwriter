@@ -1,5 +1,4 @@
 import React, {
-  useCallback,
   useContext,
   useId,
   useLayoutEffect,
@@ -8,8 +7,15 @@ import React, {
 } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { useAnchoredMenu } from "./useAnchoredMenu";
+import { popupHost, useListPopup } from "./useListPopup";
 import { GroupWidthsContext } from "./SettingsGroup";
+import { SettingTitleContext } from "./SettingContainer";
+import {
+  ITEM_CLASS,
+  ITEM_FOCUS_CLASS,
+  LIST_CLASS,
+  WRAPPER_CLASS,
+} from "./popupClasses";
 
 export interface DropdownOption {
   value: string;
@@ -34,8 +40,9 @@ interface DropdownProps {
   onOpen?: () => void;
   /** Highlight colour for hover and selection. */
   tone?: "brand" | "neutral";
-  /** A bare glyph button (a row action) in place of the pop-up button; needs `ariaLabel`. */
+  /** A bare glyph button (a row's value) in place of the pop-up button; needs `ariaLabel`. */
   icon?: React.ReactNode;
+  /** Names the button in place of its setting's title and value. */
   ariaLabel?: string;
   /** Fill the width the parent gives instead of fitting the longest option. */
   stretch?: boolean;
@@ -63,12 +70,18 @@ export const Dropdown: React.FC<DropdownProps> = ({
   stretch = false,
 }) => {
   const { t } = useTranslation();
-  const [isOpen, setIsOpen] = useState(false);
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const close = useCallback(() => setIsOpen(false), []);
-  // Drawn outside the settings pane, so the pane never clips or scrolls it.
-  useAnchoredMenu(isOpen && !disabled, triggerRef, menuRef, close, "popup");
+  const { isOpen, shown, triggerRef, listRef, toggle, choose, onKeyDown } =
+    useListPopup({
+      disabled,
+      itemsKey: options.map((o) => o.value).join("|"),
+      onOpen,
+    });
+  // A button that shows its own text and holds no value, such as "Move To",
+  // opens a menu of commands, not a list of values.
+  const isMenu = selectedValue === null && triggerLabel != null;
+  const popupRole = isMenu ? "menu" : "listbox";
+  const itemRole = isMenu ? "menuitem" : "option";
+  const setting = useContext(SettingTitleContext);
 
   // Hover is a quiet fill everywhere; the chosen option gets a check, not a tint.
   const hover = "hover:bg-hover";
@@ -119,29 +132,24 @@ export const Dropdown: React.FC<DropdownProps> = ({
     (option) => option.value === selectedValue,
   );
 
-  const handleSelect = (value: string) => {
-    onSelect(value);
-    setIsOpen(false);
-  };
-
-  const handleToggle = () => {
-    if (disabled) return;
-    if (!isOpen) onOpen?.();
-    setIsOpen(!isOpen);
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== "Escape" || !isOpen || disabled) return;
-    event.preventDefault();
-    event.stopPropagation();
-    setIsOpen(false);
-    triggerRef.current?.focus();
-  };
+  // "Keep Recordings, Last 5": the setting's title, then what it's set to.
+  const value =
+    triggerLabel ??
+    (selectedOption?.label || placeholder || t("common.choose"));
+  const listId = `${id}-list`;
+  const valueId = `${id}-value`;
+  const composed =
+    setting && typeof value === "string"
+      ? t("common.settingValue", { setting: setting.title, value })
+      : undefined;
+  const name = ariaLabel ?? composed;
+  const labelledBy =
+    name === undefined && setting ? `${setting.titleId} ${valueId}` : undefined;
 
   return (
     <div
-      className={`relative ${icon ? "" : stretch ? "w-full" : "flex-none"} ${className}`}
-      onKeyDown={handleKeyDown}
+      className={`${WRAPPER_CLASS} ${icon ? "" : stretch ? "w-full" : "flex-none"} ${className}`}
+      onKeyDown={onKeyDown}
     >
       {icon ? (
         <button
@@ -150,9 +158,10 @@ export const Dropdown: React.FC<DropdownProps> = ({
           title={ariaLabel}
           aria-label={ariaLabel}
           aria-expanded={isOpen}
-          aria-haspopup="menu"
+          aria-haspopup="listbox"
+          aria-controls={shown ? listId : undefined}
           disabled={disabled}
-          onClick={handleToggle}
+          onClick={toggle}
           className="grid size-6 cursor-pointer place-items-center rounded-[5px] text-text2 transition-colors duration-150 hover:bg-hover hover:text-text focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           {icon}
@@ -172,14 +181,18 @@ export const Dropdown: React.FC<DropdownProps> = ({
               ? "opacity-50 cursor-not-allowed"
               : "cursor-pointer hover:bg-[color-mix(in_srgb,var(--control),var(--text)_7%)]"
           }`}
-          onClick={handleToggle}
+          onClick={toggle}
           disabled={disabled}
           aria-expanded={isOpen}
-          aria-haspopup="menu"
+          aria-haspopup={popupRole}
+          aria-controls={shown ? listId : undefined}
+          aria-label={name}
+          aria-labelledby={labelledBy}
+          // A name of its own replaces the text, so the value is read after it.
+          aria-describedby={ariaLabel === undefined ? undefined : valueId}
         >
-          <span className="min-w-0 flex-1 truncate">
-            {triggerLabel ??
-              (selectedOption?.label || placeholder || t("common.choose"))}
+          <span id={valueId} className="min-w-0 flex-1 truncate">
+            {value}
           </span>
           {/* The pop-up button's paired chevrons, as on macOS. */}
           <svg
@@ -217,22 +230,26 @@ export const Dropdown: React.FC<DropdownProps> = ({
           </span>
         </span>
       )}
-      {isOpen &&
-        !disabled &&
+      {shown &&
         createPortal(
           <div
-            ref={menuRef}
-            className={`invisible fixed z-[60] overflow-y-auto overscroll-contain rounded-[10px] bg-group p-1 shadow-[0_0_0_0.5px_var(--edge),0_8px_24px_rgba(0,0,0,0.28)] ${
-              menuClassName ?? "w-max max-w-[320px]"
-            }`}
+            ref={listRef}
+            id={listId}
+            role={popupRole}
+            aria-label={ariaLabel ?? (setting ? undefined : placeholder)}
+            aria-labelledby={
+              ariaLabel === undefined ? setting?.titleId : undefined
+            }
+            className={`${LIST_CLASS} ${menuClassName ?? "w-max max-w-[320px]"}`}
           >
             {options.length === 0 ? (
               <div className="px-2 py-1.5 text-sm text-muted">
                 {t("common.noOptionsFound")}
               </div>
             ) : (
-              options.map((option) => {
+              options.map((option, index) => {
                 const isChosen = selectedValue === option.value;
+                const optionId = `${id}-option-${index}`;
                 return (
                   <React.Fragment key={option.value}>
                     {option.separatorBefore && (
@@ -243,17 +260,26 @@ export const Dropdown: React.FC<DropdownProps> = ({
                     )}
                     <button
                       type="button"
+                      role={itemRole}
+                      tabIndex={-1}
+                      aria-selected={isMenu ? undefined : isChosen}
+                      aria-labelledby={`${optionId}-label`}
+                      aria-describedby={
+                        option.description ? `${optionId}-about` : undefined
+                      }
                       data-chosen={isChosen || undefined}
-                      className={`flex w-full items-center gap-2 rounded-[5px] px-2 text-sm text-start transition-colors duration-150 ${
+                      className={`${ITEM_CLASS} ${ITEM_FOCUS_CLASS} ${
                         option.description ? "py-2" : "py-1.5"
                       } ${isChosen ? chosen : hover} ${
                         option.disabled ? "opacity-50 cursor-not-allowed" : ""
                       }`}
-                      onClick={() => handleSelect(option.value)}
+                      onClick={() => choose(() => onSelect(option.value))}
                       disabled={option.disabled}
                     >
                       <span className="min-w-0 flex-1">
                         <span
+                          id={`${optionId}-label`}
+                          data-label=""
                           className={`block whitespace-normal break-words ${
                             isChosen ? "font-medium" : ""
                           }`}
@@ -261,7 +287,10 @@ export const Dropdown: React.FC<DropdownProps> = ({
                           {option.label}
                         </span>
                         {option.description && (
-                          <span className="mt-0.5 block whitespace-normal text-xs font-normal text-text2">
+                          <span
+                            id={`${optionId}-about`}
+                            className="mt-0.5 block whitespace-normal text-xs font-normal text-text2"
+                          >
                             {option.description}
                           </span>
                         )}
@@ -288,7 +317,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
               })
             )}
           </div>,
-          document.body,
+          popupHost(triggerRef.current),
         )}
     </div>
   );

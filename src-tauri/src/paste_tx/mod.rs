@@ -37,6 +37,8 @@
 
 use std::time::{Duration, Instant};
 
+pub(crate) mod send;
+
 #[cfg(target_os = "macos")]
 mod macos;
 #[cfg(target_os = "windows")]
@@ -80,10 +82,10 @@ pub(crate) struct TxState {
     /// A newer paste transaction settled this one early (see flush logic in
     /// the platform modules).
     pub cancelled: bool,
-    /// The post-paste Enter (auto-submit) has been sent for this transaction.
+    /// Send has been decided for this transaction, so it happens at most once.
     /// (Read on Windows; the macOS path settles via `MacPending::settled`.)
     #[allow(dead_code)]
-    pub auto_submit_sent: bool,
+    pub send_decided: bool,
     /// First post-injection receipt has been logged.
     pub logged_receipt: bool,
 }
@@ -97,7 +99,7 @@ impl TxState {
             receipts: Vec::new(),
             ownership_lost: false,
             cancelled: false,
-            auto_submit_sent: false,
+            send_decided: false,
             logged_receipt: false,
         }
     }
@@ -187,26 +189,25 @@ pub(crate) fn send_chord(
 
 /// Attempts the receipt-sequenced paste. Returns `Err` before anything has
 /// been published when the platform transaction cannot start, in which case
-/// the caller should fall back to the legacy paste path. On `Ok`, publishing
-/// and chord injection have completed and the guarded restore (plus
-/// auto-submit) finishes asynchronously.
+/// the caller should fall back to the legacy paste path. On `Ok` the transcript
+/// was published and the guarded restore (plus Send) finishes asynchronously;
+/// the value says whether the chord went out. A failed chord is one attempt,
+/// never a fallback.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
 pub(crate) fn try_reliable_paste(
     text: &str,
     app_handle: &tauri::AppHandle,
     paste_method: &crate::settings::PasteMethod,
     enigo: &mut enigo::Enigo,
-    auto_submit: bool,
-    auto_submit_key: crate::settings::AutoSubmitKey,
+    plan: Option<send::SendPlan>,
     clipboard_handling: crate::settings::ClipboardHandling,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     platform::run(
         text,
         app_handle,
         paste_method,
         enigo,
-        auto_submit,
-        auto_submit_key,
+        plan,
         clipboard_handling,
     )
 }
@@ -219,6 +220,30 @@ mod tests {
         let mut s = TxState::new();
         s.published_at = Instant::now() - published_ago;
         s
+    }
+
+    #[test]
+    fn a_read_before_the_chord_never_allows_send() {
+        // A clipboard watcher reads at once; the target never does.
+        let mut s = state_after_publish(RESTORE_TIMEOUT);
+        s.record_receipt(s.published_at);
+        s.injected_at = Some(s.published_at + Duration::from_millis(5));
+        assert!(!s.any_receipt_after_injection());
+    }
+
+    #[test]
+    fn a_slow_reader_still_counts_within_the_timeout() {
+        let mut s = state_after_publish(Duration::from_secs(7));
+        s.injected_at = Some(s.published_at);
+        s.record_receipt(Instant::now() - QUIET_PERIOD);
+        assert!(s.any_receipt_after_injection());
+        assert!(matches!(evaluate(&s, Instant::now()), WaitDecision::Finish));
+    }
+
+    #[test]
+    fn a_second_paste_retires_the_first() {
+        let first = send::begin_paste();
+        assert!(send::begin_paste() > first);
     }
 
     #[test]

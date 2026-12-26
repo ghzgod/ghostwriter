@@ -152,7 +152,9 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
         );
         return;
       }
-      if (!landed) return setResult({ kind: "nothingTyped" });
+      // Text that was copied, saved or discarded never reached the note either.
+      if (!landed || outcome !== "typed")
+        return setResult({ kind: "nothingTyped" });
 
       // Read fresh: this listener outlives the render that made it.
       const before = useOnboardingStore.getState().lessons;

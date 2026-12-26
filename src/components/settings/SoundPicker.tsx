@@ -47,8 +47,11 @@ export const SoundPicker: React.FC<SettingRowProps> = ({ grouped = false }) => {
       await updateSetting("audio_feedback", false);
       return;
     }
-    if (value !== theme)
-      await updateSetting("sound_theme", value as SoundTheme);
+    if (
+      value !== theme &&
+      !(await updateSetting("sound_theme", value as SoundTheme))
+    )
+      return;
     if (!on) await updateSetting("audio_feedback", true);
   };
 

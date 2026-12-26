@@ -31,6 +31,30 @@ interface Options {
 
 const cache = new Map<string, Page>();
 
+/** One page, or null when it couldn't be read. */
+export const readPage = async (
+  request: () => Promise<PageResult>,
+): Promise<Page | null> => {
+  try {
+    const result = await request();
+    if (result.status === "ok") return result.data;
+    console.error("Failed to load entries:", result.error);
+  } catch (error) {
+    console.error("Failed to load entries:", error);
+  }
+  return null;
+};
+
+/** The list after an entry changed: one that no longer belongs leaves it. */
+export const applyUpdate = (
+  entries: HistoryEntry[],
+  updated: HistoryEntry,
+  accepts: (entry: HistoryEntry) => boolean,
+): HistoryEntry[] =>
+  accepts(updated)
+    ? entries.map((e) => (e.id === updated.id ? updated : e))
+    : entries.filter((e) => e.id !== updated.id);
+
 /** Reads the first page of History and of Transcribe Files at startup. */
 export const preloadHistory = async () => {
   const [history, files] = await Promise.all([
@@ -56,7 +80,13 @@ export const useHistoryFeed = ({
   const [entries, setEntries] = useState<HistoryEntry[]>(cached?.entries ?? []);
   const [loading, setLoading] = useState(!cached);
   const [hasMore, setHasMore] = useState(cached?.has_more ?? true);
+  // The first page couldn't be read, which isn't the same as having none.
+  const [failed, setFailed] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
+  // Which `resetKey` is wanted now, and which one the entries answer.
+  const resetKeyRef = useRef(resetKey);
+  const shownKeyRef = useRef(resetKey);
+  resetKeyRef.current = resetKey;
   const entriesRef = useRef<HistoryEntry[]>([]);
   const loadingRef = useRef(false);
   const fetchRef = useRef(fetchPage);
@@ -72,9 +102,9 @@ export const useHistoryFeed = ({
   }, [entries]);
 
   useEffect(() => {
-    if (cacheKey && !resetKey && !loading)
+    if (cacheKey && !resetKey && !loading && !failed)
       cache.set(cacheKey, { entries, has_more: hasMore });
-  }, [cacheKey, resetKey, loading, entries, hasMore]);
+  }, [cacheKey, resetKey, loading, failed, entries, hasMore]);
 
   const loadPage = useCallback(async (cursor?: number, quiet = false) => {
     const isFirstPage = cursor === undefined;
@@ -83,26 +113,28 @@ export const useHistoryFeed = ({
     if (isFirstPage) generationRef.current += 1;
     const generation = generationRef.current;
     if (isFirstPage && !quiet) setLoading(true);
-    try {
-      const result = await fetchRef.current(cursor ?? null, PAGE_SIZE);
-      if (generation !== generationRef.current) return;
-      if (result.status === "ok") {
-        const { entries: newEntries, has_more } = result.data;
-        setEntries((prev) => {
-          if (isFirstPage) return newEntries;
-          const known = new Set(prev.map((entry) => entry.id));
-          return [...prev, ...newEntries.filter((e) => !known.has(e.id))];
-        });
-        setHasMore(has_more);
-      }
-    } catch (error) {
-      console.error("Failed to load entries:", error);
-    } finally {
-      if (generation === generationRef.current) {
-        setLoading(false);
-        loadingRef.current = false;
-      }
+    if (isFirstPage) setFailed(false);
+    const key = resetKeyRef.current;
+    const page = await readPage(() =>
+      fetchRef.current(cursor ?? null, PAGE_SIZE),
+    );
+    if (generation !== generationRef.current) return;
+    if (page) {
+      const { entries: newEntries, has_more } = page;
+      shownKeyRef.current = key;
+      setEntries((prev) => {
+        if (isFirstPage) return newEntries;
+        const known = new Set(prev.map((entry) => entry.id));
+        return [...prev, ...newEntries.filter((e) => !known.has(e.id))];
+      });
+      setHasMore(has_more);
+    } else if (isFirstPage) {
+      // Another search's matches would pass for this one's.
+      if (shownKeyRef.current !== key) setEntries([]);
+      setFailed(true);
     }
+    setLoading(false);
+    loadingRef.current = false;
   }, []);
 
   const reload = useCallback(() => {
@@ -147,7 +179,7 @@ export const useHistoryFeed = ({
         ]);
       } else if (payload.action === "updated") {
         setEntries((prev) =>
-          prev.map((e) => (e.id === payload.entry.id ? payload.entry : e)),
+          applyUpdate(prev, payload.entry, acceptsRef.current),
         );
       } else if (payload.action === "deleted") {
         // Retention pruning removes rows the page still shows. Filtering is
@@ -161,5 +193,13 @@ export const useHistoryFeed = ({
     };
   }, []);
 
-  return { entries, setEntries, loading, hasMore, sentinelRef, reload };
+  return {
+    entries,
+    setEntries,
+    loading,
+    failed,
+    hasMore,
+    sentinelRef,
+    reload,
+  };
 };

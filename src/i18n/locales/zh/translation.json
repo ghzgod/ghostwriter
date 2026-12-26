@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "在菜单栏中继续运行",
           "keepRunningTray": "在系统托盘中继续运行",
+          "keepRunningDock": "在 Dock 中继续运行",
+          "keepRunningMinimized": "最小化并继续运行",
           "quit": "退出 Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "输入工具",
-        "description": "“直接”粘贴方式所使用的 Linux 输入工具。“自动”会检测并使用可用的最佳工具。",
+        "description": "“直接”方式背后的 Linux 工具。“自动”会使用已安装的最佳工具。",
         "options": {
           "auto": "Auto（推荐）"
         }
@@ -922,6 +924,8 @@
       "title": "历史记录",
       "recordings": "录音",
       "loading": "正在加载历史记录…",
+      "loadFailed": "无法加载历史记录。",
+      "cleanupIncomplete": "设置已保存。部分录音无法移除。",
       "empty": "还没有听写内容。",
       "copyToClipboard": "复制转录到剪贴板",
       "copyError": "无法将转录复制到剪贴板。",
@@ -938,6 +942,7 @@
       "nothingHeard": "没有听到可识别的内容",
       "mediaFiles": "音频和视频",
       "fileUnsupported": "无法读取 {{name}} 中的音频。",
+      "fileNotAdded": "无法添加 {{name}}。",
       "transcribeFailed": "转录失败，请重试。",
       "waiting": "等待转录",
       "transcribingPercent": "正在转录，{{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "保留录音",
         "description": "录音在磁盘上经过加密,移除时会被永久抹除。关闭后会抹除录音(加星标的保留),音频只保留在内存中。",
-        "off": "关闭(从不保存音频)"
+        "off": "关闭(从不保存音频)",
+        "descriptionHistoryOff": "“保留听写记录”已关闭，因此新的听写不会保存音频。"
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "要删除 {{count}} 条听写吗？",
+        "entriesTitle_other": "要删除 {{count}} 条听写吗？",
+        "entriesBody": "文本和音频将被永久抹除。加星标的听写和已转录的文件会保留。",
+        "entriesConfirm_one": "删除 {{count}} 条听写",
+        "entriesConfirm_other": "删除 {{count}} 条听写",
+        "recordingsTitle_one": "要删除 {{count}} 段录音吗？",
+        "recordingsTitle_other": "要删除 {{count}} 段录音吗？",
+        "recordingsBody": "音频将被永久抹除。转录文本保留在历史记录中，加星标的录音也会保留。",
+        "recordingsConfirm_one": "删除 {{count}} 段录音",
+        "recordingsConfirm_other": "删除 {{count}} 段录音",
+        "recordingsToo_one": "另有 {{count}} 条听写的音频也将被抹除，其文本会保留。",
+        "recordingsToo_other": "另有 {{count}} 条听写的音频也将被抹除，其文本会保留。",
+        "failed": "设置未更改"
+      },
+      "deleteConfirm": {
+        "title": "要删除此听写吗？",
+        "body": "其文本和音频将被永久抹除。",
+        "bodyStarred": "此项已加星标。其文本和音频将被永久抹除。"
       },
       "fixedWordTitle": "已被词典替换。可在词典页面撤销",
       "fixedNoteBefore": "带点的词已被词典替换。撤销请前往 ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "搜索听写",
       "noMatches": "没有与“{{query}}”匹配的听写",
       "recordingsDescription": "听写录音的保存文件夹",
-      "showRecordingsLabel": "在访达中显示录音"
+      "openRecordingsLabel": "打开录音文件夹"
     },
     "files": {
       "title": "转写文件",
@@ -968,7 +994,12 @@
       "chooseFiles": "选择文件",
       "formats": "MP3、WAV、M4A、MP4 等",
       "recent": "最近的文件",
-      "footnote": "听写会保留到被删除为止。",
+      "footnote": "转录文本会保留到被删除为止。",
+      "copyKept": "会保留一份加密的音频副本，以便重新转录文件。",
+      "copyNotKept": "“保留录音”已关闭，因此不保留音频副本。如需重新转录文件，请选择原始文件。",
+      "deleteTitle": "要删除此转录文本吗？",
+      "deleteBody": "“{{name}}”的转录文本以及 Ghostwriter 中的任何音频副本将被永久抹除。原始文件不受影响。",
+      "loadFailed": "无法加载文件。",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%，剩余不到 1 分钟",
       "percentLeft": "{{percent}}%，剩余约 {{minutes}} 分钟",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "日志",
         "description": "诊断文件",
-        "showLabel": "在 Finder 中显示日志"
+        "openLabel": "打开日志文件夹"
       },
       "logLevel": {
         "title": "日志级别",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "可靠粘贴（Beta）",
-        "description": "确认文本已送达后再继续"
+        "description": "文本一经读取即恢复剪贴板，不设固定延迟"
       },
       "recordingBuffer": {
         "title": "额外录音缓冲",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "应用数据文件夹",
         "description": "模型、历史记录和设置",
-        "showLabel": "在 Finder 中显示应用数据文件夹"
+        "openLabel": "打开应用数据文件夹"
       },
       "versionHistory": {
         "title": "版本历史",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "文本输入",
-      "timingTitle": "粘贴时机"
+      "timingTitle": "粘贴时机",
+      "keptNowhere": "在当前设置下，听写的文本不会保留在任何位置。如需保存，请开启上方的剪贴板副本选项，或历史记录中的“保留听写记录”。"
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "删除",
     "close": "关闭",
     "showInFinder": "在访达中显示",
+    "openFolder": "打开文件夹",
+    "showInFileExplorer": "在文件资源管理器中显示",
+    "showInFolder": "在文件夹中显示",
+    "showNamedInFinder": "在访达中显示 {{name}}",
+    "showNamedInFileExplorer": "在文件资源管理器中显示 {{name}}",
+    "showNamedInFolder": "在文件夹中显示 {{name}}",
+    "openFolderError": "无法打开文件夹",
+    "showFileError": "无法显示文件",
+    "settingValue": "{{setting}}，{{value}}",
+    "moreInformation": "更多信息",
+    "moreInformationAbout": "关于 {{name}} 的更多信息",
     "copy": "复制",
     "clear": "清除",
-    "noOptionsFound": "未找到选项"
+    "noOptionsFound": "未找到选项",
+    "tryAgain": "重试"
   },
   "errors": {
     "loadDirectory": "加载目录时出错: {{error}}",
+    "settingNotSaved": "设置未保存。",
     "micPermissionDeniedTitle": "麦克风访问被拒绝",
     "micPermissionDenied": {
       "generic": "操作系统拒绝了麦克风访问。请在系统设置中授予麦克风权限。",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "无法将文本粘贴到当前活动的应用程序中。",
     "pasteBlockedElevatedTitle": "无法粘贴到管理员应用",
     "pasteBlockedElevated": "当前应用正以管理员身份运行，因此 Ghostwriter 无法向其粘贴。可从历史记录中复制听写内容。",
+    "pasteBlockedElevatedNotSaved": "当前应用正以管理员身份运行，因此不接受粘贴的文本。",
+    "textNotSentTitle": "文本已输入但未发送",
+    "textNotSent": "文本已输入，但未按下发送键。",
+    "clipboardCopyFailedTitle": "复制到剪贴板失败",
+    "clipboardCopyFailed": "无法将文本复制到剪贴板。已输入的文本无需再次粘贴。",
+    "lastDictationUnavailableTitle": "最新听写不可用",
+    "lastDictationUnavailable": "未粘贴或复制任何内容。最新的听写没有已保存的文本，或“保留听写记录”已关闭。",
+    "lastDictationPendingTitle": "听写仍在保存",
+    "lastDictationPending": "未粘贴或复制任何内容。最新的听写尚未保存完毕。",
+    "textDiscardedTitle": "文本未保留",
+    "textDiscarded": "文本未被输入、复制，也未保存到历史记录。",
     "postProcessFailedTitle": "未经 校对 粘贴",
     "postProcessFailed": "校对 未及时完成或失败，因此转录文本已按原样粘贴。",
     "filePostProcessFailedTitle": "未经 校对 转录",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "麦克风音量过低",
     "micClippingTitle": "麦克风声音失真",
     "fileTranscriptionFailedTitle": "文件转录失败",
+    "fileAudioNotKept": "未保留此文件的音频副本。请重新选择原始文件。",
     "transcriptionFailedTitle": "转录失败",
     "cleanupSkippedPercent": "已跳过 校对：已下载 {{percent}}%"
   },

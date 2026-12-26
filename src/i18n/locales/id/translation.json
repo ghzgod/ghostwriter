@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Tetap berjalan di bilah menu",
           "keepRunningTray": "Tetap berjalan di baki sistem",
+          "keepRunningDock": "Tetap Berjalan di Dock",
+          "keepRunningMinimized": "Tetap Berjalan, Diminimalkan",
           "quit": "Keluar dari Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Alat Pengetikan",
-        "description": "Alat pengetikan Linux yang digunakan oleh metode tempel Langsung. Otomatis mendeteksi dan menggunakan alat terbaik yang tersedia.",
+        "description": "Alat Linux di balik metode Langsung. Otomatis memakai yang terbaik dari yang terpasang.",
         "options": {
           "auto": "Otomatis (Direkomendasikan)"
         }
@@ -922,6 +924,8 @@
       "title": "Riwayat",
       "recordings": "Rekaman",
       "loading": "Memuat riwayat…",
+      "loadFailed": "Riwayat tidak dapat dimuat.",
+      "cleanupIncomplete": "Pengaturan disimpan. Beberapa rekaman tidak dapat dihapus.",
       "empty": "Belum ada dikte.",
       "copyToClipboard": "Salin transkripsi ke papan klip",
       "copyError": "Gagal menyalin transkripsi ke papan klip.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Tidak ada yang dapat dikenali yang terdengar",
       "mediaFiles": "Audio dan video",
       "fileUnsupported": "Tidak dapat membaca audio dari {{name}}.",
+      "fileNotAdded": "{{name}} tidak dapat ditambahkan.",
       "transcribeFailed": "Transkripsi gagal. Silakan coba lagi.",
       "waiting": "Menunggu untuk ditranskripsi",
       "transcribingPercent": "Mentranskripsi, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Simpan rekaman",
         "description": "Rekaman dienkripsi di disk dan dihapus permanen saat dibuang. Jika dimatikan, rekaman dihapus (yang berbintang tetap ada) dan audio hanya ada di memori.",
-        "off": "Mati (audio tidak pernah disimpan)"
+        "off": "Mati (audio tidak pernah disimpan)",
+        "descriptionHistoryOff": "Simpan dikte mati, sehingga dikte baru tidak menyimpan audio."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Hapus {{count}} Dikte?",
+        "entriesTitle_other": "Hapus {{count}} Dikte?",
+        "entriesBody": "Teks dan audio dihapus permanen. Dikte berbintang dan file yang ditranskripsi tetap disimpan.",
+        "entriesConfirm_one": "Hapus {{count}} Dikte",
+        "entriesConfirm_other": "Hapus {{count}} Dikte",
+        "recordingsTitle_one": "Hapus {{count}} Rekaman?",
+        "recordingsTitle_other": "Hapus {{count}} Rekaman?",
+        "recordingsBody": "Audio dihapus permanen. Transkripsi tetap ada di Riwayat, dan rekaman berbintang tetap disimpan.",
+        "recordingsConfirm_one": "Hapus {{count}} Rekaman",
+        "recordingsConfirm_other": "Hapus {{count}} Rekaman",
+        "recordingsToo_one": "Audio dari {{count}} dikte lainnya juga dihapus. Teksnya tetap ada.",
+        "recordingsToo_other": "Audio dari {{count}} dikte lainnya juga dihapus. Teksnya tetap ada.",
+        "failed": "Pengaturan Tidak Diubah"
+      },
+      "deleteConfirm": {
+        "title": "Hapus Dikte Ini?",
+        "body": "Teks dan audio dikte ini dihapus permanen.",
+        "bodyStarred": "Dikte ini berbintang. Teks dan audionya dihapus permanen."
       },
       "fixedWordTitle": "Diganti oleh Kamus. Batalkan di halaman Kamus",
       "fixedNoteBefore": "Kata bertitik telah diganti oleh Kamus. Batalkan di ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Cari Dikte",
       "noMatches": "Tidak ada dikte yang cocok dengan “{{query}}”",
       "recordingsDescription": "Folder tempat rekaman dikte disimpan",
-      "showRecordingsLabel": "Tampilkan Rekaman di Finder"
+      "openRecordingsLabel": "Buka Folder Rekaman"
     },
     "files": {
       "title": "Transkripsi File",
@@ -968,7 +994,12 @@
       "chooseFiles": "Pilih File",
       "formats": "MP3, WAV, M4A, MP4, dan lainnya",
       "recent": "File Terbaru",
-      "footnote": "Dikte tetap ada sampai dihapus.",
+      "footnote": "Transkripsi tetap ada sampai dihapus.",
+      "copyKept": "Salinan audio terenkripsi disimpan, sehingga file dapat ditranskripsi lagi.",
+      "copyNotKept": "Simpan rekaman mati, sehingga tidak ada salinan audio yang disimpan. Untuk mentranskripsi file lagi, pilih file aslinya.",
+      "deleteTitle": "Hapus Transkripsi Ini?",
+      "deleteBody": "Transkripsi “{{name}}” dan salinan audio apa pun di Ghostwriter dihapus permanen. File asli tidak diubah.",
+      "loadFailed": "File tidak dapat dimuat.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, tersisa kurang dari semenit",
       "percentLeft": "{{percent}}%, tersisa sekitar {{minutes}} mnt",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Log",
         "description": "Berkas diagnostik",
-        "showLabel": "Tampilkan Log di Finder"
+        "openLabel": "Buka Folder Log"
       },
       "logLevel": {
         "title": "Tingkat Log",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Tempel Lebih Andal (Beta)",
-        "description": "Memeriksa teks sudah sampai sebelum melanjutkan"
+        "description": "Memulihkan papan klip segera setelah teks dibaca darinya, tanpa jeda tetap"
       },
       "recordingBuffer": {
         "title": "Buffer Perekaman Tambahan",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Folder data aplikasi",
         "description": "Model, riwayat, dan pengaturan",
-        "showLabel": "Tampilkan Folder Data Aplikasi di Finder"
+        "openLabel": "Buka Folder Data Aplikasi"
       },
       "versionHistory": {
         "title": "Riwayat Versi",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Entri Teks",
-      "timingTitle": "Waktu Penempelan"
+      "timingTitle": "Waktu Penempelan",
+      "keptNowhere": "Dengan pengaturan ini, teks yang didiktekan tidak disimpan di mana pun. Untuk menyimpannya, aktifkan salinan papan klip di atas, atau Simpan dikte di Riwayat."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Hapus",
     "close": "Tutup",
     "showInFinder": "Tampilkan di Finder",
+    "openFolder": "Buka Folder",
+    "showInFileExplorer": "Tampilkan di File Explorer",
+    "showInFolder": "Tampilkan di Folder",
+    "showNamedInFinder": "Tampilkan {{name}} di Finder",
+    "showNamedInFileExplorer": "Tampilkan {{name}} di File Explorer",
+    "showNamedInFolder": "Tampilkan {{name}} di Folder",
+    "openFolderError": "Folder Tidak Dapat Dibuka",
+    "showFileError": "File Tidak Dapat Ditampilkan",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Informasi selengkapnya",
+    "moreInformationAbout": "Informasi selengkapnya tentang {{name}}",
     "copy": "Salin",
     "clear": "Bersihkan",
-    "noOptionsFound": "Tidak ada opsi yang ditemukan"
+    "noOptionsFound": "Tidak ada opsi yang ditemukan",
+    "tryAgain": "Coba Lagi"
   },
   "errors": {
     "loadDirectory": "Kesalahan saat memuat direktori: {{error}}",
+    "settingNotSaved": "Pengaturan tidak disimpan.",
     "micPermissionDeniedTitle": "Akses Mikrofon Ditolak",
     "micPermissionDenied": {
       "generic": "Akses mikrofon ditolak oleh sistem operasi. Berikan izin mikrofon di pengaturan sistem.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Teks tidak dapat ditempelkan ke aplikasi aktif.",
     "pasteBlockedElevatedTitle": "Gagal Tempel ke Aplikasi Admin",
     "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, sehingga Ghostwriter tidak dapat menempel ke dalamnya. Dikte dapat disalin dari Riwayat.",
+    "pasteBlockedElevatedNotSaved": "Aplikasi aktif berjalan sebagai administrator, sehingga tidak menerima teks yang ditempelkan.",
+    "textNotSentTitle": "Teks Belum Terkirim",
+    "textNotSent": "Teks sudah dimasukkan, tetapi tombol kirim tidak ditekan.",
+    "clipboardCopyFailedTitle": "Gagal Menyalin Teks",
+    "clipboardCopyFailed": "Teks tidak dapat disalin ke papan klip. Teks yang sudah dimasukkan tidak perlu ditempelkan lagi.",
+    "lastDictationUnavailableTitle": "Dikte Terakhir Tidak Tersedia",
+    "lastDictationUnavailable": "Tidak ada yang ditempelkan atau disalin. Dikte terbaru tidak memiliki teks tersimpan, atau Simpan dikte mati.",
+    "lastDictationPendingTitle": "Dikte Masih Disimpan",
+    "lastDictationPending": "Tidak ada yang ditempelkan atau disalin. Dikte terbaru belum selesai disimpan.",
+    "textDiscardedTitle": "Teks Tidak Disimpan",
+    "textDiscarded": "Teks tidak dimasukkan, disalin, maupun disimpan ke Riwayat.",
     "postProcessFailedTitle": "Ditempel tanpa Pemeriksaan teks",
     "postProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi transkrip ditempel apa adanya.",
     "filePostProcessFailedTitle": "Ditranskripsi tanpa Pemeriksaan teks",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Mikrofon Terlalu Pelan",
     "micClippingTitle": "Mikrofon Menyebabkan Distorsi",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
+    "fileAudioNotKept": "Tidak ada salinan audio file ini yang disimpan. Pilih file aslinya lagi.",
     "transcriptionFailedTitle": "Transkripsi Gagal",
     "cleanupSkippedPercent": "Pemeriksaan teks dilewati: {{percent}}% terunduh"
   },

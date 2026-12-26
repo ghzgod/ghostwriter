@@ -137,7 +137,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
                 {t("common.close")}
               </button>
               <button
-                className="px-3 py-1.5 text-sm rounded bg-logo-primary text-white hover:bg-logo-primary/80 transition-colors"
+                className="px-3 py-1.5 text-sm rounded bg-accent-fill text-on-accent hover:brightness-95 transition-colors"
                 onClick={() => {
                   if (hasDirectInstaller) openUrl(portableInstallerUrl);
                   closePortableDialog();

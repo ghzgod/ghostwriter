@@ -45,7 +45,7 @@ export const Button: React.FC<ButtonProps> = ({
     warning:
       "text-text bg-group border-edge hover:bg-warning-wash hover:border-warn",
     danger:
-      "text-on-accent bg-neg border-neg hover:brightness-95 disabled:border-transparent disabled:bg-[var(--control)] disabled:shadow-[var(--control-shadow)] disabled:hover:brightness-100",
+      "text-on-neg bg-neg border-neg hover:brightness-95 disabled:border-transparent disabled:bg-[var(--control)] disabled:shadow-[var(--control-shadow)] disabled:hover:brightness-100",
     "danger-ghost":
       "text-neg border-transparent hover:bg-error-wash disabled:hover:bg-transparent",
     ghost:

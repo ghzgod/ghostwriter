@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Qëndro në shiritin e menysë",
           "keepRunningTray": "Qëndro në tabakanë e sistemit",
+          "keepRunningDock": "Qëndro në Dock",
+          "keepRunningMinimized": "Qëndro i minimizuar",
           "quit": "Dil nga Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Mjeti i shtypjes",
-        "description": "Mjeti i shkrimit për Linux që përdoret nga metoda e ngjitjes Direkt. Auto zbulon dhe përdor mjetin më të mirë të disponueshëm.",
+        "description": "Mjeti i Linux pas metodës “Shtype”. Auto përdor mjetin më të mirë të instaluar.",
         "options": {
           "auto": "Auto (e rekomanduar)"
         }
@@ -922,6 +924,8 @@
       "title": "Historiku",
       "recordings": "Regjistrimet",
       "loading": "Po ngarkohet historiku…",
+      "loadFailed": "Historiku nuk u ngarkua.",
+      "cleanupIncomplete": "Cilësimi u ruajt. Disa regjistrime nuk u hoqën.",
       "empty": "Ende asnjë diktim.",
       "copyToClipboard": "Kopjo transkriptimin në clipboard",
       "copyError": "Transkriptimi nuk u kopjua në clipboard.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Nuk u dëgjua asgjë e njohshme",
       "mediaFiles": "Audio dhe video",
       "fileUnsupported": "Nuk u lexua dot audio nga {{name}}.",
+      "fileNotAdded": "{{name}} nuk u shtua.",
       "transcribeFailed": "Transkriptimi dështoi. Provo përsëri.",
       "waiting": "Në pritje të transkriptimit",
       "transcribingPercent": "Po transkriptohet, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Mbaj regjistrimet",
         "description": "Regjistrimet janë të enkriptuara në disk dhe fshihen përgjithmonë kur hiqen. Joaktiv i fshin ato (ato me yll mbeten) dhe e mban audion vetëm në memorie.",
-        "off": "Joaktiv (audio nuk ruhet kurrë)"
+        "off": "Joaktiv (audio nuk ruhet kurrë)",
+        "descriptionHistoryOff": "“Ruaj diktimet” është joaktiv, ndaj diktimet e reja nuk ruajnë audio."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Të fshihet {{count}} diktim?",
+        "entriesTitle_other": "Të fshihen {{count}} diktime?",
+        "entriesBody": "Teksti dhe audioja fshihen përgjithmonë. Diktimet me yll dhe skedarët e transkriptuar mbahen.",
+        "entriesConfirm_one": "Fshi {{count}} diktim",
+        "entriesConfirm_other": "Fshi {{count}} diktime",
+        "recordingsTitle_one": "Të fshihet {{count}} regjistrim?",
+        "recordingsTitle_other": "Të fshihen {{count}} regjistrime?",
+        "recordingsBody": "Audioja fshihet përgjithmonë. Transkriptimet mbeten në Historik dhe regjistrimet me yll mbahen.",
+        "recordingsConfirm_one": "Fshi {{count}} regjistrim",
+        "recordingsConfirm_other": "Fshi {{count}} regjistrime",
+        "recordingsToo_one": "Fshihet edhe audioja e {{count}} diktimi tjetër. Teksti i tij mbetet.",
+        "recordingsToo_other": "Fshihet edhe audioja e {{count}} diktimeve të tjera. Teksti i tyre mbetet.",
+        "failed": "Cilësimi nuk u ndryshua"
+      },
+      "deleteConfirm": {
+        "title": "Të fshihet ky diktim?",
+        "body": "Teksti dhe audioja e tij fshihen përgjithmonë.",
+        "bodyStarred": "Ka yll. Teksti dhe audioja e tij fshihen përgjithmonë."
       },
       "fixedWordTitle": "Zëvendësuar nga Fjalori. Mund të zhbëhet te faqja Fjalori",
       "fixedNoteBefore": "Fjalët me pika u zëvendësuan nga Fjalori. Mund të zhbëhen te faqja ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Kërko diktime",
       "noMatches": "Asnjë diktim nuk përputhet me “{{query}}”",
       "recordingsDescription": "Dosja ku ruhen regjistrimet e diktimit",
-      "showRecordingsLabel": "Shfaq regjistrimet në Finder"
+      "openRecordingsLabel": "Hap dosjen e regjistrimeve"
     },
     "files": {
       "title": "Transkripto skedarë",
@@ -968,7 +994,12 @@
       "chooseFiles": "Zgjidh skedarë",
       "formats": "MP3, WAV, M4A, MP4 dhe më shumë",
       "recent": "Skedarët e fundit",
-      "footnote": "Diktimet mbeten derisa të fshihen.",
+      "footnote": "Transkriptimet mbeten derisa të fshihen.",
+      "copyKept": "Mbahet një kopje e enkriptuar e audios, që skedari të mund të transkriptohet përsëri.",
+      "copyNotKept": "“Mbaj regjistrimet” është joaktiv, ndaj nuk mbahet kopje e audios. Për ta transkriptuar përsëri një skedar, duhet zgjedhur origjinali.",
+      "deleteTitle": "Të fshihet ky transkriptim?",
+      "deleteBody": "Transkriptimi i “{{name}}” dhe çdo kopje audio në Ghostwriter fshihen përgjithmonë. Skedari origjinal nuk preket.",
+      "loadFailed": "Skedarët nuk u ngarkuan.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, më pak se një minutë e mbetur",
       "percentLeft": "{{percent}}%, rreth {{minutes}} min të mbetura",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Regjistrat",
         "description": "Skedarë diagnostikimi",
-        "showLabel": "Shfaq regjistrat në Finder"
+        "openLabel": "Hap dosjen e regjistrave"
       },
       "logLevel": {
         "title": "Niveli i regjistrit",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Ngjitje e besueshme (beta)",
-        "description": "Kontrollon që teksti ka mbërritur para se të vazhdojë"
+        "description": "Rikthen clipboard-in sapo teksti të jetë lexuar prej tij, pa vonesë të caktuar"
       },
       "recordingBuffer": {
         "title": "Buferi shtesë i regjistrimit",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Dosja e të dhënave të aplikacionit",
         "description": "Modelet, historiku dhe cilësimet",
-        "showLabel": "Shfaq dosjen e të dhënave në Finder"
+        "openLabel": "Hap dosjen e të dhënave të aplikacionit"
       },
       "versionHistory": {
         "title": "Historiku i versioneve",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Futja e tekstit",
-      "timingTitle": "Koha e ngjitjes"
+      "timingTitle": "Koha e ngjitjes",
+      "keptNowhere": "Me këto cilësime, teksti i diktuar nuk mbahet askund. Për ta ruajtur, mund të aktivizohet kopja në clipboard më sipër, ose “Ruaj diktimet” te Historiku."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Fshi",
     "close": "Mbyll",
     "showInFinder": "Shfaq në Finder",
+    "openFolder": "Hap dosjen",
+    "showInFileExplorer": "Shfaq në Eksploruesin e skedarëve",
+    "showInFolder": "Shfaq në dosje",
+    "showNamedInFinder": "Shfaq {{name}} në Finder",
+    "showNamedInFileExplorer": "Shfaq {{name}} në Eksploruesin e skedarëve",
+    "showNamedInFolder": "Shfaq {{name}} në dosje",
+    "openFolderError": "Dosja nuk u hap",
+    "showFileError": "Skedari nuk u shfaq",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Më shumë informacion",
+    "moreInformationAbout": "Më shumë informacion për {{name}}",
     "copy": "Kopjo",
     "clear": "Pastro",
-    "noOptionsFound": "Nuk u gjet asnjë opsion"
+    "noOptionsFound": "Nuk u gjet asnjë opsion",
+    "tryAgain": "Provo përsëri"
   },
   "errors": {
     "loadDirectory": "Gabim gjatë ngarkimit të dosjes: {{error}}",
+    "settingNotSaved": "Cilësimi nuk u ruajt.",
     "micPermissionDeniedTitle": "Qasja te mikrofoni u refuzua",
     "micPermissionDenied": {
       "generic": "Qasja te mikrofoni u refuzua nga sistemi operativ. Leja e mikrofonit jepet te cilësimet e sistemit.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Teksti nuk u ngjit dot në aplikacionin aktiv.",
     "pasteBlockedElevatedTitle": "S'ngjitet në aplikacione admin",
     "pasteBlockedElevated": "Aplikacioni aktiv po ekzekutohet si administrator, ndaj Ghostwriter nuk mund të ngjitë në të. Diktimi mund të kopjohet nga Historiku.",
+    "pasteBlockedElevatedNotSaved": "Aplikacioni aktiv po ekzekutohet si administrator, ndaj nuk pranon tekst të ngjitur.",
+    "textNotSentTitle": "U shkrua, por s'u dërgua",
+    "textNotSent": "Teksti u shkrua, por tasti i dërgimit nuk u shtyp.",
+    "clipboardCopyFailedTitle": "Kopjimi në clipboard dështoi",
+    "clipboardCopyFailed": "Teksti nuk u kopjua dot në clipboard. Teksti që është shkruar tashmë nuk ka nevojë të ngjitet përsëri.",
+    "lastDictationUnavailableTitle": "Diktimi i fundit mungon",
+    "lastDictationUnavailable": "Asgjë nuk u ngjit dhe as u kopjua. Diktimi më i fundit nuk ka tekst të ruajtur, ose “Ruaj diktimet” është joaktiv.",
+    "lastDictationPendingTitle": "Diktimi ende po ruhet",
+    "lastDictationPending": "Asgjë nuk u ngjit dhe as u kopjua. Diktimi më i fundit nuk ka përfunduar së ruajturi.",
+    "textDiscardedTitle": "Teksti nuk u mbajt",
+    "textDiscarded": "Teksti nuk u shkrua, nuk u kopjua dhe nuk u ruajt në Historik.",
     "postProcessFailedTitle": "Ngjitur pa korrektim",
     "postProcessFailed": "Korrektimi nuk mbaroi në kohë ose dështoi, ndaj diktimi u ngjit siç u dëgjua.",
     "filePostProcessFailedTitle": "Transkriptuar pa korrektim",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Mikrofoni është shumë i ulët",
     "micClippingTitle": "Mikrofoni po shtrembërohet",
     "fileTranscriptionFailedTitle": "Transkriptimi i skedarit dështoi",
+    "fileAudioNotKept": "Nuk u mbajt kopje audio e këtij skedari. Duhet zgjedhur përsëri skedari origjinal.",
     "transcriptionFailedTitle": "Transkriptimi dështoi",
     "cleanupSkippedPercent": "Korrektimi u kalua: modeli në {{percent}}%"
   },

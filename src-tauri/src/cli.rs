@@ -8,7 +8,8 @@ pub struct CliArgs {
     #[arg(long)]
     pub start_hidden: bool,
 
-    /// Disable the system tray icon
+    /// Disable the system tray icon (closing the window then quits, except on
+    /// macOS, where the Dock icon stays)
     #[arg(long)]
     pub no_tray: bool,
 

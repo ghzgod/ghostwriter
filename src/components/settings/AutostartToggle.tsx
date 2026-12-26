@@ -17,9 +17,9 @@ export const AutostartToggle: React.FC<SettingRowProps> = React.memo(
       <ToggleSwitch
         settingKeys={["autostart_enabled", "start_hidden"]}
         checked={getSetting("autostart_enabled") ?? false}
-        onChange={(enabled) => {
-          void updateSetting("autostart_enabled", enabled);
-          void updateSetting("start_hidden", enabled);
+        onChange={async (enabled) => {
+          if (await updateSetting("autostart_enabled", enabled))
+            await updateSetting("start_hidden", enabled);
         }}
         isUpdating={isUpdating("autostart_enabled")}
         label={t("settings.advanced.autostart.label")}

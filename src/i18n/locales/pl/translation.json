@@ -609,6 +609,8 @@
         "options": {
           "keepRunningMenuBar": "Pozostaw na pasku menu",
           "keepRunningTray": "Pozostaw w zasobniku systemowym",
+          "keepRunningDock": "Pozostaw w Docku",
+          "keepRunningMinimized": "Pozostaw zminimalizowane",
           "quit": "Zakończ Ghostwriter"
         }
       },
@@ -664,7 +666,7 @@
       },
       "typingTool": {
         "title": "Narzędzie do wpisywania",
-        "description": "Narzędzie do pisania w systemie Linux używane przez metodę wklejania Bezpośrednio. Automatycznie wykrywa i używa najlepszego dostępnego narzędzia.",
+        "description": "Narzędzie systemu Linux dla metody Bezpośrednio. Auto wybiera najlepsze z zainstalowanych.",
         "options": {
           "auto": "Auto (Zalecane)"
         }
@@ -924,6 +926,8 @@
       "title": "Historia",
       "recordings": "Nagrania",
       "loading": "Wczytywanie historii…",
+      "loadFailed": "Nie udało się wczytać Historii.",
+      "cleanupIncomplete": "Ustawienie zapisane. Niektórych nagrań nie udało się usunąć.",
       "empty": "Brak dyktowań.",
       "copyToClipboard": "Kopiuj transkrypcję do schowka",
       "copyError": "Nie udało się skopiować transkrypcji do schowka.",
@@ -940,6 +944,7 @@
       "nothingHeard": "Nie usłyszano niczego rozpoznawalnego",
       "mediaFiles": "Audio i wideo",
       "fileUnsupported": "Nie udało się odczytać dźwięku z {{name}}.",
+      "fileNotAdded": "Nie udało się dodać {{name}}.",
       "transcribeFailed": "Transkrypcja nie powiodła się. Spróbuj ponownie.",
       "waiting": "Oczekuje na transkrypcję",
       "transcribingPercent": "Transkrypcja, {{percent}}%",
@@ -953,7 +958,38 @@
       "recordingRetention": {
         "title": "Zachowuj nagrania",
         "description": "Nagrania są szyfrowane na dysku i trwale usuwane po skasowaniu. Wyłączone usuwa je (oznaczone gwiazdką zostają) i zostawia dźwięk tylko w pamięci.",
-        "off": "Wyłączone (dźwięk nigdy nie jest zapisywany)"
+        "off": "Wyłączone (dźwięk nigdy nie jest zapisywany)",
+        "descriptionHistoryOff": "Opcja „Zachowuj dyktowania” jest wyłączona, więc dźwięk nowych dyktowań nie jest zapisywany."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Usunąć {{count}} dyktowanie?",
+        "entriesTitle_few": "Usunąć {{count}} dyktowania?",
+        "entriesTitle_many": "Usunąć {{count}} dyktowań?",
+        "entriesTitle_other": "Usunąć {{count}} dyktowania?",
+        "entriesBody": "Tekst i dźwięk zostaną trwale usunięte. Dyktowania z gwiazdką i transkrybowane pliki zostaną zachowane.",
+        "entriesConfirm_one": "Usuń {{count}} dyktowanie",
+        "entriesConfirm_few": "Usuń {{count}} dyktowania",
+        "entriesConfirm_many": "Usuń {{count}} dyktowań",
+        "entriesConfirm_other": "Usuń {{count}} dyktowania",
+        "recordingsTitle_one": "Usunąć {{count}} nagranie?",
+        "recordingsTitle_few": "Usunąć {{count}} nagrania?",
+        "recordingsTitle_many": "Usunąć {{count}} nagrań?",
+        "recordingsTitle_other": "Usunąć {{count}} nagrania?",
+        "recordingsBody": "Dźwięk zostanie trwale usunięty. Transkrypcje pozostaną w Historii, a nagrania z gwiazdką zostaną zachowane.",
+        "recordingsConfirm_one": "Usuń {{count}} nagranie",
+        "recordingsConfirm_few": "Usuń {{count}} nagrania",
+        "recordingsConfirm_many": "Usuń {{count}} nagrań",
+        "recordingsConfirm_other": "Usuń {{count}} nagrania",
+        "recordingsToo_one": "Dźwięk jeszcze {{count}} dyktowania też zostanie usunięty. Jego tekst pozostanie.",
+        "recordingsToo_few": "Dźwięk jeszcze {{count}} dyktowań też zostanie usunięty. Ich tekst pozostanie.",
+        "recordingsToo_many": "Dźwięk jeszcze {{count}} dyktowań też zostanie usunięty. Ich tekst pozostanie.",
+        "recordingsToo_other": "Dźwięk jeszcze {{count}} dyktowania też zostanie usunięty. Ich tekst pozostanie.",
+        "failed": "Nie zmieniono ustawienia"
+      },
+      "deleteConfirm": {
+        "title": "Usunąć to dyktowanie?",
+        "body": "Jego tekst i dźwięk zostaną trwale usunięte.",
+        "bodyStarred": "Jest oznaczone gwiazdką. Jego tekst i dźwięk zostaną trwale usunięte."
       },
       "fixedWordTitle": "Zastąpiono przez Słownik. Cofnięcie jest możliwe na stronie Słownika",
       "fixedNoteBefore": "Wyróżnione kropkami słowa zostały zastąpione przez Słownik. Cofnięcie jest możliwe na stronie ",
@@ -962,7 +998,7 @@
       "searchPlaceholder": "Szukaj dyktowań",
       "noMatches": "Brak dyktowań pasujących do „{{query}}”",
       "recordingsDescription": "Folder, w którym zapisywane są nagrania dyktowania",
-      "showRecordingsLabel": "Pokaż nagrania w Finderze"
+      "openRecordingsLabel": "Otwórz folder nagrań"
     },
     "files": {
       "title": "Transkrypcja plików",
@@ -970,7 +1006,12 @@
       "chooseFiles": "Wybierz pliki",
       "formats": "MP3, WAV, M4A, MP4 i inne",
       "recent": "Ostatnie pliki",
-      "footnote": "Dyktowania zostają do usunięcia.",
+      "footnote": "Transkrypcje pozostają do usunięcia.",
+      "copyKept": "Zachowywana jest zaszyfrowana kopia dźwięku, aby można było ponownie transkrybować plik.",
+      "copyNotKept": "Opcja „Zachowuj nagrania” jest wyłączona, więc kopia dźwięku nie jest zachowywana. Aby ponownie transkrybować plik, należy wybrać oryginał.",
+      "deleteTitle": "Usunąć tę transkrypcję?",
+      "deleteBody": "Transkrypcja pliku „{{name}}” i wszelkie kopie dźwięku w Ghostwriter zostaną trwale usunięte. Oryginalny plik pozostanie bez zmian.",
+      "loadFailed": "Nie udało się wczytać plików.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, została mniej niż minuta",
       "percentLeft": "{{percent}}%, zostało około {{minutes}} min",
@@ -992,7 +1033,7 @@
       "logDirectory": {
         "title": "Dzienniki",
         "description": "Pliki diagnostyczne",
-        "showLabel": "Pokaż logi w Finderze"
+        "openLabel": "Otwórz folder dzienników"
       },
       "logLevel": {
         "title": "Poziom logów",
@@ -1109,7 +1150,7 @@
       },
       "reliablePaste": {
         "title": "Niezawodne wklejanie (Beta)",
-        "description": "Sprawdza, czy tekst dotarł, zanim przejdzie dalej"
+        "description": "Przywraca schowek, gdy tylko tekst zostanie z niego odczytany, bez ustalonego opóźnienia"
       },
       "recordingBuffer": {
         "title": "Dodatkowy bufor nagrywania",
@@ -1178,7 +1219,7 @@
       "appDataDirectory": {
         "title": "Folder danych aplikacji",
         "description": "Modele, historia i ustawienia",
-        "showLabel": "Pokaż folder danych aplikacji w Finderze"
+        "openLabel": "Otwórz folder danych aplikacji"
       },
       "versionHistory": {
         "title": "Historia wersji",
@@ -1581,7 +1622,8 @@
     },
     "typing": {
       "entryTitle": "Wstawianie Tekstu",
-      "timingTitle": "Czas Wklejania"
+      "timingTitle": "Czas Wklejania",
+      "keptNowhere": "Przy tych ustawieniach podyktowany tekst nie jest nigdzie zachowywany. Aby go zapisywać, można włączyć powyżej opcję „Zachowaj kopię w schowku” lub „Zachowuj dyktowania” w Historii."
     }
   },
   "footer": {
@@ -1607,12 +1649,25 @@
     "delete": "Usuń",
     "close": "Zamknij",
     "showInFinder": "Pokaż w Finderze",
+    "openFolder": "Otwórz folder",
+    "showInFileExplorer": "Pokaż w Eksploratorze plików",
+    "showInFolder": "Pokaż w folderze",
+    "showNamedInFinder": "Pokaż {{name}} w Finderze",
+    "showNamedInFileExplorer": "Pokaż {{name}} w Eksploratorze plików",
+    "showNamedInFolder": "Pokaż {{name}} w folderze",
+    "openFolderError": "Nie można otworzyć folderu",
+    "showFileError": "Nie można pokazać pliku",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Więcej informacji",
+    "moreInformationAbout": "Więcej informacji: {{name}}",
     "copy": "Kopiuj",
     "clear": "Wyczyść",
-    "noOptionsFound": "Nie znaleziono opcji"
+    "noOptionsFound": "Nie znaleziono opcji",
+    "tryAgain": "Spróbuj ponownie"
   },
   "errors": {
     "loadDirectory": "Błąd wczytywania katalogu: {{error}}",
+    "settingNotSaved": "Nie zapisano ustawienia.",
     "micPermissionDeniedTitle": "Odmowa dostępu do mikrofonu",
     "micPermissionDenied": {
       "generic": "System operacyjny odmówił dostępu do mikrofonu. Uprawnienie do mikrofonu należy nadać w ustawieniach systemu.",
@@ -1634,6 +1689,17 @@
     "pasteFailed": "Nie można było wkleić tekstu do aktywnej aplikacji.",
     "pasteBlockedElevatedTitle": "Nie można wkleić do aplikacji admina",
     "pasteBlockedElevated": "Aktywna aplikacja działa jako administrator, więc Ghostwriter nie może do niej wklejać. Dyktowanie można skopiować z Historii.",
+    "pasteBlockedElevatedNotSaved": "Aktywna aplikacja działa jako administrator, więc nie przyjmuje wklejanego tekstu.",
+    "textNotSentTitle": "Wpisano, ale nie wysłano",
+    "textNotSent": "Tekst został wpisany, ale klawisz wysyłania nie został naciśnięty.",
+    "clipboardCopyFailedTitle": "Nie udało się skopiować",
+    "clipboardCopyFailed": "Nie udało się skopiować tekstu do schowka. Tekstu, który został już wpisany, nie trzeba wklejać ponownie.",
+    "lastDictationUnavailableTitle": "Brak ostatniego dyktowania",
+    "lastDictationUnavailable": "Niczego nie wklejono ani nie skopiowano. Ostatnie dyktowanie nie ma zapisanego tekstu lub opcja „Zachowuj dyktowania” jest wyłączona.",
+    "lastDictationPendingTitle": "Trwa zapis dyktowania",
+    "lastDictationPending": "Niczego nie wklejono ani nie skopiowano. Zapisywanie ostatniego dyktowania jeszcze się nie zakończyło.",
+    "textDiscardedTitle": "Tekst nie został zachowany",
+    "textDiscarded": "Tekst nie został wpisany, skopiowany ani zapisany w Historii.",
     "postProcessFailedTitle": "Wklejono bez Korekta",
     "postProcessFailed": "Korekta nie zdążył lub zawiódł, więc transkrypcję wklejono bez zmian.",
     "filePostProcessFailedTitle": "Transkrypcja bez Korekta",
@@ -1644,6 +1710,7 @@
     "micTooQuietTitle": "Mikrofon jest za cichy",
     "micClippingTitle": "Mikrofon zniekształca dźwięk",
     "fileTranscriptionFailedTitle": "Transkrypcja pliku nie powiodła się",
+    "fileAudioNotKept": "Nie zachowano kopii dźwięku tego pliku. Należy ponownie wybrać oryginalny plik.",
     "transcriptionFailedTitle": "Transkrypcja nie powiodła się",
     "cleanupSkippedPercent": "Pominięto Korekta: pobrano {{percent}}%"
   },

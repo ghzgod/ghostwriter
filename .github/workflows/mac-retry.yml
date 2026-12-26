@@ -1,0 +1,42 @@
+name: "Mac retry"
+
+# When GitHub had no free Mac for a job, runs that job again
+# (scripts/ci/mac-jobs.sh tells this from a real failure and sets the limit).
+on:
+  workflow_run:
+    workflows:
+      ["test", "Main Branch Build", "Release", "Build Test", "PR Test Build"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  retry:
+    if: github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Run a Mac job again if it never started
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ github.event.workflow_run.id }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          EVENT: ${{ github.event.workflow_run.event }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          # Running an older push again would cancel the newer one's run.
+          if [ "$EVENT" = push ] && [ "$SHA" != "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" -q .sha)" ]; then
+            echo "A newer push is on main"
+            exit 0
+          fi
+          bash scripts/ci/mac-jobs.sh fetch "$RUN" "$RUNNER_TEMP/jobs.json"
+          job="$(bash scripts/ci/mac-jobs.sh retry "$RUNNER_TEMP/jobs.json")"
+          if [ -z "$job" ]; then
+            echo "Nothing to run again"
+            exit 0
+          fi
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/jobs/$job/rerun"
+          echo "::notice::Running job $job again (attempt $((ATTEMPT + 1)))"

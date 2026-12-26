@@ -2,7 +2,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Check, Ellipsis, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/Button";
-import { Dropdown } from "@/components/ui/Dropdown";
+import { MenuButton } from "@/components/ui/MenuButton";
+import { useOsType } from "@/hooks/useOsType";
+import { revealKeys } from "@/lib/utils/fileManager";
 import { Score } from "@/components/shared/Score";
 import type { Place } from "./modelEntries";
 
@@ -65,7 +67,7 @@ export interface ModelRowProps {
  * One model, on the Models page and in Ghost Edit: a mark column, name and
  * size, accuracy and speed, then the action. The model in use carries a check
  * in the mark column and nothing else; Use shows on hover and keyboard focus;
- * the menu holds Use, Show in Finder and Delete.
+ * the menu holds Use, the file manager and Delete.
  */
 export const ModelRow: React.FC<ModelRowProps> = ({
   id,
@@ -93,6 +95,7 @@ export const ModelRow: React.FC<ModelRowProps> = ({
   onReveal,
 }) => {
   const { t } = useTranslation();
+  const reveal = revealKeys(useOsType());
   const [asking, setAsking] = useState(false);
   const askRef = useRef<HTMLSpanElement>(null);
   useEffect(() => {
@@ -178,18 +181,20 @@ export const ModelRow: React.FC<ModelRowProps> = ({
             {t("settings.models.use")}
           </Button>
         )}
-        <Dropdown
+        <MenuButton
           icon={<Ellipsis className="size-4" aria-hidden="true" />}
           ariaLabel={moreLabel}
-          tone="neutral"
-          selectedValue={null}
-          options={[
+          items={[
             {
               value: "use",
               label: t("settings.models.use"),
               disabled: on,
             },
-            { value: "reveal", label: t("common.showInFinder") },
+            {
+              value: "reveal",
+              label: t(reveal.label),
+              ariaLabel: t(reveal.named, { name }),
+            },
             {
               value: "delete",
               label: t("settings.models.deleteAction"),

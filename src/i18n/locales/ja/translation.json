@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "メニューバーで実行を続ける",
           "keepRunningTray": "システムトレイで実行を続ける",
+          "keepRunningDock": "Dock で実行を続ける",
+          "keepRunningMinimized": "最小化して実行を続ける",
           "quit": "Ghostwriter を終了"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "タイピングツール",
-        "description": "直接貼り付け方式で使用する Linux の入力ツールです。自動では、利用可能な最適なツールが検出されて使用されます。",
+        "description": "「直接」で使われる Linux のツールです。自動では、インストール済みの最適なツールが使われます。",
         "options": {
           "auto": "自動 (推奨)"
         }
@@ -922,6 +924,8 @@
       "title": "履歴",
       "recordings": "録音",
       "loading": "履歴を読み込み中…",
+      "loadFailed": "履歴を読み込めませんでした。",
+      "cleanupIncomplete": "設定は保存されました。一部の録音は削除できませんでした。",
       "empty": "音声入力はまだありません。",
       "copyToClipboard": "文字起こしをクリップボードにコピー",
       "copyError": "文字起こしをクリップボードにコピーできませんでした。",
@@ -938,6 +942,7 @@
       "nothingHeard": "認識できる音声は聞き取れませんでした",
       "mediaFiles": "音声と動画",
       "fileUnsupported": "{{name}} から音声を読み込めませんでした。",
+      "fileNotAdded": "{{name}}を追加できませんでした。",
       "transcribeFailed": "文字起こしに失敗しました。もう一度お試しください。",
       "waiting": "文字起こし待ち",
       "transcribingPercent": "文字起こし中… {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "録音を保存",
         "description": "録音はディスク上で暗号化され、削除すると完全に消去されます。オフにすると録音は消去され(スター付きは残ります)、音声はメモリ内にのみ保持されます。",
-        "off": "オフ(音声を保存しない)"
+        "off": "オフ(音声を保存しない)",
+        "descriptionHistoryOff": "「音声入力の保存」がオフのため、新しい音声入力の音声は保存されません。"
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "{{count}}件の音声入力を削除しますか?",
+        "entriesTitle_other": "{{count}}件の音声入力を削除しますか?",
+        "entriesBody": "テキストと音声は完全に消去されます。スター付きの音声入力と文字起こししたファイルは保持されます。",
+        "entriesConfirm_one": "{{count}}件の音声入力を削除",
+        "entriesConfirm_other": "{{count}}件の音声入力を削除",
+        "recordingsTitle_one": "{{count}}件の録音を削除しますか?",
+        "recordingsTitle_other": "{{count}}件の録音を削除しますか?",
+        "recordingsBody": "音声は完全に消去されます。文字起こしは履歴に残り、スター付きの録音は保持されます。",
+        "recordingsConfirm_one": "{{count}}件の録音を削除",
+        "recordingsConfirm_other": "{{count}}件の録音を削除",
+        "recordingsToo_one": "さらに{{count}}件の音声入力の音声も消去されます。テキストは残ります。",
+        "recordingsToo_other": "さらに{{count}}件の音声入力の音声も消去されます。テキストは残ります。",
+        "failed": "設定は変更されていません"
+      },
+      "deleteConfirm": {
+        "title": "この音声入力を削除しますか?",
+        "body": "テキストと音声は完全に消去されます。",
+        "bodyStarred": "スター付きの項目です。テキストと音声は完全に消去されます。"
       },
       "fixedWordTitle": "辞書によって置き換えられました。辞書ページで元に戻せます",
       "fixedNoteBefore": "点線の単語は辞書によって置き換えられました。元に戻すには次のページへ: ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "音声入力を検索",
       "noMatches": "「{{query}}」に一致する音声入力はありません",
       "recordingsDescription": "ディクテーションの録音が保存されるフォルダー",
-      "showRecordingsLabel": "録音を Finder で表示"
+      "openRecordingsLabel": "録音フォルダを開く"
     },
     "files": {
       "title": "ファイルの文字起こし",
@@ -968,7 +994,12 @@
       "chooseFiles": "ファイルを選択",
       "formats": "MP3、WAV、M4A、MP4 など",
       "recent": "最近のファイル",
-      "footnote": "ディクテーションは削除するまで保持されます。",
+      "footnote": "文字起こしは削除するまで保持されます。",
+      "copyKept": "ファイルを再度文字起こしできるように、暗号化した音声のコピーが保持されます。",
+      "copyNotKept": "「録音を保存」がオフのため、音声のコピーは保持されません。ファイルを再度文字起こしするには、元のファイルを選択してください。",
+      "deleteTitle": "この文字起こしを削除しますか?",
+      "deleteBody": "「{{name}}」の文字起こしと、Ghostwriter 内の音声のコピーは完全に消去されます。元のファイルは変更されません。",
+      "loadFailed": "ファイルを読み込めませんでした。",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%、残り 1 分未満",
       "percentLeft": "{{percent}}%、残り約 {{minutes}} 分",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "ログ",
         "description": "診断ファイル",
-        "showLabel": "Finder でログを表示"
+        "openLabel": "ログフォルダを開く"
       },
       "logLevel": {
         "title": "ログレベル",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "確実な貼り付け(Beta)",
-        "description": "テキストが届いたことを確認してから次へ進みます"
+        "description": "テキストが読み取られ次第、一定の待ち時間なしでクリップボードを復元します"
       },
       "recordingBuffer": {
         "title": "追加録音バッファ",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "アプリのデータフォルダ",
         "description": "モデル、履歴、設定",
-        "showLabel": "Finder でアプリのデータフォルダを表示"
+        "openLabel": "アプリのデータフォルダを開く"
       },
       "versionHistory": {
         "title": "バージョン履歴",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "テキスト入力",
-      "timingTitle": "貼り付けのタイミング"
+      "timingTitle": "貼り付けのタイミング",
+      "keptNowhere": "現在の設定では、音声入力したテキストはどこにも保存されません。保存するには、上のクリップボードへのコピー、または履歴の「音声入力の保存」をオンにしてください。"
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "削除",
     "close": "閉じる",
     "showInFinder": "Finder で表示",
+    "openFolder": "フォルダを開く",
+    "showInFileExplorer": "エクスプローラーで表示",
+    "showInFolder": "フォルダで表示",
+    "showNamedInFinder": "{{name}}を Finder で表示",
+    "showNamedInFileExplorer": "{{name}}をエクスプローラーで表示",
+    "showNamedInFolder": "{{name}}をフォルダで表示",
+    "openFolderError": "フォルダを開けませんでした",
+    "showFileError": "ファイルを表示できませんでした",
+    "settingValue": "{{setting}}、{{value}}",
+    "moreInformation": "詳細情報",
+    "moreInformationAbout": "{{name}}の詳細情報",
     "copy": "コピー",
     "clear": "クリア",
-    "noOptionsFound": "オプションが見つかりません"
+    "noOptionsFound": "オプションが見つかりません",
+    "tryAgain": "もう一度試す"
   },
   "errors": {
     "loadDirectory": "ディレクトリの読み込みエラー: {{error}}",
+    "settingNotSaved": "設定は保存されませんでした。",
     "micPermissionDeniedTitle": "マイクへのアクセスが拒否されました",
     "micPermissionDenied": {
       "generic": "マイクへのアクセスがオペレーティングシステムによって拒否されました。システム設定でマイクの権限を許可してください。",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "アクティブなアプリにテキストを貼り付けられませんでした。",
     "pasteBlockedElevatedTitle": "管理者アプリに貼り付けできません",
     "pasteBlockedElevated": "アクティブなアプリケーションが管理者として実行されているため、Ghostwriter は貼り付けできません。ディクテーションは履歴からコピーできます。",
+    "pasteBlockedElevatedNotSaved": "アクティブなアプリケーションが管理者として実行されているため、貼り付けたテキストは受け付けられません。",
+    "textNotSentTitle": "テキスト入力済み・未送信",
+    "textNotSent": "テキストは入力されましたが、送信キーは押されませんでした。",
+    "clipboardCopyFailedTitle": "コピーに失敗しました",
+    "clipboardCopyFailed": "テキストをクリップボードにコピーできませんでした。入力済みのテキストは、貼り付け直す必要はありません。",
+    "lastDictationUnavailableTitle": "最新の音声入力は利用不可",
+    "lastDictationUnavailable": "何も貼り付けもコピーもされませんでした。最新の音声入力に保存されたテキストがないか、「音声入力の保存」がオフです。",
+    "lastDictationPendingTitle": "音声入力を保存中",
+    "lastDictationPending": "何も貼り付けもコピーもされませんでした。最新の音声入力はまだ保存が完了していません。",
+    "textDiscardedTitle": "テキストは未保持",
+    "textDiscarded": "テキストは入力もコピーもされず、履歴にも保存されませんでした。",
     "postProcessFailedTitle": "校正 なしで貼り付けました",
     "postProcessFailed": "校正 が時間内に終わらないか失敗したため、文字起こしをそのまま貼り付けました。",
     "filePostProcessFailedTitle": "校正 なしで文字起こししました",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "マイクの音量が小さすぎます",
     "micClippingTitle": "マイクの音が歪んでいます",
     "fileTranscriptionFailedTitle": "ファイルの文字起こしに失敗しました",
+    "fileAudioNotKept": "このファイルの音声のコピーは保持されていません。元のファイルをもう一度選択してください。",
     "transcriptionFailedTitle": "文字起こしに失敗しました",
     "cleanupSkippedPercent": "校正 をスキップ: {{percent}}% 取得済み"
   },

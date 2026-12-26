@@ -28,9 +28,11 @@ import type {
   CleanupRunsOn,
   CleanupPower,
   CleanupFallback,
+  CleanupReport,
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
+import i18n from "@/i18n";
 
 interface SettingsStore {
   settings: Settings | null;
@@ -50,7 +52,7 @@ interface SettingsStore {
   updateSetting: <K extends keyof Settings>(
     key: K,
     value: Settings[K],
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   resetSetting: (key: keyof Settings) => Promise<void>;
   refreshSettings: () => Promise<void>;
   refreshAudioDevices: () => Promise<void>;
@@ -80,6 +82,56 @@ const DEFAULT_AUDIO_DEVICE: AudioDevice = {
   name: "Default",
   is_default: true,
 };
+
+/** A failure whose updater has already raised its own notice. */
+class ReportedError extends Error {}
+
+// The backend saves these before it cleans up, so an error says nothing about
+// which value it kept.
+const RETENTION_KEYS: ReadonlySet<keyof Settings> = new Set<keyof Settings>([
+  "history_retention",
+  "recording_retention",
+]);
+
+/** The writes of one setting, so a late answer can't undo a newer one. */
+interface KeyRequests {
+  newest: number;
+  pending: number;
+  newestFailed: boolean;
+  /** The last value the backend accepted, and the request that set it. */
+  accepted: unknown;
+  acceptedSeq: number;
+}
+
+const keyRequests = new Map<keyof Settings, KeyRequests>();
+
+/** The data of a command's answer; throws when the answer is an error. */
+function resultData(result: unknown): unknown {
+  if (typeof result !== "object" || result === null) return result;
+  const answer = result as {
+    status?: unknown;
+    error?: unknown;
+    data?: unknown;
+  };
+  if (answer.status === "error") throw new Error(String(answer.error));
+  return answer.data;
+}
+
+const notifyCleanupIncomplete = () =>
+  notify({ title: i18n.t("settings.history.cleanupIncomplete") });
+
+/** The value the backend holds for a setting, or null when it can't be read. */
+async function readBackendValue(
+  key: keyof Settings,
+): Promise<{ value: unknown } | null> {
+  try {
+    const result = await commands.getAppSettings();
+    return result.status === "ok" ? { value: result.data[key] } : null;
+  } catch (error) {
+    console.error("Failed to re-read settings:", error);
+    return null;
+  }
+}
 
 const settingUpdaters: {
   [K in keyof Settings]?: (value: Settings[K]) => Promise<unknown>;
@@ -114,14 +166,8 @@ const settingUpdaters: {
         ? "default"
         : (value as string),
     ),
-  selected_channel: async (value) => {
-    const result = await commands.setSelectedChannel(
-      (value as number | null | undefined) ?? null,
-    );
-    if (result.status === "error") {
-      throw new Error(result.error);
-    }
-  },
+  selected_channel: (value) =>
+    commands.setSelectedChannel((value as number | null | undefined) ?? null),
   clamshell_microphone: (value) =>
     commands.setClamshellMicrophone(
       (value as string) === "Default" ? "default" : (value as string),
@@ -142,49 +188,22 @@ const settingUpdaters: {
     commands.changeSelectedLanguageSetting(value as string),
   overlay_position: (value) =>
     commands.changeOverlayPositionSetting(value as string),
-  cleanup_runs_on: async (value) => {
-    const result = await commands.changeCleanupRunsOnSetting(
-      value as CleanupRunsOn,
-    );
-    if (result.status === "error") throw new Error(result.error);
-  },
-  cleanup_power: async (value) => {
-    const result = await commands.changeCleanupPowerSetting(
-      value as CleanupPower,
-    );
-    if (result.status === "error") throw new Error(result.error);
-  },
-  cleanup_time_limit_secs: async (value) => {
-    const result = await commands.changeCleanupTimeLimitSetting(
-      value as number,
-    );
-    if (result.status === "error") throw new Error(result.error);
-  },
-  cleanup_dynamic_wait: async (value) => {
-    const result = await commands.changeCleanupDynamicWaitSetting(
-      value as boolean,
-    );
-    if (result.status === "error") throw new Error(result.error);
-  },
-  cleanup_fallback: async (value) => {
-    const result = await commands.changeCleanupFallbackSetting(
-      value as CleanupFallback,
-    );
-    if (result.status === "error") throw new Error(result.error);
-  },
+  cleanup_runs_on: (value) =>
+    commands.changeCleanupRunsOnSetting(value as CleanupRunsOn),
+  cleanup_power: (value) =>
+    commands.changeCleanupPowerSetting(value as CleanupPower),
+  cleanup_time_limit_secs: (value) =>
+    commands.changeCleanupTimeLimitSetting(value as number),
+  cleanup_dynamic_wait: (value) =>
+    commands.changeCleanupDynamicWaitSetting(value as boolean),
+  cleanup_fallback: (value) =>
+    commands.changeCleanupFallbackSetting(value as CleanupFallback),
   model_unload_timeout: (value) =>
     commands.setModelUnloadTimeout(value as ModelUnloadTimeout),
   debug_mode: (value) => commands.changeDebugModeSetting(value as boolean),
-  // The backend refuses a change that would make two entries conflict; the
-  // throw rolls the list back to what it was.
-  custom_words: async (value) => {
-    const result = await commands.updateCustomWords(value as string[]);
-    if (result.status === "error") throw new Error(result.error);
-  },
-  word_aliases: async (value) => {
-    const result = await commands.updateWordAliases(value as WordAlias[]);
-    if (result.status === "error") throw new Error(result.error);
-  },
+  // The backend refuses a change that would make two entries conflict.
+  custom_words: (value) => commands.updateCustomWords(value as string[]),
+  word_aliases: (value) => commands.updateWordAliases(value as WordAlias[]),
   dictionary_folders: (value) =>
     commands.updateDictionaryFolders(value as DictionaryFolder[]),
   dictionary_meta: (value) =>
@@ -247,7 +266,7 @@ const settingUpdaters: {
       // Rejected changes (e.g. mid-recording) roll the toggle back via the
       // throw below; the notice tells the user why.
       notify({ title: result.error });
-      throw new Error(result.error);
+      throw new ReportedError(result.error);
     }
   },
   overlay_style: (value) => commands.changeOverlayStyleSetting(value as string),
@@ -285,7 +304,7 @@ const settingUpdaters: {
       // Rejected switches (e.g. mid-recording) roll the dropdown back via the
       // throw below; the notice tells the user why.
       notify({ title: result.error });
-      throw new Error(result.error);
+      throw new ReportedError(result.error);
     }
   },
   filler_word_removal_enabled: (value) =>
@@ -439,35 +458,90 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Update a specific setting
+    // Update a specific setting. Resolves to true when it was saved.
     updateSetting: async <K extends keyof Settings>(
       key: K,
       value: Settings[K],
     ) => {
       const { settings, setUpdating } = get();
       const updateKey = String(key);
-      const originalValue = settings?.[key];
+      let requests = keyRequests.get(key);
+      if (!requests) {
+        requests = {
+          newest: 0,
+          pending: 0,
+          newestFailed: false,
+          accepted: undefined,
+          acceptedSeq: 0,
+        };
+        keyRequests.set(key, requests);
+      }
+      // With nothing in flight, what's shown is what the backend holds.
+      if (requests.pending === 0) requests.accepted = settings?.[key];
+      const seq = ++requests.newest;
+      requests.pending += 1;
+      requests.newestFailed = false;
+
+      const show = (next: unknown) =>
+        set((state) => ({
+          settings: state.settings ? { ...state.settings, [key]: next } : null,
+        }));
+      const accept = (accepted: unknown) => {
+        if (seq < requests.acceptedSeq) return;
+        requests.accepted = accepted;
+        requests.acceptedSeq = seq;
+        // A newer write failed first, so this is what the backend holds.
+        if (requests.newestFailed) show(accepted);
+      };
 
       setUpdating(updateKey, true);
 
       try {
-        set((state) => ({
-          settings: state.settings ? { ...state.settings, [key]: value } : null,
-        }));
+        show(value);
 
         const updater = settingUpdaters[key];
+        let data: unknown;
         if (updater) {
-          await updater(value);
+          data = resultData(await updater(value));
         } else if (key !== "bindings" && key !== "selected_model") {
           console.warn(`No handler for setting: ${String(key)}`);
         }
+        accept(value);
+        if (
+          RETENTION_KEYS.has(key) &&
+          ((data as CleanupReport | null | undefined)?.failed ?? 0) > 0
+        ) {
+          notifyCleanupIncomplete();
+        }
+        return true;
       } catch (error) {
         console.error(`Failed to update setting ${String(key)}:`, error);
-        if (settings) {
-          set({ settings: { ...settings, [key]: originalValue } });
+        const actual = RETENTION_KEYS.has(key)
+          ? await readBackendValue(key)
+          : null;
+        if (seq === requests.newest) {
+          if (actual) accept(actual.value);
+          requests.newestFailed = true;
+          show(requests.accepted);
         }
+        if (actual && actual.value === value) {
+          notifyCleanupIncomplete();
+          return true;
+        }
+        if (!(error instanceof ReportedError)) {
+          notify({
+            title: i18n.t("errors.settingNotSaved"),
+            // A cleanup error can name local files.
+            detail:
+              !RETENTION_KEYS.has(key) && error instanceof Error
+                ? error.message
+                : undefined,
+          });
+        }
+        return false;
       } finally {
-        setUpdating(updateKey, false);
+        requests.pending -= 1;
+        if (requests.pending === 0) setUpdating(updateKey, false);
       }
     },
 

@@ -14,11 +14,11 @@ use anyhow::{anyhow, bail, Result};
 use ring::aead::{Aad, LessSafeKey, Nonce, UnboundKey, CHACHA20_POLY1305, NONCE_LEN};
 use ring::rand::{SecureRandom, SystemRandom};
 use std::fs::{self, File, OpenOptions};
-use std::io::{Cursor, Write};
+use std::io::{self, Cursor, Write};
 use std::path::Path;
 use zeroize::Zeroizing;
 
-use crate::audio_toolkit::audio::{read_wav, wav_sample_count, write_wav};
+use crate::audio_toolkit::audio::{read_wav, write_wav};
 use crate::settings::HistoryRetention;
 
 /// Extension of an encrypted recording.
@@ -26,6 +26,8 @@ pub const ENCRYPTED_EXT: &str = "gwa";
 
 const KEY_LEN: usize = 32;
 const TAG_LEN: usize = 16;
+/// What `write_wav` puts before the samples.
+const WAV_HEADER_LEN: usize = 44;
 
 /// A recording a history entry points at: its file in the recordings folder
 /// and the hex key that opens it (`None` for a plain WAV). Both empty means the
@@ -119,7 +121,7 @@ fn decrypt(key: &[u8; KEY_LEN], sealed: &[u8]) -> Result<Zeroizing<Vec<u8>>> {
 
 /// 16 kHz mono 16-bit PCM WAV bytes, the format `save_wav_file` writes.
 fn encode_wav(samples: &[f32]) -> Result<Zeroizing<Vec<u8>>> {
-    let mut cursor = Cursor::new(Vec::with_capacity(44 + samples.len() * 2));
+    let mut cursor = Cursor::new(Vec::with_capacity(WAV_HEADER_LEN + samples.len() * 2));
     write_wav(&mut cursor, samples)?;
     Ok(Zeroizing::new(cursor.into_inner()))
 }
@@ -129,53 +131,115 @@ pub fn wav_samples(bytes: &[u8]) -> Result<Vec<f32>> {
     read_wav(Cursor::new(bytes))
 }
 
-/// Encrypts `samples` into `<stem>.gwa` in `dir` under a new key and checks it
-/// reads back. Written aside and renamed, so a crash never leaves a partial
-/// recording. Nothing but ciphertext reaches the disk.
-pub fn store_recording(dir: &Path, stem: &str, samples: &[f32]) -> Result<StoredAudio> {
-    let key = new_key()?;
-    let sealed = {
-        let wav = encode_wav(samples)?;
-        encrypt(&key, &wav)?
-    };
-    let file_name = format!("{stem}.{ENCRYPTED_EXT}");
-    let path = dir.join(&file_name);
-    let partial = dir.join(format!("{file_name}.partial"));
-    let written = (|| -> Result<()> {
-        let mut file = File::create(&partial)?;
-        file.write_all(&sealed)?;
-        file.sync_all()?;
-        drop(file);
-        fs::rename(&partial, &path)?;
-        Ok(())
-    })();
-    if let Err(e) = written {
-        let _ = fs::remove_file(&partial);
-        return Err(e);
-    }
+/// Start of the file name of an imported file's recording. The orphan sweep
+/// relies on it to tell an import's leftovers from other plain WAVs.
+pub const IMPORT_PREFIX: &str = "ghostwriter-file";
 
+/// Fresh ids tried before a save gives up on finding a free name.
+const NAME_ATTEMPTS: usize = 4;
+
+/// `<prefix>-<stamp>-<random hex>`. The clock alone can repeat.
+pub(crate) fn fresh_stem(prefix: &str, stamp_ms: i64) -> Result<String> {
+    let mut random = [0u8; 4];
+    SystemRandom::new()
+        .fill(&mut random)
+        .map_err(|_| anyhow!("The system random number generator failed"))?;
+    Ok(format!(
+        "{prefix}-{stamp_ms}-{:08x}",
+        u32::from_be_bytes(random)
+    ))
+}
+
+/// Creates `path` and fills it through `partial`, so a crash never leaves a
+/// partial recording. Both are claimed with `create_new`: an existing file is
+/// reported as `AlreadyExists` and left alone.
+fn publish(
+    path: &Path,
+    partial: &Path,
+    write: impl FnOnce(&mut File) -> io::Result<()>,
+) -> io::Result<()> {
+    let claim = |target: &Path| OpenOptions::new().write(true).create_new(true).open(target);
+    drop(claim(path)?);
+    let mut file = match claim(partial) {
+        Ok(file) => file,
+        Err(e) => {
+            let _ = fs::remove_file(path);
+            return Err(e);
+        }
+    };
+    let written = write(&mut file).and_then(|()| file.sync_all());
+    drop(file);
+    // Only the empty reservation made above is replaced.
+    let published = written.and_then(|()| fs::rename(partial, path));
+    if published.is_err() {
+        let _ = fs::remove_file(partial);
+        let _ = fs::remove_file(path);
+    }
+    published
+}
+
+/// Seals WAV `wav` into a new `<stem>.gwa` in `dir` and checks it reads back.
+pub(crate) fn store_named(
+    dir: &Path,
+    wav: &[u8],
+    mut next_stem: impl FnMut() -> Result<String>,
+) -> Result<StoredAudio> {
+    let key = new_key()?;
+    let sealed = encrypt(&key, wav)?;
+    let mut free = None;
+    for _ in 0..NAME_ATTEMPTS {
+        let file_name = format!("{}.{ENCRYPTED_EXT}", next_stem()?);
+        let path = dir.join(&file_name);
+        let partial = dir.join(format!("{file_name}.partial"));
+        match publish(&path, &partial, |file| file.write_all(&sealed)) {
+            Ok(()) => {
+                free = Some(file_name);
+                break;
+            }
+            Err(e) if e.kind() == io::ErrorKind::AlreadyExists => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    let file_name = free.ok_or_else(|| anyhow!("No free name for the recording"))?;
+
+    let path = dir.join(&file_name);
     let stored = StoredAudio {
         file_name,
         key: Some(key_to_hex(&key)),
     };
-    let verified = read_recording(&path, stored.key.as_deref())
-        .and_then(|wav| wav_sample_count(Cursor::new(&wav[..])))
-        .and_then(|count| {
-            if count == samples.len() {
-                Ok(())
-            } else {
-                bail!(
-                    "Recording sample count mismatch: expected {}, got {}",
-                    samples.len(),
-                    count
-                )
-            }
-        });
+    let verified = read_recording(&path, stored.key.as_deref()).and_then(|back| {
+        if back[..] == *wav {
+            Ok(())
+        } else {
+            bail!("The stored recording does not read back as written")
+        }
+    });
     if let Err(e) = verified {
         let _ = erase_file(&path);
         return Err(e);
     }
     Ok(stored)
+}
+
+/// Encrypts WAV bytes, unchanged, into a new recording named after `prefix`.
+/// Nothing but ciphertext reaches the disk.
+pub fn store_wav(dir: &Path, prefix: &str, wav: &[u8]) -> Result<StoredAudio> {
+    let stamp = chrono::Utc::now().timestamp_millis();
+    store_named(dir, wav, || fresh_stem(prefix, stamp))
+}
+
+/// [`store_wav`] for captured or decoded samples.
+pub fn store_recording(dir: &Path, prefix: &str, samples: &[f32]) -> Result<StoredAudio> {
+    store_wav(dir, prefix, &encode_wav(samples)?)
+}
+
+/// Length of an encrypted recording, from its size: the header inside cannot
+/// be read without the key.
+pub fn encrypted_length_ms(path: &Path) -> Option<i64> {
+    let overhead = (NONCE_LEN + TAG_LEN + WAV_HEADER_LEN) as u64;
+    let data = fs::metadata(path).ok()?.len().checked_sub(overhead)?;
+    let rate = u64::from(crate::audio_toolkit::constants::WHISPER_SAMPLE_RATE);
+    i64::try_from(data / 2 * 1000 / rate).ok()
 }
 
 /// The WAV bytes of the recording at `path`: decrypted with `key`, or read as
@@ -256,8 +320,9 @@ mod tests {
     #[test]
     fn a_stored_recording_reads_back_as_the_same_audio() {
         let dir = tempfile::tempdir().unwrap();
-        let stored = store_recording(dir.path(), "ghostwriter-1", &samples()).unwrap();
-        assert_eq!(stored.file_name, "ghostwriter-1.gwa");
+        let stored = store_recording(dir.path(), "ghostwriter", &samples()).unwrap();
+        assert!(stored.file_name.starts_with("ghostwriter-"));
+        assert!(stored.file_name.ends_with(".gwa"));
         let path = dir.path().join(&stored.file_name);
 
         let on_disk = fs::read(&path).unwrap();
@@ -300,5 +365,51 @@ mod tests {
         assert!(!keep_audio(Last5, Off), "recordings off");
         assert!(!keep_audio(Off, Forever), "history off");
         assert!(!keep_audio(Off, Off));
+    }
+
+    #[test]
+    fn an_existing_file_is_never_replaced() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("taken.gwa"), b"earlier").unwrap();
+        fs::write(dir.path().join("busy.gwa.partial"), b"half").unwrap();
+        let mut stems = ["taken", "busy", "free"].into_iter();
+        let stored = store_named(dir.path(), b"wav", || Ok(stems.next().unwrap().into())).unwrap();
+        assert_eq!(stored.file_name, "free.gwa");
+        assert_eq!(fs::read(dir.path().join("taken.gwa")).unwrap(), b"earlier");
+        assert_eq!(
+            fs::read(dir.path().join("busy.gwa.partial")).unwrap(),
+            b"half"
+        );
+        assert!(
+            !dir.path().join("busy.gwa").exists(),
+            "reservation released"
+        );
+
+        assert!(store_named(dir.path(), b"wav", || Ok("taken".into())).is_err());
+        assert_eq!(fs::read(dir.path().join("taken.gwa")).unwrap(), b"earlier");
+    }
+
+    #[test]
+    fn a_failed_write_leaves_nothing_behind() {
+        let dir = tempfile::tempdir().unwrap();
+        let failed = publish(
+            &dir.path().join("a.gwa"),
+            &dir.path().join("a.gwa.partial"),
+            |file| {
+                file.write_all(b"part")?;
+                Err(io::Error::other("disk full"))
+            },
+        );
+        assert!(failed.is_err());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 0);
+        assert!(store_recording(&dir.path().join("missing"), "g", &samples()).is_err());
+    }
+
+    #[test]
+    fn an_encrypted_length_comes_from_the_file_size() {
+        let dir = tempfile::tempdir().unwrap();
+        let stored = store_recording(dir.path(), "g", &samples()).unwrap();
+        let path = dir.path().join(stored.file_name);
+        assert_eq!(encrypted_length_ms(&path), Some(100));
     }
 }

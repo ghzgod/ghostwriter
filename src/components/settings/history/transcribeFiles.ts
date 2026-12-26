@@ -1,6 +1,6 @@
 import { open } from "@tauri-apps/plugin-dialog";
 import { create } from "zustand";
-import { notify } from "@/stores/noticeStore";
+import { notify, useNoticeStore } from "@/stores/noticeStore";
 import i18n from "@/i18n";
 import { commands } from "@/bindings";
 
@@ -55,23 +55,34 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
   }));
   let added = 0;
   for (const [index, path] of paths.entries()) {
-    // Its audio is read in full before it appears in History.
-    const result = await commands.transcribeFile(path).finally(() => {
-      useFileReadsStore.setState((state) => ({
-        reads: state.reads.filter((read) => read.id !== reads[index].id),
-      }));
-    });
-    if (result.status === "ok") {
-      added += 1;
-    } else {
-      console.error(`Failed to transcribe ${path}:`, result.error);
-      // Keyed by file, so each bad file keeps its own row.
+    // Keyed by file, so each bad file keeps its own row.
+    const key = `file:${path}`;
+    const { id, name } = reads[index];
+    // One file's failure never stops the rest.
+    try {
+      // Its audio is read in full before it appears in History.
+      const result = await commands.transcribeFile(path);
+      if (result.status === "ok") {
+        added += 1;
+        useNoticeStore.getState().clearLocal(key);
+      } else {
+        console.error(`Failed to transcribe ${path}:`, result.error);
+        notify({
+          title: i18n.t("settings.history.fileUnsupported", { name }),
+          key,
+        });
+      }
+    } catch (error) {
+      // The call itself failed, which says nothing about the file.
+      console.error(`Failed to transcribe ${path}:`, error);
       notify({
-        title: i18n.t("settings.history.fileUnsupported", {
-          name: fileName(path),
-        }),
-        key: `file:${path}`,
+        title: i18n.t("settings.history.fileNotAdded", { name }),
+        key,
       });
+    } finally {
+      useFileReadsStore.setState((state) => ({
+        reads: state.reads.filter((read) => read.id !== id),
+      }));
     }
   }
   return added;

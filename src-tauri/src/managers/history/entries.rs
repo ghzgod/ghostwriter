@@ -4,6 +4,8 @@ use super::model::{HistoryEntry, HistoryOutcome, PaginatedHistory};
 use super::words;
 use crate::language_detection::{LanguageDecision, LanguageSource};
 use anyhow::Result;
+use icu_normalizer::ComposingNormalizerBorrowed;
+use rusqlite::functions::FunctionFlags;
 use rusqlite::{params, Connection, OptionalExtension, Row};
 
 /// Columns read into an entry, in the order `from_row` expects them.
@@ -175,25 +177,34 @@ pub fn get(conn: &Connection, id: i64) -> Result<HistoryEntry> {
     Ok(conn.query_row(&sql, [id], from_row)?)
 }
 
-/// A LIKE pattern matching `query` anywhere in a column, with `%`, `_` and
-/// the escape character itself taken literally (the SQL uses `ESCAPE '\'`).
-fn like_pattern(query: &str) -> String {
-    let mut out = String::with_capacity(query.len() + 2);
-    out.push('%');
-    for c in query.chars() {
-        if matches!(c, '%' | '_' | '\\') {
-            out.push('\\');
-        }
-        out.push(c);
-    }
-    out.push('%');
-    out
+/// The one rule history search compares text by; the frontend implements the
+/// same one for live entries and highlighting. Both sides of a comparison go
+/// through: NFC, then Unicode lowercase (not locale-specific), then final sigma
+/// to sigma, then NFC. A match is a literal substring of the folded text, and
+/// the query is trimmed first.
+pub fn fold(text: &str) -> String {
+    let nfc = ComposingNormalizerBorrowed::new_nfc();
+    let lower = nfc
+        .normalize(text)
+        .to_lowercase()
+        .replace('\u{3c2}', "\u{3c3}");
+    nfc.normalize(&lower).into_owned()
+}
+
+/// Makes [`fold`] callable from SQL as `history_fold`; NULL stays NULL.
+fn register_fold(conn: &Connection) -> rusqlite::Result<()> {
+    conn.create_scalar_function(
+        "history_fold",
+        1,
+        FunctionFlags::SQLITE_UTF8 | FunctionFlags::SQLITE_DETERMINISTIC,
+        |ctx| Ok(ctx.get::<Option<String>>(0)?.map(|text| fold(&text))),
+    )
 }
 
 /// Newest-first page of dictations (`files == false`) or transcribed files.
 /// `limit` is clamped to 100; `None` reads everything after the cursor.
 /// A non-blank `query` keeps only entries whose heard text or Ghost Edit text
-/// contains it (SQLite's LIKE ignores case for ASCII letters only).
+/// contains it, as [`fold`] compares them.
 pub fn page(
     conn: &Connection,
     cursor: Option<i64>,
@@ -204,23 +215,21 @@ pub fn page(
     let cap = limit.map(|l| l.min(100));
     let take = cap.map_or(-1, |l| l as i64 + 1);
     let origin = if files { "IS NOT NULL" } else { "IS NULL" };
-    let pattern = query
-        .map(str::trim)
-        .filter(|q| !q.is_empty())
-        .map(like_pattern);
+    let needle = query.map(str::trim).filter(|q| !q.is_empty()).map(fold);
+    register_fold(conn)?;
     let sql = format!(
         "SELECT {} FROM transcription_history
              WHERE source_name {origin} AND id < ?1
                AND (?3 IS NULL
-                    OR transcription_text LIKE ?3 ESCAPE '\\'
-                    OR post_processed_text LIKE ?3 ESCAPE '\\')
+                    OR instr(history_fold(transcription_text), ?3) > 0
+                    OR instr(history_fold(post_processed_text), ?3) > 0)
              ORDER BY id DESC
              LIMIT ?2",
         select_list()
     );
     let mut stmt = conn.prepare(&sql)?;
     let mut entries = stmt
-        .query_map(params![cursor.unwrap_or(i64::MAX), take, pattern], from_row)?
+        .query_map(params![cursor.unwrap_or(i64::MAX), take, needle], from_row)?
         .collect::<std::result::Result<Vec<_>, _>>()?;
     let has_more = cap.is_some_and(|c| entries.len() > c);
     if has_more {
@@ -229,15 +238,18 @@ pub fn page(
     Ok(PaginatedHistory { entries, has_more })
 }
 
+#[cfg(test)]
 fn newest_where(conn: &Connection, condition: &str) -> Result<Option<HistoryEntry>> {
     let sql = format!(
-        "SELECT {} FROM transcription_history {condition} ORDER BY timestamp DESC LIMIT 1",
+        "SELECT {} FROM transcription_history {condition}
+             ORDER BY timestamp DESC, id DESC LIMIT 1",
         select_list()
     );
     Ok(conn.query_row(&sql, [], from_row).optional()?)
 }
 
 /// Latest dictation that has text. Files never count.
+#[cfg(test)]
 pub fn latest_completed(conn: &Connection) -> Result<Option<HistoryEntry>> {
     newest_where(
         conn,

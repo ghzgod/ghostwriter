@@ -153,8 +153,8 @@ const TrayPopover: FC = () => {
 
   const setAtLogin = useCallback(
     async (on: boolean) => {
-      await updateSetting("autostart_enabled", on);
-      await updateSetting("start_hidden", on);
+      if (await updateSetting("autostart_enabled", on))
+        await updateSetting("start_hidden", on);
     },
     [updateSetting],
   );

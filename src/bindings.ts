@@ -1027,6 +1027,9 @@ async changeCloseWindowActionSetting(action: CloseWindowAction) : Promise<Result
     else return { status: "error", error: e  as any };
 }
 },
+async getTrayAvailability() : Promise<TrayAvailability> {
+    return await TAURI_INVOKE("get_tray_availability");
+},
 async changeTranscribeAcceleratorSetting(accelerator: TranscribeAcceleratorSetting) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_transcribe_accelerator_setting", { accelerator }) };
@@ -1604,8 +1607,10 @@ async getFileTranscriptions(cursor: number | null, limit: number | null) : Promi
 },
 /**
  * How long dictations are kept. Applies at once to what is already saved.
+ * The setting is saved even when some files could not be erased; those are
+ * counted in `failed`.
  */
-async updateHistoryRetention(retention: HistoryRetention) : Promise<Result<null, string>> {
+async updateHistoryRetention(retention: HistoryRetention) : Promise<Result<CleanupReport, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_history_retention", { retention }) };
 } catch (e) {
@@ -1615,11 +1620,23 @@ async updateHistoryRetention(retention: HistoryRetention) : Promise<Result<null,
 },
 /**
  * How long the audio of dictations is kept. Applies at once to what is
- * already saved: older recordings are erased and their text stays.
+ * already saved: older recordings are erased and their text stays. Files that
+ * could not be erased are counted in `failed`.
  */
-async updateRecordingRetention(retention: HistoryRetention) : Promise<Result<null, string>> {
+async updateRecordingRetention(retention: HistoryRetention) : Promise<Result<CleanupReport, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("update_recording_retention", { retention }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * What choosing `retention` would remove now, without removing anything.
+ */
+async previewRetention(kind: RetentionKind, retention: HistoryRetention) : Promise<Result<RetentionImpact, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("preview_retention", { kind, retention }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2299,6 +2316,18 @@ export type CleanupPower =
  */
 "battery"
 /**
+ * What applying a retention setting removed.
+ */
+export type CleanupReport = { removed_entries: number; 
+/**
+ * Entries that kept their text and lost their audio.
+ */
+removed_recordings: number; 
+/**
+ * Recording files that could not be erased.
+ */
+failed: number }
+/**
  * Where the cleanup step is carried out.
  */
 export type CleanupRunsOn = 
@@ -2794,7 +2823,7 @@ at: number }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FilePostProcessFailed" | "CleanupEngineFailed" | "CleanupFailedNothingTyped" | "CleanupSkippedDownloading" | "MicTooQuiet" | "MicClipping"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FileAudioNotKept" | "FilePostProcessFailed" | "CleanupEngineFailed" | "CleanupFailedNothingTyped" | "CleanupSkippedDownloading" | "MicTooQuiet" | "MicClipping" | "TextNotSent" | "ClipboardCopyFailed" | "PasteBlockedElevatedNotSaved" | "LastDictationUnavailable" | "LastDictationPending" | "TextDiscarded"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Ghostwriter can't do its job.
@@ -3098,6 +3127,18 @@ export type RestartRemoval =
  */
 "thorough"
 /**
+ * What a retention setting would remove if applied now.
+ */
+export type RetentionImpact = { entries: number; 
+/**
+ * Entries that would keep their text and lose only their audio.
+ */
+recordings: number }
+/**
+ * Which retention setting a preview is about.
+ */
+export type RetentionKind = "history" | "recording"
+/**
  * A retired ONNX model found on disk.
  */
 export type RetiredModel = { replacement_repo: string; size_mb: number; name: string; id: string }
@@ -3337,7 +3378,31 @@ export type TranscriptionOutcome =
 /**
  * Transcribing or pasting failed.
  */
-"failed"
+"failed" | 
+/**
+ * Nothing was entered; the text was copied to the clipboard.
+ */
+"copied" | 
+/**
+ * Nothing was entered or copied; the text is in History only.
+ */
+"saved" | 
+/**
+ * The text went nowhere.
+ */
+"discarded"
+/**
+ * Whether there can be a tray icon at all, whatever the setting says.
+ */
+export type TrayAvailability = { 
+/**
+ * Ghostwriter was started with `--no-tray`.
+ */
+disabled_at_launch: boolean; 
+/**
+ * The system gave Ghostwriter a tray icon.
+ */
+created: boolean }
 /**
  * The helper program used to type text on Linux.
  */

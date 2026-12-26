@@ -39,6 +39,8 @@ const getFocusableElements = (container: HTMLElement) =>
   ).filter(
     (element) =>
       !element.hasAttribute("disabled") &&
+      // Tab never stops on these, so they can't be the loop's ends.
+      element.getAttribute("tabindex") !== "-1" &&
       element.getAttribute("aria-hidden") !== "true" &&
       isVisible(element),
   );
@@ -95,7 +97,8 @@ export const Dialog: React.FC<DialogProps> = ({
     if (!open) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && dismissible) {
+      // A layer above that used the key has already claimed it.
+      if (event.key === "Escape" && dismissible && !event.defaultPrevented) {
         event.preventDefault();
         onOpenChange(false);
         return;

@@ -7,10 +7,12 @@ use std::sync::Arc;
 
 use serde_json::{json, to_value};
 
-use super::import::{recording_name, remove_recording, source_label, store_recording};
+use super::import::{import_audio, job_samples, source_label};
 use super::queue::{Jobs, Lane, Running};
 use super::runner::crashed;
+use super::types::NO_STORED_AUDIO;
 use super::{TranscriptionJob, TranscriptionJobStatus};
+use crate::recordings::StoredAudio;
 
 fn running(entry_id: i64) -> Running {
     Running {
@@ -120,20 +122,67 @@ fn a_crash_message_names_the_panic() {
     );
 }
 
-#[test]
-fn recordings_are_written_aside_and_removed_quietly() {
-    let dir = std::env::temp_dir().join("gw_tx_jobs_contract");
-    std::fs::create_dir_all(&dir).unwrap();
-    let target = dir.join("clip.wav");
-    let _ = std::fs::remove_file(&target);
+/// A short invented clip to import, and the bytes it was written with.
+fn source_file(dir: &std::path::Path) -> (std::path::PathBuf, Vec<u8>) {
+    let path = dir.join("talk.wav");
+    let samples: Vec<f32> = (0..1600).map(|i| (i as f32 / 1600.0) - 0.5).collect();
+    crate::audio_toolkit::save_wav_file(&path, &samples).unwrap();
+    let bytes = std::fs::read(&path).unwrap();
+    (path, bytes)
+}
 
-    store_recording(&target, &[0.0, 0.25, -0.25]).unwrap();
-    assert!(target.exists());
-    assert!(!dir.join("clip.wav.partial").exists());
-    remove_recording(&target);
-    assert!(!target.exists());
-    remove_recording(&target);
-    let _ = std::fs::remove_dir(&dir);
+#[test]
+fn a_kept_import_is_only_ciphertext_on_disk() {
+    let from = tempfile::tempdir().unwrap();
+    let to = tempfile::tempdir().unwrap();
+    let (source, original) = source_file(from.path());
+
+    let audio = import_audio(&source, to.path(), true).unwrap();
+    assert!(audio.file_name.starts_with("ghostwriter-file-"));
+    assert!(audio.file_name.ends_with(".gwa"));
+    assert!(audio.key.is_some());
+    let written: Vec<_> = std::fs::read_dir(to.path())
+        .unwrap()
+        .map(|item| item.unwrap().path())
+        .collect();
+    assert_eq!(written, [to.path().join(&audio.file_name)]);
+    assert!(!std::fs::read(&written[0]).unwrap().starts_with(b"RIFF"));
+    assert_eq!(std::fs::read(&source).unwrap(), original);
+}
+
+#[test]
+fn an_import_without_recordings_writes_no_audio() {
+    let from = tempfile::tempdir().unwrap();
+    let to = tempfile::tempdir().unwrap();
+    let (source, original) = source_file(from.path());
+
+    let audio = import_audio(&source, to.path(), false).unwrap();
+    assert_eq!(audio, StoredAudio::none());
+    assert_eq!(std::fs::read_dir(to.path()).unwrap().count(), 0);
+    assert_eq!(std::fs::read(&source).unwrap(), original);
+
+    let garbage = from.path().join("notes.wav");
+    std::fs::write(&garbage, b"not audio").unwrap();
+    assert!(import_audio(&garbage, to.path(), false).is_err());
+}
+
+#[test]
+fn a_job_reads_the_source_only_while_it_is_known() {
+    let from = tempfile::tempdir().unwrap();
+    let (source, _) = source_file(from.path());
+    let unused = || panic!("there is no stored recording");
+
+    let samples = job_samples("", Some(&source), unused).unwrap();
+    assert_eq!(samples.len(), 1600);
+    // After a restart, or once the file is gone.
+    let after_restart = job_samples("", None, unused).unwrap_err();
+    assert_eq!(after_restart.to_string(), NO_STORED_AUDIO);
+    std::fs::remove_file(&source).unwrap();
+    let gone = job_samples("", Some(&source), unused).unwrap_err();
+    assert_eq!(gone.to_string(), NO_STORED_AUDIO);
+
+    let stored = job_samples("a.gwa", None, || Ok(vec![0.5])).unwrap();
+    assert_eq!(stored, [0.5]);
 }
 
 #[test]
@@ -143,6 +192,4 @@ fn import_names_come_from_the_file() {
         "talk.mp3"
     );
     assert_eq!(source_label(std::path::Path::new("/")), "/");
-    let name = recording_name();
-    assert!(name.starts_with("ghostwriter-file-") && name.ends_with(".wav"));
 }

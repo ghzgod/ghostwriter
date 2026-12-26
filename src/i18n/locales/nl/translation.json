@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Blijf draaien in de menubalk",
           "keepRunningTray": "Blijf draaien in het systeemvak",
+          "keepRunningDock": "Blijf draaien in het Dock",
+          "keepRunningMinimized": "Blijf geminimaliseerd draaien",
           "quit": "Ghostwriter afsluiten"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Typgereedschap",
-        "description": "De Linux-typetool die door de plakmethode Direct wordt gebruikt. Auto detecteert en gebruikt de beste beschikbare tool.",
+        "description": "De Linux-tool achter de methode Direct. Auto gebruikt de beste die is geïnstalleerd.",
         "options": {
           "auto": "Automatisch (Aanbevolen)"
         }
@@ -922,6 +924,8 @@
       "title": "Geschiedenis",
       "recordings": "Opnames",
       "loading": "Geschiedenis laden…",
+      "loadFailed": "Geschiedenis kon niet worden geladen.",
+      "cleanupIncomplete": "Instelling opgeslagen. Sommige opnames konden niet worden verwijderd.",
       "empty": "Nog geen dictaten.",
       "copyToClipboard": "Transcriptie naar klembord kopiëren",
       "copyError": "Transcriptie naar het klembord kopiëren mislukt.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Er was niets herkenbaars te horen",
       "mediaFiles": "Audio en video",
       "fileUnsupported": "Kon geen audio lezen uit {{name}}.",
+      "fileNotAdded": "{{name}} kon niet worden toegevoegd.",
       "transcribeFailed": "Transcriptie mislukt. Probeer het opnieuw.",
       "waiting": "Wacht op transcriptie",
       "transcribingPercent": "Transcriberen, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Opnamen bewaren",
         "description": "Opnamen worden versleuteld op schijf opgeslagen en definitief gewist als ze worden verwijderd. Uit wist ze (met een ster gemarkeerde blijven) en houdt audio alleen in het geheugen.",
-        "off": "Uit (audio wordt nooit opgeslagen)"
+        "off": "Uit (audio wordt nooit opgeslagen)",
+        "descriptionHistoryOff": "Dictaten bewaren staat uit, dus nieuwe dictaten slaan geen audio op."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "{{count}} dictaat verwijderen?",
+        "entriesTitle_other": "{{count}} dictaten verwijderen?",
+        "entriesBody": "De tekst en audio worden definitief gewist. Dictaten met een ster en getranscribeerde bestanden blijven bewaard.",
+        "entriesConfirm_one": "{{count}} dictaat verwijderen",
+        "entriesConfirm_other": "{{count}} dictaten verwijderen",
+        "recordingsTitle_one": "{{count}} opname verwijderen?",
+        "recordingsTitle_other": "{{count}} opnames verwijderen?",
+        "recordingsBody": "De audio wordt definitief gewist. Transcripties blijven in Geschiedenis en opnames met een ster blijven bewaard.",
+        "recordingsConfirm_one": "{{count}} opname verwijderen",
+        "recordingsConfirm_other": "{{count}} opnames verwijderen",
+        "recordingsToo_one": "Ook de audio van nog {{count}} dictaat wordt gewist. De tekst blijft bewaard.",
+        "recordingsToo_other": "Ook de audio van nog {{count}} dictaten wordt gewist. De tekst ervan blijft bewaard.",
+        "failed": "Instelling niet gewijzigd"
+      },
+      "deleteConfirm": {
+        "title": "Dit dictaat verwijderen?",
+        "body": "De tekst en audio ervan worden definitief gewist.",
+        "bodyStarred": "Dit dictaat heeft een ster. De tekst en audio ervan worden definitief gewist."
       },
       "fixedWordTitle": "Vervangen door het Woordenboek. Ongedaan maken kan op de pagina Woordenboek",
       "fixedNoteBefore": "Gestippelde woorden zijn vervangen door het Woordenboek. Ongedaan maken kan op de pagina ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Dictaten zoeken",
       "noMatches": "Geen dictaten komen overeen met “{{query}}”",
       "recordingsDescription": "De map waarin dicteeropnamen worden opgeslagen",
-      "showRecordingsLabel": "Opnames tonen in Finder"
+      "openRecordingsLabel": "Opnamemap openen"
     },
     "files": {
       "title": "Bestand naar tekst",
@@ -968,7 +994,12 @@
       "chooseFiles": "Bestanden kiezen",
       "formats": "MP3, WAV, M4A, MP4 en meer",
       "recent": "Recente bestanden",
-      "footnote": "Dictaten blijven bewaard tot verwijdering.",
+      "footnote": "Transcripties blijven bewaard tot verwijdering.",
+      "copyKept": "Er wordt een versleutelde kopie van de audio bewaard, zodat een bestand opnieuw kan worden getranscribeerd.",
+      "copyNotKept": "Opnamen bewaren staat uit, dus er wordt geen kopie van de audio bewaard. Kies het origineel om een bestand opnieuw te transcriberen.",
+      "deleteTitle": "Deze transcriptie verwijderen?",
+      "deleteBody": "De transcriptie van “{{name}}” en een eventuele audiokopie in Ghostwriter worden definitief gewist. Het oorspronkelijke bestand blijft ongemoeid.",
+      "loadFailed": "Bestanden konden niet worden geladen.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, nog minder dan een minuut",
       "percentLeft": "{{percent}}%, nog ongeveer {{minutes}} min",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Logboeken",
         "description": "Diagnostische bestanden",
-        "showLabel": "Logbestanden tonen in Finder"
+        "openLabel": "Logboekmap openen"
       },
       "logLevel": {
         "title": "Logboekniveau",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Betrouwbaar plakken (Beta)",
-        "description": "Controleert of de tekst is aangekomen voordat het verdergaat"
+        "description": "Herstelt het klembord zodra de tekst eruit is gelezen, zonder vaste vertraging"
       },
       "recordingBuffer": {
         "title": "Extra opnamebuffer",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Map met appgegevens",
         "description": "Modellen, geschiedenis en instellingen",
-        "showLabel": "Map met appgegevens tonen in Finder"
+        "openLabel": "Map met appgegevens openen"
       },
       "versionHistory": {
         "title": "Versiegeschiedenis",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Tekstinvoer",
-      "timingTitle": "Timing van Plakken"
+      "timingTitle": "Timing van Plakken",
+      "keptNowhere": "Met deze instellingen wordt gedicteerde tekst nergens bewaard. Zet om de tekst op te slaan de klembordkopie hierboven aan, of Dictaten bewaren in Geschiedenis."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Verwijderen",
     "close": "Sluiten",
     "showInFinder": "Toon in Finder",
+    "openFolder": "Map openen",
+    "showInFileExplorer": "Toon in Verkenner",
+    "showInFolder": "Toon in map",
+    "showNamedInFinder": "Toon {{name}} in Finder",
+    "showNamedInFileExplorer": "Toon {{name}} in Verkenner",
+    "showNamedInFolder": "Toon {{name}} in map",
+    "openFolderError": "Map kon niet worden geopend",
+    "showFileError": "Bestand kon niet worden getoond",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Meer informatie",
+    "moreInformationAbout": "Meer informatie over {{name}}",
     "copy": "Kopiëren",
     "clear": "Wissen",
-    "noOptionsFound": "Geen opties gevonden"
+    "noOptionsFound": "Geen opties gevonden",
+    "tryAgain": "Opnieuw proberen"
   },
   "errors": {
     "loadDirectory": "Fout bij laden van map: {{error}}",
+    "settingNotSaved": "Instelling niet opgeslagen.",
     "micPermissionDeniedTitle": "Microfoontoegang geweigerd",
     "micPermissionDenied": {
       "generic": "Toegang tot de microfoon is geweigerd door het besturingssysteem. Microfoontoestemming verlenen in de systeeminstellingen.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Tekst kon niet worden geplakt in de actieve applicatie.",
     "pasteBlockedElevatedTitle": "Kan niet plakken in admin-apps",
     "pasteBlockedElevated": "De actieve toepassing draait als beheerder, dus Ghostwriter kan er niet in plakken. Het dictaat kan uit Geschiedenis worden gekopieerd.",
+    "pasteBlockedElevatedNotSaved": "De actieve toepassing draait als beheerder en accepteert daarom geen geplakte tekst.",
+    "textNotSentTitle": "Tekst niet verzonden",
+    "textNotSent": "De tekst is ingevoerd, maar er is niet op de verzendtoets gedrukt.",
+    "clipboardCopyFailedTitle": "Kopiëren mislukt",
+    "clipboardCopyFailed": "De tekst kon niet naar het klembord worden gekopieerd. Al ingevoerde tekst hoeft niet opnieuw te worden geplakt.",
+    "lastDictationUnavailableTitle": "Laatste dictaat ontbreekt",
+    "lastDictationUnavailable": "Er is niets geplakt of gekopieerd. Het nieuwste dictaat heeft geen opgeslagen tekst, of Dictaten bewaren staat uit.",
+    "lastDictationPendingTitle": "Dictaat wordt nog opgeslagen",
+    "lastDictationPending": "Er is niets geplakt of gekopieerd. Het opslaan van het nieuwste dictaat is nog niet voltooid.",
+    "textDiscardedTitle": "Tekst niet bewaard",
+    "textDiscarded": "De tekst is niet ingevoerd, gekopieerd of in Geschiedenis opgeslagen.",
     "postProcessFailedTitle": "Geplakt zonder Nalezen",
     "postProcessFailed": "Nalezen was niet op tijd klaar of mislukte, dus het transcript is geplakt zoals het klonk.",
     "filePostProcessFailedTitle": "Getranscribeerd zonder Nalezen",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Microfoon te zacht",
     "micClippingTitle": "Microfoon vervormt",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
+    "fileAudioNotKept": "Er is geen audiokopie van dit bestand bewaard. Kies het oorspronkelijke bestand opnieuw.",
     "transcriptionFailedTitle": "Transcriptie mislukt",
     "cleanupSkippedPercent": "Nalezen overgeslagen, {{percent}}%"
   },

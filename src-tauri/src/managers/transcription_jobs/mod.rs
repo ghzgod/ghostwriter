@@ -2,6 +2,7 @@
 //! They run one at a time, piece by piece, giving way to dictation between
 //! pieces. Progress is kept in memory only.
 
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread;
@@ -26,6 +27,8 @@ pub use types::{TranscriptionJob, TranscriptionJobStatus};
 pub struct TranscriptionJobManager {
     wake: Condvar,
     jobs: Mutex<Jobs>,
+    /// Source files of imports stored without audio, for this run only.
+    sources: Mutex<HashMap<i64, PathBuf>>,
     app: AppHandle,
 }
 
@@ -35,6 +38,7 @@ impl TranscriptionJobManager {
         let manager = Arc::new(Self {
             wake: Condvar::new(),
             jobs: Mutex::default(),
+            sources: Mutex::default(),
             app: app.clone(),
         });
         let worker = manager.clone();
@@ -51,28 +55,39 @@ impl TranscriptionJobManager {
             .unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    /// Imports `path`: its audio is stored as a recording before an entry
-    /// for it is created, so an entry never exists without audio. The entry
-    /// is then queued behind any running job.
+    /// Imports `path`: an entry is created for it and queued behind any
+    /// running job. Its audio is stored encrypted when recordings are kept;
+    /// otherwise the job reads the file again when it runs.
     pub fn transcribe_file(&self, path: PathBuf) -> Result<HistoryEntry> {
-        let samples = import::read_samples(&path)?;
         let history = self.app.state::<Arc<HistoryManager>>();
-        let name = import::recording_name();
-        let target = history.get_audio_file_path(&name);
-        import::store_recording(&target, &samples)?;
-        drop(samples);
+        let keep = crate::settings::get_recording_retention(&self.app).saves_dictations();
+        let audio = import::import_audio(&path, history.recordings_dir(), keep)?;
 
         let label = import::source_label(&path);
-        let entry = match history.save_file_entry(name, label) {
+        let entry = match history.save_file_entry(audio.clone(), label) {
             Ok(entry) => entry,
             Err(err) => {
-                import::remove_recording(&target);
+                history.discard_recording(&audio.file_name);
                 return Err(err);
             }
         };
+        if audio.file_name.is_empty() {
+            self.sources().insert(entry.id, path);
+        }
         info!("Queued file transcription for history entry {}", entry.id);
         self.queue(entry.id, Lane::File);
         Ok(entry)
+    }
+
+    fn sources(&self) -> MutexGuard<'_, HashMap<i64, PathBuf>> {
+        self.sources
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Drops what is remembered about a deleted entry.
+    pub fn forget(&self, entry_id: i64) {
+        self.sources().remove(&entry_id);
     }
 
     /// Transcribes an existing entry again from its recording. Retries are

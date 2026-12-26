@@ -17,6 +17,8 @@ jobs:
   tests:
     name: tests (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
+    # Mac result, below, decides for the Macs.
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     strategy:
       fail-fast: false
       matrix:
@@ -201,3 +203,22 @@ jobs:
         if: runner.os == 'Windows'
         shell: pwsh
         run: ./scripts/git-bash-retry.ps1 scripts/check-binary-paths.sh --built src-tauri/target
+
+  # Fails the run if a test really failed on a Mac, and lets it pass if GitHub
+  # had no Mac to give; mac-retry.yml then runs the job again.
+  mac-result:
+    name: Mac result
+    needs: tests
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the Mac jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash scripts/ci/mac-jobs.sh fetch "$GITHUB_RUN_ID" "$RUNNER_TEMP/jobs.json"
+          bash scripts/ci/mac-jobs.sh check "$RUNNER_TEMP/jobs.json" macos-15 macos-26

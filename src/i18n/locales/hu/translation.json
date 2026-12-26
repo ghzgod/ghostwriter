@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Fusson tovább a menüsorban",
           "keepRunningTray": "Fusson tovább a rendszertálcán",
+          "keepRunningDock": "Fusson tovább a Dockban",
+          "keepRunningMinimized": "Fusson tovább minimalizálva",
           "quit": "Kilépés a Ghostwriterből"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Gépelőeszköz",
-        "description": "A közvetlen beillesztési módszer által használt Linux gépelőeszköz. Az Automatikus a legjobb elérhetőt észleli és használja.",
+        "description": "A Közvetlen módszer Linux-eszköze. Az Automatikus a legjobb telepítettet használja.",
         "options": {
           "auto": "Automatikus (ajánlott)"
         }
@@ -922,6 +924,8 @@
       "title": "Előzmények",
       "recordings": "Felvételek",
       "loading": "Előzmények betöltése…",
+      "loadFailed": "Az Előzményeket nem sikerült betölteni.",
+      "cleanupIncomplete": "Beállítás mentve. Néhány felvételt nem sikerült eltávolítani.",
       "empty": "Még nincs diktálás.",
       "copyToClipboard": "Átirat másolása a vágólapra",
       "copyError": "Az átirat vágólapra másolása sikertelen.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Semmi felismerhetőt nem lehetett hallani",
       "mediaFiles": "Hang és videó",
       "fileUnsupported": "Nem sikerült hangot beolvasni innen: {{name}}.",
+      "fileNotAdded": "Nem sikerült hozzáadni: {{name}}.",
       "transcribeFailed": "Az átírás sikertelen. Próbáld újra.",
       "waiting": "Várakozás az átírásra",
       "transcribingPercent": "Átírás, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Felvételek megtartása",
         "description": "A felvételek titkosítva vannak a lemezen, és eltávolításkor véglegesen törlődnek. Kikapcsolva törlődnek (a csillagozottak megmaradnak), és a hang csak a memóriában marad.",
-        "off": "Ki (a hang soha nem kerül mentésre)"
+        "off": "Ki (a hang soha nem kerül mentésre)",
+        "descriptionHistoryOff": "A „Diktálások megőrzése” ki van kapcsolva, így az új diktálásokhoz nem kerül mentésre hang."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "{{count}} diktálás törlése?",
+        "entriesTitle_other": "{{count}} diktálás törlése?",
+        "entriesBody": "A szöveg és a hang véglegesen törlődik. A csillagozott diktálások és az átírt fájlok megmaradnak.",
+        "entriesConfirm_one": "{{count}} diktálás törlése",
+        "entriesConfirm_other": "{{count}} diktálás törlése",
+        "recordingsTitle_one": "{{count}} felvétel törlése?",
+        "recordingsTitle_other": "{{count}} felvétel törlése?",
+        "recordingsBody": "A hang véglegesen törlődik. Az átiratok az Előzményekben maradnak, a csillagozott felvételek pedig megmaradnak.",
+        "recordingsConfirm_one": "{{count}} felvétel törlése",
+        "recordingsConfirm_other": "{{count}} felvétel törlése",
+        "recordingsToo_one": "További {{count}} diktálás hangja is törlődik. A szövege megmarad.",
+        "recordingsToo_other": "További {{count}} diktálás hangja is törlődik. A szövegük megmarad.",
+        "failed": "A beállítás nem változott"
+      },
+      "deleteConfirm": {
+        "title": "Törli ezt a diktálást?",
+        "body": "A szövege és a hangja véglegesen törlődik.",
+        "bodyStarred": "Csillaggal van jelölve. A szövege és a hangja véglegesen törlődik."
       },
       "fixedWordTitle": "A Szótár cserélte. Visszavonás a Szótár oldalon",
       "fixedNoteBefore": "A pontozott szavakat a Szótár cserélte. Visszavonás a következő helyen: ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Diktálások keresése",
       "noMatches": "Nincs „{{query}}” kifejezésre illő diktálás",
       "recordingsDescription": "A mappa, ahová a diktálási felvételek mentésre kerülnek",
-      "showRecordingsLabel": "Felvételek megjelenítése a Finderben"
+      "openRecordingsLabel": "Felvételek mappájának megnyitása"
     },
     "files": {
       "title": "Fájlok átírása",
@@ -968,7 +994,12 @@
       "chooseFiles": "Fájlok kiválasztása",
       "formats": "MP3, WAV, M4A, MP4 és más formátumok",
       "recent": "Legutóbbi fájlok",
-      "footnote": "A diktálások törlésig megmaradnak.",
+      "footnote": "Az átiratok törlésig megmaradnak.",
+      "copyKept": "Titkosított hangmásolat marad meg, így a fájl újra átírható.",
+      "copyNotKept": "A „Felvételek megtartása” ki van kapcsolva, így nem marad hangmásolat. Egy fájl újbóli átírásához az eredetit kell kiválasztani.",
+      "deleteTitle": "Törli ezt az átiratot?",
+      "deleteBody": "A(z) „{{name}}” átirata és a Ghostwriterben lévő esetleges hangmásolat véglegesen törlődik. Az eredeti fájl változatlan marad.",
+      "loadFailed": "A fájlokat nem sikerült betölteni.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, kevesebb mint egy perc van hátra",
       "percentLeft": "{{percent}}%, körülbelül {{minutes}} perc van hátra",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Naplók",
         "description": "Diagnosztikai fájlok",
-        "showLabel": "Naplók megjelenítése a Finderben"
+        "openLabel": "Naplómappa megnyitása"
       },
       "logLevel": {
         "title": "Naplózási szint",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Megbízható beillesztés (béta)",
-        "description": "Ellenőrzi, hogy megérkezett-e a szöveg, mielőtt továbblép"
+        "description": "Visszaállítja a vágólapot, amint a szöveg kiolvasása megtörtént róla, beállított késleltetés nélkül"
       },
       "recordingBuffer": {
         "title": "Extra felvételi puffer",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Az alkalmazás adatmappája",
         "description": "Modellek, előzmények és beállítások",
-        "showLabel": "Alkalmazásadatok mappájának megjelenítése a Finderben"
+        "openLabel": "Az alkalmazás adatmappájának megnyitása"
       },
       "versionHistory": {
         "title": "Verziótörténet",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Szövegbevitel",
-      "timingTitle": "Beillesztés Időzítése"
+      "timingTitle": "Beillesztés Időzítése",
+      "keptNowhere": "Ezekkel a beállításokkal a diktált szöveg sehol sem marad meg. A mentéséhez bekapcsolható fent a „Másolat megtartása a vágólapon” vagy az Előzményekben a „Diktálások megőrzése”."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Törlés",
     "close": "Bezárás",
     "showInFinder": "Megjelenítés a Finderben",
+    "openFolder": "Mappa megnyitása",
+    "showInFileExplorer": "Megjelenítés a Fájlkezelőben",
+    "showInFolder": "Megjelenítés a mappában",
+    "showNamedInFinder": "{{name}} megjelenítése a Finderben",
+    "showNamedInFileExplorer": "{{name}} megjelenítése a Fájlkezelőben",
+    "showNamedInFolder": "{{name}} megjelenítése a mappában",
+    "openFolderError": "A mappát nem sikerült megnyitni",
+    "showFileError": "A fájlt nem sikerült megjeleníteni",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "További információ",
+    "moreInformationAbout": "További információ: {{name}}",
     "copy": "Másolás",
     "clear": "Törlés",
-    "noOptionsFound": "Nem található lehetőség"
+    "noOptionsFound": "Nem található lehetőség",
+    "tryAgain": "Újra"
   },
   "errors": {
     "loadDirectory": "Hiba a mappa betöltésekor: {{error}}",
+    "settingNotSaved": "A beállítás nincs mentve.",
     "micPermissionDeniedTitle": "A mikrofonhozzáférés megtagadva",
     "micPermissionDenied": {
       "generic": "A mikrofonhozzáférést az operációs rendszer megtagadta. A mikrofonengedélyt a rendszerbeállításokban kell megadni.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "A szöveget nem sikerült beilleszteni az aktív alkalmazásba.",
     "pasteBlockedElevatedTitle": "Rendszergazdai alkalmazásba nem lehet beilleszteni",
     "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Ghostwriter nem tud beilleszteni. A diktálás az Előzményekből másolható.",
+    "pasteBlockedElevatedNotSaved": "Az aktív alkalmazás rendszergazdaként fut, ezért nem fogad beillesztett szöveget.",
+    "textNotSentTitle": "Beírva, de nincs elküldve",
+    "textNotSent": "A szöveg be lett írva, de a küldőbillentyű lenyomása nem történt meg.",
+    "clipboardCopyFailedTitle": "A másolás sikertelen",
+    "clipboardCopyFailed": "A szöveget nem sikerült a vágólapra másolni. A már beírt szöveget nem kell újra beilleszteni.",
+    "lastDictationUnavailableTitle": "Nincs utolsó diktálás",
+    "lastDictationUnavailable": "Semmi nem lett beillesztve vagy másolva. A legutóbbi diktálásnak nincs mentett szövege, vagy a „Diktálások megőrzése” ki van kapcsolva.",
+    "lastDictationPendingTitle": "A diktálás mentése tart",
+    "lastDictationPending": "Semmi nem lett beillesztve vagy másolva. A legutóbbi diktálás mentése még nem fejeződött be.",
+    "textDiscardedTitle": "A szöveg nem maradt meg",
+    "textDiscarded": "A szöveg nem lett beírva, másolva vagy az Előzményekbe mentve.",
     "postProcessFailedTitle": "Beillesztve Lektorálás nélkül",
     "postProcessFailed": "A Lektorálás nem készült el időred vagy hibázott, ezért az átirat úgy lett beillesztve, ahogy elhangzott.",
     "filePostProcessFailedTitle": "Átírva Lektorálás nélkül",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "A mikrofon túl halk",
     "micClippingTitle": "A mikrofon torzít",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
+    "fileAudioNotKept": "Ebből a fájlból nem maradt hangmásolat. Az eredeti fájlt újra ki kell választani.",
     "transcriptionFailedTitle": "Az átírás sikertelen",
     "cleanupSkippedPercent": "Lektorálás kihagyva: {{percent}}% letöltve"
   },

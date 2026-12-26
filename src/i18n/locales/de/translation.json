@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "In der Menüleiste weiterlaufen",
           "keepRunningTray": "In der Taskleiste weiterlaufen",
+          "keepRunningDock": "Im Dock weiterlaufen",
+          "keepRunningMinimized": "Minimiert weiterlaufen",
           "quit": "Ghostwriter beenden"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Eingabetool",
-        "description": "Das Linux-Eingabetool, das die Methode Direkt einfügen verwendet. Auto erkennt und verwendet das beste verfügbare Tool.",
+        "description": "Das Linux-Tool hinter der Methode „Direkt“. Auto verwendet das beste installierte.",
         "options": {
           "auto": "Auto (Empfohlen)"
         }
@@ -922,6 +924,8 @@
       "title": "Verlauf",
       "recordings": "Aufnahmen",
       "loading": "Verlauf wird geladen…",
+      "loadFailed": "Der Verlauf konnte nicht geladen werden.",
+      "cleanupIncomplete": "Einstellung gespeichert. Einige Aufnahmen konnten nicht entfernt werden.",
       "empty": "Noch keine Diktate.",
       "copyToClipboard": "Transkription in Zwischenablage kopieren",
       "copyError": "Transkription konnte nicht in die Zwischenablage kopiert werden.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Es wurde nichts Erkennbares gehört",
       "mediaFiles": "Audio und Video",
       "fileUnsupported": "Audio aus {{name}} konnte nicht gelesen werden.",
+      "fileNotAdded": "{{name}} konnte nicht hinzugefügt werden.",
       "transcribeFailed": "Transkription fehlgeschlagen. Bitte versuche es erneut.",
       "waiting": "Wartet auf Transkription",
       "transcribingPercent": "Transkribiere, {{percent}} %",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Aufnahmen behalten",
         "description": "Aufnahmen werden verschlüsselt auf dem Datenträger gespeichert und beim Entfernen endgültig gelöscht. „Aus“ löscht sie (markierte bleiben) und hält Audio nur im Arbeitsspeicher.",
-        "off": "Aus (Audio wird nie gespeichert)"
+        "off": "Aus (Audio wird nie gespeichert)",
+        "descriptionHistoryOff": "„Diktate behalten“ ist ausgeschaltet, daher speichern neue Diktate kein Audio."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "{{count}} Diktat löschen?",
+        "entriesTitle_other": "{{count}} Diktate löschen?",
+        "entriesBody": "Text und Audio werden endgültig gelöscht. Markierte Diktate und transkribierte Dateien bleiben erhalten.",
+        "entriesConfirm_one": "{{count}} Diktat löschen",
+        "entriesConfirm_other": "{{count}} Diktate löschen",
+        "recordingsTitle_one": "{{count}} Aufnahme löschen?",
+        "recordingsTitle_other": "{{count}} Aufnahmen löschen?",
+        "recordingsBody": "Das Audio wird endgültig gelöscht. Transkripte bleiben im Verlauf, und markierte Aufnahmen bleiben erhalten.",
+        "recordingsConfirm_one": "{{count}} Aufnahme löschen",
+        "recordingsConfirm_other": "{{count}} Aufnahmen löschen",
+        "recordingsToo_one": "Auch das Audio von {{count}} weiterem Diktat wird gelöscht. Der Text bleibt erhalten.",
+        "recordingsToo_other": "Auch das Audio von {{count}} weiteren Diktaten wird gelöscht. Deren Text bleibt erhalten.",
+        "failed": "Einstellung nicht geändert"
+      },
+      "deleteConfirm": {
+        "title": "Dieses Diktat löschen?",
+        "body": "Text und Audio dieses Diktats werden endgültig gelöscht.",
+        "bodyStarred": "Das Diktat ist mit Stern markiert. Text und Audio werden endgültig gelöscht."
       },
       "fixedWordTitle": "Durch das Wörterbuch ersetzt. Auf der Seite Wörterbuch rückgängig machen",
       "fixedNoteBefore": "Gepunktete Wörter wurden durch das Wörterbuch ersetzt. Rückgängig machen unter ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Diktate durchsuchen",
       "noMatches": "Keine Diktate passen zu „{{query}}“",
       "recordingsDescription": "Der Ordner, in dem die Aufnahmen der Diktate gespeichert werden",
-      "showRecordingsLabel": "Aufnahmen im Finder zeigen"
+      "openRecordingsLabel": "Aufnahmeordner öffnen"
     },
     "files": {
       "title": "Dateien transkribieren",
@@ -968,7 +994,12 @@
       "chooseFiles": "Dateien wählen",
       "formats": "MP3, WAV, M4A, MP4 und mehr",
       "recent": "Letzte Dateien",
-      "footnote": "Diktate bleiben bis zum Löschen erhalten.",
+      "footnote": "Transkripte bleiben bis zum Löschen erhalten.",
+      "copyKept": "Eine verschlüsselte Audiokopie wird behalten, damit sich eine Datei erneut transkribieren lässt.",
+      "copyNotKept": "„Aufnahmen behalten“ ist ausgeschaltet, daher wird keine Audiokopie behalten. Um eine Datei erneut zu transkribieren, das Original auswählen.",
+      "deleteTitle": "Dieses Transkript löschen?",
+      "deleteBody": "Das Transkript von „{{name}}“ und eine etwaige Audiokopie in Ghostwriter werden endgültig gelöscht. Die Originaldatei bleibt unverändert.",
+      "loadFailed": "Die Dateien konnten nicht geladen werden.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}} %, noch weniger als eine Minute",
       "percentLeft": "{{percent}} %, noch etwa {{minutes}} Min.",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Protokolle",
         "description": "Diagnosedateien",
-        "showLabel": "Protokolle im Finder zeigen"
+        "openLabel": "Protokollordner öffnen"
       },
       "logLevel": {
         "title": "Log-Level",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Zuverlässiges Einfügen (Beta)",
-        "description": "Prüft, ob der Text angekommen ist, bevor es weitergeht"
+        "description": "Stellt die Zwischenablage wieder her, sobald der Text daraus gelesen wurde, ohne feste Verzögerung"
       },
       "recordingBuffer": {
         "title": "Zusätzlicher Aufnahmepuffer",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Ordner für App-Daten",
         "description": "Modelle, Verlauf und Einstellungen",
-        "showLabel": "App-Datenordner im Finder zeigen"
+        "openLabel": "Ordner für App-Daten öffnen"
       },
       "versionHistory": {
         "title": "Versionsverlauf",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Texteingabe",
-      "timingTitle": "Einfüge-Timing"
+      "timingTitle": "Einfüge-Timing",
+      "keptNowhere": "Diktierter Text wird mit diesen Einstellungen nirgends behalten. Zum Speichern oben die Kopie in der Zwischenablage oder im Verlauf „Diktate behalten“ aktivieren."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Löschen",
     "close": "Schließen",
     "showInFinder": "Im Finder zeigen",
+    "openFolder": "Ordner öffnen",
+    "showInFileExplorer": "Im Datei-Explorer zeigen",
+    "showInFolder": "Im Ordner zeigen",
+    "showNamedInFinder": "{{name}} im Finder zeigen",
+    "showNamedInFileExplorer": "{{name}} im Datei-Explorer zeigen",
+    "showNamedInFolder": "{{name}} im Ordner zeigen",
+    "openFolderError": "Ordner konnte nicht geöffnet werden",
+    "showFileError": "Datei konnte nicht angezeigt werden",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Weitere Informationen",
+    "moreInformationAbout": "Weitere Informationen zu {{name}}",
     "copy": "Kopieren",
     "clear": "Leeren",
-    "noOptionsFound": "Keine Optionen gefunden"
+    "noOptionsFound": "Keine Optionen gefunden",
+    "tryAgain": "Erneut versuchen"
   },
   "errors": {
     "loadDirectory": "Fehler beim Laden des Verzeichnisses: {{error}}",
+    "settingNotSaved": "Einstellung nicht gespeichert.",
     "micPermissionDeniedTitle": "Mikrofonzugriff verweigert",
     "micPermissionDenied": {
       "generic": "Der Mikrofonzugriff wurde vom Betriebssystem verweigert. Die Mikrofonberechtigung muss in den Systemeinstellungen erteilt werden.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Der Text konnte nicht in die aktive Anwendung eingefügt werden.",
     "pasteBlockedElevatedTitle": "Kein Einfügen in Admin-Apps",
     "pasteBlockedElevated": "Die aktive Anwendung läuft als Administrator, daher kann Ghostwriter dort nichts einfügen. Das Diktat lässt sich aus dem Verlauf kopieren.",
+    "pasteBlockedElevatedNotSaved": "Die aktive Anwendung läuft als Administrator und nimmt daher keinen eingefügten Text an.",
+    "textNotSentTitle": "Text nicht abgesendet",
+    "textNotSent": "Der Text wurde eingegeben, aber die Sendetaste wurde nicht gedrückt.",
+    "clipboardCopyFailedTitle": "Kopieren fehlgeschlagen",
+    "clipboardCopyFailed": "Der Text konnte nicht in die Zwischenablage kopiert werden. Bereits eingegebener Text muss nicht erneut eingefügt werden.",
+    "lastDictationUnavailableTitle": "Letztes Diktat nicht verfügbar",
+    "lastDictationUnavailable": "Nichts wurde eingefügt oder kopiert. Das neueste Diktat hat keinen gespeicherten Text, oder „Diktate behalten“ ist ausgeschaltet.",
+    "lastDictationPendingTitle": "Diktat wird noch gespeichert",
+    "lastDictationPending": "Nichts wurde eingefügt oder kopiert. Das neueste Diktat ist noch nicht fertig gespeichert.",
+    "textDiscardedTitle": "Text nicht behalten",
+    "textDiscarded": "Der Text wurde weder eingegeben noch kopiert oder im Verlauf gespeichert.",
     "postProcessFailedTitle": "Ohne Korrektur eingefügt",
     "postProcessFailed": "Korrektur wurde nicht rechtzeitig fertig oder ist fehlgeschlagen, daher wurde das Transkript unverändert eingefügt.",
     "filePostProcessFailedTitle": "Ohne Korrektur transkribiert",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Mikrofon zu leise",
     "micClippingTitle": "Mikrofon übersteuert",
     "fileTranscriptionFailedTitle": "Dateitranskription fehlgeschlagen",
+    "fileAudioNotKept": "Von dieser Datei wurde keine Audiokopie behalten. Bitte die Originaldatei erneut auswählen.",
     "transcriptionFailedTitle": "Transkription fehlgeschlagen",
     "cleanupSkippedPercent": "Korrektur übersprungen: {{percent}} %"
   },

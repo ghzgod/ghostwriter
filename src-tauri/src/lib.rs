@@ -19,6 +19,7 @@ mod hf_link;
 mod input;
 mod language_detection;
 mod languages;
+mod last_dictation;
 mod llm_client;
 #[cfg(target_os = "macos")]
 mod login_item;
@@ -32,7 +33,7 @@ mod overlay;
 mod overlay_edit;
 mod paste_tx;
 pub mod portable;
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", all(test, unix)))]
 mod primary_selection;
 mod recordings;
 mod secure_input;
@@ -154,6 +155,86 @@ pub(crate) fn show_main_window(app: &AppHandle) {
         "Main window not found. Webview labels: {:?}",
         webview_labels
     );
+}
+
+/// What closing the main window does.
+#[derive(Debug, PartialEq, Eq)]
+enum CloseEffect {
+    Quit,
+    /// Hide; the tray icon brings it back.
+    HideToTray,
+    /// Hide on macOS with the Dock icon left to bring it back.
+    Hide,
+    Minimize,
+}
+
+/// A window is never hidden where nothing could bring it back.
+fn close_effect(
+    macos: bool,
+    action: settings::CloseWindowAction,
+    show_tray_icon: bool,
+    tray: tray::TrayAvailability,
+) -> CloseEffect {
+    let has_tray = show_tray_icon && !tray.disabled_at_launch && tray.created;
+    if action == settings::CloseWindowAction::Quit {
+        CloseEffect::Quit
+    } else if has_tray {
+        CloseEffect::HideToTray
+    } else if macos {
+        CloseEffect::Hide
+    } else if tray.disabled_at_launch {
+        CloseEffect::Quit
+    } else {
+        CloseEffect::Minimize
+    }
+}
+
+#[cfg(test)]
+mod close_window_tests {
+    use super::{close_effect, CloseEffect};
+    use crate::settings::CloseWindowAction::{KeepRunning, Quit};
+    use crate::tray::TrayAvailability;
+
+    const TRAY: TrayAvailability = TrayAvailability {
+        disabled_at_launch: false,
+        created: true,
+    };
+    const NO_TRAY_FLAG: TrayAvailability = TrayAvailability {
+        disabled_at_launch: true,
+        created: true,
+    };
+    const FAILED: TrayAvailability = TrayAvailability {
+        disabled_at_launch: false,
+        created: false,
+    };
+
+    #[test]
+    fn quit_always_quits() {
+        for macos in [true, false] {
+            for tray in [TRAY, NO_TRAY_FLAG, FAILED] {
+                assert_eq!(close_effect(macos, Quit, true, tray), CloseEffect::Quit);
+            }
+        }
+    }
+
+    #[test]
+    fn macos_hides_and_keeps_the_dock_icon_without_a_tray() {
+        let close = |shown, tray| close_effect(true, KeepRunning, shown, tray);
+        assert_eq!(close(true, TRAY), CloseEffect::HideToTray);
+        assert_eq!(close(false, TRAY), CloseEffect::Hide);
+        assert_eq!(close(true, NO_TRAY_FLAG), CloseEffect::Hide);
+        assert_eq!(close(true, FAILED), CloseEffect::Hide);
+    }
+
+    #[test]
+    fn windows_and_linux_never_hide_without_a_tray() {
+        let close = |shown, tray| close_effect(false, KeepRunning, shown, tray);
+        assert_eq!(close(true, TRAY), CloseEffect::HideToTray);
+        assert_eq!(close(false, TRAY), CloseEffect::Minimize);
+        assert_eq!(close(true, FAILED), CloseEffect::Minimize);
+        assert_eq!(close(true, NO_TRAY_FLAG), CloseEffect::Quit);
+        assert_eq!(close(false, NO_TRAY_FLAG), CloseEffect::Quit);
+    }
 }
 
 /// Choose the macOS activation policy the process *launches* with.
@@ -280,16 +361,12 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     let initial_icon_path =
         tray::get_icon_path(initial_theme, tray::TrayIconState::Idle, false, false);
 
+    let initial_icon = app_handle
+        .path()
+        .resolve(initial_icon_path, tauri::path::BaseDirectory::Resource)
+        .and_then(Image::from_path);
+
     let mut tray_builder = TrayIconBuilder::with_id("ghostwriter")
-        .icon(
-            Image::from_path(
-                app_handle
-                    .path()
-                    .resolve(initial_icon_path, tauri::path::BaseDirectory::Resource)
-                    .unwrap(),
-            )
-            .unwrap(),
-        )
         .tooltip(tray::tray_tooltip())
         .icon_as_template(true);
 
@@ -332,95 +409,103 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         tray_builder = tray_builder.show_menu_on_left_click(true);
     }
 
-    let tray = tray_builder
-        .on_menu_event(|app, event| match event.id.as_ref() {
-            "settings" => {
-                show_main_window(app);
-            }
-            "secure_input_warning" => {
-                // Full explanation lives in the settings-window banner
-                show_main_window(app);
-            }
-            "notice" => {
-                show_main_window(app);
-            }
-            "install_update" => {
-                let settings = settings::get_settings(app);
-                if settings::update_checks_effectively_enabled(&settings) {
+    let tray = initial_icon.and_then(|icon| {
+        tray_builder
+            .icon(icon)
+            .on_menu_event(|app, event| match event.id.as_ref() {
+                "settings" => {
                     show_main_window(app);
-                    let _ = app.emit("install-update", ());
                 }
-            }
-            // The tray's item and the Mac app menu's both land here. The
-            // answer shows on About's Software Update row, so open it there.
-            "check_updates" => {
-                let settings = settings::get_settings(app);
-                if settings::update_checks_effectively_enabled(&settings) {
+                "secure_input_warning" => {
+                    // Full explanation lives in the settings-window banner
                     show_main_window(app);
-                    let _ = app.emit("navigate-section", "about");
-                    let _ = app.emit("check-for-updates", ());
                 }
-            }
-            "copy_last_transcript" => {
-                tray::copy_last_transcript(app);
-            }
-            "unload_model" => {
-                let transcription_manager = app.state::<Arc<TranscriptionManager>>();
-                if !transcription_manager.is_model_loaded() {
-                    log::warn!("No model is currently loaded.");
-                    return;
+                "notice" => {
+                    show_main_window(app);
                 }
-                if let Err(e) = transcription_manager.ensure_model_unlocked() {
-                    log::warn!("{}", e);
-                    return;
-                }
-                transcription_manager.request_unload();
-                log::info!("Model unloaded via tray.");
-            }
-            "cancel" => {
-                use crate::utils::cancel_current_operation;
-
-                // Use centralized cancellation that handles all operations
-                cancel_current_operation(app);
-            }
-            "quit" => {
-                app.exit(0);
-            }
-            id if id.starts_with("model_select:") => {
-                let model_id = id.strip_prefix("model_select:").unwrap().to_string();
-                let current_model = settings::get_settings(app).selected_model;
-                if model_id == current_model {
-                    return;
-                }
-                let app_clone = app.clone();
-                std::thread::spawn(move || {
-                    match commands::models::switch_active_model(&app_clone, &model_id) {
-                        Ok(()) => {
-                            log::info!("Model switched to {} via tray.", model_id);
-                        }
-                        Err(e) => {
-                            log::error!("Failed to switch model via tray: {}", e);
-                        }
+                "install_update" => {
+                    let settings = settings::get_settings(app);
+                    if settings::update_checks_effectively_enabled(&settings) {
+                        show_main_window(app);
+                        let _ = app.emit("install-update", ());
                     }
-                    tray::update_tray_menu(&app_clone);
-                });
-            }
-            id if id.starts_with("language_select:") => {
-                let language = id.strip_prefix("language_select:").unwrap().to_string();
-                if let Err(e) =
-                    shortcut::change_selected_language_setting(app.clone(), language.clone())
-                {
-                    log::error!("Failed to switch language via tray: {}", e);
-                    return;
                 }
-                log::info!("Language switched to {} via tray.", language);
-                tray::rebuild_tray_menu(app);
-            }
-            _ => {}
-        })
-        .build(app_handle)
-        .unwrap();
-    app_handle.manage(tray);
+                // The tray's item and the Mac app menu's both land here. The
+                // answer shows on About's Software Update row, so open it there.
+                "check_updates" => {
+                    let settings = settings::get_settings(app);
+                    if settings::update_checks_effectively_enabled(&settings) {
+                        show_main_window(app);
+                        let _ = app.emit("navigate-section", "about");
+                        let _ = app.emit("check-for-updates", ());
+                    }
+                }
+                "copy_last_transcript" => {
+                    tray::copy_last_transcript(app);
+                }
+                "unload_model" => {
+                    let transcription_manager = app.state::<Arc<TranscriptionManager>>();
+                    if !transcription_manager.is_model_loaded() {
+                        log::warn!("No model is currently loaded.");
+                        return;
+                    }
+                    if let Err(e) = transcription_manager.ensure_model_unlocked() {
+                        log::warn!("{}", e);
+                        return;
+                    }
+                    transcription_manager.request_unload();
+                    log::info!("Model unloaded via tray.");
+                }
+                "cancel" => {
+                    use crate::utils::cancel_current_operation;
+
+                    // Use centralized cancellation that handles all operations
+                    cancel_current_operation(app);
+                }
+                "quit" => {
+                    app.exit(0);
+                }
+                id if id.starts_with("model_select:") => {
+                    let model_id = id.strip_prefix("model_select:").unwrap().to_string();
+                    let current_model = settings::get_settings(app).selected_model;
+                    if model_id == current_model {
+                        return;
+                    }
+                    let app_clone = app.clone();
+                    std::thread::spawn(move || {
+                        match commands::models::switch_active_model(&app_clone, &model_id) {
+                            Ok(()) => {
+                                log::info!("Model switched to {} via tray.", model_id);
+                            }
+                            Err(e) => {
+                                log::error!("Failed to switch model via tray: {}", e);
+                            }
+                        }
+                        tray::update_tray_menu(&app_clone);
+                    });
+                }
+                id if id.starts_with("language_select:") => {
+                    let language = id.strip_prefix("language_select:").unwrap().to_string();
+                    if let Err(e) =
+                        shortcut::change_selected_language_setting(app.clone(), language.clone())
+                    {
+                        log::error!("Failed to switch language via tray: {}", e);
+                        return;
+                    }
+                    log::info!("Language switched to {} via tray.", language);
+                    tray::rebuild_tray_menu(app);
+                }
+                _ => {}
+            })
+            .build(app_handle)
+    });
+    // Without a tray the app still runs, and closing the window knows it.
+    match tray {
+        Ok(tray) => {
+            app_handle.manage(tray);
+        }
+        Err(e) => log::error!("Failed to create the tray icon: {e}"),
+    }
 
     // Initialize tray menu with idle state
     tray::update_tray_menu(app_handle);
@@ -837,6 +922,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::get_keyboard_implementation,
             shortcut::change_show_tray_icon_setting,
             shortcut::change_close_window_action_setting,
+            tray::get_tray_availability,
             shortcut::change_transcribe_accelerator_setting,
             shortcut::change_transcribe_gpu_device,
             shortcut::get_available_accelerators,
@@ -911,6 +997,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::history::get_file_transcriptions,
             commands::history::update_history_retention,
             commands::history::update_recording_retention,
+            commands::history::preview_retention,
             commands::history::get_recent_word_changes,
             commands::history::undo_word_change,
             commands::history::get_dictionary_counts,
@@ -1300,7 +1387,8 @@ pub fn run(cli_args: CliArgs) {
             // If start_hidden but tray is disabled, we must show the window
             // anyway. Without a tray icon, the dock is the only way back in.
             // Keep in sync with `apply_startup_activation_policy` (macOS).
-            let tray_available = settings.show_tray_icon && !cli_args.no_tray;
+            let tray = tray::tray_availability(&app_handle);
+            let tray_available = settings.show_tray_icon && !cli_args.no_tray && tray.created;
             if should_force_show || !should_hide || !tray_available {
                 show_main_window(&app_handle);
             }
@@ -1316,31 +1404,39 @@ pub fn run(cli_args: CliArgs) {
         .on_window_event(|window, event| match event {
             tauri::WindowEvent::CloseRequested { api, .. } => {
                 api.prevent_close();
-                if get_settings(window.app_handle()).close_window_action
-                    == settings::CloseWindowAction::Quit
-                {
-                    // Same path as the tray's Quit item.
-                    window.app_handle().exit(0);
+                // Only the main window decides whether Ghostwriter quits.
+                if window.label() != "main" {
+                    let _res = window.hide();
                     return;
                 }
-                let _res = window.hide();
-
-                #[cfg(target_os = "macos")]
-                {
-                    let settings = get_settings(window.app_handle());
-                    let tray_visible =
-                        settings.show_tray_icon && !window.app_handle().state::<CliArgs>().no_tray;
-                    if tray_visible {
-                        // Tray is available: hide the dock icon, app lives in the tray
-                        let res = window
-                            .app_handle()
-                            .set_activation_policy(tauri::ActivationPolicy::Accessory);
-                        match res {
+                let app = window.app_handle();
+                let settings = get_settings(app);
+                let tray = tray::tray_availability(app);
+                match close_effect(
+                    cfg!(target_os = "macos"),
+                    settings.close_window_action,
+                    settings.show_tray_icon,
+                    tray,
+                ) {
+                    // Same path as the tray's Quit item.
+                    CloseEffect::Quit => app.exit(0),
+                    CloseEffect::Minimize => {
+                        if let Err(e) = window.minimize() {
+                            log::error!("Failed to minimize the window: {e}");
+                        }
+                    }
+                    CloseEffect::Hide => {
+                        let _res = window.hide();
+                    }
+                    CloseEffect::HideToTray => {
+                        let _res = window.hide();
+                        // The app lives in the menu bar, so the Dock icon goes.
+                        #[cfg(target_os = "macos")]
+                        match app.set_activation_policy(tauri::ActivationPolicy::Accessory) {
                             Ok(()) => log::info!("Dock icon hidden: settings window closed"),
                             Err(e) => log::error!("Failed to set activation policy: {}", e),
                         }
                     }
-                    // No tray: keep the dock icon visible so the user can reopen
                 }
             }
             tauri::WindowEvent::ThemeChanged(theme) => {

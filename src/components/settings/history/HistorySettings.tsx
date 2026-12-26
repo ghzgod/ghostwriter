@@ -31,6 +31,8 @@ import {
 } from "@/stores/transcriptionJobsStore";
 import { dayKey, formatDayLabel, formatTime } from "@/utils/dateFormat";
 import { AudioPlayer, AudioPlayerGroup } from "../../ui/AudioPlayer";
+import { Button } from "../../ui/Button";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { Input } from "../../ui/Input";
 import { PathDisplay } from "../../ui/PathDisplay";
 import { SettingContainer } from "../../ui/SettingContainer";
@@ -42,6 +44,7 @@ import { RecordingRetention } from "../RecordingRetention";
 import { copyToClipboard } from "./clipboard";
 import { markChanges } from "./markChanges";
 import { matchesQuery, splitMatches } from "./searchMatches";
+import { openOrNotify } from "@/lib/utils/openFolder";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 
 // Long text folds to this many lines until "Show more".
@@ -84,16 +87,17 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       commands.getHistoryEntries(cursor, limit, query || null),
     [query],
   );
-  const { entries, setEntries, loading, sentinelRef, reload } = useHistoryFeed({
-    fetchPage,
-    // Transcribed files have their own page; a search keeps only its matches.
-    accepts: (entry) =>
-      !entry.source_name &&
-      (matchesQuery(entry.transcription_text, query) ||
-        matchesQuery(entry.post_processed_text ?? "", query)),
-    resetKey: query,
-    cacheKey: "history",
-  });
+  const { entries, setEntries, loading, failed, sentinelRef, reload } =
+    useHistoryFeed({
+      fetchPage,
+      // Transcribed files have their own page; a search keeps only its matches.
+      accepts: (entry) =>
+        !entry.source_name &&
+        (matchesQuery(entry.transcription_text, query) ||
+          matchesQuery(entry.post_processed_text ?? "", query)),
+      resetKey: query,
+      cacheKey: "history",
+    });
 
   const toggleSaved = async (id: number) => {
     // Optimistic update
@@ -145,16 +149,8 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
     }
   };
 
-  const openRecordingsFolder = async () => {
-    try {
-      const result = await commands.openRecordingsFolder();
-      if (result.status !== "ok") {
-        throw new Error(String(result.error));
-      }
-    } catch (error) {
-      console.error("Failed to open recordings folder:", error);
-    }
-  };
+  const openRecordingsFolder = () =>
+    openOrNotify(commands.openRecordingsFolder);
 
   const lang = i18n.language;
 
@@ -172,7 +168,8 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       });
   }
 
-  const empty = !loading && entries.length === 0;
+  const unreadable = !loading && failed && entries.length === 0;
+  const empty = !loading && !failed && entries.length === 0;
   const searching = query.length > 0;
   const hasReplacements =
     markReplaced &&
@@ -210,6 +207,19 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       {loading && (
         <div className="px-1 text-text2">{t("settings.history.loading")}</div>
       )}
+      {unreadable && (
+        <div className="rounded-[10px] bg-group shadow-[var(--group-shadow)]">
+          <div className="flex min-h-16 items-center gap-3 px-4 py-2 text-text2">
+            <Mic className="size-4 flex-none" aria-hidden="true" />
+            <div className="min-w-0 flex-1" role="alert">
+              {t("settings.history.loadFailed")}
+            </div>
+            <Button variant="secondary" size="sm" onClick={reload}>
+              {t("common.tryAgain")}
+            </Button>
+          </div>
+        </div>
+      )}
       {empty && (
         <div className="rounded-[10px] bg-group shadow-[var(--group-shadow)]">
           <div className="flex min-h-16 items-center gap-3 px-4 py-2 text-text2">
@@ -222,7 +232,7 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
           </div>
         </div>
       )}
-      {!loading && !empty && (
+      {!loading && entries.length > 0 && (
         <AudioPlayerGroup>
           {days.map((day) => (
             <section key={day.key}>
@@ -271,7 +281,7 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
         >
           <PathDisplay
             onOpen={openRecordingsFolder}
-            label={t("settings.history.showRecordingsLabel")}
+            label={t("settings.history.openRecordingsLabel")}
           />
         </SettingContainer>
       </SettingsGroup>
@@ -309,6 +319,7 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   const [showCopied, flashCopied] = useCopied();
   // Pressed cancel: a running job stops after its current chunk.
   const [cancelling, setCancelling] = useState(false);
+  const [askingDelete, setAskingDelete] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
@@ -401,6 +412,7 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   };
 
   const handleDeleteEntry = async () => {
+    setAskingDelete(false);
     try {
       await deleteAudio(entry.id);
     } catch (error) {
@@ -529,12 +541,25 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
         )}
         <IconButton
           className="ms-3"
-          onClick={handleDeleteEntry}
+          onClick={() => setAskingDelete(true)}
           title={t("settings.history.delete")}
         >
           <Trash2 size={16} />
         </IconButton>
       </div>
+      <ConfirmDialog
+        open={askingDelete}
+        title={t("settings.history.deleteConfirm.title")}
+        confirmLabel={t("common.delete")}
+        onCancel={() => setAskingDelete(false)}
+        onConfirm={() => void handleDeleteEntry()}
+      >
+        <p className="text-sm text-text2">
+          {entry.saved
+            ? t("settings.history.deleteConfirm.bodyStarred")
+            : t("settings.history.deleteConfirm.body")}
+        </p>
+      </ConfirmDialog>
     </div>
   );
 };

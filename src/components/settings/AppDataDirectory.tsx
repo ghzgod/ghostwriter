@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { SettingContainer } from "../ui/SettingContainer";
 import { PathDisplay } from "../ui/PathDisplay";
+import { openOrNotify } from "@/lib/utils/openFolder";
 
 interface AppDataDirectoryProps {
   grouped?: boolean;
@@ -34,13 +35,7 @@ export const AppDataDirectory: React.FC<AppDataDirectoryProps> = ({
     loadAppDirectory();
   }, []);
 
-  const handleOpen = async () => {
-    try {
-      await commands.openAppDataDir();
-    } catch (openError) {
-      console.error("Failed to open app data directory:", openError);
-    }
-  };
+  const handleOpen = () => openOrNotify(commands.openAppDataDir);
 
   if (error) {
     return (
@@ -62,7 +57,7 @@ export const AppDataDirectory: React.FC<AppDataDirectoryProps> = ({
     >
       <PathDisplay
         onOpen={handleOpen}
-        label={t("settings.about.appDataDirectory.showLabel")}
+        label={t("settings.about.appDataDirectory.openLabel")}
       />
     </SettingContainer>
   );

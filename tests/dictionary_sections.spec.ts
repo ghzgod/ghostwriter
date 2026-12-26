@@ -35,7 +35,11 @@ const saved = async (page: Page) =>
 const lastSaved = async (page: Page) => (await saved(page)).at(-1);
 
 const choose = async (page: Page, current: string, next: string) => {
-  await page.getByRole("button", { name: current, exact: true }).click();
+  // A trigger in a settings row is named "Title, value".
+  const value = current.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  await page
+    .getByRole("button", { name: new RegExp(`(^|, )${value}$`) })
+    .click();
   await menuItem(page, next).click();
 };
 
@@ -263,11 +267,9 @@ test.describe("Numbers: style", () => {
     });
     await tab(page, "Numbers").click();
     await expect(
-      page.getByRole("button", { name: "Follow Language", exact: true }),
+      page.getByRole("button", { name: /, Follow Language$/ }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: "Nine", exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /, Nine$/ })).toBeVisible();
     await expect(page.getByText("nine to five")).toBeVisible();
   });
 });

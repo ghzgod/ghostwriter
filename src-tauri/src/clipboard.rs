@@ -1,4 +1,6 @@
 use crate::input::{self, EnigoState};
+use crate::notices::{self, Notice, NoticeCode, NoticeSource};
+use crate::paste_tx::send::{self, SendFacts, SendPlan, Target};
 #[cfg(target_os = "linux")]
 use crate::settings::TypingTool;
 use crate::settings::{get_settings, AppSettings, AutoSubmitKey, ClipboardHandling, PasteMethod};
@@ -60,14 +62,38 @@ fn write_text_to_clipboard(app_handle: &AppHandle, text: &str) -> Result<(), Str
         .map_err(|e| format!("Failed to write to clipboard: {}", e))
 }
 
+/// Waits out the target's read, then restores only if the clipboard still
+/// holds `transcript`: anything else was copied since and wins. Returns whether
+/// it still did, with the key result.
 fn finish_clipboard_paste(
     paste_result: Result<(), String>,
     paste_delay_after_ms: u64,
+    transcript: &str,
+    read_clipboard: impl FnOnce() -> Option<String>,
     restore_clipboard: impl FnOnce(),
-) -> Result<(), String> {
+) -> (Result<(), String>, bool) {
     std::thread::sleep(Duration::from_millis(paste_delay_after_ms));
-    restore_clipboard();
-    paste_result
+    let still_ours = read_clipboard().as_deref() == Some(transcript);
+    if still_ours {
+        restore_clipboard();
+    }
+    (paste_result, still_ours)
+}
+
+/// What the timed clipboard paste did once the transcript was published.
+struct Delivery {
+    key: Result<(), String>,
+    still_ours: bool,
+    /// Where the keys were sent; only captured when Send may follow.
+    target: Option<Target>,
+}
+
+/// The current paste target, read on the main thread.
+fn capture_target(app_handle: &AppHandle, plan: Option<SendPlan>) -> Option<Target> {
+    plan?;
+    with_enigo(app_handle, |_| Ok(send::capture()))
+        .ok()
+        .flatten()
 }
 
 /// Pastes text using the clipboard: saves current content, writes text, sends paste keystroke, restores clipboard.
@@ -77,7 +103,8 @@ fn paste_via_clipboard(
     paste_method: &PasteMethod,
     paste_delay_ms: u64,
     paste_delay_after_ms: u64,
-) -> Result<(), String> {
+    plan: Option<SendPlan>,
+) -> Result<Delivery, String> {
     let clipboard = app_handle.clipboard();
     let saved_text = clipboard.read_text().ok().filter(|t| !t.is_empty());
     // Only probe for an image when there is no text to restore. Text is by far the
@@ -95,13 +122,9 @@ fn paste_via_clipboard(
     #[cfg(target_os = "linux")]
     let saved_primary = if *paste_method == PasteMethod::ShiftInsert {
         let saved = crate::primary_selection::read();
-        match crate::primary_selection::write(text) {
-            Ok(()) => Some(saved),
-            Err(e) => {
-                log::warn!("Could not put the transcript on the primary selection: {e}");
-                None
-            }
-        }
+        // Terminals would paste whatever PRIMARY held before, so stop here.
+        crate::primary_selection::write(text)?;
+        Some(saved)
     } else {
         None
     };
@@ -111,7 +134,7 @@ fn paste_via_clipboard(
     #[cfg(target_os = "linux")]
     if let Err(e) = written {
         if let Some(saved) = saved_primary {
-            crate::primary_selection::restore(saved);
+            crate::primary_selection::restore(saved, text);
         }
         return Err(e);
     }
@@ -119,6 +142,7 @@ fn paste_via_clipboard(
     written?;
 
     std::thread::sleep(Duration::from_millis(paste_delay_ms));
+    let target = capture_target(app_handle, plan);
 
     // Capture key injection errors so the original clipboard is restored before
     // propagating them to the caller.
@@ -146,7 +170,8 @@ fn paste_via_clipboard(
         Ok(())
     })();
 
-    finish_clipboard_paste(paste_result, paste_delay_after_ms, || {
+    let read_clipboard = || clipboard.read_text().ok();
+    let restore = || {
         // Restore original clipboard content even when key injection failed.
         // Text takes priority so this path stays identical to the previous behavior;
         // an image is only restored when the clipboard held no text at all, which is
@@ -160,10 +185,23 @@ fn paste_via_clipboard(
             // Nothing was there to begin with, don't leave the transcription behind.
             let _ = clipboard.clear();
         }
-        #[cfg(target_os = "linux")]
-        if let Some(saved) = saved_primary {
-            crate::primary_selection::restore(saved);
-        }
+    };
+    let (key, still_ours) = finish_clipboard_paste(
+        paste_result,
+        paste_delay_after_ms,
+        text,
+        read_clipboard,
+        restore,
+    );
+    // PRIMARY is owned separately, so it has its own check.
+    #[cfg(target_os = "linux")]
+    if let Some(saved) = saved_primary {
+        crate::primary_selection::restore(saved, text);
+    }
+    Ok(Delivery {
+        key,
+        still_ours,
+        target,
     })
 }
 
@@ -647,24 +685,10 @@ fn type_text_via_kwtype(text: &str) -> Result<(), String> {
 }
 
 /// Write text to clipboard via wl-copy (Wayland clipboard tool).
-/// Uses Stdio::null() to avoid blocking on repeated calls, wl-copy forks a
-/// daemon that inherits piped fds, causing read_to_end to hang indefinitely.
+/// The text goes to its standard input.
 #[cfg(target_os = "linux")]
 fn write_clipboard_via_wl_copy(text: &str) -> Result<(), String> {
-    use std::process::Stdio;
-    let status = Command::new("wl-copy")
-        .arg("--")
-        .arg(text)
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map_err(|e| format!("Failed to execute wl-copy: {}", e))?;
-
-    if !status.success() {
-        return Err("wl-copy failed".into());
-    }
-
-    Ok(())
+    crate::primary_selection::feed_child(Command::new("wl-copy"), text)
 }
 
 /// Send a key combination (e.g., Ctrl+V) via wtype on Wayland.
@@ -881,12 +905,48 @@ fn should_send_auto_submit(auto_submit: bool, paste_method: PasteMethod) -> bool
     auto_submit && paste_method != PasteMethod::None
 }
 
+/// Whether a copy the user asked for reached the clipboard.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ClipboardCopy {
+    NotAsked,
+    Done,
+    Failed,
+}
+
 /// What [`paste`] did with the text.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PasteOutcome {
-    Pasted,
+    /// The text went in. `not_sent`: a Send that was asked for did not happen
+    /// (the receipt-sequenced paste reports its own later).
+    Entered { copy_failed: bool, not_sent: bool },
     /// The focused window takes no input from Ghostwriter, so nothing arrived.
     Blocked,
+    /// The transcript was published but the keys failed. One attempt only.
+    KeyFailed,
+    /// The method is Don't Enter Text.
+    NothingEntered(ClipboardCopy),
+}
+
+/// The dictation a paste belongs to. Without one (Paste Last), Send never runs.
+#[derive(Clone, Copy, Debug)]
+pub struct DictationPaste {
+    pub session: u64,
+    pub cancel_generation: u64,
+}
+
+/// Raises a notice about a paste that has already been reported, on the overlay
+/// only while its dictation still owns it. Off the caller's thread, which may
+/// be the main thread settling a paste.
+pub(crate) fn report_after_paste(app_handle: &AppHandle, session: Option<u64>, code: NoticeCode) {
+    let app = app_handle.clone();
+    std::thread::spawn(move || {
+        let notice = Notice::new(code, NoticeSource::Dictation);
+        if session.is_some_and(crate::utils::owns_session) {
+            notices::raise(&app, notice);
+        } else {
+            notices::raise_without_overlay(&app, notice);
+        }
+    });
 }
 
 /// Whether `paste_method` works by sending keystrokes to the focused window.
@@ -902,30 +962,102 @@ fn sends_keys(paste_method: PasteMethod) -> bool {
 
 /// Pastes `text` into the focused app. Call from a worker thread, never the main
 /// thread: it sleeps between steps (input injection hops via `with_enigo`).
-pub fn paste(text: String, app_handle: AppHandle) -> Result<PasteOutcome, String> {
+/// `Err` means nothing was published or entered.
+pub fn paste(
+    text: String,
+    app_handle: AppHandle,
+    dictation: Option<DictationPaste>,
+) -> Result<PasteOutcome, String> {
     let _paste = PASTE_LOCK.lock().unwrap_or_else(PoisonError::into_inner);
     let settings = get_settings(&app_handle);
+    let paste = send::begin_paste();
 
     // Windows drops the keystrokes Ghostwriter sends to an elevated window and may
     // not say so, so ask before pasting instead of trusting the result. The
-    // paste still runs as usual; only what Ghostwriter reports changes.
+    // paste still runs as usual, without Send; only what Ghostwriter reports
+    // changes.
     let blocked =
         sends_keys(settings.paste_method) && crate::utils::foreground_window_is_elevated();
-    let result = paste_as_configured(text, app_handle, settings);
-    if !blocked {
-        return result.map(|()| PasteOutcome::Pasted);
+    let plan = dictation
+        .filter(|_| !blocked)
+        .filter(|_| should_send_auto_submit(settings.auto_submit, settings.paste_method))
+        .map(|d| SendPlan {
+            key: settings.auto_submit_key,
+            session: d.session,
+            cancel_generation: d.cancel_generation,
+            paste,
+        });
+    let result = paste_as_configured(text, app_handle, settings, plan);
+    // An earlier paste this one settled early still owes its warning.
+    let owed = send::take_unsent();
+    if blocked {
+        if let Err(e) = result {
+            log::warn!("Paste into an elevated window failed: {e}");
+        }
+        return Ok(PasteOutcome::Blocked);
     }
-    if let Err(e) = result {
-        log::warn!("Paste into an elevated window failed: {e}");
+    result.map(|outcome| match outcome {
+        PasteOutcome::Entered {
+            copy_failed,
+            not_sent,
+        } => PasteOutcome::Entered {
+            copy_failed,
+            not_sent: not_sent || owed,
+        },
+        other => other,
+    })
+}
+
+/// Writes the copy the user asked for, if they did.
+fn keep_copy(app_handle: &AppHandle, handling: ClipboardHandling, text: &str) -> ClipboardCopy {
+    if handling != ClipboardHandling::CopyToClipboard {
+        return ClipboardCopy::NotAsked;
     }
-    Ok(PasteOutcome::Blocked)
+    match write_text_to_clipboard(app_handle, text) {
+        Ok(()) => ClipboardCopy::Done,
+        Err(e) => {
+            log::warn!("Could not keep a copy on the clipboard: {e}");
+            ClipboardCopy::Failed
+        }
+    }
+}
+
+/// Send for the paths that finish before returning. Returns whether a Send
+/// that was asked for did not happen.
+fn send_after_entry(
+    app_handle: &AppHandle,
+    plan: Option<SendPlan>,
+    target: Option<Target>,
+    ownership_lost: bool,
+) -> bool {
+    let Some(plan) = plan else {
+        return false;
+    };
+    std::thread::sleep(Duration::from_millis(50));
+    let app = app_handle.clone();
+    let sent = with_enigo(app_handle, move |enigo| {
+        let facts = SendFacts {
+            // Nothing on these paths reports a read.
+            read: true,
+            ownership_lost,
+            newer: plan.newer(),
+            cancelled: plan.cancelled(&app),
+            settled_early: false,
+            same_target: send::same_target(target.as_ref(), send::capture().as_ref()),
+        };
+        Ok(send::send_if_allowed(facts, || {
+            send_return_key(enigo, plan.key)
+        }))
+    });
+    !sent.unwrap_or(false)
 }
 
 fn paste_as_configured(
     text: String,
     app_handle: AppHandle,
     settings: AppSettings,
-) -> Result<(), String> {
+    plan: Option<SendPlan>,
+) -> Result<PasteOutcome, String> {
     let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
     let paste_delay_after_ms = settings.paste_delay_after_ms;
@@ -942,66 +1074,79 @@ fn paste_as_configured(
         paste_method, paste_delay_ms, paste_delay_after_ms
     );
 
+    let mut ownership_lost = false;
     // Perform the paste operation
-    match paste_method {
+    let target = match paste_method {
         PasteMethod::None => {
             info!("PasteMethod::None selected - skipping paste action");
+            let copy = keep_copy(&app_handle, settings.clipboard_handling, &text);
+            return Ok(PasteOutcome::NothingEntered(copy));
         }
         PasteMethod::Direct => {
+            let target = capture_target(&app_handle, plan);
             paste_direct(
                 &text,
                 &app_handle,
                 #[cfg(target_os = "linux")]
                 settings.typing_tool,
             )?;
+            target
         }
         PasteMethod::CtrlV | PasteMethod::CtrlShiftV | PasteMethod::ShiftInsert => {
             // Receipt-sequenced paste (the default where `paste_tx` exists):
             // restore the clipboard after the target actually reads the
-            // transcript, not on a timer. On success it fully handles the
-            // paste (including auto-submit and clipboard handling)
-            // asynchronously, so none of the legacy waits below run: the delay
-            // before the chord, the delay before the restore and the pause
-            // before auto-submit are all replaced by the receipt. The one wait
-            // that stays is the modifier hold inside the chord
-            // (`paste_tx::CHORD_HOLD_MS`): it is for apps that poll keyboard
-            // state, which no receipt covers. On failure, and on platforms
-            // with no receipt implementation (Linux), fall through to the
-            // legacy path with its waits untouched.
+            // transcript, not on a timer. Once published it fully handles the
+            // paste (including Send and clipboard handling) asynchronously, so
+            // none of the legacy waits below run: the delay before the chord,
+            // the delay before the restore and the pause before Send are all
+            // replaced by the receipt. The one wait that stays is the modifier
+            // hold inside the chord (`paste_tx::CHORD_HOLD_MS`): it is for apps
+            // that poll keyboard state, which no receipt covers. On a failure
+            // before publication, and on platforms with no receipt
+            // implementation (Linux), fall through to the legacy path with its
+            // waits untouched.
             #[cfg(any(target_os = "macos", target_os = "windows"))]
             if settings.reliable_paste {
                 // Runs entirely on the main thread, as it requires.
                 let (text, app) = (text.clone(), app_handle.clone());
-                let (auto_submit, auto_submit_key, clipboard_handling) = (
-                    settings.auto_submit,
-                    settings.auto_submit_key,
-                    settings.clipboard_handling,
-                );
+                let clipboard_handling = settings.clipboard_handling;
                 let reliable_result = with_enigo(&app_handle, move |enigo| {
                     crate::paste_tx::try_reliable_paste(
                         &text,
                         &app,
                         &paste_method,
                         enigo,
-                        auto_submit,
-                        auto_submit_key,
+                        plan,
                         clipboard_handling,
                     )
                 });
                 match reliable_result {
-                    Ok(()) => return Ok(()),
+                    Ok(true) => {
+                        return Ok(PasteOutcome::Entered {
+                            copy_failed: false,
+                            not_sent: false,
+                        })
+                    }
+                    Ok(false) => return Ok(PasteOutcome::KeyFailed),
                     Err(e) => {
                         log::warn!("Reliable paste unavailable ({e}); falling back to legacy paste")
                     }
                 }
             }
-            paste_via_clipboard(
+            let delivery = paste_via_clipboard(
                 &text,
                 &app_handle,
                 &paste_method,
                 paste_delay_ms,
                 paste_delay_after_ms,
-            )?
+                plan,
+            )?;
+            if let Err(e) = delivery.key {
+                log::error!("Failed to send the paste keys: {e}");
+                return Ok(PasteOutcome::KeyFailed);
+            }
+            ownership_lost = !delivery.still_ours;
+            delivery.target
         }
         PasteMethod::ExternalScript => {
             let script_path = settings
@@ -1009,26 +1154,25 @@ fn paste_as_configured(
                 .as_ref()
                 .filter(|p| !p.is_empty())
                 .ok_or("External script path is not configured")?;
+            let target = capture_target(&app_handle, plan);
             paste_via_external_script(&text, script_path)?;
+            target
         }
-    }
+    };
 
-    if should_send_auto_submit(settings.auto_submit, paste_method) {
-        std::thread::sleep(Duration::from_millis(50));
-        let auto_submit_key = settings.auto_submit_key;
-        if let Err(error) = with_enigo(&app_handle, move |enigo| {
-            send_return_key(enigo, auto_submit_key)
-        }) {
-            log::warn!("Paste succeeded, but auto-submit failed: {error}");
-        }
-    }
+    let not_sent = send_after_entry(&app_handle, plan, target, ownership_lost);
 
-    // After pasting, optionally copy to clipboard based on settings
-    if settings.clipboard_handling == ClipboardHandling::CopyToClipboard {
-        write_text_to_clipboard(&app_handle, &text)?;
-    }
+    // A clipboard someone else has taken since is theirs, copy setting or not.
+    let copy = if ownership_lost {
+        ClipboardCopy::NotAsked
+    } else {
+        keep_copy(&app_handle, settings.clipboard_handling, &text)
+    };
 
-    Ok(())
+    Ok(PasteOutcome::Entered {
+        copy_failed: copy == ClipboardCopy::Failed,
+        not_sent,
+    })
 }
 
 #[cfg(test)]
@@ -1151,14 +1295,35 @@ e.g. 28:1 28:0 means pressing on the Enter button on a standard US keyboard.
     }
 
     #[test]
-    fn clipboard_is_restored_before_key_injection_error_is_returned() {
-        let restored = Cell::new(false);
-        let result = finish_clipboard_paste(Err("input failed".into()), 0, || {
-            restored.set(true);
-        });
+    fn a_key_error_after_publication_restores_once_and_fails_once() {
+        let restores = Cell::new(0);
+        let (key, still_ours) = finish_clipboard_paste(
+            Err("input failed".into()),
+            0,
+            "spoken words",
+            || Some("spoken words".to_string()),
+            || restores.set(restores.get() + 1),
+        );
 
-        assert_eq!(result.unwrap_err(), "input failed");
-        assert!(restored.get());
+        assert_eq!(key.unwrap_err(), "input failed");
+        assert!(still_ours);
+        assert_eq!(restores.get(), 1);
+    }
+
+    #[test]
+    fn a_copy_made_during_the_wait_is_not_overwritten() {
+        for current in [Some("copied meanwhile".to_string()), None] {
+            let restored = Cell::new(false);
+            let (_, still_ours) = finish_clipboard_paste(
+                Ok(()),
+                0,
+                "spoken words",
+                || current,
+                || restored.set(true),
+            );
+            assert!(!still_ours);
+            assert!(!restored.get());
+        }
     }
 
     #[cfg(unix)]

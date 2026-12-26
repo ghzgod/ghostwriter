@@ -608,6 +608,8 @@
         "options": {
           "keepRunningMenuBar": "Resta attivo nella barra dei menu",
           "keepRunningTray": "Resta attivo nell'area di notifica",
+          "keepRunningDock": "Resta attivo nel Dock",
+          "keepRunningMinimized": "Resta attivo, ridotto a icona",
           "quit": "Esci da Ghostwriter"
         }
       },
@@ -663,7 +665,7 @@
       },
       "typingTool": {
         "title": "Strumento di digitazione",
-        "description": "Lo strumento di digitazione Linux usato dal metodo di incolla diretto. Automatico rileva e usa il migliore disponibile.",
+        "description": "Lo strumento Linux usato da Diretto. Automatico usa il migliore tra quelli installati.",
         "options": {
           "auto": "Auto (Consigliato)"
         }
@@ -923,6 +925,8 @@
       "title": "Cronologia",
       "recordings": "Registrazioni",
       "loading": "Caricamento della cronologia…",
+      "loadFailed": "Impossibile caricare la Cronologia.",
+      "cleanupIncomplete": "Impostazione salvata. Impossibile rimuovere alcune registrazioni.",
       "empty": "Ancora nessuna dettatura.",
       "copyToClipboard": "Copia la trascrizione negli appunti",
       "copyError": "Impossibile copiare la trascrizione negli appunti.",
@@ -939,6 +943,7 @@
       "nothingHeard": "Non è stato sentito nulla di riconoscibile",
       "mediaFiles": "Audio e video",
       "fileUnsupported": "Impossibile leggere l'audio da {{name}}.",
+      "fileNotAdded": "Impossibile aggiungere {{name}}.",
       "transcribeFailed": "Trascrizione non riuscita. Riprova.",
       "waiting": "In attesa di trascrizione",
       "transcribingPercent": "Trascrizione, {{percent}}%",
@@ -952,7 +957,33 @@
       "recordingRetention": {
         "title": "Conserva le registrazioni",
         "description": "Le registrazioni sono cifrate sul disco e cancellate definitivamente quando vengono rimosse. Disattivato le cancella (quelle con la stella restano) e tiene l'audio solo in memoria.",
-        "off": "Disattivato (l'audio non viene mai salvato)"
+        "off": "Disattivato (l'audio non viene mai salvato)",
+        "descriptionHistoryOff": "Conserva i dettati è disattivato, quindi per le nuove dettature non viene salvato l'audio."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Eliminare {{count}} dettatura?",
+        "entriesTitle_many": "Eliminare {{count}} di dettature?",
+        "entriesTitle_other": "Eliminare {{count}} dettature?",
+        "entriesBody": "Il testo e l'audio vengono cancellati definitivamente. Le dettature con la stella e i file trascritti vengono conservati.",
+        "entriesConfirm_one": "Elimina {{count}} dettatura",
+        "entriesConfirm_many": "Elimina {{count}} di dettature",
+        "entriesConfirm_other": "Elimina {{count}} dettature",
+        "recordingsTitle_one": "Eliminare {{count}} registrazione?",
+        "recordingsTitle_many": "Eliminare {{count}} di registrazioni?",
+        "recordingsTitle_other": "Eliminare {{count}} registrazioni?",
+        "recordingsBody": "L'audio viene cancellato definitivamente. Le trascrizioni restano in Cronologia e le registrazioni con la stella vengono conservate.",
+        "recordingsConfirm_one": "Elimina {{count}} registrazione",
+        "recordingsConfirm_many": "Elimina {{count}} di registrazioni",
+        "recordingsConfirm_other": "Elimina {{count}} registrazioni",
+        "recordingsToo_one": "Viene cancellato anche l'audio di {{count}} altra dettatura. Il suo testo resta.",
+        "recordingsToo_many": "Viene cancellato anche l'audio di altre {{count}} di dettature. Il loro testo resta.",
+        "recordingsToo_other": "Viene cancellato anche l'audio di altre {{count}} dettature. Il loro testo resta.",
+        "failed": "Impostazione non modificata"
+      },
+      "deleteConfirm": {
+        "title": "Eliminare questa dettatura?",
+        "body": "Il suo testo e il suo audio vengono cancellati definitivamente.",
+        "bodyStarred": "Ha la stella. Il suo testo e il suo audio vengono cancellati definitivamente."
       },
       "fixedWordTitle": "Sostituita dal Dizionario. Si può annullare dalla pagina Dizionario",
       "fixedNoteBefore": "Le parole punteggiate sono state sostituite dal Dizionario. Si possono annullare dalla pagina ",
@@ -961,7 +992,7 @@
       "searchPlaceholder": "Cerca dettature",
       "noMatches": "Nessuna dettatura corrisponde a “{{query}}”",
       "recordingsDescription": "La cartella in cui vengono salvate le registrazioni delle dettature",
-      "showRecordingsLabel": "Mostra le registrazioni nel Finder"
+      "openRecordingsLabel": "Apri la cartella delle registrazioni"
     },
     "files": {
       "title": "Trascrivi file",
@@ -969,7 +1000,12 @@
       "chooseFiles": "Scegli file",
       "formats": "MP3, WAV, M4A, MP4 e altri",
       "recent": "File recenti",
-      "footnote": "Le dettature restano fino all'eliminazione.",
+      "footnote": "Le trascrizioni restano fino all'eliminazione.",
+      "copyKept": "Viene conservata una copia cifrata dell'audio, così il file può essere trascritto di nuovo.",
+      "copyNotKept": "Conserva le registrazioni è disattivato, quindi non viene conservata alcuna copia dell'audio. Per trascrivere di nuovo un file, occorre scegliere l'originale.",
+      "deleteTitle": "Eliminare questa trascrizione?",
+      "deleteBody": "La trascrizione di “{{name}}” e ogni copia dell'audio in Ghostwriter vengono cancellate definitivamente. Il file originale non viene modificato.",
+      "loadFailed": "Impossibile caricare i file.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, meno di un minuto rimanente",
       "percentLeft": "{{percent}}%, circa {{minutes}} min rimanenti",
@@ -990,7 +1026,7 @@
       "logDirectory": {
         "title": "Registri",
         "description": "File di diagnostica",
-        "showLabel": "Mostra i log nel Finder"
+        "openLabel": "Apri la cartella dei registri"
       },
       "logLevel": {
         "title": "Livello di Log",
@@ -1107,7 +1143,7 @@
       },
       "reliablePaste": {
         "title": "Incolla affidabile (Beta)",
-        "description": "Controlla che il testo sia arrivato prima di proseguire"
+        "description": "Ripristina gli appunti non appena il testo è stato letto, senza un ritardo fisso"
       },
       "recordingBuffer": {
         "title": "Buffer di registrazione extra",
@@ -1176,7 +1212,7 @@
       "appDataDirectory": {
         "title": "Cartella dei dati dell'app",
         "description": "Modelli, cronologia e impostazioni",
-        "showLabel": "Mostra la cartella dei dati dell’app nel Finder"
+        "openLabel": "Apri la cartella dei dati dell'app"
       },
       "versionHistory": {
         "title": "Cronologia versioni",
@@ -1565,7 +1601,8 @@
     },
     "typing": {
       "entryTitle": "Inserimento del Testo",
-      "timingTitle": "Tempi di Incolla"
+      "timingTitle": "Tempi di Incolla",
+      "keptNowhere": "Con queste impostazioni, il testo dettato non viene conservato da nessuna parte. Per salvarlo, attivare Mantieni una copia negli appunti, qui sopra, o Conserva i dettati in Cronologia."
     }
   },
   "footer": {
@@ -1591,12 +1628,25 @@
     "delete": "Elimina",
     "close": "Chiudi",
     "showInFinder": "Mostra nel Finder",
+    "openFolder": "Apri cartella",
+    "showInFileExplorer": "Mostra in Esplora file",
+    "showInFolder": "Mostra nella cartella",
+    "showNamedInFinder": "Mostra {{name}} nel Finder",
+    "showNamedInFileExplorer": "Mostra {{name}} in Esplora file",
+    "showNamedInFolder": "Mostra {{name}} nella cartella",
+    "openFolderError": "Impossibile aprire la cartella",
+    "showFileError": "Impossibile mostrare il file",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Ulteriori informazioni",
+    "moreInformationAbout": "Ulteriori informazioni su {{name}}",
     "copy": "Copia",
     "clear": "Svuota",
-    "noOptionsFound": "Nessuna opzione trovata"
+    "noOptionsFound": "Nessuna opzione trovata",
+    "tryAgain": "Riprova"
   },
   "errors": {
     "loadDirectory": "Errore di caricamento cartella: {{error}}",
+    "settingNotSaved": "Impostazione non salvata.",
     "micPermissionDeniedTitle": "Accesso al microfono negato",
     "micPermissionDenied": {
       "generic": "L'accesso al microfono è stato negato dal sistema operativo. Concedere l'autorizzazione al microfono nelle impostazioni di sistema.",
@@ -1618,6 +1668,17 @@
     "pasteFailed": "Non è stato possibile incollare il testo nell'applicazione attiva.",
     "pasteBlockedElevatedTitle": "Impossibile incollare in app admin",
     "pasteBlockedElevated": "L'applicazione attiva è in esecuzione come amministratore, quindi Ghostwriter non può incollarvi il testo. La dettatura può essere copiata dalla Cronologia.",
+    "pasteBlockedElevatedNotSaved": "L'applicazione attiva è in esecuzione come amministratore, quindi non accetta testo incollato.",
+    "textNotSentTitle": "Testo inserito ma non inviato",
+    "textNotSent": "Il testo è stato inserito, ma il tasto di invio non è stato premuto.",
+    "clipboardCopyFailedTitle": "Copia negli appunti fallita",
+    "clipboardCopyFailed": "Impossibile copiare il testo negli appunti. Il testo già inserito non deve essere incollato di nuovo.",
+    "lastDictationUnavailableTitle": "Ultima dettatura assente",
+    "lastDictationUnavailable": "Non è stato incollato né copiato nulla. L'ultima dettatura non ha testo salvato, oppure Conserva i dettati è disattivato.",
+    "lastDictationPendingTitle": "Salvataggio in corso",
+    "lastDictationPending": "Non è stato incollato né copiato nulla. Il salvataggio dell'ultima dettatura non è ancora terminato.",
+    "textDiscardedTitle": "Testo non conservato",
+    "textDiscarded": "Il testo non è stato inserito, copiato né salvato in Cronologia.",
     "postProcessFailedTitle": "Incollato senza Revisione",
     "postProcessFailed": "Revisione non ha finito in tempo o è fallito, quindi la trascrizione è stata incollata così com'era.",
     "filePostProcessFailedTitle": "Trascritto senza Revisione",
@@ -1628,6 +1689,7 @@
     "micTooQuietTitle": "Microfono troppo basso",
     "micClippingTitle": "Microfono in distorsione",
     "fileTranscriptionFailedTitle": "Trascrizione del file non riuscita",
+    "fileAudioNotKept": "Non è stata conservata alcuna copia dell'audio di questo file. Occorre scegliere di nuovo il file originale.",
     "transcriptionFailedTitle": "Trascrizione non riuscita",
     "cleanupSkippedPercent": "Revisione saltato: {{percent}}% scaricato"
   },

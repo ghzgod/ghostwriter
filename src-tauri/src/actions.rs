@@ -38,6 +38,12 @@ pub enum TranscriptionOutcome {
     Silent,
     /// Transcribing or pasting failed.
     Failed,
+    /// Nothing was entered; the text was copied to the clipboard.
+    Copied,
+    /// Nothing was entered or copied; the text is in History only.
+    Saved,
+    /// The text went nowhere.
+    Discarded,
 }
 
 /// Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.
@@ -156,8 +162,67 @@ struct PasteJob {
     trace: LatencyTrace,
     session: u64,
     cancel_generation: u64,
+    /// History is keeping this dictation.
+    keeps_text: bool,
+    /// The live overlay has shown the words.
+    shown_live: bool,
     sample_count: usize,
     stop_time: Instant,
+}
+
+/// What a paste that returned `outcome` reports, and the notice it raises
+/// beyond the cleanup one. The flag says whether an earlier dictation notice
+/// may be cleared.
+fn paste_report(
+    outcome: utils::PasteOutcome,
+    keeps_text: bool,
+    shown_live: bool,
+) -> (TranscriptionOutcome, Option<NoticeCode>, bool) {
+    use utils::{ClipboardCopy, PasteOutcome};
+    match outcome {
+        PasteOutcome::Entered {
+            copy_failed,
+            not_sent,
+        } => {
+            // A failed copy leads: it warns against pasting a second time.
+            let code = if copy_failed {
+                Some(NoticeCode::ClipboardCopyFailed)
+            } else {
+                not_sent.then_some(NoticeCode::TextNotSent)
+            };
+            (TranscriptionOutcome::Typed, code, true)
+        }
+        PasteOutcome::Blocked => {
+            let code = if keeps_text {
+                NoticeCode::PasteBlockedElevated
+            } else {
+                NoticeCode::PasteBlockedElevatedNotSaved
+            };
+            (TranscriptionOutcome::Failed, Some(code), false)
+        }
+        PasteOutcome::KeyFailed => (
+            TranscriptionOutcome::Failed,
+            Some(NoticeCode::PasteFailed),
+            false,
+        ),
+        PasteOutcome::NothingEntered(ClipboardCopy::Done) => {
+            (TranscriptionOutcome::Copied, None, true)
+        }
+        PasteOutcome::NothingEntered(copy) => {
+            let failed = (copy == ClipboardCopy::Failed).then_some(NoticeCode::ClipboardCopyFailed);
+            if keeps_text {
+                (TranscriptionOutcome::Saved, failed, failed.is_none())
+            } else if shown_live {
+                (TranscriptionOutcome::Discarded, failed, failed.is_none())
+            } else {
+                (
+                    TranscriptionOutcome::Discarded,
+                    Some(NoticeCode::TextDiscarded),
+                    false,
+                )
+            }
+        }
+    }
 }
 
 /// Types `job.final_text` from a thread of its own. Off the main thread:
@@ -170,6 +235,8 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
         mut trace,
         session,
         cancel_generation,
+        keeps_text,
+        shown_live,
         sample_count,
         stop_time,
     } = job;
@@ -192,35 +259,40 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
             // is sent (a click on the live text made the overlay key).
             crate::unsure::restore_front_before_paste();
             utils::release_keyboard(&ah_clone);
-            let (outcome, notice) = match utils::paste(final_text, ah_clone.clone()) {
-                Ok(utils::PasteOutcome::Pasted) => {
-                    trace.mark_pasted(Instant::now());
-                    log::info!("{}", trace.line(Instant::now()));
-                    debug!("Text pasted successfully in {:?}", paste_time.elapsed());
-                    // Leave a newer session's notice alone.
-                    if owns_ui() {
-                        notices::clear(&ah_clone, NoticeSource::Dictation);
-                    }
-                    (TranscriptionOutcome::Typed, cleanup_notice)
-                }
-                Ok(utils::PasteOutcome::Blocked) => (
-                    TranscriptionOutcome::Failed,
-                    Some(Notice::new(
-                        NoticeCode::PasteBlockedElevated,
-                        NoticeSource::Dictation,
-                    )),
-                ),
-                Err(e) => {
-                    error!("Failed to paste transcription: {}", e);
-                    (
-                        TranscriptionOutcome::Failed,
-                        Some(Notice::new(
-                            NoticeCode::PasteFailed,
-                            NoticeSource::Dictation,
-                        )),
-                    )
-                }
+            let dictation = utils::DictationPaste {
+                session,
+                cancel_generation,
             };
+            let (outcome, notice) =
+                match utils::paste(final_text, ah_clone.clone(), Some(dictation)) {
+                    Ok(pasted) => {
+                        let (outcome, code, succeeded) =
+                            paste_report(pasted, keeps_text, shown_live);
+                        if outcome == TranscriptionOutcome::Typed {
+                            trace.mark_pasted(Instant::now());
+                            log::info!("{}", trace.line(Instant::now()));
+                            debug!("Text pasted successfully in {:?}", paste_time.elapsed());
+                        }
+                        // Leave a newer session's notice alone.
+                        if succeeded && owns_ui() {
+                            notices::clear(&ah_clone, NoticeSource::Dictation);
+                        }
+                        let notice = code
+                            .map(|code| Notice::new(code, NoticeSource::Dictation))
+                            .or(if succeeded { cleanup_notice } else { None });
+                        (outcome, notice)
+                    }
+                    Err(e) => {
+                        error!("Failed to paste transcription: {}", e);
+                        (
+                            TranscriptionOutcome::Failed,
+                            Some(Notice::new(
+                                NoticeCode::PasteFailed,
+                                NoticeSource::Dictation,
+                            )),
+                        )
+                    }
+                };
             match (owns_ui(), notice) {
                 (true, Some(notice)) => notices::raise(&ah_clone, notice),
                 (true, None) => {
@@ -896,6 +968,10 @@ impl ShortcutAction for TranscribeAction {
         // the text is still being processed.
         let power_tier = crate::helpers::saver::current();
         let cancel_generation = rm.cancel_generation();
+        // Taken now, so Paste Last waits for this dictation from here on.
+        let rm_for_latest = Arc::clone(&rm);
+        let latest = crate::last_dictation::LAST
+            .begin(move || rm_for_latest.was_cancelled_since(cancel_generation));
 
         tauri::async_runtime::spawn(async move {
             let _guard = FinishGuard(ah.clone(), Arc::clone(&tm));
@@ -933,6 +1009,11 @@ impl ShortcutAction for TranscribeAction {
                     // Tear down any streaming worker so its channel doesn't leak
                     // and block the next start_stream.
                     tm.cancel_stream();
+                    // A muted microphone lost words the user spoke, so
+                    // Paste Last must not offer older ones as the latest.
+                    if !input_silent {
+                        latest.withdraw();
+                    }
                     finish_without_text(&ah, session, input_silent, 0, stop_time);
                 } else {
                     // Save the recording concurrently with transcription. It
@@ -947,7 +1028,6 @@ impl ShortcutAction for TranscribeAction {
                         get_settings(&ah).ask_when_unsure.then(|| samples.clone());
                     let duration_ms = (sample_count as i64) * 1000
                         / crate::audio_toolkit::constants::WHISPER_SAMPLE_RATE as i64;
-                    let stem = format!("ghostwriter-{}", chrono::Utc::now().timestamp());
                     let retention = get_settings(&ah);
                     // With history off there is no entry either.
                     let save_entry = retention.history_retention.saves_dictations();
@@ -959,7 +1039,11 @@ impl ShortcutAction for TranscribeAction {
                         let samples_for_wav = samples.clone();
                         let dir = hm.recordings_dir().to_path_buf();
                         tauri::async_runtime::spawn_blocking(move || {
-                            crate::recordings::store_recording(&dir, &stem, &samples_for_wav)
+                            crate::recordings::store_recording(
+                                &dir,
+                                "ghostwriter",
+                                &samples_for_wav,
+                            )
                         })
                     });
 
@@ -1088,19 +1172,20 @@ impl ShortcutAction for TranscribeAction {
                                         NoticeSource::Dictation,
                                     ),
                                     audio_check,
-                                    |audio| {
-                                        if let Err(err) = hm.save_entry(
-                                            audio,
-                                            Some(duration_ms),
-                                            transcription,
-                                            post_process,
-                                            None,
-                                            None,
-                                            language,
-                                            word_changes,
-                                            None,
-                                        ) {
-                                            error!("Failed to save history entry: {}", err);
+                                    |audio| match hm.save_entry(
+                                        audio,
+                                        Some(duration_ms),
+                                        transcription,
+                                        post_process,
+                                        None,
+                                        None,
+                                        language,
+                                        word_changes,
+                                        None,
+                                    ) {
+                                        Ok(entry) => latest.saved(entry.id),
+                                        Err(err) => {
+                                            error!("Failed to save history entry: {}", err)
                                         }
                                     },
                                     sample_count,
@@ -1198,6 +1283,7 @@ impl ShortcutAction for TranscribeAction {
                                             stop_time,
                                         );
                                     } else {
+                                        latest.dispatched();
                                         paste_on_thread(
                                             &ah,
                                             &rm,
@@ -1207,6 +1293,8 @@ impl ShortcutAction for TranscribeAction {
                                                 trace,
                                                 session,
                                                 cancel_generation,
+                                                keeps_text: save_entry,
+                                                shown_live: use_streaming_overlay,
                                                 sample_count,
                                                 stop_time,
                                             },
@@ -1224,7 +1312,7 @@ impl ShortcutAction for TranscribeAction {
                                         processed.post_processed_text.clone(),
                                         edited_text,
                                     );
-                                    if let Err(err) = hm.save_entry(
+                                    match hm.save_entry(
                                         audio,
                                         Some(duration_ms),
                                         transcription,
@@ -1235,7 +1323,8 @@ impl ShortcutAction for TranscribeAction {
                                         word_changes,
                                         outcome,
                                     ) {
-                                        error!("Failed to save history entry: {}", err);
+                                        Ok(entry) => latest.saved(entry.id),
+                                        Err(err) => error!("Failed to save history entry: {}", err),
                                     }
                                 },
                             )
@@ -1282,19 +1371,20 @@ impl ShortcutAction for TranscribeAction {
                                 )
                                 .with_detail(err.to_string()),
                                 audio_check,
-                                |audio| {
-                                    if let Err(save_err) = hm.save_entry(
-                                        audio,
-                                        Some(duration_ms),
-                                        String::new(),
-                                        post_process,
-                                        None,
-                                        None,
-                                        None,
-                                        Vec::new(),
-                                        Some(HistoryOutcome::Failed),
-                                    ) {
-                                        error!("Failed to save failed history entry: {}", save_err);
+                                |audio| match hm.save_entry(
+                                    audio,
+                                    Some(duration_ms),
+                                    String::new(),
+                                    post_process,
+                                    None,
+                                    None,
+                                    None,
+                                    Vec::new(),
+                                    Some(HistoryOutcome::Failed),
+                                ) {
+                                    Ok(entry) => latest.saved(entry.id),
+                                    Err(save_err) => {
+                                        error!("Failed to save failed history entry: {}", save_err)
                                     }
                                 },
                                 sample_count,
@@ -1308,6 +1398,7 @@ impl ShortcutAction for TranscribeAction {
                 debug!("No samples retrieved from recording stop");
                 // Tear down any streaming worker so its channel doesn't leak.
                 tm.cancel_stream();
+                latest.withdraw();
                 end_dictation_ui(&ah, session, "no samples retrieved");
                 if !rm.was_cancelled_since(cancel_generation) {
                     emit_transcription_complete(&ah, TranscriptionOutcome::Empty, 0, stop_time);
@@ -1857,6 +1948,65 @@ mod tests {
 
         cancel_thread.join().unwrap();
         assert_eq!(result, None);
+    }
+
+    #[test]
+    fn a_dictation_with_nothing_entered_is_never_typed() {
+        use super::{paste_report, TranscriptionOutcome as Outcome};
+        use crate::utils::{ClipboardCopy, PasteOutcome};
+        let nothing = |copy| PasteOutcome::NothingEntered(copy);
+
+        assert_eq!(
+            paste_report(nothing(ClipboardCopy::Done), false, false),
+            (Outcome::Copied, None, true)
+        );
+        assert_eq!(
+            paste_report(nothing(ClipboardCopy::NotAsked), true, false),
+            (Outcome::Saved, None, true)
+        );
+        assert_eq!(
+            paste_report(nothing(ClipboardCopy::NotAsked), false, false),
+            (Outcome::Discarded, Some(NoticeCode::TextDiscarded), false)
+        );
+        assert_eq!(
+            paste_report(nothing(ClipboardCopy::NotAsked), false, true),
+            (Outcome::Discarded, None, true)
+        );
+        assert_eq!(
+            paste_report(nothing(ClipboardCopy::Failed), true, false),
+            (Outcome::Saved, Some(NoticeCode::ClipboardCopyFailed), false)
+        );
+    }
+
+    #[test]
+    fn a_paste_reports_what_happened() {
+        use super::{paste_report, TranscriptionOutcome as Outcome};
+        use crate::utils::PasteOutcome;
+        let entered = |copy_failed, not_sent| PasteOutcome::Entered {
+            copy_failed,
+            not_sent,
+        };
+
+        assert_eq!(
+            paste_report(entered(true, true), true, false),
+            (Outcome::Typed, Some(NoticeCode::ClipboardCopyFailed), true)
+        );
+        assert_eq!(
+            paste_report(entered(false, true), true, false),
+            (Outcome::Typed, Some(NoticeCode::TextNotSent), true)
+        );
+        assert_eq!(
+            paste_report(PasteOutcome::KeyFailed, true, false),
+            (Outcome::Failed, Some(NoticeCode::PasteFailed), false)
+        );
+        assert_eq!(
+            paste_report(PasteOutcome::Blocked, false, false).1,
+            Some(NoticeCode::PasteBlockedElevatedNotSaved)
+        );
+        assert_eq!(
+            paste_report(PasteOutcome::Blocked, true, false).1,
+            Some(NoticeCode::PasteBlockedElevated)
+        );
     }
 
     #[test]

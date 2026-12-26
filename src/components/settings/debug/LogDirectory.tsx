@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { commands } from "@/bindings";
 import { SettingContainer } from "../../ui/SettingContainer";
 import { PathDisplay } from "../../ui/PathDisplay";
+import { openOrNotify } from "@/lib/utils/openFolder";
 
 interface LogDirectoryProps {
   grouped?: boolean;
@@ -13,13 +14,7 @@ export const LogDirectory: React.FC<LogDirectoryProps> = ({
 }) => {
   const { t } = useTranslation();
 
-  const handleOpen = async () => {
-    try {
-      await commands.openLogDir();
-    } catch (openError) {
-      console.error("Failed to open log directory:", openError);
-    }
-  };
+  const handleOpen = () => openOrNotify(commands.openLogDir);
 
   return (
     <SettingContainer
@@ -29,7 +24,7 @@ export const LogDirectory: React.FC<LogDirectoryProps> = ({
     >
       <PathDisplay
         onOpen={handleOpen}
-        label={t("settings.debug.logDirectory.showLabel")}
+        label={t("settings.debug.logDirectory.openLabel")}
       />
     </SettingContainer>
   );

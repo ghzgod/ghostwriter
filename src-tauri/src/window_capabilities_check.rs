@@ -95,6 +95,61 @@ fn every_window_has_a_capability() {
     );
 }
 
+/// The permissions each window's capability files grant it.
+fn permissions_of(root: &Path, window: &str) -> BTreeSet<String> {
+    let mut granted = BTreeSet::new();
+    for entry in fs::read_dir(root.join("capabilities")).unwrap() {
+        let path = entry.unwrap().path();
+        if path.extension().is_none_or(|ext| ext != "json") {
+            continue;
+        }
+        let json: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        let windows = json["windows"].as_array().into_iter().flatten();
+        if !windows.into_iter().any(|name| name == window) {
+            continue;
+        }
+        for permission in json["permissions"].as_array().into_iter().flatten() {
+            let id = permission.as_str().or(permission["identifier"].as_str());
+            granted.insert(id.unwrap().to_string());
+        }
+    }
+    granted
+}
+
+/// No page reads files, the settings store or the global shortcuts itself:
+/// the app's own commands do that. Only the main window updates the app,
+/// restarts it, opens links or shows file pickers.
+#[test]
+fn windows_get_only_the_permissions_they_use() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let main_only = ["updater:", "process:", "opener:", "dialog:"];
+    for window in window_labels(root) {
+        let granted = permissions_of(root, &window);
+        assert!(!granted.is_empty(), "found no permissions for {window}");
+        for id in granted {
+            let nowhere = ["fs:", "store:", "global-shortcut:"];
+            assert!(
+                !nowhere.iter().any(|plugin| id.starts_with(plugin)),
+                "{window} is granted {id}, which no page uses"
+            );
+            assert!(
+                window == "main" || !main_only.iter().any(|plugin| id.starts_with(plugin)),
+                "{window} is granted {id}, which only the main window uses"
+            );
+        }
+    }
+
+    let conf: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(root.join("tauri.conf.json")).unwrap()).unwrap();
+    let security = &conf["app"]["security"];
+    assert!(security["csp"].is_string(), "the pages have no CSP");
+    assert!(
+        security["assetProtocol"].is_null(),
+        "pages could read files off the disk through the asset protocol"
+    );
+}
+
 /// `PanelBuilder` builds an ordinary window, shows it unless told otherwise,
 /// and only then turns it into a panel. A window shown once before that is
 /// kept off other apps' full-screen Spaces whenever Ghostwriter has a Dock

@@ -57,6 +57,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   FileTranscriptionFailed: {
     title: "errors.fileTranscriptionFailedTitle",
   },
+  FileAudioNotKept: {
+    title: "errors.fileTranscriptionFailedTitle",
+    explanation: (t) => t("errors.fileAudioNotKept"),
+  },
   CleanupEngineFailed: {
     title: "errors.cleanupEngineFailedTitle",
   },
@@ -77,6 +81,30 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   FilePostProcessFailed: {
     title: "errors.filePostProcessFailedTitle",
     explanation: (t) => t("errors.filePostProcessFailed"),
+  },
+  TextNotSent: {
+    title: "errors.textNotSentTitle",
+    explanation: (t) => t("errors.textNotSent"),
+  },
+  ClipboardCopyFailed: {
+    title: "errors.clipboardCopyFailedTitle",
+    explanation: (t) => t("errors.clipboardCopyFailed"),
+  },
+  PasteBlockedElevatedNotSaved: {
+    title: "errors.pasteBlockedElevatedTitle",
+    explanation: (t) => t("errors.pasteBlockedElevatedNotSaved"),
+  },
+  LastDictationUnavailable: {
+    title: "errors.lastDictationUnavailableTitle",
+    explanation: (t) => t("errors.lastDictationUnavailable"),
+  },
+  LastDictationPending: {
+    title: "errors.lastDictationPendingTitle",
+    explanation: (t) => t("errors.lastDictationPending"),
+  },
+  TextDiscarded: {
+    title: "errors.textDiscardedTitle",
+    explanation: (t) => t("errors.textDiscarded"),
   },
 };
 

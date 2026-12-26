@@ -45,7 +45,7 @@ On first launch Ghostwriter asks for a Hugging Face access token, which it uses 
 - Windows 10 and 11, on x64 and ARM64.
 - Linux on x64 and ARM64. The `.deb` is built on Ubuntu 22.04 (glibc 2.35), so it runs on that or any newer distro. The AppImage and RPM are built on Ubuntu 24.04 (glibc 2.39), so they need a distro with glibc 2.39 or newer. Linux ARM64 packages are also built on 24.04.
 
-Every push and pull request runs the unit and Rust tests on macOS 14, 15 and 26, Windows Server 2022 and 2025 and Windows 11 ARM, and Ubuntu 22.04, 24.04 and 24.04 ARM.
+Every push and pull request runs the unit and Rust tests on macOS 15 and 26, Windows Server 2022 and 2025 and Windows 11 ARM, and Ubuntu 22.04, 24.04 and 24.04 ARM. GitHub no longer offers macOS 14 for these tests, so the oldest supported macOS is set when the app is built and is not tested there.
 
 ## Build from source
 
@@ -73,13 +73,13 @@ Models are stored in the `models` subfolder. Debug mode is toggled with `Cmd+Shi
 
 ## CLI flags
 
-| Flag                     | Description                                                     |
-| ------------------------ | --------------------------------------------------------------- |
-| `--toggle-transcription` | Toggle recording on or off; starts the app if it is not running |
-| `--cancel`               | Cancel the current operation on a running instance              |
-| `--start-hidden`         | Launch without showing the main window                          |
-| `--no-tray`              | Launch without the system tray icon                             |
-| `--debug`                | Enable verbose (trace) logging                                  |
+| Flag                     | Description                                                                        |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `--toggle-transcription` | Toggle recording on or off; starts the app if it is not running                    |
+| `--cancel`               | Cancel the current operation on a running instance                                 |
+| `--start-hidden`         | Launch without showing the main window                                             |
+| `--no-tray`              | Launch without the tray icon; closing the window quits (macOS keeps the Dock icon) |
+| `--debug`                | Enable verbose (trace) logging                                                     |
 
 Flags are runtime-only and do not change saved settings. Remote-control flags launch a second instance that hands the command to the running one and exits.
 

@@ -4,7 +4,7 @@ import { Button } from "./Button";
 
 interface PathDisplayProps {
   onOpen: () => void;
-  /** Names the folder for assistive tech, since every row says "Show in Finder". */
+  /** Names the folder for assistive tech, since every row says "Open Folder". */
   label: string;
   disabled?: boolean;
 }
@@ -25,7 +25,7 @@ export const PathDisplay: React.FC<PathDisplayProps> = ({
       disabled={disabled}
       aria-label={label}
     >
-      {t("common.showInFinder")}
+      {t("common.openFolder")}
     </Button>
   );
 };

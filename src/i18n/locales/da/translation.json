@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Fortsæt i menulinjen",
           "keepRunningTray": "Fortsæt i systembakken",
+          "keepRunningDock": "Fortsæt i Dock",
+          "keepRunningMinimized": "Fortsæt minimeret",
           "quit": "Afslut Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Skriveværktøj",
-        "description": "Det Linux-skriveværktøj, som metoden Direkte indsætning bruger. Auto registrerer og bruger det bedste tilgængelige værktøj.",
+        "description": "Linux-værktøjet bag metoden Direkte. Auto bruger det bedste, der er installeret.",
         "options": {
           "auto": "Auto (anbefalet)"
         }
@@ -922,6 +924,8 @@
       "title": "Historik",
       "recordings": "Optagelser",
       "loading": "Indlæser historik…",
+      "loadFailed": "Historikken kunne ikke indlæses.",
+      "cleanupIncomplete": "Indstillingen er gemt. Nogle optagelser kunne ikke fjernes.",
       "empty": "Ingen dikteringer endnu.",
       "copyToClipboard": "Kopiér transskription til udklipsholder",
       "copyError": "Kunne ikke kopiere transskriptionen til udklipsholderen.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Der blev ikke hørt noget genkendeligt",
       "mediaFiles": "Lyd og video",
       "fileUnsupported": "Kunne ikke læse lyd fra {{name}}.",
+      "fileNotAdded": "{{name}} kunne ikke tilføjes.",
       "transcribeFailed": "Transskriptionen mislykkedes. Prøv igen.",
       "waiting": "Venter på transskription",
       "transcribingPercent": "Transskriberer, {{percent}} %",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Behold optagelser",
         "description": "Optagelser er krypteret på disken og slettes helt, når de fjernes. Når det er slået fra, slettes de (stjernemarkerede bliver) og lyden bliver kun i hukommelsen.",
-        "off": "Fra (lyd gemmes aldrig)"
+        "off": "Fra (lyd gemmes aldrig)",
+        "descriptionHistoryOff": "Behold diktater er slået fra, så nye dikteringer gemmer ingen lyd."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Slet {{count}} diktering?",
+        "entriesTitle_other": "Slet {{count}} dikteringer?",
+        "entriesBody": "Tekst og lyd slettes permanent. Stjernemarkerede dikteringer og transskriberede filer bevares.",
+        "entriesConfirm_one": "Slet {{count}} diktering",
+        "entriesConfirm_other": "Slet {{count}} dikteringer",
+        "recordingsTitle_one": "Slet {{count}} optagelse?",
+        "recordingsTitle_other": "Slet {{count}} optagelser?",
+        "recordingsBody": "Lyden slettes permanent. Udskrifter bliver i Historik, og stjernemarkerede optagelser bevares.",
+        "recordingsConfirm_one": "Slet {{count}} optagelse",
+        "recordingsConfirm_other": "Slet {{count}} optagelser",
+        "recordingsToo_one": "Lyden fra {{count}} diktering mere slettes også. Teksten bliver.",
+        "recordingsToo_other": "Lyden fra {{count}} dikteringer mere slettes også. Teksten fra dem bliver.",
+        "failed": "Indstillingen blev ikke ændret"
+      },
+      "deleteConfirm": {
+        "title": "Slet denne diktering?",
+        "body": "Dikteringens tekst og lyd slettes permanent.",
+        "bodyStarred": "Dikteringen er stjernemarkeret. Tekst og lyd slettes permanent."
       },
       "fixedWordTitle": "Erstattet af Ordbogen. Kan fortrydes på siden Ordbog",
       "fixedNoteBefore": "Prikkede ord blev erstattet af Ordbogen. De kan fortrydes på ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Søg i dikteringer",
       "noMatches": "Ingen dikteringer matcher “{{query}}”",
       "recordingsDescription": "Mappen, hvor optagelserne af dikteringer gemmes",
-      "showRecordingsLabel": "Vis optagelser i Finder"
+      "openRecordingsLabel": "Åbn mappen med optagelser"
     },
     "files": {
       "title": "Transskriber filer",
@@ -968,7 +994,12 @@
       "chooseFiles": "Vælg filer",
       "formats": "MP3, WAV, M4A, MP4 og flere",
       "recent": "Seneste filer",
-      "footnote": "Dikteringer bliver, til de slettes.",
+      "footnote": "Udskrifter bliver, til de slettes.",
+      "copyKept": "En krypteret kopi af lyden beholdes, så en fil kan transskriberes igen.",
+      "copyNotKept": "Behold optagelser er slået fra, så der beholdes ingen lydkopi. Vælg originalen for at transskribere en fil igen.",
+      "deleteTitle": "Slet denne udskrift?",
+      "deleteBody": "Udskriften af “{{name}}” og en eventuel lydkopi i Ghostwriter slettes permanent. Den oprindelige fil berøres ikke.",
+      "loadFailed": "Filerne kunne ikke indlæses.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}} %, mindre end et minut tilbage",
       "percentLeft": "{{percent}} %, cirka {{minutes}} min tilbage",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Logfiler",
         "description": "Diagnosticeringsfiler",
-        "showLabel": "Vis logfiler i Finder"
+        "openLabel": "Åbn logmappen"
       },
       "logLevel": {
         "title": "Logniveau",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Pålidelig indsættelse (Beta)",
-        "description": "Tjekker, at teksten er nået frem, før det går videre"
+        "description": "Gendanner udklipsholderen, så snart teksten er læst derfra, uden fast forsinkelse"
       },
       "recordingBuffer": {
         "title": "Ekstra optagelsesbuffer",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Mappe med appdata",
         "description": "Modeller, historik og indstillinger",
-        "showLabel": "Vis mappen med appdata i Finder"
+        "openLabel": "Åbn mappen med appdata"
       },
       "versionHistory": {
         "title": "Versionshistorik",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Tekstindtastning",
-      "timingTitle": "Timing af Indsættelse"
+      "timingTitle": "Timing af Indsættelse",
+      "keptNowhere": "Med disse indstillinger beholdes dikteret tekst ingen steder. Gem den ved at slå kopien på udklipsholderen ovenfor til, eller Behold diktater i Historik."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Slet",
     "close": "Luk",
     "showInFinder": "Vis i Finder",
+    "openFolder": "Åbn mappe",
+    "showInFileExplorer": "Vis i Stifinder",
+    "showInFolder": "Vis i mappe",
+    "showNamedInFinder": "Vis {{name}} i Finder",
+    "showNamedInFileExplorer": "Vis {{name}} i Stifinder",
+    "showNamedInFolder": "Vis {{name}} i mappe",
+    "openFolderError": "Mappen kunne ikke åbnes",
+    "showFileError": "Filen kunne ikke vises",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Flere oplysninger",
+    "moreInformationAbout": "Flere oplysninger om {{name}}",
     "copy": "Kopiér",
     "clear": "Ryd",
-    "noOptionsFound": "Ingen muligheder fundet"
+    "noOptionsFound": "Ingen muligheder fundet",
+    "tryAgain": "Prøv igen"
   },
   "errors": {
     "loadDirectory": "Fejl ved indlæsning af mappe: {{error}}",
+    "settingNotSaved": "Indstillingen blev ikke gemt.",
     "micPermissionDeniedTitle": "Mikrofonadgang nægtet",
     "micPermissionDenied": {
       "generic": "Mikrofonadgang blev nægtet af operativsystemet. Mikrofontilladelse skal gives i systemindstillingerne.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Teksten kunne ikke indsættes i det aktive program.",
     "pasteBlockedElevatedTitle": "Kan ikke indsætte i admin-apps",
     "pasteBlockedElevated": "Det aktive program kører som administrator, så Ghostwriter kan ikke indsætte i det. Dikteringen kan kopieres fra Historik.",
+    "pasteBlockedElevatedNotSaved": "Det aktive program kører som administrator og modtager derfor ikke indsat tekst.",
+    "textNotSentTitle": "Teksten blev ikke sendt",
+    "textNotSent": "Teksten blev skrevet ind, men der blev ikke trykket på sendetasten.",
+    "clipboardCopyFailedTitle": "Kopiering mislykkedes",
+    "clipboardCopyFailed": "Teksten kunne ikke kopieres til udklipsholderen. Tekst, der allerede er skrevet ind, skal ikke indsættes igen.",
+    "lastDictationUnavailableTitle": "Seneste diktering mangler",
+    "lastDictationUnavailable": "Intet blev indsat eller kopieret. Den seneste diktering har ingen gemt tekst, eller også er Behold diktater slået fra.",
+    "lastDictationPendingTitle": "Dikteringen gemmes stadig",
+    "lastDictationPending": "Intet blev indsat eller kopieret. Den seneste diktering er ikke gemt færdig.",
+    "textDiscardedTitle": "Teksten blev ikke beholdt",
+    "textDiscarded": "Teksten blev hverken skrevet ind, kopieret eller gemt i Historik.",
     "postProcessFailedTitle": "Indsat uden Korrektur",
     "postProcessFailed": "Korrektur blev ikke færdig i tide eller fejlede, så transskriptionen blev indsat, som den lød.",
     "filePostProcessFailedTitle": "Transskriberet uden Korrektur",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Mikrofonen er for svag",
     "micClippingTitle": "Mikrofonen forvrænger",
     "fileTranscriptionFailedTitle": "Transskription af fil mislykkedes",
+    "fileAudioNotKept": "Der blev ikke beholdt nogen lydkopi af denne fil. Vælg den oprindelige fil igen.",
     "transcriptionFailedTitle": "Transskription mislykkedes",
     "cleanupSkippedPercent": "Korrektur sprunget over: {{percent}} %"
   },

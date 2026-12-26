@@ -608,6 +608,8 @@
         "options": {
           "keepRunningMenuBar": "המשך לפעול בשורת התפריטים",
           "keepRunningTray": "המשך לפעול במגש המערכת",
+          "keepRunningDock": "המשך לפעול ב-Dock",
+          "keepRunningMinimized": "המשך לפעול ממוזער",
           "quit": "יציאה מ-Ghostwriter"
         }
       },
@@ -663,7 +665,7 @@
       },
       "typingTool": {
         "title": "כלי הקלדה",
-        "description": "כלי ההקלדה של Linux המשמש בשיטת ההדבקה הישירה. אוטומטי מזהה ומשתמש בכלי הטוב ביותר הזמין.",
+        "description": "כלי ה-Linux שמאחורי „ישיר”. „אוטומטי” משתמש בכלי המותקן הטוב ביותר.",
         "options": {
           "auto": "אוטומטי (מומלץ)"
         }
@@ -923,6 +925,8 @@
       "title": "היסטוריה",
       "recordings": "הקלטות",
       "loading": "טוען היסטוריה…",
+      "loadFailed": "לא ניתן היה לטעון את ההיסטוריה.",
+      "cleanupIncomplete": "ההגדרה נשמרה. לא ניתן היה להסיר חלק מההקלטות.",
       "empty": "עדיין אין הכתבות.",
       "copyToClipboard": "העתק תמלול ללוח",
       "copyError": "לא ניתן להעתיק את התמלול ללוח.",
@@ -939,6 +943,7 @@
       "nothingHeard": "לא נשמע דבר שניתן לזהות",
       "mediaFiles": "שמע ווידאו",
       "fileUnsupported": "לא ניתן לקרוא שמע מ-{{name}}.",
+      "fileNotAdded": "לא ניתן היה להוסיף את \u2068{{name}}\u2069.",
       "transcribeFailed": "התמלול נכשל. נסו שוב.",
       "waiting": "ממתין לתמלול",
       "transcribingPercent": "מתמלל, {{percent}}%",
@@ -952,7 +957,33 @@
       "recordingRetention": {
         "title": "שמירת הקלטות",
         "description": "ההקלטות מוצפנות בדיסק ונמחקות לצמיתות כשהן מוסרות. כשהאפשרות כבויה הן נמחקות (אלו המסומנות בכוכב נשארות) והאודיו נשאר בזיכרון בלבד.",
-        "off": "כבוי (האודיו אף פעם לא נשמר)"
+        "off": "כבוי (האודיו אף פעם לא נשמר)",
+        "descriptionHistoryOff": "„שמירת הכתבות” כבויה, ולכן לא נשמר אודיו להכתבות חדשות."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "למחוק הכתבה {{count}}?",
+        "entriesTitle_two": "למחוק שתי הכתבות?",
+        "entriesTitle_other": "למחוק {{count}} הכתבות?",
+        "entriesBody": "הטקסט והאודיו נמחקים לצמיתות. הכתבות המסומנות בכוכב וקבצים שתומללו נשמרים.",
+        "entriesConfirm_one": "מחק הכתבה {{count}}",
+        "entriesConfirm_two": "מחק שתי הכתבות",
+        "entriesConfirm_other": "מחק {{count}} הכתבות",
+        "recordingsTitle_one": "למחוק הקלטה {{count}}?",
+        "recordingsTitle_two": "למחוק שתי הקלטות?",
+        "recordingsTitle_other": "למחוק {{count}} הקלטות?",
+        "recordingsBody": "האודיו נמחק לצמיתות. התמלולים נשארים בהיסטוריה, וההקלטות המסומנות בכוכב נשמרות.",
+        "recordingsConfirm_one": "מחק הקלטה {{count}}",
+        "recordingsConfirm_two": "מחק שתי הקלטות",
+        "recordingsConfirm_other": "מחק {{count}} הקלטות",
+        "recordingsToo_one": "גם האודיו של הכתבה נוספת אחת נמחק. הטקסט שלה נשאר.",
+        "recordingsToo_two": "גם האודיו של שתי הכתבות נוספות נמחק. הטקסט שלהן נשאר.",
+        "recordingsToo_other": "גם האודיו של {{count}} הכתבות נוספות נמחק. הטקסט שלהן נשאר.",
+        "failed": "ההגדרה לא שונתה"
+      },
+      "deleteConfirm": {
+        "title": "למחוק את ההכתבה הזו?",
+        "body": "הטקסט והאודיו שלה נמחקים לצמיתות.",
+        "bodyStarred": "ההכתבה מסומנת בכוכב. הטקסט והאודיו שלה נמחקים לצמיתות."
       },
       "fixedWordTitle": "הוחלף על ידי המילון. ניתן לבטל בעמוד המילון",
       "fixedNoteBefore": "מילים מנוקדות הוחלפו על ידי המילון. ניתן לבטל בעמוד ",
@@ -961,7 +992,7 @@
       "searchPlaceholder": "חיפוש הכתבות",
       "noMatches": "אין הכתבות שתואמות ל-“{{query}}”",
       "recordingsDescription": "התיקייה שבה נשמרות הקלטות ההכתבה",
-      "showRecordingsLabel": "הצג הקלטות ב-Finder"
+      "openRecordingsLabel": "פתח את תיקיית ההקלטות"
     },
     "files": {
       "title": "תמלול קבצים",
@@ -969,7 +1000,12 @@
       "chooseFiles": "בחירת קבצים",
       "formats": "MP3, WAV, M4A, MP4 ועוד",
       "recent": "קבצים אחרונים",
-      "footnote": "הכתבות נשמרות עד למחיקה.",
+      "footnote": "התמלולים נשמרים עד למחיקה.",
+      "copyKept": "נשמר עותק מוצפן של האודיו, כדי שאפשר יהיה לתמלל את הקובץ מחדש.",
+      "copyNotKept": "„שמירת הקלטות” כבויה, ולכן לא נשמר עותק של האודיו. כדי לתמלל קובץ מחדש, יש לבחור את המקור.",
+      "deleteTitle": "למחוק את התמלול הזה?",
+      "deleteBody": "התמלול של „\u2068{{name}}\u2069” וכל עותק אודיו ב-Ghostwriter נמחקים לצמיתות. הקובץ המקורי נשאר ללא שינוי.",
+      "loadFailed": "לא ניתן היה לטעון את הקבצים.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, נותרה פחות מדקה",
       "percentLeft": "{{percent}}%, נותרו כ־{{minutes}} דק׳",
@@ -990,7 +1026,7 @@
       "logDirectory": {
         "title": "יומנים",
         "description": "קובצי אבחון",
-        "showLabel": "הצגת יומנים ב-Finder"
+        "openLabel": "פתח את תיקיית היומנים"
       },
       "logLevel": {
         "title": "רמת לוג",
@@ -1107,7 +1143,7 @@
       },
       "reliablePaste": {
         "title": "הדבקה אמינה (Beta)",
-        "description": "בודק שהטקסט הגיע לפני שממשיכים"
+        "description": "שחזור הלוח מיד לאחר שהטקסט נקרא ממנו, ללא השהיה קבועה"
       },
       "recordingBuffer": {
         "title": "באפר הקלטה נוסף",
@@ -1176,7 +1212,7 @@
       "appDataDirectory": {
         "title": "תיקיית נתוני האפליקציה",
         "description": "מודלים, היסטוריה והגדרות",
-        "showLabel": "הצגת תיקיית נתוני האפליקציה ב-Finder"
+        "openLabel": "פתח את תיקיית נתוני האפליקציה"
       },
       "versionHistory": {
         "title": "היסטוריית גרסאות",
@@ -1572,7 +1608,8 @@
     },
     "typing": {
       "entryTitle": "הזנת טקסט",
-      "timingTitle": "תזמון ההדבקה"
+      "timingTitle": "תזמון ההדבקה",
+      "keptNowhere": "בהגדרות אלה הטקסט המוכתב לא נשמר בשום מקום. כדי לשמור אותו, אפשר להפעיל את ההגדרה שלמעלה ששומרת עותק בלוח, או את „שמירת הכתבות” בהיסטוריה."
     }
   },
   "footer": {
@@ -1598,12 +1635,25 @@
     "delete": "מחק",
     "close": "סגור",
     "showInFinder": "הצג ב-Finder",
+    "openFolder": "פתח תיקייה",
+    "showInFileExplorer": "הצג בסייר הקבצים",
+    "showInFolder": "הצג בתיקייה",
+    "showNamedInFinder": "הצג את {{name}} ב-Finder",
+    "showNamedInFileExplorer": "הצג את {{name}} בסייר הקבצים",
+    "showNamedInFolder": "הצג את {{name}} בתיקייה",
+    "openFolderError": "לא ניתן היה לפתוח את התיקייה",
+    "showFileError": "לא ניתן היה להציג את הקובץ",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "מידע נוסף",
+    "moreInformationAbout": "מידע נוסף על {{name}}",
     "copy": "העתק",
     "clear": "נקה",
-    "noOptionsFound": "לא נמצאו אפשרויות"
+    "noOptionsFound": "לא נמצאו אפשרויות",
+    "tryAgain": "נסה שוב"
   },
   "errors": {
     "loadDirectory": "שגיאה בטעינת תיקייה: {{error}}",
+    "settingNotSaved": "ההגדרה לא נשמרה.",
     "micPermissionDeniedTitle": "הגישה למיקרופון נדחתה",
     "micPermissionDenied": {
       "generic": "הגישה למיקרופון נדחתה על ידי מערכת ההפעלה. יש להעניק הרשאת מיקרופון בהגדרות המערכת.",
@@ -1625,6 +1675,17 @@
     "pasteFailed": "לא ניתן היה להדביק את הטקסט ביישום הפעיל.",
     "pasteBlockedElevatedTitle": "לא ניתן להדביק ביישומי מנהל",
     "pasteBlockedElevated": "האפליקציה הפעילה פועלת כמנהל מערכת, ולכן Ghostwriter לא יכול להדביק לתוכה. ניתן להעתיק את ההכתבה מההיסטוריה.",
+    "pasteBlockedElevatedNotSaved": "האפליקציה הפעילה פועלת כמנהל מערכת, ולכן היא לא מקבלת טקסט מודבק.",
+    "textNotSentTitle": "הטקסט הוזן ולא נשלח",
+    "textNotSent": "הטקסט הוזן, אבל מקש השליחה לא נלחץ.",
+    "clipboardCopyFailedTitle": "ההעתקה ללוח נכשלה",
+    "clipboardCopyFailed": "לא ניתן היה להעתיק את הטקסט ללוח. אין צורך להדביק שוב טקסט שכבר הוזן.",
+    "lastDictationUnavailableTitle": "ההכתבה האחרונה לא זמינה",
+    "lastDictationUnavailable": "שום דבר לא הודבק או הועתק. להכתבה האחרונה אין טקסט שמור, או ש„שמירת הכתבות” כבויה.",
+    "lastDictationPendingTitle": "ההכתבה עדיין נשמרת",
+    "lastDictationPending": "שום דבר לא הודבק או הועתק. שמירת ההכתבה האחרונה עוד לא הסתיימה.",
+    "textDiscardedTitle": "הטקסט לא נשמר",
+    "textDiscarded": "הטקסט לא הוזן, לא הועתק ולא נשמר בהיסטוריה.",
     "postProcessFailedTitle": "הודבק בלי הגהה",
     "postProcessFailed": "הגהה לא סיים בזמן או נכשל, ולכן התמלול הודבק כפי שנשמע.",
     "filePostProcessFailedTitle": "תומלל בלי הגהה",
@@ -1635,6 +1696,7 @@
     "micTooQuietTitle": "המיקרופון שקט מדי",
     "micClippingTitle": "המיקרופון מעוות את הקול",
     "fileTranscriptionFailedTitle": "תמלול הקובץ נכשל",
+    "fileAudioNotKept": "לא נשמר עותק אודיו של הקובץ הזה. יש לבחור שוב את הקובץ המקורי.",
     "transcriptionFailedTitle": "התמלול נכשל",
     "cleanupSkippedPercent": "הגהה דולג: {{percent}}% הורדו"
   },

@@ -55,10 +55,12 @@ test.describe("Dictionary patterns", () => {
     await openPatterns(page, { spoken_patterns: [email] });
     await page.getByRole("button", { name: "Edit Email Address" }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByRole("button", { name: "A Name" })).toBeVisible();
     await expect(
-      dialog.getByRole("button", { name: "Web Address" }),
-    ).toBeVisible();
+      dialog.getByRole("button", { name: "What name can be" }),
+    ).toHaveText("A Name");
+    await expect(
+      dialog.getByRole("button", { name: "What site can be" }),
+    ).toHaveText("Web Address");
     await dialog
       .getByPlaceholder("my email is fern dot quill at inkwell dot io")
       .fill("my email is fern dot quill at inkwell dot io");

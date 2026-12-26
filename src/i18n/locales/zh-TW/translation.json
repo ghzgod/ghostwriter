@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "在選單列中繼續執行",
           "keepRunningTray": "在系統匣中繼續執行",
+          "keepRunningDock": "在 Dock 中繼續執行",
+          "keepRunningMinimized": "最小化並繼續執行",
           "quit": "結束 Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "輸入工具",
-        "description": "「直接」貼上方式所使用的 Linux 輸入工具。「自動」會偵測並使用可用的最佳工具。",
+        "description": "「直接」方式背後的 Linux 工具。「自動」會使用已安裝的最佳工具。",
         "options": {
           "auto": "自動（推薦）"
         }
@@ -922,6 +924,8 @@
       "title": "歷史紀錄",
       "recordings": "錄音",
       "loading": "正在載入歷史紀錄…",
+      "loadFailed": "無法載入歷史紀錄。",
+      "cleanupIncomplete": "設定已儲存。部分錄音無法移除。",
       "empty": "還沒有聽寫內容。",
       "copyToClipboard": "複製轉錄到剪貼簿",
       "copyError": "無法將轉錄複製到剪貼簿。",
@@ -938,6 +942,7 @@
       "nothingHeard": "沒有聽到可辨識的內容",
       "mediaFiles": "音訊和影片",
       "fileUnsupported": "無法讀取 {{name}} 中的音訊。",
+      "fileNotAdded": "無法加入 {{name}}。",
       "transcribeFailed": "轉錄失敗，請重試。",
       "waiting": "等待轉錄",
       "transcribingPercent": "正在轉錄，{{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "保留錄音",
         "description": "錄音在磁碟上經過加密,移除時會被永久抹除。關閉後會抹除錄音(加星號的保留),音訊只保留在記憶體中。",
-        "off": "關閉(從不儲存音訊)"
+        "off": "關閉(從不儲存音訊)",
+        "descriptionHistoryOff": "「保留聽寫記錄」已關閉，因此新的聽寫不會儲存音訊。"
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "要刪除 {{count}} 則聽寫嗎？",
+        "entriesTitle_other": "要刪除 {{count}} 則聽寫嗎？",
+        "entriesBody": "文字和音訊將被永久抹除。加星號的聽寫和已轉錄的檔案會保留。",
+        "entriesConfirm_one": "刪除 {{count}} 則聽寫",
+        "entriesConfirm_other": "刪除 {{count}} 則聽寫",
+        "recordingsTitle_one": "要刪除 {{count}} 段錄音嗎？",
+        "recordingsTitle_other": "要刪除 {{count}} 段錄音嗎？",
+        "recordingsBody": "音訊將被永久抹除。轉錄文字保留在歷史紀錄中，加星號的錄音也會保留。",
+        "recordingsConfirm_one": "刪除 {{count}} 段錄音",
+        "recordingsConfirm_other": "刪除 {{count}} 段錄音",
+        "recordingsToo_one": "另有 {{count}} 則聽寫的音訊也將被抹除，其文字會保留。",
+        "recordingsToo_other": "另有 {{count}} 則聽寫的音訊也將被抹除，其文字會保留。",
+        "failed": "設定未變更"
+      },
+      "deleteConfirm": {
+        "title": "要刪除此聽寫嗎？",
+        "body": "其文字和音訊將被永久抹除。",
+        "bodyStarred": "此項目已加星號。其文字和音訊將被永久抹除。"
       },
       "fixedWordTitle": "已被詞典取代。可在詞典頁面復原",
       "fixedNoteBefore": "帶點的詞已被詞典取代。復原請前往 ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "搜尋聽寫",
       "noMatches": "沒有符合「{{query}}」的聽寫",
       "recordingsDescription": "聽寫錄音的儲存資料夾",
-      "showRecordingsLabel": "在 Finder 中顯示錄音"
+      "openRecordingsLabel": "開啟錄音資料夾"
     },
     "files": {
       "title": "轉寫檔案",
@@ -968,7 +994,12 @@
       "chooseFiles": "選擇檔案",
       "formats": "MP3、WAV、M4A、MP4 等",
       "recent": "最近的檔案",
-      "footnote": "聽寫會保留到被刪除為止。",
+      "footnote": "轉錄文字會保留到被刪除為止。",
+      "copyKept": "會保留一份加密的音訊副本，以便重新轉錄檔案。",
+      "copyNotKept": "「保留錄音」已關閉，因此不保留音訊副本。如需重新轉錄檔案，請選擇原始檔案。",
+      "deleteTitle": "要刪除此轉錄文字嗎？",
+      "deleteBody": "「{{name}}」的轉錄文字以及 Ghostwriter 中的任何音訊副本將被永久抹除。原始檔案不受影響。",
+      "loadFailed": "無法載入檔案。",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%，剩餘不到 1 分鐘",
       "percentLeft": "{{percent}}%，剩餘約 {{minutes}} 分鐘",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "記錄檔",
         "description": "診斷檔案",
-        "showLabel": "在 Finder 中顯示記錄檔"
+        "openLabel": "開啟記錄檔資料夾"
       },
       "logLevel": {
         "title": "日誌等級",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "可靠貼上（Beta）",
-        "description": "確認文字已送達後再繼續"
+        "description": "文字一經讀取即還原剪貼簿，不設固定延遲"
       },
       "recordingBuffer": {
         "title": "額外錄音緩衝",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "App 資料夾",
         "description": "模型、記錄和設定",
-        "showLabel": "在 Finder 中顯示 App 資料夾"
+        "openLabel": "開啟 App 資料夾"
       },
       "versionHistory": {
         "title": "版本記錄",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "文字輸入",
-      "timingTitle": "貼上時機"
+      "timingTitle": "貼上時機",
+      "keptNowhere": "依目前的設定，聽寫的文字不會保留在任何地方。如需儲存，請開啟上方的剪貼簿副本選項，或歷史紀錄中的「保留聽寫記錄」。"
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "刪除",
     "close": "關閉",
     "showInFinder": "在 Finder 中顯示",
+    "openFolder": "開啟資料夾",
+    "showInFileExplorer": "在檔案總管中顯示",
+    "showInFolder": "在資料夾中顯示",
+    "showNamedInFinder": "在 Finder 中顯示 {{name}}",
+    "showNamedInFileExplorer": "在檔案總管中顯示 {{name}}",
+    "showNamedInFolder": "在資料夾中顯示 {{name}}",
+    "openFolderError": "無法開啟資料夾",
+    "showFileError": "無法顯示檔案",
+    "settingValue": "{{setting}}，{{value}}",
+    "moreInformation": "更多資訊",
+    "moreInformationAbout": "關於 {{name}} 的更多資訊",
     "copy": "複製",
     "clear": "清除",
-    "noOptionsFound": "未找到選項"
+    "noOptionsFound": "未找到選項",
+    "tryAgain": "再試一次"
   },
   "errors": {
     "loadDirectory": "載入目錄時發生錯誤: {{error}}",
+    "settingNotSaved": "設定未儲存。",
     "micPermissionDeniedTitle": "麥克風存取被拒絕",
     "micPermissionDenied": {
       "generic": "作業系統拒絕了麥克風存取。請在系統設定中授予麥克風權限。",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "無法將文字貼上至目前作用中的應用程式。",
     "pasteBlockedElevatedTitle": "無法貼上到系統管理員應用程式",
     "pasteBlockedElevated": "目前的 App 正以管理員身分執行，因此 Ghostwriter 無法向其貼上。可從歷史紀錄中複製聽寫內容。",
+    "pasteBlockedElevatedNotSaved": "目前的 App 正以系統管理員身分執行，因此不接受貼上的文字。",
+    "textNotSentTitle": "文字已輸入但未傳送",
+    "textNotSent": "文字已輸入，但未按下傳送鍵。",
+    "clipboardCopyFailedTitle": "複製到剪貼簿失敗",
+    "clipboardCopyFailed": "無法將文字複製到剪貼簿。已輸入的文字不需要再次貼上。",
+    "lastDictationUnavailableTitle": "最新聽寫無法使用",
+    "lastDictationUnavailable": "未貼上或複製任何內容。最新的聽寫沒有已儲存的文字，或「保留聽寫記錄」已關閉。",
+    "lastDictationPendingTitle": "聽寫仍在儲存",
+    "lastDictationPending": "未貼上或複製任何內容。最新的聽寫尚未儲存完成。",
+    "textDiscardedTitle": "文字未保留",
+    "textDiscarded": "文字未輸入、複製，也未儲存到歷史紀錄。",
     "postProcessFailedTitle": "未經 校對 貼上",
     "postProcessFailed": "校對 未及時完成或失敗，因此逐字稿已照原樣貼上。",
     "filePostProcessFailedTitle": "未經 校對 轉錄",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "麥克風音量過低",
     "micClippingTitle": "麥克風聲音失真",
     "fileTranscriptionFailedTitle": "檔案轉錄失敗",
+    "fileAudioNotKept": "未保留此檔案的音訊副本。請重新選擇原始檔案。",
     "transcriptionFailedTitle": "轉錄失敗",
     "cleanupSkippedPercent": "已略過 校對：已下載 {{percent}}%"
   },

@@ -42,3 +42,53 @@ describe("matchesQuery", () => {
     expect(matchesQuery("Send the Invoice", "receipt")).toBe(false);
   });
 });
+
+const marked = (text: string, query: string) =>
+  splitMatches(text, query)
+    .filter((part) => part.match)
+    .map((part) => part.text);
+
+describe("the backend's comparison rule", () => {
+  test.each([
+    ["ÉCOLE", "école"],
+    ["МИР", "мир"],
+    ["ALPHA", "alpha"],
+    ["ΟΔΟΣ", "οδος"],
+    ["οδος", "ΟΔΟΣ"],
+    ["οδοσ", "οδος"],
+    ["cafe\u0301", "caf\u00e9"],
+    ["caf\u00e9", "CAFE\u0301"],
+    ["\u0130stanbul", "i\u0307stanbul"],
+    ["\u0130STANBUL", "\u0130stanbul"],
+    ["a 100%_\\ sure", "%_\\"],
+  ])("%p is found by %p, and marked", (text, query) => {
+    expect(matchesQuery(text, query)).toBe(true);
+    expect(marked(text, query).length).toBeGreaterThan(0);
+    expect(
+      splitMatches(text, query)
+        .map((part) => part.text)
+        .join(""),
+    ).toBe(text);
+  });
+
+  test("wildcards match nothing but themselves", () => {
+    expect(matchesQuery("alpha", "%")).toBe(false);
+    expect(matchesQuery("alpha", "a_p")).toBe(false);
+  });
+
+  test("dotted and dotless i stay apart", () => {
+    expect(matchesQuery("d\u0131\u015f", "dis")).toBe(false);
+  });
+
+  test("marks map back when folding changes the length", () => {
+    expect(marked("A cafe\u0301 here", "caf\u00e9")).toEqual(["cafe\u0301"]);
+    expect(marked("\u0130zmir then", "then")).toEqual(["then"]);
+    expect(marked("\u0130zmir", "zm")).toEqual(["zm"]);
+  });
+
+  test("never splits a combined character", () => {
+    expect(marked("\u0130zmir", "i")).toEqual(["\u0130", "i"]);
+    expect(marked("cafe\u0301", "cafe")).toEqual([]);
+    expect(marked("x\u0301y", "x")).toEqual(["x\u0301"]);
+  });
+});

@@ -9,6 +9,7 @@ use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 
 use crate::actions::ACTION_MAP;
+use crate::last_dictation::LAST;
 use crate::managers::audio::AudioRecordingManager;
 use crate::settings::{double_tap_keys, get_settings, PASTE_LAST_ID};
 use crate::transcription_coordinator::is_transcribe_binding;
@@ -120,6 +121,8 @@ struct Taps {
     armed: bool,
     /// A press of the dictation keys that started a dictation.
     dictation_tap: Option<Instant>,
+    /// The dictations spoken before that press.
+    before_tap: u64,
     /// The dictation keys' second tap went to Paste Last: its release pastes.
     dictation_armed: bool,
 }
@@ -128,6 +131,7 @@ static TAPS: Mutex<Taps> = Mutex::new(Taps {
     first_tap: None,
     armed: false,
     dictation_tap: None,
+    before_tap: 0,
     dictation_armed: false,
 });
 
@@ -172,12 +176,15 @@ fn dictation_double_tap(app: &AppHandle, is_pressed: bool) -> bool {
     if is_second_tap(taps.dictation_tap, now) {
         taps.dictation_tap = None;
         taps.dictation_armed = true;
+        let before_tap = taps.before_tap;
         drop(taps);
         crate::utils::cancel_current_operation(app);
+        LAST.withdraw_after(before_tap);
         return true;
     }
     let idle = !app.state::<Arc<AudioRecordingManager>>().is_recording();
     taps.dictation_tap = idle.then_some(now);
+    taps.before_tap = LAST.mark();
     false
 }
 

@@ -611,6 +611,8 @@
         "options": {
           "keepRunningMenuBar": "واصل التشغيل في شريط القوائم",
           "keepRunningTray": "واصل التشغيل في علبة النظام",
+          "keepRunningDock": "واصل التشغيل في Dock",
+          "keepRunningMinimized": "واصل التشغيل مع التصغير",
           "quit": "إنهاء Ghostwriter"
         }
       },
@@ -666,7 +668,7 @@
       },
       "typingTool": {
         "title": "أداة الكتابة",
-        "description": "أداة الكتابة في Linux المستخدمة مع طريقة اللصق المباشر. يكتشف «تلقائي» أفضل أداة متاحة ويستخدمها.",
+        "description": "أداة Linux التي تعتمد عليها طريقة «مباشر». يستخدم «تلقائي» أفضل أداة مثبّتة.",
         "options": {
           "auto": "تلقائي (موصى به)"
         }
@@ -926,6 +928,8 @@
       "title": "السجل",
       "recordings": "التسجيلات",
       "loading": "جارٍ تحميل السجل…",
+      "loadFailed": "تعذّر تحميل السجل.",
+      "cleanupIncomplete": "حُفظ الإعداد. تعذّرت إزالة بعض التسجيلات.",
       "empty": "لا يوجد إملاء بعد.",
       "copyToClipboard": "نسخ التفريغ إلى الحافظة",
       "copyError": "تعذر نسخ التفريغ إلى الحافظة.",
@@ -942,6 +946,7 @@
       "nothingHeard": "لم يُسمع أي كلام يمكن التعرف عليه",
       "mediaFiles": "الصوت والفيديو",
       "fileUnsupported": "تعذّرت قراءة الصوت من {{name}}.",
+      "fileNotAdded": "تعذّرت إضافة \u2068{{name}}\u2069.",
       "transcribeFailed": "فشل النسخ. يرجى المحاولة مرة أخرى.",
       "waiting": "في انتظار النسخ",
       "transcribingPercent": "جارٍ النسخ، {{percent}}%",
@@ -955,7 +960,48 @@
       "recordingRetention": {
         "title": "الاحتفاظ بالتسجيلات",
         "description": "التسجيلات مشفّرة على القرص وتُمحى نهائيًا عند إزالتها. عند الإيقاف تُمحى (عدا المميّزة بنجمة) ويبقى الصوت في الذاكرة فقط.",
-        "off": "إيقاف (عدم حفظ الصوت أبدًا)"
+        "off": "إيقاف (عدم حفظ الصوت أبدًا)",
+        "descriptionHistoryOff": "«الاحتفاظ بالإملاءات» متوقف، لذا لا يُحفظ صوت للإملاءات الجديدة."
+      },
+      "retentionConfirm": {
+        "entriesTitle_zero": "حذف {{count}} إملاء؟",
+        "entriesTitle_one": "حذف إملاء واحد؟",
+        "entriesTitle_two": "حذف إملاءين؟",
+        "entriesTitle_few": "حذف {{count}} إملاءات؟",
+        "entriesTitle_many": "حذف {{count}} إملاءً؟",
+        "entriesTitle_other": "حذف {{count}} إملاء؟",
+        "entriesBody": "يُمحى النص والصوت نهائيًا. يُحتفظ بالإملاءات المميّزة بنجمة وبالملفات المنسوخة.",
+        "entriesConfirm_zero": "حذف {{count}} إملاء",
+        "entriesConfirm_one": "حذف إملاء واحد",
+        "entriesConfirm_two": "حذف إملاءين",
+        "entriesConfirm_few": "حذف {{count}} إملاءات",
+        "entriesConfirm_many": "حذف {{count}} إملاءً",
+        "entriesConfirm_other": "حذف {{count}} إملاء",
+        "recordingsTitle_zero": "حذف {{count}} تسجيل؟",
+        "recordingsTitle_one": "حذف تسجيل واحد؟",
+        "recordingsTitle_two": "حذف تسجيلين؟",
+        "recordingsTitle_few": "حذف {{count}} تسجيلات؟",
+        "recordingsTitle_many": "حذف {{count}} تسجيلًا؟",
+        "recordingsTitle_other": "حذف {{count}} تسجيل؟",
+        "recordingsBody": "يُمحى الصوت نهائيًا. تبقى النصوص في السجل، ويُحتفظ بالتسجيلات المميّزة بنجمة.",
+        "recordingsConfirm_zero": "حذف {{count}} تسجيل",
+        "recordingsConfirm_one": "حذف تسجيل واحد",
+        "recordingsConfirm_two": "حذف تسجيلين",
+        "recordingsConfirm_few": "حذف {{count}} تسجيلات",
+        "recordingsConfirm_many": "حذف {{count}} تسجيلًا",
+        "recordingsConfirm_other": "حذف {{count}} تسجيل",
+        "recordingsToo_zero": "يُمحى أيضًا صوت {{count}} إملاء آخر. ويبقى نصها.",
+        "recordingsToo_one": "يُمحى أيضًا صوت إملاء واحد آخر. ويبقى نصه.",
+        "recordingsToo_two": "يُمحى أيضًا صوت إملاءين آخرين. ويبقى نصهما.",
+        "recordingsToo_few": "يُمحى أيضًا صوت {{count}} إملاءات أخرى. ويبقى نصها.",
+        "recordingsToo_many": "يُمحى أيضًا صوت {{count}} إملاءً آخر. ويبقى نصها.",
+        "recordingsToo_other": "يُمحى أيضًا صوت {{count}} إملاء آخر. ويبقى نصها.",
+        "failed": "لم يتغير الإعداد"
+      },
+      "deleteConfirm": {
+        "title": "حذف هذا الإملاء؟",
+        "body": "يُمحى نصه وصوته نهائيًا.",
+        "bodyStarred": "هذا الإملاء مميّز بنجمة. يُمحى نصه وصوته نهائيًا."
       },
       "fixedWordTitle": "استُبدلت بواسطة القاموس. يمكن التراجع من صفحة القاموس",
       "fixedNoteBefore": "استُبدلت الكلمات المنقّطة بواسطة القاموس. يمكن التراجع عنها من ",
@@ -964,7 +1010,7 @@
       "searchPlaceholder": "بحث في الإملاءات",
       "noMatches": "لا توجد إملاءات تطابق «{{query}}»",
       "recordingsDescription": "المجلد الذي تُحفظ فيه تسجيلات الإملاء",
-      "showRecordingsLabel": "إظهار التسجيلات في Finder"
+      "openRecordingsLabel": "فتح مجلد التسجيلات"
     },
     "files": {
       "title": "نسخ الملفات",
@@ -972,7 +1018,12 @@
       "chooseFiles": "اختيار ملفات",
       "formats": "MP3 و WAV و M4A و MP4 وغيرها",
       "recent": "الملفات الأخيرة",
-      "footnote": "تبقى الإملاءات حتى تُحذف.",
+      "footnote": "تبقى النصوص المنسوخة حتى تُحذف.",
+      "copyKept": "يُحتفظ بنسخة مشفّرة من الصوت، ليمكن نسخ الملف مرة أخرى.",
+      "copyNotKept": "«الاحتفاظ بالتسجيلات» متوقف، لذا لا يُحتفظ بنسخة من الصوت. لنسخ ملف مرة أخرى، يلزم اختيار الملف الأصلي.",
+      "deleteTitle": "حذف هذا النص المنسوخ؟",
+      "deleteBody": "يُمحى نهائيًا النص المنسوخ من «\u2068{{name}}\u2069» وأي نسخة صوتية في Ghostwriter. لا يتأثر الملف الأصلي.",
+      "loadFailed": "تعذّر تحميل الملفات.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%، متبقٍ أقل من دقيقة",
       "percentLeft": "{{percent}}%، متبقٍ نحو {{minutes}} د",
@@ -996,7 +1047,7 @@
       "logDirectory": {
         "title": "السجلات",
         "description": "ملفات التشخيص",
-        "showLabel": "إظهار السجلات في Finder"
+        "openLabel": "فتح مجلد السجلات"
       },
       "logLevel": {
         "title": "مستوى السجل",
@@ -1113,7 +1164,7 @@
       },
       "reliablePaste": {
         "title": "لصق موثوق (Beta)",
-        "description": "يتحقق من وصول النص قبل المتابعة"
+        "description": "استعادة الحافظة فور قراءة النص منها، دون مهلة محددة"
       },
       "recordingBuffer": {
         "title": "مخزن التسجيل الإضافي",
@@ -1182,7 +1233,7 @@
       "appDataDirectory": {
         "title": "مجلد بيانات التطبيق",
         "description": "النماذج والسجل والإعدادات",
-        "showLabel": "إظهار مجلد بيانات التطبيق في Finder"
+        "openLabel": "فتح مجلد بيانات التطبيق"
       },
       "versionHistory": {
         "title": "سجل الإصدارات",
@@ -1599,7 +1650,8 @@
     },
     "typing": {
       "entryTitle": "إدخال النص",
-      "timingTitle": "توقيت اللصق"
+      "timingTitle": "توقيت اللصق",
+      "keptNowhere": "لا يُحتفظ بالنص المُملى في أي مكان مع هذه الإعدادات. لحفظه، يمكن تشغيل خيار الاحتفاظ بنسخة في الحافظة أعلاه، أو «الاحتفاظ بالإملاءات» في السجل."
     }
   },
   "footer": {
@@ -1625,12 +1677,25 @@
     "delete": "حذف",
     "close": "إغلاق",
     "showInFinder": "إظهار في Finder",
+    "openFolder": "فتح المجلد",
+    "showInFileExplorer": "إظهار في مستكشف الملفات",
+    "showInFolder": "إظهار في المجلد",
+    "showNamedInFinder": "إظهار {{name}} في Finder",
+    "showNamedInFileExplorer": "إظهار {{name}} في مستكشف الملفات",
+    "showNamedInFolder": "إظهار {{name}} في المجلد",
+    "openFolderError": "تعذّر فتح المجلد",
+    "showFileError": "تعذّر إظهار الملف",
+    "settingValue": "{{setting}}، {{value}}",
+    "moreInformation": "مزيد من المعلومات",
+    "moreInformationAbout": "مزيد من المعلومات عن {{name}}",
     "copy": "نسخ",
     "clear": "مسح",
-    "noOptionsFound": "لم يتم العثور على خيارات"
+    "noOptionsFound": "لم يتم العثور على خيارات",
+    "tryAgain": "إعادة المحاولة"
   },
   "errors": {
     "loadDirectory": "خطأ في تحميل المجلد: {{error}}",
+    "settingNotSaved": "لم يُحفظ الإعداد.",
     "micPermissionDeniedTitle": "تم رفض الوصول إلى الميكروفون",
     "micPermissionDenied": {
       "generic": "رفض نظام التشغيل الوصول إلى الميكروفون. يجب منح إذن الميكروفون في إعدادات النظام.",
@@ -1652,6 +1717,17 @@
     "pasteFailed": "تعذر لصق النص في التطبيق النشط.",
     "pasteBlockedElevatedTitle": "تعذر اللصق في تطبيقات المسؤول",
     "pasteBlockedElevated": "التطبيق النشط يعمل بصلاحيات المسؤول، لذا لا يستطيع Ghostwriter اللصق فيه. يمكن نسخ الإملاء من السجل.",
+    "pasteBlockedElevatedNotSaved": "التطبيق النشط يعمل بصلاحيات المسؤول، لذا لا يقبل النص الملصوق.",
+    "textNotSentTitle": "أُدخل النص ولم يُرسل",
+    "textNotSent": "أُدخل النص، لكن لم يُضغط مفتاح الإرسال.",
+    "clipboardCopyFailedTitle": "فشل النسخ إلى الحافظة",
+    "clipboardCopyFailed": "تعذّر نسخ النص إلى الحافظة. النص الذي أُدخل بالفعل لا يحتاج إلى لصقه مرة أخرى.",
+    "lastDictationUnavailableTitle": "آخر إملاء غير متاح",
+    "lastDictationUnavailable": "لم يُلصق أو يُنسخ شيء. لا يوجد نص محفوظ لأحدث إملاء، أو أن «الاحتفاظ بالإملاءات» متوقف.",
+    "lastDictationPendingTitle": "لم يكتمل حفظ الإملاء",
+    "lastDictationPending": "لم يُلصق أو يُنسخ شيء. لم يكتمل بعد حفظ أحدث إملاء.",
+    "textDiscardedTitle": "لم يُحتفظ بالنص",
+    "textDiscarded": "لم يُدخل النص ولم يُنسخ ولم يُحفظ في السجل.",
     "postProcessFailedTitle": "لُصق بدون التدقيق اللغوي",
     "postProcessFailed": "لم ينتهِ التدقيق اللغوي في الوقت المناسب أو فشل، لذلك لُصق النص كما سُمع.",
     "filePostProcessFailedTitle": "نُسخ بدون التدقيق اللغوي",
@@ -1662,6 +1738,7 @@
     "micTooQuietTitle": "الميكروفون هادئ جدًا",
     "micClippingTitle": "الميكروفون يشوّه الصوت",
     "fileTranscriptionFailedTitle": "فشل التفريغ النصي للملف",
+    "fileAudioNotKept": "لم يُحتفظ بنسخة صوتية من هذا الملف. يلزم اختيار الملف الأصلي مرة أخرى.",
     "transcriptionFailedTitle": "فشل التفريغ النصي",
     "cleanupSkippedPercent": "تخطي التدقيق اللغوي: تم تنزيل {{percent}}%"
   },

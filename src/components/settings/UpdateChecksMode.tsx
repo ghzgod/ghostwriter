@@ -31,7 +31,7 @@ export const UpdateChecksMode: React.FC<SettingRowProps> = React.memo(
       { value: "never", label: t("settings.debug.updateChecks.never") },
     ];
 
-    const choose = (value: string) => {
+    const choose = async (value: string) => {
       if (value === "never") {
         if (enabled) void updateSetting("update_checks_enabled", false);
         return;
@@ -39,8 +39,11 @@ export const UpdateChecksMode: React.FC<SettingRowProps> = React.memo(
       const wantAutomatic = value === "automatic";
       // The mode first, so turning checks on from Never to Manual never
       // passes through Automatic and runs a check.
-      if (automatic !== wantAutomatic) {
-        void updateSetting("update_checks_automatic", wantAutomatic);
+      if (
+        automatic !== wantAutomatic &&
+        !(await updateSetting("update_checks_automatic", wantAutomatic))
+      ) {
+        return;
       }
       if (!enabled) void updateSetting("update_checks_enabled", true);
     };

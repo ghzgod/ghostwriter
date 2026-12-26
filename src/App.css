@@ -21,6 +21,7 @@
   --color-pos: var(--pos);
   --color-warn: var(--warn);
   --color-neg: var(--neg);
+  --color-on-neg: var(--on-neg);
   --color-score-good: var(--score-good);
   --color-score-fair: var(--score-fair);
   --color-score-weak: var(--score-weak);

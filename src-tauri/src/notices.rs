@@ -52,12 +52,19 @@ pub enum NoticeCode {
     NoModelSelected,
     PostProcessFailed,
     FileTranscriptionFailed,
+    FileAudioNotKept,
     FilePostProcessFailed,
     CleanupEngineFailed,
     CleanupFailedNothingTyped,
     CleanupSkippedDownloading,
     MicTooQuiet,
     MicClipping,
+    TextNotSent,
+    ClipboardCopyFailed,
+    PasteBlockedElevatedNotSaved,
+    LastDictationUnavailable,
+    LastDictationPending,
+    TextDiscarded,
 }
 
 impl NoticeCode {
@@ -73,13 +80,20 @@ impl NoticeCode {
             | Self::ModelLoadFailed
             | Self::NoModelSelected
             | Self::FileTranscriptionFailed
-            | Self::CleanupFailedNothingTyped => NoticeLevel::Error,
+            | Self::FileAudioNotKept
+            | Self::CleanupFailedNothingTyped
+            | Self::PasteBlockedElevatedNotSaved
+            | Self::LastDictationUnavailable
+            | Self::LastDictationPending => NoticeLevel::Error,
             Self::PostProcessFailed
             | Self::FilePostProcessFailed
             | Self::CleanupEngineFailed
             | Self::CleanupSkippedDownloading
             | Self::MicTooQuiet
-            | Self::MicClipping => NoticeLevel::Warning,
+            | Self::MicClipping
+            | Self::TextNotSent
+            | Self::ClipboardCopyFailed
+            | Self::TextDiscarded => NoticeLevel::Warning,
         }
     }
 
@@ -88,7 +102,14 @@ impl NoticeCode {
         match self {
             Self::TranscriptionFailed => &strings.transcription_failed_title,
             Self::PasteFailed => &strings.paste_failed_title,
-            Self::PasteBlockedElevated => &strings.paste_blocked_elevated_title,
+            Self::PasteBlockedElevated | Self::PasteBlockedElevatedNotSaved => {
+                &strings.paste_blocked_elevated_title
+            }
+            Self::TextNotSent => &strings.text_not_sent_title,
+            Self::ClipboardCopyFailed => &strings.clipboard_copy_failed_title,
+            Self::LastDictationUnavailable => &strings.last_dictation_unavailable_title,
+            Self::LastDictationPending => &strings.last_dictation_pending_title,
+            Self::TextDiscarded => &strings.text_discarded_title,
             Self::NoMicrophone => &strings.no_input_device_title,
             Self::MicrophoneSilent => &strings.microphone_silent_title,
             Self::MicPermissionDenied => &strings.mic_permission_denied_title,
@@ -96,7 +117,9 @@ impl NoticeCode {
             Self::ModelLoadFailed => &strings.model_load_failed_title,
             Self::NoModelSelected => &strings.no_model_selected_title,
             Self::PostProcessFailed => &strings.post_process_failed_title,
-            Self::FileTranscriptionFailed => &strings.file_transcription_failed_title,
+            Self::FileTranscriptionFailed | Self::FileAudioNotKept => {
+                &strings.file_transcription_failed_title
+            }
             Self::FilePostProcessFailed => &strings.file_post_process_failed_title,
             Self::CleanupEngineFailed => &strings.cleanup_engine_failed_title,
             Self::CleanupFailedNothingTyped => &strings.cleanup_failed_nothing_typed_title,

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
+import { useRetentionChange } from "./useRetentionChange";
 import { HistoryRetention as Retention } from "@/bindings";
 
 interface HistoryRetentionProps {
@@ -39,7 +40,8 @@ export const useRetentionOptions = (
 export const HistoryRetention: React.FC<HistoryRetentionProps> = React.memo(
   ({ grouped = false }) => {
     const { t } = useTranslation();
-    const { getSetting, updateSetting, isUpdating } = useSettings();
+    const { getSetting, isUpdating } = useSettings();
+    const { change, dialog } = useRetentionChange("history");
 
     const selected = getSetting("history_retention") ?? "month_1";
 
@@ -56,12 +58,11 @@ export const HistoryRetention: React.FC<HistoryRetentionProps> = React.memo(
         <Dropdown
           options={options}
           selectedValue={selected}
-          onSelect={(value) =>
-            updateSetting("history_retention", value as Retention)
-          }
+          onSelect={(value) => void change(value as Retention)}
           placeholder={t("settings.debug.historyRetention.placeholder")}
           disabled={isUpdating("history_retention")}
         />
+        {dialog}
       </SettingContainer>
     );
   },

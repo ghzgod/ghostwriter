@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Fortsätt köra i menyraden",
           "keepRunningTray": "Fortsätt köra i systemfältet",
+          "keepRunningDock": "Fortsätt köra i Dock",
+          "keepRunningMinimized": "Fortsätt köra minimerad",
           "quit": "Avsluta Ghostwriter"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Skrivverktyg",
-        "description": "Skrivverktyget för Linux som används av inklistringsmetoden Direkt. Auto identifierar och använder det bästa tillgängliga verktyget.",
+        "description": "Linux-verktyget bakom metoden Direkt. Auto använder det bästa installerade.",
         "options": {
           "auto": "Auto (Rekommenderas)"
         }
@@ -922,6 +924,8 @@
       "title": "Historik",
       "recordings": "Inspelningar",
       "loading": "Laddar historik…",
+      "loadFailed": "Historiken kunde inte läsas in.",
+      "cleanupIncomplete": "Inställningen sparades. Vissa inspelningar kunde inte tas bort.",
       "empty": "Inga dikteringar än.",
       "copyToClipboard": "Kopiera transkription till urklipp",
       "copyError": "Det gick inte att kopiera transkriptionen till urklipp.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Inget igenkännbart hördes",
       "mediaFiles": "Ljud och video",
       "fileUnsupported": "Kunde inte läsa ljud från {{name}}.",
+      "fileNotAdded": "{{name}} kunde inte läggas till.",
       "transcribeFailed": "Transkriberingen misslyckades. Försök igen.",
       "waiting": "Väntar på transkribering",
       "transcribingPercent": "Transkriberar, {{percent}} %",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Behåll inspelningar",
         "description": "Inspelningar krypteras på disken och raderas för gott när de tas bort. Av raderar dem (stjärnmärkta finns kvar) och håller ljudet endast i minnet.",
-        "off": "Av (ljud sparas aldrig)"
+        "off": "Av (ljud sparas aldrig)",
+        "descriptionHistoryOff": "Behåll diktering är av, så nya dikteringar sparar inget ljud."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Ta bort {{count}} diktering?",
+        "entriesTitle_other": "Ta bort {{count}} dikteringar?",
+        "entriesBody": "Text och ljud raderas för gott. Stjärnmärkta dikteringar och transkriberade filer behålls.",
+        "entriesConfirm_one": "Ta bort {{count}} diktering",
+        "entriesConfirm_other": "Ta bort {{count}} dikteringar",
+        "recordingsTitle_one": "Ta bort {{count}} inspelning?",
+        "recordingsTitle_other": "Ta bort {{count}} inspelningar?",
+        "recordingsBody": "Ljudet raderas för gott. Transkript finns kvar i Historik och stjärnmärkta inspelningar behålls.",
+        "recordingsConfirm_one": "Ta bort {{count}} inspelning",
+        "recordingsConfirm_other": "Ta bort {{count}} inspelningar",
+        "recordingsToo_one": "Även ljudet för ytterligare {{count}} diktering raderas. Texten finns kvar.",
+        "recordingsToo_other": "Även ljudet för ytterligare {{count}} dikteringar raderas. Texten finns kvar.",
+        "failed": "Inställningen ändrades inte"
+      },
+      "deleteConfirm": {
+        "title": "Ta bort den här dikteringen?",
+        "body": "Dikteringens text och ljud raderas för gott.",
+        "bodyStarred": "Dikteringen är stjärnmärkt. Text och ljud raderas för gott."
       },
       "fixedWordTitle": "Ersatt av Ordlistan. Kan ångras på sidan Ordlista",
       "fixedNoteBefore": "Prickade ord ersattes av Ordlistan. De kan ångras på sidan ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Sök dikteringar",
       "noMatches": "Inga dikteringar matchar ”{{query}}”",
       "recordingsDescription": "Mappen där dikteringsinspelningar sparas",
-      "showRecordingsLabel": "Visa inspelningar i Finder"
+      "openRecordingsLabel": "Öppna inspelningsmappen"
     },
     "files": {
       "title": "Transkribera filer",
@@ -968,7 +994,12 @@
       "chooseFiles": "Välj filer",
       "formats": "MP3, WAV, M4A, MP4 med flera",
       "recent": "Senaste filer",
-      "footnote": "Dikteringar behålls tills de tas bort.",
+      "footnote": "Transkript behålls tills de tas bort.",
+      "copyKept": "En krypterad kopia av ljudet behålls, så att en fil kan transkriberas igen.",
+      "copyNotKept": "Behåll inspelningar är av, så ingen ljudkopia behålls. Välj originalet för att transkribera en fil igen.",
+      "deleteTitle": "Ta bort det här transkriptet?",
+      "deleteBody": "Transkriptet av ”{{name}}” och eventuell ljudkopia i Ghostwriter raderas för gott. Originalfilen påverkas inte.",
+      "loadFailed": "Filerna kunde inte läsas in.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}} %, mindre än en minut kvar",
       "percentLeft": "{{percent}} %, cirka {{minutes}} min kvar",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Loggar",
         "description": "Diagnostikfiler",
-        "showLabel": "Visa loggar i Finder"
+        "openLabel": "Öppna loggmappen"
       },
       "logLevel": {
         "title": "Loggnivå",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Tillförlitlig inklistring (Beta)",
-        "description": "Kontrollerar att texten har kommit fram innan det går vidare"
+        "description": "Återställer urklipp så snart texten har lästs därifrån, utan fast fördröjning"
       },
       "recordingBuffer": {
         "title": "Extra inspelningsbuffert",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Mapp för appdata",
         "description": "Modeller, historik och inställningar",
-        "showLabel": "Visa mappen med appdata i Finder"
+        "openLabel": "Öppna mappen för appdata"
       },
       "versionHistory": {
         "title": "Versionshistorik",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Textinmatning",
-      "timingTitle": "Tidpunkt för Inklistring"
+      "timingTitle": "Tidpunkt för Inklistring",
+      "keptNowhere": "Med de här inställningarna behålls dikterad text ingenstans. Spara den genom att slå på kopian i urklipp ovan eller Behåll diktering i Historik."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Ta bort",
     "close": "Stäng",
     "showInFinder": "Visa i Finder",
+    "openFolder": "Öppna mapp",
+    "showInFileExplorer": "Visa i Utforskaren",
+    "showInFolder": "Visa i mapp",
+    "showNamedInFinder": "Visa {{name}} i Finder",
+    "showNamedInFileExplorer": "Visa {{name}} i Utforskaren",
+    "showNamedInFolder": "Visa {{name}} i mapp",
+    "openFolderError": "Mappen kunde inte öppnas",
+    "showFileError": "Filen kunde inte visas",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Mer information",
+    "moreInformationAbout": "Mer information om {{name}}",
     "copy": "Kopiera",
     "clear": "Rensa",
-    "noOptionsFound": "Inga alternativ hittades"
+    "noOptionsFound": "Inga alternativ hittades",
+    "tryAgain": "Försök igen"
   },
   "errors": {
     "loadDirectory": "Fel vid laddning av mapp: {{error}}",
+    "settingNotSaved": "Inställningen sparades inte.",
     "micPermissionDeniedTitle": "Mikrofonåtkomst nekad",
     "micPermissionDenied": {
       "generic": "Åtkomst till mikrofonen nekades av operativsystemet. Mikrofonbehörighet beviljas i systeminställningarna.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
     "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
     "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Dikteringen kan kopieras från Historik.",
+    "pasteBlockedElevatedNotSaved": "Det aktiva programmet körs som administratör och tar därför inte emot inklistrad text.",
+    "textNotSentTitle": "Texten skickades inte",
+    "textNotSent": "Texten skrevs in, men sändtangenten trycktes inte ned.",
+    "clipboardCopyFailedTitle": "Kopieringen misslyckades",
+    "clipboardCopyFailed": "Texten kunde inte kopieras till urklipp. Text som redan har skrivits in behöver inte klistras in igen.",
+    "lastDictationUnavailableTitle": "Senaste diktering saknas",
+    "lastDictationUnavailable": "Inget klistrades in eller kopierades. Den senaste dikteringen har ingen sparad text, eller så är Behåll diktering av.",
+    "lastDictationPendingTitle": "Dikteringen sparas ännu",
+    "lastDictationPending": "Inget klistrades in eller kopierades. Den senaste dikteringen har inte sparats klart.",
+    "textDiscardedTitle": "Texten behölls inte",
+    "textDiscarded": "Texten varken skrevs in, kopierades eller sparades i Historik.",
     "postProcessFailedTitle": "Inklistrat utan Korrektur",
     "postProcessFailed": "Korrektur blev inte klar i tid eller misslyckades, så utskriften klistrades in som den lät.",
     "filePostProcessFailedTitle": "Transkriberat utan Korrektur",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Mikrofonen är för svag",
     "micClippingTitle": "Mikrofonen förvränger",
     "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
+    "fileAudioNotKept": "Ingen ljudkopia av den här filen behölls. Välj originalfilen igen.",
     "transcriptionFailedTitle": "Transkriptionen misslyckades",
     "cleanupSkippedPercent": "Korrektur hoppades över, {{percent}} %"
   },

@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "Menü çubuğunda tut",
           "keepRunningTray": "Sistem tepsisinde tut",
+          "keepRunningDock": "Dock'ta tut",
+          "keepRunningMinimized": "Simge durumunda tut",
           "quit": "Ghostwriter'dan çık"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "Yazma Aracı",
-        "description": "Doğrudan yapıştırma yönteminin kullandığı Linux yazma aracı. Otomatik, mevcut en iyi aracı algılar ve kullanır.",
+        "description": "Doğrudan yönteminin kullandığı Linux aracı. Otomatik, kurulu olanların en iyisini kullanır.",
         "options": {
           "auto": "Otomatik (Önerilen)"
         }
@@ -922,6 +924,8 @@
       "title": "Geçmiş",
       "recordings": "Kayıtlar",
       "loading": "Geçmiş yükleniyor…",
+      "loadFailed": "Geçmiş yüklenemedi.",
+      "cleanupIncomplete": "Ayar kaydedildi. Bazı kayıtlar kaldırılamadı.",
       "empty": "Henüz dikte yok.",
       "copyToClipboard": "Transkripsiyonu panoya kopyala",
       "copyError": "Transkripsiyon panoya kopyalanamadı.",
@@ -938,6 +942,7 @@
       "nothingHeard": "Tanınabilir hiçbir şey duyulmadı",
       "mediaFiles": "Ses ve video",
       "fileUnsupported": "{{name}} dosyasından ses okunamadı.",
+      "fileNotAdded": "{{name}} eklenemedi.",
       "transcribeFailed": "Yazıya dökme başarısız oldu. Lütfen tekrar deneyin.",
       "waiting": "Yazıya dökülmeyi bekliyor",
       "transcribingPercent": "Yazıya dökülüyor, %{{percent}}",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "Kayıtları sakla",
         "description": "Kayıtlar diskte şifrelenir ve kaldırıldığında kalıcı olarak silinir. Kapalıyken silinirler (yıldızlılar kalır) ve ses yalnızca bellekte kalır.",
-        "off": "Kapalı (ses hiçbir zaman kaydedilmez)"
+        "off": "Kapalı (ses hiçbir zaman kaydedilmez)",
+        "descriptionHistoryOff": "Dikteleri sakla kapalı olduğundan yeni dikteler ses kaydetmez."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "{{count}} dikte silinsin mi?",
+        "entriesTitle_other": "{{count}} dikte silinsin mi?",
+        "entriesBody": "Metin ve ses kalıcı olarak silinir. Yıldızlı dikteler ve yazıya dökülen dosyalar saklanır.",
+        "entriesConfirm_one": "{{count}} dikteyi sil",
+        "entriesConfirm_other": "{{count}} dikteyi sil",
+        "recordingsTitle_one": "{{count}} kayıt silinsin mi?",
+        "recordingsTitle_other": "{{count}} kayıt silinsin mi?",
+        "recordingsBody": "Ses kalıcı olarak silinir. Transkripsiyonlar Geçmiş'te kalır, yıldızlı kayıtlar saklanır.",
+        "recordingsConfirm_one": "{{count}} kaydı sil",
+        "recordingsConfirm_other": "{{count}} kaydı sil",
+        "recordingsToo_one": "{{count}} diktenin daha sesi silinir. Metni kalır.",
+        "recordingsToo_other": "{{count}} diktenin daha sesi silinir. Metinleri kalır.",
+        "failed": "Ayar Değiştirilmedi"
+      },
+      "deleteConfirm": {
+        "title": "Bu dikte silinsin mi?",
+        "body": "Bu diktenin metni ve sesi kalıcı olarak silinir.",
+        "bodyStarred": "Bu dikte yıldızlı. Metni ve sesi kalıcı olarak silinir."
       },
       "fixedWordTitle": "Sözlük tarafından değiştirildi. Sözlük sayfasında geri alınabilir",
       "fixedNoteBefore": "Noktalı sözcükler Sözlük tarafından değiştirildi. Şu sayfada geri alınabilir: ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "Dikteleri Ara",
       "noMatches": "“{{query}}” ile eşleşen dikte yok",
       "recordingsDescription": "Dikte kayıtlarının saklandığı klasör",
-      "showRecordingsLabel": "Kayıtları Finder’da Göster"
+      "openRecordingsLabel": "Kayıt Klasörünü Aç"
     },
     "files": {
       "title": "Dosyaları Yazıya Dök",
@@ -968,7 +994,12 @@
       "chooseFiles": "Dosya seç",
       "formats": "MP3, WAV, M4A, MP4 ve diğerleri",
       "recent": "Son dosyalar",
-      "footnote": "Dikteler silinene kadar kalır.",
+      "footnote": "Transkripsiyonlar silinene kadar kalır.",
+      "copyKept": "Bir dosyanın yeniden yazıya dökülebilmesi için sesin şifreli bir kopyası saklanır.",
+      "copyNotKept": "Kayıtları sakla kapalı olduğundan sesin kopyası saklanmaz. Bir dosyayı yeniden yazıya dökmek için aslı seçilmelidir.",
+      "deleteTitle": "Bu transkripsiyon silinsin mi?",
+      "deleteBody": "“{{name}}” transkripsiyonu ve Ghostwriter'daki varsa ses kopyası kalıcı olarak silinir. Asıl dosyaya dokunulmaz.",
+      "loadFailed": "Dosyalar yüklenemedi.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "%{{percent}}, bir dakikadan az kaldı",
       "percentLeft": "%{{percent}}, yaklaşık {{minutes}} dk kaldı",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "Günlükler",
         "description": "Tanılama dosyaları",
-        "showLabel": "Günlükleri Finder'da göster"
+        "openLabel": "Günlük Klasörünü Aç"
       },
       "logLevel": {
         "title": "Log Seviyesi",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "Güvenilir Yapıştırma (Beta)",
-        "description": "Devam etmeden önce metnin ulaştığını denetler"
+        "description": "Metin panodan okunur okunmaz, belirli bir gecikme olmadan panoyu geri yükler"
       },
       "recordingBuffer": {
         "title": "Ekstra Kayıt Tamponu",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "Uygulama verileri klasörü",
         "description": "Modeller, geçmiş ve ayarlar",
-        "showLabel": "Uygulama verileri klasörünü Finder'da göster"
+        "openLabel": "Uygulama Verileri Klasörünü Aç"
       },
       "versionHistory": {
         "title": "Sürüm Geçmişi",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "Metin Girişi",
-      "timingTitle": "Yapıştırma Zamanlaması"
+      "timingTitle": "Yapıştırma Zamanlaması",
+      "keptNowhere": "Bu ayarlarla dikte edilen metin hiçbir yerde saklanmaz. Kaydetmek için yukarıdaki pano kopyası veya Geçmiş'teki Dikteleri sakla açılabilir."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "Sil",
     "close": "Kapat",
     "showInFinder": "Finder’da Göster",
+    "openFolder": "Klasörü Aç",
+    "showInFileExplorer": "Dosya Gezgini’nde Göster",
+    "showInFolder": "Klasörde Göster",
+    "showNamedInFinder": "{{name}} öğesini Finder’da Göster",
+    "showNamedInFileExplorer": "{{name}} öğesini Dosya Gezgini’nde Göster",
+    "showNamedInFolder": "{{name}} öğesini Klasörde Göster",
+    "openFolderError": "Klasör Açılamadı",
+    "showFileError": "Dosya Gösterilemedi",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Daha fazla bilgi",
+    "moreInformationAbout": "{{name}} hakkında daha fazla bilgi",
     "copy": "Kopyala",
     "clear": "Temizle",
-    "noOptionsFound": "Seçenek bulunamadı"
+    "noOptionsFound": "Seçenek bulunamadı",
+    "tryAgain": "Tekrar Dene"
   },
   "errors": {
     "loadDirectory": "Dizin yüklenirken hata oluştu: {{error}}",
+    "settingNotSaved": "Ayar kaydedilmedi.",
     "micPermissionDeniedTitle": "Mikrofon erişimi reddedildi",
     "micPermissionDenied": {
       "generic": "Mikrofon erişimi işletim sistemi tarafından reddedildi. Mikrofon izni sistem ayarlarından verilir.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "Metin etkin uygulamaya yapıştırılamadı.",
     "pasteBlockedElevatedTitle": "Yapıştırma engellendi",
     "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Ghostwriter ona yapıştıramaz. Dikte Geçmiş'ten kopyalanabilir.",
+    "pasteBlockedElevatedNotSaved": "Etkin uygulama yönetici olarak çalıştığından yapıştırılan metni kabul etmiyor.",
+    "textNotSentTitle": "Metin Girildi, Gönderilmedi",
+    "textNotSent": "Metin girildi ancak gönderme tuşuna basılmadı.",
+    "clipboardCopyFailedTitle": "Panoya Kopyalanamadı",
+    "clipboardCopyFailed": "Metin panoya kopyalanamadı. Zaten girilmiş olan metnin yeniden yapıştırılması gerekmez.",
+    "lastDictationUnavailableTitle": "Son Dikte Kullanılamıyor",
+    "lastDictationUnavailable": "Hiçbir şey yapıştırılmadı veya kopyalanmadı. En son diktenin kayıtlı metni yok ya da Dikteleri sakla kapalı.",
+    "lastDictationPendingTitle": "Dikte Hâlâ Kaydediliyor",
+    "lastDictationPending": "Hiçbir şey yapıştırılmadı veya kopyalanmadı. En son diktenin kaydedilmesi henüz bitmedi.",
+    "textDiscardedTitle": "Metin Saklanmadı",
+    "textDiscarded": "Metin girilmedi, kopyalanmadı ve Geçmiş'e kaydedilmedi.",
     "postProcessFailedTitle": "Düzeltme olmadan yapıştırıldı",
     "postProcessFailed": "Düzeltme zamanında bitmedi veya başarısız oldu, bu yüzden döküm duyulduğu gibi yapıştırıldı.",
     "filePostProcessFailedTitle": "Düzeltme olmadan yazıya döküldü",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "Mikrofon Çok Kısık",
     "micClippingTitle": "Mikrofon Ses Bozuyor",
     "fileTranscriptionFailedTitle": "Dosya transkripsiyonu başarısız oldu",
+    "fileAudioNotKept": "Bu dosyanın ses kopyası saklanmadı. Asıl dosya yeniden seçilmelidir.",
     "transcriptionFailedTitle": "Transkripsiyon başarısız oldu",
     "cleanupSkippedPercent": "Düzeltme atlandı: %{{percent}} indi"
   },

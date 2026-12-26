@@ -11,7 +11,8 @@ use tauri::Manager;
 
 use super::control::JobControl;
 use super::queue::Running;
-use super::{TranscriptionJobManager, TranscriptionJobStatus};
+use super::types::NO_STORED_AUDIO;
+use super::{import, TranscriptionJobManager, TranscriptionJobStatus};
 use crate::actions::process_transcription_output;
 use crate::managers::history::HistoryManager;
 use crate::managers::transcription::{panic_payload_message, Transcription, TranscriptionManager};
@@ -99,8 +100,12 @@ impl TranscriptionJobManager {
         match result {
             Err(e) if !was_cancelled => {
                 warn!("Transcription of history entry {} failed: {}", entry_id, e);
-                let notice = Notice::new(NoticeCode::FileTranscriptionFailed, NoticeSource::File)
-                    .with_detail(e.to_string());
+                let notice = if e.to_string() == NO_STORED_AUDIO {
+                    Notice::new(NoticeCode::FileAudioNotKept, NoticeSource::File)
+                } else {
+                    Notice::new(NoticeCode::FileTranscriptionFailed, NoticeSource::File)
+                        .with_detail(e.to_string())
+                };
                 notices::raise(&self.app, notice);
                 TranscriptionJobStatus::Failed {
                     error: e.to_string(),
@@ -124,9 +129,10 @@ impl TranscriptionJobManager {
         let entry = tauri::async_runtime::block_on(history.get_entry_by_id(entry_id))?
             .ok_or_else(|| anyhow!("History entry {} not found", entry_id))?;
         // Decrypted in memory; no temporary file.
-        let samples = history
-            .recording_samples(entry.id)
-            .map_err(|e| anyhow!("Failed to load audio: {}", e))?;
+        let source = self.sources().get(&entry.id).cloned();
+        let samples = import::job_samples(&entry.file_name, source.as_deref(), || {
+            history.recording_samples(entry.id)
+        })?;
         if samples.is_empty() {
             return Err(anyhow!("Recording has no audio samples"));
         }

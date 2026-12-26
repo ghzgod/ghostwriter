@@ -2,11 +2,12 @@
 //! they are erased. Starred entries and transcribed files are never chosen.
 
 use super::entries;
-use super::files::shred;
-use super::model::Stale;
+use super::files::shred_unreferenced;
+use super::model::{CleanupReport, RetentionImpact, RetentionKind, Stale};
 use crate::settings::HistoryRetention;
 use anyhow::Result;
 use rusqlite::{params, Connection};
+use std::collections::HashSet;
 use std::path::Path;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -72,6 +73,76 @@ pub fn expired(
     Ok(Vec::new())
 }
 
+/// What one cleanup removes: whole entries, and recordings whose text stays.
+pub struct Plan {
+    pub entries: Vec<Stale>,
+    pub recordings: Vec<Stale>,
+}
+
+/// The one selection behind both the cleanup and its preview, so the two
+/// cannot disagree. `history` is `None` when only recordings are cleaned.
+pub fn plan(
+    conn: &Connection,
+    history: Option<HistoryRetention>,
+    recording: HistoryRetention,
+    now: i64,
+) -> Result<Plan> {
+    let entries = match history {
+        Some(policy) => expired(conn, policy, now, Target::Dictations)?,
+        None => Vec::new(),
+    };
+    // Entries go oldest first, so leaving them out here picks the same
+    // recordings as selecting again after they are gone.
+    let gone: HashSet<i64> = entries.iter().map(|item| item.id).collect();
+    let mut recordings = expired(conn, recording, now, Target::Recordings)?;
+    recordings.retain(|item| !gone.contains(&item.id));
+    Ok(Plan {
+        entries,
+        recordings,
+    })
+}
+
+/// What choosing `retention` for `kind` would remove now.
+pub fn preview(
+    conn: &Connection,
+    kind: RetentionKind,
+    retention: HistoryRetention,
+    current_recording: HistoryRetention,
+    now: i64,
+) -> Result<RetentionImpact> {
+    let plan = match kind {
+        RetentionKind::History => plan(conn, Some(retention), current_recording, now)?,
+        RetentionKind::Recording => plan(conn, None, retention, now)?,
+    };
+    Ok(RetentionImpact {
+        entries: plan.entries.len() as u32,
+        recordings: plan.recordings.len() as u32,
+    })
+}
+
+/// Carries out `plan`, telling `removed` about each entry that went.
+pub fn apply(
+    conn: &Connection,
+    dir: &Path,
+    plan: &Plan,
+    mut removed: impl FnMut(i64),
+) -> Result<CleanupReport> {
+    let mut report = CleanupReport::default();
+    for item in &plan.entries {
+        if !remove_entry(conn, dir, item.id, &item.file)? {
+            report.failed += 1;
+        }
+        report.removed_entries += 1;
+        removed(item.id);
+    }
+    if !plan.entries.is_empty() {
+        flush_wal(conn)?;
+    }
+    report.failed += drop_recordings(conn, dir, &plan.recordings)?;
+    report.removed_recordings = plan.recordings.len() as u32;
+    Ok(report)
+}
+
 /// Folds a write-ahead log into the main file so wiped keys leave no copy.
 pub fn flush_wal(conn: &Connection) -> Result<()> {
     let mode: String = conn.pragma_query_value(None, "journal_mode", |row| row.get(0))?;
@@ -82,31 +153,34 @@ pub fn flush_wal(conn: &Connection) -> Result<()> {
 }
 
 /// Removes an entry. The key is nulled first (that is what makes the file
-/// unreadable), then the row goes, then the file is shredded.
-pub fn remove_entry(conn: &Connection, dir: &Path, id: i64, file_name: &str) -> Result<()> {
+/// unreadable), then the row goes, then the file is shredded. `false` when the
+/// file could not be erased.
+pub fn remove_entry(conn: &Connection, dir: &Path, id: i64, file_name: &str) -> Result<bool> {
     conn.execute(
         "UPDATE transcription_history SET recording_key = NULL WHERE id = ?1",
         [id],
     )?;
     conn.execute("DELETE FROM transcription_history WHERE id = ?1", [id])?;
-    shred(dir, file_name);
-    Ok(())
+    shred_unreferenced(conn, dir, file_name)
 }
 
-/// Drops the recordings of `stale` and keeps their text.
-pub fn drop_recordings(conn: &Connection, dir: &Path, stale: &[Stale]) -> Result<()> {
+/// Drops the recordings of `stale` and keeps their text. Returns how many
+/// files could not be erased.
+pub fn drop_recordings(conn: &Connection, dir: &Path, stale: &[Stale]) -> Result<u32> {
+    let mut failed = 0;
     for item in stale {
         conn.execute(
             "UPDATE transcription_history SET recording_key = NULL, file_name = '' WHERE id = ?1",
             params![item.id],
         )?;
-        shred(dir, &item.file);
+        if !shred_unreferenced(conn, dir, &item.file)? {
+            failed += 1;
+        }
     }
-    if stale.is_empty() {
-        Ok(())
-    } else {
-        flush_wal(conn)
+    if !stale.is_empty() {
+        flush_wal(conn)?;
     }
+    Ok(failed)
 }
 
 /// Entries after their recording was dropped, in `stale` order, skipping any

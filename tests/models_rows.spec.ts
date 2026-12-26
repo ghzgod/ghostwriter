@@ -98,10 +98,10 @@ test.describe("model rows on the Models page", () => {
     expect(box?.width).toBe(24);
     expect(box?.height).toBe(24);
     await more.click();
-    const items = page.locator("div.fixed.overflow-y-auto button");
+    const items = page.getByRole("menu").getByRole("menuitem");
     await expect(items).toHaveText(["Use", "Show in Finder", "Delete"]);
     // Level with the button and at least as wide.
-    const menu = await page.locator("div.fixed.overflow-y-auto").boundingBox();
+    const menu = await page.getByRole("menu").boundingBox();
     expect(Math.abs(menu!.y - box!.y)).toBeLessThanOrEqual(1);
     expect(menu!.width).toBeGreaterThanOrEqual(box!.width);
     await items.nth(2).click();
@@ -119,9 +119,7 @@ test.describe("model rows on the Models page", () => {
     await row(page, IN_USE_ID())
       .getByRole("button", { name: /More actions/ })
       .click();
-    await expect(
-      page.locator("div.fixed.overflow-y-auto button").first(),
-    ).toBeDisabled();
+    await expect(page.getByRole("menuitem").first()).toBeDisabled();
   });
 
   test("a model that is not downloaded gets a Download button at its label width", async ({
@@ -181,7 +179,7 @@ test.describe("model rows in Proofreading", () => {
     await row(page, "c-ready")
       .getByRole("button", { name: /More actions/ })
       .click();
-    await expect(page.locator("div.fixed.overflow-y-auto button")).toHaveText([
+    await expect(page.getByRole("menuitem")).toHaveText([
       "Use",
       "Show in Finder",
       "Delete",

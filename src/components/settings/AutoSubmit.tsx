@@ -52,8 +52,12 @@ export const AutoSubmit: React.FC<SettingRowProps> = React.memo(
         return;
       }
 
-      await updateSetting("auto_submit_key", selected as AutoSubmitKey);
-      if (!enabled) {
+      const saved = await updateSetting(
+        "auto_submit_key",
+        selected as AutoSubmitKey,
+      );
+      // Send stays off rather than pressing a key that wasn't chosen.
+      if (saved && !enabled) {
         await updateSetting("auto_submit", true);
       }
     };

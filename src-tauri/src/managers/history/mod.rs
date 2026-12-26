@@ -10,18 +10,17 @@ mod usage;
 mod words;
 
 pub use model::{
-    HistoryEntry, HistoryOutcome, HistoryUpdatePayload, PaginatedHistory, RecentWordChange,
-    UsageTotals, WordCount,
+    CleanupReport, HistoryEntry, HistoryOutcome, HistoryUpdatePayload, PaginatedHistory,
+    RecentWordChange, RetentionImpact, RetentionKind, UsageTotals, WordCount,
 };
 
 use crate::audio_toolkit::WordChange;
 use crate::language_detection::LanguageDecision;
 use crate::recordings::{self, StoredAudio};
-use crate::settings::{BlockedSwap, WordAlias};
+use crate::settings::{BlockedSwap, HistoryRetention, WordAlias};
 use anyhow::{anyhow, Result};
 use chrono::Utc;
 use log::{debug, error, info};
-use retention::Target;
 use rusqlite::Connection;
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -34,6 +33,14 @@ pub struct HistoryManager {
     app_handle: AppHandle,
     recordings_dir: PathBuf,
     db_path: PathBuf,
+}
+
+/// Every connection zeroes freed pages, so deleted text and cleared keys do
+/// not linger in the file.
+fn open(db_path: &Path) -> Result<Connection> {
+    let conn = Connection::open(db_path)?;
+    conn.pragma_update(None, "secure_delete", "ON")?;
+    Ok(conn)
 }
 
 fn not_found(id: i64) -> anyhow::Error {
@@ -56,16 +63,24 @@ impl HistoryManager {
         info!("Initializing database at {:?}", manager.db_path);
         let mut conn = manager.connect()?;
         schema::prepare(&mut conn, &manager.recordings_dir)?;
+        manager.encrypt_plain_imports();
         Ok(manager)
     }
 
-    /// Every connection zeroes freed pages, so deleted text and cleared keys
-    /// do not linger in the file. Also the connection for the learned-pairs
-    /// tables (Ask When Unsure).
+    /// Also the connection for the learned-pairs tables (Ask When Unsure).
     pub(crate) fn connect(&self) -> Result<Connection> {
-        let conn = Connection::open(&self.db_path)?;
-        conn.pragma_update(None, "secure_delete", "ON")?;
-        Ok(conn)
+        open(&self.db_path)
+    }
+
+    /// In the background: long imports take a while to encrypt.
+    fn encrypt_plain_imports(&self) {
+        let (db_path, dir) = (self.db_path.clone(), self.recordings_dir.clone());
+        std::thread::spawn(move || {
+            let done = open(&db_path).and_then(|conn| files::encrypt_plain_imports(&conn, &dir));
+            if let Err(e) = done {
+                error!("Failed to encrypt earlier imports: {}", e);
+            }
+        });
     }
 
     fn announce(&self, payload: HistoryUpdatePayload) {
@@ -76,7 +91,13 @@ impl HistoryManager {
 
     fn timed(&self, mut entry: HistoryEntry) -> HistoryEntry {
         if entry.duration_ms.is_none() && !entry.file_name.is_empty() {
-            entry.duration_ms = files::wav_length_ms(&self.recordings_dir.join(&entry.file_name));
+            let path = self.recordings_dir.join(&entry.file_name);
+            entry.duration_ms = files::wav_length_ms(&path).or_else(|| {
+                // Files are listed with their length, encrypted or not.
+                (entry.source_name.is_some())
+                    .then(|| recordings::encrypted_length_ms(&path))
+                    .flatten()
+            });
         }
         entry
     }
@@ -85,8 +106,9 @@ impl HistoryManager {
         &self.recordings_dir
     }
 
-    pub fn get_audio_file_path(&self, file_name: &str) -> PathBuf {
-        self.recordings_dir.join(file_name)
+    /// Erases a recording whose entry could not be saved.
+    pub fn discard_recording(&self, file_name: &str) {
+        files::shred(&self.recordings_dir, file_name);
     }
 
     pub fn get_usage_totals(&self) -> Result<UsageTotals> {
@@ -153,14 +175,14 @@ impl HistoryManager {
         Ok(saved)
     }
 
-    /// Saves the entry of a transcribed file whose audio is at `file_name`.
-    /// Retention leaves it alone; only deleting it removes it.
-    pub fn save_file_entry(&self, file_name: String, source_name: String) -> Result<HistoryEntry> {
+    /// Saves the entry of a transcribed file, with or without a stored copy of
+    /// its audio. Retention leaves it alone; only deleting it removes it.
+    pub fn save_file_entry(&self, audio: StoredAudio, source_name: String) -> Result<HistoryEntry> {
         let draft = HistoryEntry {
             source_name: Some(source_name),
-            ..HistoryEntry::draft(file_name)
+            ..HistoryEntry::draft(audio.file_name)
         };
-        self.store(draft, None)
+        self.store(draft, audio.key.as_deref())
     }
 
     /// Replaces the text of an entry with a new transcription (retry).
@@ -304,36 +326,48 @@ impl HistoryManager {
     }
 
     /// Applies the history retention setting, then the recording retention.
-    pub fn cleanup_old_entries(&self) -> Result<()> {
+    pub fn cleanup_old_entries(&self) -> Result<CleanupReport> {
         let policy = crate::settings::get_history_retention(&self.app_handle);
-        let conn = self.connect()?;
-        let stale = retention::expired(&conn, policy, Utc::now().timestamp(), Target::Dictations)?;
-        if !stale.is_empty() {
-            for item in &stale {
-                retention::remove_entry(&conn, &self.recordings_dir, item.id, &item.file)?;
-                self.announce(HistoryUpdatePayload::Deleted { id: item.id });
-            }
-            retention::flush_wal(&conn)?;
-            debug!("Cleaned up {} old history entries", stale.len());
-        }
-        self.cleanup_old_recordings()
+        self.clean_up(Some(policy))
     }
 
     /// Drops recordings the recording retention no longer keeps; the text
     /// stays.
-    pub fn cleanup_old_recordings(&self) -> Result<()> {
-        let policy = crate::settings::get_recording_retention(&self.app_handle);
+    pub fn cleanup_old_recordings(&self) -> Result<CleanupReport> {
+        self.clean_up(None)
+    }
+
+    fn clean_up(&self, history: Option<HistoryRetention>) -> Result<CleanupReport> {
+        let recording = crate::settings::get_recording_retention(&self.app_handle);
         let conn = self.connect()?;
-        let stale = retention::expired(&conn, policy, Utc::now().timestamp(), Target::Recordings)?;
-        retention::drop_recordings(&conn, &self.recordings_dir, &stale)?;
-        for entry in retention::survivors(&conn, &stale)? {
+        let plan = retention::plan(&conn, history, recording, Utc::now().timestamp())?;
+        let report = retention::apply(&conn, &self.recordings_dir, &plan, |id| {
+            self.announce(HistoryUpdatePayload::Deleted { id });
+        })?;
+        for entry in retention::survivors(&conn, &plan.recordings)? {
             let entry = self.timed(entry);
             self.announce(HistoryUpdatePayload::Updated { entry });
         }
-        if !stale.is_empty() {
-            debug!("Erased {} old recordings", stale.len());
+        if report != CleanupReport::default() {
+            debug!("Retention cleanup: {report:?}");
         }
-        Ok(())
+        Ok(report)
+    }
+
+    /// What applying `retention` now would remove.
+    pub fn preview_retention(
+        &self,
+        kind: RetentionKind,
+        retention: HistoryRetention,
+    ) -> Result<RetentionImpact> {
+        let recording = crate::settings::get_recording_retention(&self.app_handle);
+        retention::preview(
+            &self.connect()?,
+            kind,
+            retention,
+            recording,
+            Utc::now().timestamp(),
+        )
     }
 
     /// Decrypted WAV bytes of an entry's recording, held in memory only.
@@ -380,11 +414,6 @@ impl HistoryManager {
         self.timed_page(true, cursor, limit, None)
     }
 
-    /// Latest dictation with text; transcribed files are skipped.
-    pub fn get_latest_completed_entry(&self) -> Result<Option<HistoryEntry>> {
-        Ok(entries::latest_completed(&self.connect()?)?.map(|e| self.timed(e)))
-    }
-
     pub async fn toggle_saved_status(&self, id: i64) -> Result<()> {
         let now_saved = entries::flip_saved(&self.connect()?, id)?;
         debug!("Toggled saved status for entry {}: {}", id, now_saved);
@@ -409,3 +438,5 @@ impl HistoryManager {
 
 #[cfg(test)]
 mod contract_tests;
+#[cfg(test)]
+mod storage_tests;

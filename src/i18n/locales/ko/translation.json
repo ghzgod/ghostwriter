@@ -607,6 +607,8 @@
         "options": {
           "keepRunningMenuBar": "메뉴 막대에서 계속 실행",
           "keepRunningTray": "시스템 트레이에서 계속 실행",
+          "keepRunningDock": "Dock에서 계속 실행",
+          "keepRunningMinimized": "최소화한 채 계속 실행",
           "quit": "Ghostwriter 종료"
         }
       },
@@ -662,7 +664,7 @@
       },
       "typingTool": {
         "title": "타이핑 도구",
-        "description": "직접 붙여넣기 방식에서 사용하는 Linux 입력 도구입니다. 자동은 사용 가능한 최적의 도구를 감지하여 사용합니다.",
+        "description": "‘직접’ 방식에 사용되는 Linux 도구입니다. 자동은 설치된 도구 중 가장 적합한 것을 사용합니다.",
         "options": {
           "auto": "Auto (권장)"
         }
@@ -922,6 +924,8 @@
       "title": "히스토리",
       "recordings": "녹음",
       "loading": "히스토리 로딩 중…",
+      "loadFailed": "히스토리를 불러올 수 없습니다.",
+      "cleanupIncomplete": "설정이 저장되었습니다. 일부 녹음은 제거할 수 없었습니다.",
       "empty": "아직 받아쓰기가 없습니다.",
       "copyToClipboard": "녹음 내용을 클립보드에 복사",
       "copyError": "전사 내용을 클립보드에 복사하지 못했습니다.",
@@ -938,6 +942,7 @@
       "nothingHeard": "인식할 수 있는 소리가 들리지 않았습니다",
       "mediaFiles": "오디오 및 비디오",
       "fileUnsupported": "{{name}}에서 오디오를 읽을 수 없습니다.",
+      "fileNotAdded": "{{name}} 항목을 추가할 수 없습니다.",
       "transcribeFailed": "받아쓰기에 실패했습니다. 다시 시도해 주세요.",
       "waiting": "받아쓰기 대기 중",
       "transcribingPercent": "받아쓰는 중, {{percent}}%",
@@ -951,7 +956,28 @@
       "recordingRetention": {
         "title": "녹음 보관",
         "description": "녹음은 디스크에 암호화되어 저장되며 삭제하면 완전히 지워집니다. 끄면 녹음이 지워지고(별표 항목은 유지) 오디오는 메모리에만 유지됩니다.",
-        "off": "끔(오디오를 저장하지 않음)"
+        "off": "끔(오디오를 저장하지 않음)",
+        "descriptionHistoryOff": "‘받아쓰기 보관’이 꺼져 있어 새 받아쓰기의 오디오는 저장되지 않습니다."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "받아쓰기 {{count}}개를 삭제할까요?",
+        "entriesTitle_other": "받아쓰기 {{count}}개를 삭제할까요?",
+        "entriesBody": "텍스트와 오디오가 영구적으로 지워집니다. 별표 지정한 받아쓰기와 전사한 파일은 유지됩니다.",
+        "entriesConfirm_one": "받아쓰기 {{count}}개 삭제",
+        "entriesConfirm_other": "받아쓰기 {{count}}개 삭제",
+        "recordingsTitle_one": "녹음 {{count}}개를 삭제할까요?",
+        "recordingsTitle_other": "녹음 {{count}}개를 삭제할까요?",
+        "recordingsBody": "오디오가 영구적으로 지워집니다. 전사문은 히스토리에 남고, 별표 지정한 녹음은 유지됩니다.",
+        "recordingsConfirm_one": "녹음 {{count}}개 삭제",
+        "recordingsConfirm_other": "녹음 {{count}}개 삭제",
+        "recordingsToo_one": "받아쓰기 {{count}}개의 오디오도 추가로 지워집니다. 텍스트는 남습니다.",
+        "recordingsToo_other": "받아쓰기 {{count}}개의 오디오도 추가로 지워집니다. 텍스트는 남습니다.",
+        "failed": "설정이 변경되지 않음"
+      },
+      "deleteConfirm": {
+        "title": "이 받아쓰기를 삭제할까요?",
+        "body": "텍스트와 오디오가 영구적으로 지워집니다.",
+        "bodyStarred": "별표 지정된 항목입니다. 텍스트와 오디오가 영구적으로 지워집니다."
       },
       "fixedWordTitle": "사전에 따라 대체되었습니다. 사전 페이지에서 되돌릴 수 있습니다",
       "fixedNoteBefore": "점선 단어는 사전에 따라 대체되었습니다. 되돌리려면 다음 페이지로 이동: ",
@@ -960,7 +986,7 @@
       "searchPlaceholder": "받아쓰기 검색",
       "noMatches": "“{{query}}”와(과) 일치하는 받아쓰기가 없습니다",
       "recordingsDescription": "받아쓰기 녹음이 저장되는 폴더",
-      "showRecordingsLabel": "Finder에서 녹음 보기"
+      "openRecordingsLabel": "녹음 폴더 열기"
     },
     "files": {
       "title": "파일 변환",
@@ -968,7 +994,12 @@
       "chooseFiles": "파일 선택",
       "formats": "MP3, WAV, M4A, MP4 등",
       "recent": "최근 파일",
-      "footnote": "받아쓰기는 삭제할 때까지 유지됩니다.",
+      "footnote": "전사문은 삭제할 때까지 유지됩니다.",
+      "copyKept": "파일을 다시 전사할 수 있도록 암호화된 오디오 사본이 보관됩니다.",
+      "copyNotKept": "‘녹음 보관’이 꺼져 있어 오디오 사본이 보관되지 않습니다. 파일을 다시 전사하려면 원본을 선택하세요.",
+      "deleteTitle": "이 전사문을 삭제할까요?",
+      "deleteBody": "“{{name}}”의 전사문과 Ghostwriter에 있는 오디오 사본이 영구적으로 지워집니다. 원본 파일은 변경되지 않습니다.",
+      "loadFailed": "파일을 불러올 수 없습니다.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, 1분 미만 남음",
       "percentLeft": "{{percent}}%, 약 {{minutes}}분 남음",
@@ -988,7 +1019,7 @@
       "logDirectory": {
         "title": "로그",
         "description": "진단 파일",
-        "showLabel": "Finder에서 로그 보기"
+        "openLabel": "로그 폴더 열기"
       },
       "logLevel": {
         "title": "로그 레벨",
@@ -1105,7 +1136,7 @@
       },
       "reliablePaste": {
         "title": "안정적인 붙여넣기 (Beta)",
-        "description": "텍스트가 도착했는지 확인한 뒤 진행합니다"
+        "description": "텍스트가 읽히는 즉시, 정해진 지연 없이 클립보드를 복원합니다"
       },
       "recordingBuffer": {
         "title": "추가 녹음 버퍼",
@@ -1174,7 +1205,7 @@
       "appDataDirectory": {
         "title": "앱 데이터 폴더",
         "description": "모델, 기록, 설정",
-        "showLabel": "Finder에서 앱 데이터 폴더 보기"
+        "openLabel": "앱 데이터 폴더 열기"
       },
       "versionHistory": {
         "title": "버전 기록",
@@ -1563,7 +1594,8 @@
     },
     "typing": {
       "entryTitle": "텍스트 입력",
-      "timingTitle": "붙여넣기 타이밍"
+      "timingTitle": "붙여넣기 타이밍",
+      "keptNowhere": "현재 설정에서는 받아쓴 텍스트가 어디에도 보관되지 않습니다. 저장하려면 위의 클립보드 사본 설정이나 히스토리의 ‘받아쓰기 보관’을 켜세요."
     }
   },
   "footer": {
@@ -1589,12 +1621,25 @@
     "delete": "삭제",
     "close": "닫기",
     "showInFinder": "Finder에서 보기",
+    "openFolder": "폴더 열기",
+    "showInFileExplorer": "파일 탐색기에서 보기",
+    "showInFolder": "폴더에서 보기",
+    "showNamedInFinder": "Finder에서 {{name}} 보기",
+    "showNamedInFileExplorer": "파일 탐색기에서 {{name}} 보기",
+    "showNamedInFolder": "폴더에서 {{name}} 보기",
+    "openFolderError": "폴더를 열 수 없음",
+    "showFileError": "파일을 표시할 수 없음",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "추가 정보",
+    "moreInformationAbout": "{{name}}에 대한 추가 정보",
     "copy": "복사",
     "clear": "지우기",
-    "noOptionsFound": "옵션을 찾을 수 없습니다"
+    "noOptionsFound": "옵션을 찾을 수 없습니다",
+    "tryAgain": "다시 시도"
   },
   "errors": {
     "loadDirectory": "디렉토리 로딩 오류: {{error}}",
+    "settingNotSaved": "설정이 저장되지 않았습니다.",
     "micPermissionDeniedTitle": "마이크 접근이 거부되었습니다",
     "micPermissionDenied": {
       "generic": "운영 체제에서 마이크 접근이 거부되었습니다. 시스템 설정에서 마이크 권한을 허용하세요.",
@@ -1616,6 +1661,17 @@
     "pasteFailed": "활성 애플리케이션에 텍스트를 붙여넣을 수 없습니다.",
     "pasteBlockedElevatedTitle": "관리자 앱에는 붙여넣을 수 없음",
     "pasteBlockedElevated": "활성 애플리케이션이 관리자 권한으로 실행 중이어서 Ghostwriter가 붙여넣을 수 없습니다. 받아쓰기는 히스토리에서 복사할 수 있습니다.",
+    "pasteBlockedElevatedNotSaved": "활성 애플리케이션이 관리자 권한으로 실행 중이어서 붙여넣은 텍스트를 받지 않습니다.",
+    "textNotSentTitle": "텍스트 입력됨, 전송 안 됨",
+    "textNotSent": "텍스트는 입력되었지만 전송 키는 눌리지 않았습니다.",
+    "clipboardCopyFailedTitle": "클립보드 복사 실패",
+    "clipboardCopyFailed": "텍스트를 클립보드에 복사할 수 없습니다. 이미 입력된 텍스트는 다시 붙여넣을 필요가 없습니다.",
+    "lastDictationUnavailableTitle": "마지막 받아쓰기 사용 불가",
+    "lastDictationUnavailable": "아무것도 붙여넣거나 복사하지 않았습니다. 마지막 받아쓰기에 저장된 텍스트가 없거나 ‘받아쓰기 보관’이 꺼져 있습니다.",
+    "lastDictationPendingTitle": "받아쓰기 저장 중",
+    "lastDictationPending": "아무것도 붙여넣거나 복사하지 않았습니다. 마지막 받아쓰기의 저장이 아직 끝나지 않았습니다.",
+    "textDiscardedTitle": "텍스트 보관 안 됨",
+    "textDiscarded": "텍스트가 입력되거나 복사되지 않았고 히스토리에도 저장되지 않았습니다.",
     "postProcessFailedTitle": "교정 없이 붙여넣음",
     "postProcessFailed": "교정이 제시간에 끝나지 않았거나 실패해서 받아쓴 그대로 붙여넣었습니다.",
     "filePostProcessFailedTitle": "교정 없이 변환함",
@@ -1626,6 +1682,7 @@
     "micTooQuietTitle": "마이크 소리가 너무 작음",
     "micClippingTitle": "마이크 소리가 왜곡됨",
     "fileTranscriptionFailedTitle": "파일 음성 인식 실패",
+    "fileAudioNotKept": "이 파일의 오디오 사본이 보관되지 않았습니다. 원본 파일을 다시 선택하세요.",
     "transcriptionFailedTitle": "음성 인식 실패",
     "cleanupSkippedPercent": "교정 건너뜀: {{percent}}% 다운로드됨"
   },

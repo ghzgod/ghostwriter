@@ -609,6 +609,8 @@
         "options": {
           "keepRunningMenuBar": "Nechat běžet v řádku nabídek",
           "keepRunningTray": "Nechat běžet v oznamovací oblasti",
+          "keepRunningDock": "Nechat běžet v Docku",
+          "keepRunningMinimized": "Nechat běžet minimalizované",
           "quit": "Ukončit Ghostwriter"
         }
       },
@@ -664,7 +666,7 @@
       },
       "typingTool": {
         "title": "Nástroj pro psaní",
-        "description": "Linuxový nástroj pro psaní, který používá metoda přímého vložení. Možnost Auto zjistí a použije nejlepší dostupný nástroj.",
+        "description": "Linuxový nástroj pro metodu Přímé. Auto použije nejlepší nainstalovaný.",
         "options": {
           "auto": "Auto (Doporučeno)"
         }
@@ -924,6 +926,8 @@
       "title": "Historie",
       "recordings": "Nahrávky",
       "loading": "Načítání historie…",
+      "loadFailed": "Historii se nepodařilo načíst.",
+      "cleanupIncomplete": "Nastavení uloženo. Některé nahrávky se nepodařilo odstranit.",
       "empty": "Zatím žádná diktování.",
       "copyToClipboard": "Kopírovat přepis do schránky",
       "copyError": "Přepis se nepodařilo zkopírovat do schránky.",
@@ -940,6 +944,7 @@
       "nothingHeard": "Nebylo slyšet nic rozpoznatelného",
       "mediaFiles": "Zvuk a video",
       "fileUnsupported": "Ze souboru {{name}} se nepodařilo načíst zvuk.",
+      "fileNotAdded": "{{name}} se nepodařilo přidat.",
       "transcribeFailed": "Přepis se nezdařil. Zkuste to prosím znovu.",
       "waiting": "Čeká na přepis",
       "transcribingPercent": "Přepisuji, {{percent}} %",
@@ -953,7 +958,38 @@
       "recordingRetention": {
         "title": "Uchovávat nahrávky",
         "description": "Nahrávky jsou na disku šifrované a po odstranění se nadobro vymažou. Při vypnutí se smažou (označené hvězdičkou zůstanou) a zvuk zůstává jen v paměti.",
-        "off": "Vypnuto (zvuk se nikdy neukládá)"
+        "off": "Vypnuto (zvuk se nikdy neukládá)",
+        "descriptionHistoryOff": "Volba „Uchovávat diktáty“ je vypnutá, takže u nových diktátů se neukládá zvuk."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Smazat {{count}} diktát?",
+        "entriesTitle_few": "Smazat {{count}} diktáty?",
+        "entriesTitle_many": "Smazat {{count}} diktátu?",
+        "entriesTitle_other": "Smazat {{count}} diktátů?",
+        "entriesBody": "Text i zvuk se natrvalo vymažou. Diktáty s hvězdičkou a přepsané soubory zůstanou.",
+        "entriesConfirm_one": "Smazat {{count}} diktát",
+        "entriesConfirm_few": "Smazat {{count}} diktáty",
+        "entriesConfirm_many": "Smazat {{count}} diktátu",
+        "entriesConfirm_other": "Smazat {{count}} diktátů",
+        "recordingsTitle_one": "Smazat {{count}} nahrávku?",
+        "recordingsTitle_few": "Smazat {{count}} nahrávky?",
+        "recordingsTitle_many": "Smazat {{count}} nahrávky?",
+        "recordingsTitle_other": "Smazat {{count}} nahrávek?",
+        "recordingsBody": "Zvuk se natrvalo vymaže. Přepisy zůstanou v Historii a nahrávky s hvězdičkou se zachovají.",
+        "recordingsConfirm_one": "Smazat {{count}} nahrávku",
+        "recordingsConfirm_few": "Smazat {{count}} nahrávky",
+        "recordingsConfirm_many": "Smazat {{count}} nahrávky",
+        "recordingsConfirm_other": "Smazat {{count}} nahrávek",
+        "recordingsToo_one": "Vymaže se i zvuk ještě {{count}} diktátu. Jeho text zůstane.",
+        "recordingsToo_few": "Vymaže se i zvuk ještě {{count}} diktátů. Jejich text zůstane.",
+        "recordingsToo_many": "Vymaže se i zvuk ještě {{count}} diktátu. Jejich text zůstane.",
+        "recordingsToo_other": "Vymaže se i zvuk ještě {{count}} diktátů. Jejich text zůstane.",
+        "failed": "Nastavení nezměněno"
+      },
+      "deleteConfirm": {
+        "title": "Smazat tento diktát?",
+        "body": "Jeho text a zvuk se natrvalo vymažou.",
+        "bodyStarred": "Je označen hvězdičkou. Jeho text a zvuk se natrvalo vymažou."
       },
       "fixedWordTitle": "Nahrazeno Slovníkem. Vrátit zpět lze na stránce Slovníku",
       "fixedNoteBefore": "Tečkovaná slova byla nahrazena Slovníkem. Vrátit je zpět lze na ",
@@ -962,7 +998,7 @@
       "searchPlaceholder": "Hledat diktáty",
       "noMatches": "Žádný diktát neodpovídá „{{query}}“",
       "recordingsDescription": "Složka, do které se ukládají nahrávky diktátů",
-      "showRecordingsLabel": "Zobrazit nahrávky ve Finderu"
+      "openRecordingsLabel": "Otevřít složku s nahrávkami"
     },
     "files": {
       "title": "Přepis souborů",
@@ -970,7 +1006,12 @@
       "chooseFiles": "Vybrat soubory",
       "formats": "MP3, WAV, M4A, MP4 a další",
       "recent": "Nedávné soubory",
-      "footnote": "Diktáty zůstávají, dokud nejsou smazány.",
+      "footnote": "Přepisy zůstávají, dokud nejsou smazány.",
+      "copyKept": "Uchovává se šifrovaná kopie zvuku, aby bylo možné soubor přepsat znovu.",
+      "copyNotKept": "Volba „Uchovávat nahrávky“ je vypnutá, takže se kopie zvuku neuchovává. Pro nový přepis souboru je třeba vybrat originál.",
+      "deleteTitle": "Smazat tento přepis?",
+      "deleteBody": "Přepis souboru „{{name}}“ i případná kopie zvuku v aplikaci Ghostwriter se natrvalo vymažou. Původní soubor zůstane beze změny.",
+      "loadFailed": "Soubory se nepodařilo načíst.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}} %, zbývá méně než minuta",
       "percentLeft": "{{percent}} %, zbývá asi {{minutes}} min",
@@ -992,7 +1033,7 @@
       "logDirectory": {
         "title": "Protokoly",
         "description": "Diagnostické soubory",
-        "showLabel": "Zobrazit protokoly ve Finderu"
+        "openLabel": "Otevřít složku s protokoly"
       },
       "logLevel": {
         "title": "Úroveň logování",
@@ -1109,7 +1150,7 @@
       },
       "reliablePaste": {
         "title": "Spolehlivé vložení (Beta)",
-        "description": "Ověří, že text dorazil, než se pokračuje"
+        "description": "Obnoví schránku hned po přečtení textu z ní, bez nastavené prodlevy"
       },
       "recordingBuffer": {
         "title": "Extra vyrovnávací paměť nahrávání",
@@ -1178,7 +1219,7 @@
       "appDataDirectory": {
         "title": "Složka s daty aplikace",
         "description": "Modely, historie a nastavení",
-        "showLabel": "Zobrazit složku s daty aplikace ve Finderu"
+        "openLabel": "Otevřít složku s daty aplikace"
       },
       "versionHistory": {
         "title": "Historie verzí",
@@ -1581,7 +1622,8 @@
     },
     "typing": {
       "entryTitle": "Zadávání Textu",
-      "timingTitle": "Časování Vkládání"
+      "timingTitle": "Časování Vkládání",
+      "keptNowhere": "S tímto nastavením se nadiktovaný text nikde neuchovává. Pro jeho uložení lze zapnout volbu „Ponechat kopii ve schránce“ výše nebo „Uchovávat diktáty“ v Historii."
     }
   },
   "footer": {
@@ -1607,12 +1649,25 @@
     "delete": "Smazat",
     "close": "Zavřít",
     "showInFinder": "Zobrazit ve Finderu",
+    "openFolder": "Otevřít složku",
+    "showInFileExplorer": "Zobrazit v Průzkumníku souborů",
+    "showInFolder": "Zobrazit ve složce",
+    "showNamedInFinder": "Zobrazit {{name}} ve Finderu",
+    "showNamedInFileExplorer": "Zobrazit {{name}} v Průzkumníku souborů",
+    "showNamedInFolder": "Zobrazit {{name}} ve složce",
+    "openFolderError": "Složku se nepodařilo otevřít",
+    "showFileError": "Soubor se nepodařilo zobrazit",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Další informace",
+    "moreInformationAbout": "Další informace: {{name}}",
     "copy": "Kopírovat",
     "clear": "Vymazat",
-    "noOptionsFound": "Nenalezeny žádné možnosti"
+    "noOptionsFound": "Nenalezeny žádné možnosti",
+    "tryAgain": "Zkusit znovu"
   },
   "errors": {
     "loadDirectory": "Chyba při načítání adresáře: {{error}}",
+    "settingNotSaved": "Nastavení neuloženo.",
     "micPermissionDeniedTitle": "Přístup k mikrofonu byl odepřen",
     "micPermissionDenied": {
       "generic": "Přístup k mikrofonu byl odepřen operačním systémem. Oprávnění k mikrofonu je třeba udělit v nastavení systému.",
@@ -1634,6 +1689,17 @@
     "pasteFailed": "Text nebylo možné vložit do aktivní aplikace.",
     "pasteBlockedElevatedTitle": "Nelze vložit do aplikace správce",
     "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Ghostwriter nemůže vkládat. Diktát lze zkopírovat z Historie.",
+    "pasteBlockedElevatedNotSaved": "Aktivní aplikace běží jako správce, takže nepřijímá vkládaný text.",
+    "textNotSentTitle": "Vloženo, ale neodesláno",
+    "textNotSent": "Text byl zadán, ale klávesa pro odeslání nebyla stisknuta.",
+    "clipboardCopyFailedTitle": "Kopírování se nezdařilo",
+    "clipboardCopyFailed": "Text se nepodařilo zkopírovat do schránky. Již zadaný text není třeba vkládat znovu.",
+    "lastDictationUnavailableTitle": "Poslední diktát není dostupný",
+    "lastDictationUnavailable": "Nic nebylo vloženo ani zkopírováno. Poslední diktát nemá uložený text, nebo je volba „Uchovávat diktáty“ vypnutá.",
+    "lastDictationPendingTitle": "Diktát se ještě ukládá",
+    "lastDictationPending": "Nic nebylo vloženo ani zkopírováno. Ukládání posledního diktátu ještě neskončilo.",
+    "textDiscardedTitle": "Text nebyl uchován",
+    "textDiscarded": "Text nebyl zadán, zkopírován ani uložen do Historie.",
     "postProcessFailedTitle": "Vloženo bez Korektura",
     "postProcessFailed": "Korektura nedoběhl včas nebo selhal, takže se přepis vložil tak, jak zazněl.",
     "filePostProcessFailedTitle": "Přepsáno bez Korektura",
@@ -1644,6 +1710,7 @@
     "micTooQuietTitle": "Mikrofon je příliš tichý",
     "micClippingTitle": "Mikrofon zkresluje",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",
+    "fileAudioNotKept": "Kopie zvuku tohoto souboru nebyla uchována. Je třeba znovu vybrat původní soubor.",
     "transcriptionFailedTitle": "Přepis selhal",
     "cleanupSkippedPercent": "Korektura přeskočen: staženo {{percent}} %"
   },

@@ -8,7 +8,10 @@ test.describe("history retention", () => {
     const errors = collectErrors(page);
     await installTauriMock(page, {
       settings: { history_retention: "month_1", recording_retention: "last_5" },
-      commands: { update_recording_retention: null },
+      commands: {
+        update_recording_retention: null,
+        preview_retention: { entries: 0, recordings: 0 },
+      },
     });
     await page.goto("/");
     await page.locator('p[title="History"]').click();
@@ -24,7 +27,7 @@ test.describe("history retention", () => {
     const recordings = page.getByRole("button", { name: "Last 5" });
     await expect(recordings).toBeVisible();
     await recordings.click();
-    await page.getByRole("button", { name: "Off (audio never saved)" }).click();
+    await page.getByRole("option", { name: "Off (audio never saved)" }).click();
 
     await expect
       .poll(async () =>
@@ -40,6 +43,81 @@ test.describe("history retention", () => {
         (c) => c.cmd === "update_history_retention",
       ),
     ).toBe(false);
+    expect(errors).toEqual([]);
+  });
+
+  test("a choice that would erase recordings asks first", async ({ page }) => {
+    const errors = collectErrors(page);
+    await installTauriMock(page, {
+      settings: { history_retention: "month_1", recording_retention: "last_5" },
+      commands: {
+        update_recording_retention: null,
+        preview_retention: { entries: 0, recordings: 2 },
+      },
+    });
+    await page.goto("/");
+    await page.locator('p[title="History"]').click();
+    const saved = async () =>
+      (await tauriCalls(page)).filter(
+        (c) => c.cmd === "update_recording_retention",
+      ).length;
+    const chooseOff = async () => {
+      await page.getByRole("button", { name: "Last 5" }).click();
+      await page
+        .getByRole("option", { name: "Off (audio never saved)" })
+        .click();
+    };
+
+    await chooseOff();
+    const dialog = page.getByRole("dialog", { name: "Delete 2 Recordings?" });
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    expect(await saved()).toBe(0);
+    await expect(page.getByRole("button", { name: "Last 5" })).toBeVisible();
+
+    await chooseOff();
+    await dialog.getByRole("button", { name: "Delete 2 Recordings" }).click();
+    await expect.poll(saved).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("deleting a dictation asks first", async ({ page }) => {
+    const errors = collectErrors(page);
+    const entry = {
+      id: 1,
+      file_name: "a.gwa",
+      timestamp: 1_700_000_000,
+      saved: true,
+      title: "Dictation",
+      transcription_text: "a paper boat",
+      post_processed_text: null,
+      post_process_prompt: null,
+      post_process_requested: false,
+    };
+    await installTauriMock(page, {
+      commands: {
+        get_history_entries: { entries: [entry], has_more: false },
+        delete_history_entry: null,
+      },
+    });
+    await page.goto("/");
+    await page.locator('p[title="History"]').click();
+    const deleted = async () =>
+      (await tauriCalls(page)).filter((c) => c.cmd === "delete_history_entry")
+        .length;
+
+    await page.getByTitle("Delete Entry").click();
+    const dialog = page.getByRole("dialog", { name: "Delete This Dictation?" });
+    await expect(dialog).toContainText("It is starred.");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    expect(await deleted()).toBe(0);
+
+    await page.getByTitle("Delete Entry").click();
+    await dialog.getByRole("button", { name: "Delete", exact: true }).click();
+    await expect.poll(deleted).toBe(1);
+    await expect(page.getByText("a paper boat")).toBeHidden();
     expect(errors).toEqual([]);
   });
 

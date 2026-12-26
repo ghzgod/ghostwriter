@@ -1,6 +1,7 @@
 use crate::managers::{
     history::{
-        HistoryEntry, HistoryManager, PaginatedHistory, RecentWordChange, UsageTotals, WordCount,
+        CleanupReport, HistoryEntry, HistoryManager, PaginatedHistory, RecentWordChange,
+        RetentionImpact, RetentionKind, UsageTotals, WordCount,
     },
     transcription_jobs::TranscriptionJobManager,
 };
@@ -82,6 +83,7 @@ pub async fn delete_history_entry(
     id: i64,
 ) -> Result<(), String> {
     jobs.cancel(id);
+    jobs.forget(id);
     history_manager
         .delete_entry(id)
         .await
@@ -120,43 +122,63 @@ pub async fn transcribe_file(
         .map_err(|e| e.to_string())
 }
 
+/// Database errors can name local paths, so the frontend only gets a code.
+fn retention_error(code: &str) -> impl FnOnce(anyhow::Error) -> String + '_ {
+    move |e| {
+        log::error!("{code}: {e}");
+        code.to_string()
+    }
+}
+
 /// How long dictations are kept. Applies at once to what is already saved.
+/// The setting is saved even when some files could not be erased; those are
+/// counted in `failed`.
 #[tauri::command]
 #[specta::specta]
 pub async fn update_history_retention(
     app: AppHandle,
     history_manager: State<'_, Arc<HistoryManager>>,
     retention: crate::settings::HistoryRetention,
-) -> Result<(), String> {
+) -> Result<CleanupReport, String> {
     let mut settings = crate::settings::get_settings(&app);
     settings.history_retention = retention;
     crate::settings::write_settings(&app, settings);
 
     history_manager
         .cleanup_old_entries()
-        .map_err(|e| e.to_string())?;
-
-    Ok(())
+        .map_err(retention_error("cleanup_failed"))
 }
 
 /// How long the audio of dictations is kept. Applies at once to what is
-/// already saved: older recordings are erased and their text stays.
+/// already saved: older recordings are erased and their text stays. Files that
+/// could not be erased are counted in `failed`.
 #[tauri::command]
 #[specta::specta]
 pub async fn update_recording_retention(
     app: AppHandle,
     history_manager: State<'_, Arc<HistoryManager>>,
     retention: crate::settings::HistoryRetention,
-) -> Result<(), String> {
+) -> Result<CleanupReport, String> {
     let mut settings = crate::settings::get_settings(&app);
     settings.recording_retention = retention;
     crate::settings::write_settings(&app, settings);
 
     history_manager
         .cleanup_old_recordings()
-        .map_err(|e| e.to_string())?;
+        .map_err(retention_error("cleanup_failed"))
+}
 
-    Ok(())
+/// What choosing `retention` would remove now, without removing anything.
+#[tauri::command]
+#[specta::specta]
+pub async fn preview_retention(
+    history_manager: State<'_, Arc<HistoryManager>>,
+    kind: RetentionKind,
+    retention: crate::settings::HistoryRetention,
+) -> Result<RetentionImpact, String> {
+    history_manager
+        .preview_retention(kind, retention)
+        .map_err(retention_error("preview_failed"))
 }
 
 /// The dictionary's latest rewrites since `since_ms` (unix milliseconds),

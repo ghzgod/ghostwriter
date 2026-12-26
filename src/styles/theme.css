@@ -45,6 +45,7 @@
   --light-star: #ffcc00;
   --light-warn: #b25000;
   --light-neg: #d70015;
+  --light-on-neg: #ffffff;
   /* Scores: the darker system green, orange and red, readable as text on white. */
   --light-score-good: #1f8138;
   --light-score-fair: #b25000;
@@ -84,6 +85,7 @@
   --dark-star: #ffd60a;
   --dark-warn: #ff9f0a;
   --dark-neg: #ff6961;
+  --dark-on-neg: #1d1d1f;
   --dark-score-good: #30d158;
   --dark-score-fair: #ff9f0a;
   --dark-score-weak: #ff9f0a;
@@ -94,7 +96,6 @@
   --dark-wall: linear-gradient(160deg, #1b2530, #2a2420);
 
   /* Same in light and dark */
-  --on-accent: #ffffff;
   --color-mid-gray: #808080;
 
   /* Active palette: light by default, dark through the media query below,
@@ -113,6 +114,7 @@
   --star: var(--light-star);
   --warn: var(--light-warn);
   --neg: var(--light-neg);
+  --on-neg: var(--light-on-neg);
   --score-fair: var(--light-score-fair);
   --score-good: var(--light-score-good);
   --score-weak: var(--light-score-weak);
@@ -146,6 +148,7 @@
     --star: var(--dark-star);
     --warn: var(--dark-warn);
     --neg: var(--dark-neg);
+    --on-neg: var(--dark-on-neg);
     --score-fair: var(--dark-score-fair);
     --score-good: var(--dark-score-good);
     --score-weak: var(--dark-score-weak);
@@ -189,6 +192,7 @@
   --star: var(--light-star);
   --warn: var(--light-warn);
   --neg: var(--light-neg);
+  --on-neg: var(--light-on-neg);
   --score-fair: var(--light-score-fair);
   --score-good: var(--light-score-good);
   --score-weak: var(--light-score-weak);
@@ -221,6 +225,7 @@
   --star: var(--dark-star);
   --warn: var(--dark-warn);
   --neg: var(--dark-neg);
+  --on-neg: var(--dark-on-neg);
   --score-fair: var(--dark-score-fair);
   --score-good: var(--dark-score-good);
   --score-weak: var(--dark-score-weak);
@@ -250,10 +255,19 @@
 }
 
 :root {
-  --accent-fill: var(--accent);
+  /* useAccentColors sets the --live colors to fit the system's accent. Until it
+     has run, a slightly darker fill gives white words enough contrast. */
+  --accent-fill: var(
+    --live-accent-fill,
+    color-mix(in srgb, var(--accent) 90%, #000000)
+  );
+  --on-accent: var(--live-on-accent, #ffffff);
   /* Small accent-colored words: pulled toward the text color, since the accent
      alone is too faint to read at 11px. */
-  --accent-text: color-mix(in srgb, var(--accent) 60%, var(--text));
+  --accent-text: var(
+    --live-accent-text,
+    color-mix(in srgb, var(--accent) 60%, var(--text))
+  );
   --hover: color-mix(in srgb, var(--text) var(--hover-mix), transparent);
 
   /* Legacy names, aliased onto the palette above. */
@@ -287,4 +301,15 @@
   --color-demo-alu-lo: #cdcdd1;
   --demo-pill-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.12), 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+/* Windows contrast themes: the selected row uses the theme's own pair. */
+@media (forced-colors: active) {
+  :root {
+    --accent-fill: Highlight;
+    --on-accent: HighlightText;
+  }
+  .bg-accent-fill {
+    forced-color-adjust: none;
+  }
 }

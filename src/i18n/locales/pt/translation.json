@@ -608,6 +608,8 @@
         "options": {
           "keepRunningMenuBar": "Continuar na barra de menus",
           "keepRunningTray": "Continuar na bandeja do sistema",
+          "keepRunningDock": "Continuar no Dock",
+          "keepRunningMinimized": "Continuar em execução, minimizado",
           "quit": "Sair do Ghostwriter"
         }
       },
@@ -663,7 +665,7 @@
       },
       "typingTool": {
         "title": "Ferramenta de digitação",
-        "description": "A ferramenta de digitação do Linux usada pelo método de colagem Direto. Auto detecta e usa a melhor ferramenta disponível.",
+        "description": "A ferramenta do Linux usada pelo Direto. Automático usa a melhor ferramenta instalada.",
         "options": {
           "auto": "Auto (Recomendado)"
         }
@@ -923,6 +925,8 @@
       "title": "Histórico",
       "recordings": "Gravações",
       "loading": "Carregando histórico…",
+      "loadFailed": "Não foi possível carregar o Histórico.",
+      "cleanupIncomplete": "Configuração salva. Não foi possível remover algumas gravações.",
       "empty": "Nenhum ditado ainda.",
       "copyToClipboard": "Copiar transcrição para área de transferência",
       "copyError": "Não foi possível copiar a transcrição para a área de transferência.",
@@ -939,6 +943,7 @@
       "nothingHeard": "Nada reconhecível foi ouvido",
       "mediaFiles": "Áudio e vídeo",
       "fileUnsupported": "Não foi possível ler o áudio de {{name}}.",
+      "fileNotAdded": "Não foi possível adicionar {{name}}.",
       "transcribeFailed": "A transcrição falhou. Tente novamente.",
       "waiting": "Aguardando transcrição",
       "transcribingPercent": "Transcrevendo, {{percent}}%",
@@ -952,7 +957,33 @@
       "recordingRetention": {
         "title": "Manter gravações",
         "description": "As gravações são criptografadas no disco e apagadas de forma definitiva quando removidas. Desativado apaga todas (as favoritas ficam) e mantém o áudio apenas na memória.",
-        "off": "Desativado (o áudio nunca é salvo)"
+        "off": "Desativado (o áudio nunca é salvo)",
+        "descriptionHistoryOff": "Manter ditados está desativado, então os novos ditados não salvam áudio."
+      },
+      "retentionConfirm": {
+        "entriesTitle_one": "Excluir {{count}} ditado?",
+        "entriesTitle_many": "Excluir {{count}} de ditados?",
+        "entriesTitle_other": "Excluir {{count}} ditados?",
+        "entriesBody": "O texto e o áudio são apagados de forma definitiva. Ditados marcados com estrela e arquivos transcritos são mantidos.",
+        "entriesConfirm_one": "Excluir {{count}} ditado",
+        "entriesConfirm_many": "Excluir {{count}} de ditados",
+        "entriesConfirm_other": "Excluir {{count}} ditados",
+        "recordingsTitle_one": "Excluir {{count}} gravação?",
+        "recordingsTitle_many": "Excluir {{count}} de gravações?",
+        "recordingsTitle_other": "Excluir {{count}} gravações?",
+        "recordingsBody": "O áudio é apagado de forma definitiva. As transcrições permanecem no Histórico, e as gravações marcadas com estrela são mantidas.",
+        "recordingsConfirm_one": "Excluir {{count}} gravação",
+        "recordingsConfirm_many": "Excluir {{count}} de gravações",
+        "recordingsConfirm_other": "Excluir {{count}} gravações",
+        "recordingsToo_one": "O áudio de mais {{count}} ditado também é apagado. O texto dele permanece.",
+        "recordingsToo_many": "O áudio de mais {{count}} de ditados também é apagado. O texto deles permanece.",
+        "recordingsToo_other": "O áudio de mais {{count}} ditados também é apagado. O texto deles permanece.",
+        "failed": "Configuração não alterada"
+      },
+      "deleteConfirm": {
+        "title": "Excluir este ditado?",
+        "body": "O texto e o áudio dele são apagados de forma definitiva.",
+        "bodyStarred": "Este ditado está marcado com estrela. O texto e o áudio dele são apagados de forma definitiva."
       },
       "fixedWordTitle": "Substituída pelo Dicionário. Pode ser desfeita na página Dicionário",
       "fixedNoteBefore": "As palavras pontilhadas foram substituídas pelo Dicionário. Podem ser desfeitas na página ",
@@ -961,7 +992,7 @@
       "searchPlaceholder": "Pesquisar ditados",
       "noMatches": "Nenhum ditado corresponde a “{{query}}”",
       "recordingsDescription": "A pasta onde as gravações de ditado são salvas",
-      "showRecordingsLabel": "Mostrar gravações no Finder"
+      "openRecordingsLabel": "Abrir a pasta de gravações"
     },
     "files": {
       "title": "Transcrever arquivos",
@@ -969,7 +1000,12 @@
       "chooseFiles": "Escolher arquivos",
       "formats": "MP3, WAV, M4A, MP4 e mais",
       "recent": "Arquivos recentes",
-      "footnote": "Os ditados permanecem até serem excluídos.",
+      "footnote": "As transcrições permanecem até serem excluídas.",
+      "copyKept": "Uma cópia criptografada do áudio é mantida para que o arquivo possa ser transcrito de novo.",
+      "copyNotKept": "Manter gravações está desativado, então nenhuma cópia do áudio é mantida. Para transcrever um arquivo de novo, é preciso escolher o original.",
+      "deleteTitle": "Excluir esta transcrição?",
+      "deleteBody": "A transcrição de “{{name}}” e qualquer cópia do áudio no Ghostwriter são apagadas de forma definitiva. O arquivo original não é alterado.",
+      "loadFailed": "Não foi possível carregar os arquivos.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, menos de um minuto restante",
       "percentLeft": "{{percent}}%, cerca de {{minutes}} min restantes",
@@ -990,7 +1026,7 @@
       "logDirectory": {
         "title": "Registros",
         "description": "Arquivos de diagnóstico",
-        "showLabel": "Mostrar logs no Finder"
+        "openLabel": "Abrir a pasta de registros"
       },
       "logLevel": {
         "title": "Nível de Log",
@@ -1107,7 +1143,7 @@
       },
       "reliablePaste": {
         "title": "Colagem confiável (Beta)",
-        "description": "Confere se o texto chegou antes de continuar"
+        "description": "Restaura a área de transferência assim que o texto é lido dela, sem atraso fixo"
       },
       "recordingBuffer": {
         "title": "Buffer de gravação extra",
@@ -1176,7 +1212,7 @@
       "appDataDirectory": {
         "title": "Pasta de dados do app",
         "description": "Modelos, histórico e ajustes",
-        "showLabel": "Mostrar a pasta de dados do app no Finder"
+        "openLabel": "Abrir a pasta de dados do app"
       },
       "versionHistory": {
         "title": "Histórico de versões",
@@ -1565,7 +1601,8 @@
     },
     "typing": {
       "entryTitle": "Entrada de Texto",
-      "timingTitle": "Tempo de Colagem"
+      "timingTitle": "Tempo de Colagem",
+      "keptNowhere": "Com estas configurações, o texto ditado não é mantido em lugar nenhum. Para salvá-lo, é possível ativar Manter uma cópia na área de transferência, acima, ou Manter ditados no Histórico."
     }
   },
   "footer": {
@@ -1591,12 +1628,25 @@
     "delete": "Excluir",
     "close": "Fechar",
     "showInFinder": "Mostrar no Finder",
+    "openFolder": "Abrir pasta",
+    "showInFileExplorer": "Mostrar no Explorador de Arquivos",
+    "showInFolder": "Mostrar na pasta",
+    "showNamedInFinder": "Mostrar {{name}} no Finder",
+    "showNamedInFileExplorer": "Mostrar {{name}} no Explorador de Arquivos",
+    "showNamedInFolder": "Mostrar {{name}} na pasta",
+    "openFolderError": "Não foi possível abrir a pasta",
+    "showFileError": "Não foi possível mostrar o arquivo",
+    "settingValue": "{{setting}}, {{value}}",
+    "moreInformation": "Mais informações",
+    "moreInformationAbout": "Mais informações sobre {{name}}",
     "copy": "Copiar",
     "clear": "Limpar",
-    "noOptionsFound": "Nenhuma opção encontrada"
+    "noOptionsFound": "Nenhuma opção encontrada",
+    "tryAgain": "Tentar novamente"
   },
   "errors": {
     "loadDirectory": "Erro ao carregar diretório: {{error}}",
+    "settingNotSaved": "Configuração não salva.",
     "micPermissionDeniedTitle": "Acesso ao microfone negado",
     "micPermissionDenied": {
       "generic": "O acesso ao microfone foi negado pelo sistema operacional. A permissão de microfone deve ser concedida nas configurações do sistema.",
@@ -1618,6 +1668,17 @@
     "pasteFailed": "Não foi possível colar o texto no aplicativo ativo.",
     "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
     "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o Ghostwriter não consegue colar nele. O ditado pode ser copiado do Histórico.",
+    "pasteBlockedElevatedNotSaved": "O aplicativo ativo está sendo executado como administrador, então não aceita texto colado.",
+    "textNotSentTitle": "Texto inserido, não enviado",
+    "textNotSent": "O texto foi inserido, mas a tecla de envio não foi pressionada.",
+    "clipboardCopyFailedTitle": "Falha ao copiar",
+    "clipboardCopyFailed": "Não foi possível copiar o texto para a área de transferência. O texto que já foi inserido não precisa ser colado de novo.",
+    "lastDictationUnavailableTitle": "Último ditado indisponível",
+    "lastDictationUnavailable": "Nada foi colado nem copiado. O último ditado não tem texto salvo, ou Manter ditados está desativado.",
+    "lastDictationPendingTitle": "Ditado ainda sendo salvo",
+    "lastDictationPending": "Nada foi colado nem copiado. O último ditado ainda não terminou de ser salvo.",
+    "textDiscardedTitle": "Texto não mantido",
+    "textDiscarded": "O texto não foi inserido, copiado nem salvo no Histórico.",
     "postProcessFailedTitle": "Colado sem o Revisão",
     "postProcessFailed": "O Revisão não terminou a tempo ou falhou, então a transcrição foi colada como foi ouvida.",
     "filePostProcessFailedTitle": "Transcrito sem o Revisão",
@@ -1628,6 +1689,7 @@
     "micTooQuietTitle": "Microfone muito baixo",
     "micClippingTitle": "Microfone distorcendo",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
+    "fileAudioNotKept": "Nenhuma cópia do áudio deste arquivo foi mantida. É preciso escolher o arquivo original de novo.",
     "transcriptionFailedTitle": "Falha na transcrição",
     "cleanupSkippedPercent": "Revisão ignorado: {{percent}}% baixado"
   },

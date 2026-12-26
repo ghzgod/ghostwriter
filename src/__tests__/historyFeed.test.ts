@@ -1,0 +1,45 @@
+import { describe, expect, spyOn, test } from "bun:test";
+import type { HistoryEntry } from "@/bindings";
+import { matchesQuery } from "@/components/settings/history/searchMatches";
+import { applyUpdate, readPage } from "@/hooks/useHistoryFeed";
+
+const entry = (id: number, text: string) =>
+  ({ id, transcription_text: text }) as HistoryEntry;
+const accepts = (e: HistoryEntry) =>
+  matchesQuery(e.transcription_text, "apple");
+
+describe("applyUpdate", () => {
+  const list = [entry(2, "apple pie"), entry(1, "apple tart")];
+
+  test("an edit that removes the match takes the entry out", () => {
+    const next = applyUpdate(list, entry(2, "pear pie"), accepts);
+    expect(next.map((e) => e.id)).toEqual([1]);
+  });
+
+  test("an edit that keeps the match replaces the entry in place", () => {
+    const next = applyUpdate(list, entry(1, "APPLE cake"), accepts);
+    expect(next.map((e) => e.transcription_text)).toEqual([
+      "apple pie",
+      "APPLE cake",
+    ]);
+  });
+});
+
+describe("readPage", () => {
+  const page = { entries: [], has_more: false };
+
+  test("an empty history is a page, a failed read is null", async () => {
+    spyOn(console, "error").mockImplementation(() => {});
+    expect(await readPage(async () => ({ status: "ok", data: page }))).toEqual(
+      page,
+    );
+    expect(
+      await readPage(async () => ({ status: "error", error: "locked" })),
+    ).toBeNull();
+    expect(
+      await readPage(async () => {
+        throw new Error("bridge down");
+      }),
+    ).toBeNull();
+  });
+});

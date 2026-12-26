@@ -324,7 +324,7 @@ export const ModelsSettings: React.FC = () => {
                 type="button"
                 aria-pressed={filters[c]}
                 onClick={() => setFilters({ ...filters, [c]: !filters[c] })}
-                className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-[5px] border px-2 text-sm focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent ${filters[c] ? "border-accent bg-accent text-on-accent" : "border-edge bg-canvas text-text hover:bg-hover"}`}
+                className={`inline-flex h-6 cursor-pointer items-center gap-1 rounded-[5px] border px-2 text-sm focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent ${filters[c] ? "border-accent-fill bg-accent-fill text-on-accent" : "border-edge bg-canvas text-text hover:bg-hover"}`}
               >
                 <Icon className="size-4" aria-hidden="true" />
                 {t(`modelTable.tags.${c}`)}

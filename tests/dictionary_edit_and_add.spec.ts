@@ -104,7 +104,7 @@ test.describe("Dictionary: replacing by context", () => {
       .getByRole("group", { name: "When to Replace" })
       .getByRole("button")
       .click();
-    const choice = menu(page).getByRole("button", { name: /^By Context/ });
+    const choice = menu(page).getByRole("option", { name: /^By Context/ });
     await expect(choice).toContainText("When the sentence has a context word");
     await choice.click();
     await page.getByRole("button", { name: "Save", exact: true }).click();
@@ -128,7 +128,7 @@ test.describe("Dictionary: adding into a folder", () => {
     await open(page, SETTINGS);
     const picker = page.getByRole("button", { name: "Add to Folder" });
     await picker.click();
-    await menu(page).getByRole("button", { name: "Tech", exact: true }).click();
+    await menu(page).getByRole("option", { name: "Tech", exact: true }).click();
     await expect(
       page.getByRole("button", { name: "Add to Tech" }),
     ).toBeVisible();

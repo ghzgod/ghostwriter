@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Dropdown } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
+import { useRetentionChange } from "./useRetentionChange";
 import { HistoryRetention as Retention } from "@/bindings";
 import { useRetentionOptions } from "./HistoryRetention";
 
@@ -14,7 +15,8 @@ import { useRetentionOptions } from "./HistoryRetention";
 export const RecordingRetention: React.FC<SettingRowProps> = React.memo(
   ({ grouped = false }) => {
     const { t } = useTranslation();
-    const { getSetting, updateSetting, isUpdating } = useSettings();
+    const { getSetting, isUpdating } = useSettings();
+    const { change, dialog } = useRetentionChange("recording");
 
     const selected = getSetting("recording_retention") ?? "last_5";
     const options = useRetentionOptions(
@@ -24,18 +26,21 @@ export const RecordingRetention: React.FC<SettingRowProps> = React.memo(
     return (
       <SettingContainer
         title={t("settings.history.recordingRetention.title")}
-        description={t("settings.history.recordingRetention.description")}
+        description={t(
+          getSetting("history_retention") === "off"
+            ? "settings.history.recordingRetention.descriptionHistoryOff"
+            : "settings.history.recordingRetention.description",
+        )}
         grouped={grouped}
       >
         <Dropdown
           options={options}
           selectedValue={selected}
-          onSelect={(value) =>
-            updateSetting("recording_retention", value as Retention)
-          }
+          onSelect={(value) => void change(value as Retention)}
           placeholder={t("settings.debug.historyRetention.placeholder")}
           disabled={isUpdating("recording_retention")}
         />
+        {dialog}
       </SettingContainer>
     );
   },

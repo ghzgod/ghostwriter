@@ -9,14 +9,16 @@ const commands = new Proxy(commandMocks, {
     return (target[key] ??= mock<AnyFn>(async () => undefined));
   },
 });
-const notify = mock((_opts: unknown) => {});
 const listen = mock(async (_name: string, _cb: unknown) => () => {});
 
 mock.module("@/bindings", () => ({ commands, events: {} }));
-mock.module("@/stores/noticeStore", () => ({ notify }));
+mock.module("@/i18n", () => ({ default: { t: (key: string) => key } }));
 mock.module("@tauri-apps/api/event", () => ({ listen }));
 
 const { useSettingsStore } = await import("@/stores/settingsStore");
+const { useNoticeStore } = await import("@/stores/noticeStore");
+
+const noticeTitles = () => useNoticeStore.getState().local.map((n) => n.title);
 
 const baseSettings = (patch: Record<string, unknown> = {}) =>
   ({
@@ -39,7 +41,7 @@ beforeEach(() => {
   for (const fn of Object.values(commandMocks)) fn.mockReset();
   for (const fn of Object.values(commandMocks))
     fn.mockImplementation(async () => undefined);
-  notify.mockReset();
+  useNoticeStore.setState({ local: [], toasts: [], panelOpen: false });
   listen.mockClear();
   spyOn(console, "error").mockImplementation(() => {});
   spyOn(console, "warn").mockImplementation(() => {});
@@ -127,7 +129,7 @@ describe("updateSetting", () => {
       error: "Busy recording",
     }));
     await state().updateSetting("airpods_mode", true);
-    expect(notify).toHaveBeenCalledWith({ title: "Busy recording" });
+    expect(noticeTitles()).toEqual(["Busy recording"]);
     expect(state().getSetting("airpods_mode")).toBe(false);
     expect(state().isUpdatingKey("airpods_mode")).toBe(false);
   });
@@ -267,5 +269,174 @@ describe("loading helpers", () => {
     const names = listen.mock.calls.map((c) => c[0]);
     expect(names).toContain("model-state-changed");
     expect(names).toContain("settings-changed");
+  });
+});
+
+/** A command answer the test settles when it chooses. */
+const held = () => {
+  let resolve!: (value: unknown) => void;
+  let reject!: (error: unknown) => void;
+  const promise = new Promise<unknown>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+};
+
+const holdCalls = (name: string) => {
+  const calls: ReturnType<typeof held>[] = [];
+  cmd(name).mockImplementation(() => {
+    calls.push(held());
+    return calls[calls.length - 1].promise;
+  });
+  return calls;
+};
+
+const ok = { status: "ok", data: null };
+const failed = { status: "error", error: "refused" };
+
+describe("updateSetting failures", () => {
+  test("an error result rolls back, notifies once and resolves false", async () => {
+    cmd("changeCleanupPowerSetting").mockImplementation(async () => failed);
+    useSettingsStore.setState({
+      settings: baseSettings({ cleanup_power: "low" }),
+    });
+    expect(await state().updateSetting("cleanup_power", "high" as never)).toBe(
+      false,
+    );
+    expect(state().getSetting("cleanup_power") as string).toBe("low");
+    expect(noticeTitles()).toEqual(["errors.settingNotSaved"]);
+  });
+
+  test("an error result from a plain updater is a failure too", async () => {
+    cmd("changeAutoSubmitKeySetting").mockImplementation(async () => failed);
+    expect(await state().updateSetting("auto_submit_key", "cmd_enter")).toBe(
+      false,
+    );
+  });
+
+  test("resolves true when saved", async () => {
+    cmd("changeAutoSubmitSetting").mockImplementation(async () => ok);
+    expect(await state().updateSetting("auto_submit", true)).toBe(true);
+    expect(noticeTitles()).toEqual([]);
+  });
+
+  test("a failure restores only its own key", async () => {
+    const channel = holdCalls("setSelectedChannel");
+    useSettingsStore.setState({
+      settings: baseSettings({
+        selected_channel: 1,
+        audio_feedback: false,
+      }),
+    });
+    const first = state().updateSetting("selected_channel", 2);
+    await state().updateSetting("audio_feedback", true);
+    channel[0].resolve(failed);
+    await first;
+    expect(state().getSetting("selected_channel")).toBe(1);
+    expect(state().getSetting("audio_feedback")).toBe(true);
+  });
+
+  test("an older failure leaves the newer value and its busy state", async () => {
+    const calls = holdCalls("changeThemeSetting");
+    useSettingsStore.setState({ settings: baseSettings({ theme: "system" }) });
+    const first = state().updateSetting("theme", "light" as never);
+    const second = state().updateSetting("theme", "dark" as never);
+    calls[0].reject(new Error("bridge down"));
+    expect(await first).toBe(false);
+    expect(state().getSetting("theme") as string).toBe("dark");
+    expect(state().isUpdatingKey("theme")).toBe(true);
+    calls[1].resolve(ok);
+    expect(await second).toBe(true);
+    expect(state().getSetting("theme") as string).toBe("dark");
+    expect(state().isUpdatingKey("theme")).toBe(false);
+  });
+
+  test("answers out of order: the newest request keeps its value", async () => {
+    const calls = holdCalls("changeThemeSetting");
+    useSettingsStore.setState({ settings: baseSettings({ theme: "system" }) });
+    const first = state().updateSetting("theme", "light" as never);
+    const second = state().updateSetting("theme", "dark" as never);
+    calls[1].resolve(ok);
+    await second;
+    expect(state().isUpdatingKey("theme")).toBe(true);
+    calls[0].resolve(failed);
+    await first;
+    expect(state().getSetting("theme") as string).toBe("dark");
+    expect(state().isUpdatingKey("theme")).toBe(false);
+  });
+
+  test("a newer failure falls back to what an older write then saved", async () => {
+    const calls = holdCalls("changeThemeSetting");
+    useSettingsStore.setState({ settings: baseSettings({ theme: "system" }) });
+    const first = state().updateSetting("theme", "light" as never);
+    const second = state().updateSetting("theme", "dark" as never);
+    calls[1].resolve(failed);
+    await second;
+    expect(state().getSetting("theme") as string).toBe("system");
+    calls[0].resolve(ok);
+    await first;
+    expect(state().getSetting("theme") as string).toBe("light");
+  });
+
+  test("two failures restore the last accepted value", async () => {
+    const calls = holdCalls("changeThemeSetting");
+    useSettingsStore.setState({ settings: baseSettings({ theme: "system" }) });
+    const first = state().updateSetting("theme", "light" as never);
+    const second = state().updateSetting("theme", "dark" as never);
+    calls[0].resolve(failed);
+    calls[1].resolve(failed);
+    await Promise.all([first, second]);
+    expect(state().getSetting("theme") as string).toBe("system");
+  });
+});
+
+describe("retention updates", () => {
+  const cleanup = (count: number) => ({
+    status: "ok",
+    data: { removed_entries: 1, removed_recordings: 1, failed: count },
+  });
+  const backendHolds = (value: string) =>
+    cmd("getAppSettings").mockImplementation(async () => ({
+      status: "ok",
+      data: baseSettings({ recording_retention: value }),
+    }));
+  const update = () =>
+    state().updateSetting("recording_retention", "off" as never);
+  const shown = () => state().getSetting("recording_retention") as string;
+
+  beforeEach(() => {
+    useSettingsStore.setState({
+      settings: baseSettings({ recording_retention: "last_5" }),
+    });
+  });
+
+  test("a clean run says nothing", async () => {
+    cmd("updateRecordingRetention").mockImplementation(async () => cleanup(0));
+    expect(await update()).toBe(true);
+    expect(noticeTitles()).toEqual([]);
+  });
+
+  test("recordings left behind keep the setting and say so", async () => {
+    cmd("updateRecordingRetention").mockImplementation(async () => cleanup(2));
+    expect(await update()).toBe(true);
+    expect(shown()).toBe("off");
+    expect(noticeTitles()).toEqual(["settings.history.cleanupIncomplete"]);
+  });
+
+  test("an error after the backend saved shows the saved value", async () => {
+    cmd("updateRecordingRetention").mockImplementation(async () => failed);
+    backendHolds("off");
+    expect(await update()).toBe(true);
+    expect(shown()).toBe("off");
+    expect(noticeTitles()).toEqual(["settings.history.cleanupIncomplete"]);
+  });
+
+  test("an error before saving shows what the backend holds", async () => {
+    cmd("updateRecordingRetention").mockImplementation(async () => failed);
+    backendHolds("week_1");
+    expect(await update()).toBe(false);
+    expect(shown()).toBe("week_1");
+    expect(noticeTitles()).toEqual(["errors.settingNotSaved"]);
   });
 });

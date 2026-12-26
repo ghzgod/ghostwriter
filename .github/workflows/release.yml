@@ -46,6 +46,7 @@ jobs:
   publish-tauri:
     permissions:
       contents: write
+      actions: read
     needs: create-release
     strategy:
       fail-fast: false

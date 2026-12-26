@@ -1,4 +1,4 @@
-import React, { createContext } from "react";
+import React, { createContext, useId, useMemo } from "react";
 import { InfoTooltip } from "./InfoTooltip";
 import { ResetButton } from "./ResetButton";
 import { useRowReset, type SettingPath } from "./settingsReset";
@@ -49,6 +49,12 @@ interface SettingContainerProps {
   lead?: React.ReactNode;
 }
 
+/** The row's title, so a control inside can name itself after its setting. */
+export const SettingTitleContext = createContext<{
+  titleId: string;
+  title: string;
+} | null>(null);
+
 /** True inside a row's trailing control, where push buttons share widths. */
 export const TrailingSlotContext = createContext(false);
 
@@ -96,9 +102,12 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
 }) => {
   const { t } = useTranslation();
   const { isChanged, reset } = useRowReset(title, settingKeys);
+  const titleId = useId();
+  const named = useMemo(() => ({ titleId, title }), [titleId, title]);
   const info = description && (
     <span className="inline-flex opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover/row:opacity-100">
       <InfoTooltip
+        name={title}
         text={description}
         placement={tooltipPosition === "bottom" ? "below" : "above"}
       />
@@ -116,7 +125,9 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
   const heading = (
     <div className={`min-w-0${dim}`}>
       <div className="flex min-w-0 items-center gap-1.5">
-        <h3 className="min-w-0 truncate text-sm font-normal">{title}</h3>
+        <h3 id={titleId} className="min-w-0 truncate text-sm font-normal">
+          {title}
+        </h3>
         {status && (
           <span
             className="inline-flex flex-none text-text2"
@@ -143,7 +154,11 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
     return (
       <div data-row-size="free" className={`group/row px-4 py-2${frame}`}>
         <div className="mb-2">{heading}</div>
-        <div className="w-full">{children}</div>
+        <div className="w-full">
+          <SettingTitleContext.Provider value={named}>
+            {children}
+          </SettingTitleContext.Provider>
+        </div>
       </div>
     );
   }
@@ -176,16 +191,18 @@ export const SettingContainer: React.FC<SettingContainerProps> = ({
           // Hangs in the gap before the control, so the control never moves.
           <ResetButton
             onClick={() => void reset()}
-            ariaLabel={t("settings.restore.resetRow")}
+            ariaLabel={t("common.resetSetting", { setting: title })}
             className="absolute end-full top-1/2 me-1 -translate-y-1/2"
             title={t("settings.restore.resetRow")}
           />
         )}
-        {control === "fixed" && !grow ? (
-          <TrailingControl>{children}</TrailingControl>
-        ) : (
-          children
-        )}
+        <SettingTitleContext.Provider value={named}>
+          {control === "fixed" && !grow ? (
+            <TrailingControl>{children}</TrailingControl>
+          ) : (
+            children
+          )}
+        </SettingTitleContext.Provider>
       </div>
     </div>
   );

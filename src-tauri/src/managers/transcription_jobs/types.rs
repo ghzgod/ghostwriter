@@ -3,6 +3,10 @@
 use serde::{Deserialize, Serialize};
 use specta::Type;
 
+/// The `Failed` error of an entry with no audio to transcribe: none was kept,
+/// and the file it came from is no longer known.
+pub const NO_STORED_AUDIO: &str = "no_stored_audio";
+
 /// Where a background transcription stands.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
 #[serde(tag = "state", rename_all = "snake_case")]

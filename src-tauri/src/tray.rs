@@ -20,13 +20,16 @@
 //! a hidden tray relies on tray-icon recreating it from the last applied
 //! icon/menu/tooltip, so those must only ever be set through the applier.
 
+use crate::last_dictation::{Replay, LAST, SAVE_WAIT};
 use crate::managers::history::{HistoryEntry, HistoryManager};
 use crate::managers::model::{ModelInfo, ModelManager};
 use crate::managers::transcription::TranscriptionManager;
-use crate::notices::{self, NoticeCode};
+use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::settings;
 use crate::tray_i18n::get_tray_translations;
 use log::{debug, error, info, trace, warn};
+use serde::Serialize;
+use specta::Type;
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -969,7 +972,9 @@ fn last_transcript_text(entry: &HistoryEntry) -> &str {
 }
 
 pub fn set_tray_visibility(app: &AppHandle, visible: bool) {
-    let tray = app.state::<TrayIcon>();
+    let Some(tray) = app.try_state::<TrayIcon>() else {
+        return;
+    };
     if let Err(e) = tray.set_visible(visible) {
         error!("Failed to set tray visibility: {}", e);
     } else {
@@ -1002,58 +1007,129 @@ pub fn recreate_tray_icon(app: &AppHandle) {
     }
 }
 
-/// The text of the newest finished dictation, if there is one with any.
-fn last_transcript(app: &AppHandle) -> Option<String> {
-    let history_manager = app.state::<Arc<HistoryManager>>();
-    let entry = match history_manager.get_latest_completed_entry() {
-        Ok(Some(entry)) => entry,
-        Ok(None) => {
-            warn!("No completed transcription history entries available.");
-            return None;
-        }
-        Err(err) => {
-            error!(
-                "Failed to fetch last completed transcription entry: {}",
-                err
-            );
-            return None;
-        }
-    };
-
-    let text = last_transcript_text(&entry);
-    if text.trim().is_empty() {
-        warn!("Last completed transcription is empty.");
-        return None;
+fn report_replay(app: &AppHandle, code: NoticeCode) {
+    let notice = Notice::new(code, NoticeSource::Dictation);
+    // Another dictation may still be using the overlay.
+    if dictation_in_progress(app) {
+        notices::raise_without_overlay(app, notice);
+    } else {
+        notices::raise(app, notice);
     }
-    Some(text.to_string())
+}
+
+/// The latest dictation's text, or `None` with a notice saying why not. Waits
+/// briefly for a save still running, so call it off the main thread.
+fn last_transcript(app: &AppHandle) -> Option<String> {
+    let history = app.state::<Arc<HistoryManager>>();
+    let keeps = settings::get_settings(app)
+        .history_retention
+        .saves_dictations();
+    let replay = LAST.replay(
+        keeps,
+        SAVE_WAIT,
+        |id| {
+            tauri::async_runtime::block_on(history.get_entry_by_id(id))
+                .map_err(|e| error!("Failed to read the last dictation: {e}"))
+                .ok()
+                .flatten()
+                .map(|entry| last_transcript_text(&entry).to_string())
+        },
+        // By id, newest first: entries can share a timestamp.
+        || {
+            tauri::async_runtime::block_on(history.get_history_entries(None, Some(1), None))
+                .map_err(|e| error!("Failed to read the newest dictation: {e}"))
+                .ok()
+                .and_then(|page| page.entries.into_iter().next())
+                .map(|entry| last_transcript_text(&entry).to_string())
+        },
+    );
+    match replay {
+        Replay::Text(text) => Some(text),
+        Replay::Unavailable => {
+            report_replay(app, NoticeCode::LastDictationUnavailable);
+            None
+        }
+        Replay::StillSaving => {
+            report_replay(app, NoticeCode::LastDictationPending);
+            None
+        }
+    }
 }
 
 pub fn copy_last_transcript(app: &AppHandle) {
-    let Some(text) = last_transcript(app) else {
-        return;
-    };
-
-    if let Err(err) = app.clipboard().write_text(text) {
-        error!("Failed to copy last transcript to clipboard: {}", err);
-        return;
-    }
-
-    info!("Copied last transcript to clipboard via tray.");
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let Some(text) = last_transcript(&app) else {
+            return;
+        };
+        if let Err(err) = app.clipboard().write_text(text) {
+            error!("Failed to copy last transcript to clipboard: {}", err);
+            report_replay(&app, NoticeCode::ClipboardCopyFailed);
+            return;
+        }
+        info!("Copied last transcript to clipboard via tray.");
+    });
 }
 
 /// Pastes the last dictation again into whatever has focus, for the Paste
 /// Last shortcut. Pasting waits on the system, so it runs off the caller's
-/// thread.
+/// thread. Never presses Send.
 pub fn paste_last_transcript(app: &AppHandle) {
-    let Some(text) = last_transcript(app) else {
-        return;
-    };
     let app = app.clone();
     std::thread::spawn(move || {
-        if let Err(err) = crate::clipboard::paste(text, app) {
-            error!("Failed to paste the last transcript: {}", err);
+        let Some(text) = last_transcript(&app) else {
+            return;
+        };
+        use crate::clipboard::{ClipboardCopy, PasteOutcome};
+        let code = match crate::clipboard::paste(text, app.clone(), None) {
+            Ok(PasteOutcome::Entered { copy_failed, .. }) if copy_failed => {
+                Some(NoticeCode::ClipboardCopyFailed)
+            }
+            // Only an earlier dictation's Send can be owed here.
+            Ok(PasteOutcome::Entered { not_sent, .. }) => {
+                not_sent.then_some(NoticeCode::TextNotSent)
+            }
+            Ok(PasteOutcome::NothingEntered(ClipboardCopy::Failed)) => {
+                Some(NoticeCode::ClipboardCopyFailed)
+            }
+            Ok(PasteOutcome::NothingEntered(_)) => None,
+            // The text came from History, so the notice may point there.
+            Ok(PasteOutcome::Blocked) => Some(NoticeCode::PasteBlockedElevated),
+            Ok(PasteOutcome::KeyFailed) => Some(NoticeCode::PasteFailed),
+            Err(err) => {
+                error!("Failed to paste the last transcript: {}", err);
+                Some(NoticeCode::PasteFailed)
+            }
+        };
+        match code {
+            Some(code) => report_replay(&app, code),
+            None => notices::clear(&app, NoticeSource::Dictation),
         }
     });
+}
+
+/// Whether there can be a tray icon at all, whatever the setting says.
+#[derive(Clone, Copy, Debug, Serialize, Type)]
+pub struct TrayAvailability {
+    /// Ghostwriter was started with `--no-tray`.
+    pub disabled_at_launch: bool,
+    /// The system gave Ghostwriter a tray icon.
+    pub created: bool,
+}
+
+pub fn tray_availability(app: &AppHandle) -> TrayAvailability {
+    TrayAvailability {
+        disabled_at_launch: app
+            .try_state::<crate::cli::CliArgs>()
+            .is_some_and(|args| args.no_tray),
+        created: app.try_state::<TrayIcon>().is_some(),
+    }
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn get_tray_availability(app: AppHandle) -> TrayAvailability {
+    tray_availability(&app)
 }
 
 #[cfg(test)]

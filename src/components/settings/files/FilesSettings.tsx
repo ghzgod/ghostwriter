@@ -14,6 +14,7 @@ import type { TFunction } from "i18next";
 import { commands, type HistoryEntry } from "@/bindings";
 import { useCopied } from "@/hooks/useCopied";
 import { useHistoryFeed } from "@/hooks/useHistoryFeed";
+import { useSettings } from "@/hooks/useSettings";
 import { notify } from "@/stores/noticeStore";
 import {
   useTranscriptionJobsStore,
@@ -21,6 +22,7 @@ import {
 } from "@/stores/transcriptionJobsStore";
 import { formatDayLabel, formatTime } from "@/utils/dateFormat";
 import { Button } from "../../ui/Button";
+import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { IconButton } from "../../ui/IconButton";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
 import { copyToClipboard } from "../history/clipboard";
@@ -102,6 +104,7 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
   const { t, i18n } = useTranslation();
   const [copied, flashCopied] = useCopied();
   const [cancelling, setCancelling] = useState(false);
+  const [asking, setAsking] = useState(false);
   const secondsLeft = useSecondsLeft(job);
 
   const active = job !== undefined;
@@ -143,6 +146,7 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
   };
 
   const remove = async () => {
+    setAsking(false);
     try {
       await onDelete(entry.id);
     } catch {
@@ -263,7 +267,7 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
             )}
             <IconButton
               className="ms-3"
-              onClick={remove}
+              onClick={() => setAsking(true)}
               title={t("settings.history.delete")}
             >
               <Trash2 size={16} />
@@ -271,6 +275,17 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
           </>
         )}
       </div>
+      <ConfirmDialog
+        open={asking}
+        title={t("settings.files.deleteTitle")}
+        confirmLabel={t("common.delete")}
+        onCancel={() => setAsking(false)}
+        onConfirm={() => void remove()}
+      >
+        <p className="break-words text-sm text-text2">
+          {t("settings.files.deleteBody", { name })}
+        </p>
+      </ConfirmDialog>
     </div>
   );
 };
@@ -280,7 +295,9 @@ export const FilesSettings: React.FC = () => {
   const jobs = useTranscriptionJobsStore((state) => state.jobs);
   const reads = useFileReadsStore((state) => state.reads);
   const dragging = useFileDragStore((state) => state.dragging);
-  const { entries, setEntries, sentinelRef, reload } = useHistoryFeed({
+  const { getSetting } = useSettings();
+  const keepsAudio = getSetting("recording_retention") !== "off";
+  const { entries, setEntries, failed, sentinelRef, reload } = useHistoryFeed({
     fetchPage: commands.getFileTranscriptions,
     accepts: (entry) => !!entry.source_name,
     reobserveOnGrowth: true,
@@ -329,7 +346,25 @@ export const FilesSettings: React.FC = () => {
           {t("settings.files.chooseFiles")}
         </Button>
         <p className="text-xs text-text2">{t("settings.files.formats")}</p>
+        <p className="text-xs text-text2">
+          {keepsAudio
+            ? t("settings.files.copyKept")
+            : t("settings.files.copyNotKept")}
+        </p>
       </div>
+      {failed && entries.length === 0 && (
+        <div className="rounded-[10px] bg-group shadow-[var(--group-shadow)]">
+          <div className="flex min-h-16 items-center gap-3 px-4 py-2 text-text2">
+            <FileAudio className="size-4 flex-none" aria-hidden="true" />
+            <div className="min-w-0 flex-1" role="alert">
+              {t("settings.files.loadFailed")}
+            </div>
+            <Button variant="secondary" size="sm" onClick={reload}>
+              {t("common.tryAgain")}
+            </Button>
+          </div>
+        </div>
+      )}
       {showList && (
         <>
           <SettingsGroup title={t("settings.files.recent")}>

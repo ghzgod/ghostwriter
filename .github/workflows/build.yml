@@ -49,6 +49,8 @@ jobs:
     permissions:
       contents: write
     runs-on: ${{ inputs.platform }}
+    # Mac result, below, decides for the Macs.
+    continue-on-error: ${{ startsWith(inputs.platform, 'macos') }}
     steps:
       # Kept for git checkout and general tooling headroom. The native
       # transcribe-cpp-sys build no longer needs path help: since 0.1.3 its
@@ -822,3 +824,23 @@ jobs:
             src-tauri/target/${{ inputs.target != '' && inputs.target != 'x86_64-pc-windows-msvc' && format('{0}/{1}', inputs.target, steps.build-profile.outputs.profile) || steps.build-profile.outputs.profile }}/bundle/msi/*.msi
             src-tauri/target/${{ inputs.target != '' && inputs.target != 'x86_64-pc-windows-msvc' && format('{0}/{1}', inputs.target, steps.build-profile.outputs.profile) || steps.build-profile.outputs.profile }}/bundle/nsis/*.exe
           retention-days: 30
+
+  # Fails the run if the build really failed on a Mac, and lets it pass if GitHub
+  # had no Mac to give; mac-retry.yml then runs the job again.
+  mac-result:
+    name: Mac result
+    needs: build
+    if: always() && startsWith(inputs.platform, 'macos')
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v5
+      - name: Check the Mac jobs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLATFORM: ${{ inputs.platform }}
+        run: |
+          bash scripts/ci/mac-jobs.sh fetch "$GITHUB_RUN_ID" "$RUNNER_TEMP/jobs.json"
+          bash scripts/ci/mac-jobs.sh check "$RUNNER_TEMP/jobs.json" "$PLATFORM"

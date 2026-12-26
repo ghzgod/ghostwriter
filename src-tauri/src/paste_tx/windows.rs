@@ -25,10 +25,12 @@ use windows::Win32::Foundation::{
     SetLastError, ERROR_SUCCESS, HANDLE, HGLOBAL, HINSTANCE, HWND, LPARAM, LRESULT, WPARAM,
 };
 
+use super::send::{self, SendFacts, SendPlan, Target};
 use super::{evaluate, send_chord, TxState, WaitDecision};
-use crate::clipboard::send_return_key;
+use crate::clipboard::{report_after_paste, send_return_key};
 use crate::input::EnigoState;
-use crate::settings::{AutoSubmitKey, ClipboardHandling, PasteMethod};
+use crate::notices::NoticeCode;
+use crate::settings::{ClipboardHandling, PasteMethod};
 use windows::Win32::Foundation::GlobalFree;
 use windows::Win32::System::DataExchange::{
     CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, GetClipboardOwner,
@@ -71,8 +73,9 @@ pub(super) struct WinTxShared {
     saved_bitmap: Mutex<Option<usize>>,
     sequence: Mutex<u32>,
     app_handle: tauri::AppHandle,
-    auto_submit: bool,
-    auto_submit_key: AutoSubmitKey,
+    plan: Option<SendPlan>,
+    /// Where the chord was sent.
+    target: Mutex<Option<Target>>,
     /// ClipboardHandling::CopyToClipboard, settle by leaving the transcript
     /// on the clipboard as plain text instead of restoring the snapshot.
     preserve_transcript: bool,
@@ -90,26 +93,53 @@ unsafe fn shared_ptr(hwnd: HWND) -> *const WinTxShared {
     GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const WinTxShared
 }
 
-/// Sends the auto-submit Enter. Uses `try_lock` because the paste caller may
-/// currently hold the enigo lock while waiting for this worker.
-fn send_auto_submit(shared: &WinTxShared) {
-    {
+/// Presses Send if it is safe to, at most once. Uses `try_lock` because the
+/// paste caller may currently hold the enigo lock while waiting for this worker.
+fn decide_send(shared: &WinTxShared, settled_early: bool) {
+    let (receipt, ownership_lost) = {
         let mut st = match shared.state.lock() {
             Ok(st) => st,
             Err(_) => return,
         };
-        if st.auto_submit_sent {
+        // A failed chord is reported as a failed paste, not as an unsent one.
+        if st.send_decided || st.injection_failed {
             return;
         }
-        st.auto_submit_sent = true;
-    }
-    if let Some(enigo_state) = shared.app_handle.try_state::<EnigoState>() {
-        match enigo_state.0.try_lock() {
-            Ok(mut enigo) => {
-                let _ = send_return_key(&mut enigo, shared.auto_submit_key);
-            }
-            Err(_) => warn!("[reliable-paste] skipping auto-submit: input state busy"),
-        }
+        st.send_decided = true;
+        (st.any_receipt_after_injection(), st.ownership_lost)
+    };
+    let Some(plan) = shared.plan else {
+        return;
+    };
+    let sequence = shared.sequence.lock().map(|s| *s).ok();
+    let same_target = shared
+        .target
+        .lock()
+        .is_ok_and(|before| send::same_target(before.as_ref(), send::capture().as_ref()));
+    let facts = SendFacts {
+        read: receipt,
+        ownership_lost: ownership_lost || sequence != Some(unsafe { GetClipboardSequenceNumber() }),
+        newer: plan.newer(),
+        cancelled: plan.cancelled(&shared.app_handle),
+        settled_early,
+        same_target,
+    };
+    let sent = send::send_if_allowed(facts, || {
+        let state = shared
+            .app_handle
+            .try_state::<EnigoState>()
+            .ok_or("Enigo state not initialized")?;
+        let mut enigo = state.0.try_lock().map_err(|_| "input state busy")?;
+        send_return_key(&mut enigo, plan.key)
+    });
+    if !sent && settled_early {
+        send::owe_unsent();
+    } else if !sent {
+        report_after_paste(
+            &shared.app_handle,
+            Some(plan.session),
+            NoticeCode::TextNotSent,
+        );
     }
 }
 
@@ -221,18 +251,14 @@ fn flush_pending() {
     let Some(previous) = previous else {
         return;
     };
-    let receipt = {
-        let mut st = match previous.state.lock() {
-            Ok(st) => st,
-            Err(_) => return,
-        };
-        st.cancelled = true;
-        st.any_receipt_after_injection()
-    };
-    if previous.auto_submit && receipt {
-        send_auto_submit(&previous);
+    decide_send(&previous, true);
+    match previous.state.lock() {
+        Ok(mut st) => st.cancelled = true,
+        Err(_) => return,
     }
-    let sequence = *previous.sequence.lock().unwrap();
+    let Ok(sequence) = previous.sequence.lock().map(|s| *s) else {
+        return;
+    };
     let still_ours = unsafe { GetClipboardSequenceNumber() } == sequence;
     if still_ours {
         unsafe { settle_clipboard(&previous) };
@@ -244,12 +270,15 @@ fn flush_pending() {
 /// the concealed promise with plain transcript text, so clipboard history and
 /// managers record it and it survives this transaction's window going away.
 unsafe fn settle_clipboard(shared: &WinTxShared) {
-    if !shared.preserve_transcript {
+    let injection_failed = shared.state.lock().is_ok_and(|st| st.injection_failed);
+    if !shared.preserve_transcript || injection_failed {
         restore_snapshot(shared);
         return;
     }
     if OpenClipboard(None).is_err() {
         warn!("[reliable-paste] could not open clipboard to leave transcript");
+        let session = shared.plan.map(|plan| plan.session);
+        report_after_paste(&shared.app_handle, session, NoticeCode::ClipboardCopyFailed);
         return;
     }
     let _ = EmptyClipboard();
@@ -454,13 +483,11 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
         info!("[reliable-paste] settling: no read within timeout, restoring anyway");
     }
 
-    // Auto-submit only once the target demonstrably read the transcript;
-    // pressing Enter after an unconfirmed paste could submit stale content.
-    if shared.auto_submit && receipt {
-        send_auto_submit(shared);
-    }
+    decide_send(shared, false);
 
-    let sequence = *shared.sequence.lock().unwrap();
+    let Ok(sequence) = shared.sequence.lock().map(|s| *s) else {
+        return;
+    };
     let still_ours = !ownership_lost && unsafe { GetClipboardSequenceNumber() } == sequence;
     if still_ours {
         unsafe { settle_clipboard(shared) };
@@ -576,10 +603,9 @@ pub(super) fn run(
     app_handle: &tauri::AppHandle,
     paste_method: &PasteMethod,
     enigo: &mut enigo::Enigo,
-    auto_submit: bool,
-    auto_submit_key: AutoSubmitKey,
+    plan: Option<SendPlan>,
     clipboard_handling: ClipboardHandling,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let shared = Arc::new(WinTxShared {
         state: Mutex::new(TxState::new()),
         text: text.to_string(),
@@ -587,8 +613,8 @@ pub(super) fn run(
         saved_bitmap: Mutex::new(None),
         sequence: Mutex::new(0),
         app_handle: app_handle.clone(),
-        auto_submit,
-        auto_submit_key,
+        plan,
+        target: Mutex::new(None),
         preserve_transcript: clipboard_handling == ClipboardHandling::CopyToClipboard,
     });
 
@@ -608,20 +634,30 @@ pub(super) fn run(
     }
     info!("[reliable-paste] published transcript (delayed render)");
 
+    if let (Some(_), Ok(mut target)) = (plan, shared.target.lock()) {
+        *target = send::capture();
+    }
+
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
-    shared.state.lock().unwrap().injected_at = Some(Instant::now());
-    match send_chord(enigo, paste_method) {
+    if let Ok(mut st) = shared.state.lock() {
+        st.injected_at = Some(Instant::now());
+    }
+    let chord = send_chord(enigo, paste_method);
+    let key_sent = chord.is_ok();
+    match chord {
         Ok(()) => {
             info!("[reliable-paste] paste chord sent ({paste_method:?})");
         }
         Err(e) => {
             // Keep the transaction alive: the worker restores the clipboard
             // after the short failed-injection timeout.
-            shared.state.lock().unwrap().injection_failed = true;
+            if let Ok(mut st) = shared.state.lock() {
+                st.injection_failed = true;
+            }
             error!("[reliable-paste] failed to send paste chord: {e}");
         }
     }
 
-    Ok(())
+    Ok(key_sent)
 }

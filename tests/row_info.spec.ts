@@ -36,7 +36,7 @@ const rowsWithoutInfo = (page: Page) =>
         .filter(
           (row) =>
             row.querySelector("h3") &&
-            !row.querySelector('button[aria-label="More information"]'),
+            !row.querySelector('button[aria-label^="More information"]'),
         )
         .map((row) => row.querySelector("h3")?.textContent?.trim() ?? ""),
     );

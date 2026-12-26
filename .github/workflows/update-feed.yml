@@ -29,6 +29,16 @@ jobs:
             echo "Release $TAG has no latest.json; the update feed is unchanged"
             exit 0
           fi
+          # A release can go green while its Mac build still waits for a machine,
+          # so a feed that lacks a system never replaces a complete one.
+          for system in darwin linux windows; do
+            for arch in aarch64 x86_64; do
+              if ! jq -e --arg p "$system-$arch" '.platforms[$p] | (.url // "") != "" and (.signature // "") != ""' "$dir/latest.json" >/dev/null; then
+                echo "::error::$TAG has no signed update for $system-$arch; the update feed is unchanged"
+                exit 1
+              fi
+            done
+          done
           # Every release note goes along, so the app can show what an update
           # brings, across skipped versions too, before it is installed.
           bash scripts/ci/add-release-notes.sh "$dir/latest.json"

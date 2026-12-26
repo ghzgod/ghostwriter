@@ -1,11 +1,15 @@
 //! Recording files that sit next to history.db.
 
-use crate::recordings;
+use crate::audio_toolkit::audio::wav_sample_count;
+use crate::recordings::{self, IMPORT_PREFIX};
+use anyhow::Result;
 use log::error;
-use rusqlite::Connection;
+use rusqlite::{params, Connection};
 use std::collections::HashSet;
 use std::fs;
+use std::io::Cursor;
 use std::path::Path;
+use zeroize::Zeroizing;
 
 /// Length of the PCM WAV at `path`, if its header can be read.
 pub fn wav_length_ms(path: &Path) -> Option<i64> {
@@ -18,23 +22,47 @@ pub fn wav_length_ms(path: &Path) -> Option<i64> {
 }
 
 /// Shreds one recording; an empty name means there is nothing to shred.
-pub fn shred(dir: &Path, file_name: &str) {
+/// `false` when the file could not be erased.
+pub fn shred(dir: &Path, file_name: &str) -> bool {
     if file_name.is_empty() {
-        return;
+        return true;
     }
-    if let Err(e) = recordings::erase_file(&dir.join(file_name)) {
-        error!("Failed to erase recording {}: {}", file_name, e);
+    match recordings::erase_file(&dir.join(file_name)) {
+        Ok(()) => true,
+        Err(e) => {
+            error!("Failed to erase recording {}: {}", file_name, e);
+            false
+        }
     }
 }
 
-fn is_encrypted_name(name: &str) -> bool {
+/// [`shred`], unless a row still names the file: rows saved by older builds
+/// within one second share a recording.
+pub fn shred_unreferenced(conn: &Connection, dir: &Path, file_name: &str) -> Result<bool> {
+    let shared: bool = conn.query_row(
+        "SELECT EXISTS (SELECT 1 FROM transcription_history WHERE file_name = ?1)",
+        [file_name],
+        |row| row.get(0),
+    )?;
+    Ok(shared || shred(dir, file_name))
+}
+
+/// Encrypted recordings and their partial writes, plus the plain copies
+/// imports used to leave.
+fn is_sweepable(name: &str) -> bool {
     let ext = recordings::ENCRYPTED_EXT;
-    name.ends_with(&format!(".{ext}")) || name.ends_with(&format!(".{ext}.partial"))
+    let encrypted =
+        name.ends_with(&format!(".{ext}")) || name.ends_with(&format!(".{ext}.partial"));
+    let plain_import = name
+        .strip_prefix(IMPORT_PREFIX)
+        .is_some_and(|rest| rest.starts_with('-'))
+        && (name.ends_with(".wav") || name.ends_with(".wav.partial"));
+    encrypted || plain_import
 }
 
-/// Removes encrypted recordings (and their partial writes) that no row names:
-/// leftovers of a dictation that never finished. Plain WAVs are left alone,
-/// and nothing is removed when the table cannot be read.
+/// Removes recordings that no row names: leftovers of a dictation or import
+/// that never finished. Other plain WAVs are left alone, and nothing is removed
+/// when the table cannot be read.
 pub fn sweep_orphans(conn: &Connection, dir: &Path) {
     let Ok(listing) = fs::read_dir(dir) else {
         return;
@@ -48,6 +76,47 @@ pub fn sweep_orphans(conn: &Connection, dir: &Path) {
     listing
         .flatten()
         .map(|item| item.file_name().to_string_lossy().into_owned())
-        .filter(|name| is_encrypted_name(name) && !referenced.contains(name))
-        .for_each(|name| shred(dir, &name));
+        .filter(|name| is_sweepable(name) && !referenced.contains(name))
+        .for_each(|name| {
+            shred(dir, &name);
+        });
+}
+
+/// Encrypts the plain WAVs that earlier builds stored for imports. An entry
+/// that fails keeps its plain file and row as they were.
+pub fn encrypt_plain_imports(conn: &Connection, dir: &Path) -> Result<()> {
+    let plain: Vec<(i64, String)> = conn
+        .prepare(
+            "SELECT id, file_name FROM transcription_history
+                 WHERE source_name IS NOT NULL AND recording_key IS NULL
+                   AND file_name LIKE '%.wav'",
+        )?
+        .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+        .collect::<std::result::Result<_, _>>()?;
+    for (id, name) in plain {
+        if let Err(e) = encrypt_plain_import(conn, dir, id, &name) {
+            error!("Failed to encrypt the recording of history entry {id}: {e}");
+        }
+    }
+    Ok(())
+}
+
+fn encrypt_plain_import(conn: &Connection, dir: &Path, id: i64, name: &str) -> Result<()> {
+    let wav = Zeroizing::new(fs::read(dir.join(name))?);
+    wav_sample_count(Cursor::new(&wav[..]))?;
+    // Reads the copy back and compares it before returning.
+    let stored = recordings::store_wav(dir, IMPORT_PREFIX, &wav)?;
+    let moved = conn.execute(
+        "UPDATE transcription_history SET file_name = ?1, recording_key = ?2
+             WHERE id = ?3 AND file_name = ?4 AND recording_key IS NULL",
+        params![stored.file_name, stored.key, id, name],
+    );
+    if !matches!(moved, Ok(1)) {
+        // Failed, or the entry was deleted meanwhile.
+        shred(dir, &stored.file_name);
+        moved?;
+        return Ok(());
+    }
+    shred_unreferenced(conn, dir, name)?;
+    Ok(())
 }

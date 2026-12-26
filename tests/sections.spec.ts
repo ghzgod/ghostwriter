@@ -151,7 +151,7 @@ test.describe("when you close the window", () => {
       () => new Promise((r) => requestAnimationFrame(() => r(null))),
     );
     await trigger.click();
-    const quit = page.getByRole("button", { name: "Quit Ghostwriter" });
+    const quit = page.getByRole("option", { name: "Quit Ghostwriter" });
     await expect(quit).toBeVisible();
     await quit.dispatchEvent("click");
 
@@ -194,7 +194,7 @@ test.describe("power saving", () => {
 
     await page.getByRole("button", { name: "Automatic" }).click();
     await page
-      .getByRole("button", { name: "Off", exact: true })
+      .getByRole("option", { name: "Off", exact: true })
       .last()
       .dispatchEvent("click");
 
@@ -483,7 +483,7 @@ test.describe("Proofreading power row", () => {
     await open(page, "built_in", true);
     await expect(row(page)).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Any Power", exact: true }),
+      page.getByRole("button", { name: /, Any Power$/ }),
     ).toBeVisible();
   });
 
@@ -520,11 +520,11 @@ test.describe("Proofreading power row", () => {
 
   test("choosing an option calls the update command", async ({ page }) => {
     await open(page, "built_in", true);
-    await page.getByRole("button", { name: "Any Power", exact: true }).click();
+    await page.getByRole("button", { name: /, Any Power$/ }).click();
     await expect(
-      page.getByRole("button", { name: "Plugged in Only" }),
+      page.getByRole("option", { name: "Plugged in Only" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Battery only" }).click();
+    await page.getByRole("option", { name: "Battery only" }).click();
     await expect
       .poll(async () =>
         (await tauriCalls(page)).filter(
@@ -539,7 +539,7 @@ test.describe("Proofreading power row", () => {
   test("shows the saved choice", async ({ page }) => {
     await open(page, "built_in", true, { cleanup_power: "plugged_in" });
     await expect(
-      page.getByRole("button", { name: "Plugged in Only", exact: true }),
+      page.getByRole("button", { name: /, Plugged in Only$/ }),
     ).toBeVisible();
   });
 });
@@ -555,9 +555,9 @@ test.describe("Models: score language", () => {
 
     await page.getByRole("button", { name: "English (US)" }).first().click();
     await expect(
-      page.getByRole("button", { name: "English (US)" }).nth(1),
+      page.getByRole("option", { name: "English (US)" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Add Language" }).click();
+    await page.getByRole("option", { name: "Add Language" }).click();
 
     // Typed key by key, as a person does: the list filtering under the
     // field is the typing's own result, which a bare fill() doesn't signal.
@@ -910,7 +910,10 @@ test.describe("Dictionary: Ask when unsure", () => {
       await expect(page.getByText("Stands Alone")).toBeVisible();
       await expect(page.getByText("Line break").last()).toBeVisible();
       await expect(page.getByText("Joins the Word Before")).toBeVisible();
-      await page.getByRole("button", { name: "Remove" }).first().click();
+      await page
+        .getByRole("button", { name: /^Remove/ })
+        .first()
+        .click();
       await expect
         .poll(() => calls(page, "update_custom_marks"))
         .toEqual([{ marks: [brk] }]);
@@ -1098,7 +1101,7 @@ test.describe("Dictionary: folders", () => {
     await page
       .getByRole("button", { name: "Move Siobhan to a folder" })
       .click();
-    await page.getByRole("button", { name: "People" }).last().click();
+    await page.getByRole("option", { name: "People" }).click();
     expect((await folderWrites(page)).at(-1)).toEqual([
       { name: "People", words: ["Siobhan"], collapsed: false },
       { name: "Tech", words: [], collapsed: false },
