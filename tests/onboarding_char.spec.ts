@@ -1,6 +1,12 @@
 import { readFileSync } from "node:fs";
 import { test, expect, type Page } from "./test";
-import { installTauriMock, tauriCalls, collectErrors } from "./tauriMock";
+import {
+  installTauriMock,
+  tauriCalls,
+  collectErrors,
+  emitTauriEvent,
+  waitForListener,
+} from "./tauriMock";
 
 const STORAGE_KEY = "ghostwriter.onboarding";
 
@@ -416,6 +422,58 @@ test.describe("onboarding characterization", () => {
     });
     await page.getByRole("button", { name: "Back", exact: true }).click();
     await expect(heading(page, "Choose a speech model")).toBeVisible();
+  });
+
+  test("the practice note waits for a paste and ignores manual edits", async ({
+    page,
+  }) => {
+    await boot(page, {
+      step: "try",
+      downloaded: [FIRST_MODEL],
+      saved: { downloadId: FIRST_MODEL, modelId: FIRST_MODEL },
+    });
+    const note = page.locator("textarea.tm-page");
+    await note.focus();
+    await waitForListener(page, "transcription-complete-event");
+    await waitForListener(page, "recording-state-event");
+    const phase = (phase: string) =>
+      emitTauriEvent(page, "recording-state-event", { phase });
+    const done = () =>
+      emitTauriEvent(page, "transcription-complete-event", {
+        outcome: "dispatched",
+        audio_seconds: 1,
+        wait_seconds: 0.1,
+      });
+    const learned = () =>
+      page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!).lessons.hold,
+        STORAGE_KEY,
+      );
+    await page.clock.install();
+    await phase("started");
+    await phase("stopped");
+    await note.fill("typed by hand");
+    await done();
+    await page.clock.fastForward(8500);
+    expect(await learned()).toBe(false);
+    // The note had the focus, so the guide doesn't ask for a click into it.
+    await expect(page.getByText("Hmm, nothing landed.")).toBeVisible();
+    await expect(page.getByText(/Click into the note first/)).toHaveCount(0);
+    await phase("started");
+    await phase("stopped");
+    await done();
+    await page.clock.fastForward(1000);
+    expect(await learned()).toBe(false);
+    await note.evaluate((field) => {
+      (field as HTMLTextAreaElement).value += " pasted";
+      field.dispatchEvent(
+        new InputEvent("input", {
+          bubbles: true,
+          inputType: "insertFromPaste",
+        }),
+      );
+    });
+    await expect.poll(learned).toBe(true);
   });
 
   test("try: note, keys line, skip moves to all set", async ({ page }) => {

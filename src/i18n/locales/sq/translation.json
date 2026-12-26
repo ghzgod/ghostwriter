@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "“Ruaj diktimet” është joaktiv, ndaj diktimet e reja nuk ruajnë audio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Artikujt për fshirje kanë ndryshuar. Kontrollo historikun para konfirmimit.",
         "entriesTitle_one": "Të fshihet {{count}} diktim?",
         "entriesTitle_other": "Të fshihen {{count}} diktime?",
         "entriesBody": "Teksti dhe audioja fshihen përgjithmonë. Diktimet me yll dhe skedarët e transkriptuar mbahen.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Futja e tekstit",
       "timingTitle": "Koha e ngjitjes",
-      "keptNowhere": "Me këto cilësime, teksti i diktuar nuk mbahet askund. Për ta ruajtur, mund të aktivizohet kopja në clipboard më sipër, ose “Ruaj diktimet” te Historiku."
+      "copyOnly": "Vetëm kopjo",
+      "copyOnlyDescription": "Aplikacionet e tjera dhe historiku i kujtesës së fragmenteve mund ta ruajnë tekstin.",
+      "keptNowhere": "Me këto cilësime, teksti i diktuar nuk mbahet askund. Për ta ruajtur, mund të aktivizohet “Vetëm kopjo” më sipër, ose “Ruaj diktimet” te Historiku."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "S'ngjitet në aplikacione admin",
     "pasteBlockedElevated": "Aplikacioni aktiv po ekzekutohet si administrator, ndaj Ghostwriter nuk mund të ngjitë në të. Diktimi mund të kopjohet nga Historiku.",
     "pasteBlockedElevatedNotSaved": "Aplikacioni aktiv po ekzekutohet si administrator, ndaj nuk pranon tekst të ngjitur.",
+    "pasteUnconfirmedTitle": "Ngjitja nuk u konfirmua",
+    "pasteUnconfirmed": "Kontrollo fushën e tekstit para se ta ngjitësh sërish. Tasti i dërgimit nuk u shtyp.",
     "textNotSentTitle": "U shkrua, por s'u dërgua",
     "textNotSent": "Teksti u shkrua, por tasti i dërgimit nuk u shtyp.",
     "clipboardCopyFailedTitle": "Kopjimi në clipboard dështoi",

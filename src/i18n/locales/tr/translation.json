@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "Dikteleri sakla kapalı olduğundan yeni dikteler ses kaydetmez."
       },
       "retentionConfirm": {
+        "selectionChanged": "Silinecek öğeler değişti. Onaylamadan önce geçmişi kontrol edin.",
         "entriesTitle_one": "{{count}} dikte silinsin mi?",
         "entriesTitle_other": "{{count}} dikte silinsin mi?",
         "entriesBody": "Metin ve ses kalıcı olarak silinir. Yıldızlı dikteler ve yazıya dökülen dosyalar saklanır.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Metin Girişi",
       "timingTitle": "Yapıştırma Zamanlaması",
-      "keptNowhere": "Bu ayarlarla dikte edilen metin hiçbir yerde saklanmaz. Kaydetmek için yukarıdaki pano kopyası veya Geçmiş'teki Dikteleri sakla açılabilir."
+      "copyOnly": "Yalnızca kopyala",
+      "copyOnlyDescription": "Diğer uygulamalar ve pano geçmişi bu metni saklayabilir.",
+      "keptNowhere": "Bu ayarlarla dikte edilen metin hiçbir yerde saklanmaz. Kaydetmek için yukarıdaki Yalnızca kopyala veya Geçmiş'teki Dikteleri sakla açılabilir."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Yapıştırma engellendi",
     "pasteBlockedElevated": "Etkin uygulama yönetici olarak çalışıyor, bu yüzden Ghostwriter ona yapıştıramaz. Dikte Geçmiş'ten kopyalanabilir.",
     "pasteBlockedElevatedNotSaved": "Etkin uygulama yönetici olarak çalıştığından yapıştırılan metni kabul etmiyor.",
+    "pasteUnconfirmedTitle": "Yapıştırma doğrulanamadı",
+    "pasteUnconfirmed": "Yeniden yapıştırmadan önce metin alanını kontrol edin. Gönderme tuşuna basılmadı.",
     "textNotSentTitle": "Metin Girildi, Gönderilmedi",
     "textNotSent": "Metin girildi ancak gönderme tuşuna basılmadı.",
     "clipboardCopyFailedTitle": "Panoya Kopyalanamadı",

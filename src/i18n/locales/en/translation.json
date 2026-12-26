@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "Keep Dictations is off, so new dictations save no audio."
       },
       "retentionConfirm": {
+        "selectionChanged": "The items to delete have changed. Check History before confirming.",
         "entriesTitle_one": "Delete {{count}} Dictation?",
         "entriesTitle_other": "Delete {{count}} Dictations?",
         "entriesBody": "The text and audio are erased for good. Starred dictations and transcribed files are kept.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Text Entry",
       "timingTitle": "Paste Timing",
-      "keptNowhere": "Dictated text is not kept anywhere with these settings. To save it, turn on the clipboard copy above, or Keep Dictations in History."
+      "copyOnly": "Copy Only",
+      "copyOnlyDescription": "Other apps and clipboard history can keep this text.",
+      "keptNowhere": "Dictated text is not kept anywhere with these settings. Turn on Copy Only above or Keep Dictations in History."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Can't Paste Into Admin Apps",
     "pasteBlockedElevated": "The active application is running as administrator, so Ghostwriter can't paste into it. The dictation can be copied from History.",
     "pasteBlockedElevatedNotSaved": "The active application is running as administrator, so it does not accept pasted text.",
+    "pasteUnconfirmedTitle": "Paste Unconfirmed",
+    "pasteUnconfirmed": "Check the text field before pasting again. Ghostwriter did not press the send key.",
     "textNotSentTitle": "Text Entered but Not Sent",
     "textNotSent": "The text was entered, but the send key was not pressed.",
     "clipboardCopyFailedTitle": "Clipboard Copy Failed",

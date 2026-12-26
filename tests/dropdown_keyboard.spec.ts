@@ -206,7 +206,9 @@ test.describe("in the app", () => {
   }) => {
     await installTauriMock(page, {
       settings: { history_retention: "last_5", recording_retention: "last_5" },
-      commands: { preview_retention: { entries: 0, recordings: 0 } },
+      commands: {
+        preview_retention: { entries: 0, recordings: 0, selection: null },
+      },
       latencyMs: 50,
     });
     await page.goto("/");

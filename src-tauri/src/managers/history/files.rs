@@ -27,6 +27,9 @@ pub fn shred(dir: &Path, file_name: &str) -> bool {
     if file_name.is_empty() {
         return true;
     }
+    if Path::new(file_name).file_name().and_then(|n| n.to_str()) != Some(file_name) {
+        return false;
+    }
     match recordings::erase_file(&dir.join(file_name)) {
         Ok(()) => true,
         Err(e) => {
@@ -47,17 +50,22 @@ pub fn shred_unreferenced(conn: &Connection, dir: &Path, file_name: &str) -> Res
     Ok(shared || shred(dir, file_name))
 }
 
+/// Earlier imports were named ghostwriter-file-<unix milliseconds>.wav.
+/// A prefix alone is insufficient to identify a recording we own.
+fn plain_import_name(name: &str) -> bool {
+    name.strip_prefix(IMPORT_PREFIX)
+        .and_then(|tail| tail.strip_prefix('-'))
+        .and_then(|tail| tail.strip_suffix(".wav"))
+        .is_some_and(|stamp| !stamp.is_empty() && stamp.bytes().all(|b| b.is_ascii_digit()))
+}
+
 /// Encrypted recordings and their partial writes, plus the plain copies
 /// imports used to leave.
 fn is_sweepable(name: &str) -> bool {
     let ext = recordings::ENCRYPTED_EXT;
     let encrypted =
         name.ends_with(&format!(".{ext}")) || name.ends_with(&format!(".{ext}.partial"));
-    let plain_import = name
-        .strip_prefix(IMPORT_PREFIX)
-        .is_some_and(|rest| rest.starts_with('-'))
-        && (name.ends_with(".wav") || name.ends_with(".wav.partial"));
-    encrypted || plain_import
+    encrypted || plain_import_name(name.strip_suffix(".partial").unwrap_or(name))
 }
 
 /// Removes recordings that no row names: leftovers of a dictation or import
@@ -94,6 +102,9 @@ pub fn encrypt_plain_imports(conn: &Connection, dir: &Path) -> Result<()> {
         .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
         .collect::<std::result::Result<_, _>>()?;
     for (id, name) in plain {
+        if !plain_import_name(&name) {
+            continue;
+        }
         if let Err(e) = encrypt_plain_import(conn, dir, id, &name) {
             error!("Failed to encrypt the recording of history entry {id}: {e}");
         }
@@ -102,7 +113,11 @@ pub fn encrypt_plain_imports(conn: &Connection, dir: &Path) -> Result<()> {
 }
 
 fn encrypt_plain_import(conn: &Connection, dir: &Path, id: i64, name: &str) -> Result<()> {
-    let wav = Zeroizing::new(fs::read(dir.join(name))?);
+    let path = dir.join(name);
+    if !fs::symlink_metadata(&path)?.is_file() {
+        return Ok(());
+    }
+    let wav = Zeroizing::new(fs::read(path)?);
     wav_sample_count(Cursor::new(&wav[..]))?;
     // Reads the copy back and compares it before returning.
     let stored = recordings::store_wav(dir, IMPORT_PREFIX, &wav)?;

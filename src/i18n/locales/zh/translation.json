@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "“保留听写记录”已关闭，因此新的听写不会保存音频。"
       },
       "retentionConfirm": {
+        "selectionChanged": "要删除的项目已更改。请先检查历史记录再确认。",
         "entriesTitle_one": "要删除 {{count}} 条听写吗？",
         "entriesTitle_other": "要删除 {{count}} 条听写吗？",
         "entriesBody": "文本和音频将被永久抹除。加星标的听写和已转录的文件会保留。",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "文本输入",
       "timingTitle": "粘贴时机",
-      "keptNowhere": "在当前设置下，听写的文本不会保留在任何位置。如需保存，请开启上方的剪贴板副本选项，或历史记录中的“保留听写记录”。"
+      "copyOnly": "仅复制",
+      "copyOnlyDescription": "其他应用和剪贴板历史记录可能会保留这段文字。",
+      "keptNowhere": "在当前设置下，听写的文本不会保留在任何位置。如需保存，请开启上方的“仅复制”，或历史记录中的“保留听写记录”。"
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "无法粘贴到管理员应用",
     "pasteBlockedElevated": "当前应用正以管理员身份运行，因此 Ghostwriter 无法向其粘贴。可从历史记录中复制听写内容。",
     "pasteBlockedElevatedNotSaved": "当前应用正以管理员身份运行，因此不接受粘贴的文本。",
+    "pasteUnconfirmedTitle": "未确认粘贴",
+    "pasteUnconfirmed": "再次粘贴前请检查文本框。应用未按下发送键。",
     "textNotSentTitle": "文本已输入但未发送",
     "textNotSent": "文本已输入，但未按下发送键。",
     "clipboardCopyFailedTitle": "复制到剪贴板失败",

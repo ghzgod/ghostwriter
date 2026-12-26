@@ -961,6 +961,7 @@
         "descriptionHistoryOff": "Conserver les dictées est désactivé, donc aucun audio n'est enregistré pour les nouvelles dictées."
       },
       "retentionConfirm": {
+        "selectionChanged": "Les éléments à supprimer ont changé. Vérifiez l’historique avant de confirmer.",
         "entriesTitle_one": "Supprimer {{count}} dictée ?",
         "entriesTitle_many": "Supprimer {{count}} de dictées ?",
         "entriesTitle_other": "Supprimer {{count}} dictées ?",
@@ -1602,7 +1603,9 @@
     "typing": {
       "entryTitle": "Saisie du Texte",
       "timingTitle": "Délais de Collage",
-      "keptNowhere": "Avec ces réglages, le texte dicté n'est conservé nulle part. Pour l'enregistrer, activer Garder une copie dans le presse-papiers, ci-dessus, ou Conserver les dictées dans Historique."
+      "copyOnly": "Copier uniquement",
+      "copyOnlyDescription": "D’autres applications et l’historique du presse-papiers peuvent conserver ce texte.",
+      "keptNowhere": "Avec ces réglages, le texte dicté n'est conservé nulle part. Pour l'enregistrer, activer Copier uniquement, ci-dessus, ou Conserver les dictées dans Historique."
     }
   },
   "footer": {
@@ -1669,6 +1672,8 @@
     "pasteBlockedElevatedTitle": "Collage bloqué par une app admin",
     "pasteBlockedElevated": "L'application active s'exécute en tant qu'administrateur, donc Ghostwriter ne peut pas y coller. La dictée peut être copiée depuis l'Historique.",
     "pasteBlockedElevatedNotSaved": "L'application active s'exécute en tant qu'administrateur, elle n'accepte donc pas le texte collé.",
+    "pasteUnconfirmedTitle": "Collage non confirmé",
+    "pasteUnconfirmed": "Vérifiez le champ de texte avant de coller à nouveau. La touche d’envoi n’a pas été utilisée.",
     "textNotSentTitle": "Texte saisi mais non envoyé",
     "textNotSent": "Le texte a été saisi, mais la touche d'envoi n'a pas été actionnée.",
     "clipboardCopyFailedTitle": "Échec de la copie",

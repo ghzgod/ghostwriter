@@ -122,6 +122,9 @@ fn paste_via_clipboard(
     #[cfg(target_os = "linux")]
     let saved_primary = if *paste_method == PasteMethod::ShiftInsert {
         let saved = crate::primary_selection::read();
+        if matches!(saved, crate::primary_selection::PrimaryRead::Unavailable) {
+            return Err("Cannot preserve the primary selection for Shift+Insert".into());
+        }
         // Terminals would paste whatever PRIMARY held before, so stop here.
         crate::primary_selection::write(text)?;
         Some(saved)
@@ -147,6 +150,15 @@ fn paste_via_clipboard(
     // Capture key injection errors so the original clipboard is restored before
     // propagating them to the caller.
     let paste_result = (|| -> Result<(), String> {
+        #[cfg(target_os = "linux")]
+        if saved_primary.is_some()
+            && (!matches!(crate::primary_selection::read(),
+                crate::primary_selection::PrimaryRead::Saved(current) if current == text)
+                || clipboard.read_text().ok().as_deref() != Some(text))
+        {
+            return Err("Selection changed before Shift+Insert".into());
+        }
+
         // Send paste key combo
         #[cfg(target_os = "linux")]
         let key_combo_sent = try_send_key_combo_linux(paste_method);
@@ -919,6 +931,8 @@ pub enum PasteOutcome {
     /// The text went in. `not_sent`: a Send that was asked for did not happen
     /// (the receipt-sequenced paste reports its own later).
     Entered { copy_failed: bool, not_sent: bool },
+    /// The chord went out. Clipboard delivery is still being observed.
+    Dispatched { previous_unsent: bool },
     /// The focused window takes no input from Ghostwriter, so nothing arrived.
     Blocked,
     /// The transcript was published but the keys failed. One attempt only.
@@ -987,7 +1001,13 @@ pub fn paste(
             cancel_generation: d.cancel_generation,
             paste,
         });
-    let result = paste_as_configured(text, app_handle, settings, plan);
+    let result = paste_as_configured(
+        text,
+        app_handle,
+        settings,
+        plan,
+        dictation.map(|d| d.session),
+    );
     // An earlier paste this one settled early still owes its warning.
     let owed = send::take_unsent();
     if blocked {
@@ -1003,6 +1023,9 @@ pub fn paste(
         } => PasteOutcome::Entered {
             copy_failed,
             not_sent: not_sent || owed,
+        },
+        PasteOutcome::Dispatched { .. } => PasteOutcome::Dispatched {
+            previous_unsent: owed,
         },
         other => other,
     })
@@ -1057,6 +1080,7 @@ fn paste_as_configured(
     app_handle: AppHandle,
     settings: AppSettings,
     plan: Option<SendPlan>,
+    #[cfg_attr(target_os = "linux", allow(unused_variables))] session: Option<u64>,
 ) -> Result<PasteOutcome, String> {
     let paste_method = settings.paste_method;
     let paste_delay_ms = settings.paste_delay_ms;
@@ -1117,14 +1141,14 @@ fn paste_as_configured(
                         &paste_method,
                         enigo,
                         plan,
+                        session,
                         clipboard_handling,
                     )
                 });
                 match reliable_result {
                     Ok(true) => {
-                        return Ok(PasteOutcome::Entered {
-                            copy_failed: false,
-                            not_sent: false,
+                        return Ok(PasteOutcome::Dispatched {
+                            previous_unsent: false,
                         })
                     }
                     Ok(false) => return Ok(PasteOutcome::KeyFailed),

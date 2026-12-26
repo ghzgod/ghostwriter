@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "Simpan dikte mati, sehingga dikte baru tidak menyimpan audio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Item yang akan dihapus berubah. Periksa riwayat sebelum mengonfirmasi.",
         "entriesTitle_one": "Hapus {{count}} Dikte?",
         "entriesTitle_other": "Hapus {{count}} Dikte?",
         "entriesBody": "Teks dan audio dihapus permanen. Dikte berbintang dan file yang ditranskripsi tetap disimpan.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Entri Teks",
       "timingTitle": "Waktu Penempelan",
-      "keptNowhere": "Dengan pengaturan ini, teks yang didiktekan tidak disimpan di mana pun. Untuk menyimpannya, aktifkan salinan papan klip di atas, atau Simpan dikte di Riwayat."
+      "copyOnly": "Hanya salin",
+      "copyOnlyDescription": "Aplikasi lain dan riwayat papan klip dapat menyimpan teks ini.",
+      "keptNowhere": "Dengan pengaturan ini, teks yang didiktekan tidak disimpan di mana pun. Untuk menyimpannya, aktifkan Hanya salin di atas, atau Simpan dikte di Riwayat."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Gagal Tempel ke Aplikasi Admin",
     "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, sehingga Ghostwriter tidak dapat menempel ke dalamnya. Dikte dapat disalin dari Riwayat.",
     "pasteBlockedElevatedNotSaved": "Aplikasi aktif berjalan sebagai administrator, sehingga tidak menerima teks yang ditempelkan.",
+    "pasteUnconfirmedTitle": "Penempelan belum pasti",
+    "pasteUnconfirmed": "Periksa kolom teks sebelum menempelkan lagi. Tombol kirim tidak ditekan.",
     "textNotSentTitle": "Teks Belum Terkirim",
     "textNotSent": "Teks sudah dimasukkan, tetapi tombol kirim tidak ditekan.",
     "clipboardCopyFailedTitle": "Gagal Menyalin Teks",

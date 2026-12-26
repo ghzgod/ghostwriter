@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "„Diktate behalten“ ist ausgeschaltet, daher speichern neue Diktate kein Audio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Die zu löschenden Einträge haben sich geändert. Prüfe sie erneut.",
         "entriesTitle_one": "{{count}} Diktat löschen?",
         "entriesTitle_other": "{{count}} Diktate löschen?",
         "entriesBody": "Text und Audio werden endgültig gelöscht. Markierte Diktate und transkribierte Dateien bleiben erhalten.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Texteingabe",
       "timingTitle": "Einfüge-Timing",
-      "keptNowhere": "Diktierter Text wird mit diesen Einstellungen nirgends behalten. Zum Speichern oben die Kopie in der Zwischenablage oder im Verlauf „Diktate behalten“ aktivieren."
+      "copyOnly": "Nur kopieren",
+      "copyOnlyDescription": "Andere Apps und der Verlauf der Zwischenablage können den Text speichern.",
+      "keptNowhere": "Diktierter Text wird mit diesen Einstellungen nirgends behalten. Zum Speichern oben „Nur kopieren“ oder im Verlauf „Diktate behalten“ aktivieren."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Kein Einfügen in Admin-Apps",
     "pasteBlockedElevated": "Die aktive Anwendung läuft als Administrator, daher kann Ghostwriter dort nichts einfügen. Das Diktat lässt sich aus dem Verlauf kopieren.",
     "pasteBlockedElevatedNotSaved": "Die aktive Anwendung läuft als Administrator und nimmt daher keinen eingefügten Text an.",
+    "pasteUnconfirmedTitle": "Einfügen unbestätigt",
+    "pasteUnconfirmed": "Prüfe das Textfeld vor dem erneuten Einfügen. Die Sendetaste wurde nicht gedrückt.",
     "textNotSentTitle": "Text nicht abgesendet",
     "textNotSent": "Der Text wurde eingegeben, aber die Sendetaste wurde nicht gedrückt.",
     "clipboardCopyFailedTitle": "Kopieren fehlgeschlagen",

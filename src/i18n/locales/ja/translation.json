@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "「音声入力の保存」がオフのため、新しい音声入力の音声は保存されません。"
       },
       "retentionConfirm": {
+        "selectionChanged": "削除対象が変わりました。確定する前に履歴を確認してください。",
         "entriesTitle_one": "{{count}}件の音声入力を削除しますか?",
         "entriesTitle_other": "{{count}}件の音声入力を削除しますか?",
         "entriesBody": "テキストと音声は完全に消去されます。スター付きの音声入力と文字起こししたファイルは保持されます。",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "テキスト入力",
       "timingTitle": "貼り付けのタイミング",
-      "keptNowhere": "現在の設定では、音声入力したテキストはどこにも保存されません。保存するには、上のクリップボードへのコピー、または履歴の「音声入力の保存」をオンにしてください。"
+      "copyOnly": "コピーのみ",
+      "copyOnlyDescription": "ほかのアプリやクリップボードの履歴にテキストが残ることがあります。",
+      "keptNowhere": "現在の設定では、音声入力したテキストはどこにも保存されません。保存するには、上の「コピーのみ」、または履歴の「音声入力の保存」をオンにしてください。"
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "管理者アプリに貼り付けできません",
     "pasteBlockedElevated": "アクティブなアプリケーションが管理者として実行されているため、Ghostwriter は貼り付けできません。ディクテーションは履歴からコピーできます。",
     "pasteBlockedElevatedNotSaved": "アクティブなアプリケーションが管理者として実行されているため、貼り付けたテキストは受け付けられません。",
+    "pasteUnconfirmedTitle": "貼り付けを確認できません",
+    "pasteUnconfirmed": "再度貼り付ける前に入力欄を確認してください。送信キーは押されていません。",
     "textNotSentTitle": "テキスト入力済み・未送信",
     "textNotSent": "テキストは入力されましたが、送信キーは押されませんでした。",
     "clipboardCopyFailedTitle": "コピーに失敗しました",

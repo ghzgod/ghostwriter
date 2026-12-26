@@ -136,16 +136,12 @@ fn retention_error(code: &str) -> impl FnOnce(anyhow::Error) -> String + '_ {
 #[tauri::command]
 #[specta::specta]
 pub async fn update_history_retention(
-    app: AppHandle,
     history_manager: State<'_, Arc<HistoryManager>>,
     retention: crate::settings::HistoryRetention,
+    selection: Option<String>,
 ) -> Result<CleanupReport, String> {
-    let mut settings = crate::settings::get_settings(&app);
-    settings.history_retention = retention;
-    crate::settings::write_settings(&app, settings);
-
     history_manager
-        .cleanup_old_entries()
+        .change_retention(RetentionKind::History, retention, selection)
         .map_err(retention_error("cleanup_failed"))
 }
 
@@ -155,16 +151,12 @@ pub async fn update_history_retention(
 #[tauri::command]
 #[specta::specta]
 pub async fn update_recording_retention(
-    app: AppHandle,
     history_manager: State<'_, Arc<HistoryManager>>,
     retention: crate::settings::HistoryRetention,
+    selection: Option<String>,
 ) -> Result<CleanupReport, String> {
-    let mut settings = crate::settings::get_settings(&app);
-    settings.recording_retention = retention;
-    crate::settings::write_settings(&app, settings);
-
     history_manager
-        .cleanup_old_recordings()
+        .change_retention(RetentionKind::Recording, retention, selection)
         .map_err(retention_error("cleanup_failed"))
 }
 

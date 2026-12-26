@@ -164,6 +164,7 @@ export const TITLE_PATTERNS: RegExp[] = [
 
 /** Title Case class, by exact key (buttons, row labels, group titles, dialog titles). */
 export const TITLE_KEYS = new Set<string>([
+  "settings.typing.copyOnly",
   "settings.history.retentionConfirm.entriesTitle_one",
   "settings.history.retentionConfirm.entriesTitle_other",
   "settings.history.retentionConfirm.entriesConfirm_one",

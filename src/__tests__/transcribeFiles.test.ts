@@ -103,6 +103,28 @@ describe("transcribeFiles", () => {
     expect(toasts()).toEqual([]);
   });
 
+  test("the newest retry owns the notice when the same path is dropped twice", async () => {
+    const paths = ["/media/repeated.wav"];
+    for (const newer of [ok, bad]) {
+      let release!: (value: Answer) => void;
+      transcribeFile.mockImplementationOnce(
+        () =>
+          new Promise<Answer>((resolve) => {
+            release = resolve;
+          }),
+      );
+      transcribeFile.mockImplementationOnce(async () => newer);
+      const older = transcribeFiles(paths);
+      await transcribeFiles(paths);
+      release(newer === ok ? bad : ok);
+      await older;
+      expect(footer()).toEqual(
+        newer === ok ? [] : [`${UNSUPPORTED}:repeated.wav`],
+      );
+      expect(pending()).toEqual([]);
+    }
+  });
+
   test("simultaneous drops each remove only their own rows", async () => {
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));

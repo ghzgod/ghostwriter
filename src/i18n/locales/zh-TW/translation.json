@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "「保留聽寫記錄」已關閉，因此新的聽寫不會儲存音訊。"
       },
       "retentionConfirm": {
+        "selectionChanged": "要刪除的項目已變更。請先檢查歷史記錄再確認。",
         "entriesTitle_one": "要刪除 {{count}} 則聽寫嗎？",
         "entriesTitle_other": "要刪除 {{count}} 則聽寫嗎？",
         "entriesBody": "文字和音訊將被永久抹除。加星號的聽寫和已轉錄的檔案會保留。",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "文字輸入",
       "timingTitle": "貼上時機",
-      "keptNowhere": "依目前的設定，聽寫的文字不會保留在任何地方。如需儲存，請開啟上方的剪貼簿副本選項，或歷史紀錄中的「保留聽寫記錄」。"
+      "copyOnly": "僅複製",
+      "copyOnlyDescription": "其他應用程式和剪貼簿歷程記錄可能會保留這段文字。",
+      "keptNowhere": "依目前的設定，聽寫的文字不會保留在任何地方。如需儲存，請開啟上方的「僅複製」，或歷史紀錄中的「保留聽寫記錄」。"
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "無法貼上到系統管理員應用程式",
     "pasteBlockedElevated": "目前的 App 正以管理員身分執行，因此 Ghostwriter 無法向其貼上。可從歷史紀錄中複製聽寫內容。",
     "pasteBlockedElevatedNotSaved": "目前的 App 正以系統管理員身分執行，因此不接受貼上的文字。",
+    "pasteUnconfirmedTitle": "未確認貼上",
+    "pasteUnconfirmed": "再次貼上前請檢查文字欄位。應用程式未按下傳送鍵。",
     "textNotSentTitle": "文字已輸入但未傳送",
     "textNotSent": "文字已輸入，但未按下傳送鍵。",
     "clipboardCopyFailedTitle": "複製到剪貼簿失敗",

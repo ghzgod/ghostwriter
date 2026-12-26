@@ -52,6 +52,7 @@ interface SettingsStore {
   updateSetting: <K extends keyof Settings>(
     key: K,
     value: Settings[K],
+    selection?: string | null,
   ) => Promise<boolean>;
   resetSetting: (key: keyof Settings) => Promise<void>;
   refreshSettings: () => Promise<void>;
@@ -134,7 +135,10 @@ async function readBackendValue(
 }
 
 const settingUpdaters: {
-  [K in keyof Settings]?: (value: Settings[K]) => Promise<unknown>;
+  [K in keyof Settings]?: (
+    value: Settings[K],
+    selection?: string | null,
+  ) => Promise<unknown>;
 } = {
   always_on_microphone: (value) =>
     commands.updateMicrophoneMode(value as boolean),
@@ -178,10 +182,16 @@ const settingUpdaters: {
         ? "default"
         : (value as string),
     ),
-  history_retention: (value) =>
-    commands.updateHistoryRetention(value as HistoryRetention),
-  recording_retention: (value) =>
-    commands.updateRecordingRetention(value as HistoryRetention),
+  history_retention: (value, selection) =>
+    commands.updateHistoryRetention(
+      value as HistoryRetention,
+      selection ?? null,
+    ),
+  recording_retention: (value, selection) =>
+    commands.updateRecordingRetention(
+      value as HistoryRetention,
+      selection ?? null,
+    ),
   translate_to_english: (value) =>
     commands.changeTranslateToEnglishSetting(value as boolean),
   selected_language: (value) =>
@@ -462,6 +472,7 @@ export const useSettingsStore = create<SettingsStore>()(
     updateSetting: async <K extends keyof Settings>(
       key: K,
       value: Settings[K],
+      selection?: string | null,
     ) => {
       const { settings, setUpdating } = get();
       const updateKey = String(key);
@@ -502,7 +513,7 @@ export const useSettingsStore = create<SettingsStore>()(
         const updater = settingUpdaters[key];
         let data: unknown;
         if (updater) {
-          data = resultData(await updater(value));
+          data = resultData(await updater(value, selection));
         } else if (key !== "bindings" && key !== "selected_model") {
           console.warn(`No handler for setting: ${String(key)}`);
         }

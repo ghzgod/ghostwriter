@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "Behold diktater er slået fra, så nye dikteringer gemmer ingen lyd."
       },
       "retentionConfirm": {
+        "selectionChanged": "De elementer, der slettes, har ændret sig. Gennemgå dem igen.",
         "entriesTitle_one": "Slet {{count}} diktering?",
         "entriesTitle_other": "Slet {{count}} dikteringer?",
         "entriesBody": "Tekst og lyd slettes permanent. Stjernemarkerede dikteringer og transskriberede filer bevares.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Tekstindtastning",
       "timingTitle": "Timing af Indsættelse",
-      "keptNowhere": "Med disse indstillinger beholdes dikteret tekst ingen steder. Gem den ved at slå kopien på udklipsholderen ovenfor til, eller Behold diktater i Historik."
+      "copyOnly": "Kopiér kun",
+      "copyOnlyDescription": "Andre apps og udklipsholderens historik kan gemme teksten.",
+      "keptNowhere": "Med disse indstillinger beholdes dikteret tekst ingen steder. Gem den ved at slå Kopiér kun til ovenfor, eller Behold diktater i Historik."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Kan ikke indsætte i admin-apps",
     "pasteBlockedElevated": "Det aktive program kører som administrator, så Ghostwriter kan ikke indsætte i det. Dikteringen kan kopieres fra Historik.",
     "pasteBlockedElevatedNotSaved": "Det aktive program kører som administrator og modtager derfor ikke indsat tekst.",
+    "pasteUnconfirmedTitle": "Indsætning ikke bekræftet",
+    "pasteUnconfirmed": "Tjek tekstfeltet, før du indsætter igen. Der blev ikke trykket på sendetasten.",
     "textNotSentTitle": "Teksten blev ikke sendt",
     "textNotSent": "Teksten blev skrevet ind, men der blev ikke trykket på sendetasten.",
     "clipboardCopyFailedTitle": "Kopiering mislykkedes",

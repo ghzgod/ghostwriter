@@ -961,6 +961,7 @@
         "descriptionHistoryOff": "Manter ditados está desativado, então os novos ditados não salvam áudio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Os itens a excluir mudaram. Confira o histórico antes de confirmar.",
         "entriesTitle_one": "Excluir {{count}} ditado?",
         "entriesTitle_many": "Excluir {{count}} de ditados?",
         "entriesTitle_other": "Excluir {{count}} ditados?",
@@ -1602,7 +1603,9 @@
     "typing": {
       "entryTitle": "Entrada de Texto",
       "timingTitle": "Tempo de Colagem",
-      "keptNowhere": "Com estas configurações, o texto ditado não é mantido em lugar nenhum. Para salvá-lo, é possível ativar Manter uma cópia na área de transferência, acima, ou Manter ditados no Histórico."
+      "copyOnly": "Apenas copiar",
+      "copyOnlyDescription": "Outros aplicativos e o histórico da área de transferência podem guardar este texto.",
+      "keptNowhere": "Com estas configurações, o texto ditado não é mantido em lugar nenhum. Para salvá-lo, é possível ativar Apenas copiar, acima, ou Manter ditados no Histórico."
     }
   },
   "footer": {
@@ -1669,6 +1672,8 @@
     "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
     "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o Ghostwriter não consegue colar nele. O ditado pode ser copiado do Histórico.",
     "pasteBlockedElevatedNotSaved": "O aplicativo ativo está sendo executado como administrador, então não aceita texto colado.",
+    "pasteUnconfirmedTitle": "Colagem não confirmada",
+    "pasteUnconfirmed": "Confira o campo de texto antes de colar de novo. A tecla de envio não foi pressionada.",
     "textNotSentTitle": "Texto inserido, não enviado",
     "textNotSent": "O texto foi inserido, mas a tecla de envio não foi pressionada.",
     "clipboardCopyFailedTitle": "Falha ao copiar",

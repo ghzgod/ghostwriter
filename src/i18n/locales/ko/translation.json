@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "‘받아쓰기 보관’이 꺼져 있어 새 받아쓰기의 오디오는 저장되지 않습니다."
       },
       "retentionConfirm": {
+        "selectionChanged": "삭제 대상이 변경되었습니다. 확인하기 전에 기록을 검토하세요.",
         "entriesTitle_one": "받아쓰기 {{count}}개를 삭제할까요?",
         "entriesTitle_other": "받아쓰기 {{count}}개를 삭제할까요?",
         "entriesBody": "텍스트와 오디오가 영구적으로 지워집니다. 별표 지정한 받아쓰기와 전사한 파일은 유지됩니다.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "텍스트 입력",
       "timingTitle": "붙여넣기 타이밍",
-      "keptNowhere": "현재 설정에서는 받아쓴 텍스트가 어디에도 보관되지 않습니다. 저장하려면 위의 클립보드 사본 설정이나 히스토리의 ‘받아쓰기 보관’을 켜세요."
+      "copyOnly": "복사만 하기",
+      "copyOnlyDescription": "다른 앱이나 클립보드 기록에 텍스트가 남을 수 있습니다.",
+      "keptNowhere": "현재 설정에서는 받아쓴 텍스트가 어디에도 보관되지 않습니다. 저장하려면 위의 ‘복사만 하기’나 히스토리의 ‘받아쓰기 보관’을 켜세요."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "관리자 앱에는 붙여넣을 수 없음",
     "pasteBlockedElevated": "활성 애플리케이션이 관리자 권한으로 실행 중이어서 Ghostwriter가 붙여넣을 수 없습니다. 받아쓰기는 히스토리에서 복사할 수 있습니다.",
     "pasteBlockedElevatedNotSaved": "활성 애플리케이션이 관리자 권한으로 실행 중이어서 붙여넣은 텍스트를 받지 않습니다.",
+    "pasteUnconfirmedTitle": "붙여넣기 확인 안 됨",
+    "pasteUnconfirmed": "다시 붙여넣기 전에 입력란을 확인하세요. 전송 키를 누르지 않았습니다.",
     "textNotSentTitle": "텍스트 입력됨, 전송 안 됨",
     "textNotSent": "텍스트는 입력되었지만 전송 키는 눌리지 않았습니다.",
     "clipboardCopyFailedTitle": "클립보드 복사 실패",

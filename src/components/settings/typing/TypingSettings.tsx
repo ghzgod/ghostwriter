@@ -28,10 +28,9 @@ export const TypingSettings: React.FC = () => {
     (osType === "macos" || osType === "windows") &&
     getSetting("reliable_paste")
   );
-  const keptNowhere =
-    !enters &&
-    getSetting("clipboard_handling") !== "copy_to_clipboard" &&
-    getSetting("history_retention") === "off";
+  const outputsText =
+    enters || getSetting("clipboard_handling") === "copy_to_clipboard";
+  const keptNowhere = !outputsText && getSetting("history_retention") === "off";
 
   return (
     <SettingsPage title={t("sidebar.typing")}>
@@ -40,7 +39,7 @@ export const TypingSettings: React.FC = () => {
         <TypingToolSetting grouped={true} />
         {enters && <AutoSubmit grouped={true} />}
         <ClipboardHandlingSetting grouped={true} />
-        <AppendTrailingSpace grouped={true} />
+        {outputsText && <AppendTrailingSpace grouped={true} />}
       </SettingsGroup>
       {keptNowhere && (
         <p role="status" className="-mt-3 ms-4 text-xs text-warn">

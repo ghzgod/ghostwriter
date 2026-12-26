@@ -60,6 +60,7 @@ pub enum NoticeCode {
     MicTooQuiet,
     MicClipping,
     TextNotSent,
+    PasteUnconfirmed,
     ClipboardCopyFailed,
     PasteBlockedElevatedNotSaved,
     LastDictationUnavailable,
@@ -92,6 +93,7 @@ impl NoticeCode {
             | Self::MicTooQuiet
             | Self::MicClipping
             | Self::TextNotSent
+            | Self::PasteUnconfirmed
             | Self::ClipboardCopyFailed
             | Self::TextDiscarded => NoticeLevel::Warning,
         }
@@ -106,6 +108,7 @@ impl NoticeCode {
                 &strings.paste_blocked_elevated_title
             }
             Self::TextNotSent => &strings.text_not_sent_title,
+            Self::PasteUnconfirmed => &strings.paste_unconfirmed_title,
             Self::ClipboardCopyFailed => &strings.clipboard_copy_failed_title,
             Self::LastDictationUnavailable => &strings.last_dictation_unavailable_title,
             Self::LastDictationPending => &strings.last_dictation_pending_title,

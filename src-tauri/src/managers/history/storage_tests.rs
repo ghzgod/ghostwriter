@@ -1,7 +1,7 @@
 //! What is kept on disk, what a cleanup removes and how entries are found.
 //! All text and audio here is invented.
 
-use super::model::{CleanupReport, RetentionImpact, RetentionKind};
+use super::model::{CleanupReport, RetentionKind};
 use super::{entries, files, retention, schema, HistoryEntry};
 use crate::recordings::{self, StoredAudio};
 use crate::settings::HistoryRetention;
@@ -114,6 +114,7 @@ fn the_sweep_takes_unreferenced_plain_import_copies() {
         "ghostwriter-file-1.wav",
         "ghostwriter-file-2.wav",
         "ghostwriter-file-3.wav.partial",
+        "ghostwriter-file-notes.wav",
         "ghostwriter-4.wav",
         "ghostwriter-filed.wav",
     ] {
@@ -125,9 +126,37 @@ fn the_sweep_takes_unreferenced_plain_import_copies() {
         [
             "ghostwriter-4.wav",
             "ghostwriter-file-1.wav",
+            "ghostwriter-file-notes.wav",
             "ghostwriter-filed.wav"
         ]
     );
+}
+
+#[test]
+fn migration_leaves_unrecognized_files_alone() {
+    let dir = tempfile::tempdir().unwrap();
+    let conn = db();
+    let name = "notes.wav";
+    let original = plain_wav(&dir.path().join(name));
+    let id = add_import(&conn, name);
+    files::encrypt_plain_imports(&conn, dir.path()).unwrap();
+    assert_eq!(fs::read(dir.path().join(name)).unwrap(), original);
+    assert_eq!(
+        entries::recording_ref(&conn, id).unwrap().unwrap(),
+        (name.into(), None)
+    );
+}
+
+#[test]
+fn sweeping_imports_preserves_linked_originals() {
+    let dir = tempfile::tempdir().unwrap();
+    let source = dir.path().join("original.wav");
+    let original = plain_wav(&source);
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&source, dir.path().join("ghostwriter-file-1.wav")).unwrap();
+    fs::hard_link(&source, dir.path().join("ghostwriter-file-2.wav")).unwrap();
+    files::sweep_orphans(&db(), dir.path());
+    assert_eq!(fs::read(source).unwrap(), original);
 }
 
 #[test]
@@ -200,6 +229,24 @@ fn library(dir: &Path) -> Connection {
 }
 
 #[test]
+fn the_same_count_does_not_authorize_different_recordings() {
+    use HistoryRetention::*;
+    let dir = tempfile::tempdir().unwrap();
+    let conn = library(dir.path());
+    let preview = || {
+        retention::change_plan(&conn, RetentionKind::Recording, Last5, Forever, NOW)
+            .unwrap()
+            .impact()
+    };
+    let before = preview();
+    assert_eq!(before, preview());
+    conn.execute("UPDATE transcription_history SET saved = 1 - saved WHERE file_name IN ('1.gwa', 'starred.gwa')", []).unwrap();
+    let changed = preview();
+    assert_eq!(before.recordings, changed.recordings);
+    assert_ne!(before.selection, changed.selection);
+}
+
+#[test]
 fn a_preview_counts_what_the_cleanup_removes() {
     use HistoryRetention::*;
     use RetentionKind::{History, Recording};
@@ -217,15 +264,15 @@ fn a_preview_counts_what_the_cleanup_removes() {
     for (kind, chosen, current, (entries, recordings)) in cases {
         let dir = tempfile::tempdir().unwrap();
         let conn = library(dir.path());
-        let shown = retention::preview(&conn, kind, chosen, current, NOW).unwrap();
+        let shown = retention::change_plan(&conn, kind, chosen, current, NOW)
+            .unwrap()
+            .impact();
         assert_eq!(
-            shown,
-            RetentionImpact {
-                entries,
-                recordings
-            },
+            (shown.entries, shown.recordings),
+            (entries, recordings),
             "{kind:?} {chosen:?} with recordings {current:?}"
         );
+        assert_eq!(shown.selection.is_some(), entries + recordings > 0);
 
         let plan = match kind {
             History => retention::plan(&conn, Some(chosen), current, NOW).unwrap(),

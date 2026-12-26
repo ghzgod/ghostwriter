@@ -96,6 +96,32 @@ test.describe("keep a copy on the clipboard", () => {
     await expect(page.getByText("Clipboard Handling")).toHaveCount(0);
   });
 
+  test("Copy Only is explicit when text entry is off", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: {
+        paste_method: "none",
+        history_retention: "off",
+        clipboard_handling: "dont_modify",
+      },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Typing").click();
+    await expect(heading(page, "Send After Dictating")).toHaveCount(0);
+    await expect(heading(page, "Add a space after each dictation")).toHaveCount(
+      0,
+    );
+    await expect(page.getByText(/Dictated text is not kept/)).toBeVisible();
+    const row = page.locator("div.group\\/row", {
+      has: heading(page, "Copy Only"),
+    });
+    await row.getByRole("checkbox").check({ force: true });
+    await expect(page.getByText(/Dictated text is not kept/)).toHaveCount(0);
+    await expect(
+      heading(page, "Add a space after each dictation"),
+    ).toBeVisible();
+    await expect(heading(page, "Send After Dictating")).toHaveCount(0);
+  });
+
   test("turning it on sends copy_to_clipboard to the backend", async ({
     page,
   }) => {

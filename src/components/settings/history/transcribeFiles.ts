@@ -41,6 +41,9 @@ export const useFileDragStore = create<{ dragging: boolean }>()(() => ({
 }));
 
 let nextReadId = 0;
+// A second drop of the same path can finish before the first. Only the
+// newest request owns that file's notice, regardless of completion order.
+const latestRead = new Map<string, number>();
 
 // Adds each file to History and queues it to be transcribed. Resolves to
 // how many were added.
@@ -49,6 +52,7 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
     id: nextReadId++,
     name: fileName(path),
   }));
+  paths.forEach((path, index) => latestRead.set(path, reads[index].id));
   // Reversed: each file lands in History above the one before it.
   useFileReadsStore.setState((state) => ({
     reads: [...[...reads].reverse(), ...state.reads],
@@ -64,8 +68,10 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
       const result = await commands.transcribeFile(path);
       if (result.status === "ok") {
         added += 1;
-        useNoticeStore.getState().clearLocal(key);
+        if (latestRead.get(path) === id)
+          useNoticeStore.getState().clearLocal(key);
       } else {
+        if (latestRead.get(path) !== id) continue;
         console.error(`Failed to transcribe ${path}:`, result.error);
         notify({
           title: i18n.t("settings.history.fileUnsupported", { name }),
@@ -73,6 +79,7 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
         });
       }
     } catch (error) {
+      if (latestRead.get(path) !== id) continue;
       // The call itself failed, which says nothing about the file.
       console.error(`Failed to transcribe ${path}:`, error);
       notify({
@@ -80,6 +87,7 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
         key,
       });
     } finally {
+      if (latestRead.get(path) === id) latestRead.delete(path);
       useFileReadsStore.setState((state) => ({
         reads: state.reads.filter((read) => read.id !== id),
       }));

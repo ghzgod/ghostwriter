@@ -44,6 +44,8 @@ pub enum TranscriptionOutcome {
     Saved,
     /// The text went nowhere.
     Discarded,
+    /// A paste chord went out. Delivery is still unconfirmed.
+    Dispatched,
 }
 
 /// Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.
@@ -162,8 +164,8 @@ struct PasteJob {
     trace: LatencyTrace,
     session: u64,
     cancel_generation: u64,
-    /// History is keeping this dictation.
-    keeps_text: bool,
+    /// History confirms the row exists before we offer recovery from it.
+    saved: Option<std::sync::mpsc::Receiver<()>>,
     /// The live overlay has shown the words.
     shown_live: bool,
     sample_count: usize,
@@ -192,6 +194,11 @@ fn paste_report(
             };
             (TranscriptionOutcome::Typed, code, true)
         }
+        PasteOutcome::Dispatched { previous_unsent } => (
+            TranscriptionOutcome::Dispatched,
+            previous_unsent.then_some(NoticeCode::TextNotSent),
+            true,
+        ),
         PasteOutcome::Blocked => {
             let code = if keeps_text {
                 NoticeCode::PasteBlockedElevated
@@ -235,7 +242,7 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
         mut trace,
         session,
         cancel_generation,
-        keeps_text,
+        saved,
         shown_live,
         sample_count,
         stop_time,
@@ -266,12 +273,24 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
             let (outcome, notice) =
                 match utils::paste(final_text, ah_clone.clone(), Some(dictation)) {
                     Ok(pasted) => {
+                        // Never delay typing for storage. Only a blocked paste or a
+                        // history-only result depends on the concurrent save.
+                        let keeps_text = matches!(
+                            pasted,
+                            utils::PasteOutcome::Blocked
+                                | utils::PasteOutcome::NothingEntered(
+                                    utils::ClipboardCopy::Failed | utils::ClipboardCopy::NotAsked
+                                )
+                        ) && saved.is_some_and(|done| done.recv().is_ok());
                         let (outcome, code, succeeded) =
                             paste_report(pasted, keeps_text, shown_live);
-                        if outcome == TranscriptionOutcome::Typed {
+                        if matches!(
+                            outcome,
+                            TranscriptionOutcome::Typed | TranscriptionOutcome::Dispatched
+                        ) {
                             trace.mark_pasted(Instant::now());
                             log::info!("{}", trace.line(Instant::now()));
-                            debug!("Text pasted successfully in {:?}", paste_time.elapsed());
+                            debug!("Text output {outcome:?} in {:?}", paste_time.elapsed());
                         }
                         // Leave a newer session's notice alone.
                         if succeeded && owns_ui() {
@@ -1183,7 +1202,7 @@ impl ShortcutAction for TranscribeAction {
                                         word_changes,
                                         None,
                                     ) {
-                                        Ok(entry) => latest.saved(entry.id),
+                                        Ok(entry) => latest.saved(entry.id, String::new()),
                                         Err(err) => {
                                             error!("Failed to save history entry: {}", err)
                                         }
@@ -1272,6 +1291,10 @@ impl ShortcutAction for TranscribeAction {
                                 (true, false) => Some(HistoryOutcome::NothingHeard),
                             };
 
+                            // History deliberately omits hook changes. A replay during this
+                            // run must use the final outgoing text, including fragment edits.
+                            let replay_text = save_entry.then(|| final_text.clone());
+                            let (confirm, saved) = std::sync::mpsc::channel();
                             paste_then_save(
                                 || {
                                     if final_text.is_empty() {
@@ -1293,7 +1316,7 @@ impl ShortcutAction for TranscribeAction {
                                                 trace,
                                                 session,
                                                 cancel_generation,
-                                                keeps_text: save_entry,
+                                                saved: save_entry.then_some(saved),
                                                 shown_live: use_streaming_overlay,
                                                 sample_count,
                                                 stop_time,
@@ -1304,6 +1327,9 @@ impl ShortcutAction for TranscribeAction {
                                 audio_check,
                                 || rm.was_cancelled_since(cancel_generation),
                                 |audio| {
+                                    // Move the sender into this closure so cancellation or
+                                    // a failed save wakes the waiting paste thread too.
+                                    let confirm = confirm;
                                     let Some(audio) = audio else {
                                         return;
                                     };
@@ -1323,7 +1349,10 @@ impl ShortcutAction for TranscribeAction {
                                         word_changes,
                                         outcome,
                                     ) {
-                                        Ok(entry) => latest.saved(entry.id),
+                                        Ok(entry) => {
+                                            latest.saved(entry.id, replay_text.unwrap_or_default());
+                                            let _ = confirm.send(());
+                                        }
                                         Err(err) => error!("Failed to save history entry: {}", err),
                                     }
                                 },
@@ -1382,7 +1411,7 @@ impl ShortcutAction for TranscribeAction {
                                     Vec::new(),
                                     Some(HistoryOutcome::Failed),
                                 ) {
-                                    Ok(entry) => latest.saved(entry.id),
+                                    Ok(entry) => latest.saved(entry.id, String::new()),
                                     Err(save_err) => {
                                         error!("Failed to save failed history entry: {}", save_err)
                                     }
@@ -1994,6 +2023,16 @@ mod tests {
         assert_eq!(
             paste_report(entered(false, true), true, false),
             (Outcome::Typed, Some(NoticeCode::TextNotSent), true)
+        );
+        assert_eq!(
+            paste_report(
+                PasteOutcome::Dispatched {
+                    previous_unsent: false
+                },
+                true,
+                false
+            ),
+            (Outcome::Dispatched, None, true)
         );
         assert_eq!(
             paste_report(PasteOutcome::KeyFailed, true, false),

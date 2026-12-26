@@ -961,6 +961,7 @@
         "descriptionHistoryOff": "Conserva i dettati è disattivato, quindi per le nuove dettature non viene salvato l'audio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Gli elementi da eliminare sono cambiati. Controlla la cronologia prima di confermare.",
         "entriesTitle_one": "Eliminare {{count}} dettatura?",
         "entriesTitle_many": "Eliminare {{count}} di dettature?",
         "entriesTitle_other": "Eliminare {{count}} dettature?",
@@ -1602,7 +1603,9 @@
     "typing": {
       "entryTitle": "Inserimento del Testo",
       "timingTitle": "Tempi di Incolla",
-      "keptNowhere": "Con queste impostazioni, il testo dettato non viene conservato da nessuna parte. Per salvarlo, attivare Mantieni una copia negli appunti, qui sopra, o Conserva i dettati in Cronologia."
+      "copyOnly": "Solo copia",
+      "copyOnlyDescription": "Altre app e la cronologia degli appunti possono conservare questo testo.",
+      "keptNowhere": "Con queste impostazioni, il testo dettato non viene conservato da nessuna parte. Per salvarlo, attivare Solo copia, qui sopra, o Conserva i dettati in Cronologia."
     }
   },
   "footer": {
@@ -1669,6 +1672,8 @@
     "pasteBlockedElevatedTitle": "Impossibile incollare in app admin",
     "pasteBlockedElevated": "L'applicazione attiva è in esecuzione come amministratore, quindi Ghostwriter non può incollarvi il testo. La dettatura può essere copiata dalla Cronologia.",
     "pasteBlockedElevatedNotSaved": "L'applicazione attiva è in esecuzione come amministratore, quindi non accetta testo incollato.",
+    "pasteUnconfirmedTitle": "Incolla non confermato",
+    "pasteUnconfirmed": "Controlla il campo di testo prima di incollare di nuovo. Il tasto di invio non è stato premuto.",
     "textNotSentTitle": "Testo inserito ma non inviato",
     "textNotSent": "Il testo è stato inserito, ma il tasto di invio non è stato premuto.",
     "clipboardCopyFailedTitle": "Copia negli appunti fallita",

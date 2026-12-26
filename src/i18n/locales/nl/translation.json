@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "Dictaten bewaren staat uit, dus nieuwe dictaten slaan geen audio op."
       },
       "retentionConfirm": {
+        "selectionChanged": "De te verwijderen items zijn gewijzigd. Controleer de geschiedenis voordat je bevestigt.",
         "entriesTitle_one": "{{count}} dictaat verwijderen?",
         "entriesTitle_other": "{{count}} dictaten verwijderen?",
         "entriesBody": "De tekst en audio worden definitief gewist. Dictaten met een ster en getranscribeerde bestanden blijven bewaard.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Tekstinvoer",
       "timingTitle": "Timing van Plakken",
-      "keptNowhere": "Met deze instellingen wordt gedicteerde tekst nergens bewaard. Zet om de tekst op te slaan de klembordkopie hierboven aan, of Dictaten bewaren in Geschiedenis."
+      "copyOnly": "Alleen kopiëren",
+      "copyOnlyDescription": "Andere apps en de klembordgeschiedenis kunnen deze tekst bewaren.",
+      "keptNowhere": "Met deze instellingen wordt gedicteerde tekst nergens bewaard. Zet om de tekst op te slaan Alleen kopiëren hierboven aan, of Dictaten bewaren in Geschiedenis."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Kan niet plakken in admin-apps",
     "pasteBlockedElevated": "De actieve toepassing draait als beheerder, dus Ghostwriter kan er niet in plakken. Het dictaat kan uit Geschiedenis worden gekopieerd.",
     "pasteBlockedElevatedNotSaved": "De actieve toepassing draait als beheerder en accepteert daarom geen geplakte tekst.",
+    "pasteUnconfirmedTitle": "Plakken niet bevestigd",
+    "pasteUnconfirmed": "Controleer het tekstveld voordat je opnieuw plakt. De verzendtoets is niet ingedrukt.",
     "textNotSentTitle": "Tekst niet verzonden",
     "textNotSent": "De tekst is ingevoerd, maar er is niet op de verzendtoets gedrukt.",
     "clipboardCopyFailedTitle": "Kopiëren mislukt",

@@ -1089,6 +1089,9 @@ pub fn paste_last_transcript(app: &AppHandle) {
             Ok(PasteOutcome::Entered { not_sent, .. }) => {
                 not_sent.then_some(NoticeCode::TextNotSent)
             }
+            Ok(PasteOutcome::Dispatched { previous_unsent }) => {
+                previous_unsent.then_some(NoticeCode::TextNotSent)
+            }
             Ok(PasteOutcome::NothingEntered(ClipboardCopy::Failed)) => {
                 Some(NoticeCode::ClipboardCopyFailed)
             }

@@ -30,6 +30,8 @@ use tauri_specta::Event;
 const RECENT_CHANGES_LIMIT: usize = 50;
 
 pub struct HistoryManager {
+    // Keep stars and other cleanups stable from the final check through removal.
+    retention_lock: std::sync::Mutex<()>,
     app_handle: AppHandle,
     recordings_dir: PathBuf,
     db_path: PathBuf,
@@ -51,6 +53,7 @@ impl HistoryManager {
     pub fn new(app_handle: &AppHandle) -> Result<Self> {
         let base = crate::portable::app_data_dir(app_handle)?;
         let manager = Self {
+            retention_lock: std::sync::Mutex::new(()),
             app_handle: app_handle.clone(),
             recordings_dir: base.join("recordings"),
             db_path: base.join("history.db"),
@@ -327,6 +330,7 @@ impl HistoryManager {
 
     /// Applies the history retention setting, then the recording retention.
     pub fn cleanup_old_entries(&self) -> Result<CleanupReport> {
+        let _guard = self.lock_retention()?;
         let policy = crate::settings::get_history_retention(&self.app_handle);
         self.clean_up(Some(policy))
     }
@@ -334,17 +338,61 @@ impl HistoryManager {
     /// Drops recordings the recording retention no longer keeps; the text
     /// stays.
     pub fn cleanup_old_recordings(&self) -> Result<CleanupReport> {
+        let _guard = self.lock_retention()?;
         self.clean_up(None)
+    }
+
+    fn lock_retention(&self) -> Result<std::sync::MutexGuard<'_, ()>> {
+        self.retention_lock
+            .lock()
+            .map_err(|_| anyhow!("Retention lock poisoned"))
+    }
+
+    /// Recheck before saving the setting. Only the exact plan checked here
+    /// may be applied, even if a dictation arrives during cleanup.
+    pub fn change_retention(
+        &self,
+        kind: RetentionKind,
+        retention: HistoryRetention,
+        selection: Option<String>,
+    ) -> Result<CleanupReport> {
+        let _guard = self.lock_retention()?;
+        let conn = self.connect()?;
+        let plan = retention::change_plan(
+            &conn,
+            kind,
+            retention,
+            crate::settings::get_recording_retention(&self.app_handle),
+            Utc::now().timestamp(),
+        )?;
+        if plan.impact().selection != selection {
+            return Err(anyhow!("Retention selection changed"));
+        }
+        let mut settings = crate::settings::get_settings(&self.app_handle);
+        match kind {
+            RetentionKind::History => settings.history_retention = retention,
+            RetentionKind::Recording => settings.recording_retention = retention,
+        }
+        if !settings.history_retention.saves_dictations() {
+            crate::last_dictation::LAST.invalidate(None);
+        }
+        crate::settings::write_settings(&self.app_handle, settings);
+        self.apply_plan(&conn, &plan)
     }
 
     fn clean_up(&self, history: Option<HistoryRetention>) -> Result<CleanupReport> {
         let recording = crate::settings::get_recording_retention(&self.app_handle);
         let conn = self.connect()?;
         let plan = retention::plan(&conn, history, recording, Utc::now().timestamp())?;
-        let report = retention::apply(&conn, &self.recordings_dir, &plan, |id| {
+        self.apply_plan(&conn, &plan)
+    }
+
+    fn apply_plan(&self, conn: &Connection, plan: &retention::Plan) -> Result<CleanupReport> {
+        let report = retention::apply(conn, &self.recordings_dir, plan, |id| {
+            crate::last_dictation::LAST.invalidate(Some(id));
             self.announce(HistoryUpdatePayload::Deleted { id });
         })?;
-        for entry in retention::survivors(&conn, &plan.recordings)? {
+        for entry in retention::survivors(conn, &plan.recordings)? {
             let entry = self.timed(entry);
             self.announce(HistoryUpdatePayload::Updated { entry });
         }
@@ -361,13 +409,14 @@ impl HistoryManager {
         retention: HistoryRetention,
     ) -> Result<RetentionImpact> {
         let recording = crate::settings::get_recording_retention(&self.app_handle);
-        retention::preview(
+        let plan = retention::change_plan(
             &self.connect()?,
             kind,
             retention,
             recording,
             Utc::now().timestamp(),
-        )
+        )?;
+        Ok(plan.impact())
     }
 
     /// Decrypted WAV bytes of an entry's recording, held in memory only.
@@ -415,6 +464,7 @@ impl HistoryManager {
     }
 
     pub async fn toggle_saved_status(&self, id: i64) -> Result<()> {
+        let _guard = self.lock_retention()?;
         let now_saved = entries::flip_saved(&self.connect()?, id)?;
         debug!("Toggled saved status for entry {}: {}", id, now_saved);
         self.announce(HistoryUpdatePayload::Toggled { id });
@@ -426,11 +476,13 @@ impl HistoryManager {
     }
 
     pub async fn delete_entry(&self, id: i64) -> Result<()> {
+        let _guard = self.lock_retention()?;
         let conn = self.connect()?;
         let file = entries::file_of(&conn, id)?.unwrap_or_default();
         retention::remove_entry(&conn, &self.recordings_dir, id, &file)?;
         retention::flush_wal(&conn)?;
         debug!("Deleted history entry with id: {}", id);
+        crate::last_dictation::LAST.invalidate(Some(id));
         self.announce(HistoryUpdatePayload::Deleted { id });
         Ok(())
     }

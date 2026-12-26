@@ -962,6 +962,7 @@
         "descriptionHistoryOff": "Volba „Uchovávat diktáty“ je vypnutá, takže u nových diktátů se neukládá zvuk."
       },
       "retentionConfirm": {
+        "selectionChanged": "Položky ke smazání se změnily. Zkontrolujte je znovu.",
         "entriesTitle_one": "Smazat {{count}} diktát?",
         "entriesTitle_few": "Smazat {{count}} diktáty?",
         "entriesTitle_many": "Smazat {{count}} diktátu?",
@@ -1623,7 +1624,9 @@
     "typing": {
       "entryTitle": "Zadávání Textu",
       "timingTitle": "Časování Vkládání",
-      "keptNowhere": "S tímto nastavením se nadiktovaný text nikde neuchovává. Pro jeho uložení lze zapnout volbu „Ponechat kopii ve schránce“ výše nebo „Uchovávat diktáty“ v Historii."
+      "copyOnly": "Pouze kopírovat",
+      "copyOnlyDescription": "Jiné aplikace a historie schránky mohou text uchovat.",
+      "keptNowhere": "S tímto nastavením se nadiktovaný text nikde neuchovává. Pro jeho uložení lze zapnout volbu „Pouze kopírovat“ výše nebo „Uchovávat diktáty“ v Historii."
     }
   },
   "footer": {
@@ -1690,6 +1693,8 @@
     "pasteBlockedElevatedTitle": "Nelze vložit do aplikace správce",
     "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Ghostwriter nemůže vkládat. Diktát lze zkopírovat z Historie.",
     "pasteBlockedElevatedNotSaved": "Aktivní aplikace běží jako správce, takže nepřijímá vkládaný text.",
+    "pasteUnconfirmedTitle": "Vložení nepotvrzeno",
+    "pasteUnconfirmed": "Před dalším vložením zkontrolujte textové pole. Klávesa pro odeslání nebyla stisknuta.",
     "textNotSentTitle": "Vloženo, ale neodesláno",
     "textNotSent": "Text byl zadán, ale klávesa pro odeslání nebyla stisknuta.",
     "clipboardCopyFailedTitle": "Kopírování se nezdařilo",

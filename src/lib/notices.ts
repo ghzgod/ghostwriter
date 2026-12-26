@@ -82,6 +82,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.filePostProcessFailedTitle",
     explanation: (t) => t("errors.filePostProcessFailed"),
   },
+  PasteUnconfirmed: {
+    title: "errors.pasteUnconfirmedTitle",
+    explanation: (t) => t("errors.pasteUnconfirmed"),
+  },
   TextNotSent: {
     title: "errors.textNotSentTitle",
     explanation: (t) => t("errors.textNotSent"),

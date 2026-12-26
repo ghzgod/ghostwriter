@@ -86,3 +86,12 @@ jobs:
       # stale cached native lib can never be linked into a shipped artifact.
       no-cache: true
     secrets: inherit
+
+  check-draft:
+    needs: [create-release, publish-tauri]
+    permissions:
+      actions: read
+      contents: write
+    uses: ./.github/workflows/update-feed.yml
+    with:
+      release-id: ${{ needs.create-release.outputs.release-id }}

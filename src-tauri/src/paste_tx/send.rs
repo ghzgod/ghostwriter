@@ -27,19 +27,14 @@ pub(crate) fn same_target<F: PartialEq>(
     before: Option<&Target<F>>,
     now: Option<&Target<F>>,
 ) -> bool {
-    // Many Linux desktops, such as GNOME on Wayland, never say which window is
-    // active. Treating that as a change would turn Send off there for good.
-    matches(before, now, cfg!(target_os = "linux"))
-}
-
-fn matches<F: PartialEq>(
-    before: Option<&Target<F>>,
-    now: Option<&Target<F>>,
-    may_be_untold: bool,
-) -> bool {
+    let linux = cfg!(target_os = "linux");
     match (before, now) {
-        (Some(before), Some(now)) => before == now,
-        (None, None) => may_be_untold,
+        // Linux tools identify the window itself. Elsewhere the app or window
+        // alone is not enough: the focus inside it can have moved.
+        (Some(before), Some(now)) => before == now && (linux || before.focus.is_some()),
+        // Many Linux desktops, such as GNOME on Wayland, never say which window
+        // is active. Treating that as a change would turn Send off there for good.
+        (None, None) => linux,
         _ => false,
     }
 }
@@ -185,7 +180,7 @@ pub(crate) fn capture() -> Option<Target> {
         None
     };
     window
-        .filter(|id| !id.is_empty())
+        .filter(|id| !matches!(id.trim(), "" | "0" | "0x0" | "null"))
         .map(|app| Target { app, focus: None })
 }
 
@@ -282,6 +277,8 @@ mod mac {
         // SAFETY: `app` is alive.
         unsafe { AXUIElementSetMessagingTimeout(app.0.as_ptr(), 0.25) };
         let window = attribute(&app, "AXFocusedWindow");
+        // Some apps name only their window. That still tells a switch to
+        // another window or app from staying put.
         let element = attribute(&app, "AXFocusedUIElement");
         (window.is_some() || element.is_some()).then_some(Focus { window, element })
     }
@@ -368,23 +365,22 @@ mod tests {
             focus,
         };
         let a = target("10", Some(1));
-        for untold in [true, false] {
-            let same = |now: Option<Target<u8>>| matches(Some(&a), now.as_ref(), untold);
-            assert!(same(Some(target("10", Some(1)))));
-            assert!(!same(Some(target("11", Some(1)))));
-            assert!(!same(Some(target("10", Some(2)))));
-            assert!(!same(Some(target("10", None))));
-            assert!(!same(None));
-            assert!(!matches(None, Some(&a), untold));
-            let unfocused = target("10", None);
-            assert!(matches(Some(&unfocused), Some(&unfocused), untold));
-        }
+        let same = |now: Option<Target<u8>>| same_target(Some(&a), now.as_ref());
+        assert!(same(Some(target("10", Some(1)))));
+        assert!(!same(Some(target("11", Some(1)))));
+        assert!(!same(Some(target("10", Some(2)))));
+        assert!(!same(Some(target("10", None))));
+        assert!(!same(None));
+        assert!(!same_target(None, Some(&a)));
+        let unfocused = target("10", None);
+        assert_eq!(
+            same_target(Some(&unfocused), Some(&unfocused)),
+            cfg!(target_os = "linux")
+        );
     }
 
     #[test]
     fn a_desktop_that_never_names_its_window_keeps_send() {
-        assert!(matches::<u8>(None, None, true));
-        assert!(!matches::<u8>(None, None, false));
         assert_eq!(same_target::<u8>(None, None), cfg!(target_os = "linux"));
     }
 }

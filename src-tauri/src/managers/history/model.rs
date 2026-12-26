@@ -113,11 +113,12 @@ pub enum RetentionKind {
 }
 
 /// What a retention setting would remove if applied now.
-#[derive(Type, Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Type, Serialize, Deserialize, Clone, Debug, Default, PartialEq, Eq)]
 pub struct RetentionImpact {
     pub entries: u32,
     /// Entries that would keep their text and lose only their audio.
     pub recordings: u32,
+    pub selection: Option<String>,
 }
 
 /// A page of entries and whether older ones remain.

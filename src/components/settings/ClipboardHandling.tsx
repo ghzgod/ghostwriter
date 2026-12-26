@@ -9,6 +9,8 @@ export const ClipboardHandlingSetting: React.FC<SettingRowProps> = React.memo(
     const { t } = useTranslation();
     const { getSetting, updateSetting, isUpdating } = useSettings();
 
+    const noEntry = getSetting("paste_method") === "none";
+    const copyOnly = noEntry && getSetting("history_retention") === "off";
     const enabled = getSetting("clipboard_handling") === "copy_to_clipboard";
 
     return (
@@ -22,8 +24,18 @@ export const ClipboardHandlingSetting: React.FC<SettingRowProps> = React.memo(
           )
         }
         isUpdating={isUpdating("clipboard_handling")}
-        label={t("settings.general.keepClipboardCopy.label")}
-        description={t("settings.general.keepClipboardCopy.description")}
+        label={t(
+          !noEntry
+            ? "settings.general.keepClipboardCopy.label"
+            : copyOnly
+              ? "settings.typing.copyOnly"
+              : "settings.history.copyToClipboard",
+        )}
+        description={t(
+          noEntry
+            ? "settings.typing.copyOnlyDescription"
+            : "settings.general.keepClipboardCopy.description",
+        )}
         grouped={grouped}
       />
     );

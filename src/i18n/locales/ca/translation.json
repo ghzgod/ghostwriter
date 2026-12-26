@@ -961,6 +961,7 @@
         "descriptionHistoryOff": "Conserva els dictats està desactivat, així que els dictats nous no desen àudio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Han canviat els elements que se suprimiran. Torna a revisar-los.",
         "entriesTitle_one": "Suprimir {{count}} dictat?",
         "entriesTitle_many": "Suprimir {{count}} de dictats?",
         "entriesTitle_other": "Suprimir {{count}} dictats?",
@@ -1602,7 +1603,9 @@
     "typing": {
       "entryTitle": "Introducció de Text",
       "timingTitle": "Temps d'enganxament",
-      "keptNowhere": "Amb aquests ajustos, el text dictat no es conserva enlloc. Per desar-lo, cal activar Mantén una còpia al porta-retalls, més amunt, o Conserva els dictats a l'Historial."
+      "copyOnly": "Només copia",
+      "copyOnlyDescription": "Altres aplicacions i l’historial del porta-retalls poden conservar el text.",
+      "keptNowhere": "Amb aquests ajustos, el text dictat no es conserva enlloc. Per desar-lo, cal activar Només copia, més amunt, o Conserva els dictats a l'Historial."
     }
   },
   "footer": {
@@ -1669,6 +1672,8 @@
     "pasteBlockedElevatedTitle": "No es pot enganxar en apps admin",
     "pasteBlockedElevated": "L'aplicació activa s'executa com a administrador, així que Ghostwriter no hi pot enganxar. El dictat es pot copiar des de l'Historial.",
     "pasteBlockedElevatedNotSaved": "L'aplicació activa s'executa com a administrador, així que no accepta text enganxat.",
+    "pasteUnconfirmedTitle": "Enganxada sense confirmar",
+    "pasteUnconfirmed": "Comprova el camp abans de tornar a enganxar-hi el text. No s’ha premut la tecla d’enviament.",
     "textNotSentTitle": "Text escrit però no enviat",
     "textNotSent": "El text s'ha escrit, però no s'ha premut la tecla d'enviament.",
     "clipboardCopyFailedTitle": "No s'ha pogut copiar",

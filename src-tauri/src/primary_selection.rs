@@ -89,6 +89,14 @@ pub(crate) fn read_child(mut command: Command, timeout: Duration, cap: usize) ->
         return reap(child);
     };
     let deadline = Instant::now() + timeout;
+    // A diagnostic can fill its own pipe before stdout closes. Never wait
+    // past the deadline for a descendant that inherited the descriptor.
+    let (errors, diagnostic) = mpsc::channel();
+    std::thread::spawn(move || {
+        let mut message = String::new();
+        let _ = stderr.take(4096).read_to_string(&mut message);
+        let _ = errors.send(message);
+    });
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
         let mut out = Vec::new();
@@ -111,8 +119,9 @@ pub(crate) fn read_child(mut command: Command, timeout: Duration, cap: usize) ->
     };
     if !status.success() {
         // wl-paste exits non-zero both for no selection and for real failures.
-        let mut message = String::new();
-        let _ = stderr.take(4096).read_to_string(&mut message);
+        let message = diagnostic
+            .recv_timeout(deadline.saturating_duration_since(Instant::now()))
+            .unwrap_or_default();
         return if message.contains("Nothing is copied") || message.contains("No selection") {
             PrimaryRead::Empty
         } else {
@@ -136,15 +145,32 @@ pub(crate) fn feed_child(mut command: Command, text: &str) -> Result<(), String>
         .stderr(Stdio::null())
         .spawn()
         .map_err(|e| format!("Failed to start the clipboard helper: {e}"))?;
-    // Dropped at the end of the statement, which closes the pipe.
-    let written = match child.stdin.take() {
-        Some(mut stdin) => stdin.write_all(text.as_bytes()),
-        None => Err(std::io::ErrorKind::BrokenPipe.into()),
+    // A hung helper can block both write_all (large transcript) and wait
+    // (small transcript). Use a single deadline for both operations.
+    let deadline = Instant::now() + READ_TIMEOUT;
+    let (tx, rx) = mpsc::channel();
+    let stdin = child.stdin.take();
+    let bytes = text.as_bytes().to_vec();
+    std::thread::spawn(move || {
+        let result = match stdin {
+            Some(mut pipe) => pipe.write_all(&bytes),
+            None => Err(std::io::ErrorKind::BrokenPipe.into()),
+        };
+        let _ = tx.send(result);
+    });
+    let status = loop {
+        match child.try_wait() {
+            Ok(Some(status)) => break status,
+            Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(5)),
+            _ => {
+                reap(child);
+                return Err("Clipboard helper did not finish".into());
+            }
+        }
     };
-    let status = child
-        .wait()
-        .map_err(|e| format!("Failed to wait for the clipboard helper: {e}"))?;
-    written.map_err(|e| format!("Failed to write to the clipboard helper: {e}"))?;
+    rx.recv_timeout(deadline.saturating_duration_since(Instant::now()))
+        .map_err(|_| "Clipboard write timed out".to_string())?
+        .map_err(|e| format!("Failed to write to the clipboard helper: {e}"))?;
     if !status.success() {
         return Err(format!("The clipboard helper failed ({status})"));
     }
@@ -182,6 +208,21 @@ fn which(tool: &str) -> bool {
 }
 
 #[cfg(target_os = "linux")]
+fn x11_primary_is_empty() -> bool {
+    use x11rb::protocol::xproto::{AtomEnum, ConnectionExt};
+
+    let Ok((conn, _)) = x11rb::connect(None) else {
+        return false;
+    };
+    let Ok(request) = conn.get_selection_owner(AtomEnum::PRIMARY.into()) else {
+        return false;
+    };
+    request
+        .reply()
+        .is_ok_and(|reply| reply.owner == x11rb::NONE)
+}
+
+#[cfg(target_os = "linux")]
 pub(crate) fn read() -> PrimaryRead {
     if use_wl_clipboard() {
         let mut command = Command::new("wl-paste");
@@ -203,7 +244,11 @@ pub(crate) fn read() -> PrimaryRead {
         Ok(text) if text.is_empty() => PrimaryRead::Empty,
         Ok(text) if text.len() > READ_CAP => PrimaryRead::Unavailable,
         Ok(text) => PrimaryRead::Saved(text),
-        Err(arboard::Error::ContentNotAvailable) => PrimaryRead::Empty,
+        // arboard returns this error for both an empty selection and an
+        // unsupported non-text selection. Only a missing owner proves empty.
+        Err(arboard::Error::ContentNotAvailable) if !is_wayland() && x11_primary_is_empty() => {
+            PrimaryRead::Empty
+        }
         Err(_) => PrimaryRead::Unavailable,
     }
 }
@@ -237,18 +282,9 @@ pub(crate) fn restore(saved: PrimaryRead, ours: &str) {
 #[cfg(target_os = "linux")]
 fn clear() -> Result<(), String> {
     if use_wl_clipboard() {
-        let status = Command::new("wl-copy")
-            .args(["--primary", "--clear"])
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .map_err(|e| format!("Failed to execute wl-copy: {e}"))?;
-        return if status.success() {
-            Ok(())
-        } else {
-            Err("wl-copy --primary --clear failed".into())
-        };
+        let mut command = Command::new("wl-copy");
+        command.args(["--primary", "--clear"]);
+        return feed_child(command, "");
     }
     with_arboard(|c| c.clear_with().clipboard(LinuxClipboardKind::Primary))
 }
@@ -307,6 +343,14 @@ mod tests {
         let started = Instant::now();
         let read = read_child(sh("exec sleep 30"), Duration::from_millis(200), 64);
         assert_eq!(read, PrimaryRead::Unavailable);
+        assert!(started.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn a_stalled_clipboard_writer_cannot_block_a_paste() {
+        let started = Instant::now();
+        assert!(feed_child(sh("exec sleep 30"), &"x".repeat(4 * 1024 * 1024)).is_err());
+        assert!(feed_child(sh("exec sleep 30"), "").is_err());
         assert!(started.elapsed() < Duration::from_secs(5));
     }
 

@@ -1610,9 +1610,9 @@ async getFileTranscriptions(cursor: number | null, limit: number | null) : Promi
  * The setting is saved even when some files could not be erased; those are
  * counted in `failed`.
  */
-async updateHistoryRetention(retention: HistoryRetention) : Promise<Result<CleanupReport, string>> {
+async updateHistoryRetention(retention: HistoryRetention, selection: string | null) : Promise<Result<CleanupReport, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("update_history_retention", { retention }) };
+    return { status: "ok", data: await TAURI_INVOKE("update_history_retention", { retention, selection }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1623,9 +1623,9 @@ async updateHistoryRetention(retention: HistoryRetention) : Promise<Result<Clean
  * already saved: older recordings are erased and their text stays. Files that
  * could not be erased are counted in `failed`.
  */
-async updateRecordingRetention(retention: HistoryRetention) : Promise<Result<CleanupReport, string>> {
+async updateRecordingRetention(retention: HistoryRetention, selection: string | null) : Promise<Result<CleanupReport, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("update_recording_retention", { retention }) };
+    return { status: "ok", data: await TAURI_INVOKE("update_recording_retention", { retention, selection }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -2823,7 +2823,7 @@ at: number }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FileAudioNotKept" | "FilePostProcessFailed" | "CleanupEngineFailed" | "CleanupFailedNothingTyped" | "CleanupSkippedDownloading" | "MicTooQuiet" | "MicClipping" | "TextNotSent" | "ClipboardCopyFailed" | "PasteBlockedElevatedNotSaved" | "LastDictationUnavailable" | "LastDictationPending" | "TextDiscarded"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FileAudioNotKept" | "FilePostProcessFailed" | "CleanupEngineFailed" | "CleanupFailedNothingTyped" | "CleanupSkippedDownloading" | "MicTooQuiet" | "MicClipping" | "TextNotSent" | "PasteUnconfirmed" | "ClipboardCopyFailed" | "PasteBlockedElevatedNotSaved" | "LastDictationUnavailable" | "LastDictationPending" | "TextDiscarded"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Ghostwriter can't do its job.
@@ -3133,7 +3133,7 @@ export type RetentionImpact = { entries: number;
 /**
  * Entries that would keep their text and lose only their audio.
  */
-recordings: number }
+recordings: number; selection: string | null }
 /**
  * Which retention setting a preview is about.
  */
@@ -3390,7 +3390,11 @@ export type TranscriptionOutcome =
 /**
  * The text went nowhere.
  */
-"discarded"
+"discarded" |
+/**
+ * A paste chord went out. Delivery is still unconfirmed.
+ */
+"dispatched"
 /**
  * Whether there can be a tray icon at all, whatever the setting says.
  */

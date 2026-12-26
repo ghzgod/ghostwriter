@@ -6,39 +6,96 @@ name: "Update feed"
 on:
   release:
     types: [published]
+  workflow_call:
+    inputs:
+      release-id:
+        type: string
+        required: true
 
 permissions:
+  actions: read
   contents: write
 
 jobs:
   feed:
-    if: github.event.release.tag_name != 'updater'
+    if: inputs.release-id || github.event.release.tag_name != 'updater'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
 
-      - name: Point the in-app updater at this release
+      - name: Check release downloads and update the feed only after publication
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
-          TAG: ${{ github.event.release.tag_name }}
+          RELEASE_ID: ${{ inputs.release-id || github.event.release.id }}
+          DRAFT_CHECK: ${{ inputs.release-id != '' }}
         run: |
           set -euo pipefail
           dir="$(mktemp -d)"
-          if ! gh release download "$TAG" --repo "$REPO" --pattern latest.json --dir "$dir"; then
-            echo "Release $TAG has no latest.json; the update feed is unchanged"
+          # A Mac job GitHub had no machine for runs again by itself
+          # (mac-retry.yml), and this check with it. Until then a draft without
+          # its Mac files is unfinished, not broken.
+          if [ "$DRAFT_CHECK" = true ]; then
+            bash scripts/ci/mac-jobs.sh fetch "$GITHUB_RUN_ID" "$dir/jobs.json"
+            if [ -n "$(bash scripts/ci/mac-jobs.sh retry "$dir/jobs.json")" ]; then
+              echo "::notice::The Mac build is waiting for a machine; the draft is checked after it"
+              exit 0
+            fi
+          fi
+          gh api "repos/$REPO/releases/$RELEASE_ID" >"$dir/release.json"
+          version="$(jq -er .version src-tauri/tauri.conf.json)"
+          TAG="v$version"
+          jq -e --arg tag "$TAG" '.tag_name == $tag' "$dir/release.json" >/dev/null
+          asset_id() {
+            jq -er --arg name "$1" '
+              [.assets[] | select(.name == $name and .size > 0 and .state == "uploaded")]
+              | if length == 1 then .[0].id else error("Missing or incomplete asset: " + $name) end
+            ' "$dir/release.json"
+          }
+          read_asset() {
+            local id
+            id="$(asset_id "$1")" || return 1
+            gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$id"
+          }
+          read_asset latest.json >"$dir/latest.json"
+          jq -e --arg version "$version" '.version == $version' "$dir/latest.json" >/dev/null
+
+          # Check the draft before publication and recheck the published assets
+          # immediately before updating the feed. A URL alone is insufficient.
+          asset_id "Ghostwriter_${version}_universal.dmg" >/dev/null
+          for suffix in amd64.deb arm64.deb x64_en-US.msi arm64_en-US.msi; do
+            asset_id "Ghostwriter_${version}_$suffix" >/dev/null
+            asset_id "Ghostwriter_${version}_$suffix.sig" >/dev/null
+          done
+          for arch in aarch64 x86_64; do
+            asset_id "Ghostwriter-${version}-1.$arch.rpm" >/dev/null
+            asset_id "Ghostwriter-${version}-1.$arch.rpm.sig" >/dev/null
+          done
+          check_update() {
+            local platform="$1" file="$2"
+            asset_id "$file" >/dev/null
+            read_asset "$file.sig" >"$dir/signature"
+            if ! jq -e --arg platform "$platform" --rawfile sig "$dir/signature" \
+              --arg url "https://github.com/$REPO/releases/download/$TAG/$file" '
+              .platforms[$platform] as $entry
+              | ($sig | gsub("[[:space:]]+$"; "")) as $signature
+              | ($signature | length) > 0 and $entry.url == $url and
+                ($entry.signature | gsub("[[:space:]]+$"; "")) == $signature
+            ' "$dir/latest.json" >/dev/null; then
+              echo "::error::Missing or inconsistent signed update for $platform in $TAG"
+              exit 1
+            fi
+          }
+          check_update darwin-aarch64 Ghostwriter_universal.app.tar.gz
+          check_update darwin-x86_64 Ghostwriter_universal.app.tar.gz
+          check_update linux-x86_64 "Ghostwriter_${version}_amd64.AppImage"
+          check_update linux-aarch64 "Ghostwriter_${version}_aarch64.AppImage"
+          check_update windows-x86_64 "Ghostwriter_${version}_x64-setup.exe"
+          check_update windows-aarch64 "Ghostwriter_${version}_arm64-setup.exe"
+          if [ "$DRAFT_CHECK" = true ]; then
+            echo "Draft $TAG contains all expected downloads and signed updates"
             exit 0
           fi
-          # A release can go green while its Mac build still waits for a machine,
-          # so a feed that lacks a system never replaces a complete one.
-          for system in darwin linux windows; do
-            for arch in aarch64 x86_64; do
-              if ! jq -e --arg p "$system-$arch" '.platforms[$p] | (.url // "") != "" and (.signature // "") != ""' "$dir/latest.json" >/dev/null; then
-                echo "::error::$TAG has no signed update for $system-$arch; the update feed is unchanged"
-                exit 1
-              fi
-            done
-          done
           # Every release note goes along, so the app can show what an update
           # brings, across skipped versions too, before it is installed.
           bash scripts/ci/add-release-notes.sh "$dir/latest.json"

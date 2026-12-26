@@ -961,6 +961,7 @@
         "descriptionHistoryOff": "Conservar dictados está desactivado, así que los dictados nuevos no guardan audio."
       },
       "retentionConfirm": {
+        "selectionChanged": "Cambiaron los elementos que se eliminarán. Revisa el historial antes de confirmar.",
         "entriesTitle_one": "¿Eliminar {{count}} dictado?",
         "entriesTitle_many": "¿Eliminar {{count}} de dictados?",
         "entriesTitle_other": "¿Eliminar {{count}} dictados?",
@@ -1602,7 +1603,9 @@
     "typing": {
       "entryTitle": "Entrada de Texto",
       "timingTitle": "Tiempos de Pegado",
-      "keptNowhere": "Con estos ajustes, el texto dictado no se conserva en ningún sitio. Para guardarlo, activar Mantener una copia en el portapapeles, más arriba, o Conservar dictados en Historial."
+      "copyOnly": "Solo copiar",
+      "copyOnlyDescription": "Otras aplicaciones y el historial del portapapeles pueden conservar el texto.",
+      "keptNowhere": "Con estos ajustes, el texto dictado no se conserva en ningún sitio. Para guardarlo, activar Solo copiar, más arriba, o Conservar dictados en Historial."
     }
   },
   "footer": {
@@ -1669,6 +1672,8 @@
     "pasteBlockedElevatedTitle": "No se puede pegar en apps admin",
     "pasteBlockedElevated": "La aplicación activa se ejecuta como administrador, así que Ghostwriter no puede pegar en ella. El dictado se puede copiar desde el Historial.",
     "pasteBlockedElevatedNotSaved": "La aplicación activa se ejecuta como administrador, así que no acepta texto pegado.",
+    "pasteUnconfirmedTitle": "Pegado sin confirmar",
+    "pasteUnconfirmed": "Revisa el campo de texto antes de volver a pegar. No se pulsó la tecla de envío.",
     "textNotSentTitle": "Texto escrito sin enviar",
     "textNotSent": "El texto se ha escrito, pero no se ha pulsado la tecla de envío.",
     "clipboardCopyFailedTitle": "Copia al portapapeles fallida",

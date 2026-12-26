@@ -962,6 +962,7 @@
         "descriptionHistoryOff": "Opcja „Zachowuj dyktowania” jest wyłączona, więc dźwięk nowych dyktowań nie jest zapisywany."
       },
       "retentionConfirm": {
+        "selectionChanged": "Zmieniły się elementy do usunięcia. Przed potwierdzeniem sprawdź historię.",
         "entriesTitle_one": "Usunąć {{count}} dyktowanie?",
         "entriesTitle_few": "Usunąć {{count}} dyktowania?",
         "entriesTitle_many": "Usunąć {{count}} dyktowań?",
@@ -1623,7 +1624,9 @@
     "typing": {
       "entryTitle": "Wstawianie Tekstu",
       "timingTitle": "Czas Wklejania",
-      "keptNowhere": "Przy tych ustawieniach podyktowany tekst nie jest nigdzie zachowywany. Aby go zapisywać, można włączyć powyżej opcję „Zachowaj kopię w schowku” lub „Zachowuj dyktowania” w Historii."
+      "copyOnly": "Tylko kopiuj",
+      "copyOnlyDescription": "Inne aplikacje i historia schowka mogą zachować ten tekst.",
+      "keptNowhere": "Przy tych ustawieniach podyktowany tekst nie jest nigdzie zachowywany. Aby go zapisywać, można włączyć powyżej opcję „Tylko kopiuj” lub „Zachowuj dyktowania” w Historii."
     }
   },
   "footer": {
@@ -1690,6 +1693,8 @@
     "pasteBlockedElevatedTitle": "Nie można wkleić do aplikacji admina",
     "pasteBlockedElevated": "Aktywna aplikacja działa jako administrator, więc Ghostwriter nie może do niej wklejać. Dyktowanie można skopiować z Historii.",
     "pasteBlockedElevatedNotSaved": "Aktywna aplikacja działa jako administrator, więc nie przyjmuje wklejanego tekstu.",
+    "pasteUnconfirmedTitle": "Niepotwierdzone wklejenie",
+    "pasteUnconfirmed": "Przed ponownym wklejeniem sprawdź pole tekstowe. Klawisz wysyłania nie został naciśnięty.",
     "textNotSentTitle": "Wpisano, ale nie wysłano",
     "textNotSent": "Tekst został wpisany, ale klawisz wysyłania nie został naciśnięty.",
     "clipboardCopyFailedTitle": "Nie udało się skopiować",

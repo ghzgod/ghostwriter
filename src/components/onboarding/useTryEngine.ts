@@ -17,7 +17,7 @@ export type TakeResult =
   /** Both ways done. */
   | { kind: "finale" }
   /** It transcribed, but the cursor was not in the note. */
-  | { kind: "nothingTyped" }
+  | { kind: "nothingTyped"; focused: boolean }
   /** The microphone sent only digital silence. */
   | { kind: "silent" }
   /** Sound, but no words in it. */
@@ -34,6 +34,8 @@ const HOLD_SLACK_MS = 150;
 const WATCH_AFTER_MS = 400;
 /** Once up, "Watch the note" stays at least this long. */
 const WATCH_MIN_MS = 500;
+// Match the native reliable paste deadline.
+const PASTE_WAIT_MS = 8000;
 
 type TimerName = "hold" | "result" | "watch" | "settle";
 
@@ -154,7 +156,7 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
       }
       // Text that was copied, saved or discarded never reached the note either.
       if (!landed || outcome !== "typed")
-        return setResult({ kind: "nothingTyped" });
+        return setResult({ kind: "nothingTyped", focused: landed });
 
       // Read fresh: this listener outlives the render that made it.
       const before = useOnboardingStore.getState().lessons;
@@ -169,6 +171,26 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
       timers.arm("result", () => setResult(NO_RESULT), RESULT_LINGER_MS);
     };
 
+    // The chord may reach the practice note before the completion event,
+    // or later. Typing in the note by hand never completes the lesson.
+    const note = field.current;
+    let observing = false;
+    let pasted = false;
+    let onDelivery: (() => void) | null = null;
+    const observeInput = (event: Event) => {
+      if (!observing || (event as InputEvent).inputType !== "insertFromPaste")
+        return;
+      pasted = true;
+      onDelivery?.();
+    };
+    note?.addEventListener("input", observeInput);
+    const resetDelivery = () => {
+      observing = false;
+      pasted = false;
+      onDelivery = null;
+      deferred.current = null;
+      timers.drop("settle");
+    };
     const offState = events.recordingStateEvent.listen(({ payload }) => {
       const stage = payload.phase;
       if (stage === "locked") {
@@ -179,7 +201,9 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
         return;
       }
       if (stage === "started") {
-        runDeferred();
+        if (!onDelivery) runDeferred();
+        resetDelivery();
+        stopWatching();
         timers.drop("result");
         locked.current = false;
         setKeysDown(true);
@@ -194,12 +218,14 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
       timers.drop("hold");
       setKeysDown(false);
       if (stage === "cancelled") {
+        resetDelivery();
         stopWatching();
         setPhase("idle");
         setWay(null);
         setResult(NO_RESULT);
         return;
       }
+      observing = true;
       setPhase("typing");
       timers.arm(
         "watch",
@@ -217,21 +243,42 @@ export const useTryEngine = ({ os }: { os: OSType }) => {
       // Focus is read now, not when the result is shown.
       const landed =
         document.activeElement === field.current && document.hasFocus();
-      const finish = () =>
-        conclude(payload.outcome, thisWay, landed, {
-          audio: payload.audio_seconds,
-          wait: payload.wait_seconds,
-        });
-      const visibleFor =
-        watchSince.current === null
-          ? Infinity
-          : performance.now() - watchSince.current;
-      if (visibleFor >= WATCH_MIN_MS) return finish();
-      deferred.current = finish;
-      timers.arm("settle", runDeferred, WATCH_MIN_MS - visibleFor);
+      const dispatched = payload.outcome === "dispatched";
+      const finish = () => {
+        const confirmed = dispatched && pasted;
+        resetDelivery();
+        conclude(
+          confirmed ? "typed" : payload.outcome,
+          thisWay,
+          confirmed || landed,
+          {
+            audio: payload.audio_seconds,
+            wait: payload.wait_seconds,
+          },
+        );
+      };
+      const settle = () => {
+        onDelivery = null;
+        timers.drop("settle");
+        const visibleFor =
+          watchSince.current === null
+            ? Infinity
+            : performance.now() - watchSince.current;
+        if (visibleFor >= WATCH_MIN_MS) return finish();
+        deferred.current = finish;
+        timers.arm("settle", runDeferred, WATCH_MIN_MS - visibleFor);
+      };
+      if (dispatched && !pasted && landed && observing) {
+        onDelivery = settle;
+        timers.arm("settle", settle, PASTE_WAIT_MS);
+      } else {
+        settle();
+      }
     });
 
     return () => {
+      note?.removeEventListener("input", observeInput);
+      resetDelivery();
       timers.dropAll();
       offState.then((off) => off());
       offDone.then((off) => off());

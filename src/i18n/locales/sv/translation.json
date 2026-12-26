@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "Behåll diktering är av, så nya dikteringar sparar inget ljud."
       },
       "retentionConfirm": {
+        "selectionChanged": "Objekten som ska tas bort har ändrats. Granska historiken innan du bekräftar.",
         "entriesTitle_one": "Ta bort {{count}} diktering?",
         "entriesTitle_other": "Ta bort {{count}} dikteringar?",
         "entriesBody": "Text och ljud raderas för gott. Stjärnmärkta dikteringar och transkriberade filer behålls.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Textinmatning",
       "timingTitle": "Tidpunkt för Inklistring",
-      "keptNowhere": "Med de här inställningarna behålls dikterad text ingenstans. Spara den genom att slå på kopian i urklipp ovan eller Behåll diktering i Historik."
+      "copyOnly": "Kopiera endast",
+      "copyOnlyDescription": "Andra appar och urklippshistoriken kan spara texten.",
+      "keptNowhere": "Med de här inställningarna behålls dikterad text ingenstans. Spara den genom att slå på Kopiera endast ovan eller Behåll diktering i Historik."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
     "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Dikteringen kan kopieras från Historik.",
     "pasteBlockedElevatedNotSaved": "Det aktiva programmet körs som administratör och tar därför inte emot inklistrad text.",
+    "pasteUnconfirmedTitle": "Inklistring ej bekräftad",
+    "pasteUnconfirmed": "Kontrollera textfältet innan du klistrar in igen. Skicka-tangenten trycktes inte ned.",
     "textNotSentTitle": "Texten skickades inte",
     "textNotSent": "Texten skrevs in, men sändtangenten trycktes inte ned.",
     "clipboardCopyFailedTitle": "Kopieringen misslyckades",

@@ -9,10 +9,10 @@ use std::time::Duration;
 /// How long Paste Last and Copy Last wait for a save that is still running.
 pub(crate) const SAVE_WAIT: Duration = Duration::from_secs(2);
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 enum Latest {
     Pending,
-    Saved(i64),
+    Saved(i64, String),
     NotSaved,
 }
 
@@ -89,7 +89,9 @@ impl Store {
         match state {
             Some(state) => {
                 if let Some(slot) = dictations.by_order.get_mut(&order) {
-                    *slot = state;
+                    if *slot == Latest::Pending {
+                        *slot = state;
+                    }
                 }
             }
             None => {
@@ -110,7 +112,19 @@ impl Store {
         self.changed.notify_all();
     }
 
-    /// The text to replay. `entry` reads a saved entry's text; `newest` the
+    /// Forget the outgoing text when its row goes away, or all replay
+    /// data when saving is turned off, including saves still in flight.
+    pub fn invalidate(&self, deleted: Option<i64>) {
+        let mut dictations = self.lock();
+        for latest in dictations.by_order.values_mut() {
+            if deleted.is_none() || matches!(latest, Latest::Saved(id, _) if Some(*id) == deleted) {
+                *latest = Latest::NotSaved;
+            }
+        }
+        self.changed.notify_all();
+    }
+
+    /// The text to replay. `entry` checks the saved row still exists; `newest` the
     /// newest stored one, for a run with no dictation yet.
     pub fn replay(
         &self,
@@ -129,12 +143,12 @@ impl Store {
                     dictations.by_order.values().next_back() == Some(&Latest::Pending)
                 })
                 .unwrap_or_else(PoisonError::into_inner);
-            dictations.by_order.values().next_back().copied()
+            dictations.by_order.values().next_back().cloned()
         };
         let text = match latest {
             Some(Latest::Pending) => return Replay::StillSaving,
             Some(Latest::NotSaved) => None,
-            Some(Latest::Saved(id)) => entry(id),
+            Some(Latest::Saved(id, text)) => entry(id).map(|_| text),
             None => newest(),
         };
         match text {
@@ -155,9 +169,9 @@ pub(crate) struct Ticket<'a> {
 }
 
 impl Ticket<'_> {
-    pub fn saved(&self, id: i64) {
+    pub fn saved(&self, id: i64, text: String) {
         self.settled.store(true, Ordering::SeqCst);
-        self.store.set(self.order, Some(Latest::Saved(id)));
+        self.store.set(self.order, Some(Latest::Saved(id, text)));
     }
 
     /// The text is on its way to the target.
@@ -212,31 +226,44 @@ mod tests {
     #[test]
     fn saved_means_that_entry_and_saving_off_means_nothing() {
         let store = Store::new();
-        store.begin(|| false).saved(7);
+        store.begin(|| false).saved(7, "entry 7".into());
         assert_eq!(replay(&store, true), text("entry 7"));
         assert_eq!(replay(&store, false), Replay::Unavailable);
     }
 
     #[test]
+    fn replay_uses_the_outgoing_text_only_while_saving_is_allowed() {
+        let store = Store::new();
+        store.begin(|| false).saved(7, "edited by hook".into());
+        assert_eq!(replay(&store, true), text("edited by hook"));
+        store.invalidate(Some(7));
+        assert_eq!(replay(&store, true), Replay::Unavailable);
+        let pending = store.begin(|| false);
+        store.invalidate(None);
+        pending.saved(8, "late".into());
+        assert_eq!(replay(&store, true), Replay::Unavailable);
+    }
+
+    #[test]
     fn a_failed_or_deleted_latest_never_falls_back() {
         let store = Store::new();
-        store.begin(|| false).saved(7);
+        store.begin(|| false).saved(7, "entry 7".into());
         drop(store.begin(|| false));
         assert_eq!(replay(&store, true), Replay::Unavailable);
-        store.begin(|| false).saved(404);
+        store.begin(|| false).saved(404, "entry 404".into());
         assert_eq!(replay(&store, true), Replay::Unavailable);
     }
 
     #[test]
     fn a_delayed_save_is_waited_for_then_given_up_on() {
         let store = Store::new();
-        store.begin(|| false).saved(7);
+        store.begin(|| false).saved(7, "entry 7".into());
         let pending = store.begin(|| false);
         assert_eq!(replay(&store, true), Replay::StillSaving);
         std::thread::scope(|scope| {
             scope.spawn(|| {
                 std::thread::sleep(NOW);
-                pending.saved(8);
+                pending.saved(8, "entry 8".into());
             });
             let got = store.replay(
                 true,
@@ -251,7 +278,7 @@ mod tests {
     #[test]
     fn a_cancelled_dictation_hands_latest_back() {
         let store = Store::new();
-        store.begin(|| false).saved(7);
+        store.begin(|| false).saved(7, "entry 7".into());
         drop(store.begin(|| true));
         assert_eq!(replay(&store, true), text("entry 7"));
 
@@ -265,10 +292,10 @@ mod tests {
     #[test]
     fn the_first_tap_of_a_double_tap_is_forgotten() {
         let store = Store::new();
-        store.begin(|| false).saved(7);
+        store.begin(|| false).saved(7, "entry 7".into());
         let mark = store.mark();
         // It can finish before the second press arrives.
-        store.begin(|| false).saved(8);
+        store.begin(|| false).saved(8, "entry 8".into());
         store.withdraw_after(mark);
         assert_eq!(replay(&store, true), text("entry 7"));
     }
@@ -278,8 +305,8 @@ mod tests {
         let store = Store::new();
         let first = store.begin(|| false);
         let second = store.begin(|| false);
-        second.saved(2);
-        first.saved(1);
+        second.saved(2, "entry 2".into());
+        first.saved(1, "entry 1".into());
         assert_eq!(replay(&store, true), text("entry 2"));
     }
 }

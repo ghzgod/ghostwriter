@@ -10,7 +10,7 @@ test.describe("history retention", () => {
       settings: { history_retention: "month_1", recording_retention: "last_5" },
       commands: {
         update_recording_retention: null,
-        preview_retention: { entries: 0, recordings: 0 },
+        preview_retention: { entries: 0, recordings: 0, selection: null },
       },
     });
     await page.goto("/");
@@ -36,7 +36,10 @@ test.describe("history retention", () => {
         ),
       )
       .toEqual([
-        { cmd: "update_recording_retention", args: { retention: "off" } },
+        {
+          cmd: "update_recording_retention",
+          args: { retention: "off", selection: null },
+        },
       ]);
     expect(
       (await tauriCalls(page)).some(
@@ -52,7 +55,7 @@ test.describe("history retention", () => {
       settings: { history_retention: "month_1", recording_retention: "last_5" },
       commands: {
         update_recording_retention: null,
-        preview_retention: { entries: 0, recordings: 2 },
+        preview_retention: { entries: 0, recordings: 2, selection: "original" },
       },
     });
     await page.goto("/");
@@ -80,6 +83,55 @@ test.describe("history retention", () => {
     await dialog.getByRole("button", { name: "Delete 2 Recordings" }).click();
     await expect.poll(saved).toBe(1);
     expect(errors).toEqual([]);
+  });
+
+  test("an equally large but different deletion needs fresh consent", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { history_retention: "month_1", recording_retention: "last_5" },
+      commands: { update_recording_retention: null },
+    });
+    await page.goto("/");
+    await page.evaluate(() => {
+      const bridge = (
+        window as unknown as {
+          __TAURI_INTERNALS__: {
+            invoke: (cmd: string, args: unknown) => Promise<unknown>;
+          };
+        }
+      ).__TAURI_INTERNALS__;
+      const invoke = bridge.invoke;
+      let first = true;
+      bridge.invoke = async (cmd, args) => {
+        if (cmd !== "preview_retention") return invoke(cmd, args);
+        const selection = first ? "initial" : "changed";
+        first = false;
+        return { entries: 0, recordings: 2, selection };
+      };
+    });
+    await page.locator('p[title="History"]').click();
+    await page.getByRole("button", { name: "Last 5" }).click();
+    await page.getByRole("option", { name: "Off (audio never saved)" }).click();
+    const dialog = page.getByRole("dialog");
+    const confirm = dialog.getByRole("button", { name: "Delete 2 Recordings" });
+    const updates = async () =>
+      (await tauriCalls(page)).filter(
+        (c) => c.cmd === "update_recording_retention",
+      );
+    await confirm.click();
+    await expect(dialog.getByRole("status")).toContainText(
+      "items to delete have changed",
+    );
+    await expect(dialog.getByRole("button", { name: "Cancel" })).toBeFocused();
+    expect(await updates()).toHaveLength(0);
+    await confirm.click();
+    await expect.poll(updates).toEqual([
+      {
+        cmd: "update_recording_retention",
+        args: { retention: "off", selection: "changed" },
+      },
+    ]);
   });
 
   test("deleting a dictation asks first", async ({ page }) => {

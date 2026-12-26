@@ -65,18 +65,18 @@ define_class!(
             // Only a text read counts as a receipt: a request for one of the
             // concealment marker types is a clipboard manager inspecting the
             // markers, not the paste target reading the transcript.
-            if is_text {
-                if let Ok(mut state) = ivars.state.lock() {
-                    state.record_receipt(Instant::now());
-                }
-            }
+            let requested = Instant::now();
             let payload = if is_text {
                 NSString::from_str(&ivars.text)
             } else {
                 // Concealment marker types are never handed out.
                 NSString::from_str("")
             };
-            let _ = pasteboard.setString_forType(&payload, data_type);
+            if pasteboard.setString_forType(&payload, data_type) && is_text {
+                if let Ok(mut state) = ivars.state.lock() {
+                    state.record_receipt(requested);
+                }
+            }
         }
 
         #[unsafe(method(pasteboardChangedOwner:))]
@@ -102,6 +102,7 @@ struct MacPending {
     change_count: NSInteger,
     provider: Option<Retained<GhostwriterPasteProvider>>,
     plan: Option<SendPlan>,
+    session: Option<u64>,
     /// Where the chord was sent.
     target: Option<Target>,
     /// ClipboardHandling::CopyToClipboard, instead of restoring, settle by
@@ -136,20 +137,23 @@ fn settle(
     }
     p.settled = true;
 
-    let (receipt_seen, ownership_lost, injection_failed) = match p.state.lock() {
+    let (receipt_seen, ownership_lost, injection_failed, unconfirmed) = match p.state.lock() {
         Ok(st) => (
             st.any_receipt_after_injection(),
             st.ownership_lost,
             st.injection_failed,
+            st.unconfirmed(),
         ),
-        Err(_) => (false, true, false),
+        Err(_) => (false, true, false, true),
     };
 
     let still_ours =
         !ownership_lost && NSPasteboard::generalPasteboard().changeCount() == p.change_count;
 
     // A failed chord is reported as a failed paste, not as an unsent one.
-    if let Some(plan) = p.plan.filter(|_| !injection_failed) {
+    if unconfirmed && !settled_early {
+        report_after_paste(app_handle, p.session, NoticeCode::PasteUnconfirmed);
+    } else if let Some(plan) = p.plan.filter(|_| !injection_failed) {
         let facts = SendFacts {
             read: receipt_seen,
             ownership_lost: !still_ours,
@@ -185,7 +189,7 @@ fn settle(
             Ok(()) => info!("[reliable-paste] left transcript on clipboard as plain text"),
             Err(e) => {
                 error!("[reliable-paste] could not leave the transcript on the clipboard: {e}");
-                let session = p.plan.map(|plan| plan.session);
+                let session = p.session;
                 report_after_paste(app_handle, session, NoticeCode::ClipboardCopyFailed);
             }
         }
@@ -285,6 +289,7 @@ pub(super) fn run(
     paste_method: &PasteMethod,
     enigo: &mut enigo::Enigo,
     plan: Option<SendPlan>,
+    session: Option<u64>,
     clipboard_handling: ClipboardHandling,
 ) -> Result<bool, String> {
     // Settle any previous transaction first so the snapshot below captures the
@@ -351,6 +356,7 @@ pub(super) fn run(
         change_count,
         provider: Some(provider),
         plan,
+        session,
         target,
         preserve_transcript: clipboard_handling == ClipboardHandling::CopyToClipboard,
         transcript: text.to_string(),

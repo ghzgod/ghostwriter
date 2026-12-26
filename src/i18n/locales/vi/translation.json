@@ -960,6 +960,7 @@
         "descriptionHistoryOff": "“Giữ bản đọc chép” đang tắt, nên các bản đọc chép mới không lưu âm thanh."
       },
       "retentionConfirm": {
+        "selectionChanged": "Các mục cần xóa đã thay đổi. Hãy xem lịch sử trước khi xác nhận.",
         "entriesTitle_one": "Xóa {{count}} bản đọc chép?",
         "entriesTitle_other": "Xóa {{count}} bản đọc chép?",
         "entriesBody": "Văn bản và âm thanh sẽ bị xóa vĩnh viễn. Bản đọc chép gắn dấu sao và các tệp đã phiên âm được giữ lại.",
@@ -1595,7 +1596,9 @@
     "typing": {
       "entryTitle": "Nhập Văn Bản",
       "timingTitle": "Thời Điểm Dán",
-      "keptNowhere": "Với các cài đặt này, văn bản đọc chép không được giữ ở đâu cả. Để lưu lại, hãy bật tùy chọn giữ bản sao trên clipboard ở trên, hoặc “Giữ bản đọc chép” trong Lịch sử."
+      "copyOnly": "Chỉ sao chép",
+      "copyOnlyDescription": "Ứng dụng khác và lịch sử bảng tạm có thể lưu văn bản này.",
+      "keptNowhere": "Với các cài đặt này, văn bản đọc chép không được giữ ở đâu cả. Để lưu lại, hãy bật “Chỉ sao chép” ở trên, hoặc “Giữ bản đọc chép” trong Lịch sử."
     }
   },
   "footer": {
@@ -1662,6 +1665,8 @@
     "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng admin",
     "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Ghostwriter không thể dán vào đó. Có thể sao chép lần đọc chính tả từ Lịch sử.",
     "pasteBlockedElevatedNotSaved": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên không nhận văn bản được dán.",
+    "pasteUnconfirmedTitle": "Chưa xác nhận đã dán",
+    "pasteUnconfirmed": "Hãy kiểm tra ô văn bản trước khi dán lại. Ứng dụng chưa nhấn phím gửi.",
     "textNotSentTitle": "Đã nhập nhưng chưa gửi",
     "textNotSent": "Văn bản đã được nhập, nhưng phím gửi chưa được nhấn.",
     "clipboardCopyFailedTitle": "Sao chép thất bại",

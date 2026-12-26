@@ -256,13 +256,41 @@ pub fn read_recording(path: &Path, key: Option<&str>) -> Result<Zeroizing<Vec<u8
 /// is not an error. Best effort on top of destroying the key: it cannot reach
 /// blocks an SSD or a snapshot kept.
 pub fn erase_file(path: &Path) -> std::io::Result<()> {
-    let len = match fs::metadata(path) {
+    let len = match fs::symlink_metadata(path) {
+        Ok(meta) if !meta.is_file() => {
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Expected a recording file",
+            ));
+        }
+        #[cfg(unix)]
+        Ok(meta) if std::os::unix::fs::MetadataExt::nlink(&meta) > 1 => {
+            // Overwriting this name would also erase another copy.
+            return fs::remove_file(path);
+        }
         Ok(meta) => meta.len(),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(()),
         Err(e) => return Err(e),
     };
     let overwritten = (|| -> std::io::Result<()> {
         let mut file = OpenOptions::new().write(true).open(path)?;
+        #[cfg(windows)]
+        {
+            use std::os::windows::io::AsRawHandle;
+            use windows::Win32::Foundation::HANDLE;
+            use windows::Win32::Storage::FileSystem::{
+                GetFileInformationByHandle, BY_HANDLE_FILE_INFORMATION,
+            };
+
+            let mut info = BY_HANDLE_FILE_INFORMATION::default();
+            // SAFETY: the file owns the handle until after the query, and
+            // info is writable. Never zero another name for the same file.
+            unsafe { GetFileInformationByHandle(HANDLE(file.as_raw_handle()), &mut info) }
+                .map_err(io::Error::other)?;
+            if info.nNumberOfLinks > 1 {
+                return Ok(());
+            }
+        }
         let zeros = [0u8; 64 * 1024];
         let mut left = len;
         while left > 0 {

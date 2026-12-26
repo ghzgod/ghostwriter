@@ -102,22 +102,46 @@ pub fn plan(
     })
 }
 
+impl Plan {
+    /// Identify the rows and recordings, without sending file names to the UI.
+    /// A star change can replace a row without changing either count.
+    pub fn impact(&self) -> RetentionImpact {
+        use sha2::{Digest, Sha256};
+
+        if self.entries.is_empty() && self.recordings.is_empty() {
+            return RetentionImpact::default();
+        }
+        let mut digest = Sha256::new();
+        for group in [&self.entries, &self.recordings] {
+            let mut rows: Vec<_> = group.iter().collect();
+            rows.sort_unstable_by_key(|row| row.id);
+            digest.update(rows.len().to_le_bytes());
+            for row in rows {
+                digest.update(row.id.to_le_bytes());
+                digest.update(row.file.len().to_le_bytes());
+                digest.update(row.file.as_bytes());
+            }
+        }
+        RetentionImpact {
+            entries: self.entries.len() as u32,
+            recordings: self.recordings.len() as u32,
+            selection: Some(format!("{:x}", digest.finalize())),
+        }
+    }
+}
+
 /// What choosing `retention` for `kind` would remove now.
-pub fn preview(
+pub fn change_plan(
     conn: &Connection,
     kind: RetentionKind,
     retention: HistoryRetention,
     current_recording: HistoryRetention,
     now: i64,
-) -> Result<RetentionImpact> {
-    let plan = match kind {
-        RetentionKind::History => plan(conn, Some(retention), current_recording, now)?,
-        RetentionKind::Recording => plan(conn, None, retention, now)?,
-    };
-    Ok(RetentionImpact {
-        entries: plan.entries.len() as u32,
-        recordings: plan.recordings.len() as u32,
-    })
+) -> Result<Plan> {
+    match kind {
+        RetentionKind::History => plan(conn, Some(retention), current_recording, now),
+        RetentionKind::Recording => plan(conn, None, retention, now),
+    }
 }
 
 /// Carries out `plan`, telling `removed` about each entry that went.

@@ -99,7 +99,7 @@ describe("updateSetting", () => {
       seenValueWhileUpdating = state().getSetting("history_retention");
     });
     await state().updateSetting("history_retention", "last_25");
-    expect(cmd("updateHistoryRetention")).toHaveBeenCalledWith("last_25");
+    expect(cmd("updateHistoryRetention")).toHaveBeenCalledWith("last_25", null);
     expect(seenWhileUpdating).toBe(true);
     expect(seenValueWhileUpdating).toBe("last_25");
     expect(state().getSetting("history_retention")).toBe("last_25");
@@ -148,7 +148,10 @@ describe("resetSetting", () => {
     await state().updateSetting("history_retention", "month_1");
     await state().resetSetting("history_retention");
     expect(state().getSetting("history_retention")).toBe("week_1");
-    expect(cmd("updateHistoryRetention")).toHaveBeenLastCalledWith("week_1");
+    expect(cmd("updateHistoryRetention")).toHaveBeenLastCalledWith(
+      "week_1",
+      null,
+    );
   });
 
   test("does nothing before defaults have loaded", async () => {

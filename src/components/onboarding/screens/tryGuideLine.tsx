@@ -151,14 +151,17 @@ export const guideLine = (ctx: GuideContext): Say => {
       ),
       mood: "oops",
     };
-  if (result.kind === "nothingTyped" || result.kind === "noWords")
+  if (result.kind === "nothingTyped" || result.kind === "noWords") {
+    // "Click into the note first" is no help when it already had the focus.
+    const inNote = result.kind === "nothingTyped" && result.focused;
     return {
       shape: "problem",
       id: result.kind,
       line: t(`onboarding.try.${result.kind}`),
-      sub: t(`onboarding.try.${result.kind}Sub`),
+      sub: inNote ? undefined : t(`onboarding.try.${result.kind}Sub`),
       mood: "oops",
     };
+  }
 
   // Both done already (back from All set, or a relaunch).
   if (!e.todo)

@@ -16,6 +16,16 @@ describe("applyUpdate", () => {
     expect(next.map((e) => e.id)).toEqual([1]);
   });
 
+  test("an edit can enter the search without skipping unloaded rows", () => {
+    const partial = [entry(9, "apple"), entry(7, "apple")];
+    const inserted = applyUpdate(partial, entry(8, "APPle"), accepts, true);
+    expect(inserted.map((e) => e.id)).toEqual([9, 8, 7]);
+    expect(applyUpdate(partial, entry(1, "apple"), accepts, true)).toEqual(
+      partial,
+    );
+    expect(applyUpdate([], entry(1, "apple"), accepts, false)).toHaveLength(1);
+  });
+
   test("an edit that keeps the match replaces the entry in place", () => {
     const next = applyUpdate(list, entry(1, "APPLE cake"), accepts);
     expect(next.map((e) => e.transcription_text)).toEqual([

@@ -125,6 +125,12 @@ impl TxState {
         self.receipts.iter().copied().rev().find(|t| *t >= injected)
     }
 
+    /// A failed key has its own notice. A transaction retired for a newer
+    /// paste must never replace that paste's result.
+    pub fn unconfirmed(&self) -> bool {
+        !self.injection_failed && !self.cancelled && !self.any_receipt_after_injection()
+    }
+
     pub fn any_receipt_after_injection(&self) -> bool {
         self.last_receipt_after_injection().is_some()
     }
@@ -200,6 +206,7 @@ pub(crate) fn try_reliable_paste(
     paste_method: &crate::settings::PasteMethod,
     enigo: &mut enigo::Enigo,
     plan: Option<send::SendPlan>,
+    session: Option<u64>,
     clipboard_handling: crate::settings::ClipboardHandling,
 ) -> Result<bool, String> {
     platform::run(
@@ -208,6 +215,7 @@ pub(crate) fn try_reliable_paste(
         paste_method,
         enigo,
         plan,
+        session,
         clipboard_handling,
     )
 }
@@ -284,6 +292,21 @@ mod tests {
             evaluate(&s, Instant::now()),
             WaitDecision::KeepWaiting
         ));
+    }
+
+    #[test]
+    fn only_a_successful_key_without_a_read_needs_the_warning() {
+        let mut s = state_after_publish(RESTORE_TIMEOUT);
+        s.injected_at = Some(s.published_at);
+        assert!(s.unconfirmed());
+        s.injection_failed = true;
+        assert!(!s.unconfirmed());
+        s.injection_failed = false;
+        s.cancelled = true;
+        assert!(!s.unconfirmed());
+        s.cancelled = false;
+        s.record_receipt(Instant::now());
+        assert!(!s.unconfirmed());
     }
 
     #[test]

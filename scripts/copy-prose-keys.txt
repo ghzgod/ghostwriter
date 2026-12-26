@@ -460,6 +460,7 @@ settings.history.loadFailed
 settings.history.cleanupIncomplete
 settings.history.fileNotAdded
 settings.history.recordingRetention.descriptionHistoryOff
+settings.history.retentionConfirm.selectionChanged
 settings.history.retentionConfirm.entriesBody
 settings.history.retentionConfirm.recordingsBody
 settings.history.retentionConfirm.recordingsToo_one
