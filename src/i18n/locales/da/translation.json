@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Versionshistorik",
-        "installed": "Installeret"
+        "installed": "Installeret",
+        "notInstalled": "Ikke installeret",
+        "nothingMajor": "Ingen større ændringer"
       },
       "acknowledgments": {
         "title": "Anerkendelser",

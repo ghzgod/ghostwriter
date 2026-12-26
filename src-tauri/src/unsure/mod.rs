@@ -13,8 +13,8 @@ pub(crate) mod quotes;
 pub(crate) mod store;
 
 pub use learning::{
-    add_dictionary_alias, is_function_phrase, is_trivial_swap, learned_vocabulary,
-    merge_vocabulary, personal_spellings_line, strip_edge_punctuation, take_suggestion,
+    add_dictionary_alias, is_trivial_swap, learned_vocabulary, merge_vocabulary,
+    personal_spellings_line, strip_edge_punctuation, take_suggestion,
 };
 
 use crate::audio_toolkit::{ChangeKind, WordChange, WordConfidence};

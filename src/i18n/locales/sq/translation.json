@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Historiku i versioneve",
-        "installed": "I instaluar"
+        "installed": "I instaluar",
+        "notInstalled": "I painstaluar",
+        "nothingMajor": "Nuk ka ndryshime të mëdha"
       },
       "acknowledgments": {
         "title": "Falënderime",

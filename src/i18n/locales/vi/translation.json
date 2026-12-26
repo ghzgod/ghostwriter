@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Lịch sử phiên bản",
-        "installed": "Đã cài đặt"
+        "installed": "Đã cài đặt",
+        "notInstalled": "Chưa cài đặt",
+        "nothingMajor": "Không có thay đổi lớn"
       },
       "acknowledgments": {
         "title": "Lời cảm ơn",

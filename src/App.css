@@ -15,6 +15,7 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-fill: var(--accent-fill);
+  --color-accent-text: var(--accent-text);
   --color-on-accent: var(--on-accent);
   --color-rec: var(--rec);
   --color-pos: var(--pos);

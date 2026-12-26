@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "История на версиите",
-        "installed": "Инсталирана"
+        "installed": "Инсталирана",
+        "notInstalled": "Не е инсталирана",
+        "nothingMajor": "Няма големи промени"
       },
       "acknowledgments": {
         "title": "Благодарности",

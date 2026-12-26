@@ -11,7 +11,7 @@
     "language": "اللغة",
     "autoLanguage": "تلقائي",
     "otherLanguages": "لغات أخرى",
-    "updateTo": "التحديث إلى {{version}}",
+    "updateTo": "التحديث إلى \u2066{{version}}\u2069",
     "downloadingUpdate": "جارٍ تنزيل التحديث…"
   },
   "splash": {
@@ -1186,7 +1186,9 @@
       },
       "versionHistory": {
         "title": "سجل الإصدارات",
-        "installed": "مثبّت"
+        "installed": "مثبّت",
+        "notInstalled": "غير مثبّت",
+        "nothingMajor": "لا توجد تغييرات كبيرة"
       },
       "acknowledgments": {
         "title": "شكر وتقدير",
@@ -1206,7 +1208,7 @@
       "softwareUpdate": {
         "title": "تحديث البرنامج",
         "description": "يتحقق من وجود إصدار أحدث من Ghostwriter ويثبّته",
-        "available": "الإصدار {{version}} متاح",
+        "available": "الإصدار \u2066{{version}}\u2069 متاح",
         "failed": "تعذر الوصول إلى خادم التحديثات",
         "checking": "جارٍ التحقق…",
         "noUpdates": "لا توجد تحديثات",

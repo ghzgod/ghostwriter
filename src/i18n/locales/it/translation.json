@@ -1180,7 +1180,9 @@
       },
       "versionHistory": {
         "title": "Cronologia versioni",
-        "installed": "Installata"
+        "installed": "Installata",
+        "notInstalled": "Non installata",
+        "nothingMajor": "Nessuna modifica importante"
       },
       "acknowledgments": {
         "title": "Ringraziamenti",

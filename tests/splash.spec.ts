@@ -44,6 +44,38 @@ test.describe("splash page", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the name and version read left to right in Arabic and Hebrew", async ({
+    page,
+  }) => {
+    for (const language of ["ar", "he"]) {
+      await installTauriMock(page, {
+        settings: { app_language: language },
+        commands: { "plugin:app|version": "2.0.0-beta.1" },
+      });
+      await page.goto("/");
+      await page.locator("nav.sidebar > button").first().click();
+      await expect(page.locator(".splash-fact").nth(2)).toContainText("beta");
+
+      const lefts = await page
+        .locator(".splash-word > span")
+        .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left));
+      expect(lefts).toEqual([...lefts].sort((a, b) => a - b));
+
+      const [first, last] = await page
+        .locator(".splash-fact bdi", { hasText: "2.0 beta 1" })
+        .evaluate((el) => {
+          const text = el.firstChild!;
+          return [0, text.textContent!.length - 1].map((index) => {
+            const range = document.createRange();
+            range.setStart(text, index);
+            range.setEnd(text, index + 1);
+            return range.getBoundingClientRect().left;
+          });
+        });
+      expect(last).toBeGreaterThan(first);
+    }
+  });
+
   test("Home is not listed among the regular rows", async ({ page }) => {
     await mock(page);
     await page.goto("/");

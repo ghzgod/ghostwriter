@@ -11,6 +11,7 @@ import {
   PORTABLE_RELEASES_URL,
 } from "@/components/update-checker/portableInstaller";
 import { CHECK_TIMEOUT_MS } from "@/components/update-checker/schedule";
+import type { ReleaseNoteFiles } from "@/components/whats-new/releaseNotes";
 
 /**
  * The app's one update state, shared by the footer and the About page. It never
@@ -21,6 +22,8 @@ interface UpdateStore {
   isChecking: boolean;
   updateAvailable: boolean;
   newVersion: string;
+  /** Notes the update feed carries; null when it has none. */
+  offeredNotes: ReleaseNoteFiles | null;
   isInstalling: boolean;
   downloadProgress: number;
   showUpToDate: boolean;
@@ -55,6 +58,16 @@ const storedLastChecked = (): number | null => {
     return null;
   }
 };
+
+/** `releaseNotes` in latest.json, which the "Update feed" workflow adds. */
+const notesInFeed = (rawJson: Record<string, unknown>) => {
+  const files = rawJson?.releaseNotes;
+  if (!files || typeof files !== "object") return null;
+  return Object.fromEntries(
+    Object.entries(files).filter(([, text]) => typeof text === "string"),
+  ) as ReleaseNoteFiles;
+};
+
 let inFlightCheck: Promise<boolean> | null = null;
 let isManualCheck = false;
 
@@ -75,6 +88,7 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
         set({
           updateAvailable: true,
           newVersion: update.version,
+          offeredNotes: notesInFeed(update.rawJson),
           showUpToDate: false,
           // Portable installs can't self-update in place, the manual dialog
           // links straight at the matching installer from this manifest.
@@ -110,6 +124,7 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
     isChecking: false,
     updateAvailable: false,
     newVersion: "",
+    offeredNotes: null,
     isInstalling: false,
     downloadProgress: 0,
     showUpToDate: false,

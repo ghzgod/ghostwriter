@@ -419,6 +419,7 @@ settings.about.softwareUpdate.failed
 settings.about.softwareUpdate.auto
 settings.about.softwareUpdate.manual
 settings.about.softwareUpdate.lastChecked
+settings.about.versionHistory.nothingMajor
 settings.dictionary.marks.restore
 settings.dictionary.numbers.largeWords
 settings.dictionary.numbers.coverage

@@ -1182,7 +1182,9 @@
       },
       "versionHistory": {
         "title": "Historie verzí",
-        "installed": "Nainstalováno"
+        "installed": "Nainstalováno",
+        "notInstalled": "Nenainstalováno",
+        "nothingMajor": "Žádné velké změny"
       },
       "acknowledgments": {
         "title": "Poděkování",

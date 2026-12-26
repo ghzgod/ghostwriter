@@ -251,6 +251,9 @@
 
 :root {
   --accent-fill: var(--accent);
+  /* Small accent-colored words: pulled toward the text color, since the accent
+     alone is too faint to read at 11px. */
+  --accent-text: color-mix(in srgb, var(--accent) 60%, var(--text));
   --hover: color-mix(in srgb, var(--text) var(--hover-mix), transparent);
 
   /* Legacy names, aliased onto the palette above. */

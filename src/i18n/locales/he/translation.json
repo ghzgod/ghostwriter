@@ -11,7 +11,7 @@
     "language": "שפה",
     "autoLanguage": "אוטומטי",
     "otherLanguages": "שפות אחרות",
-    "updateTo": "עדכון לגרסה {{version}}",
+    "updateTo": "עדכון לגרסה \u2066{{version}}\u2069",
     "downloadingUpdate": "מוריד עדכון…"
   },
   "splash": {
@@ -1180,7 +1180,9 @@
       },
       "versionHistory": {
         "title": "היסטוריית גרסאות",
-        "installed": "מותקנת"
+        "installed": "מותקנת",
+        "notInstalled": "לא מותקנת",
+        "nothingMajor": "אין שינויים גדולים"
       },
       "acknowledgments": {
         "title": "תודות",
@@ -1200,7 +1202,7 @@
       "softwareUpdate": {
         "title": "עדכון תוכנה",
         "description": "בודק אם קיימת גרסה חדשה יותר של Ghostwriter ומתקין אותה",
-        "available": "גרסה {{version}} זמינה",
+        "available": "גרסה \u2066{{version}}\u2069 זמינה",
         "failed": "לא ניתן להתחבר לשרת העדכונים",
         "checking": "בודק…",
         "noUpdates": "אין עדכונים",

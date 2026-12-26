@@ -146,7 +146,8 @@ export const MarkdownContent: React.FC<MarkdownContentProps> = ({
   markdown,
 }) => {
   return (
-    <div className="space-y-3">
+    // Release notes are in English, so they read left to right in every language.
+    <div dir="ltr" className="space-y-3 wrap-anywhere">
       <ReactMarkdown
         allowedElements={allowedElements}
         components={components}

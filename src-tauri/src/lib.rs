@@ -447,7 +447,7 @@ fn initialize_core_logic(app_handle: &AppHandle) {
 
     // Apply the autostart preference (SMAppService login item on macOS 13+,
     // tauri-plugin-autostart elsewhere)
-    autostart::apply_autostart(app_handle, settings.autostart_enabled);
+    autostart::apply_autostart(app_handle, settings.autostart_enabled, false);
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);

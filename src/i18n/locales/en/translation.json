@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Version History",
-        "installed": "Installed"
+        "installed": "Installed",
+        "notInstalled": "Not Installed",
+        "nothingMajor": "No major changes"
       },
       "acknowledgments": {
         "title": "Acknowledgments",

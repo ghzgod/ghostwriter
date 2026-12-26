@@ -33,3 +33,7 @@ Markdown with absolute paths:
 
 The About page lists every bundled note for the platform, newest first and not
 newer than the running version, under Version History.
+
+Publishing a release also puts every note into the update feed
+(`scripts/ci/add-release-notes.sh`). When an update is offered, the About page
+lists the versions it brings under Software Update, marked Not Installed.

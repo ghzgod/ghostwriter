@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Sürüm Geçmişi",
-        "installed": "Yüklü"
+        "installed": "Yüklü",
+        "notInstalled": "Yüklü değil",
+        "nothingMajor": "Büyük değişiklik yok"
       },
       "acknowledgments": {
         "title": "Teşekkürler",

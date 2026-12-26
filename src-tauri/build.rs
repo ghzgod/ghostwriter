@@ -400,4 +400,7 @@ fn escape_string(s: &str) -> String {
         .replace('\n', "\\n")
         .replace('\r', "\\r")
         .replace('\t', "\\t")
+        // Direction marks around a version number, which rustc refuses in a literal.
+        .replace('\u{2066}', "\\u{2066}")
+        .replace('\u{2069}', "\\u{2069}")
 }

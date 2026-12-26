@@ -1182,7 +1182,9 @@
       },
       "versionHistory": {
         "title": "Історія версій",
-        "installed": "Установлено"
+        "installed": "Установлено",
+        "notInstalled": "Не встановлено",
+        "nothingMajor": "Великих змін немає"
       },
       "acknowledgments": {
         "title": "Подяки",

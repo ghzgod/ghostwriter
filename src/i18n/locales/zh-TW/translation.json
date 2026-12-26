@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "版本記錄",
-        "installed": "已安裝"
+        "installed": "已安裝",
+        "notInstalled": "未安裝",
+        "nothingMajor": "無重大變更"
       },
       "acknowledgments": {
         "title": "致謝",

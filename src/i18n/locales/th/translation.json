@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "ประวัติเวอร์ชัน",
-        "installed": "ติดตั้งแล้ว"
+        "installed": "ติดตั้งแล้ว",
+        "notInstalled": "ยังไม่ได้ติดตั้ง",
+        "nothingMajor": "ไม่มีการเปลี่ยนแปลงสำคัญ"
       },
       "acknowledgments": {
         "title": "กิตติกรรมประกาศ",

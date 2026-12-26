@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Տարբերակների պատմություն",
-        "installed": "Տեղադրված է"
+        "installed": "Տեղադրված է",
+        "notInstalled": "Տեղադրված չէ",
+        "nothingMajor": "Մեծ փոփոխություններ չկան"
       },
       "acknowledgments": {
         "title": "Շնորհակալություններ",
