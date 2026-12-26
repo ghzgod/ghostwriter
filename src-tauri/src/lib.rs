@@ -21,6 +21,8 @@ mod language_detection;
 mod languages;
 mod llm_client;
 #[cfg(target_os = "macos")]
+mod login_item;
+#[cfg(target_os = "macos")]
 mod macos_window;
 mod managers;
 mod media_control;
