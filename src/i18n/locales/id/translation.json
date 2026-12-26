@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Riwayat Versi",
-        "installed": "Terpasang"
+        "installed": "Terpasang",
+        "notInstalled": "Belum terpasang",
+        "nothingMajor": "Tidak ada perubahan besar"
       },
       "acknowledgments": {
         "title": "Ucapan Terima Kasih",

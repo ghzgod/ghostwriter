@@ -2,6 +2,7 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { platform } from "@tauri-apps/plugin-os";
 import App from "./App";
+import { loadAppVersion } from "./lib/appVersion";
 import { installCompatShims } from "./lib/compat";
 import {
   applyTheme,
@@ -29,6 +30,10 @@ import { useTranscriptionJobsStore } from "./stores/transcriptionJobsStore";
 useModelStore.getState().initialize();
 useTranscriptionJobsStore.getState().initialize();
 useNoticeStore.getState().initialize();
+
+loadAppVersion().catch((error) =>
+  console.error("Failed to get app version:", error),
+);
 
 // Windows and Linux draw Ghostwriter's own CJK strings in a bundled font
 // (App.css). It loads on first use, so text first laid out in a fallback font

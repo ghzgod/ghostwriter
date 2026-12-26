@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "संस्करण इतिहास",
-        "installed": "इंस्टॉल किया गया"
+        "installed": "इंस्टॉल किया गया",
+        "notInstalled": "इंस्टॉल नहीं किया गया",
+        "nothingMajor": "कोई बड़ा बदलाव नहीं"
       },
       "acknowledgments": {
         "title": "आभार",

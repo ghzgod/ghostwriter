@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "版本历史",
-        "installed": "已安装"
+        "installed": "已安装",
+        "notInstalled": "未安装",
+        "nothingMajor": "无重大更改"
       },
       "acknowledgments": {
         "title": "致谢",

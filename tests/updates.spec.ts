@@ -438,6 +438,214 @@ test.describe("update alerts in the sidebar and the menu bar", () => {
     await expect(row).not.toHaveAttribute("aria-current", "page");
   });
 
+  test("the offer shows what each version not installed yet brings", async ({
+    page,
+  }) => {
+    const errors = collectErrors(page);
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: {
+        "plugin:app|version": "2.0.0",
+        "plugin:updater|check": {
+          ...UPDATE,
+          version: "2.0.3",
+          rawJson: {
+            releaseNotes: {
+              "2.0.0.md": "- Already here",
+              "2.0.1.md": "- Folders have colors",
+              "2.0.1.windows.md": "- Only on Windows",
+              "2.0.2.md": "- History exports to a file",
+              "2.0.9.md": "- Not offered yet",
+            },
+          },
+        },
+      },
+    });
+    await page.goto("/");
+    await sidebar(page)
+      .getByRole("button", { name: "Update Available" })
+      .click();
+
+    const updates = page
+      .locator("section")
+      .filter({ has: page.getByTestId("software-update") });
+    const rows = updates.locator("button[aria-expanded]");
+    await expect(rows).toHaveText([
+      /^2\.0\.3 +Not Installed$/,
+      /^2\.0\.2 +Not Installed$/,
+      /^2\.0\.1 +Not Installed$/,
+    ]);
+    // Open from the start, a version without notes included.
+    await expect(updates.getByText("No major changes")).toBeVisible();
+    await expect(updates.getByText("History exports to a file")).toBeVisible();
+    await expect(updates.getByText("Folders have colors")).toBeVisible();
+    await expect(updates.getByText("Only on Windows")).toHaveCount(0);
+    await expect(updates.getByText("Already here")).toHaveCount(0);
+    await expect(updates.getByText("Not offered yet")).toHaveCount(0);
+
+    await rows.nth(1).click();
+    await expect(updates.getByText("History exports to a file")).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+
+  for (const language of ["ar", "he"]) {
+    test(`version numbers and notes keep their order in ${language}`, async ({
+      page,
+    }) => {
+      await installTauriMock(page, {
+        settings: { update_checks_enabled: true, app_language: language },
+        commands: {
+          "plugin:app|version": "2.0.0-beta.1",
+          "plugin:updater|check": {
+            ...UPDATE,
+            version: "2.0.0-beta.2",
+            rawJson: {
+              releaseNotes: { "2.0.0-beta.2.md": "- Folders have colors." },
+            },
+          },
+        },
+      });
+      await page.goto("/");
+      await sidebar(page).locator("button").last().waitFor();
+      await sidebar(page)
+        .locator("button", { has: page.locator(".lucide-info") })
+        .click();
+      await expect(page.getByText("Folders have colors.")).toBeVisible();
+
+      // Where each version is drawn: its last character right of its first.
+      const flipped = await page.evaluate(() => {
+        const wrong: string[] = [];
+        const walker = document.createTreeWalker(
+          document.body,
+          NodeFilter.SHOW_TEXT,
+        );
+        let seen = 0;
+        for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+          const text = node.textContent ?? "";
+          const found = /2\.0\.0-beta\.\d|Folders have colors\./.exec(text);
+          if (!found || !node.parentElement?.checkVisibility()) continue;
+          seen += 1;
+          const at = (index: number) => {
+            const range = document.createRange();
+            range.setStart(node, index);
+            range.setEnd(node, index + 1);
+            return range.getBoundingClientRect().left;
+          };
+          const last = found.index + found[0].length - 1;
+          for (let i = found.index; i < last; i++) {
+            if (at(i + 1) < at(i)) {
+              wrong.push(text);
+              break;
+            }
+          }
+        }
+        return { seen, wrong };
+      });
+      expect(flipped.wrong).toEqual([]);
+      // Under the app's name, in the status line, two rows and one note.
+      expect(flipped.seen).toBeGreaterThanOrEqual(5);
+    });
+  }
+
+  test("About opens with the offered versions in place, readable and inside the card", async ({
+    page,
+  }) => {
+    for (const theme of ["light", "dark"]) {
+      await installTauriMock(page, {
+        settings: { update_checks_enabled: true, theme },
+        commands: {
+          "plugin:app|version": "2.0.0",
+          "plugin:updater|check": {
+            ...UPDATE,
+            rawJson: {
+              releaseNotes: {
+                "2.0.1.md": `- https://example.com/${"long".repeat(60)}`,
+              },
+            },
+          },
+        },
+      });
+      await page.setViewportSize({ width: 720, height: 640 });
+      await page.goto("/");
+      await sidebar(page)
+        .getByRole("button", { name: "Update Available" })
+        .waitFor();
+
+      // The page's height in the frame it first appears, and once settled.
+      const [atFirst, settled] = await page.evaluate(async () => {
+        const height = () =>
+          document
+            .querySelector('[data-testid="software-update"]')
+            ?.closest(".settings-page")?.scrollHeight ?? 0;
+        [...document.querySelectorAll<HTMLElement>("nav.sidebar button")]
+          .find((b) => b.textContent?.includes("Update Available"))
+          ?.click();
+        while (!height()) await new Promise(requestAnimationFrame);
+        const first = height();
+        await new Promise((done) => setTimeout(done, 400));
+        return [first, height()];
+      });
+      expect(atFirst).toBe(settled);
+
+      const row = page.locator("button[aria-expanded]", {
+        hasText: "Not Installed",
+      });
+      // An open row in the middle of the card has square corners.
+      await expect(row).toHaveCSS("border-radius", "0px");
+
+      // A long link wraps inside the card.
+      const spill = await page.getByTestId("software-update").evaluate((el) => {
+        const card = el.parentElement!;
+        return card.scrollWidth - card.clientWidth;
+      });
+      expect(spill).toBe(0);
+
+      await row.hover();
+      await page.waitForTimeout(250);
+      const contrast = await row.evaluate((el) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true })!;
+        const luminance = (colors: string[]) => {
+          for (const color of colors) {
+            ctx.fillStyle = color;
+            ctx.fillRect(0, 0, 1, 1);
+          }
+          const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => {
+            const c = v / 255;
+            return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const layers: string[] = [];
+        for (let at: Element | null = el; at; at = at.parentElement)
+          layers.unshift(getComputedStyle(at).backgroundColor);
+        const behind = luminance(layers);
+        const label = [...el.querySelectorAll("span")].find(
+          (s) => s.textContent?.trim() === "Not Installed",
+        )!;
+        const text = luminance([getComputedStyle(label).color]);
+        return (
+          (Math.max(behind, text) + 0.05) / (Math.min(behind, text) + 0.05)
+        );
+      });
+      expect(contrast, theme).toBeGreaterThan(4.5);
+    }
+  });
+
+  test("a feed without notes lists no versions", async ({ page }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await page.goto("/");
+    await sidebar(page)
+      .getByRole("button", { name: "Update Available" })
+      .click();
+    await expect(page.getByText("Version 2.0.1 is available")).toBeVisible();
+    await expect(page.getByText("Not Installed")).toHaveCount(0);
+  });
+
   test("the tray is told about the offer", async ({ page }) => {
     await installTauriMock(page, {
       settings: { update_checks_enabled: true },

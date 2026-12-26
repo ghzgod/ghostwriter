@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "バージョン履歴",
-        "installed": "インストール済み"
+        "installed": "インストール済み",
+        "notInstalled": "未インストール",
+        "nothingMajor": "大きな変更なし"
       },
       "acknowledgments": {
         "title": "謝辞",

@@ -14,11 +14,13 @@ use tauri_plugin_autostart::ManagerExt;
 /// Apply the user's autostart preference using the best mechanism for the
 /// current platform.
 ///
+/// `asked` is true when the user has just changed the setting, false at launch.
+///
 /// Errors are logged rather than returned: the preference is re-applied on
 /// every launch, so a transient failure self-heals and must not block
 /// startup. This mirrors the pre-existing behavior of ignoring
 /// enable()/disable() results.
-pub fn apply_autostart(app: &AppHandle, enabled: bool) {
+pub fn apply_autostart(app: &AppHandle, enabled: bool, asked: bool) {
     // Debug builds never touch login items. `tauri dev` runs from a dev app
     // bundle (see scripts/dev-app-runner.sh) whose ad-hoc signature changes on
     // every rebuild, so each launch would register another login item.
@@ -29,9 +31,12 @@ pub fn apply_autostart(app: &AppHandle, enabled: bool) {
     #[cfg(target_os = "macos")]
     if crate::login_item::api_available() {
         macos::remove_plugin_launch_agent(app);
-        crate::login_item::apply(enabled);
+        crate::login_item::apply(enabled, asked);
         return;
     }
+
+    #[cfg(not(target_os = "macos"))]
+    let _ = asked;
 
     let manager = app.autolaunch();
     let result = if enabled {

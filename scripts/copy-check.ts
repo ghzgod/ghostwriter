@@ -476,6 +476,7 @@ export const TITLE_KEYS = new Set<string>([
   "settings.about.softwareUpdate.title",
   "settings.about.softwareUpdate.install",
   "settings.about.versionHistory.installed",
+  "settings.about.versionHistory.notInstalled",
   "footer.updateFailed",
   "footer.portableUpdateTitle",
   "footer.portableUpdateButton",

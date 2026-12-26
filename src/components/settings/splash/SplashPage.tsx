@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { getVersion } from "@tauri-apps/api/app";
+import { loadAppVersion } from "@/lib/appVersion";
 import { commands } from "@/bindings";
 import { GHOST, WAVE } from "../../icons/GhostIcon";
 import { formatCount, formatVersion, timeSaved } from "@/lib/utils/usage";
@@ -54,7 +54,7 @@ export const SplashPage: React.FC = () => {
     (async () => {
       const [totals, version, updated, downloads] = await Promise.all([
         commands.getUsageTotals().catch(() => null),
-        getVersion().catch(() => ""),
+        loadAppVersion().catch(() => ""),
         commands.getLastUpdated().catch(() => null),
         // A first read from GitHub can be slow; it is saved for next time.
         Promise.race([
@@ -112,7 +112,7 @@ export const SplashPage: React.FC = () => {
           <RiderGhost className="main" face />
         </div>
         <div className="splash-shadow" aria-hidden="true" />
-        <h1 className="splash-word" aria-label={NAME}>
+        <h1 className="splash-word" dir="ltr" aria-label={NAME}>
           {NAME.split("").map((letter, i) => (
             <span
               key={i}
@@ -134,7 +134,7 @@ export const SplashPage: React.FC = () => {
               </dt>
               <dd>
                 <strong data-loading={value === undefined}>
-                  {value ?? " "}
+                  <bdi>{value ?? " "}</bdi>
                 </strong>
               </dd>
             </div>

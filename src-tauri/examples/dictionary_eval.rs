@@ -40,6 +40,17 @@ use ghostwriter_lib::audio_toolkit::{
 use std::path::{Path, PathBuf};
 use transcribe_cpp::{Feature, Model, RunOptions, TimestampKind};
 
+fn kind_name(kind: ChangeKind) -> &'static str {
+    match kind {
+        ChangeKind::Alias => "alias",
+        ChangeKind::CloseMatch => "close",
+        ChangeKind::Spelling => "spelling",
+        ChangeKind::Name => "name",
+        ChangeKind::Split => "split",
+        ChangeKind::Learned => "learned",
+    }
+}
+
 #[derive(Clone, Copy, PartialEq, Debug)]
 enum Mode {
     Off,
@@ -205,10 +216,10 @@ where
 fn tally(t: &mut Totals, dict_terms: &[String], clip: &Clip, o: &Outcome) {
     for (c, _, good) in &o.changes {
         match (c.kind, good) {
-            (ChangeKind::CloseMatch, true) => t.close_ok += 1,
-            (ChangeKind::CloseMatch, false) => t.close_bad += 1,
             (ChangeKind::Alias, true) => t.alias_ok += 1,
             (ChangeKind::Alias, false) => t.alias_bad += 1,
+            (_, true) => t.close_ok += 1,
+            (_, false) => t.close_bad += 1,
         }
     }
     t.missed += o.missed.len();
@@ -303,7 +314,7 @@ fn write_json(
                 .map(|(c, p, good)| {
                     serde_json::json!({
                         "from": c.from, "to": c.to, "p": p, "good": good,
-                        "kind": match c.kind { ChangeKind::Alias => "alias", ChangeKind::CloseMatch => "close" },
+                        "kind": kind_name(c.kind),
                     })
                 })
                 .collect();
@@ -491,10 +502,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             println!("  raw (vocab off): {}", clip.off.text);
             println!("  final:     {}", o.final_text);
             for (c, p, good) in &o.changes {
-                let kind = match c.kind {
-                    ChangeKind::Alias => "alias",
-                    ChangeKind::CloseMatch => "close",
-                };
+                let kind = kind_name(c.kind);
                 println!(
                     "  {} {kind}: '{}' -> '{}' p={}",
                     if *good { "ok " } else { "BAD" },

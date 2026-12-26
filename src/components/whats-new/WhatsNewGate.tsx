@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { getVersion } from "@tauri-apps/api/app";
+import { loadAppVersion } from "@/lib/appVersion";
 import { useSettings } from "../../hooks/useSettings";
 import { findReleaseNoteToShow } from "./releaseNotes";
 import type { ReleaseNote } from "./releaseNotes";
@@ -22,7 +22,7 @@ export const WhatsNewGate: React.FC = () => {
 
     const loadReleaseNote = async () => {
       try {
-        const currentVersion = await getVersion();
+        const currentVersion = await loadAppVersion();
         if (cancelled) return;
 
         const releaseNote = findReleaseNoteToShow({

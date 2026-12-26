@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Verziótörténet",
-        "installed": "Telepítve"
+        "installed": "Telepítve",
+        "notInstalled": "Nincs telepítve",
+        "nothingMajor": "Nincs jelentős változás"
       },
       "acknowledgments": {
         "title": "Köszönetnyilvánítás",

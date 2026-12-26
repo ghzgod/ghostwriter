@@ -3,21 +3,26 @@ import { useTranslation } from "react-i18next";
 import { ChevronRight } from "lucide-react";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { MarkdownContent } from "../../whats-new/MarkdownContent";
+import { useUpdateStore } from "@/stores/updateStore";
 import {
+  findOfferedReleaseNotes,
   findReleaseNotesUpTo,
   type ReleaseNote,
 } from "../../whats-new/releaseNotes";
 
 interface VersionRowProps {
   note: ReleaseNote;
-  installed: boolean;
-  last: boolean;
+  /** Marks the running version, or one an update would bring. */
+  mark?: "installed" | "notInstalled";
+  /** Whether the row is at the card's top or bottom edge, whose corners are round. */
+  first?: boolean;
+  last?: boolean;
 }
 
-const VersionRow: React.FC<VersionRowProps> = ({ note, installed, last }) => {
+const VersionRow: React.FC<VersionRowProps> = ({ note, mark, first, last }) => {
   const { t } = useTranslation();
   const panelId = useId();
-  const [open, setOpen] = useState(installed);
+  const [open, setOpen] = useState(mark !== undefined);
 
   return (
     <div>
@@ -28,21 +33,23 @@ const VersionRow: React.FC<VersionRowProps> = ({ note, installed, last }) => {
         onClick={() => setOpen(!open)}
         data-row-size="1"
         className={`row-1 flex w-full cursor-pointer items-center gap-3 px-4 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent ${
-          open && !last
-            ? "rounded-none"
-            : open
-              ? "rounded-t-[10px]"
-              : last
-                ? "rounded-b-[10px]"
-                : ""
-        }`}
+          first ? "rounded-t-[10px]" : ""
+        } ${last && !open ? "rounded-b-[10px]" : ""}`}
       >
         <span className="min-w-0 flex-1 truncate">
-          <span className="tabular-nums">{note.version}</span>
-          {installed && (
-            <span className="ms-2 text-xs text-text2">
+          <bdi dir="ltr" className="tabular-nums">
+            {note.version}
+          </bdi>
+          {mark && (
+            <span
+              className={`ms-2 text-xs ${
+                mark === "installed"
+                  ? "text-text2"
+                  : "font-semibold text-accent-text"
+              }`}
+            >
               {" "}
-              {t("settings.about.versionHistory.installed")}
+              {t(`settings.about.versionHistory.${mark}`)}
             </span>
           )}
         </span>
@@ -56,12 +63,37 @@ const VersionRow: React.FC<VersionRowProps> = ({ note, installed, last }) => {
       <div id={panelId} hidden={!open}>
         {open && (
           <div className="px-4 pt-1 pb-3 text-sm text-text2 [&_li]:text-text2 [&_p]:text-text2">
-            <MarkdownContent markdown={note.markdown} />
+            {note.markdown ? (
+              <MarkdownContent markdown={note.markdown} />
+            ) : (
+              <p>{t("settings.about.versionHistory.nothingMajor")}</p>
+            )}
           </div>
         )}
       </div>
     </div>
   );
+};
+
+/** What the offered update brings, one open row per version not installed yet. */
+export const OfferedVersions: React.FC<{ version: string }> = ({ version }) => {
+  const { updateAvailable, newVersion, offeredNotes } = useUpdateStore();
+  const notes = useMemo(
+    () =>
+      updateAvailable && offeredNotes
+        ? findOfferedReleaseNotes(offeredNotes, version, newVersion)
+        : [],
+    [updateAvailable, offeredNotes, version, newVersion],
+  );
+
+  return notes.map((note, index) => (
+    <VersionRow
+      key={note.version}
+      note={note}
+      mark="notInstalled"
+      last={index === notes.length - 1}
+    />
+  ));
 };
 
 /** One disclosure row per bundled release note, newest first, none newer than the running app. */
@@ -80,7 +112,8 @@ export const VersionHistory: React.FC<{ version: string }> = ({ version }) => {
         <VersionRow
           key={note.version}
           note={note}
-          installed={note.version === version}
+          first={index === 0}
+          mark={note.version === version ? "installed" : undefined}
           last={index === notes.length - 1}
         />
       ))}

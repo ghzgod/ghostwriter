@@ -16,7 +16,10 @@ interface FindReleaseNoteOptions {
   lastSeenVersion: string;
 }
 
-const releaseNoteModules = import.meta.glob<string>(
+/** Note files by path or file name, such as `2.0.0-beta.7.linux.md`. */
+export type ReleaseNoteFiles = Record<string, string>;
+
+const bundledFiles: ReleaseNoteFiles = import.meta.glob<string>(
   "../../content/release-notes/*.md",
   {
     eager: true,
@@ -32,29 +35,6 @@ interface ReleaseNoteParts {
   platforms: Partial<Record<Platform, string>>;
 }
 
-// `0.10.1.md` shows on every platform; `0.10.1.linux.md` only on Linux,
-// after the shared note when there is one.
-const releaseNotePartsByVersion = new Map<string, ReleaseNoteParts>();
-
-for (const [path, markdown] of Object.entries(releaseNoteModules)) {
-  const match = path.match(
-    /release-notes\/(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*?)?)(?:\.(linux|macos|windows))?\.md$/,
-  );
-  if (!match) continue;
-
-  const version = match[1];
-  const platform = match[2] as Platform | undefined;
-  const parts = releaseNotePartsByVersion.get(version) ?? { platforms: {} };
-
-  if (platform) {
-    parts.platforms[platform] = markdown;
-  } else {
-    parts.shared = markdown;
-  }
-
-  releaseNotePartsByVersion.set(version, parts);
-}
-
 const currentPlatform = (): Platform | null => {
   try {
     return desktopOs(osType());
@@ -63,12 +43,37 @@ const currentPlatform = (): Platform | null => {
   }
 };
 
-/** The notes this platform shows, by version. */
-const releaseNotesForPlatform = (): ReleaseNoteRecord[] => {
+/**
+ * The notes this platform shows, by version. `0.10.1.md` shows on every
+ * platform; `0.10.1.linux.md` only on Linux, after the shared note when there
+ * is one.
+ */
+const notesForPlatform = (files: ReleaseNoteFiles): ReleaseNoteRecord[] => {
+  const partsByVersion = new Map<string, ReleaseNoteParts>();
+
+  for (const [path, markdown] of Object.entries(files)) {
+    const match = path.match(
+      /(?:^|\/)(\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*?)?)(?:\.(linux|macos|windows))?\.md$/,
+    );
+    if (!match) continue;
+
+    const version = match[1];
+    const platform = match[2] as Platform | undefined;
+    const parts = partsByVersion.get(version) ?? { platforms: {} };
+
+    if (platform) {
+      parts.platforms[platform] = markdown;
+    } else {
+      parts.shared = markdown;
+    }
+
+    partsByVersion.set(version, parts);
+  }
+
   const platform = currentPlatform();
   const notes: ReleaseNoteRecord[] = [];
 
-  for (const [version, parts] of releaseNotePartsByVersion) {
+  for (const [version, parts] of partsByVersion) {
     const sections = [
       parts.shared,
       platform ? parts.platforms[platform] : undefined,
@@ -81,6 +86,8 @@ const releaseNotesForPlatform = (): ReleaseNoteRecord[] => {
 
   return notes;
 };
+
+const releaseNotesForPlatform = () => notesForPlatform(bundledFiles);
 
 export const findReleaseNoteToShow = ({
   currentVersion,
@@ -120,4 +127,31 @@ export const findReleaseNotesUpTo = (currentVersion: string): ReleaseNote[] => {
   return releaseNotesForPlatform()
     .filter((note) => compareVersions(note.version, currentVersion) <= 0)
     .sort((a, b) => compareVersions(b.version, a.version));
+};
+
+/**
+ * What an offered update brings, newest first: every note in the update feed
+ * newer than the installed version. The offered version is always listed, with
+ * an empty note when nothing major changed in it.
+ */
+export const findOfferedReleaseNotes = (
+  files: ReleaseNoteFiles,
+  installedVersion: string,
+  offeredVersion: string,
+): ReleaseNote[] => {
+  if (!parseVersion(installedVersion) || !parseVersion(offeredVersion)) {
+    return [];
+  }
+
+  const notes = notesForPlatform(files)
+    .filter(
+      (note) =>
+        compareVersions(note.version, installedVersion) > 0 &&
+        compareVersions(note.version, offeredVersion) <= 0,
+    )
+    .sort((a, b) => compareVersions(b.version, a.version));
+
+  return notes[0]?.version === offeredVersion
+    ? notes
+    : [{ version: offeredVersion, markdown: "" }, ...notes];
 };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { getVersion } from "@tauri-apps/api/app";
+import { knownAppVersion, loadAppVersion } from "@/lib/appVersion";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { Button } from "../../ui/Button";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
@@ -10,7 +10,7 @@ import { GhostIcon } from "../../icons/GhostIcon";
 import { LogDirectory } from "../debug";
 import { useBugReportStore } from "@/stores/bugReportStore";
 import { installStatusText, useUpdateStore } from "@/stores/updateStore";
-import { VersionHistory } from "./VersionHistory";
+import { OfferedVersions, VersionHistory } from "./VersionHistory";
 import { useSettings } from "@/hooks/useSettings";
 
 const GGML_LICENSE_URL = "https://github.com/ggml-org/ggml/blob/master/LICENSE";
@@ -27,7 +27,7 @@ const timeAgo = (at: number, now: number, language: string) => {
 
 export const AboutSettings: React.FC = () => {
   const { t, i18n } = useTranslation();
-  const [version, setVersion] = useState("");
+  const [version, setVersion] = useState(knownAppVersion);
   const openBugReport = useBugReportStore((s) => s.setOpen);
 
   const { settings, updateChecksLocked } = useSettings();
@@ -77,7 +77,7 @@ export const AboutSettings: React.FC = () => {
   useEffect(() => {
     const fetchVersion = async () => {
       try {
-        const appVersion = await getVersion();
+        const appVersion = await loadAppVersion();
         setVersion(appVersion);
       } catch (error) {
         console.error("Failed to get app version:", error);
@@ -99,7 +99,11 @@ export const AboutSettings: React.FC = () => {
           className="mt-0.5 h-[14px] text-xs leading-[14px] text-text2 tabular-nums"
           title={t("settings.about.version.description")}
         >
-          {version && `${t("settings.about.version.title")} ${version}`}
+          {version && (
+            <>
+              {t("settings.about.version.title")} <bdi dir="ltr">{version}</bdi>
+            </>
+          )}
         </span>
       </div>
 
@@ -174,6 +178,7 @@ export const AboutSettings: React.FC = () => {
               )}
             </SettingContainer>
           </div>
+          <OfferedVersions version={version} />
         </SettingsGroup>
       )}
 

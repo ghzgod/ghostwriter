@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Versiegeschiedenis",
-        "installed": "Geïnstalleerd"
+        "installed": "Geïnstalleerd",
+        "notInstalled": "Niet geïnstalleerd",
+        "nothingMajor": "Geen grote wijzigingen"
       },
       "acknowledgments": {
         "title": "Dankbetuigingen",

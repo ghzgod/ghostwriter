@@ -1178,7 +1178,9 @@
       },
       "versionHistory": {
         "title": "Versionshistorik",
-        "installed": "Installerad"
+        "installed": "Installerad",
+        "notInstalled": "Inte installerad",
+        "nothingMajor": "Inga större ändringar"
       },
       "acknowledgments": {
         "title": "Tack till",
