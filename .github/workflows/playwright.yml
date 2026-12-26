@@ -37,6 +37,10 @@ jobs:
       - name: Install Playwright browsers
         run: bunx playwright install chromium
 
+      # The runner has no Hindi font, and the boxes drawn instead run wider.
+      - name: Install a Hindi font
+        run: sudo apt-get update && sudo apt-get install -y fonts-lohit-deva
+
       - name: Run Playwright tests
         run: bun run test:playwright
 
