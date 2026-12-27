@@ -561,6 +561,12 @@ unsafe extern "system" fn keyboard_hook_proc(code: i32, wparam: WPARAM, lparam: 
                 return;
             }
 
+            // Keys the app sends itself (a paste, say) are not the user's:
+            // they must not set off a shortcut or be kept from their target.
+            if kb_struct.dwExtraInfo == crate::OWN_INPUT_MARK {
+                return;
+            }
+
             // On AltGr layouts Windows synthesizes a Left Ctrl press/release
             // around every Right Alt event (captured live on UK layout:
             // identical timestamps, scancode 0x21D). Drop it entirely, no

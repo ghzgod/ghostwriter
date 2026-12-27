@@ -32,6 +32,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.microphoneSilentTitle",
     explanation: (t) => t("errors.microphoneSilent"),
   },
+  RecordingCutShort: {
+    title: "errors.recordingCutShortTitle",
+    explanation: (t) => t("errors.recordingCutShort"),
+  },
   MicPermissionDenied: {
     title: "errors.micPermissionDeniedTitle",
     explanation: (t) =>
@@ -61,6 +65,13 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
     title: "errors.fileTranscriptionFailedTitle",
     explanation: (t) => t("errors.fileAudioNotKept"),
   },
+  RecordingNotRemoved: {
+    title: "errors.recordingNotRemovedTitle",
+  },
+  RecordingNotEncrypted: {
+    title: "errors.recordingNotEncryptedTitle",
+    explanation: (t) => t("errors.recordingNotEncrypted"),
+  },
   CleanupEngineFailed: {
     title: "errors.cleanupEngineFailedTitle",
   },
@@ -78,6 +89,10 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   MicClipping: {
     title: "errors.micClippingTitle",
   },
+  MicrophoneNotSwitched: {
+    title: "errors.microphoneNotSwitchedTitle",
+    explanation: (t) => t("errors.microphoneNotSwitched"),
+  },
   FilePostProcessFailed: {
     title: "errors.filePostProcessFailedTitle",
     explanation: (t) => t("errors.filePostProcessFailed"),
@@ -93,6 +108,38 @@ const NOTICE_DISPLAY: Record<NoticeCode, NoticeDisplay> = {
   ClipboardCopyFailed: {
     title: "errors.clipboardCopyFailedTitle",
     explanation: (t) => t("errors.clipboardCopyFailed"),
+  },
+  EarlierTextNotSent: {
+    title: "errors.earlierTextNotSentTitle",
+    explanation: (t) => t("errors.earlierTextNotSent"),
+  },
+  EarlierPasteUnconfirmed: {
+    title: "errors.earlierPasteUnconfirmedTitle",
+    explanation: (t) => t("errors.earlierPasteUnconfirmed"),
+  },
+  SettingsNotLoaded: {
+    title: "errors.settingsNotLoadedTitle",
+    explanation: (t) => t("errors.settingsNotLoaded"),
+  },
+  RecordingLimitLost: {
+    title: "errors.settingsNotLoadedTitle",
+    explanation: (t) => t("errors.recordingLimitLost"),
+  },
+  SettingsNotKept: {
+    title: "errors.settingsNotLoadedTitle",
+    explanation: (t) => t("errors.settingsNotKept"),
+  },
+  SettingsNotSaved: {
+    title: "errors.settingsNotSavedTitle",
+    explanation: (t) => t("errors.settingsNotSaved"),
+  },
+  HistoryNotSaved: {
+    title: "errors.historyNotSavedTitle",
+    explanation: (t) => t("errors.historyNotSaved"),
+  },
+  ClipboardNotRestored: {
+    title: "errors.clipboardNotRestoredTitle",
+    explanation: (t) => t("errors.clipboardNotRestored"),
   },
   PasteBlockedElevatedNotSaved: {
     title: "errors.pasteBlockedElevatedTitle",

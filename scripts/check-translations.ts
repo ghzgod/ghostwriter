@@ -183,16 +183,30 @@ function validateTranslations(): void {
     }
 
     // Find missing keys
+    const pluralForms = new Intl.PluralRules(lang).resolvedOptions()
+      .pluralCategories as string[];
     const missing = referenceKeyPaths.filter(
       (keyPath) => !hasKeyPath(langData, keyPath),
     );
+    // Every plural form the language uses must be there: a count that needs a
+    // missing one is shown in English.
+    for (const keyPath of referenceKeyPaths) {
+      const last = keyPath[keyPath.length - 1];
+      if (!last.endsWith("_other")) continue;
+      const base = last.slice(0, -"_other".length);
+      const siblings = keyPath.slice(0, -1);
+      if (!hasKeyPath(referenceData, [...siblings, `${base}_one`])) continue;
+      for (const form of pluralForms) {
+        const own = [...siblings, `${base}_${form}`];
+        if (!hasKeyPath(referenceData, own) && !hasKeyPath(langData, own))
+          missing.push(own);
+      }
+    }
 
     // Find extra keys (keys in language but not in reference)
     const langKeyPaths = getAllKeyPaths(langData);
     // A plural form English lacks ("_few" in Russian) belongs when the
     // language uses that form and English has the same key's "_other".
-    const pluralForms = new Intl.PluralRules(lang).resolvedOptions()
-      .pluralCategories as string[];
     const isOwnPluralForm = (keyPath: string[]): boolean => {
       const last = keyPath[keyPath.length - 1];
       const match = /^(.*)_(zero|one|two|few|many|other)$/.exec(last);

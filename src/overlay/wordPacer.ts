@@ -22,6 +22,9 @@ export interface PacerHost {
   remove(index: number): void;
   /** Drop every word from `length` on. */
   truncate(length: number): void;
+  /** The word at `index` follows the one before it with no space; with null,
+   * every word has one. */
+  join(index: number | null): void;
   /** Replace everything with `words`, fully visible, with no animation. */
   set(words: string[]): void;
   /**
@@ -72,6 +75,48 @@ export function clamp(value: number, low: number, high: number) {
 /** Splits text into the words the pacer works with. */
 export function wordsOf(text: string): string[] {
   return text.split(/\s+/).filter(Boolean);
+}
+
+/** How long the last letters take to ease in once the head has arrived. */
+export const REST_FADE_MS = 180;
+
+/** `.wt.swap` in RecordingOverlay.css: a swapped or inserted word fades in. */
+export const SWAP_FADE_MS = 120;
+
+/**
+ * How long until a word that took its place `age` ms ago has faded in. As with
+ * the rest fade, it starts with the next frame.
+ */
+export function swapFadeWait(age: number, reducedMotion: boolean): number {
+  return reducedMotion ? 0 : Math.max(0, SWAP_FADE_MS + MAX_DT_S * 1000 - age);
+}
+
+/**
+ * When the first word's last letters have eased in, 0 while that is unknown.
+ * Kept from the first time it is known: a revision of a later word can carry
+ * the head past the first word while its letters are still fading.
+ */
+export const firstWordDue = (
+  due: number,
+  now: number,
+  wait: number | null,
+): number => (due === 0 && wait ? now + wait : due);
+
+/**
+ * How long until the first word has finished appearing: 0 when it has, a wait
+ * while its last letters ease in, null while the head is still on its way.
+ */
+export function firstWordWait(
+  words: readonly string[],
+  head: number,
+  length: number,
+  reducedMotion: boolean,
+): number | null {
+  if (words.length === 0) return null;
+  if (head >= words[0].length - 1 + EDGE) return 0;
+  if (head < length) return null;
+  // The ease starts with the next frame, so it ends that much later.
+  return reducedMotion ? 0 : REST_FADE_MS + MAX_DT_S * 1000;
 }
 
 /** Opacity of the letter at `index` when the head is at `head`. */
@@ -135,6 +180,7 @@ export class WordPacer {
   private chars = 0;
   private headPos = 0;
   private vel = 0;
+  private joined: number | null = null;
   private lastT = 0;
   private flushDeadline: number | null = null;
   private frameId = 0;
@@ -185,6 +231,7 @@ export class WordPacer {
       this.flushNow();
       return;
     }
+    host.join(this.joined);
     host.set(this.shown);
     this.headPos = this.chars;
     this.vel = 0;
@@ -195,10 +242,13 @@ export class WordPacer {
    * The newest preview's whole text, as words. The first `committedCount`
    * are final. A word is settled when it is committed, when a later word has
    * been heard, or when the previous preview spelled it the same; only settled
-   * words enter the text.
+   * words enter the text. With `unspaced` the final part and the rest meet with
+   * no space, as in a script written without them.
    */
-  update(target: string[], committedCount: number) {
+  update(target: string[], committedCount: number, unspaced = false) {
     const now = this.clock.now();
+    this.joined = unspaced ? committedCount : null;
+    this.host?.join(this.joined);
     const previous = this.previous;
     this.previous = target.slice();
     this.latest = target.slice();
@@ -474,7 +524,8 @@ export class WordPacer {
 /**
  * Draws the pacer's words into `el`: one `.w` span per word, holding a `.wt`
  * span of one `.ch` span per letter, then the space. The text reads the same
- * as the words joined by spaces.
+ * as the words joined by spaces, but for the one `join` names. No space is left
+ * after the last word, so the text is as wide as the edit it can turn into.
  */
 export function domHost(
   el: HTMLElement,
@@ -483,6 +534,7 @@ export function domHost(
   interface Entry {
     el: HTMLElement;
     wt: HTMLElement;
+    text: string;
     space: Text;
     chars: HTMLElement[];
     ops: number[];
@@ -498,6 +550,7 @@ export function domHost(
   const letters = (entry: Entry, text: string, head: number) => {
     const wt = document.createElement("span");
     wt.className = "wt";
+    entry.text = text;
     entry.chars = [];
     entry.ops = [];
     for (let k = 0; k < text.length; k++) {
@@ -520,6 +573,7 @@ export function domHost(
     const entry: Entry = {
       el: w,
       wt: w,
+      text,
       space,
       chars: [],
       ops: [],
@@ -579,8 +633,8 @@ export function domHost(
     const rtl = getComputedStyle(el).direction === "rtl";
     const b = last.getBoundingClientRect();
     const c = caret.getBoundingClientRect();
-    // Where the caret would stand untransformed: after the last word and its
-    // space. Inside a word it stands just after the letter.
+    // Where the caret would stand untransformed: after the last word. Inside a
+    // word it stands just after the letter.
     const natural = (rtl ? c.right : c.left) - caretShift.x * scale;
     const afterWord = rtl ? b.left - natural : natural - b.right;
     const inWord =
@@ -610,6 +664,14 @@ export function domHost(
   for (const box of [el.parentElement, el.closest(".scard")]) {
     if (box) layout.observe(box);
   }
+  // The text on screen reads letter for letter like the text a click edits.
+  let joined: number | null = null;
+  const respace = () => {
+    entries.forEach((entry, i) => {
+      const gap = i + 1 === joined || i + 1 === entries.length ? "" : " ";
+      if (entry.space.data !== gap) entry.space.data = gap;
+    });
+  };
   /** After a word changed length, the later words start elsewhere. */
   const restart = (from: number) => {
     for (let i = from; i < entries.length; i++) {
@@ -626,10 +688,17 @@ export function domHost(
   };
 
   return {
+    join(index) {
+      if (index === joined) return;
+      joined = index;
+      respace();
+      placeCaret();
+    },
     append(text) {
       const entry = make(text, startOf(entries.length), lastHead);
       entries.push(entry);
       el.append(entry.el);
+      respace();
       placeCaret();
     },
     swap(index, text) {
@@ -655,6 +724,7 @@ export function domHost(
       }
       entry.el.insertBefore(next, entry.space);
       restart(index + 1);
+      respace();
       done = Math.min(done, index);
       placeCaret();
     },
@@ -668,6 +738,7 @@ export function domHost(
       else el.append(entry.el);
       entries.splice(index, 0, entry);
       restart(index + 1);
+      respace();
       done = Math.min(done, index);
       placeCaret();
     },
@@ -676,11 +747,13 @@ export function domHost(
       if (!entry) return;
       entry.el.remove();
       restart(index);
+      respace();
       done = Math.min(done, index);
       placeCaret();
     },
     truncate(length) {
       while (entries.length > length) entries.pop()?.el.remove();
+      respace();
       done = Math.min(done, entries.length);
       placeCaret();
     },
@@ -693,6 +766,7 @@ export function domHost(
         frag.append(entry.el);
       }
       el.replaceChildren(frag);
+      respace();
       done = entries.length;
       lastHead = total();
       placeCaret();
@@ -712,7 +786,7 @@ export function domHost(
           const ch = e.chars[k];
           // The last letters ease to full once the head has arrived.
           if (rest && !reducedMotion()) {
-            ch.style.transition = "opacity 180ms ease-out";
+            ch.style.transition = `opacity ${REST_FADE_MS}ms ease-out`;
           }
           ch.style.opacity = String(o);
           e.ops[k] = o;

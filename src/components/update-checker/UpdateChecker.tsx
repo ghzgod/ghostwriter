@@ -4,6 +4,8 @@ import { listen } from "@tauri-apps/api/event";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { commands } from "@/bindings";
 import { ProgressBar } from "../shared";
+import { Button } from "../ui/Button";
+import { Dialog } from "../ui/Dialog";
 import { useSettings } from "../../hooks/useSettings";
 import { installStatusText, useUpdateStore } from "../../stores/updateStore";
 import { PORTABLE_RELEASES_URL } from "./portableInstaller";
@@ -20,6 +22,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     newVersion,
     isInstalling,
     downloadProgress,
+    waitingToInstall,
     showPortableUpdateDialog,
     portableInstallerUrl,
   } = useUpdateStore();
@@ -109,8 +112,7 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
     checkForUpdates({ manual: true });
   };
 
-  // When no installer could be resolved for this target there is nothing to open,
-  // so the dialog says "browse" and the button only closes it.
+  // Without an installer for this system the button opens the releases page.
   const hasDirectInstaller = portableInstallerUrl !== PORTABLE_RELEASES_URL;
 
   // With updates off the footer says nothing about them.
@@ -118,45 +120,44 @@ const UpdateChecker: React.FC<UpdateCheckerProps> = ({ className = "" }) => {
 
   return (
     <>
-      {showPortableUpdateDialog && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-          <div className="bg-group border border-line rounded-lg p-6 max-w-md w-full mx-4 space-y-4">
-            <h2 className="text-base font-semibold">
-              {t("footer.portableUpdateTitle")}
-            </h2>
-            <p className="text-sm text-ink-2">
+      <Dialog
+        open={showPortableUpdateDialog}
+        title={t("footer.portableUpdateTitle")}
+        closeLabel={t("common.close")}
+        onOpenChange={(open) => {
+          if (!open) closePortableDialog();
+        }}
+        footer={
+          <>
+            <Button variant="secondary" onClick={closePortableDialog}>
+              {t("common.close")}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                void openUrl(portableInstallerUrl);
+                closePortableDialog();
+              }}
+            >
               {hasDirectInstaller
-                ? t("footer.portableUpdateMessage")
-                : t("footer.portableUpdateBrowseMessage")}
-            </p>
-            <div className="flex gap-2 justify-end">
-              <button
-                className="px-3 py-1.5 text-sm rounded border border-line hover:bg-wash transition-colors"
-                onClick={() => closePortableDialog()}
-              >
-                {t("common.close")}
-              </button>
-              <button
-                className="px-3 py-1.5 text-sm rounded bg-accent-fill text-on-accent hover:brightness-95 transition-colors"
-                onClick={() => {
-                  if (hasDirectInstaller) openUrl(portableInstallerUrl);
-                  closePortableDialog();
-                }}
-              >
-                {hasDirectInstaller
-                  ? t("footer.portableUpdateButton")
-                  : t("footer.portableUpdateBrowseButton")}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+                ? t("footer.portableUpdateButton")
+                : t("footer.portableUpdateBrowseButton")}
+            </Button>
+          </>
+        }
+      >
+        <p className="text-sm text-text2">
+          {hasDirectInstaller
+            ? t("footer.portableUpdateMessage")
+            : t("footer.portableUpdateBrowseMessage")}
+        </p>
+      </Dialog>
       {/* Only an install in progress shows here. Checking lives in the app
           menu, the menu bar menu and About; an offer shows in the sidebar. */}
       {isInstalling && (
         <div className={`flex items-center gap-3 ${className}`}>
           <span className="text-ink-2 tabular-nums">
-            {installStatusText(downloadProgress)}
+            {installStatusText(downloadProgress, waitingToInstall)}
           </span>
           {downloadProgress > 0 && downloadProgress < 100 && (
             <ProgressBar

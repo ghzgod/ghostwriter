@@ -6,7 +6,7 @@
 //! flow in `mod.rs`.
 
 use crate::audio_toolkit::build_match_key;
-use crate::settings::{AppSettings, SuggestedSwap, WordAlias, WordOrigin};
+use crate::settings::{AppSettings, BlockedSwap, SuggestedSwap, WordAlias, WordOrigin};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashSet;
@@ -369,10 +369,7 @@ pub fn add_suggestion(settings: &mut AppSettings, heard: &str, meant: &str) -> b
         .blocked_swaps
         .iter()
         .any(|b| same(&b.heard, heard) && same(&b.word, meant));
-    let known = settings
-        .word_aliases
-        .iter()
-        .any(|a| same(&a.word, meant) && a.heard.iter().any(|h| same(h, heard)));
+    let known = has_rule(settings, heard, meant);
     let waiting = settings
         .suggested_swaps
         .iter()
@@ -387,15 +384,102 @@ pub fn add_suggestion(settings: &mut AppSettings, heard: &str, meant: &str) -> b
     true
 }
 
+/// Whether two pairs of a heard phrase and its word are the same swap.
+pub fn same_swap(a: (&str, &str), b: (&str, &str)) -> bool {
+    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+    same(a.0, b.0) && same(a.1, b.1)
+}
+
 /// Takes `heard` written as `word` off the waiting suggestions. Returns
 /// whether it was there.
 pub fn take_suggestion(settings: &mut AppSettings, heard: &str, word: &str) -> bool {
-    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
     let before = settings.suggested_swaps.len();
     settings
         .suggested_swaps
-        .retain(|w| !(same(&w.heard, heard) && same(&w.word, word)));
+        .retain(|w| !same_swap((&w.heard, &w.word), (heard, word)));
     settings.suggested_swaps.len() != before
+}
+
+/// Whether the Dictionary has `heard` as a phrase of `word`.
+fn has_rule(settings: &AppSettings, heard: &str, word: &str) -> bool {
+    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+    settings
+        .word_aliases
+        .iter()
+        .any(|a| same(&a.word, word) && a.heard.iter().any(|h| same(h, heard)))
+}
+
+/// Never writes `heard` as `word` again, unless the Dictionary says so: a rule
+/// the person added there stays in use.
+pub fn block_swap(settings: &mut AppSettings, heard: &str, word: &str) {
+    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+    let blocked = settings
+        .blocked_swaps
+        .iter()
+        .any(|b| same(&b.heard, heard) && same(&b.word, word));
+    if !blocked && !has_rule(settings, heard, word) {
+        settings.blocked_swaps.push(BlockedSwap {
+            heard: heard.trim().to_string(),
+            word: word.trim().to_string(),
+        });
+    }
+}
+
+/// Lifts the dismissal of every swap the Dictionary has a rule for now and had
+/// none for in `before`: adding the rule is the newer choice.
+pub fn unblock_new_rules(settings: &mut AppSettings, before: &AppSettings) {
+    let blocked = std::mem::take(&mut settings.blocked_swaps);
+    settings.blocked_swaps = blocked
+        .into_iter()
+        .filter(|b| has_rule(before, &b.heard, &b.word) || !has_rule(settings, &b.heard, &b.word))
+        .collect();
+}
+
+/// Takes off every waiting suggestion the Dictionary already has a rule for.
+pub fn drop_answered_suggestions(settings: &mut AppSettings) {
+    let waiting = std::mem::take(&mut settings.suggested_swaps);
+    settings.suggested_swaps = waiting
+        .into_iter()
+        .filter(|swap| !has_rule(settings, &swap.heard, &swap.word))
+        .collect();
+}
+
+/// Adds a suggested fix the person accepted. Its phrase first leaves the
+/// entries in `instead_of`, the ones they were shown. Accepting it also lifts
+/// an earlier dismissal. Returns whether the Dictionary now writes `heard` as
+/// `word`; if not, its entries are as they were, and a suggestion that was a
+/// choice between entries stays one.
+pub fn accept_suggestion(
+    settings: &mut AppSettings,
+    heard: &str,
+    word: &str,
+    instead_of: &[String],
+) -> bool {
+    let same = |a: &str, b: &str| a.trim().to_lowercase() == b.trim().to_lowercase();
+    let mut next = settings.clone();
+    take_suggestion(&mut next, heard, word);
+    next.blocked_swaps
+        .retain(|b| !(same(&b.heard, heard) && same(&b.word, word)));
+    let catches = |h: &String| crate::audio_toolkit::text::same_heard(h, heard);
+    let mut taken = false;
+    for alias in next.word_aliases.iter_mut() {
+        if same(&alias.word, word) {
+            continue;
+        }
+        if instead_of.iter().any(|w| same(w, &alias.word)) {
+            alias.heard.retain(|h| !catches(h));
+        }
+        taken |= alias.heard.iter().any(catches);
+    }
+    let added = !taken
+        && (add_dictionary_alias(&mut next, heard, word, WordOrigin::Edits)
+            || has_rule(&next, heard, word));
+    if added {
+        *settings = next;
+    } else if instead_of.is_empty() {
+        take_suggestion(settings, heard, word);
+    }
+    added
 }
 
 /// The terms handed to the speech model: the person's custom words first,
@@ -449,7 +533,7 @@ pub fn personal_spellings_line() -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::settings::{get_default_settings, BlockedSwap};
+    use crate::settings::get_default_settings;
 
     const DAY: i64 = 86_400;
     const NOW: i64 = 100 * DAY;
@@ -469,6 +553,28 @@ mod tests {
         (0..n)
             .map(|_| row(true, 0, "app.a", &["x"], "mic1"))
             .collect()
+    }
+
+    #[test]
+    fn a_rule_added_by_hand_answers_its_suggestion() {
+        let mut s = get_default_settings();
+        assert!(add_suggestion(&mut s, "cube or net", "Kubernetes"));
+        assert!(add_suggestion(&mut s, "castrol", "Kestrel"));
+        assert!(add_dictionary_alias(
+            &mut s,
+            "Cube or net",
+            "Kubernetes",
+            WordOrigin::You
+        ));
+        // A page that still shows it can dismiss it: the rule stays in use.
+        block_swap(&mut s, "cube or net", "Kubernetes");
+        assert!(s.blocked_swaps.is_empty());
+        drop_answered_suggestions(&mut s);
+        let waiting: Vec<_> = s.suggested_swaps.iter().map(|w| w.word.as_str()).collect();
+        assert_eq!(waiting, ["Kestrel"]);
+        block_swap(&mut s, "castrol", "Kestrel");
+        block_swap(&mut s, "Castrol", "Kestrel");
+        assert_eq!(s.blocked_swaps.len(), 1);
     }
 
     #[test]
@@ -609,6 +715,92 @@ mod tests {
         ));
         assert_eq!(s.word_aliases[0].heard.len(), 2);
         assert_eq!(s.word_aliases.len(), 1);
+    }
+
+    #[test]
+    fn taking_a_phrase_over_moves_it_or_changes_nothing() {
+        let entry = |word: &str, heard: &[&str]| WordAlias {
+            word: word.into(),
+            heard: heard.iter().map(|h| h.to_string()).collect(),
+            replace: None,
+            only_with: Vec::new(),
+        };
+        let heard_of = |s: &AppSettings, word: &str| {
+            s.word_aliases
+                .iter()
+                .find(|a| a.word == word)
+                .map(|a| a.heard.clone())
+                .unwrap_or_default()
+        };
+        // Dismissed once, then picked: the pick wins.
+        let mut s = get_default_settings();
+        s.word_aliases = vec![entry("Zibbo", &["castrol", "zip oh"])];
+        s.blocked_swaps.push(BlockedSwap {
+            heard: "castrol".into(),
+            word: "Kestrel".into(),
+        });
+        assert!(accept_suggestion(
+            &mut s,
+            "Castrol",
+            "Kestrel",
+            &["Zibbo".into()]
+        ));
+        assert_eq!(heard_of(&s, "Zibbo"), ["zip oh"]);
+        assert_eq!(heard_of(&s, "Kestrel"), ["Castrol"]);
+        assert!(s.blocked_swaps.is_empty());
+
+        // A hyphen counts as a space, as it does when the phrase is matched.
+        s.word_aliases = vec![entry("Zibbo", &["cast-rol"])];
+        assert!(accept_suggestion(
+            &mut s,
+            "cast rol",
+            "Kestrel",
+            &["Zibbo".into()]
+        ));
+        assert!(heard_of(&s, "Zibbo").is_empty());
+        assert_eq!(heard_of(&s, "Kestrel"), ["cast rol"]);
+
+        // Both entries had it: it stays with the one picked.
+        s.word_aliases = vec![entry("Zibbo", &["castrol"]), entry("Kestrel", &["castrol"])];
+        assert!(accept_suggestion(
+            &mut s,
+            "castrol",
+            "Kestrel",
+            &["Zibbo".into()]
+        ));
+        assert!(heard_of(&s, "Zibbo").is_empty());
+        assert_eq!(heard_of(&s, "Kestrel"), ["castrol"]);
+
+        // The phrase is itself another entry, so it can't move: nobody loses it.
+        s.custom_words = vec!["Castrol".into()];
+        s.word_aliases = vec![entry("Zibbo", &["castrol"])];
+        let before = (s.custom_words.clone(), s.word_aliases.clone());
+        assert!(!accept_suggestion(
+            &mut s,
+            "castrol",
+            "Kestrel",
+            &["Zibbo".into()]
+        ));
+        assert_eq!((s.custom_words.clone(), s.word_aliases.clone()), before);
+
+        // Another entry took the phrase since the choice was shown: nothing
+        // changes, and the choice is still there to make.
+        s.custom_words.clear();
+        s.word_aliases = vec![entry("Zibbo", &["castrol"]), entry("Castro", &["castrol"])];
+        let before = s.word_aliases.clone();
+        assert!(add_suggestion(&mut s, "castrol", "Kestrel"));
+        assert!(!accept_suggestion(
+            &mut s,
+            "castrol",
+            "Kestrel",
+            &["Zibbo".into()]
+        ));
+        assert_eq!(s.word_aliases, before);
+        assert_eq!(s.suggested_swaps.len(), 1);
+        let both = ["Zibbo".into(), "Castro".into()];
+        assert!(accept_suggestion(&mut s, "castrol", "Kestrel", &both));
+        assert!(heard_of(&s, "Zibbo").is_empty() && heard_of(&s, "Castro").is_empty());
+        assert!(s.suggested_swaps.is_empty());
     }
 
     #[test]

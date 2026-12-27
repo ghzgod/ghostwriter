@@ -91,7 +91,14 @@ mod seam {
         usage::contribution(e)
     }
     pub fn undo(text: &str, from: &str, to: &str) -> Option<String> {
-        words::revert(text, from, to)
+        let change = WordChange {
+            from: from.into(),
+            to: to.into(),
+            kind: ChangeKind::Alias,
+            at: None,
+        };
+        let done = words::revert(text, None, &[change], (from, to, None));
+        done.restored.then_some(done.text)
     }
     pub fn changes_json(c: &[WordChange]) -> Option<String> {
         words::encode(c)
@@ -149,6 +156,7 @@ fn sample_rows(conn: &Connection) {
         from: "post grass".into(),
         to: "PostgreSQL".into(),
         kind: ChangeKind::CloseMatch,
+        at: None,
     }];
     seam::insert(conn, &b, None);
 
@@ -441,7 +449,7 @@ fn retention_selection_table() {
     }
     let mut f = entry(now - 400 * day, "file");
     f.source_name = Some("f.mp3".into());
-    seam::insert(&conn, &f, None);
+    let file = seam::insert(&conn, &f, None);
     let mut none_audio = entry(now - 500 * day, "no audio");
     none_audio.file_name = String::new();
     let na = seam::insert(&conn, &none_audio, None);
@@ -474,7 +482,10 @@ fn retention_selection_table() {
         !rec(HistoryRetention::Off).contains(&na),
         "no-audio entry never listed for recordings"
     );
-    assert_eq!(rec(HistoryRetention::Off), ids[..7].to_vec());
+    let mut unstarred = ids[..7].to_vec();
+    unstarred.push(file);
+    assert_eq!(rec(HistoryRetention::Off), unstarred);
+    assert!(!rec(HistoryRetention::Day1).contains(&file));
     assert_eq!(rec(HistoryRetention::Forever), Vec::<i64>::new());
 }
 
@@ -619,6 +630,7 @@ fn word_change_helpers() {
         from: "a b".into(),
         to: "AB".into(),
         kind: ChangeKind::Alias,
+        at: None,
     }];
     assert_eq!(seam::changes_parse(seam::changes_json(&c)), c);
     assert_eq!(seam::changes_json(&[]), None);
@@ -627,9 +639,19 @@ fn word_change_helpers() {
         seam::changes_json(&c).unwrap(),
         r#"[{"from":"a b","to":"AB","kind":"alias"}]"#
     );
+    // No stored position: the one spelled as the rewrite writes it.
     assert_eq!(
         seam::undo("use PostgreSQL and postgresql", "pg", "PostgreSQL"),
         Some("use pg and postgresql".into())
+    );
+    // Two of those: neither is guessed.
+    assert_eq!(
+        seam::undo("use PostgreSQL and PostgreSQL", "pg", "PostgreSQL"),
+        None
+    );
+    assert_eq!(
+        seam::undo("use PostgreSQL today", "pg", "PostgreSQL"),
+        Some("use pg today".into())
     );
     assert_eq!(seam::undo("MyPostgreSQLs", "x", "PostgreSQL"), None);
     assert_eq!(seam::undo("anything", "x", "  "), None);
@@ -651,6 +673,7 @@ fn word_change_helpers() {
                 from: "q".into(),
                 to: " kubernetes".into(),
                 kind: ChangeKind::Alias,
+                at: None,
             }],
         ),
         ("Kubernetesx".to_string(), vec![]),
@@ -821,6 +844,7 @@ fn old_close_matches_get_their_real_reason() {
             from: from.into(),
             to: to.into(),
             kind: stored,
+            at: None,
         };
         assert_eq!(reason(&change, &dictionary), want, "{from}");
     }

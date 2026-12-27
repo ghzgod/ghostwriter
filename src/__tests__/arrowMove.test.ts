@@ -4,11 +4,11 @@ import { arrowMove } from "@/overlay/overlayEdit";
 describe("arrowMove", () => {
   test("left and right move one character", () => {
     expect(arrowMove("left")).toEqual({
-      direction: "backward",
+      direction: "left",
       granularity: "character",
     });
     expect(arrowMove("right")).toEqual({
-      direction: "forward",
+      direction: "right",
       granularity: "character",
     });
   });

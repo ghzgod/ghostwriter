@@ -1,19 +1,22 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { X } from "lucide-react";
-import type { NoticeLevel } from "@/bindings";
+import { CircleCheck, X } from "lucide-react";
 import { NoticeBadgeIcon } from "@/components/icons/NoticeBadgeIcon";
 import { BugReportDialog } from "@/components/bug-report/BugReportDialog";
 import { noticeDetail, noticeDisplay, noticeTitleText } from "@/lib/notices";
 import { useBugReportStore } from "@/stores/bugReportStore";
-import { type LocalNotice, useNoticeStore } from "@/stores/noticeStore";
+import {
+  type LocalLevel,
+  type LocalNotice,
+  useNoticeStore,
+} from "@/stores/noticeStore";
 import { formatDateTime } from "@/utils/dateFormat";
 
 // Longer than a usual toast: a notice can carry a raw error worth reading.
 const TOAST_MS = 8000;
 
 interface NoticeRowProps {
-  level: NoticeLevel;
+  level: LocalLevel;
   title: string;
   explanation?: string;
   detail?: string | null;
@@ -37,7 +40,15 @@ const NoticeRow: React.FC<NoticeRowProps> = ({
 
   return (
     <div className="flex items-start gap-2.5 px-3 py-2.5">
-      <NoticeBadgeIcon className={`mt-[3px] h-3.5 w-3.5 shrink-0 ${color}`} />
+      {level === "done" ? (
+        // Two pixels wider than the badge, and centered where it is.
+        <CircleCheck
+          className="-mx-px mt-0.5 size-4 shrink-0 text-pos"
+          aria-hidden="true"
+        />
+      ) : (
+        <NoticeBadgeIcon className={`mt-[3px] h-3.5 w-3.5 shrink-0 ${color}`} />
+      )}
       <div className="min-w-0 flex-1 select-text break-words">
         <p className="text-sm font-medium text-text">{title}</p>
         {explanation && <p className="mt-0.5">{explanation}</p>}

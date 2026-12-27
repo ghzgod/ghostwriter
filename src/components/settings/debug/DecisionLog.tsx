@@ -94,7 +94,7 @@ export const DecisionLog: React.FC<SettingRowProps> = ({ grouped = false }) => {
       layout="stacked"
     >
       <div className="flex items-center justify-between mb-2 gap-2">
-        <span className="truncate text-xs text-ink-3">
+        <span className="truncate text-xs text-ink-2">
           {t("settings.debug.decisionLog.count", { count: traces.length })}
           {withText.size > 0 &&
             ` · ${t("settings.debug.decisionLog.withText", { count: withText.size })}`}
@@ -122,12 +122,12 @@ export const DecisionLog: React.FC<SettingRowProps> = ({ grouped = false }) => {
       {/* A fixed height, so the list filling in never moves the rows below. */}
       <div className="mb-2 h-60 overflow-y-auto rounded-lg border-[0.5px] border-[var(--field-border)] bg-[var(--field)] shadow-[var(--field-shadow)] text-xs">
         {traces.length === 0 ? (
-          <div className="p-3 text-ink-3 select-none">
+          <div className="p-3 text-ink-2 select-none">
             {t("settings.debug.decisionLog.empty")}
           </div>
         ) : (
           <>
-            <div className="sticky top-0 flex justify-between border-b-[0.5px] border-[var(--field-border)] bg-[var(--field)] px-3 py-1.5 text-ink-3 select-none">
+            <div className="sticky top-0 flex justify-between border-b-[0.5px] border-[var(--field-border)] bg-[var(--field)] px-3 py-1.5 text-ink-2 select-none">
               <span>{t("settings.debug.decisionLog.dictation")}</span>
               <span>{t("settings.debug.decisionLog.textColumn")}</span>
             </div>
@@ -146,13 +146,13 @@ export const DecisionLog: React.FC<SettingRowProps> = ({ grouped = false }) => {
                         <span className="truncate text-ink-2">
                           {trace.model}
                         </span>
-                        <span className="shrink-0 text-ink-3">
+                        <span className="shrink-0 text-ink-2">
                           {t("settings.debug.decisionLog.duration", {
                             ms: trace.total_ms,
                           })}
                         </span>
                       </div>
-                      <div className="truncate font-mono text-ink-3">
+                      <div className="truncate font-mono text-ink-2">
                         {steps.length === 0
                           ? t("settings.debug.decisionLog.noChanges")
                           : `${t("settings.debug.decisionLog.changes", {

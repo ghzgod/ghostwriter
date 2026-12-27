@@ -161,6 +161,10 @@ where
     for chunk in split_into_chunks(raw) {
         let before = cleaned.last().map(|c| before_context(c));
         let out = clean_chunk(chunk, before).await?;
+        // A lost piece would silently drop part of the dictation.
+        if out.trim().is_empty() {
+            return Err("The Proofreading engine sent no text".to_string());
+        }
         cleaned.push(out.trim().to_string());
     }
     Ok(cleaned.join(" "))
@@ -175,10 +179,21 @@ pub async fn complete(
 ) -> Result<String, String> {
     let body = build_request(raw, before);
     let reply = crate::llm_client::post_json(base_url, api_key, "/completion", &body).await?;
+    completion_text(&reply)
+}
+
+/// The text of a `/completion` reply, unless it is empty or was cut off.
+fn completion_text(reply: &serde_json::Value) -> Result<String, String> {
+    let flag = |key| reply.get(key).and_then(|v| v.as_bool()) == Some(true);
+    let at_limit = reply.get("stop_type").and_then(|v| v.as_str()) == Some("limit");
+    if at_limit || flag("stopped_limit") || flag("truncated") {
+        return Err("The Proofreading engine cut the text off".to_string());
+    }
     reply
         .get("content")
         .and_then(|c| c.as_str())
         .map(|c| c.trim().to_string())
+        .filter(|c| !c.is_empty())
         .ok_or_else(|| "The Proofreading engine sent no text".to_string())
 }
 
@@ -274,6 +289,36 @@ mod tests {
         let prompt = build_prompt(&seen[1].0, seen[1].1.as_deref());
         assert!(prompt.starts_with("before: clean0\ntext: "));
         assert!(prompt.ends_with("\nout:"));
+    }
+
+    #[test]
+    fn an_empty_or_cut_off_piece_fails_the_whole_clean() {
+        let text = "Sentence number one is here. ".repeat(400);
+        let calls = std::sync::atomic::AtomicUsize::new(0);
+        let result = tauri::async_runtime::block_on(clean_chunked(&text, |_, _| {
+            let first = calls.fetch_add(1, std::sync::atomic::Ordering::Relaxed) == 0;
+            async move {
+                Ok(if first {
+                    String::new()
+                } else {
+                    "ok".to_string()
+                })
+            }
+        }));
+        assert!(result.is_err());
+
+        assert_eq!(
+            completion_text(&json!({"content": " hi "})),
+            Ok("hi".into())
+        );
+        for bad in [
+            json!({"content": ""}),
+            json!({"content": "hi", "stop_type": "limit"}),
+            json!({"content": "hi", "stopped_limit": true}),
+            json!({"content": "hi", "truncated": true}),
+        ] {
+            assert!(completion_text(&bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

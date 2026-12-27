@@ -58,16 +58,19 @@ use std::sync::Arc;
 pub struct Stopped<S> {
     /// Frames the ring had no room for, counted at the device rate.
     pub dropped_frames: u64,
+    /// Audio the platform lost before it reached the ring, when it said so and
+    /// the recording is that much shorter than the clock.
+    pub gap: Option<std::time::Duration>,
     pub end_reason: EndReason,
     /// The sink lent to `start`.
     pub sink: S,
 }
 
 impl<S> Stopped<S> {
-    /// Ended by `stop` with nothing dropped.
+    /// Ended by `stop` with nothing dropped or missing.
     pub fn is_complete(&self) -> bool {
         let clean_stop = matches!(self.end_reason, EndReason::StopCalled);
-        clean_stop && self.dropped_frames == 0
+        clean_stop && self.dropped_frames == 0 && self.gap.is_none()
     }
 }
 

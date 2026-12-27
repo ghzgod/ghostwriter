@@ -61,3 +61,51 @@ pub struct CliArgs {
     #[arg(long)]
     pub json: bool,
 }
+
+/// Set once `--toggle-transcription` has been taken. A relaunch (update,
+/// restart) repeats the arguments and inherits the environment.
+const TOGGLE_TAKEN_ENV: &str = "GHOSTWRITER_TOGGLE_TAKEN";
+
+impl CliArgs {
+    /// Keeps `--toggle-transcription` only for the launch that was asked for.
+    /// Call before any thread starts: it writes the environment.
+    pub fn take_launch_toggle(&mut self) {
+        let requested = self.toggle_transcription;
+        self.toggle_transcription =
+            launch_toggle(requested, std::env::var_os(TOGGLE_TAKEN_ENV).is_some());
+        if requested {
+            std::env::set_var(TOGGLE_TAKEN_ENV, "1");
+        }
+    }
+
+    /// Whether this launch has nothing to do when no instance is running.
+    pub fn is_cancel_only(&self) -> bool {
+        self.cancel && !self.toggle_transcription
+    }
+}
+
+fn launch_toggle(requested: bool, already_taken: bool) -> bool {
+    requested && !already_taken
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_relaunch_does_not_toggle_again() {
+        assert!(launch_toggle(true, false));
+        assert!(!launch_toggle(true, true));
+        assert!(!launch_toggle(false, false));
+    }
+
+    #[test]
+    fn cancel_alone_has_nothing_to_open_the_app_for() {
+        let cancel = CliArgs {
+            cancel: true,
+            ..Default::default()
+        };
+        assert!(cancel.is_cancel_only());
+        assert!(!CliArgs::default().is_cancel_only());
+    }
+}

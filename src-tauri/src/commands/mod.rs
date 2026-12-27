@@ -8,7 +8,7 @@ pub mod transcription;
 pub mod updated_at;
 
 use crate::settings::{
-    get_settings, update_checks_forced_disabled, write_settings, AppSettings, LogLevel,
+    get_settings, update_checks_forced_disabled, update_settings, AppSettings, LogLevel,
 };
 use crate::utils::cancel_current_operation;
 use tauri::{AppHandle, Manager};
@@ -46,8 +46,17 @@ pub fn get_app_dir_path(app: AppHandle) -> Result<String, String> {
 
 #[tauri::command]
 #[specta::specta]
-pub fn get_app_settings(app: AppHandle) -> Result<AppSettings, String> {
-    Ok(get_settings(&app))
+pub fn get_app_settings(
+    app: AppHandle,
+    window: tauri::WebviewWindow,
+) -> Result<AppSettings, String> {
+    let mut settings = get_settings(&app);
+    // Only the main window has fields that show a saved key or token.
+    if window.label() != "main" {
+        settings.blank_secrets();
+    }
+    crate::shortcut::show_engine_defaults(&mut settings);
+    Ok(settings)
 }
 
 #[tauri::command]
@@ -76,9 +85,7 @@ pub fn set_log_level(app: AppHandle, level: LogLevel) -> Result<(), String> {
         std::sync::atomic::Ordering::Relaxed,
     );
 
-    let mut settings = get_settings(&app);
-    settings.log_level = level;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.log_level = level);
 
     Ok(())
 }
@@ -164,8 +171,8 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
         return Ok(());
     }
 
-    // Initialize shortcuts
-    crate::shortcut::init_shortcuts(&app);
+    // On a failure nothing is marked, so the next call tries again.
+    crate::shortcut::init_shortcuts(&app)?;
 
     // Mark as initialized before reconciling the macOS Secure Input fallback.
     app.manage(ShortcutsInitialized);
@@ -180,8 +187,6 @@ pub fn initialize_shortcuts(app: AppHandle) -> Result<(), String> {
 #[specta::specta]
 #[tauri::command]
 pub fn complete_onboarding(app: AppHandle) -> Result<(), String> {
-    let mut settings = crate::settings::get_settings(&app);
-    settings.onboarding_completed = true;
-    crate::settings::write_settings(&app, settings);
+    crate::settings::update_settings(&app, |settings| settings.onboarding_completed = true);
     Ok(())
 }

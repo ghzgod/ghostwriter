@@ -411,7 +411,7 @@
       "powerSaving": {
         "heading": "Ström",
         "title": "Strömsparande",
-        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström, utan att göra inklistringen långsammare. På batteri uppdateras liveförhandsvisningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, stoppas liveförhandsvisningen, Korrektur värms inte upp i förväg och dikteringar under 15 ord hoppar över Korrektur. Sparar alltid ström, även när den är ansluten.",
+        "description": "Gör mindre bakgrundsarbete så att dikteringen drar mindre ström. På batteri uppdateras liveförhandsvisningen mer sällan och mikrofonen hålls inte öppen mellan dikteringar. Vid 20 % laddning eller lägre, eller när {{saver}} är på, uppdateras liveförhandsvisningen ännu mer sällan, korrekturen värms inte upp i förväg och dikteringar under 15 ord hoppar över korrekturen. Sparar alltid ström, även när den är ansluten.",
         "options": {
           "auto": "Automatiskt",
           "always": "Alltid",
@@ -615,7 +615,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Hur Ghost Bar ser ut under diktering: Ingen döljer den, Minimal visar ett kompakt fält, Live visar transkriberingen i realtid (endast modeller med streaming, markerade med märket Streaming i modellväljaren). På Linux rekommenderas Ingen.",
+          "description": "Hur Ghost Bar ser ut under diktering: Ingen döljer den, Minimal visar ett kompakt fält, Live visar transkriberingen i realtid (kräver en modell med streaming, eller valfri modell med Dela långa inspelningar aktiverat). På Linux rekommenderas Ingen.",
           "options": {
             "none": "Ingen",
             "minimal": "Minimal",
@@ -723,7 +723,7 @@
       },
       "fillerWordRemoval": {
         "title": "Ta bort utfyllnadsord",
-        "description": "Tar bort öh, eh och upprepade ord, även när Korrektur är av"
+        "description": "Tar bort öh, eh och upprepade ord, även när korrektur är av"
       },
       "restartRemoval": {
         "title": "Ta bort omstarter",
@@ -809,7 +809,7 @@
     "cleanup": {
       "engineTitle": "Motor",
       "enable": {
-        "label": "Använd Korrektur",
+        "label": "Använd korrektur",
         "description": "Tar bort utfyllnadsord, tillämpar rättelser som ”fredag, nej, måndag” och rättar skiljetecken och siffror"
       },
       "runsOn": {
@@ -828,8 +828,8 @@
       },
       "test": {
         "title": "Verifiering",
-        "label": "Testa Korrektur",
-        "description": "Kör Korrektur på texten nedan med de här inställningarna",
+        "label": "Testa korrektur",
+        "description": "Kör korrekturen på texten nedan med de här inställningarna",
         "run": "Testa",
         "running": "Testar",
         "passed": "Godkänt",
@@ -840,16 +840,16 @@
         "reset": "Återställ",
         "sample": "öh så mötet är är på fredag nej vänta måndag klockan tre",
         "reason": {
-          "noModel": "Ingen Korrektur-modell är nedladdad",
+          "noModel": "Ingen korrekturmodell är nedladdad",
           "downloading": "Modellen laddas fortfarande ned, {{percent}} % klart",
-          "engineFailed": "Korrektur-motorn startade inte",
+          "engineFailed": "Korrekturmotorn startade inte",
           "noText": "Modellen skickade tillbaka ingen text",
-          "timedOut": "Korrektur fick slut på tid",
+          "timedOut": "Korrekturen fick slut på tid",
           "requestFailed": "Servern returnerade ett fel"
         }
       },
       "models": {
-        "title": "Korrektur-modeller",
+        "title": "Korrekturmodeller",
         "note": "Noggrannhet jämför varje modells resultat med en noggrann handredigering, och hastighet är hur snabbt den redigerar ett typiskt diktat. Poängen är av 10. Grönt är 8 eller mer, orange 4 till 7,9, rött under 4.",
         "downloadFailed": "Nedladdningen avbröts. Kontrollera anslutningen och försök igen.",
         "partial": "{{size}}, {{percent}} % nedladdat",
@@ -860,14 +860,14 @@
         "title": "Tjänst",
         "provider": "Tjänst",
         "providerDescription": "Onlinetjänsten som korrekturläser varje diktering",
-        "sent": "Varje diktering skickas till {{name}} för Korrektur.",
-        "sentCustom": "Varje diktering skickas till adressen ovan för Korrektur.",
+        "sent": "Varje diktering skickas till {{name}} för korrektur.",
+        "sentCustom": "Varje diktering skickas till adressen ovan för korrektur.",
         "keyPlaceholder": "API-nyckel"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Valfritt",
-        "sent": "Varje diktering skickas till den här servern för Korrektur.",
+        "sent": "Varje diktering skickas till den här servern för korrektur.",
         "fallback": "Om den slutar svara tar en nedladdad inbyggd modell över tills den är tillbaka. Ghostwriter kontrollerar den varje minut."
       },
       "address": "Adress",
@@ -916,8 +916,8 @@
         "type_nothing": "Skriv ingenting"
       },
       "download": {
-        "title": "Ladda ned en Korrektur-modell?",
-        "body": "Korrektur körs på den här datorn och behöver en modell. {{name}} är {{size}}."
+        "title": "Ladda ned en korrekturmodell?",
+        "body": "Korrekturen körs på den här datorn och behöver en modell. {{name}} är {{size}}."
       }
     },
     "history": {
@@ -933,6 +933,7 @@
       "unsave": "Stjärnmarkerad, så den behålls tills den tas bort. Klicka för att ta bort stjärnan.",
       "delete": "Ta bort post",
       "deleteError": "Misslyckades med att ta bort post. Försök igen.",
+      "starError": "Stjärnan ändrades inte.",
       "retranscribe": "Transkribera igen",
       "cancelTranscription": "Avbryt transkribering",
       "transcribing": "Transkriberar…",
@@ -940,15 +941,20 @@
       "transcriptionFailedNoAudio": "Transkriberingen misslyckades och ingen inspelning sparades.",
       "noAudioDetected": "Inget ljud upptäcktes",
       "nothingHeard": "Inget igenkännbart hördes",
+      "textDeleted": "All text togs bort innan den skrevs",
       "mediaFiles": "Ljud och video",
       "fileUnsupported": "Kunde inte läsa ljud från {{name}}.",
       "fileNotAdded": "{{name}} kunde inte läggas till.",
+      "fileTooLong": "{{name}} är längre än 8 timmar.",
       "transcribeFailed": "Transkriberingen misslyckades. Försök igen.",
+      "updateRestarting": "Appen startar om för en uppdatering",
       "waiting": "Väntar på transkribering",
       "transcribingPercent": "Transkriberar, {{percent}} %",
       "readingFile": "Läser fil…",
       "showMore": "Visa mer",
       "showLess": "Visa mindre",
+      "showOriginal": "Visa original",
+      "showFinal": "Visa slutlig text",
       "dropTitle": "Släpp för att transkribera",
       "dropDescription": "Den visas sedan i Transkribera filer.",
       "play": "Spela upp",
@@ -963,16 +969,16 @@
         "selectionChanged": "Objekten som ska tas bort har ändrats. Granska historiken innan du bekräftar.",
         "entriesTitle_one": "Ta bort {{count}} diktering?",
         "entriesTitle_other": "Ta bort {{count}} dikteringar?",
-        "entriesBody": "Text och ljud raderas för gott. Stjärnmärkta dikteringar och transkriberade filer behålls.",
+        "entriesBody": "Text och ljud raderas för gott. Stjärnmärkta dikteringar och transkript av filer behålls.",
         "entriesConfirm_one": "Ta bort {{count}} diktering",
         "entriesConfirm_other": "Ta bort {{count}} dikteringar",
         "recordingsTitle_one": "Ta bort {{count}} inspelning?",
         "recordingsTitle_other": "Ta bort {{count}} inspelningar?",
-        "recordingsBody": "Ljudet raderas för gott. Transkript finns kvar i Historik och stjärnmärkta inspelningar behålls.",
+        "recordingsBody": "Ljudet raderas för gott. Transkript finns kvar och stjärnmärkta inspelningar behålls.",
         "recordingsConfirm_one": "Ta bort {{count}} inspelning",
         "recordingsConfirm_other": "Ta bort {{count}} inspelningar",
-        "recordingsToo_one": "Även ljudet för ytterligare {{count}} diktering raderas. Texten finns kvar.",
-        "recordingsToo_other": "Även ljudet för ytterligare {{count}} dikteringar raderas. Texten finns kvar.",
+        "recordingsToo_one": "Även ytterligare {{count}} inspelning raderas. Texten finns kvar.",
+        "recordingsToo_other": "Även ytterligare {{count}} inspelningar raderas. Texten finns kvar.",
         "failed": "Inställningen ändrades inte"
       },
       "deleteConfirm": {
@@ -998,6 +1004,8 @@
       "footnote": "Transkript behålls tills de tas bort.",
       "copyKept": "En krypterad kopia av ljudet behålls, så att en fil kan transkriberas igen.",
       "copyNotKept": "Behåll inspelningar är av, så ingen ljudkopia behålls. Välj originalet för att transkribera en fil igen.",
+      "star": "Stjärnmarkering behåller ljudet när Behåll inspelningar är av",
+      "noAudioCopy": "Ingen ljudkopia att behålla",
       "deleteTitle": "Ta bort det här transkriptet?",
       "deleteBody": "Transkriptet av ”{{name}}” och eventuell ljudkopia i Ghostwriter raderas för gott. Originalfilen påverkas inte.",
       "loadFailed": "Filerna kunde inte läsas in.",
@@ -1237,8 +1245,10 @@
         "checking": "Söker…",
         "noUpdates": "Inga uppdateringar",
         "auto": "Uppdateringar söks automatiskt",
+        "off": "Sökning efter uppdateringar är avstängd",
         "manual": "Automatisk sökning är avstängd",
         "install": "Uppdatera och starta om",
+        "restart": "Starta om",
         "lastChecked": "Senast kontrollerad {{when}}"
       }
     },
@@ -1375,6 +1385,7 @@
       "clashHint": "Ghostwriter har lärt sig ett ord för en fras som en annan post redan fångar. Välj vilket som ska behållas.",
       "clashChoice": "{{current}} eller {{word}}?",
       "keepWord": "Behåll {{word}}",
+      "keepWords": "Behåll",
       "useWord": "Använd {{word}}",
       "recent": "Senaste rättningar",
       "thisWeek": "Den här veckan",
@@ -1390,6 +1401,8 @@
       "undo": "Ångra",
       "undoTitle": "Återställ de ursprungliga orden och stoppa den här ersättningen",
       "recentNote": "Ångra återställer de ursprungliga orden och hindrar ersättningen från att ske igen.",
+      "undoError": "Ersättningen är stoppad. Dess ord ligger kvar i Historik som de är.",
+      "undoFailed": "Ersättningen kunde inte ångras.",
       "numbers": {
         "title": "Siffror",
         "enabled": "Skriv tal som siffror",
@@ -1491,6 +1504,8 @@
         "sayHint": "Säg “comma”, “period”, “question mark” eller “new line”, eller sätt “quote” och “unquote” runt ord, så skrivs tecknet. Efter ett ord som “a” eller “the” förblir det ett ord, så “add a comma” lämnas orört.",
         "quote": "Citera vad folk säger",
         "quoteHint": "Sätter citattecken runt upprepat tal, som: and say, “Hey, can I have some money?”",
+        "saySymbols": "Säg symboler",
+        "saySymbolsHint": "Säg ”slash”, ”dash”, ”underscore”, ”at sign” eller ”hashtag” så skrivs symbolen: ”function slash API” blir ”function/API”. Där namnet är ett vanligt ord, som i ”slash the budget”, förblir det ett ord.",
         "remove": "Ta bort",
         "lineBreak": "Radbrytning",
         "spacingBefore": "Fäster vid ordet före",
@@ -1505,6 +1520,7 @@
         "spacingLabel": "Avstånd",
         "edit": "Redigera…",
         "editTitle": "Redigera talade skiljetecken",
+        "editSymbolTitle": "Redigera talad symbol",
         "save": "Spara",
         "restore": "Återställ {{said}}",
         "note": "De inbyggda tecknen är engelska. Dina egna fungerar på alla språk."
@@ -1553,6 +1569,7 @@
       "setPriority": "Ange prioritet",
       "conflictReplaced": "Krockar med ”{{other}}”, som redan ersätter detta",
       "conflictIsWord": "Står i konflikt med “{{other}}”, som redan är ett ord i Ordlistan",
+      "conflictExists": "”{{other}}” har redan en post",
       "conflictSame": "Krockar med ”{{other}}”, samma ord bortsett från mellanslag eller bindestreck",
       "conflictLoop": "”{{a}}” hörs som ”{{x}}” och ”{{b}}” hörs som ”{{y}}”",
       "mergeInto": "Slå ihop med ”{{name}}”",
@@ -1605,8 +1622,10 @@
     "downloading": "Laddar ner… {{progress}}%",
     "installing": "Installerar…",
     "updateFailed": "Uppdateringen misslyckades",
+    "restartFailed": "Omstarten misslyckades",
     "preparing": "Förbereder…",
     "checkForUpdates": "Sök efter uppdateringar",
+    "waitingToInstall": "Installeras när transkriberingen är klar",
     "portableUpdateTitle": "Manuell uppdatering krävs",
     "portableUpdateMessage": "Portabla installationer kan inte uppdateras automatiskt. Installationsprogrammet för det här systemet laddas ned nedan, körs och installeras i samma mapp. Mappen Data/ (inställningar, modeller, inspelningar) behålls.",
     "portableUpdateButton": "Ladda ner installeraren",
@@ -1642,7 +1661,7 @@
   },
   "errors": {
     "loadDirectory": "Fel vid laddning av mapp: {{error}}",
-    "settingNotSaved": "Inställningen sparades inte.",
+    "settingNotSaved": "Inställning ej sparad",
     "micPermissionDeniedTitle": "Mikrofonåtkomst nekad",
     "micPermissionDenied": {
       "generic": "Åtkomst till mikrofonen nekades av operativsystemet. Mikrofonbehörighet beviljas i systeminställningarna.",
@@ -1654,6 +1673,8 @@
     "noInputDevice": "Ingen ljudenhet hittades. Anslut en mikrofon eller ett headset och försök igen.",
     "microphoneSilentTitle": "Mikrofonen är tyst",
     "microphoneSilent": "Mikrofonen skickade bara tystnad. Kontrollera att den inte är avstängd, eller välj en annan mikrofon i Inställningar.",
+    "recordingCutShortTitle": "Inspelningen avbröts",
+    "recordingCutShort": "En del av ljudet spelades inte in, så ord kan saknas i texten. Sändtangenten trycktes inte ned.",
     "recordingFailedTitle": "Inspelningen kunde inte starta",
     "modelLoadFailed": "Ghostwriter kunde inte läsa in den här modellen. Försök igen eller välj en annan.",
     "modelLoadFailedTitle": "Misslyckades med att ladda modell",
@@ -1665,28 +1686,47 @@
     "pasteBlockedElevatedTitle": "Kan inte klistra in i admin-appar",
     "pasteBlockedElevated": "Det aktiva programmet körs som administratör, så Ghostwriter kan inte klistra in i det. Dikteringen kan kopieras från Historik.",
     "pasteBlockedElevatedNotSaved": "Det aktiva programmet körs som administratör och tar därför inte emot inklistrad text.",
+    "earlierPasteUnconfirmedTitle": "Tidigare inklistring obekräftad",
+    "earlierPasteUnconfirmed": "En app bekräftade inte den näst senaste inklistringen, så sändtangenten trycktes inte ned för den. Texten bör kontrolleras innan den klistras in igen.",
+    "settingsNotLoadedTitle": "Inställningar ej inlästa",
+    "settingsNotLoaded": "Inställningarna kunde inte läsas helt, så standardvärden används för dem som saknas. Historik behåller det som finns och sparar inget nytt förrän en gräns har valts där.",
+    "recordingLimitLost": "Gränsen för inspelningar kunde inte läsas. Befintliga inspelningar finns kvar, och nya behålls inte förrän en gräns har valts i Historik.",
+    "settingsNotKept": "Inställningsfilen kunde inte öppnas, så standardvärden används. Ändringar gäller bara tills appen stängs, och Historik sparar inget nytt.",
+    "settingsNotSavedTitle": "Inställningar inte sparade",
+    "settingsNotSaved": "De senaste ändringarna av inställningarna kunde inte skrivas till disken. De går förlorade om Ghostwriter stängs innan de har kunnat sparas.",
+    "historyNotSavedTitle": "Inte sparat i Historik",
+    "historyNotSaved": "Den senaste dikteringen eller inspelningen av den kunde inte sparas i Historik. Kontrollera det lediga utrymmet på disken.",
     "pasteUnconfirmedTitle": "Inklistring ej bekräftad",
-    "pasteUnconfirmed": "Kontrollera textfältet innan du klistrar in igen. Skicka-tangenten trycktes inte ned.",
+    "pasteUnconfirmed": "Kontrollera textfältet innan du klistrar in igen. En app bekräftade inte en inklistring, så skicka-tangenten trycktes inte ned för den.",
     "textNotSentTitle": "Texten skickades inte",
     "textNotSent": "Texten skrevs in, men sändtangenten trycktes inte ned.",
+    "earlierTextNotSentTitle": "Tidigare text skickades inte",
+    "earlierTextNotSent": "Sändtangenten trycktes inte ned för den näst senaste inklistringen.",
     "clipboardCopyFailedTitle": "Kopieringen misslyckades",
     "clipboardCopyFailed": "Texten kunde inte kopieras till urklipp. Text som redan har skrivits in behöver inte klistras in igen.",
+    "clipboardNotRestoredTitle": "Urklipp återställdes inte",
+    "clipboardNotRestored": "Det som hade kopierats före dikteringen kunde inte läggas tillbaka.",
     "lastDictationUnavailableTitle": "Senaste diktering saknas",
     "lastDictationUnavailable": "Inget klistrades in eller kopierades. Den senaste dikteringen har ingen sparad text, eller så är Behåll diktering av.",
     "lastDictationPendingTitle": "Dikteringen sparas ännu",
     "lastDictationPending": "Inget klistrades in eller kopierades. Den senaste dikteringen har inte sparats klart.",
     "textDiscardedTitle": "Texten behölls inte",
+    "recordingNotRemovedTitle": "Inspelningen togs inte bort",
+    "recordingNotEncryptedTitle": "Inspelningen är inte krypterad",
+    "recordingNotEncrypted": "En importerad inspelning från en tidigare version kunde inte krypteras och är fortfarande en vanlig fil. Ghostwriter försöker igen vid nästa start.",
     "textDiscarded": "Texten varken skrevs in, kopierades eller sparades i Historik.",
-    "postProcessFailedTitle": "Inklistrat utan Korrektur",
-    "postProcessFailed": "Korrektur blev inte klar i tid eller misslyckades, så utskriften klistrades in som den lät.",
-    "filePostProcessFailedTitle": "Transkriberat utan Korrektur",
-    "filePostProcessFailed": "Korrektur blev inte klar i tid eller misslyckades, så utskriften sparades som den lät.",
+    "postProcessFailedTitle": "Diktat utan korrektur",
+    "postProcessFailed": "Korrekturen blev inte klar i tid eller misslyckades, så dikteringen lämnades som den lät.",
+    "filePostProcessFailedTitle": "Transkriberat utan korrektur",
+    "filePostProcessFailed": "Korrekturen blev inte klar i tid eller misslyckades, så utskriften sparades som den lät.",
     "cleanupFailedNothingTypedTitle": "Korrektur misslyckades, ingen text",
-    "cleanupEngineFailedTitle": "Korrektur-motorn misslyckades",
+    "cleanupEngineFailedTitle": "Korrekturmotorn misslyckades",
     "cleanupSkippedDownloadingTitle": "Korrektur hoppades över, laddar",
     "micTooQuietTitle": "Mikrofonen är för svag",
     "micClippingTitle": "Mikrofonen förvränger",
-    "fileTranscriptionFailedTitle": "Transkriptionen av filen misslyckades",
+    "microphoneNotSwitchedTitle": "Mikrofonen byttes inte",
+    "microphoneNotSwitched": "Den valda mikrofonen gick inte att öppna, så den tidigare används igen.",
+    "fileTranscriptionFailedTitle": "Filen transkriberades inte",
     "fileAudioNotKept": "Ingen ljudkopia av den här filen behölls. Välj originalfilen igen.",
     "transcriptionFailedTitle": "Transkriptionen misslyckades",
     "cleanupSkippedPercent": "Korrektur hoppades över, {{percent}} %"
@@ -1779,7 +1819,7 @@
   "hfLink": {
     "title": {
       "speech": "Lägg till talmodell från Hugging Face",
-      "cleanup": "Lägg till Korrektur-modell från Hugging Face"
+      "cleanup": "Lägg till korrekturmodell från Hugging Face"
     },
     "description": "Klistra in en länk till en modell på Hugging Face. Ghostwriter kontrollerar den innan något laddas ned.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1833,6 +1873,7 @@
       "unsupported": "Ghostwriter kan inte köra den här filen.",
       "too_big_for_memory": "Modellen är för stor för den här datorns minne.",
       "not_enough_disk": "Det finns inte tillräckligt med ledigt diskutrymme.",
+      "other_version_added": "En annan version av den här filen är redan tillagd. Ta bort den först och lägg sedan till den här.",
       "save_failed": "Kunde inte spara modellen. Försök igen."
     },
     "noScores": "Ej betygsatt: tillagd via länk"

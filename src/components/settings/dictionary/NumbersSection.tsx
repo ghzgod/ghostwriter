@@ -20,6 +20,7 @@ import { SettingContainer } from "../../ui/SettingContainer";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { Switch } from "../../ui/Switch";
 import { noteClass } from "./sectionStyles";
+import { useCloseWhenSaved } from "./useCloseWhenSaved";
 
 const DEFAULT_NUMBER_FORMAT: NumberFormat = {
   enabled: true,
@@ -92,7 +93,7 @@ const save = (change: Partial<NumberFormat>) =>
 const AddRuleDialog: React.FC<{
   open: boolean;
   existing: NumberRule[];
-  onAdd: (rule: NumberRule) => void;
+  onAdd: (rule: NumberRule) => Promise<boolean>;
   onClose: () => void;
 }> = ({ open, existing, onAdd, onClose }) => {
   const { t } = useTranslation();
@@ -109,10 +110,12 @@ const AddRuleDialog: React.FC<{
     setTyped("");
     onClose();
   };
+  const closeWhenSaved = useCloseWhenSaved([said, typed], close);
   const add = () => {
     if (!canAdd) return;
-    onAdd({ said: said.trim(), typed: typed.trim() });
-    close();
+    void closeWhenSaved(() =>
+      onAdd({ said: said.trim(), typed: typed.trim() }),
+    );
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "Enter" || isComposingKeyEvent(e.nativeEvent)) return;
@@ -173,7 +176,7 @@ const AddRuleDialog: React.FC<{
 const AddPhraseDialog: React.FC<{
   open: boolean;
   existing: string[];
-  onAdd: (phrase: string) => void;
+  onAdd: (phrase: string) => Promise<boolean>;
   onClose: () => void;
 }> = ({ open, existing, onAdd, onClose }) => {
   const { t } = useTranslation();
@@ -187,10 +190,10 @@ const AddPhraseDialog: React.FC<{
     setPhrase("");
     onClose();
   };
+  const closeWhenSaved = useCloseWhenSaved(phrase, close);
   const add = () => {
     if (!canAdd) return;
-    onAdd(phrase.trim().replace(/\s+/g, " "));
-    close();
+    void closeWhenSaved(() => onAdd(phrase.trim().replace(/\s+/g, " ")));
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "Enter" || isComposingKeyEvent(e.nativeEvent)) return;
@@ -457,12 +460,16 @@ export const NumbersSection: React.FC = () => {
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="truncate text-text2">{rule.said}</span>
+                    <span dir="auto" className="truncate text-text2">
+                      {rule.said}
+                    </span>
                     <ArrowRight
-                      className="size-4 shrink-0 text-muted"
+                      className="size-4 shrink-0 text-muted rtl:rotate-180"
                       aria-hidden="true"
                     />
-                    <span className="truncate">{rule.typed}</span>
+                    <span dir="auto" className="truncate">
+                      {rule.typed}
+                    </span>
                   </div>
                 </div>
                 <Button
@@ -498,7 +505,9 @@ export const NumbersSection: React.FC = () => {
                 data-row-size="1"
                 className="row-1 flex items-center gap-2 px-4"
               >
-                <span className="min-w-0 flex-1 truncate">{phrase}</span>
+                <span dir="auto" className="min-w-0 flex-1 truncate">
+                  {phrase}
+                </span>
                 <Button
                   variant="secondary"
                   className="min-w-16"
@@ -533,14 +542,14 @@ export const NumbersSection: React.FC = () => {
       <AddRuleDialog
         open={addingRule}
         existing={format.rules}
-        onAdd={(rule) => void save({ rules: [...currentFormat().rules, rule] })}
+        onAdd={(rule) => save({ rules: [...currentFormat().rules, rule] })}
         onClose={() => setAddingRule(false)}
       />
       <AddPhraseDialog
         open={addingPhrase}
         existing={phrases}
         onAdd={(phrase) =>
-          void save({
+          save({
             keep_as_words: [...currentFormat().keep_as_words, phrase],
           })
         }

@@ -58,10 +58,10 @@ tauri_panel! {
 // the card does not touch.
 //
 // Compact overlay (Minimal / transcribing / processing): the 40h pill animates
-// width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center, so
-// the window must fit the widest state plus a little slack. The longest notice
-// titles need nearly all of it.
-const OVERLAY_WIDTH: f64 = 266.0;
+// width from 172 (--ov-rest-w) to 216 (--ov-work-w) and expands from center. The
+// widest state is a notice: a title of up to 215, 80 around it
+// (NOTICE_PILL_CHROME) and the shadow room.
+const OVERLAY_WIDTH: f64 = 320.0;
 const OVERLAY_HEIGHT: f64 = 52.0;
 
 // Fits a 392 panel with three 18px text lines (57 with their offset) over the
@@ -756,7 +756,7 @@ pub fn create_recording_overlay(app_handle: &AppHandle) {
                     watch_overlay_moves(&window);
                 }
                 panel.hide();
-                log_system_events();
+                watch_system_events(app_handle);
             }
             Err(e) => {
                 log::error!("Failed to create recording overlay panel: {}", e);
@@ -787,10 +787,11 @@ fn prevent_activation(window: &tauri::webview::WebviewWindow) {
 
 /// Logs the system events suspected of shutting the panel out of full-screen
 /// Spaces (sleep, wake, a display change, a Space change), so the log shows
-/// what came before the first "covered" line. Registered once, for the life
-/// of the app.
+/// what came before the first "covered" line. After a Space change a visible
+/// panel also joins any Space made since it was shown. Registered once, for
+/// the life of the app.
 #[cfg(target_os = "macos")]
-fn log_system_events() {
+fn watch_system_events(app_handle: &AppHandle) {
     use block2::RcBlock;
     use objc2_app_kit::{
         NSApplicationDidChangeScreenParametersNotification, NSWorkspace,
@@ -837,15 +838,24 @@ fn log_system_events() {
         ]
     };
     for (center, name, what, info) in events {
+        let handle = app_handle.clone();
         let block = RcBlock::new(move |_: NonNull<NSNotification>| {
             if info {
                 log::info!("system: {what}");
-            } else {
-                log::debug!("system: {what}");
+                return;
+            }
+            log::debug!("system: {what}");
+            if let Some(window) = handle.get_webview_window("recording_overlay") {
+                with_ns_window(&window, |ns_window| {
+                    if ns_window.isVisible() {
+                        join_every_space(ns_window);
+                    }
+                });
             }
         });
-        // SAFETY: the block only logs, and with no queue it runs on the thread
-        // that posts, which AppKit's own notifications do on the main thread.
+        // SAFETY: with no queue the block runs on the thread that posts, which
+        // AppKit's own notifications do on the main thread, so it may use the
+        // panel.
         let token = unsafe {
             center.addObserverForName_object_queue_usingBlock(Some(name), None, None, &block)
         };
@@ -869,6 +879,54 @@ fn send_prevents_activation(ns_window: &objc2_app_kit::NSWindow) -> bool {
             let _: () = msg_send![ns_window, _setPreventsActivation: true];
         }
         responds
+    }
+}
+
+/// What the overlay was sent since it was last hidden, for an overlay page that
+/// starts listening after a dictation has begun (the app opened by the command
+/// that starts one).
+static SENT: std::sync::Mutex<Vec<(&'static str, serde_json::Value)>> =
+    std::sync::Mutex::new(Vec::new());
+
+fn sent() -> std::sync::MutexGuard<'static, Vec<(&'static str, serde_json::Value)>> {
+    SENT.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Keeps an event sent to the overlay for [`overlay_ready`]. A new show starts
+/// over; the notice sent just ahead of it stays.
+pub(crate) fn remember_sent(event: &'static str, payload: impl serde::Serialize) {
+    let Ok(payload) = serde_json::to_value(payload) else {
+        return;
+    };
+    let mut sent = sent();
+    match event {
+        "overlay-notice" => sent.clear(),
+        "show-overlay" => sent.retain(|(name, _)| *name == "overlay-notice"),
+        // A show that did not happen has nothing to follow it.
+        _ if sent.is_empty() => return,
+        // Live words and phases replace the ones before them.
+        _ => sent.retain(|(name, _)| *name != event),
+    }
+    sent.push((event, payload));
+}
+
+/// The overlay page listens now: it gets what it missed.
+#[tauri::command]
+#[specta::specta]
+pub fn overlay_ready(app: AppHandle) {
+    let handle = app.clone();
+    // On the main thread, where shows are sent from, so the order holds.
+    let _ = app.run_on_main_thread(move || {
+        replay(|event, payload| {
+            let _ = handle.emit_to("recording_overlay", event, payload.clone());
+        })
+    });
+}
+
+/// Hands over everything kept, oldest first.
+fn replay(mut emit: impl FnMut(&str, &serde_json::Value)) {
+    for (event, payload) in sent().iter() {
+        emit(event, payload);
     }
 }
 
@@ -958,6 +1016,7 @@ fn show_overlay_state_on_main(app_handle: &AppHandle, state: &str) {
             }
         }
 
+        remember_sent("show-overlay", state);
         let _ = overlay_window.emit("show-overlay", state);
 
         #[cfg(target_os = "macos")]
@@ -987,12 +1046,31 @@ fn place_overlay(
     }
 }
 
+/// Orders the panel in, on every Space: a swipe to a full-screen app keeps it
+/// in view.
+#[cfg(target_os = "macos")]
+fn order_front_everywhere(ns_window: &objc2_app_kit::NSWindow) {
+    ns_window.orderFrontRegardless();
+    join_every_space(ns_window);
+}
+
+#[cfg(target_os = "macos")]
+fn join_every_space(ns_window: &objc2_app_kit::NSWindow) {
+    let added = crate::macos_spaces::join_every_space(ns_window);
+    if added > 0 {
+        log::info!(
+            "overlay: added to {added} missing Space(s): on_active_space={}",
+            ns_window.isOnActiveSpace()
+        );
+    }
+}
+
 /// Puts the overlay on screen without making it the key window. tao's `show()`
 /// calls `makeKeyAndOrderFront`, which would pull the keyboard away from the
 /// app the user is dictating into now that the panel can become key.
 fn show_without_key(overlay_window: &tauri::webview::WebviewWindow) {
     #[cfg(target_os = "macos")]
-    if with_ns_window(overlay_window, |ns_window| ns_window.orderFrontRegardless()).is_none() {
+    if with_ns_window(overlay_window, order_front_everywhere).is_none() {
         log::error!("Failed to reach the overlay panel");
         let _ = overlay_window.show();
     }
@@ -1061,7 +1139,7 @@ fn resign_key_on_main(app_handle: &AppHandle) -> bool {
         let was_visible = ns_window.isVisible();
         ns_window.orderOut(None);
         if was_visible {
-            ns_window.orderFrontRegardless();
+            order_front_everywhere(ns_window);
         }
         log::info!("overlay: panel resigned key, keyboard returned to the frontmost app");
         true
@@ -1120,15 +1198,37 @@ pub struct MergedEdit {
     pub quote_removes: Vec<crate::overlay_edit::QuoteRemove>,
 }
 
+type Lessons = (
+    Vec<crate::overlay_edit::WordSwap>,
+    Vec<crate::overlay_edit::QuoteAdd>,
+    Vec<crate::overlay_edit::QuoteRemove>,
+);
+
+/// What the learner gets from an edit; nothing is worked out with learning off.
+fn learned_from(base: &str, edited: &str, learn: bool) -> Lessons {
+    if !learn {
+        return Lessons::default();
+    }
+    (
+        crate::overlay_edit::word_swaps(base, edited),
+        crate::overlay_edit::added_quotes(base, edited),
+        crate::overlay_edit::removed_quotes(base, edited),
+    )
+}
+
 /// Applies the session's stored edit, if any, to the final decode: the edited
 /// text plus the speech after it, and the word fixes the user typed (see
 /// `overlay_edit::word_swaps`; from the pill text alone, never the final
 /// text). `None` when the user made no edit.
 ///
-/// The preview keeps numbers as spoken words while the final text may write
-/// digits, so `base` gets the same number formatting before it is aligned;
-/// otherwise "one two" against "12 and more" loses a word of the new speech.
-pub fn merge_session_edit(app: &AppHandle, session: u64, final_text: &str) -> Option<MergedEdit> {
+/// `heard` is the decode before the text rules, which is what the preview is
+/// lined up with.
+pub fn merge_session_edit(
+    app: &AppHandle,
+    session: u64,
+    final_text: &str,
+    heard: Option<&crate::managers::transcription::HeardText>,
+) -> Option<MergedEdit> {
     let edit = edit_slot().take().filter(|edit| edit.session == session)?;
     // A caret moved or a word clicked, with nothing typed, is no edit: the
     // final decode is better than the preview the edit froze.
@@ -1136,21 +1236,27 @@ pub fn merge_session_edit(app: &AppHandle, session: u64, final_text: &str) -> Op
         return None;
     }
     let settings = crate::settings::get_settings(app);
-    let language = match settings.selected_language.as_str() {
-        "auto" => "en",
-        picked => picked,
+    let (swaps, quote_adds, quote_removes) =
+        learned_from(&edit.base, &edit.edited, settings.learn_from_edits);
+    let split = match heard {
+        Some(heard) => heard.split_after(&edit.base),
+        None => crate::overlay_edit::EditSplit::plain(&edit.base, final_text),
     };
-    let swaps = crate::overlay_edit::word_swaps(&edit.base, &edit.edited);
-    let quote_adds = crate::overlay_edit::added_quotes(&edit.base, &edit.edited);
-    let quote_removes = crate::overlay_edit::removed_quotes(&edit.base, &edit.edited);
-    let base = crate::audio_toolkit::format_numbers(&edit.base, language, &settings.number_format);
     Some(MergedEdit {
-        text: crate::overlay_edit::merge_edit(&base, &edit.edited, final_text),
+        text: crate::overlay_edit::merge_edit(&edit.edited, &split, final_text),
         swaps,
         base: edit.base,
         quote_adds,
         quote_removes,
     })
+}
+
+/// What the user typed in the live text of a dictation that couldn't be
+/// transcribed. `None` when they changed nothing or deleted it all.
+pub fn take_session_draft(session: u64) -> Option<String> {
+    let edit = edit_slot().take().filter(|edit| edit.session == session)?;
+    let draft = edit.edited.trim();
+    (!draft.is_empty() && draft != edit.base.trim()).then(|| draft.to_string())
 }
 
 /// How the panel looks to the window server, as far as the watchdog can tell.
@@ -1228,7 +1334,8 @@ fn check_panel_visibility(
                 .contains(objc2_app_kit::NSWindowOcclusionState::Visible),
         );
         let mut last = last.lock().unwrap_or_else(|e| e.into_inner());
-        if *last != now {
+        let changed = *last != now;
+        if changed {
             log::debug!(
                 "overlay watchdog: panel {} (session {session})",
                 now.label()
@@ -1236,16 +1343,39 @@ fn check_panel_visibility(
             *last = now;
             if now == PanelVisibility::Occluded {
                 explain_covered_panel(ns_window, session);
-                if !ns_window.isOnActiveSpace() {
-                    rejoin_active_space(ns_window, session);
-                }
+            }
+        }
+        // On every check, not only when the state changes: a Space can still be
+        // settling when the first try runs. Logged once it worked, so a Mac
+        // where it never does doesn't fill the log.
+        if !ns_window.isOnActiveSpace() {
+            crate::macos_spaces::join_every_space(ns_window);
+            if changed && !ns_window.isOnActiveSpace() {
+                resend_space_settings(ns_window);
+            }
+            if ns_window.isOnActiveSpace() {
+                log::info!("overlay watchdog: panel back on this Space (session {session})");
             }
         }
         if now == PanelVisibility::OrderedOut {
-            ns_window.orderFrontRegardless();
+            order_front_everywhere(ns_window);
             log::debug!("overlay watchdog: panel put back on screen (session {session})");
         }
     });
+}
+
+/// For a Mac where [`crate::macos_spaces`] couldn't help: sends the panel's own
+/// Space settings again and orders it in. Once per change, never in a loop.
+#[cfg(target_os = "macos")]
+fn resend_space_settings(ns_window: &objc2_app_kit::NSWindow) {
+    let behavior = ns_window.collectionBehavior();
+    ns_window.setCollectionBehavior(objc2_app_kit::NSWindowCollectionBehavior::Default);
+    ns_window.setCollectionBehavior(behavior);
+    ns_window.orderFrontRegardless();
+    log::info!(
+        "overlay watchdog: Space settings sent again: on_active_space={}",
+        ns_window.isOnActiveSpace()
+    );
 }
 
 /// Logs why the pill is covered (another Space, or stacked under a window),
@@ -1277,43 +1407,6 @@ fn explain_covered_panel(ns_window: &objc2_app_kit::NSWindow, session: u64) {
     );
 }
 
-/// The panel is shut out of the Space in front (a full-screen app's) although
-/// its settings allow every Space. What causes that is not known yet, so each
-/// step is logged with its result: first the panel's Space settings and its
-/// never-activate tag are sent again; if it is still out and Ghostwriter has
-/// no Dock icon, it is shown once under the Prohibited policy, the way
-/// tauri-nspanel builds it. Runs once per change, never in a loop.
-#[cfg(target_os = "macos")]
-fn rejoin_active_space(ns_window: &objc2_app_kit::NSWindow, session: u64) {
-    use objc2_app_kit::{NSApplication, NSApplicationActivationPolicy, NSWindowCollectionBehavior};
-    let behavior = ns_window.collectionBehavior();
-    ns_window.setCollectionBehavior(NSWindowCollectionBehavior::Default);
-    ns_window.setCollectionBehavior(behavior);
-    send_prevents_activation(ns_window);
-    ns_window.orderFrontRegardless();
-    let rejoined = ns_window.isOnActiveSpace();
-    log::info!(
-        "overlay watchdog: Space settings sent again (session {session}): on_active_space={rejoined}"
-    );
-    if rejoined {
-        return;
-    }
-    let Some(mtm) = objc2::MainThreadMarker::new() else {
-        return;
-    };
-    let app = NSApplication::sharedApplication(mtm);
-    if app.activationPolicy() != NSApplicationActivationPolicy::Accessory {
-        return;
-    }
-    app.setActivationPolicy(NSApplicationActivationPolicy::Prohibited);
-    ns_window.orderFrontRegardless();
-    app.setActivationPolicy(NSApplicationActivationPolicy::Accessory);
-    log::info!(
-        "overlay watchdog: shown under Prohibited (session {session}): on_active_space={}",
-        ns_window.isOnActiveSpace()
-    );
-}
-
 /// Notify the visible recording overlay that the input stream has delivered its
 /// first sample chunk. Audio feedback uses the same backend readiness signal,
 /// but this targeted event is skipped when overlays are disabled.
@@ -1327,6 +1420,7 @@ pub fn emit_recording_ready(app_handle: &AppHandle) {
     // and then get reset back to the arming state by the frontend.
     let handle = app_handle.clone();
     let _ = app_handle.run_on_main_thread(move || {
+        remember_sent("recording-ready", ());
         let _ = handle.emit_to("recording_overlay", "recording-ready", ());
     });
 }
@@ -1415,6 +1509,7 @@ pub fn show_overlay_notice(app_handle: &AppHandle, notice: &Notice) {
     let notice = notice.clone();
     // On the main thread for the same reason as show_overlay_state.
     let _ = app_handle.run_on_main_thread(move || {
+        remember_sent("overlay-notice", &notice);
         let _ = handle.emit_to("recording_overlay", "overlay-notice", notice);
         show_overlay_state_on_main(&handle, state);
 
@@ -1630,6 +1725,7 @@ pub fn hide_recording_overlay(app_handle: &AppHandle, reason: &'static str) {
         // after this point invalidates the delayed hide below.
         let scheduled_at = OVERLAY.generation();
         // Emit event to trigger fade-out animation
+        sent().clear();
         let _ = overlay_window.emit("hide-overlay", ());
         // Hide the window after a short delay to allow animation to complete,
         // unless a newer session has shown the overlay again by then.
@@ -1723,6 +1819,49 @@ pub fn emit_levels(app_handle: &AppHandle, levels: &[f32]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_late_overlay_gets_only_the_current_show_and_what_followed_it() {
+        let names = || sent().iter().map(|(name, _)| *name).collect::<Vec<_>>();
+        sent().clear();
+        remember_sent("recording-ready", ());
+        assert!(names().is_empty());
+        remember_sent("show-overlay", "streaming");
+        remember_sent("recording-ready", ());
+        assert_eq!(names(), ["show-overlay", "recording-ready"]);
+        // Live words reach it too, the latest ones only.
+        use crate::managers::transcription::{send_frame, StreamTextEvent};
+        for committed in ["one", "one two"] {
+            let frame = StreamTextEvent {
+                session: 7,
+                committed: committed.into(),
+                tentative: "three".into(),
+            };
+            let mut emitted = 0;
+            send_frame(&frame, |_| emitted += 1);
+            assert_eq!(emitted, 1);
+        }
+        assert_eq!(
+            sent().last().cloned(),
+            Some((
+                "stream-text-event",
+                serde_json::json!({ "session": 7, "committed": "one two", "tentative": "three" })
+            ))
+        );
+        assert_eq!(names().len(), 3);
+        // A page that starts listening after the only frame was sent.
+        let mut heard = Vec::new();
+        replay(|event, payload| heard.push((event.to_string(), payload.clone())));
+        assert_eq!(heard[0].0, "show-overlay");
+        assert_eq!(heard[2].0, "stream-text-event");
+        assert_eq!(heard[2].1["committed"], "one two");
+        remember_sent("show-overlay", "recording");
+        assert_eq!(names(), ["show-overlay"]);
+        remember_sent("overlay-notice", "code");
+        remember_sent("show-overlay", "notice");
+        assert_eq!(names(), ["overlay-notice", "show-overlay"]);
+        sent().clear();
+    }
 
     #[test]
     fn a_dragged_pill_is_only_repositioned_by_a_fresh_show() {
@@ -1917,7 +2056,7 @@ mod tests {
                 OVERLAY_HEIGHT,
                 OverlayPosition::Bottom,
             ),
-            (3641, 2022, 399, 78)
+            (3600, 2022, 480, 78)
         );
         assert_eq!(
             windows_overlay_bounds(
@@ -1929,7 +2068,7 @@ mod tests {
                 OVERLAY_HEIGHT,
                 OverlayPosition::Top,
             ),
-            (3641, 6, 399, 78)
+            (3600, 6, 480, 78)
         );
     }
 
@@ -1981,5 +2120,19 @@ mod tests {
         );
         // Top offset rides the DPI scale alone, so the top edge doesn't move.
         assert_eq!(top_y, -195);
+    }
+}
+
+#[cfg(test)]
+mod learning_tests {
+    use super::*;
+
+    #[test]
+    fn nothing_is_worked_out_with_learning_off() {
+        let (swaps, added, removed) = learned_from("a jira bord", "a \"Jira\" board", false);
+        assert!(swaps.is_empty() && added.is_empty() && removed.is_empty());
+        assert!(!learned_from("a jira bord", "a jira board", true)
+            .0
+            .is_empty());
     }
 }

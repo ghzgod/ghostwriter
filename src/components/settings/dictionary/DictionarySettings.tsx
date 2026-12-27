@@ -30,6 +30,7 @@ import {
   type AskSensitivity,
   type ChangeKind,
   type CloseMatchMode,
+  type LearnedEntry,
   type RecentWordChange,
   type SuggestedSwap,
   type WordCount,
@@ -41,7 +42,10 @@ import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 import { osType } from "@/lib/utils/os";
 import { notify } from "@/stores/noticeStore";
 import { usePageDataStore } from "@/stores/pageDataStore";
-import { useSettingsStore } from "@/stores/settingsStore";
+import {
+  type DictionaryChange,
+  useSettingsStore,
+} from "@/stores/settingsStore";
 import { formatDayLabel, formatTime } from "@/utils/dateFormat";
 import { Button } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -71,12 +75,15 @@ import {
   folderOf,
   groupEntries,
   mergeAdds,
+  modeToSave,
   replaceMode,
+  unsurePhrases,
   mergeInto,
   moveWordsToFolder,
   noteOrigin,
   normalizeFolders,
   normalizeWord,
+  editConflict,
   proposedConflict,
   removeMeta,
   removeWord,
@@ -86,6 +93,10 @@ import {
   renameMeta,
   renameWordInFolders,
   resolveConflict,
+  learnedSince,
+  staleLearnedPairs,
+  rebaseEdit,
+  type EntryFields,
   setAllFoldersCollapsed,
   setFolderCollapsed,
   setFolderIcon,
@@ -94,17 +105,19 @@ import {
   setReplaceFor,
   sortByPriority,
   splitHeard,
-  catcherOf,
-  learnedClashes,
+  catchersOf,
+  questionsFor,
+  outvoted,
+  openClashes,
   uniqueFolderName,
   type Conflict,
+  type OpenClash,
   type ConflictPair,
   type DictionaryEntry,
   type DictionaryLists,
   type Folder,
   type LearnedSummary,
   type ProposedConflict,
-  type SwapClash,
 } from "./dictionaryModel";
 import { FolderIconPicker } from "./FolderIconPicker";
 import { NumbersSection } from "./NumbersSection";
@@ -116,6 +129,10 @@ import { noteClass } from "./sectionStyles";
 // More words than this and the list gets a filter field.
 const FILTER_FROM = 12;
 const MAX_WORD_LENGTH = 50;
+// The most phrases a row lists in full before it counts the rest.
+const MOST_IN_FULL = 20;
+// The most context words a row states.
+const MOST_CONTEXT = 12;
 /** The Move To choice that takes words out of their folder. */
 const NO_FOLDER = "\u0000none";
 
@@ -379,7 +396,9 @@ const DropDown: React.FC<{ children: React.ReactNode }> = ({ children }) => {
         open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
       }`}
     >
-      <div className="min-h-0 overflow-hidden">{children}</div>
+      {/* Clipped, not hidden: the cursor in a field scrolls a hidden overflow,
+          and Save then slides down under the pointer as the rest opens. */}
+      <div className="min-h-0 overflow-clip">{children}</div>
     </div>
   );
 };
@@ -389,6 +408,8 @@ const WordRow: React.FC<{
   count?: WordCount;
   /** The mode in force for this entry. */
   mode: AliasReplace;
+  /** Phrases replaced only when uncertain while the others always are. */
+  unsure: string[];
   onEdit: () => void;
   onDelete: () => void;
   /** The pop-up menu behind the priority glyph. */
@@ -414,6 +435,7 @@ const WordRow: React.FC<{
   entry,
   count,
   mode,
+  unsure,
   onEdit,
   onDelete,
   priorityOptions,
@@ -431,35 +453,86 @@ const WordRow: React.FC<{
   dropProps,
 }) => {
   const { t } = useTranslation();
-  const [a, b] = entry.heard;
-  let sub = t("settings.dictionary.spellingHint");
+  /** The detail line doesn't show everything, so its tooltip does. */
+  const [cut, setCut] = useState(false);
+  // The context words go for every phrase, so each rule states them.
+  const onlyWith = entry.onlyWith ?? [];
+  const contextWords = onlyWith.slice(0, MOST_CONTEXT);
+  if (onlyWith.length > MOST_CONTEXT) contextWords.push("\u2026");
+  const context = onlyWith.length
+    ? t("settings.dictionary.onlyWith", { words: contextWords.join(", ") })
+    : "";
+  const heardAs = (key: string, heard: string[]) => {
+    const [a, b] = heard;
+    if (heard.length === 1)
+      return t(`settings.dictionary.${key}One`, { a }) + context;
+    return (
+      (heard.length === 2
+        ? t(`settings.dictionary.${key}Two`, { a, b })
+        : t(`settings.dictionary.${key}More`, {
+            a,
+            b,
+            count: heard.length - 2,
+          })) + context
+    );
+  };
   const key =
     mode === "when_unsure"
       ? "aliasUnsure"
       : mode === "by_context" && !entry.onlyWith?.length
         ? "aliasContext"
         : "alias";
-  if (entry.heard.length === 1) {
-    sub = t(`settings.dictionary.${key}One`, { a });
-  } else if (entry.heard.length === 2) {
-    sub = t(`settings.dictionary.${key}Two`, { a, b });
-  } else if (entry.heard.length > 2) {
-    sub = t(`settings.dictionary.${key}More`, {
-      a,
-      b,
-      count: entry.heard.length - 2,
-    });
-  }
-  if (entry.heard.length > 0 && entry.onlyWith?.length) {
-    sub += t("settings.dictionary.onlyWith", {
-      words: entry.onlyWith.join(", "),
-    });
-  }
+  /** The phrases under each rule. */
+  const rules = (
+    mode === "always" && unsure.length > 0
+      ? [
+          {
+            rule: "alias",
+            heard: entry.heard.filter((h) => !unsure.includes(h)),
+          },
+          { rule: "aliasUnsure", heard: unsure },
+        ]
+      : [{ rule: key, heard: entry.heard }]
+  ).filter(({ heard }) => heard.length > 0);
+  let uses = "";
   if (count && count.replaced > 0) {
-    sub += t("settings.dictionary.fixed", { count: count.replaced });
+    uses = t("settings.dictionary.fixed", { count: count.replaced });
   } else if (count && count.seen > 0) {
-    sub += t("settings.dictionary.used", { count: count.seen });
+    uses = t("settings.dictionary.used", { count: count.seen });
   }
+  const spellingHint = t("settings.dictionary.spellingHint");
+  const sub =
+    (rules.map(({ rule, heard }) => heardAs(rule, heard)).join(" · ") ||
+      spellingHint) + uses;
+  // What a language writes between two quoted phrases: "”, “".
+  const nextPhrase = t("settings.dictionary.aliasMore", {
+    a: "\n",
+    b: "\n",
+    count: 1,
+  }).split("\n")[1];
+  const most = Math.floor(MOST_IN_FULL / Math.max(rules.length, 1));
+  const inFull = rules.map(({ rule, heard }) =>
+    heardAs(
+      rule,
+      heard.length > most
+        ? [heard.slice(0, most - 1).join(nextPhrase), ...heard.slice(most - 1)]
+        : [heard.join(nextPhrase)],
+    ),
+  );
+  if (inFull.length === 0) inFull.push(spellingHint);
+  inFull[inFull.length - 1] += uses;
+  const details = [...(cut ? inFull : []), ...(originNote ? [originNote] : [])];
+  const line = useRef<HTMLDivElement>(null);
+  // Asked when the row is reached, so the line is a stop for the Tab key by the
+  // time it is next.
+  const measure = () => {
+    const el = line.current;
+    if (el)
+      setCut(
+        el.scrollWidth > el.clientWidth ||
+          rules.some(({ heard }) => heard.length > 2),
+      );
+  };
   return (
     <div
       data-row-size="2"
@@ -469,6 +542,8 @@ const WordRow: React.FC<{
       } ${dragging ? "opacity-50" : ""}`}
       data-movable={onDragStart ? "" : undefined}
       onPointerDown={onDragStart}
+      onPointerEnter={measure}
+      onFocus={measure}
       {...dropProps}
     >
       <input
@@ -493,7 +568,9 @@ const WordRow: React.FC<{
       />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-1.5">
-          <span className="truncate">{entry.word}</span>
+          <span dir="auto" className="truncate">
+            {entry.word}
+          </span>
           {conflictNote && (
             <Tooltip text={conflictNote}>
               <span
@@ -513,13 +590,32 @@ const WordRow: React.FC<{
           )}
           {entry.learned && <LearnedGlyph learned={entry.learned} />}
         </div>
-        {originNote ? (
-          <Tooltip text={originNote} placement="below">
-            <div className="mt-0.5 truncate text-xs text-text2">{sub}</div>
-          </Tooltip>
-        ) : (
-          <div className="mt-0.5 truncate text-xs text-text2">{sub}</div>
-        )}
+        {/* A grid of its own: inline, its line box would move the row's text. */}
+        <Tooltip
+          className="grid! w-fit max-w-full"
+          placement="below"
+          text={
+            details.length > 0
+              ? details.map((line) => (
+                  <span
+                    key={line}
+                    dir="auto"
+                    className="block [overflow-wrap:anywhere]"
+                  >
+                    {line}
+                  </span>
+                ))
+              : null
+          }
+        >
+          <div
+            ref={line}
+            tabIndex={details.length > 0 ? 0 : undefined}
+            className="mt-0.5 scroll-my-2 truncate rounded-sm text-xs text-text2"
+          >
+            {sub}
+          </div>
+        </Tooltip>
       </div>
       {moveOptions && onMove && (
         <Dropdown
@@ -599,6 +695,7 @@ const FolderHeader: React.FC<{
   highlighted: boolean;
   onToggle: () => void;
   onStartRename: () => void;
+  renameDraft: string | null;
   onRename: (name: string) => void;
   onCancelRename: () => void;
   onDelete: () => void;
@@ -615,6 +712,7 @@ const FolderHeader: React.FC<{
   highlighted,
   onToggle,
   onStartRename,
+  renameDraft,
   onRename,
   onCancelRename,
   onDelete,
@@ -670,12 +768,13 @@ const FolderHeader: React.FC<{
         </span>
         {renaming ? (
           <FolderNameInput
-            initial={folder.name}
+            initial={renameDraft ?? folder.name}
             onCommit={onRename}
             onCancel={onCancelRename}
           />
         ) : (
           <span
+            dir="auto"
             className="min-w-0 flex-1 truncate text-[13px] font-medium"
             // A click on the name waits out a possible double-click (rename).
             onClick={(e) => {
@@ -775,12 +874,16 @@ const SECTION_ID = "dictionary-section";
 export const DictionarySettings: React.FC = () => {
   const { t, i18n } = useTranslation();
   const { getSetting, updateSetting, refreshSettings } = useSettings();
+  const saveDictionary = useSettingsStore((s) => s.saveDictionary);
   const [newWord, setNewWord] = useState("");
   const [newHeard, setNewHeard] = useState("");
   const [editing, setEditing] = useState<string | null>(null);
   const [editWordText, setEditWordText] = useState("");
   const [editHeardText, setEditHeardText] = useState("");
-  const [editReplace, setEditReplace] = useState<AliasReplace>("always");
+  // Whether the mode was picked in the menu, even the one it already showed.
+  const [editPicked, setEditPicked] = useState(false);
+  // The mode chosen in the editor, null while the entry's own shows.
+  const [editMode, setEditMode] = useState<AliasReplace | null>(null);
   const exampleLng = useExampleLocale();
   const [editOnlyWithText, setEditOnlyWithText] = useState("");
   const [addFolder, setAddFolder] = useState<string>(NO_FOLDER);
@@ -792,17 +895,33 @@ export const DictionarySettings: React.FC = () => {
   // first frame; read again on each visit and when history changes.
   const counts = usePageDataStore((s) => s.dictionaryCounts);
   const everydayList = usePageDataStore((s) => s.everydayAliases);
-  const everyday = useMemo(() => new Set(everydayList), [everydayList]);
+  // Those among the phrases typed in the editor, which aren't saved yet.
+  const [everydayTyped, setEverydayTyped] = useState<string[]>([]);
+  const everyday = useMemo(
+    () => new Set([...everydayList, ...everydayTyped]),
+    [everydayList, everydayTyped],
+  );
   const recent = usePageDataStore((s) => s.recentWordChanges);
   const learned = usePageDataStore((s) => s.learned);
   const loadLearned = usePageDataStore((s) => s.loadLearned);
+  const forgetInStore = usePageDataStore((s) => s.forgetLearned);
+  const retryForgetting = usePageDataStore((s) => s.retryForgetting);
   const loadStats = usePageDataStore((s) => s.loadDictionaryStats);
-  // Folders only group the list. `creatingFolder` holds the proposed name.
-  const [creatingFolder, setCreatingFolder] = useState<string | null>(null);
+  // Folders only group the list. `creatingFolder` holds the proposed name and
+  // the words to file in it.
+  const [creatingFolder, setCreatingFolder] = useState<{
+    name: string;
+    words: string[];
+  } | null>(null);
+  // Counts the folders started, so a failed save restores only the newest.
+  const creations = useRef(0);
   // The words that go into the folder being named, when it was asked for
   // from a Move To menu.
-  const [creatingFor, setCreatingFor] = useState<string[]>([]);
-  const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
+  // `draft` is a new name that wasn't saved, to show in the field again.
+  const [renaming, setRenaming] = useState<{
+    folder: string;
+    draft: string | null;
+  } | null>(null);
   const [dragWords, setDragWords] = useState<string[] | null>(null);
   const [dropOver, setDropOver] = useState<string | null>(null);
   // Where the pointer is while words are dragged, for the chip under it.
@@ -863,15 +982,8 @@ export const DictionarySettings: React.FC = () => {
   }, [loadLearned]);
 
   /** Forgets every learned pair of the given entries, then reads again. */
-  const forgetLearned = async (gone: DictionaryEntry[]) => {
-    const pairs = gone.flatMap((e) => e.learned?.pairs ?? []);
-    if (pairs.length === 0) return;
-    await Promise.all(
-      pairs.map((pair) =>
-        commands.forgetLearned(pair.heard, pair.meant).catch(() => null),
-      ),
-    );
-    await loadLearned();
+  const forgetPairs = async (pairs: { heard: string; meant: string }[]) => {
+    if (pairs.length > 0) await forgetInStore(pairs);
   };
 
   useEffect(() => {
@@ -891,32 +1003,81 @@ export const DictionarySettings: React.FC = () => {
     [counts],
   );
 
-  const saveLists = async (next: DictionaryLists) => {
+  /** Saves the lists with the details and folders that go with them. A change
+   * to more than one of them is one write, saved whole or not at all. */
+  const saveEntries = async (
+    next: DictionaryLists,
+    meta?: WordMeta[],
+    folders?: Folder[],
+    renamed?: { to: string; questions: SuggestedSwap[] },
+  ): Promise<boolean> => {
     const before = currentLists();
-    if (next.custom_words !== before.custom_words) {
-      await updateSetting("custom_words", next.custom_words);
-    }
-    if (next.word_aliases !== before.word_aliases) {
-      await updateSetting("word_aliases", next.word_aliases);
-    }
+    const change: DictionaryChange = {};
+    if (next.custom_words !== before.custom_words)
+      change.custom_words = next.custom_words;
+    if (next.word_aliases !== before.word_aliases)
+      change.word_aliases = next.word_aliases;
+    if (meta) change.dictionary_meta = meta;
+    if (folders) change.dictionary_folders = folders;
+    if (Object.keys(change).length === 0) return saveDictionary(change);
+    const saved = await saveDictionary(change, renamed);
+    if (saved) void retryForgetting();
     void loadStats();
+    return saved;
   };
 
   const editFolders = (change: (current: Folder[]) => Folder[]) =>
-    void updateSetting("dictionary_folders", change(currentFolders()));
+    saveDictionary({ dictionary_folders: change(currentFolders()) });
 
   const editMeta = (change: (current: WordMeta[]) => WordMeta[]) =>
-    void updateSetting("dictionary_meta", change(currentMeta()));
+    void saveDictionary({ dictionary_meta: change(currentMeta()) });
 
   const setPriority = (words: string[], priority: WordPriority) =>
     editMeta((m) => setPriorityFor(m, words, priority));
 
-  /** Drops deleted words from their folders (a no-op when none held them). */
-  const unfile = (words: string[]) => {
-    const current = currentFolders();
-    if (words.some((w) => folderOf(current, w) !== null)) {
-      editFolders((f) => removeWordsFromFolders(f, words));
-    }
+  /** The learned pairs, read again: one can have been learned since the page
+   * opened. */
+  const freshLearned = async () => {
+    await loadLearned();
+    return usePageDataStore.getState().learned;
+  };
+
+  /** Saves `next`, where the entries `gone` are deleted: their details, folder
+   * places and learned pairs go with them. `mergedInto` is the entry that took
+   * them over, if one did: then `known` are the pairs it could take over, and
+   * one learned later stays. */
+  const saveWithout = async (
+    next: DictionaryLists,
+    gone: string[],
+    mergedInto?: string,
+    known?: LearnedEntry[],
+  ) => {
+    const folders = currentFolders();
+    const saved = await saveEntries(
+      next,
+      removeMeta(currentMeta(), gone),
+      gone.some((w) => folderOf(folders, w) !== null)
+        ? removeWordsFromFolders(folders, gone)
+        : undefined,
+      mergedInto === undefined
+        ? undefined
+        : {
+            to: mergedInto,
+            questions: gone.flatMap((word) =>
+              questionsFor(next, known ?? [], word, mergedInto),
+            ),
+          },
+    );
+    if (!saved) return false;
+    // Every pair that leads to a deleted word: its row leaves out the ones
+    // another word's rule wins over.
+    const removed = (known ?? (await freshLearned()))
+      .filter((item) =>
+        gone.some((w) => item.meant.toLowerCase() === w.toLowerCase()),
+      )
+      .map(({ heard, meant }) => ({ heard, meant }));
+    await forgetPairs(removed);
+    return true;
   };
 
   const word = normalizeWord(newWord);
@@ -930,104 +1091,233 @@ export const DictionarySettings: React.FC = () => {
   const addTarget = folders.some((f) => f.name === addFolder)
     ? addFolder
     : NO_FOLDER;
+  /** Empties the new word fields once saved, keeping what was typed since. */
+  const clearAdded = async (save: Promise<boolean>) => {
+    const sent = { word: newWord, heard: newHeard };
+    if (!(await save)) return;
+    setNewWord((now) => (now === sent.word ? "" : now));
+    setNewHeard((now) => (now === sent.heard ? "" : now));
+  };
   const add = () => {
     if (!word || addClash) return;
     const known = entries.some(
       (e) => e.word.toLowerCase() === word.toLowerCase(),
     );
-    void saveLists(addWord(currentLists(), word, splitHeard(newHeard)));
-    if (!known) editMeta((m) => noteOrigin(m, word, "you", Date.now()));
-    if (addTarget !== NO_FOLDER) {
-      editFolders((f) => moveWordsToFolder(f, [word], addTarget));
-    }
-    setNewWord("");
-    setNewHeard("");
+    void clearAdded(
+      saveEntries(
+        addWord(currentLists(), word, splitHeard(newHeard)),
+        known ? undefined : noteOrigin(currentMeta(), word, "you", Date.now()),
+        addTarget === NO_FOLDER
+          ? undefined
+          : moveWordsToFolder(currentFolders(), [word], addTarget),
+      ),
+    );
   };
   const mergeAdd = () => {
     if (!addClash) return;
-    void saveLists(
-      mergeInto(currentLists(), addClash.other, word, splitHeard(newHeard)),
+    void clearAdded(
+      saveEntries(
+        mergeInto(currentLists(), addClash.other, word, splitHeard(newHeard)),
+      ),
     );
-    setNewWord("");
-    setNewHeard("");
   };
 
   const modeFor = (entry: DictionaryEntry): AliasReplace =>
     replaceMode(entry, everyday);
 
+  const fieldsOf = (entry: DictionaryEntry): EntryFields => ({
+    word: entry.word,
+    heard: entry.heard,
+    replace: modeFor(entry),
+    onlyWith: entry.onlyWith ?? [],
+  });
+  // The entry as it was when the editor opened, and which opening this is.
+  const opened = useRef<EntryFields | null>(null);
+  const editSession = useRef(0);
+  // The opening whose save is under way: its editor takes no input meanwhile.
+  const [savingSession, setSavingSession] = useState<number | null>(null);
+  const whileSaving = async (session: number, save: () => Promise<void>) => {
+    setSavingSession(session);
+    try {
+      await save();
+    } finally {
+      setSavingSession((current) => (current === session ? null : current));
+    }
+  };
+
+  // The phrases its fields were filled with, so their own commas part nothing.
+  const [editKnown, setEditKnown] = useState<
+    Pick<EntryFields, "heard" | "onlyWith">
+  >({ heard: [], onlyWith: [] });
+
   const startEdit = (entry: DictionaryEntry) => {
-    setEditReplace(modeFor(entry));
+    opened.current = fieldsOf(entry);
+    setEditKnown(opened.current);
+    editSession.current += 1;
+    setEditMode(null);
+    setEditPicked(false);
     setEditing(entry.word);
     setEditWordText(entry.word);
     setEditHeardText(entry.heard.join(", "));
     setEditOnlyWithText((entry.onlyWith ?? []).join(", "));
   };
-  // The first context word moves a rule that waits for doubt to By Context,
-  // so the word alone is enough.
+  // Until one is chosen, the mode follows the phrases as typed and the entry,
+  // whose priority or folder can change while the editor is open. The first context word moves a rule
+  // that waits for doubt to By Context, so the word alone is enough.
+  const editedEntry = entries.find((e) => e.word === editing);
+  const editHeard = splitHeard(editHeardText, editKnown.heard);
+  const typedKey = editing === null ? "[]" : JSON.stringify(editHeard);
+  useEffect(() => {
+    const typed: string[] = JSON.parse(typedKey);
+    if (typed.length === 0) return;
+    let current = true;
+    commands
+      .getEverydayAliases(typed)
+      .then((found) => {
+        if (current && Array.isArray(found))
+          setEverydayTyped(found.map((phrase) => phrase.toLowerCase()));
+      })
+      .catch(() => {}); // The rule shown follows the saved phrases alone.
+    return () => {
+      current = false;
+    };
+  }, [typedKey]);
+  const entryMode = editedEntry
+    ? modeFor({ ...editedEntry, heard: editHeard })
+    : "always";
+  const firstContext =
+    editOnlyWithText.trim() !== "" && !editedEntry?.onlyWith?.length;
+  const editReplace =
+    editMode ??
+    (entryMode === "when_unsure" && firstContext ? "by_context" : entryMode);
   const editOnlyWith = (text: string) => {
-    if (
-      !editOnlyWithText.trim() &&
-      text.trim() &&
-      editReplace === "when_unsure"
-    )
-      setEditReplace("by_context");
+    if (editMode === "when_unsure" && !editOnlyWithText.trim() && text.trim())
+      setEditMode("by_context");
     setEditOnlyWithText(text);
   };
   const cancelEdit = () => setEditing(null);
-  const editedWord = normalizeWord(editWordText);
+  // Left as it was, a word keeps its spelling, whatever is in it.
+  const editedWord =
+    editWordText === editing ? editing : normalizeWord(editWordText);
   const editClash =
     editing !== null && editedWord
-      ? proposedConflict(
-          removeWord(lists, editing),
-          editedWord,
-          splitHeard(editHeardText),
-        )
+      ? editConflict(lists, editing, editedWord, editHeard, learned)
       : null;
-  const mergeEdit = () => {
-    if (editing === null || !editClash) return;
-    const gone = entries.filter((e) => e.word === editing);
-    void saveLists(
-      mergeInto(
-        removeWord(currentLists(), editing),
-        editClash.other,
-        editedWord,
-        splitHeard(editHeardText),
-      ),
-    );
-    void forgetLearned(gone);
-    editMeta((m) => removeMeta(m, [editing]));
-    unfile([editing]);
-    setEditing(null);
+  /** The entry being edited as the lists have it now. */
+  const currentEntry = () =>
+    buildEntries(currentLists(), learned, {
+      meta: currentMeta(),
+      folders: currentFolders(),
+    }).find((e) => e.word === editing);
+  /** The typed fields, applied to `entry` as it is now. `before` is the entry
+   * as this editor opened it: another one can open while a save waits. */
+  const rebased = (
+    before: EntryFields | null,
+    entry: DictionaryEntry | undefined,
+  ): EntryFields => {
+    const typed: EntryFields = {
+      word: editedWord,
+      heard: editHeard,
+      replace: editReplace,
+      onlyWith: splitHeard(editOnlyWithText, editKnown.onlyWith),
+    };
+    return entry && before ? rebaseEdit(before, fieldsOf(entry), typed) : typed;
   };
-  const saveEdit = () => {
+  /** Closes the editor, unless another one has been opened since. */
+  const closeEditor = (session: number) => {
+    if (session === editSession.current) setEditing(null);
+  };
+
+  // The editor stays open, with what was typed, until the edit is saved.
+  const mergeEdit = async () => {
+    if (editing === null || !editClash) return;
+    const session = editSession.current;
+    const before = opened.current;
+    await whileSaving(session, async () => {
+      const known = await freshLearned();
+      const lists = currentLists();
+      const entry = currentEntry();
+      const { heard } = rebased(before, entry);
+      const saved = await saveWithout(
+        mergeInto(removeWord(lists, editing), editClash.other, editedWord, [
+          ...heard,
+          ...learnedSince(lists, entry, known),
+        ]),
+        [editing],
+        editClash.other,
+        known,
+      );
+      if (saved) closeEditor(session);
+    });
+  };
+  const saveEdit = async () => {
     if (editing === null || !editedWord || editClash) return;
-    if (editing !== editedWord) {
-      editMeta((m) => renameMeta(m, editing, editedWord));
-    }
-    void saveLists(
-      editWord(
-        currentLists(),
+    const session = editSession.current;
+    const before = opened.current;
+    await whileSaving(session, async () => {
+      const known = await freshLearned();
+      const lists = currentLists();
+      // An entry added meanwhile can have taken the name or a phrase; the
+      // editor stays open and shows it.
+      if (editConflict(lists, editing, editedWord, editHeard, known)) return;
+      const entry = currentEntry();
+      const next = rebased(before, entry);
+      const folders = currentFolders();
+      const renamed = editing.toLowerCase() !== next.word.toLowerCase();
+      const edited = editWord(
+        lists,
         editing,
-        editedWord,
-        splitHeard(editHeardText),
-        editReplace,
-        splitHeard(editOnlyWithText),
-      ),
-    );
-    if (folderOf(currentFolders(), editing) !== null) {
-      editFolders((f) => renameWordInFolders(f, editing, editedWord));
-    }
-    setEditing(null);
+        next.word,
+        renamed
+          ? [...next.heard, ...learnedSince(lists, entry, known)]
+          : next.heard,
+        modeToSave(entry, entryMode, next, editPicked),
+        next.onlyWith,
+      );
+      const saved = await saveEntries(
+        edited,
+        editing === editedWord
+          ? undefined
+          : renameMeta(currentMeta(), editing, editedWord),
+        editing === editedWord || folderOf(folders, editing) === null
+          ? undefined
+          : renameWordInFolders(folders, editing, editedWord),
+        editing === editedWord
+          ? undefined
+          : {
+              to: editedWord,
+              questions: renamed
+                ? questionsFor(edited, known, editing, editedWord)
+                : [],
+            },
+      );
+      if (!saved) return;
+      if (entry) {
+        await forgetPairs(
+          staleLearnedPairs(entry, known, next.word, next.heard),
+        );
+      }
+      closeEditor(session);
+    });
   };
 
   // A fix typed twice in the Ghost Bar waits here; nothing changes until
   // the person adds it.
-  const acceptSuggestion = async (swap: SuggestedSwap, takeOver = false) => {
-    const added = await commands.acceptSuggestedSwap(
+  const acceptSuggestion = async (
+    swap: SuggestedSwap,
+    insteadOf: string[] = [],
+  ) => {
+    const result = await commands.acceptSuggestedSwap(
       swap.heard,
       swap.word,
-      takeOver,
+      insteadOf,
     );
+    if (result.status !== "ok") {
+      console.error("Failed to save the suggestion:", result.error);
+      notify({ title: t("errors.settingNotSaved") });
+      return false;
+    }
+    const added = result.data;
     if (!added) {
       notify({
         title: t("settings.dictionary.suggestedClash", {
@@ -1037,6 +1327,8 @@ export const DictionarySettings: React.FC = () => {
       });
     }
     await refreshSettings();
+    void loadStats();
+    return added;
   };
 
   const dismissSuggestion = async (swap: SuggestedSwap) => {
@@ -1047,26 +1339,20 @@ export const DictionarySettings: React.FC = () => {
   // A learned or suggested word for a phrase another entry already rewrites
   // is a question: which word should the phrase become?
   const plainSuggestions = suggestions.filter(
-    (swap) => catcherOf(lists, swap.heard, swap.word) === null,
+    (swap) => catchersOf(lists, swap.heard, swap.word).length === 0,
   );
-  const clashes: (SwapClash & { learned: boolean })[] = [
-    ...suggestions.flatMap((swap) => {
-      const current = catcherOf(lists, swap.heard, swap.word);
-      return current === null ? [] : [{ ...swap, current, learned: false }];
-    }),
-    ...learnedClashes(lists, learned).map((c) => ({ ...c, learned: true })),
-  ];
-  const keepCurrent = async (clash: SwapClash & { learned: boolean }) => {
-    if (clash.learned) {
-      await commands.forgetLearned(clash.heard, clash.word).catch(() => null);
-      await loadLearned();
-    } else {
-      await dismissSuggestion(clash);
-    }
+  const clashes = openClashes(lists, suggestions, learned);
+  const namesOf = (words: string[]) =>
+    new Intl.ListFormat(i18n.language, { type: "unit" }).format(words);
+  const keepCurrent = async (clash: OpenClash) => {
+    await forgetPairs(clash.learned);
+    if (clash.suggested) await dismissSuggestion(clash);
   };
-  const useClashWord = async (clash: SwapClash & { learned: boolean }) => {
-    await acceptSuggestion(clash, true);
-    if (clash.learned) await loadLearned();
+  const useClashWord = async (clash: OpenClash) => {
+    // Worked out first: accepting takes the phrase from the entry that has it.
+    const lost = outvoted(lists, learned, clash.heard, clash.word);
+    if (await acceptSuggestion(clash, clash.current)) await forgetPairs(lost);
+    if (clash.learned.length > 0) await loadLearned();
   };
 
   const undo = async (change: RecentWordChange) => {
@@ -1075,11 +1361,15 @@ export const DictionarySettings: React.FC = () => {
         change.entry_id,
         change.from,
         change.to,
+        change.at ?? null,
       );
       if (result.status !== "ok") throw new Error(String(result.error));
+      if (result.data === false)
+        notify({ title: t("settings.dictionary.undoError") });
       await refreshSettings();
     } catch (error) {
       console.error("Failed to undo word change:", error);
+      notify({ title: t("settings.dictionary.undoFailed") });
     }
     void loadStats();
   };
@@ -1120,7 +1410,12 @@ export const DictionarySettings: React.FC = () => {
   useEffect(() => {
     if (!hasSelection || confirmDelete || editing !== null) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isComposingKeyEvent(e)) {
+      // A dialog that just closed on this key has claimed it.
+      if (
+        e.key === "Escape" &&
+        !e.defaultPrevented &&
+        !isComposingKeyEvent(e)
+      ) {
         setSelected(new Set());
       }
     };
@@ -1143,14 +1438,16 @@ export const DictionarySettings: React.FC = () => {
       return next;
     });
   const applyReplace = (value: string) =>
-    void saveLists(
-      setReplaceFor(currentLists(), selectedWords, value as AliasReplace),
+    void saveEntries(
+      setReplaceFor(
+        currentLists(),
+        selectedWords,
+        value as AliasReplace,
+        selectedEntries,
+      ),
     );
   const deleteSelected = () => {
-    void saveLists(removeWords(currentLists(), selectedWords));
-    void forgetLearned(selectedEntries);
-    editMeta((m) => removeMeta(m, selectedWords));
-    unfile(selectedWords);
+    void saveWithout(removeWords(currentLists(), selectedWords), selectedWords);
     clearSelection();
   };
 
@@ -1241,15 +1538,16 @@ export const DictionarySettings: React.FC = () => {
   };
 
   /** Keeps one side of a conflict and folds the other into it. */
-  const resolvePair = (pair: ConflictPair, keep: "first" | "second") => {
-    const gone = keep === "first" ? pair.second : pair.first;
-    const goneEntries = entries.filter(
-      (e) => e.word.toLowerCase() === gone.toLowerCase(),
+  const resolvePair = async (pair: ConflictPair, keep: "first" | "second") => {
+    const [kept, gone] =
+      keep === "first" ? [pair.first, pair.second] : [pair.second, pair.first];
+    const known = await freshLearned();
+    await saveWithout(
+      resolveConflict(currentLists(), pair, keep, known),
+      [gone],
+      kept,
+      known,
     );
-    void saveLists(resolveConflict(currentLists(), pair, keep));
-    void forgetLearned(goneEntries);
-    editMeta((m) => removeMeta(m, [gone]));
-    unfile([gone]);
   };
 
   const sortedFolders = [...folders].sort((a, b) =>
@@ -1274,12 +1572,16 @@ export const DictionarySettings: React.FC = () => {
     },
   ];
   const startNewFolder = (words: string[]) => {
-    setCreatingFor(words);
-    setCreatingFolder(
-      uniqueFolderName(currentFolders(), t("settings.dictionary.newFolder")),
-    );
+    creations.current += 1;
+    setCreatingFolder({
+      name: uniqueFolderName(
+        currentFolders(),
+        t("settings.dictionary.newFolder"),
+      ),
+      words,
+    });
   };
-  const moveTo = (words: string[], target: string) => {
+  const moveTo = async (words: string[], target: string) => {
     if (target === NEW_FOLDER) {
       startNewFolder(words);
       return;
@@ -1288,7 +1590,7 @@ export const DictionarySettings: React.FC = () => {
     const current = currentFolders();
     const moving = words.filter((w) => folderOf(current, w) !== dest);
     if (moving.length === 0) return;
-    editFolders((f) => moveWordsToFolder(f, moving, dest));
+    if (!(await editFolders((f) => moveWordsToFolder(f, moving, dest)))) return;
     const word = moving[0];
     const count = moving.length;
     let title: string;
@@ -1303,7 +1605,7 @@ export const DictionarySettings: React.FC = () => {
           ? t("settings.dictionary.movedWordTo", { word, folder: dest })
           : t("settings.dictionary.movedCountTo", { count, folder: dest });
     }
-    notify({ title });
+    notify({ title, level: "done" });
   };
 
   // Rows move with pointer events, not HTML drag and drop: the window's
@@ -1394,7 +1696,7 @@ export const DictionarySettings: React.FC = () => {
         target = over;
       }
       finish();
-      if (target !== null) moveTo(words, target);
+      if (target !== null) void moveTo(words, target);
     };
     const onKey = (ev: KeyboardEvent) => {
       if (ev.key === "Escape") finish();
@@ -1429,14 +1731,12 @@ export const DictionarySettings: React.FC = () => {
     entry,
     count: countFor(entry.word),
     mode: modeFor(entry),
+    unsure: unsurePhrases(entry, everyday),
     selected: selected.has(entry.word),
     onToggle: () => toggleSelected(entry.word),
     onEdit: () => (editing === entry.word ? cancelEdit() : startEdit(entry)),
     onDelete: () => {
-      void saveLists(removeWord(currentLists(), entry.word));
-      void forgetLearned([entry]);
-      editMeta((m) => removeMeta(m, [entry.word]));
-      unfile([entry.word]);
+      void saveWithout(removeWord(currentLists(), entry.word), [entry.word]);
     },
     priorityOptions,
     onPriority: (value: WordPriority) => setPriority([entry.word], value),
@@ -1446,7 +1746,7 @@ export const DictionarySettings: React.FC = () => {
       ? {
           moveOptions,
           moveValue: home ?? NO_FOLDER,
-          onMove: (value: string) => moveTo([entry.word], value),
+          onMove: (value: string) => void moveTo([entry.word], value),
           dragging: dragWords?.includes(entry.word) ?? false,
           onDragStart: (e: React.PointerEvent) => startDrag(e, entry.word),
           dropProps: dropProps(home ?? NO_FOLDER),
@@ -1513,89 +1813,97 @@ export const DictionarySettings: React.FC = () => {
   };
 
   const editFields = editing !== null && (
-    <WordFields
-      word={editWordText}
-      heard={editHeardText}
-      onWord={setEditWordText}
-      onHeard={setEditHeardText}
-      onEnter={saveEdit}
-      onEscape={cancelEdit}
-      autoFocus
-      stacked
-      conflict={
-        editClash && {
-          message: conflictMessage(editClash),
-          mergeLabel: t("settings.dictionary.mergeInto", {
-            name: editClash.other,
-          }),
-          onMerge: mergeAdds(
-            removeWord(lists, editing),
-            editClash.other,
-            editedWord,
-            splitHeard(editHeardText),
-          )
-            ? mergeEdit
-            : null,
-        }
-      }
-      extra={
-        splitHeard(editHeardText).length > 0 && (
-          <>
-            <span
-              aria-hidden="true"
-              className="col-start-1 row-start-3 mt-1 text-xs text-text2"
-            >
-              {t("settings.dictionary.replaceLabel")}
-            </span>
-            <div
-              role="group"
-              className="col-start-1 row-start-4 grid justify-self-start"
-              aria-label={t("settings.dictionary.replaceLabel")}
-            >
-              <Dropdown
-                options={replaceOptions}
-                selectedValue={editReplace}
-                onSelect={(value) => setEditReplace(value as AliasReplace)}
-              />
-            </div>
-            <span className="col-start-3 row-start-3 mt-1 flex items-center gap-1 text-xs text-text2">
-              <span aria-hidden="true">
-                {t("settings.dictionary.onlyWithLabel")}
-              </span>
-              <InfoTooltip text={t("settings.dictionary.onlyWithHint")} />
-            </span>
-            <Input
-              type="text"
-              data-only-with
-              className="col-start-3 row-start-4 w-full min-w-0"
-              value={editOnlyWithText}
-              onChange={(e) => editOnlyWith(e.target.value)}
-              onKeyDown={(e) => {
-                if (isComposingKeyEvent(e.nativeEvent)) return;
-                if (e.key === "Enter") {
-                  e.preventDefault();
-                  saveEdit();
-                } else if (e.key === "Escape") {
-                  e.preventDefault();
-                  cancelEdit();
-                }
-              }}
-              placeholder={t("settings.dictionary.onlyWithPlaceholder", {
-                lng: exampleLng,
-              })}
-              aria-label={t("settings.dictionary.onlyWithLabel")}
-            />
-          </>
-        )
-      }
+    <fieldset
+      className="min-w-0"
+      disabled={savingSession === editSession.current}
     >
-      <Button variant="secondary" onClick={cancelEdit}>
-        {t("settings.dictionary.cancel")}
-      </Button>
-      <Button disabled={!editedWord || !!editClash} onClick={saveEdit}>
-        {t("settings.dictionary.save")}
-      </Button>
-    </WordFields>
+      <WordFields
+        word={editWordText}
+        heard={editHeardText}
+        onWord={setEditWordText}
+        onHeard={setEditHeardText}
+        onEnter={saveEdit}
+        onEscape={cancelEdit}
+        autoFocus
+        stacked
+        conflict={
+          editClash && {
+            message: conflictMessage(editClash),
+            mergeLabel: t("settings.dictionary.mergeInto", {
+              name: editClash.other,
+            }),
+            onMerge: mergeAdds(
+              removeWord(lists, editing),
+              editClash.other,
+              editedWord,
+              editHeard,
+            )
+              ? mergeEdit
+              : null,
+          }
+        }
+        extra={
+          editHeard.length > 0 && (
+            <>
+              <span
+                aria-hidden="true"
+                className="col-start-1 row-start-3 mt-1 text-xs text-text2"
+              >
+                {t("settings.dictionary.replaceLabel")}
+              </span>
+              <div
+                role="group"
+                className="col-start-1 row-start-4 grid justify-self-start"
+                aria-label={t("settings.dictionary.replaceLabel")}
+              >
+                <Dropdown
+                  options={replaceOptions}
+                  selectedValue={editReplace}
+                  onSelect={(value) => {
+                    setEditMode(value as AliasReplace);
+                    setEditPicked(true);
+                  }}
+                />
+              </div>
+              <span className="col-start-3 row-start-3 mt-1 flex items-center gap-1 text-xs text-text2">
+                <span aria-hidden="true">
+                  {t("settings.dictionary.onlyWithLabel")}
+                </span>
+                <InfoTooltip text={t("settings.dictionary.onlyWithHint")} />
+              </span>
+              <Input
+                type="text"
+                data-only-with
+                className="col-start-3 row-start-4 w-full min-w-0"
+                value={editOnlyWithText}
+                onChange={(e) => editOnlyWith(e.target.value)}
+                onKeyDown={(e) => {
+                  if (isComposingKeyEvent(e.nativeEvent)) return;
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    saveEdit();
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    cancelEdit();
+                  }
+                }}
+                placeholder={t("settings.dictionary.onlyWithPlaceholder", {
+                  lng: exampleLng,
+                })}
+                aria-label={t("settings.dictionary.onlyWithLabel")}
+              />
+            </>
+          )
+        }
+      >
+        <Button variant="secondary" onClick={cancelEdit}>
+          {t("settings.dictionary.cancel")}
+        </Button>
+        <Button disabled={!editedWord || !!editClash} onClick={saveEdit}>
+          {t("settings.dictionary.save")}
+        </Button>
+      </WordFields>
+    </fieldset>
   );
 
   const lang = i18n.language;
@@ -1698,42 +2006,69 @@ export const DictionarySettings: React.FC = () => {
                 title={t("settings.dictionary.clashTitle")}
                 description={t("settings.dictionary.clashHint")}
               >
-                {clashes.map((clash) => (
-                  <div
-                    key={`${clash.learned}|${clash.heard}|${clash.word}`}
-                    data-clash
-                    data-row-size="1"
-                    className="row-1 flex items-center gap-2 px-4"
-                  >
-                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                      <span className="truncate text-text2">{clash.heard}</span>
-                      <ArrowRight
-                        className="size-4 shrink-0 text-muted"
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">
-                        {t("settings.dictionary.clashChoice", {
-                          current: clash.current,
-                          word: clash.word,
-                        })}
-                      </span>
+                {clashes.map((clash) => {
+                  // Several names need the width of the row: the question
+                  // goes under the phrase, and the button leaves them to it.
+                  const several = clash.current.length > 1;
+                  const question = t("settings.dictionary.clashChoice", {
+                    current: namesOf(clash.current),
+                    word: clash.word,
+                  });
+                  const keep = t("settings.dictionary.keepWord", {
+                    word: namesOf(clash.current),
+                  });
+                  const use = t("settings.dictionary.useWord", {
+                    word: clash.word,
+                  });
+                  return (
+                    <div
+                      key={`${clash.heard}|${clash.word}`}
+                      data-clash
+                      data-row-size={several ? "2" : "1"}
+                      className={`${several ? "row-2" : "row-1"} flex items-center gap-2 px-4`}
+                    >
+                      <div
+                        className={`flex min-w-0 flex-1 ${several ? "flex-col" : "items-center gap-1.5"}`}
+                      >
+                        <span
+                          dir="auto"
+                          title={clash.heard}
+                          className={`truncate text-text2 ${several ? "" : "max-w-[45%] shrink-0"}`}
+                        >
+                          {clash.heard}
+                        </span>
+                        {!several && (
+                          <ArrowRight
+                            className="size-4 shrink-0 text-muted rtl:rotate-180"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <span title={question} className="truncate">
+                          {question}
+                        </span>
+                      </div>
+                      <Button
+                        variant="ghost"
+                        className="max-w-44 shrink-0"
+                        title={keep}
+                        aria-label={keep}
+                        onClick={() => void keepCurrent(clash)}
+                      >
+                        <span className="truncate">
+                          {several ? t("settings.dictionary.keepWords") : keep}
+                        </span>
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        className="max-w-44 shrink-0"
+                        title={use}
+                        onClick={() => void useClashWord(clash)}
+                      >
+                        <span className="truncate">{use}</span>
+                      </Button>
                     </div>
-                    <Button
-                      variant="ghost"
-                      onClick={() => void keepCurrent(clash)}
-                    >
-                      {t("settings.dictionary.keepWord", {
-                        word: clash.current,
-                      })}
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      onClick={() => void useClashWord(clash)}
-                    >
-                      {t("settings.dictionary.useWord", { word: clash.word })}
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </SettingsGroup>
             )}
 
@@ -1750,12 +2085,16 @@ export const DictionarySettings: React.FC = () => {
                     className="row-1 flex items-center gap-2 px-4"
                   >
                     <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                      <span className="truncate text-text2">{swap.heard}</span>
+                      <span dir="auto" className="truncate text-text2">
+                        {swap.heard}
+                      </span>
                       <ArrowRight
-                        className="size-4 shrink-0 text-muted"
+                        className="size-4 shrink-0 text-muted rtl:rotate-180"
                         aria-hidden="true"
                       />
-                      <span className="truncate">{swap.word}</span>
+                      <span dir="auto" className="truncate">
+                        {swap.word}
+                      </span>
                     </div>
                     <Button
                       variant="ghost"
@@ -1868,7 +2207,9 @@ export const DictionarySettings: React.FC = () => {
                           options={moveOptions}
                           selectedValue={null}
                           triggerLabel={t("settings.dictionary.moveTo")}
-                          onSelect={(value) => moveTo(selectedWords, value)}
+                          onSelect={(value) =>
+                            void moveTo(selectedWords, value)
+                          }
                         />
                         <Dropdown
                           className="shrink-0"
@@ -1976,25 +2317,26 @@ export const DictionarySettings: React.FC = () => {
                         />
                       </span>
                       <FolderNameInput
-                        initial={creatingFolder}
+                        initial={creatingFolder.name}
                         onCommit={(name) => {
+                          const { words } = creatingFolder;
+                          const creation = creations.current;
                           setCreatingFolder(null);
-                          const words = creatingFor;
-                          setCreatingFor([]);
                           if (name.trim()) {
-                            editFolders((f) => {
+                            void editFolders((f) => {
                               const made = uniqueFolderName(f, name.trim());
                               const added = createFolder(f, name);
                               return words.length > 0
                                 ? moveWordsToFolder(added, words, made)
                                 : added;
+                            }).then((saved) => {
+                              // The field comes back with the typed name.
+                              if (!saved && creations.current === creation)
+                                setCreatingFolder({ name, words });
                             });
                           }
                         }}
-                        onCancel={() => {
-                          setCreatingFolder(null);
-                          setCreatingFor([]);
-                        }}
+                        onCancel={() => setCreatingFolder(null)}
                       />
                     </div>
                   </div>
@@ -2008,7 +2350,7 @@ export const DictionarySettings: React.FC = () => {
                       folder={group.folder}
                       count={group.entries.length}
                       expanded={group.expanded}
-                      renaming={renamingFolder === group.folder.name}
+                      renaming={renaming?.folder === group.folder.name}
                       highlighted={dropOver === group.folder.name}
                       onToggle={() =>
                         editFolders((f) =>
@@ -2019,19 +2361,26 @@ export const DictionarySettings: React.FC = () => {
                           ),
                         )
                       }
-                      onStartRename={() => setRenamingFolder(group.folder.name)}
+                      renameDraft={renaming?.draft ?? null}
+                      onStartRename={() =>
+                        setRenaming({ folder: group.folder.name, draft: null })
+                      }
                       onIcon={(icon) =>
                         editFolders((f) =>
                           setFolderIcon(f, group.folder.name, icon),
                         )
                       }
                       onRename={(name) => {
-                        setRenamingFolder(null);
-                        editFolders((f) =>
+                        setRenaming(null);
+                        void editFolders((f) =>
                           renameFolder(f, group.folder.name, name),
-                        );
+                        ).then((saved) => {
+                          if (saved) return;
+                          const folder = group.folder.name;
+                          setRenaming((now) => now ?? { folder, draft: name });
+                        });
                       }}
-                      onCancelRename={() => setRenamingFolder(null)}
+                      onCancelRename={() => setRenaming(null)}
                       onDelete={() =>
                         editFolders((f) => deleteFolder(f, group.folder.name))
                       }
@@ -2268,20 +2617,22 @@ export const DictionarySettings: React.FC = () => {
                 >
                   {recent.map((change) => (
                     <div
-                      key={`${change.entry_id}|${change.from}|${change.to}`}
+                      key={`${change.entry_id}|${change.from}|${change.to}|${change.at}`}
                       data-row-size="2"
                       className="row-2 flex items-center gap-2 px-4"
                     >
                       <div className="min-w-0 flex-1">
                         <div className="flex min-w-0 items-center gap-1.5">
-                          <span className="truncate text-text2">
+                          <span dir="auto" className="truncate text-text2">
                             {change.from}
                           </span>
                           <ArrowRight
-                            className="size-4 shrink-0 text-muted"
+                            className="size-4 shrink-0 text-muted rtl:rotate-180"
                             aria-hidden="true"
                           />
-                          <span className="truncate">{change.to}</span>
+                          <span dir="auto" className="truncate">
+                            {change.to}
+                          </span>
                         </div>
                         <div className="mt-0.5 truncate text-xs text-text2">
                           {t(CHANGE_REASON[change.kind], {

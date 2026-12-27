@@ -6,12 +6,12 @@ on:
       pr_number:
         description: "PR number to build"
         required: true
-        type: string
+        type: number
 
 jobs:
   build-test:
     permissions:
-      contents: write
+      contents: read
       actions: read
     strategy:
       fail-fast: false
@@ -48,7 +48,8 @@ jobs:
       upload-artifacts: true
       is-debug-build: ${{ contains(matrix.args, '--debug') }}
       ref: ${{ format('refs/pull/{0}/merge', inputs.pr_number) }}
-    secrets: inherit
+      # A pull request's code must not fill the cache main builds from.
+      no-cache: true
 
   comment-on-pr:
     needs: build-test

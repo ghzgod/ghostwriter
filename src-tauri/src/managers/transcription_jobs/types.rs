@@ -7,6 +7,18 @@ use specta::Type;
 /// and the file it came from is no longer known.
 pub const NO_STORED_AUDIO: &str = "no_stored_audio";
 
+/// Why a file was not added to History.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "snake_case")]
+pub enum FileImportFailure {
+    /// No audio could be read from it.
+    Unreadable,
+    /// Longer than the longest file that can be transcribed.
+    TooLong,
+    /// It was read, but not saved.
+    NotAdded,
+}
+
 /// Where a background transcription stands.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize, Type)]
 #[serde(tag = "state", rename_all = "snake_case")]

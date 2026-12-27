@@ -62,7 +62,7 @@ export const Score: React.FC<ScoreProps> = ({
   if (score == null && !unsupported) {
     return (
       <span
-        className={`inline-block flex-none whitespace-nowrap text-center text-[11px] leading-[14px] text-muted ${className}`}
+        className={`inline-block flex-none whitespace-nowrap text-center text-[11px] leading-[14px] text-text2 ${className}`}
       >
         {text}
       </span>

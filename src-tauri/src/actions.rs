@@ -1,7 +1,9 @@
 use crate::audio_feedback::{play_feedback_sound, play_feedback_sound_blocking, SoundType};
+use crate::audio_toolkit::strip_fragment_period;
 use crate::audio_toolkit::VadPolicy;
 use crate::cleanup::{self, CleanupManager};
 use crate::managers::audio::{recording_notice_code, AudioRecordingManager};
+use crate::managers::history::place;
 use crate::managers::history::{HistoryManager, HistoryOutcome};
 use crate::managers::model::ModelManager;
 use crate::managers::transcription::policy::{live_decode, LiveDecode, ModelTraits};
@@ -10,18 +12,20 @@ use crate::managers::transcription::{Transcription, TranscriptionManager};
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::settings::{get_settings, AppSettings, CleanupFallback, OverlayStyle};
 use crate::shortcut;
-use crate::tray::{set_tray_state, TrayIconState};
+use crate::tray::{last_transcript_text, set_tray_state, TrayIconState};
 use crate::utils::{
     self, show_processing_overlay, show_recording_overlay, show_transcribing_overlay,
 };
 use crate::TranscriptionCoordinator;
-use log::{debug, error, warn};
+use log::{debug, error, info, warn};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::collections::HashMap;
 use std::future::Future;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::task::Poll;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
@@ -82,6 +86,34 @@ fn empty_outcome(input_silent: bool) -> TranscriptionOutcome {
     }
 }
 
+fn cut_short_notice() -> Notice {
+    Notice::new(NoticeCode::RecordingCutShort, NoticeSource::Dictation)
+}
+
+/// A dictation with sound but never speech is dropped like a cancel, when the
+/// setting asks for that. Digital silence is left to the normal stop, which
+/// says so.
+fn discard_as_nothing_heard(enabled: bool, binding_id: &str, only_noise: bool) -> bool {
+    enabled && only_noise && crate::transcription_coordinator::is_transcribe_binding(binding_id)
+}
+
+/// Ends such a dictation. Not through the shared cancel: that would also clear
+/// a key press waiting for this dictation to finish.
+fn end_nothing_heard(app: &AppHandle, tm: &TranscriptionManager, session: u64) {
+    log::info!("Cancelling the dictation: stopped before any speech was heard");
+    tm.cancel_stream();
+    crate::decision_trace::abandon(app, "no speech heard");
+    if utils::owns_session(session) {
+        crate::overlay::show_cancelling_overlay(app);
+        set_tray_state(app, TrayIconState::Idle);
+    }
+    tm.maybe_unload_immediately("cancellation");
+    crate::transcription_coordinator::emit_recording_phase(
+        app,
+        crate::transcription_coordinator::RecordingPhase::Cancelled,
+    );
+}
+
 /// Ends a dictation that has nothing to type. A microphone that sent only
 /// digital silence (muted, or the wrong default device) gets a notice, so it
 /// doesn't look like the model missed the speech.
@@ -89,10 +121,13 @@ fn finish_without_text(
     app: &AppHandle,
     session: u64,
     input_silent: bool,
+    cut_short: bool,
     sample_count: usize,
     stop_time: Instant,
 ) {
-    if input_silent {
+    if cut_short {
+        raise_dictation_failure(app, session, cut_short_notice());
+    } else if input_silent {
         warn!("The microphone sent only digital silence; nothing was transcribed");
         raise_dictation_failure(
             app,
@@ -129,6 +164,7 @@ fn end_cancelled_dictation(app: &AppHandle, session: u64, reason: &'static str) 
 /// Reports a failure of the dictation `session`: on the overlay while it owns
 /// it, otherwise only in the tray and footer.
 fn raise_dictation_failure(app: &AppHandle, session: u64, notice: Notice) {
+    let notice = notice.for_session(session);
     if utils::owns_session(session) {
         notices::raise(app, notice);
     } else {
@@ -168,8 +204,30 @@ struct PasteJob {
     saved: Option<std::sync::mpsc::Receiver<()>>,
     /// The live overlay has shown the words.
     shown_live: bool,
+    /// The recording ended early, so the send key is never pressed.
+    cut_short: bool,
     sample_count: usize,
     stop_time: Instant,
+}
+
+/// The latest session whose live words the overlay reported as on screen.
+static PREVIEWED_SESSION: AtomicU64 = AtomicU64::new(0);
+
+/// The overlay shows live words of `session`. Text it was only sent does not
+/// count: it can arrive before the overlay is up or after it has folded away.
+#[tauri::command]
+#[specta::specta]
+pub fn live_words_shown(session: u64) {
+    PREVIEWED_SESSION.fetch_max(session, Ordering::Relaxed);
+}
+
+/// What became of the History entry of a dictation whose text relies on it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum HistoryKept {
+    /// History is off, or the outcome does not depend on it.
+    NotAsked,
+    Saved,
+    Failed,
 }
 
 /// What a paste that returned `outcome` reports, and the notice it raises
@@ -177,28 +235,46 @@ struct PasteJob {
 /// may be cleared.
 fn paste_report(
     outcome: utils::PasteOutcome,
-    keeps_text: bool,
+    history: HistoryKept,
     shown_live: bool,
 ) -> (TranscriptionOutcome, Option<NoticeCode>, bool) {
     use utils::{ClipboardCopy, PasteOutcome};
+    let keeps_text = history == HistoryKept::Saved;
     match outcome {
         PasteOutcome::Entered {
             copy_failed,
+            clipboard_lost,
             not_sent,
+            previous_unsent,
+            previous_unconfirmed,
         } => {
             // A failed copy leads: it warns against pasting a second time.
             let code = if copy_failed {
                 Some(NoticeCode::ClipboardCopyFailed)
+            } else if clipboard_lost {
+                Some(NoticeCode::ClipboardNotRestored)
+            } else if previous_unconfirmed {
+                Some(NoticeCode::EarlierPasteUnconfirmed)
+            } else if not_sent {
+                Some(NoticeCode::TextNotSent)
             } else {
-                not_sent.then_some(NoticeCode::TextNotSent)
+                previous_unsent.then_some(NoticeCode::EarlierTextNotSent)
             };
             (TranscriptionOutcome::Typed, code, true)
         }
-        PasteOutcome::Dispatched { previous_unsent } => (
-            TranscriptionOutcome::Dispatched,
-            previous_unsent.then_some(NoticeCode::TextNotSent),
-            true,
-        ),
+        PasteOutcome::Dispatched {
+            previous_unsent,
+            previous_unconfirmed,
+        } => {
+            let code = if previous_unconfirmed {
+                Some(NoticeCode::EarlierPasteUnconfirmed)
+            } else {
+                previous_unsent.then_some(NoticeCode::EarlierTextNotSent)
+            };
+            (TranscriptionOutcome::Dispatched, code, true)
+        }
+        // The caller ends a cancelled dictation without a report.
+        PasteOutcome::Cancelled => (TranscriptionOutcome::Failed, None, false),
         PasteOutcome::Blocked => {
             let code = if keeps_text {
                 NoticeCode::PasteBlockedElevated
@@ -219,7 +295,7 @@ fn paste_report(
             let failed = (copy == ClipboardCopy::Failed).then_some(NoticeCode::ClipboardCopyFailed);
             if keeps_text {
                 (TranscriptionOutcome::Saved, failed, failed.is_none())
-            } else if shown_live {
+            } else if shown_live && history != HistoryKept::Failed {
                 (TranscriptionOutcome::Discarded, failed, failed.is_none())
             } else {
                 (
@@ -244,15 +320,19 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
         cancel_generation,
         saved,
         shown_live,
+        cut_short,
         sample_count,
         stop_time,
     } = job;
     let ah_clone = ah.clone();
     let paste_time = Instant::now();
     let rm_for_paste = Arc::clone(rm);
+    let working = crate::restart_hold::work();
     std::thread::Builder::new()
         .name("paste".into())
         .spawn(move || {
+            let _working = working;
+            let operation = notices::begin_operation();
             crate::helpers::priority::raise_current_thread();
             if rm_for_paste.was_cancelled_since(cancel_generation) {
                 debug!("Transcription operation cancelled before paste");
@@ -268,52 +348,82 @@ fn paste_on_thread(ah: &AppHandle, rm: &Arc<AudioRecordingManager>, job: PasteJo
             utils::release_keyboard(&ah_clone);
             let dictation = utils::DictationPaste {
                 session,
+                operation,
                 cancel_generation,
+                allow_send: !cut_short,
             };
-            let (outcome, notice) =
-                match utils::paste(final_text, ah_clone.clone(), Some(dictation)) {
-                    Ok(pasted) => {
-                        // Never delay typing for storage. Only a blocked paste or a
-                        // history-only result depends on the concurrent save.
-                        let keeps_text = matches!(
-                            pasted,
-                            utils::PasteOutcome::Blocked
-                                | utils::PasteOutcome::NothingEntered(
-                                    utils::ClipboardCopy::Failed | utils::ClipboardCopy::NotAsked
-                                )
-                        ) && saved.is_some_and(|done| done.recv().is_ok());
-                        let (outcome, code, succeeded) =
-                            paste_report(pasted, keeps_text, shown_live);
-                        if matches!(
-                            outcome,
-                            TranscriptionOutcome::Typed | TranscriptionOutcome::Dispatched
-                        ) {
-                            trace.mark_pasted(Instant::now());
-                            log::info!("{}", trace.line(Instant::now()));
-                            debug!("Text output {outcome:?} in {:?}", paste_time.elapsed());
+            let (outcome, notice) = match utils::paste(
+                final_text,
+                ah_clone.clone(),
+                utils::PasteFor::Dictation(dictation),
+            ) {
+                Ok(utils::PasteOutcome::Cancelled) => {
+                    end_cancelled_dictation(&ah_clone, session, "cancelled during paste");
+                    return;
+                }
+                Ok(pasted) => {
+                    // Never delay typing for storage. Only a blocked paste or a
+                    // history-only result depends on the concurrent save.
+                    let needs_history = matches!(
+                        pasted,
+                        utils::PasteOutcome::Blocked
+                            | utils::PasteOutcome::NothingEntered(
+                                utils::ClipboardCopy::Failed | utils::ClipboardCopy::NotAsked
+                            )
+                    );
+                    let history = match saved.filter(|_| needs_history) {
+                        None => HistoryKept::NotAsked,
+                        Some(done) if done.recv().is_ok() => HistoryKept::Saved,
+                        // A cancel also ends the wait, with nothing saved.
+                        Some(_) if rm_for_paste.was_cancelled_since(cancel_generation) => {
+                            end_cancelled_dictation(&ah_clone, session, "cancelled after paste");
+                            return;
                         }
-                        // Leave a newer session's notice alone.
-                        if succeeded && owns_ui() {
-                            notices::clear(&ah_clone, NoticeSource::Dictation);
-                        }
-                        let notice = code
-                            .map(|code| Notice::new(code, NoticeSource::Dictation))
-                            .or(if succeeded { cleanup_notice } else { None });
-                        (outcome, notice)
+                        Some(_) => HistoryKept::Failed,
+                    };
+                    let (outcome, code, succeeded) = paste_report(pasted, history, shown_live);
+                    if matches!(
+                        outcome,
+                        TranscriptionOutcome::Typed | TranscriptionOutcome::Dispatched
+                    ) {
+                        trace.mark_pasted(Instant::now());
+                        log::info!("{}", trace.line(Instant::now()));
+                        debug!("Text output {outcome:?} in {:?}", paste_time.elapsed());
                     }
-                    Err(e) => {
-                        error!("Failed to paste transcription: {}", e);
-                        (
-                            TranscriptionOutcome::Failed,
-                            Some(Notice::new(
-                                NoticeCode::PasteFailed,
-                                NoticeSource::Dictation,
-                            )),
-                        )
-                    }
-                };
+                    // Leave the notice of anything newer alone, and one this
+                    // paste already raised: it says more than the one below.
+                    let told = succeeded
+                        && owns_ui()
+                        && !notices::clear_before(&ah_clone, NoticeSource::Dictation, operation);
+                    let notice = code
+                        .map(|code| Notice::new(code, NoticeSource::Dictation))
+                        .or(cleanup_notice.filter(|_| succeeded && !told));
+                    (outcome, notice)
+                }
+                Err(e) => {
+                    error!("Failed to paste transcription: {}", e);
+                    (
+                        TranscriptionOutcome::Failed,
+                        Some(Notice::new(
+                            NoticeCode::PasteFailed,
+                            NoticeSource::Dictation,
+                        )),
+                    )
+                }
+            };
+            let notice =
+                notice.map(|notice| notice.for_session(session).for_operation(Some(operation)));
             match (owns_ui(), notice) {
-                (true, Some(notice)) => notices::raise(&ah_clone, notice),
+                (true, Some(notice)) => {
+                    // With no notice to take the overlay, it still has to go.
+                    if !notices::raise(&ah_clone, notice) {
+                        utils::hide_recording_overlay_for(
+                            &ah_clone,
+                            session,
+                            "a later notice stays",
+                        );
+                    }
+                }
                 (true, None) => {
                     utils::hide_recording_overlay_for(&ah_clone, session, "paste finished");
                 }
@@ -368,10 +478,23 @@ fn watch_for_silence(
                 return;
             }
             if should_dismiss(started.elapsed(), timeout, false, same_session_recording) {
-                utils::cancel_nothing_heard(&app, &format!("no speech for {}s", timeout.as_secs()));
-                return;
+                break;
             }
         }
+        // Another recording only starts on the coordinator, so this one can't
+        // be replaced between the check and the cancel there.
+        let handle = app.clone();
+        app.state::<TranscriptionCoordinator>().run(move || {
+            let app = handle;
+            let still_silent = rm.is_recording_readiness_current(generation)
+                && utils::owns_session(session)
+                && !rm.heard_speech();
+            let why = format!("no speech for {}s", timeout.as_secs());
+            if still_silent && utils::cancel_nothing_heard(&app, &why) {
+                // The microphone failed, so there may have been speech.
+                raise_dictation_failure(&app, session, cut_short_notice());
+            }
+        });
     });
 }
 
@@ -440,6 +563,18 @@ fn is_single_word(transcription: &str) -> bool {
             .any(crate::audio_toolkit::chunking::is_unspaced)
 }
 
+/// Whether finished text goes on to Proofreading: `asked` for when it was
+/// dictated (never for a file), `enabled` still, and more than one word.
+pub(crate) fn proofreads_again(asked: bool, enabled: bool, text: &str) -> bool {
+    asked && enabled && !is_single_word(text)
+}
+
+/// Whether a dictation is too short to proofread: one word, or a few when it
+/// started in a low power `tier`.
+pub(crate) fn skips_proofreading(text: &str, tier: crate::helpers::saver::Tier) -> bool {
+    is_single_word(text) || crate::helpers::saver::skip_ai_cleanup(tier, text)
+}
+
 fn non_blank_post_processed_text(text: String) -> Option<String> {
     if is_blank_transcription(&text) {
         warn!(
@@ -451,24 +586,31 @@ fn non_blank_post_processed_text(text: String) -> Option<String> {
     }
 }
 
-async fn complete_unless_cancelled<F, C>(operation: F, is_cancelled: C) -> Option<F::Output>
+/// Runs `operation` until it is done or `is_cancelled`. That is asked every time
+/// the operation is about to go on, not only at intervals: whatever it was
+/// waiting for can lead it to send the text once more.
+pub(crate) async fn complete_unless_cancelled<F, C>(
+    operation: F,
+    is_cancelled: C,
+) -> Option<F::Output>
 where
     F: Future,
     C: Fn() -> bool,
 {
     tokio::pin!(operation);
-
-    loop {
+    let mut wake = tokio::time::interval(CANCELLATION_POLL_INTERVAL);
+    std::future::poll_fn(|cx| {
         if is_cancelled() {
-            return None;
+            return Poll::Ready(None);
         }
-
-        if let Ok(result) =
-            tokio::time::timeout(CANCELLATION_POLL_INTERVAL, operation.as_mut()).await
-        {
-            return Some(result);
+        if let Poll::Ready(result) = operation.as_mut().poll(cx) {
+            return Poll::Ready(Some(result));
         }
-    }
+        // Past the ticks already due, so the next one wakes this again.
+        while wake.poll_tick(cx).is_ready() {}
+        Poll::Pending
+    })
+    .await
 }
 
 fn should_use_streaming_overlay(style: OverlayStyle, is_streaming: bool) -> bool {
@@ -512,8 +654,10 @@ async fn post_process_transcription(
         Ok(text) => non_blank_post_processed_text(text)
             .map_or(PostProcessOutcome::Failed, PostProcessOutcome::Done),
         Err(e) => {
-            // The error never carries transcript text.
-            error!("Cleanup failed: {e}");
+            error!(
+                "Cleanup failed: {}",
+                crate::llm_client::without_server_reply(&e)
+            );
             PostProcessOutcome::Failed
         }
     }
@@ -521,7 +665,8 @@ async fn post_process_transcription(
 
 /// The texts a history entry stores. A text the user edited in the overlay
 /// replaces the one the entry shows: the cleaned text when there is one, the
-/// transcript otherwise.
+/// transcript otherwise. That one loses the period a fragment is typed
+/// without, so a copy is what was typed.
 fn history_texts(
     transcription: String,
     post_processed: Option<String>,
@@ -529,8 +674,11 @@ fn history_texts(
 ) -> (String, Option<String>) {
     match (edited, post_processed) {
         (Some(edited), Some(_)) => (transcription, Some(edited)),
+        // Every word deleted: what was said stays as the original.
+        (Some(edited), None) if edited.is_empty() => (transcription, Some(edited)),
         (Some(edited), None) => (edited, None),
-        (None, post_processed) => (transcription, post_processed),
+        (None, Some(cleaned)) => (transcription, Some(strip_fragment_period(&cleaned))),
+        (None, None) => (strip_fragment_period(&transcription), None),
     }
 }
 
@@ -575,6 +723,7 @@ pub(crate) async fn resolve_cleanup(
         Ok(outcome) => outcome,
         Err(_) => {
             warn!("Cleanup ran out of time after {limit:?} (effective limit)");
+            cleanup::ran_out_of_time(settings, builtin);
             PostProcessOutcome::Failed
         }
     };
@@ -617,7 +766,8 @@ pub(crate) fn cleanup_notice_code(
     processed: &ProcessedTranscription,
     file: bool,
 ) -> Option<NoticeCode> {
-    if processed.post_process_failed {
+    // Typing nothing is about dictations: a file keeps its transcript as heard.
+    if processed.post_process_failed || (file && processed.nothing_typed) {
         Some(if file {
             NoticeCode::FilePostProcessFailed
         } else {
@@ -628,35 +778,44 @@ pub(crate) fn cleanup_notice_code(
     }
 }
 
-/// The dictation notice for cleanup that was skipped while its model downloads.
-/// It is a warning: the text was typed as heard. Not a cleanup failure.
-pub(crate) fn cleanup_skipped_notice(processed: &ProcessedTranscription) -> Option<Notice> {
+/// The notice for cleanup that was skipped while its model downloads. It is a
+/// warning: the text was kept as heard. Not a cleanup failure.
+pub(crate) fn cleanup_skipped_notice(
+    processed: &ProcessedTranscription,
+    source: NoticeSource,
+) -> Option<Notice> {
     processed.skipped_while_downloading.map(|percent| {
-        Notice::new(
-            NoticeCode::CleanupSkippedDownloading,
-            NoticeSource::Dictation,
-        )
-        .with_detail(percent.to_string())
+        Notice::new(NoticeCode::CleanupSkippedDownloading, source).with_detail(percent.to_string())
     })
 }
 
+/// The notice for a file or a retry whose cleanup didn't happen.
+pub(crate) fn file_cleanup_notice(processed: &ProcessedTranscription) -> Option<Notice> {
+    cleanup_notice_code(processed, true)
+        .map(|code| Notice::new(code, NoticeSource::File))
+        .or_else(|| cleanup_skipped_notice(processed, NoticeSource::File))
+}
+
+/// Proofreads `transcription` when `post_process` asks for it and Proofreading
+/// is still on. Switched off since, even while a request is under way, the text
+/// goes nowhere.
 pub(crate) async fn process_transcription_output(
     app: &AppHandle,
     transcription: &str,
     post_process: bool,
 ) -> ProcessedTranscription {
     let settings = get_settings(app);
+    let post_process = proofreads_again(post_process, settings.post_process_enabled, transcription);
     let builtin = app
         .try_state::<Arc<CleanupManager>>()
         .map(|state| Arc::clone(state.inner()));
-    resolve_cleanup(
-        &settings,
-        builtin.as_ref(),
-        transcription,
-        post_process,
-        settings.effective_cleanup_time_limit(),
-    )
-    .await
+    let limit = settings.effective_cleanup_time_limit();
+    let clean = |wanted| resolve_cleanup(&settings, builtin.as_ref(), transcription, wanted, limit);
+    let switched_off = || post_process && !get_settings(app).post_process_enabled;
+    match complete_unless_cancelled(clean(post_process), switched_off).await {
+        Some(processed) => processed,
+        None => clean(false).await,
+    }
 }
 
 /// Records the Proofreading pass in the decision trace.
@@ -698,6 +857,11 @@ fn trace_proofreading(
 
 impl ShortcutAction for TranscribeAction {
     fn start(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
+        // Kept until the tray shows the recording.
+        let Some(_starting) = crate::restart_hold::start() else {
+            info!("Not starting recording: an update is restarting the app");
+            return;
+        };
         // Cleanup with nothing downloaded is switched off before this
         // dictation runs, without a notice.
         if let Some(cleanup) = app.try_state::<Arc<CleanupManager>>() {
@@ -763,7 +927,7 @@ impl ShortcutAction for TranscribeAction {
         }
 
         let binding_id = binding_id.to_string();
-        utils::begin_session();
+        let session = utils::begin_session();
         // Ends any open question and notes the app the person is typing into.
         crate::unsure::begin_dictation(app);
         let tray_started = Instant::now();
@@ -802,9 +966,6 @@ impl ShortcutAction for TranscribeAction {
             long_form: false,
         };
         let live = live_decode(expected_model, settings.long_form_chunking);
-        if live != LiveDecode::None {
-            tm.start_stream();
-        }
         let plan_elapsed = plan_started.elapsed();
 
         // Sizing the overlay follows the same live decode plan: a model that
@@ -819,6 +980,12 @@ impl ShortcutAction for TranscribeAction {
             OverlayStyle::Live if live != LiveDecode::None => utils::show_streaming_overlay(app),
             OverlayStyle::Live | OverlayStyle::Minimal => show_recording_overlay(app),
             OverlayStyle::None => {} // show_overlay_state no-ops on None anyway
+        }
+        // After the show, so the first words can only follow it.
+        if live != LiveDecode::None {
+            tm.start_stream(session);
+        } else {
+            tm.forget_early_words();
         }
         // Everything above runs before capture can begin, so each span here is
         // added keypress->capture latency.
@@ -844,7 +1011,7 @@ impl ShortcutAction for TranscribeAction {
                     watch_for_silence(
                         app.clone(),
                         Arc::clone(&rm),
-                        utils::current_session(),
+                        session,
                         generation,
                         Duration::from_secs(u64::from(settings.silence_timeout_secs)),
                     );
@@ -928,6 +1095,7 @@ impl ShortcutAction for TranscribeAction {
     }
 
     fn stop(&self, app: &AppHandle, binding_id: &str, _shortcut_str: &str) {
+        app.state::<Arc<TranscriptionManager>>().stop_previews();
         // Prevent a slow microphone from emitting a ready event or start chime
         // after the user has already requested stop.
         app.state::<Arc<AudioRecordingManager>>()
@@ -992,7 +1160,10 @@ impl ShortcutAction for TranscribeAction {
         let latest = crate::last_dictation::LAST
             .begin(move || rm_for_latest.was_cancelled_since(cancel_generation));
 
+        // Until the text is out and saved, which outlasts the busy tray icon.
+        let working = crate::restart_hold::work();
         tauri::async_runtime::spawn(async move {
+            let _working = working;
             let _guard = FinishGuard(ah.clone(), Arc::clone(&tm));
             let _cancel_shortcut = CancelShortcutGuard(ah.clone(), session);
             debug!(
@@ -1005,7 +1176,19 @@ impl ShortcutAction for TranscribeAction {
             trace.power = power_tier;
             // Read while the recorder is still open: on-demand mode closes it.
             let input_device = rm.current_input_device();
-            if let Some(samples) = rm.stop_recording(&binding_id, cancel_generation) {
+            if let Some(recorded) = rm.stop_recording(&binding_id, cancel_generation) {
+                let cut_short = recorded.cut_short;
+                if discard_as_nothing_heard(
+                    get_settings(&ah).cancel_when_nothing_heard,
+                    &binding_id,
+                    // A microphone that failed is reported, not taken for silence.
+                    recorded.only_noise && !cut_short,
+                ) {
+                    latest.withdraw();
+                    end_nothing_heard(&ah, &tm, session);
+                    return;
+                }
+                let samples = recorded.samples;
                 trace.mark_recording_stopped(Instant::now());
                 // Read now: by the time transcribing ends, another take may
                 // have replaced it.
@@ -1025,15 +1208,25 @@ impl ShortcutAction for TranscribeAction {
 
                 if samples.is_empty() {
                     debug!("Recording produced no audio samples; skipping persistence");
-                    // Tear down any streaming worker so its channel doesn't leak
-                    // and block the next start_stream.
+                    // Tear down any streaming worker so its channel doesn't leak.
                     tm.cancel_stream();
-                    // A muted microphone lost words the user spoke, so
-                    // Paste Last must not offer older ones as the latest.
-                    if !input_silent {
+                    // What was typed in the live text outlives the audio.
+                    let draft = match utils::take_session_draft(session) {
+                        Some(draft) => {
+                            let keeps = get_settings(&ah).history_retention.saves_dictations();
+                            let entry = finish_audio(&ah, None, keeps).await;
+                            entry.map(|no_audio| (no_audio, draft))
+                        }
+                        None => None,
+                    };
+                    if let Some((no_audio, draft)) = draft {
+                        save_failed_entry(&ah, &hm, &latest, no_audio, None, draft, post_process);
+                    } else if !input_silent {
+                        // A muted microphone lost words the user spoke, so
+                        // Paste Last must not offer older ones as the latest.
                         latest.withdraw();
                     }
-                    finish_without_text(&ah, session, input_silent, 0, stop_time);
+                    finish_without_text(&ah, session, input_silent, cut_short, 0, stop_time);
                 } else {
                     // Save the recording concurrently with transcription. It
                     // is written encrypted, and only when both history and
@@ -1078,7 +1271,7 @@ impl ShortcutAction for TranscribeAction {
                     let tm_for_decode = Arc::clone(&tm);
                     let transcription_result =
                         match tauri::async_runtime::spawn_blocking(move || {
-                            tm_for_decode.transcribe_recording(samples)
+                            tm_for_decode.transcribe_recording(samples, post_process)
                         })
                         .await
                         {
@@ -1089,7 +1282,7 @@ impl ShortcutAction for TranscribeAction {
                     // The recording save runs on in the background. It is
                     // awaited and verified only after the paste is on its way,
                     // since nothing before the paste needs its result.
-                    let audio_check = finish_audio(audio_handle, save_entry);
+                    let audio_check = finish_audio(&ah, audio_handle, save_entry);
 
                     if rm.was_cancelled_since(cancel_generation) {
                         debug!("Transcription operation cancelled before output handling");
@@ -1102,6 +1295,7 @@ impl ShortcutAction for TranscribeAction {
                             text: transcription,
                             language,
                             mut word_changes,
+                            heard: heard_text,
                         }) => {
                             trace.mark_decode_finished(Instant::now());
                             debug!(
@@ -1112,6 +1306,7 @@ impl ShortcutAction for TranscribeAction {
 
                             // A doubtful word may be asked about before anything
                             // is pasted; a fix learned earlier is made here too.
+                            let heard = transcription.clone();
                             let Some(resolved) = complete_unless_cancelled(
                                 crate::unsure::resolve(
                                     &ah,
@@ -1130,17 +1325,15 @@ impl ShortcutAction for TranscribeAction {
                             };
                             let transcription = resolved.text;
                             word_changes.extend(resolved.word_changes);
+                            place(&heard, &transcription, &mut word_changes);
 
                             // One word skips AI cleanup (checked here so the
                             // overlay never shows it working), and the low
                             // power tier skips it for short dictations;
                             // rule-based cleanup already ran.
                             let post_process = post_process
-                                && !is_single_word(&transcription)
-                                && !crate::helpers::saver::skip_ai_cleanup(
-                                    power_tier,
-                                    &transcription,
-                                );
+                                && get_settings(&ah).post_process_enabled
+                                && !skips_proofreading(&transcription, power_tier);
                             if post_process {
                                 if use_streaming_overlay {
                                     tm.emit_stream_working(StreamWorkKind::Polishing);
@@ -1183,6 +1376,18 @@ impl ShortcutAction for TranscribeAction {
                                 // The user chose to type nothing when cleanup fails;
                                 // the raw text still goes to history.
                                 warn!("Cleanup failed; typing nothing as configured");
+                                // So does what was typed in the live text.
+                                let edited = utils::merge_session_edit(
+                                    &ah,
+                                    session,
+                                    &transcription,
+                                    heard_text.as_deref(),
+                                )
+                                .map(|merged| merged.text);
+                                let heard = transcription.clone();
+                                let (transcription, edited) =
+                                    history_texts(transcription, None, edited);
+                                place(&heard, &transcription, &mut word_changes);
                                 finish_failed_dictation(
                                     &ah,
                                     session,
@@ -1196,15 +1401,22 @@ impl ShortcutAction for TranscribeAction {
                                         Some(duration_ms),
                                         transcription,
                                         post_process,
-                                        None,
+                                        edited,
                                         None,
                                         language,
                                         word_changes,
                                         None,
                                     ) {
-                                        Ok(entry) => latest.saved(entry.id, String::new()),
+                                        // Nothing went out, but History has the text, and
+                                        // Paste Last gives what History has.
+                                        Ok(Some(entry)) => latest.saved(
+                                            entry.id,
+                                            last_transcript_text(&entry).to_string(),
+                                        ),
+                                        Ok(None) => latest.withdraw(),
                                         Err(err) => {
-                                            error!("Failed to save history entry: {}", err)
+                                            error!("Failed to save history entry: {}", err);
+                                            history_not_saved(&ah);
                                         }
                                     },
                                     sample_count,
@@ -1214,9 +1426,14 @@ impl ShortcutAction for TranscribeAction {
                                 return;
                             }
 
-                            let cleanup_notice = cleanup_notice_code(&processed, false)
-                                .map(|code| Notice::new(code, NoticeSource::Dictation))
-                                .or_else(|| cleanup_skipped_notice(&processed));
+                            // A cut recording leads: the text is incomplete.
+                            let cleanup_notice = cut_short.then(cut_short_notice).or_else(|| {
+                                cleanup_notice_code(&processed, false)
+                                    .map(|code| Notice::new(code, NoticeSource::Dictation))
+                                    .or_else(|| {
+                                        cleanup_skipped_notice(&processed, NoticeSource::Dictation)
+                                    })
+                            });
                             // The user's hook only changes what gets pasted;
                             // history keeps the text as produced.
                             let Some(final_text) = complete_unless_cancelled(
@@ -1233,12 +1450,16 @@ impl ShortcutAction for TranscribeAction {
                             // A name or fragment is not a sentence: no closing
                             // period. After cleanup and the hook, which can add
                             // one back; before the trailing space is appended.
-                            let final_text =
-                                crate::audio_toolkit::strip_fragment_period(&final_text);
+                            let final_text = strip_fragment_period(&final_text);
 
                             // The user's edit of the live text, plus whatever the
                             // final decode heard after it. History gets it too.
-                            let merged = utils::merge_session_edit(&ah, session, &final_text);
+                            let merged = utils::merge_session_edit(
+                                &ah,
+                                session,
+                                &final_text,
+                                heard_text.as_deref(),
+                            );
                             let (edited_text, edit_swaps, edit_base, quote_adds, quote_removes) =
                                 match merged {
                                     Some(m) => (
@@ -1302,6 +1523,7 @@ impl ShortcutAction for TranscribeAction {
                                             &ah,
                                             session,
                                             input_silent,
+                                            cut_short,
                                             sample_count,
                                             stop_time,
                                         );
@@ -1317,7 +1539,10 @@ impl ShortcutAction for TranscribeAction {
                                                 session,
                                                 cancel_generation,
                                                 saved: save_entry.then_some(saved),
-                                                shown_live: use_streaming_overlay,
+                                                shown_live: use_streaming_overlay
+                                                    && PREVIEWED_SESSION.load(Ordering::Relaxed)
+                                                        == session,
+                                                cut_short,
                                                 sample_count,
                                                 stop_time,
                                             },
@@ -1333,11 +1558,14 @@ impl ShortcutAction for TranscribeAction {
                                     let Some(audio) = audio else {
                                         return;
                                     };
+                                    let heard = transcription.clone();
                                     let (transcription, post_processed_text) = history_texts(
                                         transcription,
                                         processed.post_processed_text.clone(),
                                         edited_text,
                                     );
+                                    let mut word_changes = word_changes;
+                                    place(&heard, &transcription, &mut word_changes);
                                     match hm.save_entry(
                                         audio,
                                         Some(duration_ms),
@@ -1349,11 +1577,15 @@ impl ShortcutAction for TranscribeAction {
                                         word_changes,
                                         outcome,
                                     ) {
-                                        Ok(entry) => {
+                                        Ok(Some(entry)) => {
                                             latest.saved(entry.id, replay_text.unwrap_or_default());
                                             let _ = confirm.send(());
                                         }
-                                        Err(err) => error!("Failed to save history entry: {}", err),
+                                        Ok(None) => latest.withdraw(),
+                                        Err(err) => {
+                                            error!("Failed to save history entry: {}", err);
+                                            history_not_saved(&ah);
+                                        }
                                     }
                                 },
                             )
@@ -1390,7 +1622,9 @@ impl ShortcutAction for TranscribeAction {
                             }
 
                             error!("Transcription failed: {}", err);
-                            // Save entry with empty text so user can retry
+                            // Saved so it can be tried again, with nothing but what
+                            // was typed in the live text.
+                            let draft = utils::take_session_draft(session).unwrap_or_default();
                             finish_failed_dictation(
                                 &ah,
                                 session,
@@ -1400,21 +1634,16 @@ impl ShortcutAction for TranscribeAction {
                                 )
                                 .with_detail(err.to_string()),
                                 audio_check,
-                                |audio| match hm.save_entry(
-                                    audio,
-                                    Some(duration_ms),
-                                    String::new(),
-                                    post_process,
-                                    None,
-                                    None,
-                                    None,
-                                    Vec::new(),
-                                    Some(HistoryOutcome::Failed),
-                                ) {
-                                    Ok(entry) => latest.saved(entry.id, String::new()),
-                                    Err(save_err) => {
-                                        error!("Failed to save failed history entry: {}", save_err)
-                                    }
+                                |audio| {
+                                    save_failed_entry(
+                                        &ah,
+                                        &hm,
+                                        &latest,
+                                        audio,
+                                        Some(duration_ms),
+                                        draft,
+                                        post_process,
+                                    )
                                 },
                                 sample_count,
                                 stop_time,
@@ -1496,29 +1725,71 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
     map
 });
 
+/// The text arrived, but History is missing the dictation or its recording.
+fn history_not_saved(app: &AppHandle) {
+    notices::raise(
+        app,
+        Notice::new(NoticeCode::HistoryNotSaved, NoticeSource::History),
+    );
+}
+
+/// Stores a dictation that couldn't be transcribed, with what was typed in the
+/// live text (`draft`) as its text.
+fn save_failed_entry(
+    app: &AppHandle,
+    history: &HistoryManager,
+    latest: &crate::last_dictation::Ticket<'_>,
+    audio: crate::recordings::StoredAudio,
+    duration_ms: Option<i64>,
+    draft: String,
+    post_process: bool,
+) {
+    match history.save_entry(
+        audio,
+        duration_ms,
+        draft,
+        post_process,
+        None,
+        None,
+        None,
+        Vec::new(),
+        Some(HistoryOutcome::Failed),
+    ) {
+        Ok(Some(entry)) => latest.saved(entry.id, last_transcript_text(&entry).to_string()),
+        Ok(None) => latest.withdraw(),
+        Err(err) => {
+            error!("Failed to save failed history entry: {}", err);
+            history_not_saved(app);
+        }
+    }
+}
+
 /// Awaits the background recording save. `None` means no history entry is
 /// written (history is off). Otherwise the entry points at the recording, or at
 /// no audio when none was kept or the save failed: the text is worth keeping
 /// either way.
 async fn finish_audio(
+    app: &AppHandle,
     handle: Option<
         tauri::async_runtime::JoinHandle<Result<crate::recordings::StoredAudio, anyhow::Error>>,
     >,
     save_entry: bool,
 ) -> Option<crate::recordings::StoredAudio> {
+    // Before the entry is stored, which raises its own failure.
+    if save_entry {
+        notices::clear(app, NoticeSource::History);
+    }
     let stored = match handle {
         None => crate::recordings::StoredAudio::none(),
-        Some(handle) => match handle.await {
-            Ok(Ok(stored)) => stored,
-            Ok(Err(e)) => {
+        Some(handle) => handle
+            .await
+            .map_err(anyhow::Error::from)
+            .and_then(|saved| saved)
+            .unwrap_or_else(|e| {
                 error!("Failed to save the recording: {}", e);
+                history_not_saved(app);
                 crate::recordings::StoredAudio::none()
-            }
-            Err(e) => {
-                error!("Recording save task panicked: {}", e);
-                crate::recordings::StoredAudio::none()
-            }
-        },
+            }),
     };
     // Audio is only written while history saves, so a recording never has
     // to be dropped here.
@@ -1616,6 +1887,23 @@ impl LatencyTrace {
 #[cfg(test)]
 mod tests {
     #[test]
+    fn a_live_text_with_every_word_deleted_keeps_the_original() {
+        let said = || "vel zorp".to_string();
+        assert_eq!(
+            super::history_texts(said(), None, Some(String::new())),
+            (said(), Some(String::new()))
+        );
+        assert_eq!(
+            super::history_texts(said(), Some("Vel Zorp.".into()), Some(String::new())),
+            (said(), Some(String::new()))
+        );
+        assert_eq!(
+            super::history_texts(said(), None, Some("vel".into())),
+            ("vel".to_string(), None)
+        );
+    }
+
+    #[test]
     fn latency_line_reports_each_stage() {
         let t0 = Instant::now();
         let ms = |n: u64| t0 + Duration::from_millis(n);
@@ -1651,7 +1939,7 @@ mod tests {
         );
     }
 
-    use super::{cleanup_notice_code, cleanup_skipped_notice};
+    use super::{cleanup_notice_code, cleanup_skipped_notice, file_cleanup_notice};
     use super::{
         complete_unless_cancelled, is_blank_transcription, is_single_word,
         non_blank_post_processed_text, post_process_transcription, resolve_cleanup, should_dismiss,
@@ -1785,6 +2073,14 @@ mod tests {
     }
 
     #[test]
+    fn only_a_noise_only_dictation_is_dropped_and_only_when_asked() {
+        assert!(super::discard_as_nothing_heard(true, "transcribe", true));
+        assert!(!super::discard_as_nothing_heard(false, "transcribe", true));
+        assert!(!super::discard_as_nothing_heard(true, "transcribe", false));
+        assert!(!super::discard_as_nothing_heard(true, "other", true));
+    }
+
+    #[test]
     fn cleanup_notices_follow_failures_only() {
         let mut processed = run_resolve(&own_server_settings("http://127.0.0.1:1"), false, LIMIT);
         assert_eq!(cleanup_notice_code(&processed, false), None);
@@ -1806,9 +2102,16 @@ mod tests {
     fn cleanup_skipped_while_downloading_is_a_warning_not_a_failure() {
         let mut processed = run_resolve(&own_server_settings("http://127.0.0.1:1"), false, LIMIT);
         // Nothing is downloading: no notice at all.
-        assert_eq!(cleanup_skipped_notice(&processed), None);
+        let skipped = |processed: &_| {
+            cleanup_skipped_notice(processed, crate::notices::NoticeSource::Dictation)
+        };
+        assert_eq!(skipped(&processed), None);
+        assert_eq!(file_cleanup_notice(&processed), None);
         processed.skipped_while_downloading = Some(42);
-        let notice = cleanup_skipped_notice(&processed).expect("a notice");
+        let file = file_cleanup_notice(&processed).expect("a notice");
+        assert_eq!(file.code, NoticeCode::CleanupSkippedDownloading);
+        assert_eq!(file.source, crate::notices::NoticeSource::File);
+        let notice = skipped(&processed).expect("a notice");
         assert_eq!(notice.code, NoticeCode::CleanupSkippedDownloading);
         assert_eq!(notice.level, crate::notices::NoticeLevel::Warning);
         assert_eq!(notice.source, crate::notices::NoticeSource::Dictation);
@@ -1980,70 +2283,127 @@ mod tests {
     }
 
     #[test]
+    fn a_cancelled_operation_never_takes_its_next_step() {
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let sent_again = Arc::new(AtomicBool::new(false));
+        let (reply, first) = tokio::sync::oneshot::channel::<()>();
+        let (stop, sent) = (Arc::clone(&cancelled), Arc::clone(&sent_again));
+        let answer = thread::spawn(move || {
+            thread::sleep(Duration::from_millis(5));
+            // The cancel, and at once the answer that asks for a second try.
+            stop.store(true, Ordering::Release);
+            reply.send(()).unwrap();
+        });
+
+        let result = tauri::async_runtime::block_on(complete_unless_cancelled(
+            async move {
+                let _ = first.await;
+                sent.store(true, Ordering::Release);
+            },
+            || cancelled.load(Ordering::Acquire),
+        ));
+
+        answer.join().unwrap();
+        assert_eq!(result, None);
+        assert!(!sent_again.load(Ordering::Acquire));
+    }
+
+    #[test]
     fn a_dictation_with_nothing_entered_is_never_typed() {
-        use super::{paste_report, TranscriptionOutcome as Outcome};
+        use super::{paste_report, HistoryKept, TranscriptionOutcome as Outcome};
         use crate::utils::{ClipboardCopy, PasteOutcome};
         let nothing = |copy| PasteOutcome::NothingEntered(copy);
 
         assert_eq!(
-            paste_report(nothing(ClipboardCopy::Done), false, false),
+            paste_report(nothing(ClipboardCopy::Done), HistoryKept::NotAsked, false),
             (Outcome::Copied, None, true)
         );
         assert_eq!(
-            paste_report(nothing(ClipboardCopy::NotAsked), true, false),
+            paste_report(nothing(ClipboardCopy::NotAsked), HistoryKept::Saved, false),
             (Outcome::Saved, None, true)
         );
         assert_eq!(
-            paste_report(nothing(ClipboardCopy::NotAsked), false, false),
+            paste_report(
+                nothing(ClipboardCopy::NotAsked),
+                HistoryKept::NotAsked,
+                false
+            ),
             (Outcome::Discarded, Some(NoticeCode::TextDiscarded), false)
         );
         assert_eq!(
-            paste_report(nothing(ClipboardCopy::NotAsked), false, true),
+            paste_report(
+                nothing(ClipboardCopy::NotAsked),
+                HistoryKept::NotAsked,
+                true
+            ),
             (Outcome::Discarded, None, true)
         );
         assert_eq!(
-            paste_report(nothing(ClipboardCopy::Failed), true, false),
+            paste_report(nothing(ClipboardCopy::Failed), HistoryKept::Saved, false),
             (Outcome::Saved, Some(NoticeCode::ClipboardCopyFailed), false)
         );
     }
 
     #[test]
     fn a_paste_reports_what_happened() {
-        use super::{paste_report, TranscriptionOutcome as Outcome};
+        use super::{paste_report, HistoryKept, TranscriptionOutcome as Outcome};
         use crate::utils::PasteOutcome;
         let entered = |copy_failed, not_sent| PasteOutcome::Entered {
             copy_failed,
+            clipboard_lost: false,
             not_sent,
+            previous_unsent: false,
+            previous_unconfirmed: false,
         };
 
         assert_eq!(
-            paste_report(entered(true, true), true, false),
+            paste_report(entered(true, true), HistoryKept::Saved, false),
             (Outcome::Typed, Some(NoticeCode::ClipboardCopyFailed), true)
         );
         assert_eq!(
-            paste_report(entered(false, true), true, false),
+            paste_report(entered(false, true), HistoryKept::Saved, false),
             (Outcome::Typed, Some(NoticeCode::TextNotSent), true)
         );
         assert_eq!(
             paste_report(
                 PasteOutcome::Dispatched {
-                    previous_unsent: false
+                    previous_unsent: false,
+                    previous_unconfirmed: false,
                 },
-                true,
+                HistoryKept::Saved,
                 false
             ),
             (Outcome::Dispatched, None, true)
         );
+        // An unsent paste before this one is named as that one.
+        for outcome in [
+            PasteOutcome::Entered {
+                copy_failed: false,
+                clipboard_lost: false,
+                not_sent: false,
+                previous_unsent: true,
+                previous_unconfirmed: false,
+            },
+            PasteOutcome::Dispatched {
+                previous_unsent: true,
+                previous_unconfirmed: false,
+            },
+        ] {
+            assert_eq!(
+                paste_report(outcome, HistoryKept::Saved, false).1,
+                Some(NoticeCode::EarlierTextNotSent)
+            );
+        }
         assert_eq!(
-            paste_report(PasteOutcome::KeyFailed, true, false),
+            paste_report(PasteOutcome::KeyFailed, HistoryKept::Saved, false),
             (Outcome::Failed, Some(NoticeCode::PasteFailed), false)
         );
         assert_eq!(
-            paste_report(PasteOutcome::Blocked, false, false).1,
+            paste_report(PasteOutcome::Blocked, HistoryKept::NotAsked, false).1,
             Some(NoticeCode::PasteBlockedElevatedNotSaved)
         );
         assert_eq!(
-            paste_report(PasteOutcome::Blocked, true, false).1,
+            paste_report(PasteOutcome::Blocked, HistoryKept::Saved, false).1,
             Some(NoticeCode::PasteBlockedElevated)
         );
     }
@@ -2130,5 +2490,38 @@ mod tests {
         assert!(!should_dismiss(late, timeout, true, true));
         assert!(!should_dismiss(late, timeout, false, false));
         assert!(!should_dismiss(late, timeout, true, false));
+    }
+
+    #[test]
+    fn a_failed_history_save_is_neither_a_choice_nor_a_success() {
+        use super::{paste_report, HistoryKept, TranscriptionOutcome as Outcome};
+        use crate::utils::{ClipboardCopy, PasteOutcome};
+
+        for copy in [ClipboardCopy::NotAsked, ClipboardCopy::Failed] {
+            // Even words seen in the live preview are lost now.
+            assert_eq!(
+                paste_report(
+                    PasteOutcome::NothingEntered(copy),
+                    HistoryKept::Failed,
+                    true
+                ),
+                (Outcome::Discarded, Some(NoticeCode::TextDiscarded), false)
+            );
+        }
+    }
+
+    #[test]
+    fn an_earlier_unread_paste_is_reported_before_an_unsent_one() {
+        use super::{paste_report, HistoryKept};
+        use crate::utils::PasteOutcome;
+
+        let outcome = PasteOutcome::Dispatched {
+            previous_unsent: true,
+            previous_unconfirmed: true,
+        };
+        assert_eq!(
+            paste_report(outcome, HistoryKept::NotAsked, false).1,
+            Some(NoticeCode::EarlierPasteUnconfirmed)
+        );
     }
 }

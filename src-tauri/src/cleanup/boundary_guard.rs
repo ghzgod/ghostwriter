@@ -366,6 +366,148 @@ pub fn keep_spoken_mark_names(raw: &str, cleaned: &str) -> String {
     out
 }
 
+/// The slashes, backslashes and underscores before the last letter of `token`,
+/// each with how many letters and digits are ahead of it.
+fn separators(token: &Token) -> Vec<(usize, char)> {
+    let mut ahead = 0;
+    let mut out = Vec::new();
+    for c in token.lead.chars().chain(token.core.chars()) {
+        if matches!(c, '/' | '\\' | '_') {
+            out.push((ahead, c));
+        } else if c.is_alphanumeric() {
+            ahead += 1;
+        }
+    }
+    out
+}
+
+/// Whether `core` is words joined by a slash, backslash or underscore.
+fn is_joined(core: &str) -> bool {
+    let mut previous = None;
+    let mut chars = core.chars().peekable();
+    while let Some(c) = chars.next() {
+        if matches!(c, '/' | '\\' | '_')
+            && previous.is_some_and(char::is_alphanumeric)
+            && chars.peek().is_some_and(|next| next.is_alphanumeric())
+        {
+            return true;
+        }
+        previous = Some(c);
+    }
+    false
+}
+
+/// Takes out the double quotes Ghost Edit added that have lost their other half
+/// to the rules above. A text the speaker left half a pair in stays as it is.
+pub fn drop_half_quotes(raw: &str, cleaned: &str) -> String {
+    let halves = half_quotes(cleaned);
+    if halves.is_empty() || !half_quotes(raw).is_empty() {
+        return cleaned.to_string();
+    }
+    let kept = cleaned
+        .char_indices()
+        .filter(|(at, _)| !halves.contains(at));
+    kept.map(|(_, c)| c).collect()
+}
+
+/// Where the double quotes of `text` are that open or close nothing.
+fn half_quotes(text: &str) -> Vec<usize> {
+    let is_quote = |c: &char| DOUBLE_QUOTES.contains(c);
+    let mut open: Vec<usize> = Vec::new();
+    let mut halves: Vec<usize> = Vec::new();
+    for token in tokenize(text) {
+        let lead = token.lead.char_indices().filter(|(_, c)| is_quote(c));
+        open.extend(lead.map(|(at, _)| token.start + at));
+        let trail = token.end - token.trail.len();
+        for (at, _) in token.trail.char_indices().filter(|(_, c)| is_quote(c)) {
+            if open.pop().is_none() {
+                halves.push(trail + at);
+            }
+        }
+    }
+    halves.extend(open);
+    halves
+}
+
+fn is_apostrophe(c: char) -> bool {
+    matches!(c, '\'' | '\u{2018}' | '\u{2019}')
+}
+
+/// A quote mark or a bracket, which means nothing without its other half.
+fn is_pair(c: char) -> bool {
+    is_apostrophe(c)
+        || matches!(
+            c,
+            '"' | '\u{201C}'
+                | '\u{201D}'
+                | '\u{201E}'
+                | '\u{AB}'
+                | '\u{BB}'
+                | '('
+                | ')'
+                | '['
+                | ']'
+                | '{'
+                | '}'
+        )
+}
+
+/// Puts back words the speaker joined with a symbol ("Mac/Windows/Linux")
+/// where Ghost Edit took them apart ("Mac, Windows, and Linux"). Where the
+/// words around them changed too, the speaker's text stands.
+pub fn keep_joined_words(raw: &str, cleaned: &str) -> String {
+    let rt = tokenize(raw);
+    if cleaned.trim().is_empty() || !rt.iter().any(|token| is_joined(&token.core)) {
+        return cleaned.to_string();
+    }
+    let ct = tokenize(cleaned);
+    if ct.len().saturating_mul(rt.len()) > MAX_GRID {
+        return cleaned.to_string();
+    }
+    let pairs = align(&ct, &rt);
+    let cleaned_at = |r: usize| pairs.iter().find(|pair| pair.1 == r).map(|pair| pair.0);
+    let mut out = String::with_capacity(cleaned.len() + 16);
+    let mut at = 0;
+    for (r, token) in rt.iter().enumerate() {
+        if !is_joined(&token.core) {
+            continue;
+        }
+        let (from, to) = match cleaned_at(r) {
+            Some(c) if separators(&ct[c]) == separators(token) => continue,
+            Some(c) => (c, c + 1),
+            None => {
+                let from = match r.checked_sub(1) {
+                    None => Some(0),
+                    Some(before) => cleaned_at(before).map(|c| c + 1),
+                };
+                let to = if r + 1 == rt.len() {
+                    Some(ct.len())
+                } else {
+                    cleaned_at(r + 1)
+                };
+                match from.zip(to) {
+                    Some((from, to)) if from < to => (from, to),
+                    _ => return raw.to_string(),
+                }
+            }
+        };
+        out.push_str(&cleaned[at..ct[from].start]);
+        // Quotes and brackets as Ghost Edit has them, so each keeps its pair.
+        // One inside the words that are replaced goes with its other half.
+        let (lead, trail) = (&ct[from].lead, &ct[to - 1].trail);
+        let inside = &cleaned[ct[from].start + lead.len()..ct[to - 1].end - trail.len()];
+        let halved = to - from > 1 && inside.contains(|c| is_pair(c) && !is_apostrophe(c));
+        out.extend(lead.chars().filter(|&c| is_pair(c) && !halved));
+        out.extend(token.lead.chars().filter(|&c| !is_pair(c)));
+        // A sentence Ghost Edit began with a capital keeps it.
+        out.push_str(&copy_first_case(&token.core, &ct[from].core));
+        out.extend(trail.chars().filter(|&c| !(halved && is_pair(c))));
+        at = ct[to - 1].end;
+    }
+    out.push_str(&cleaned[at..]);
+    out
+}
+
 #[cfg(test)]
 mod tests {
     use super::keep_speaker_boundaries as guard;
@@ -604,6 +746,106 @@ mod tests {
             ),
         ] {
             assert_eq!(guard(raw, cleaned), cleaned);
+        }
+    }
+
+    #[test]
+    fn words_joined_by_a_symbol_stay_joined() {
+        for (raw, cleaned, want) in [
+            (
+                "it runs on Mac/Windows/Linux today.",
+                "It runs on Mac, Windows, and Linux today.",
+                "It runs on Mac/Windows/Linux today.",
+            ),
+            (
+                "it runs on Mac/Windows/Linux",
+                "It runs on Mac, Windows, and Linux.",
+                "It runs on Mac/Windows/Linux.",
+            ),
+            (
+                "and/or both um please",
+                "And or both, please.",
+                "And/or both, please.",
+            ),
+            ("name it user_id", "Name it user ID.", "Name it user_id."),
+            // Joined still, but by another symbol or in another place.
+            ("name it user_id", "Name it user/ID.", "Name it user_id."),
+            (
+                "open src\\lib now",
+                "Open src/lib now.",
+                "Open src\\lib now.",
+            ),
+            (
+                "open /usr/lib now",
+                "Open usr/lib now.",
+                "Open /usr/lib now.",
+            ),
+            ("name it user_id", "Name it user_ID.", "Name it user_ID."),
+            // Quotes and brackets keep their other half.
+            (
+                "name it user_id",
+                "Name it \"user ID\".",
+                "Name it \"user_id\".",
+            ),
+            (
+                "name it \"user_id\"",
+                "Name it user ID.",
+                "Name it user_id.",
+            ),
+            (
+                "open /usr/lib now",
+                "Open \"usr/lib\" now.",
+                "Open \"/usr/lib\" now.",
+            ),
+            (
+                "it runs on Mac/Windows/Linux today",
+                "It runs on Mac, Windows (and Linux) today.",
+                "It runs on Mac/Windows/Linux today.",
+            ),
+            (
+                "a function/API call",
+                "A function/API call.",
+                "A function/API call.",
+            ),
+            (
+                "we use red/blue paint",
+                "Our paint has two colors.",
+                "we use red/blue paint",
+            ),
+            ("no symbols here", "No symbols here.", "No symbols here."),
+        ] {
+            assert_eq!(super::keep_joined_words(raw, cleaned), want, "{raw}");
+        }
+    }
+
+    #[test]
+    fn no_rule_leaves_half_a_pair_of_quotes() {
+        for (raw, cleaned, want) in [
+            (
+                "name it user_id field",
+                "Name it \"user ID field\".",
+                "Name it user_id field.",
+            ),
+            (
+                "name it user_id",
+                "Name it \"user ID\".",
+                "Name it \"user_id\".",
+            ),
+            (
+                "the word slop is in it",
+                "The word \"slop\" is in it.",
+                "The word \"slop\" is in it.",
+            ),
+            (
+                "Keep \"name\" and the user_id field.",
+                "Keep \"name\" and the \"user ID field\".",
+                "Keep \"name\" and the user_id field.",
+            ),
+            ("say \"red now", "Say \"red now.", "Say \"red now."),
+        ] {
+            let kept = names(raw, &guard(raw, cleaned));
+            let joined = super::keep_joined_words(raw, &kept);
+            assert_eq!(super::drop_half_quotes(raw, &joined), want, "{raw}");
         }
     }
 }

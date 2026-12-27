@@ -411,7 +411,7 @@
       "powerSaving": {
         "heading": "Nguồn điện",
         "title": "Tiết kiệm điện",
-        "description": "Giảm công việc nền để việc đọc chính tả tốn ít pin hơn, mà không làm chậm việc dán. Khi dùng pin, bản xem trước trực tiếp cập nhật ít thường xuyên hơn và micrô không được giữ mở giữa các lần đọc chính tả. Ở mức pin 20% trở xuống, hoặc khi {{saver}} bật, bản xem trước trực tiếp dừng, Hiệu đính không được khởi động trước, và các lần đọc chính tả dưới 15 từ bỏ qua Hiệu đính. Luôn tiết kiệm điện ngay cả khi đang cắm sạc.",
+        "description": "Giảm công việc nền để việc đọc chính tả tốn ít pin hơn. Khi dùng pin, bản xem trước trực tiếp cập nhật ít thường xuyên hơn và micrô không được giữ mở giữa các lần đọc chính tả. Ở mức pin 20% trở xuống, hoặc khi {{saver}} bật, bản xem trước trực tiếp cập nhật còn ít thường xuyên hơn nữa, hiệu đính không được khởi động trước, và các lần đọc chính tả dưới 15 từ bỏ qua hiệu đính. Luôn tiết kiệm điện ngay cả khi đang cắm sạc.",
         "options": {
           "auto": "Tự động",
           "always": "Luôn bật",
@@ -615,7 +615,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Giao diện của Ghost Bar khi đọc chính tả: \"Không có\" ẩn nó, \"Tối giản\" hiện thanh gọn, \"Trực tiếp\" hiện bản ghi theo thời gian thực (chỉ với mô hình hỗ trợ phát trực tuyến, được đánh dấu bằng huy hiệu Phát trực tuyến trong bộ chọn mô hình). Trên Linux nên chọn \"Không có\".",
+          "description": "Giao diện của Ghost Bar khi đọc chính tả: \"Không có\" ẩn nó, \"Tối giản\" hiện thanh gọn, \"Trực tiếp\" hiện bản ghi theo thời gian thực (cần mô hình hỗ trợ phát trực tuyến, hoặc mô hình bất kỳ khi bật Chia bản ghi dài). Trên Linux nên chọn \"Không có\".",
           "options": {
             "none": "Không có",
             "minimal": "Tối giản",
@@ -723,7 +723,7 @@
       },
       "fillerWordRemoval": {
         "title": "Loại bỏ từ đệm",
-        "description": "Cắt ừm, ờ và các từ lặp, ngay cả khi Hiệu đính tắt"
+        "description": "Cắt ừm, ờ và các từ lặp, ngay cả khi hiệu đính tắt"
       },
       "restartRemoval": {
         "title": "Xóa phần nói lại",
@@ -809,12 +809,12 @@
     "cleanup": {
       "engineTitle": "Công Cụ",
       "enable": {
-        "label": "Dùng Hiệu đính",
+        "label": "Dùng hiệu đính",
         "description": "Bỏ từ đệm, áp dụng các chỉnh sửa như “thứ Sáu, không, thứ Hai” và sửa dấu câu, số"
       },
       "runsOn": {
-        "label": "Phần phụ trợ Hiệu đính",
-        "description": "Nơi Hiệu đính chạy: mô hình trên máy tính này, máy chủ tự lưu trữ hoặc dịch vụ trực tuyến",
+        "label": "Phần phụ trợ hiệu đính",
+        "description": "Nơi hiệu đính chạy: mô hình trên máy tính này, máy chủ tự lưu trữ hoặc dịch vụ trực tuyến",
         "built_in": "Máy tính này",
         "own_server": "Máy chủ tự lưu trữ",
         "provider": "Dịch vụ trực tuyến"
@@ -828,8 +828,8 @@
       },
       "test": {
         "title": "Xác Minh",
-        "label": "Thử Hiệu đính",
-        "description": "Chạy Hiệu đính trên đoạn văn bản bên dưới với các cài đặt này",
+        "label": "Thử hiệu đính",
+        "description": "Chạy hiệu đính trên đoạn văn bản bên dưới với các cài đặt này",
         "run": "Thử",
         "running": "Đang thử",
         "passed": "Đạt",
@@ -840,16 +840,16 @@
         "reset": "Đặt lại",
         "sample": "ừm thì cuộc họp là thứ sáu à không đợi đã thứ hai lúc lúc ba giờ",
         "reason": {
-          "noModel": "Chưa tải mô hình Hiệu đính nào",
+          "noModel": "Chưa tải mô hình hiệu đính nào",
           "downloading": "Mô hình vẫn đang tải, xong {{percent}}%",
-          "engineFailed": "Công cụ Hiệu đính không khởi động",
+          "engineFailed": "Công cụ hiệu đính không khởi động",
           "noText": "Mô hình không trả về văn bản",
           "timedOut": "Hiệu đính hết thời gian",
           "requestFailed": "Máy chủ trả về lỗi"
         }
       },
       "models": {
-        "title": "Mô hình Hiệu đính",
+        "title": "Mô hình hiệu đính",
         "note": "Độ chính xác so sánh kết quả của từng mô hình với bản chỉnh tay cẩn thận, còn tốc độ là mức nhanh khi chỉnh một đoạn đọc điển hình. Điểm trên thang 10. Xanh lá là 8 trở lên, cam từ 4 đến 7,9, đỏ dưới 4.",
         "downloadFailed": "Quá trình tải xuống đã dừng. Kiểm tra kết nối và thử lại.",
         "partial": "{{size}}, đã tải {{percent}}%",
@@ -860,14 +860,14 @@
         "title": "Dịch vụ",
         "provider": "Dịch vụ",
         "providerDescription": "Dịch vụ trực tuyến hiệu đính từng bản đọc chép",
-        "sent": "Mỗi lần đọc chính tả được gửi tới {{name}} để Hiệu đính.",
-        "sentCustom": "Mỗi lần đọc chính tả được gửi tới địa chỉ ở trên để Hiệu đính.",
+        "sent": "Mỗi lần đọc chính tả được gửi tới {{name}} để hiệu đính.",
+        "sentCustom": "Mỗi lần đọc chính tả được gửi tới địa chỉ ở trên để hiệu đính.",
         "keyPlaceholder": "Khóa API"
       },
       "server": {
         "title": "Máy chủ",
         "keyPlaceholder": "Tùy chọn",
-        "sent": "Mỗi lần đọc chính tả được gửi tới máy chủ này để Hiệu đính.",
+        "sent": "Mỗi lần đọc chính tả được gửi tới máy chủ này để hiệu đính.",
         "fallback": "Nếu máy chủ ngừng phản hồi, mô hình tích hợp đã tải về sẽ thay thế cho đến khi máy chủ trở lại. Ghostwriter kiểm tra mỗi phút."
       },
       "address": "Địa chỉ",
@@ -889,7 +889,7 @@
       "prompt": {
         "title": "Hướng dẫn",
         "saved": "Hướng dẫn đã lưu",
-        "savedDescription": "Hướng dẫn dùng cho Hiệu đính. Mới thêm một bộ khác",
+        "savedDescription": "Hướng dẫn dùng cho hiệu đính. Mới thêm một bộ khác",
         "new": "Mới",
         "newPlaceholder": "Hướng dẫn mới",
         "name": "Tên",
@@ -905,18 +905,18 @@
       "fail": {
         "title": "Hết thời gian và phương án dự phòng",
         "waitUpTo": "Chờ tối đa",
-        "waitUpToDescription": "Thời gian một bản đọc chép chờ Hiệu đính trước khi áp dụng phương án dự phòng",
+        "waitUpToDescription": "Thời gian một bản đọc chép chờ hiệu đính trước khi áp dụng phương án dự phòng",
         "seconds_one": "{{count}} giây",
         "seconds_other": "{{count}} giây",
         "dynamicWait": "Chờ linh hoạt",
         "dynamicWaitDescription": "Cho phép chờ tối đa gấp đôi Chờ tối đa khi CPU đang bận",
         "whatToType": "Nếu hết thời gian",
-        "whatToTypeDescription": "Nội dung được gõ khi Hiệu đính lỗi hoặc vượt quá Chờ tối đa",
+        "whatToTypeDescription": "Nội dung được gõ khi hiệu đính lỗi hoặc vượt quá Chờ tối đa",
         "type_uncleaned": "Gõ văn bản gốc",
         "type_nothing": "Không gõ gì"
       },
       "download": {
-        "title": "Tải mô hình Hiệu đính?",
+        "title": "Tải mô hình hiệu đính?",
         "body": "Hiệu đính chạy trên máy tính này và cần một mô hình. {{name}} nặng {{size}}."
       }
     },
@@ -933,6 +933,7 @@
       "unsave": "Đã gắn dấu sao, nên được giữ lại cho đến khi bị xóa. Nhấp để bỏ dấu sao.",
       "delete": "Xóa mục",
       "deleteError": "Không thể xóa mục. Vui lòng thử lại.",
+      "starError": "Dấu sao chưa được thay đổi.",
       "retranscribe": "Phiên âm lại",
       "cancelTranscription": "Hủy phiên âm",
       "transcribing": "Đang phiên âm…",
@@ -940,15 +941,20 @@
       "transcriptionFailedNoAudio": "Chép lời không thành công và không có bản ghi âm nào được giữ lại.",
       "noAudioDetected": "Không phát hiện âm thanh",
       "nothingHeard": "Không nghe thấy gì nhận dạng được",
+      "textDeleted": "Toàn bộ văn bản đã bị xóa trước khi được nhập",
       "mediaFiles": "Âm thanh và video",
       "fileUnsupported": "Không thể đọc âm thanh từ {{name}}.",
       "fileNotAdded": "Không thể thêm {{name}}.",
+      "fileTooLong": "{{name}} dài hơn 8 giờ.",
       "transcribeFailed": "Chép lời thất bại. Vui lòng thử lại.",
+      "updateRestarting": "Ứng dụng sắp khởi động lại để cập nhật",
       "waiting": "Đang chờ chép lời",
       "transcribingPercent": "Đang chép lời, {{percent}}%",
       "readingFile": "Đang đọc tệp…",
       "showMore": "Xem thêm",
       "showLess": "Thu gọn",
+      "showOriginal": "Hiện bản gốc",
+      "showFinal": "Hiện văn bản cuối cùng",
       "dropTitle": "Thả để chép lời",
       "dropDescription": "Tệp sẽ xuất hiện trong “Tệp thành văn bản”.",
       "play": "Phát",
@@ -963,16 +969,16 @@
         "selectionChanged": "Các mục cần xóa đã thay đổi. Hãy xem lịch sử trước khi xác nhận.",
         "entriesTitle_one": "Xóa {{count}} bản đọc chép?",
         "entriesTitle_other": "Xóa {{count}} bản đọc chép?",
-        "entriesBody": "Văn bản và âm thanh sẽ bị xóa vĩnh viễn. Bản đọc chép gắn dấu sao và các tệp đã phiên âm được giữ lại.",
+        "entriesBody": "Văn bản và âm thanh sẽ bị xóa vĩnh viễn. Bản đọc chép gắn dấu sao và bản phiên âm của tệp được giữ lại.",
         "entriesConfirm_one": "Xóa {{count}} bản đọc chép",
         "entriesConfirm_other": "Xóa {{count}} bản đọc chép",
         "recordingsTitle_one": "Xóa {{count}} bản ghi âm?",
         "recordingsTitle_other": "Xóa {{count}} bản ghi âm?",
-        "recordingsBody": "Âm thanh sẽ bị xóa vĩnh viễn. Bản phiên âm vẫn nằm trong Lịch sử, và các bản ghi âm gắn dấu sao được giữ lại.",
+        "recordingsBody": "Âm thanh sẽ bị xóa vĩnh viễn. Bản phiên âm vẫn còn, và các bản ghi âm gắn dấu sao được giữ lại.",
         "recordingsConfirm_one": "Xóa {{count}} bản ghi âm",
         "recordingsConfirm_other": "Xóa {{count}} bản ghi âm",
-        "recordingsToo_one": "Âm thanh của {{count}} bản đọc chép nữa cũng bị xóa. Văn bản vẫn được giữ.",
-        "recordingsToo_other": "Âm thanh của {{count}} bản đọc chép nữa cũng bị xóa. Văn bản vẫn được giữ.",
+        "recordingsToo_one": "{{count}} bản ghi âm nữa cũng bị xóa. Văn bản vẫn được giữ.",
+        "recordingsToo_other": "{{count}} bản ghi âm nữa cũng bị xóa. Văn bản vẫn được giữ.",
         "failed": "Chưa thay đổi cài đặt"
       },
       "deleteConfirm": {
@@ -998,6 +1004,8 @@
       "footnote": "Bản phiên âm được giữ lại cho đến khi bị xóa.",
       "copyKept": "Một bản sao âm thanh đã mã hóa được giữ lại để có thể phiên âm lại tệp.",
       "copyNotKept": "“Giữ bản ghi âm” đang tắt, nên không giữ bản sao âm thanh. Để phiên âm lại một tệp, hãy chọn tệp gốc.",
+      "star": "Gắn dấu sao để giữ âm thanh khi “Giữ bản ghi âm” đang tắt",
+      "noAudioCopy": "Không có bản sao âm thanh để giữ",
       "deleteTitle": "Xóa bản phiên âm này?",
       "deleteBody": "Bản phiên âm của “{{name}}” và mọi bản sao âm thanh trong Ghostwriter sẽ bị xóa vĩnh viễn. Tệp gốc không bị động đến.",
       "loadFailed": "Không thể tải các tệp.",
@@ -1237,8 +1245,10 @@
         "checking": "Đang kiểm tra…",
         "noUpdates": "Không có cập nhật",
         "auto": "Bản cập nhật được kiểm tra tự động",
+        "off": "Kiểm tra cập nhật đang tắt",
         "manual": "Kiểm tra tự động đang tắt",
         "install": "Cập nhật và khởi động lại",
+        "restart": "Khởi động lại",
         "lastChecked": "Kiểm tra lần cuối {{when}}"
       }
     },
@@ -1375,6 +1385,7 @@
       "clashHint": "Ghostwriter đã học một từ cho cụm mà một mục khác đã bắt. Hãy chọn từ để giữ lại.",
       "clashChoice": "{{current}} hay {{word}}?",
       "keepWord": "Giữ {{word}}",
+      "keepWords": "Giữ",
       "useWord": "Dùng {{word}}",
       "recent": "Lần sửa gần đây",
       "thisWeek": "Tuần này",
@@ -1390,6 +1401,8 @@
       "undo": "Hoàn tác",
       "undoTitle": "Khôi phục các từ gốc và dừng việc thay thế này",
       "recentNote": "Hoàn tác khôi phục các từ gốc và ngăn việc thay thế đó xảy ra lại.",
+      "undoError": "Đã dừng việc thay thế. Các từ đã thay vẫn giữ nguyên trong Lịch sử.",
+      "undoFailed": "Không thể hoàn tác việc thay thế.",
       "numbers": {
         "title": "Số",
         "enabled": "Viết số bằng chữ số",
@@ -1491,6 +1504,8 @@
         "sayHint": "Nói “comma”, “period”, “question mark” hoặc “new line”, hoặc đặt “quote” và “unquote” quanh các từ, và dấu sẽ được gõ. Sau một từ như “a” hay “the” nó vẫn là một từ, nên “add a comma” được giữ nguyên.",
         "quote": "Trích dẫn lời người khác",
         "quoteHint": "Đặt dấu ngoặc kép quanh lời nói được thuật lại, ví dụ: and say, “Hey, can I have some money?”",
+        "saySymbols": "Đọc ký hiệu",
+        "saySymbolsHint": "Nói “slash”, “dash”, “underscore”, “at sign” hoặc “hashtag” và ký hiệu sẽ được gõ: “function slash API” thành “function/API”. Khi tên đó là một từ bình thường, như trong “slash the budget”, nó vẫn là một từ.",
         "remove": "Xóa",
         "lineBreak": "Ngắt dòng",
         "spacingBefore": "Dính vào từ đứng trước",
@@ -1505,6 +1520,7 @@
         "spacingLabel": "Khoảng cách",
         "edit": "Sửa…",
         "editTitle": "Sửa dấu câu bằng giọng nói",
+        "editSymbolTitle": "Sửa ký hiệu đọc",
         "save": "Lưu",
         "restore": "Khôi phục {{said}}",
         "note": "Các dấu có sẵn dùng tiếng Anh. Dấu của bạn hoạt động ở mọi ngôn ngữ."
@@ -1553,6 +1569,7 @@
       "setPriority": "Đặt mức ưu tiên",
       "conflictReplaced": "Xung đột với “{{other}}”, mục đã thay thế từ này",
       "conflictIsWord": "Xung đột với “{{other}}”, vốn đã là một từ trong Từ điển",
+      "conflictExists": "“{{other}}” đã có mục",
       "conflictSame": "Xung đột với “{{other}}”, cùng một từ, chỉ khác khoảng trắng hoặc dấu gạch nối",
       "conflictLoop": "“{{a}}” được nghe thành “{{x}}”, còn “{{b}}” được nghe thành “{{y}}”",
       "mergeInto": "Gộp vào “{{name}}”",
@@ -1605,8 +1622,10 @@
     "downloading": "Đang tải… {{progress}}%",
     "installing": "Đang cài đặt…",
     "updateFailed": "Cập nhật thất bại",
+    "restartFailed": "Khởi động lại thất bại",
     "preparing": "Đang chuẩn bị…",
     "checkForUpdates": "Kiểm tra cập nhật",
+    "waitingToInstall": "Cài đặt khi chép lời xong",
     "portableUpdateTitle": "Cần cập nhật thủ công",
     "portableUpdateMessage": "Bản cài đặt portable không thể cập nhật tự động. Tải trình cài đặt cho hệ thống này ở bên dưới, chạy nó và cài vào cùng thư mục. Thư mục Data/ (cài đặt, mô hình, bản ghi âm) được giữ nguyên tại chỗ.",
     "portableUpdateButton": "Tải trình cài đặt",
@@ -1642,7 +1661,7 @@
   },
   "errors": {
     "loadDirectory": "Lỗi khi tải thư mục: {{error}}",
-    "settingNotSaved": "Chưa lưu cài đặt.",
+    "settingNotSaved": "Chưa lưu cài đặt",
     "micPermissionDeniedTitle": "Quyền truy cập micrô bị từ chối",
     "micPermissionDenied": {
       "generic": "Hệ điều hành đã từ chối quyền truy cập micrô. Cấp quyền micrô trong cài đặt hệ thống.",
@@ -1654,6 +1673,8 @@
     "noInputDevice": "Không phát hiện thiết bị đầu vào âm thanh nào. Vui lòng kết nối micrô hoặc tai nghe và thử lại.",
     "microphoneSilentTitle": "Micrô không có âm thanh",
     "microphoneSilent": "Micrô chỉ gửi về sự im lặng. Kiểm tra xem nó có bị tắt tiếng không, hoặc chọn micrô khác trong Cài đặt.",
+    "recordingCutShortTitle": "Bản ghi âm bị ngắt",
+    "recordingCutShort": "Một phần âm thanh không được ghi lại nên văn bản có thể thiếu từ. Phím gửi chưa được nhấn.",
     "recordingFailedTitle": "Không thể bắt đầu ghi âm",
     "modelLoadFailed": "Ghostwriter không thể tải mô hình này. Hãy thử lại hoặc chọn mô hình khác.",
     "modelLoadFailedTitle": "Không thể tải mô hình",
@@ -1665,31 +1686,50 @@
     "pasteBlockedElevatedTitle": "Không thể dán vào ứng dụng admin",
     "pasteBlockedElevated": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên Ghostwriter không thể dán vào đó. Có thể sao chép lần đọc chính tả từ Lịch sử.",
     "pasteBlockedElevatedNotSaved": "Ứng dụng đang hoạt động chạy với quyền quản trị viên nên không nhận văn bản được dán.",
+    "earlierPasteUnconfirmedTitle": "Lần dán trước chưa xác nhận",
+    "earlierPasteUnconfirmed": "Một ứng dụng chưa xác nhận lần dán ngay trước lần cuối, nên phím gửi chưa được nhấn cho lần đó. Cần kiểm tra văn bản đó trước khi dán lại.",
+    "settingsNotLoadedTitle": "Chưa tải được cài đặt",
+    "settingsNotLoaded": "Không đọc được toàn bộ cài đặt nên giá trị mặc định đang được dùng cho phần bị thiếu. Lịch sử giữ lại những gì đang có và không lưu thêm gì mới cho đến khi một giới hạn được chọn ở đó.",
+    "recordingLimitLost": "Không đọc được giới hạn cho bản ghi âm. Các bản ghi âm hiện có vẫn còn, và bản mới không được giữ lại cho đến khi một giới hạn được chọn trong Lịch sử.",
+    "settingsNotKept": "Không mở được tệp cài đặt nên giá trị mặc định đang được dùng. Các thay đổi chỉ có hiệu lực đến khi đóng ứng dụng, và Lịch sử không lưu thêm gì mới.",
+    "settingsNotSavedTitle": "Chưa lưu được cài đặt",
+    "settingsNotSaved": "Không ghi được những thay đổi cài đặt mới nhất vào ổ đĩa. Chúng sẽ mất nếu Ghostwriter đóng trước khi lưu thành công.",
+    "historyNotSavedTitle": "Chưa lưu vào Lịch sử",
+    "historyNotSaved": "Không lưu được lần đọc chính tả mới nhất hoặc bản ghi âm của nó vào Lịch sử. Hãy kiểm tra dung lượng trống trên ổ đĩa.",
     "pasteUnconfirmedTitle": "Chưa xác nhận đã dán",
-    "pasteUnconfirmed": "Hãy kiểm tra ô văn bản trước khi dán lại. Ứng dụng chưa nhấn phím gửi.",
+    "pasteUnconfirmed": "Hãy kiểm tra ô văn bản trước khi dán lại. Một ứng dụng không xác nhận việc dán nên phím gửi không được nhấn cho văn bản đó.",
     "textNotSentTitle": "Đã nhập nhưng chưa gửi",
     "textNotSent": "Văn bản đã được nhập, nhưng phím gửi chưa được nhấn.",
+    "earlierTextNotSentTitle": "Văn bản trước chưa được gửi",
+    "earlierTextNotSent": "Phím gửi chưa được nhấn cho lần dán ngay trước lần cuối.",
     "clipboardCopyFailedTitle": "Sao chép thất bại",
     "clipboardCopyFailed": "Không thể sao chép văn bản vào clipboard. Văn bản đã nhập không cần dán lại.",
+    "clipboardNotRestoredTitle": "Chưa khôi phục bộ nhớ tạm",
+    "clipboardNotRestored": "Không thể đưa lại nội dung đã sao chép trước khi đọc chính tả.",
     "lastDictationUnavailableTitle": "Không có bản đọc mới nhất",
     "lastDictationUnavailable": "Không có gì được dán hay sao chép. Lần đọc chính tả mới nhất không có văn bản đã lưu, hoặc “Giữ bản đọc chép” đang tắt.",
     "lastDictationPendingTitle": "Đang lưu bản đọc chép",
     "lastDictationPending": "Không có gì được dán hay sao chép. Lần đọc chính tả mới nhất chưa lưu xong.",
     "textDiscardedTitle": "Không giữ lại văn bản",
+    "recordingNotRemovedTitle": "Chưa xóa được bản ghi âm",
+    "recordingNotEncryptedTitle": "Bản ghi âm chưa được mã hóa",
+    "recordingNotEncrypted": "Không mã hóa được một bản ghi âm đã nhập từ phiên bản trước nên nó vẫn là tệp thông thường. Ghostwriter sẽ thử lại ở lần khởi động tiếp theo.",
     "textDiscarded": "Văn bản không được nhập, sao chép hay lưu vào Lịch sử.",
-    "postProcessFailedTitle": "Đã dán không qua Hiệu đính",
-    "postProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản chép lời được dán nguyên trạng.",
-    "filePostProcessFailedTitle": "Đã chép lời không qua Hiệu đính",
+    "postProcessFailedTitle": "Bản đọc chưa được hiệu đính",
+    "postProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản đọc chính tả được giữ nguyên như đã nghe.",
+    "filePostProcessFailedTitle": "Đã chép lời không qua hiệu đính",
     "filePostProcessFailed": "Hiệu đính không xong kịp hoặc bị lỗi nên bản chép lời được lưu nguyên trạng.",
     "cleanupFailedNothingTypedTitle": "Hiệu đính lỗi, không gõ gì",
-    "cleanupEngineFailedTitle": "Công cụ Hiệu đính lỗi",
-    "cleanupSkippedDownloadingTitle": "Bỏ qua Hiệu đính, mô hình đang tải",
+    "cleanupEngineFailedTitle": "Công cụ hiệu đính lỗi",
+    "cleanupSkippedDownloadingTitle": "Bỏ qua hiệu đính, mô hình đang tải",
     "micTooQuietTitle": "Micro quá nhỏ",
     "micClippingTitle": "Micro bị méo tiếng",
+    "microphoneNotSwitchedTitle": "Chưa chuyển micro",
+    "microphoneNotSwitched": "Không thể mở micro đã chọn nên micro trước đó được dùng lại.",
     "fileTranscriptionFailedTitle": "Phiên âm tệp thất bại",
     "fileAudioNotKept": "Không giữ bản sao âm thanh của tệp này. Hãy chọn lại tệp gốc.",
     "transcriptionFailedTitle": "Phiên âm thất bại",
-    "cleanupSkippedPercent": "Bỏ qua Hiệu đính: đã tải {{percent}}%"
+    "cleanupSkippedPercent": "Bỏ qua hiệu đính: đã tải {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} lỗi",
@@ -1779,7 +1819,7 @@
   "hfLink": {
     "title": {
       "speech": "Thêm mô hình giọng nói từ Hugging Face",
-      "cleanup": "Thêm mô hình Hiệu đính từ Hugging Face"
+      "cleanup": "Thêm mô hình hiệu đính từ Hugging Face"
     },
     "description": "Dán liên kết tới một mô hình trên Hugging Face. Ghostwriter sẽ kiểm tra trước khi tải bất cứ thứ gì.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1833,6 +1873,7 @@
       "unsupported": "Ghostwriter không thể chạy tệp này.",
       "too_big_for_memory": "Mô hình này quá lớn so với bộ nhớ của máy tính này.",
       "not_enough_disk": "Không đủ dung lượng trống trên ổ đĩa.",
+      "other_version_added": "Một phiên bản khác của tệp này đã được thêm. Hãy xóa phiên bản đó trước, rồi thêm phiên bản này.",
       "save_failed": "Không lưu được mô hình. Hãy thử lại."
     },
     "noScores": "Chưa chấm điểm: thêm qua liên kết"

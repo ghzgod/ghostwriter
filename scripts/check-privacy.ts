@@ -225,8 +225,10 @@ const SPOKEN_EMAIL =
   /\b([a-z0-9]+(?:(?:[._-]| (?:dot|underscore|dash|hyphen) )[a-z0-9]+)*) at ([a-z0-9]+(?:(?:\.| dot )[a-z0-9]+)+)\b/gi;
 const HOME_PATH =
   /(?:\/Users\/|\/home\/|[A-Za-z]:\\\\?Users\\\\?)([A-Za-z0-9._-]+)/g;
+// After a dot it can be part of a file name ("host.<address>.png"), but not
+// after a short number of its own, as in a longer one. A date is no such number.
 const PRIVATE_IP =
-  /(?<![\d.])(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?![\d.])/g;
+  /(?<!\d)(?<!(?:^|[^a-z0-9_-])\d{1,3}\.)(?:10\.\d{1,3}|192\.168|172\.(?:1[6-9]|2\d|3[01])|100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7]))\.\d{1,3}\.\d{1,3}(?!\.?\d)/gi;
 const MAC_ADDRESS = /\b(?:[0-9a-f]{2}[:-]){5}[0-9a-f]{2}\b/gi;
 const LOCAL_HOST = /\b[a-z0-9-]+\.(?:lan|home\.arpa|internal|localdomain)\b/gi;
 /**
@@ -365,48 +367,186 @@ function scanLine(line: string, file = ""): string[] {
 const skipPath = (path: string) =>
   path.endsWith(".lock") || allow.paths.some((p) => path.startsWith(p));
 
-/** Added lines of base..head, with their file and line number. */
+/** What a path itself gives away. Names in it are parted by marks a sentence
+ * doesn't have, so it is read as written and with those as spaces. Each is read
+ * without its extensions too, which hide an address or a number before them. */
+const scanPath = (path: string) => {
+  const names = [path];
+  for (let name = path; /[^/]\.[^./]*$/.test(name); )
+    names.push((name = name.replace(/\.[^./]*$/, "")));
+  return [
+    ...new Set(
+      names
+        .flatMap((name) => [name, name.replace(/[_\-/]+/g, " ")])
+        .flatMap((text) => scanLine(text, path)),
+    ),
+  ];
+};
+
+/** The path to print, without the parts that give something away. */
+const shownPath = (path: string) => {
+  if (scanPath(path).length === 0) return path;
+  const parts = path
+    .split("/")
+    .map((part) => (scanPath(part).length > 0 ? "(hidden)" : part));
+  // What only shows across parts, as a home folder does, takes the whole path.
+  const shown = parts.join("/");
+  return scanPath(shown).length > 0 ? "(hidden)" : shown;
+};
+
+/** Reports each path in a list that git ended with NULs. */
+function scanPaths(
+  list: string,
+  prefix: string,
+  seen: Set<string>,
+  out: Finding[],
+) {
+  for (const path of list.split("\0")) {
+    if (!path || seen.has(path) || allow.paths.some((p) => path.startsWith(p)))
+      continue;
+    seen.add(path);
+    for (const kind of scanPath(path))
+      out.push({
+        where: `${prefix}${shownPath(path)}`,
+        kind: `${kind} in the file's name`,
+      });
+  }
+}
+
+/**
+ * Added lines of base..head, with their file and line number: first the net
+ * change, then each commit's own, since a detail that a later commit removes
+ * is still pushed with the commit that added it. An empty base means every
+ * commit reachable from head.
+ */
 function scanDiff(base: string, head: string, out: Finding[]) {
-  const diff = git(
-    "diff",
+  // The prefixes are spelled out: the file names are read by them, and a
+  // user's git config can change or drop them.
+  const options = [
     "--no-color",
     "--no-ext-diff",
     "-U0",
+    "--inter-hunk-context=0",
     "--no-renames",
-    base,
-    head,
+    "--src-prefix=a/",
+    "--dst-prefix=b/",
+  ];
+  const added = ["--no-renames", "--diff-filter=A", "--name-only", "-z"];
+  const seen = new Set<string>();
+  const seenPaths = new Set<string>();
+  if (base) {
+    scanPaths(git("diff", ...added, base, head), "", seenPaths, out);
+    scanPatch(git("diff", ...options, base, head), "", seen, out);
+  }
+  const commits = git(
+    "rev-list",
+    "--reverse",
+    base ? `${base}..${head}` : head,
   );
+  for (const sha of commits.split("\n").filter(Boolean)) {
+    // A merge is compared with its first parent.
+    const show = (...how: string[]) =>
+      git("show", "-m", "--first-parent", "--root", "--format=", ...how, sha);
+    const prefix = `commit ${sha.slice(0, 7)}, `;
+    scanPaths(show(...added), prefix, seenPaths, out);
+    scanPatch(show(...options), prefix, seen, out);
+  }
+}
+
+const ESCAPES: Record<string, number> = {
+  a: 7,
+  b: 8,
+  t: 9,
+  n: 10,
+  v: 11,
+  f: 12,
+  r: 13,
+};
+
+/**
+ * The path as it is on disk. Git puts a name with unusual characters in quotes
+ * and writes its bytes as escapes (core.quotePath).
+ */
+function unquotePath(path: string): string {
+  if (!path.startsWith('"') || !path.endsWith('"')) return path;
+  const bytes: number[] = [];
+  const parts = path.slice(1, -1).matchAll(/\\([0-7]{3})|\\(.)|([^\\]+)/g);
+  for (const [, octal, escaped, plain] of parts) {
+    if (octal) bytes.push(parseInt(octal, 8));
+    else if (escaped) bytes.push(ESCAPES[escaped] ?? escaped.charCodeAt(0));
+    else bytes.push(...Buffer.from(plain));
+  }
+  return Buffer.from(bytes).toString("utf8");
+}
+
+/** Scans a patch's added lines; `seen` skips a line reported before. */
+function scanPatch(
+  patch: string,
+  prefix: string,
+  seen: Set<string>,
+  out: Finding[],
+) {
   let file = "";
   let lineNo = 0;
-  for (const line of diff.split("\n")) {
-    if (line.startsWith("+++ ")) {
-      file = line.startsWith("+++ b/") ? line.slice(6) : "";
+  // Lines the current hunk still holds. Only outside a hunk is "+++" a header:
+  // inside one it is an added line that starts with "++".
+  let removed = 0;
+  let added = 0;
+  for (const line of patch.split("\n")) {
+    if (removed <= 0 && added <= 0) {
+      if (line.startsWith("+++ ")) {
+        // Git ends a name holding a space with a tab.
+        const path = unquotePath(line.slice(4).replace(/\t$/, ""));
+        file = path.startsWith("b/") ? path.slice(2) : "";
+      }
+      const hunk = line.match(/^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/);
+      if (hunk) {
+        removed = Number(hunk[1] ?? 1);
+        lineNo = Number(hunk[2]);
+        added = Number(hunk[3] ?? 1);
+      }
       continue;
     }
-    const hunk = line.match(/^@@ -\S+ \+(\d+)/);
-    if (hunk) {
-      lineNo = Number(hunk[1]);
+    // A context line counts for both sides.
+    if (line.startsWith(" ") || line === "") {
+      removed--;
+      added--;
+      lineNo++;
       continue;
     }
-    if (!line.startsWith("+") || !file || skipPath(file)) continue;
-    for (const kind of scanLine(line.slice(1), file))
-      out.push({ where: `${file}:${lineNo}`, kind });
+    if (line.startsWith("-")) removed--;
+    if (!line.startsWith("+")) continue;
+    added--;
+    if (!file || skipPath(file)) continue;
+    const text = `${file}\n${line}`;
+    if (!seen.has(text)) {
+      seen.add(text);
+      for (const kind of scanLine(line.slice(1), file))
+        out.push({ where: `${prefix}${shownPath(file)}:${lineNo}`, kind });
+    }
     lineNo++;
   }
 }
 
-/** Every line of every text file in a tree. */
+/** Every file name in a tree, and every line of its text files. */
 function scanTree(rev: string, out: Finding[]) {
+  const names = git("ls-tree", "-r", "--name-only", "-z", rev);
+  scanPaths(names, "", new Set(), out);
   const grep = spawnSync("git", ["grep", "-I", "-n", "-e", "", rev], {
     cwd: ROOT,
     encoding: "utf8",
     maxBuffer: 1 << 30,
-  }).stdout;
-  for (const line of grep.split("\n")) {
-    const m = line.match(/^[^:]+:([^:]+):(\d+):(.*)$/);
-    if (!m || skipPath(m[1])) continue;
-    for (const kind of scanLine(m[3], m[1]))
-      out.push({ where: `${m[1]}:${m[2]}`, kind });
+  });
+  // 1 is an empty tree; anything else read nothing.
+  if (grep.error || (grep.status !== 0 && grep.status !== 1))
+    throw new Error(`git grep failed: ${grep.error ?? grep.stderr}`);
+  for (const line of grep.stdout.split("\n")) {
+    const m = line.match(/^[^:]+:("(?:\\.|[^"\\])*"|[^:]+):(\d+):(.*)$/);
+    if (!m) continue;
+    const path = unquotePath(m[1]);
+    if (skipPath(path)) continue;
+    for (const kind of scanLine(m[3], path))
+      out.push({ where: `${shownPath(path)}:${m[2]}`, kind });
   }
 }
 
@@ -451,28 +591,23 @@ if (args[0] === "--tree") {
 } else {
   const head = args[1] ?? "HEAD";
   let base = args[0];
-  // A new branch, or a force push whose old tip isn't here: scan what head
-  // adds over main, or failing that over its parent.
+  // A new branch, or a force push whose old tip isn't here: only history that
+  // origin/main already holds is trusted. A local branch or a parent commit
+  // may never have been pushed, so without that every commit reachable from
+  // head is scanned.
   if (!base || !isCommit(base)) {
-    const main = ["origin/main", "main"].find(isCommit);
-    const fork = main
-      ? spawnSync("git", ["merge-base", head, main], {
+    const fork = isCommit("origin/main")
+      ? spawnSync("git", ["merge-base", head, "origin/main"], {
           cwd: ROOT,
           encoding: "utf8",
         }).stdout.trim()
       : "";
-    const headSha = git("rev-parse", head).trim();
-    base =
-      fork && fork !== headSha ? fork : isCommit(`${head}^`) ? `${head}^` : "";
+    const headSha = git("rev-parse", `${head}^{commit}`).trim();
+    base = fork !== headSha ? fork : "";
   }
   loadDictionary(base || null);
-  if (base) {
-    scanDiff(base, head, findings);
-    scanCommits([`${base}..${head}`], findings);
-  } else {
-    scanTree(head, findings);
-    scanCommits([head], findings);
-  }
+  scanDiff(base, head, findings);
+  scanCommits([base ? `${base}..${head}` : head], findings);
 }
 
 if (findings.length) {

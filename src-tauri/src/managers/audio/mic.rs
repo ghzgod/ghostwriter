@@ -89,6 +89,8 @@ pub struct Finished {
     pub vad: Option<crate::audio_toolkit::CaptureVad>,
     /// Every sample was exactly zero.
     pub input_silent: bool,
+    /// The recording ended early or lost some sound on the way.
+    pub cut_short: bool,
 }
 
 /// Stops the recording on `mic` and unpacks it, marking the microphone
@@ -105,6 +107,7 @@ pub fn finish(mic: &OpenMicrophone) -> Finished {
                 samples: Vec::new(),
                 vad: None,
                 input_silent: false,
+                cut_short: e.kind() != ErrorKind::NotRecording,
             };
         }
     };
@@ -120,11 +123,13 @@ pub fn finish(mic: &OpenMicrophone) -> Finished {
             stopped.dropped_frames
         );
     }
+    let cut_short = !stopped.is_complete();
     let captured = stopped.sink.finish();
     Finished {
         samples: captured.samples,
         vad: Some(captured.vad),
         input_silent: captured.input_silent,
+        cut_short,
     }
 }
 

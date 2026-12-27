@@ -85,6 +85,66 @@ test.describe("Dictionary: editing a word", () => {
 });
 
 test.describe("Dictionary: replacing by context", () => {
+  test("the editor takes no input while its edit is being saved", async ({
+    page,
+  }) => {
+    await open(page, SETTINGS);
+    // Each save waits until it is answered, as a slow disk does.
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+        };
+        __answerSave: (ok: boolean) => void;
+      };
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+        if (cmd === "save_dictionary")
+          await new Promise<void>((done, fail) => {
+            w.__answerSave = (ok) => (ok ? done() : fail("disk full"));
+          });
+        return invoke(cmd, args);
+      };
+    });
+    const answer = (ok: boolean) =>
+      page.evaluate(
+        (ok) =>
+          (
+            window as unknown as { __answerSave: (ok: boolean) => void }
+          ).__answerSave(ok),
+        ok,
+      );
+    await page
+      .getByRole("button", { name: "Edit Zed or add what it is heard as" })
+      .click();
+    const editing = page.locator("[data-editing]");
+    const heard = editing.getByRole("textbox").first();
+    await heard.fill("zedd");
+    const fields = editing.locator("fieldset").locator("input, button");
+    const save = editing.getByRole("button", { name: "Save", exact: true });
+
+    const allDisabled = () =>
+      fields.evaluateAll((all) => all.every((el) => el.matches(":disabled")));
+    // Save moves while the editor opens, and a press that ends off it is lost.
+    await expect
+      .poll(() =>
+        editing.evaluate((el) => el.getAnimations({ subtree: true }).length),
+      )
+      .toBe(0);
+    await save.click();
+    await expect(heard).toBeDisabled();
+    expect(await allDisabled()).toBe(true);
+    await answer(false);
+    await expect(heard).toBeEnabled();
+    await expect(save).toBeEnabled();
+    await expect(heard).toHaveValue("zedd");
+
+    await save.click();
+    await expect(heard).toBeDisabled();
+    await answer(true);
+    await expect(editing).toHaveCount(0);
+  });
+
   test("By Context is a choice beside Always, and the row says so", async ({
     page,
   }) => {
@@ -110,9 +170,11 @@ test.describe("Dictionary: replacing by context", () => {
     await page.getByRole("button", { name: "Save", exact: true }).click();
 
     const aliases = (await tauriCalls(page))
-      .filter((c) => c.cmd === "update_word_aliases")
-      .at(-1)?.args as { aliases: { word: string; replace: string }[] };
-    expect(aliases.aliases).toEqual([
+      .filter((c) => c.cmd === "save_dictionary")
+      .at(-1)?.args as {
+      edit: { aliases: { after: { word: string; replace: string }[] } };
+    };
+    expect(aliases.edit.aliases.after).toEqual([
       expect.objectContaining({ word: "Ghostwriter", replace: "by_context" }),
     ]);
     await expect(
@@ -138,11 +200,13 @@ test.describe("Dictionary: adding into a folder", () => {
     await page.getByRole("button", { name: "Add", exact: true }).click();
 
     const folders = (await tauriCalls(page))
-      .filter((c) => c.cmd === "update_dictionary_folders")
-      .at(-1)?.args as { folders: { name: string; words: string[] }[] };
-    expect(folders.folders.find((f) => f.name === "Tech")?.words).toContain(
-      "Grafana",
-    );
+      .filter((c) => c.cmd === "save_dictionary")
+      .at(-1)?.args as {
+      edit: { folders: { after: { name: string; words: string[] }[] } };
+    };
+    expect(
+      folders.edit.folders.after.find((f) => f.name === "Tech")?.words,
+    ).toContain("Grafana");
     await expect(
       page.getByRole("button", { name: "Add to Tech" }),
     ).toBeVisible();

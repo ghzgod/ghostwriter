@@ -3,6 +3,7 @@ import {
   collectErrors,
   emitTauriEvent,
   installTauriMock,
+  setTauriCommand,
   tauriCalls,
   waitForListener,
   type TauriMockOptions,
@@ -48,6 +49,21 @@ async function openPopover(page: Page, options: TauriMockOptions = {}) {
 const rows = (page: Page) => page.locator(".tp-row:is(button), .tp-row input");
 
 test.describe("menu bar popover", () => {
+  test("a reused popover follows a changed interface language", async ({
+    page,
+  }) => {
+    await openPopover(page);
+    await expect(page.getByText("Quit Ghostwriter")).toBeVisible();
+    await setTauriCommand(page, "get_app_settings", {
+      app_language: "de",
+      selected_model: "test-model",
+      spoken_languages: ["en", "de"],
+      bindings: {},
+    });
+    await emitTauriEvent(page, "tray-popover-shown", "idle");
+    await expect(page.getByText("Ghostwriter beenden")).toBeVisible();
+  });
+
   test("renders the summary rows and the menu rows from live data", async ({
     page,
   }) => {
@@ -89,7 +105,7 @@ test.describe("menu bar popover", () => {
     await expect(status).toHaveAttribute("data-tone", "ready");
   });
 
-  test("the login switch sets autostart and start hidden together", async ({
+  test("the login switch sets autostart and start hidden in one command", async ({
     page,
   }) => {
     await openPopover(page);
@@ -101,10 +117,10 @@ test.describe("menu bar popover", () => {
       cmd: "change_autostart_setting",
       args: { enabled: true },
     });
-    expect(calls).toContainEqual({
-      cmd: "change_start_hidden_setting",
-      args: { enabled: true },
-    });
+    // The one command saves both, so half of it can't be left behind.
+    expect(calls.map((c) => c.cmd)).not.toContain(
+      "change_start_hidden_setting",
+    );
   });
 
   test("rows open the main window on their page", async ({ page }) => {
@@ -171,4 +187,42 @@ test.describe("menu bar popover", () => {
     await page.keyboard.press("Space");
     await expect(toggle).not.toBeChecked();
   });
+});
+
+test("a refused Open at Login change shows in the status line", async ({
+  page,
+}) => {
+  await openPopover(page);
+  await page.evaluate(() => {
+    const internals = (window as unknown as Record<string, unknown>)
+      .__TAURI_INTERNALS__ as {
+      invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+    };
+    const mocked = internals.invoke;
+    internals.invoke = (cmd, args) =>
+      cmd === "change_autostart_setting"
+        ? Promise.reject("refused")
+        : mocked(cmd, args);
+  });
+  await page.locator(".is-switch .tp-label").click();
+  const status = page.locator(".tp-ready");
+  await expect(status).toHaveAttribute("data-tone", "error");
+  await expect(status).not.toContainText("Ready");
+  // A longer message wraps, whole, inside the panel.
+  const text = page.locator(".tp-status-text");
+  await text.evaluate((el) => (el.textContent = "Налаштування не збережено"));
+  const [cut, inside] = await text.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const panel = el.closest(".tp")!.getBoundingClientRect();
+    return [
+      el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1,
+      box.right <= panel.right && box.left >= panel.left,
+    ];
+  });
+  expect(cut).toBe(false);
+  expect(inside).toBe(true);
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  // The next opening starts clean.
+  await emitTauriEvent(page, "tray-popover-shown", "idle");
+  await expect(status).toHaveAttribute("data-tone", "ready");
 });

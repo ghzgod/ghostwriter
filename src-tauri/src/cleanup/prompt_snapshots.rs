@@ -7,7 +7,7 @@
 use super::protected_spellings::restore_protected_spellings;
 use super::{
     build_system_prompt, native, provider_user_prompt, with_personal_spellings,
-    with_protected_words, PROTECTED_WORDS_CAP,
+    with_protected_words, with_transcript, PROTECTED_WORDS_CAP,
 };
 use crate::settings::{get_default_settings, WordMeta, WordPriority, DEFAULT_CLEANUP_PROMPT};
 use crate::text_matrix_fixtures::{check_golden, dictionaries};
@@ -48,8 +48,10 @@ fn ghost_edit_prompts_per_path() {
             ),
             (
                 "provider, single prompt (user message)",
-                provider_user_prompt(SAMPLE_PROVIDER_PROMPT, &settings)
-                    .replace("${output}", SAMPLE_RAW),
+                with_transcript(
+                    &provider_user_prompt(SAMPLE_PROVIDER_PROMPT, &settings),
+                    SAMPLE_RAW,
+                ),
                 true,
             ),
             // The completion-style built-in model takes the transcript only;

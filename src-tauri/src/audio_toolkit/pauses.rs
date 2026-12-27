@@ -30,6 +30,31 @@ pub fn cap_pauses(
     cap_pauses_counted(pcm, probs, frame_samples, max_pause_samples).map(|(out, _)| out)
 }
 
+/// Where [`cap_pauses_mapped`] took samples out, to read a time in the
+/// shortened audio as a time in the audio it came from.
+#[derive(Debug, Default)]
+pub struct PauseCuts(Vec<(usize, usize)>);
+
+impl PauseCuts {
+    /// These cuts for audio that also lost its first `samples`.
+    pub fn after_start(mut self, samples: usize) -> Self {
+        self.0.insert(0, (0, samples));
+        self
+    }
+
+    /// `ms` of the shortened 16 kHz audio, in the original audio.
+    pub fn original_ms(&self, ms: i64) -> i64 {
+        let at = usize::try_from(ms).unwrap_or(0) * 16;
+        let removed: usize = self
+            .0
+            .iter()
+            .take_while(|(cut, _)| *cut <= at)
+            .map(|(_, removed)| removed)
+            .sum();
+        ms + (removed / 16) as i64
+    }
+}
+
 /// [`cap_pauses`] plus how many pauses it shortened.
 pub fn cap_pauses_counted(
     pcm: &[f32],
@@ -37,6 +62,17 @@ pub fn cap_pauses_counted(
     frame_samples: usize,
     max_pause_samples: usize,
 ) -> Option<(Vec<f32>, usize)> {
+    cap_pauses_mapped(pcm, probs, frame_samples, max_pause_samples)
+        .map(|(out, cuts)| (out, cuts.0.len()))
+}
+
+/// [`cap_pauses`] plus where each pause was shortened.
+pub fn cap_pauses_mapped(
+    pcm: &[f32],
+    probs: &[f32],
+    frame_samples: usize,
+    max_pause_samples: usize,
+) -> Option<(Vec<f32>, PauseCuts)> {
     if frame_samples == 0 {
         return None;
     }
@@ -46,7 +82,7 @@ pub fn cap_pauses_counted(
     let last_speech = (0..frames).rev().find(|&i| !silent(i))?;
 
     let mut out: Vec<f32> = Vec::with_capacity(pcm.len());
-    let mut capped = 0usize;
+    let mut cuts = Vec::new();
     let mut copied = 0; // samples of pcm already handled
     let mut i = first_speech;
     while i <= last_speech {
@@ -65,16 +101,41 @@ pub fn cap_pauses_counted(
             let head = max_pause_samples / 2;
             let tail = max_pause_samples - head;
             out.extend_from_slice(&pcm[copied..run_start + head]);
+            cuts.push((out.len(), run_end - run_start - max_pause_samples));
             out.extend_from_slice(&pcm[run_end - tail..run_end]);
             copied = run_end;
-            capped += 1;
         }
     }
-    if capped == 0 {
+    if cuts.is_empty() {
         return None;
     }
     out.extend_from_slice(&pcm[copied..]);
-    Some((out, capped))
+    Some((out, PauseCuts(cuts)))
+}
+
+/// The most silence, in milliseconds, kept before and after one short word.
+pub const SHORT_EDGE_MS: usize = 130;
+/// The longest speech, in milliseconds, that counts as one short word.
+pub const SHORT_SPEECH_MS: usize = 1000;
+
+/// The whole frames of 16 kHz audio that hold its speech and up to
+/// `SHORT_EDGE_MS` of silence on either side, when the speech in it is at most
+/// `SHORT_SPEECH_MS` long. `None` for longer speech, for audio without any, and
+/// when no frame would go.
+///
+/// Parakeet can answer nothing, or "Yeah.", for a lone "yes" that has about
+/// half a second of silence around it, as recorded. With little it hears it.
+pub fn short_speech(probs: &[f32], frame_samples: usize) -> Option<std::ops::Range<usize>> {
+    let speech = |p: &f32| *p >= SILENT_P;
+    let first = probs.iter().position(speech)?;
+    let end = probs.iter().rposition(speech)? + 1;
+    let frames = |ms: usize| ms * 16 / frame_samples.max(1);
+    if end - first > frames(SHORT_SPEECH_MS) {
+        return None;
+    }
+    let edge = frames(SHORT_EDGE_MS);
+    let kept = first.saturating_sub(edge)..(end + edge).min(probs.len());
+    (kept.len() < probs.len()).then_some(kept)
 }
 
 /// `pcm` with the silence at its start cut to at most `keep_start` samples and
@@ -133,6 +194,19 @@ mod tests {
         let mut expect: Vec<f32> = pcm[..20 + 10].to_vec();
         expect.extend_from_slice(&pcm[10 * F - 10..]);
         assert_eq!(out, expect);
+    }
+
+    #[test]
+    fn a_time_after_a_shortened_pause_maps_back() {
+        // Frames of 10 ms: speech, a one second pause, then the next word.
+        let p = probs(&format!("S{}SS", "X".repeat(100)));
+        let pcm = vec![0.5; p.len() * 160];
+        let (out, cuts) = cap_pauses_mapped(&pcm, &p, 160, 4000).unwrap();
+        assert_eq!(out.len(), pcm.len() - 12_000);
+        // The word after the pause starts at 260 ms here, 1010 ms really.
+        assert_eq!(cuts.original_ms(260), 1010);
+        assert_eq!(cuts.original_ms(0), 0);
+        assert_eq!(cuts.original_ms(100), 100);
     }
 
     #[test]
@@ -212,6 +286,28 @@ mod tests {
 #[cfg(test)]
 mod edge_tests {
     use super::*;
+
+    #[test]
+    fn a_short_word_keeps_little_silence_around_it() {
+        // 256 samples are 16 ms: 8 frames of silence stay on either side.
+        let clip = |lead: usize, speech: usize, trail: usize| {
+            let quiet = |n| std::iter::repeat_n(0.0, n);
+            quiet(lead)
+                .chain(std::iter::repeat_n(0.9, speech))
+                .chain(quiet(trail))
+                .collect::<Vec<f32>>()
+        };
+        assert_eq!(short_speech(&clip(28, 20, 30), 256), Some(20..56));
+        assert_eq!(short_speech(&clip(3, 20, 30), 256), Some(0..31));
+        // Nothing to take off, no speech, and more than a second of it.
+        assert_eq!(short_speech(&clip(3, 20, 4), 256), None);
+        assert_eq!(short_speech(&clip(60, 0, 0), 256), None);
+        assert_eq!(short_speech(&clip(28, 63, 30), 256), None);
+        // A time in what is left points into the recording.
+        let cuts = PauseCuts(vec![(3200, 1600)]).after_start(16_000);
+        assert_eq!(cuts.original_ms(0), 1000);
+        assert_eq!(cuts.original_ms(250), 1350);
+    }
 
     #[test]
     fn edge_silence_is_cut_from_the_outside() {

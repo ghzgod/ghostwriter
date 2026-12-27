@@ -135,6 +135,11 @@ impl TranscriptionManager {
             Ok(name) => name,
             Err((name, err)) => {
                 let text = err.to_string();
+                // A load that failed early left the old model in place, and the
+                // next transcription must not run on it.
+                if self.engine.loaded().is_some() {
+                    self.request_unload();
+                }
                 ModelStateEvent::loading_failed(model_id, name.as_deref(), &text)
                     .send(&self.app_handle);
                 return Err(err);
@@ -228,14 +233,16 @@ impl TranscriptionManager {
         }
     }
 
-    /// Kicks off a background load unless the model is loaded or a load is
+    /// Kicks off a background load unless the selected model is loaded or a load is
     /// already running; the result says whether one was started. Only
     /// dictation sets `raise_notice`, since file jobs and Settings report
     /// their own failures.
     pub fn initiate_model_load(&self, raise_notice: bool) -> bool {
         let mut flag = self.loading.lock().unwrap();
         let reload = self.reload_pending.load(Ordering::Acquire);
-        if *flag || (!reload && self.is_model_loaded()) {
+        let selected = get_settings(&self.app_handle).selected_model;
+        let resident = self.get_current_model().filter(|_| self.is_model_loaded());
+        if *flag || !needs_load(reload, resident.as_deref(), &selected) {
             return false;
         }
         *flag = true;
@@ -258,6 +265,22 @@ impl TranscriptionManager {
             tm.load_done.notify_all();
         });
         true
+    }
+
+    /// Waits out any load, then loads the selected model unless it is resident:
+    /// a load can be skipped while the selection is still changing. Returns
+    /// whether it took the place of another model.
+    pub(super) fn require_selected_model(&self) -> Result<bool> {
+        self.wait_for_load();
+        let selected = get_settings(&self.app_handle).selected_model;
+        reload_if_other(
+            || self.get_current_model().filter(|_| self.is_model_loaded()),
+            &selected,
+            || {
+                self.initiate_model_load(false);
+                self.wait_for_load();
+            },
+        )
     }
 
     /// The notice shown when `id` fails to load; any later load clears it.
@@ -294,5 +317,60 @@ impl TranscriptionManager {
         // The overlay keeps any recording running; that recording's own
         // transcription fails afterwards and reports it.
         notices::raise(&self.app_handle, notice);
+    }
+}
+
+/// Whether the next use has to load `selected` over what is `resident`.
+fn needs_load(reload: bool, resident: Option<&str>, selected: &str) -> bool {
+    reload || resident != Some(selected)
+}
+
+fn reload_if_other(
+    resident: impl Fn() -> Option<String>,
+    selected: &str,
+    load: impl FnOnce(),
+) -> Result<bool> {
+    let before = resident();
+    if selected.is_empty() || before.as_deref() == Some(selected) {
+        return Ok(false);
+    }
+    load();
+    anyhow::ensure!(
+        resident().as_deref() == Some(selected),
+        "The selected model could not be loaded."
+    );
+    Ok(before.is_some())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{needs_load, reload_if_other};
+
+    #[test]
+    fn another_resident_model_is_replaced_before_decoding() {
+        let resident = std::cell::RefCell::new(Some("a".to_string()));
+        let read = || resident.borrow().clone();
+        let load = || *resident.borrow_mut() = Some("b".to_string());
+        assert!(reload_if_other(read, "b", load).unwrap());
+        assert!(!reload_if_other(read, "b", || panic!("already loaded")).unwrap());
+        assert!(reload_if_other(read, "c", || {}).is_err());
+    }
+
+    #[test]
+    fn a_missing_model_is_loaded_without_counting_as_replaced() {
+        let resident = std::cell::RefCell::new(None);
+        let read = || resident.borrow().clone();
+        assert!(!reload_if_other(read, "", || panic!("nothing is selected")).unwrap());
+        let load = || *resident.borrow_mut() = Some("b".to_string());
+        assert!(!reload_if_other(read, "b", load).unwrap());
+        assert_eq!(read().as_deref(), Some("b"));
+    }
+
+    #[test]
+    fn only_the_selected_model_skips_the_load() {
+        assert!(!needs_load(false, Some("b"), "b"));
+        assert!(needs_load(false, Some("a"), "b"));
+        assert!(needs_load(false, None, "b"));
+        assert!(needs_load(true, Some("b"), "b"));
     }
 }

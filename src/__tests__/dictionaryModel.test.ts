@@ -9,6 +9,7 @@ import {
   findConflicts,
   mergeAdds,
   replaceMode,
+  unsurePhrases,
   mergeInto,
   noteOrigin,
   normalizeFolders,
@@ -21,6 +22,7 @@ import {
   sortByPriority,
   createFolder,
   deleteFolder,
+  editConflict,
   editWord,
   folderOf,
   groupEntries,
@@ -34,18 +36,102 @@ import {
   uniqueFolderName,
   removeWord,
   removeWords,
+  learnedSince,
   setReplaceFor,
+  modeToSave,
   splitHeard,
+  staleLearnedPairs,
+  catchersOf,
+  questionsFor,
+  sameHeard,
+  openClashes,
+  outvoted,
+  normalizeWord,
 } from "../components/settings/dictionary/dictionaryModel";
 
 const empty = { custom_words: [], word_aliases: [] };
 
 describe("dictionaryModel", () => {
+  test("a word keeps an apostrophe inside it and loses outer quotes", () => {
+    for (const [typed, word] of [
+      ["can't", "can't"],
+      ["O'Dell", "O'Dell"],
+      [" 'draft' ", "draft"],
+      ['"new  file"', "new file"],
+      ["<b>", "b"],
+    ])
+      expect(normalizeWord(typed)).toBe(word);
+  });
+
   test("splitHeard trims and dedupes ignoring case", () => {
     expect(splitHeard(" cooper netties, Cooper Netties,, shiv on ")).toEqual([
       "cooper netties",
       "shiv on",
     ]);
+  });
+
+  test("a comma inside a number or a known phrase parts nothing", () => {
+    expect(splitHeard("1,000, a thousand,2, b")).toEqual([
+      "1,000",
+      "a thousand",
+      "2",
+      "b",
+    ]);
+    const known = ["Zorp, Inc.", "zorp"];
+    expect(splitHeard("Zorp, Inc., zorp, new one", known)).toEqual([
+      "Zorp, Inc.",
+      "zorp",
+      "new one",
+    ]);
+    expect(splitHeard(known.join(", "), known)).toEqual(known);
+    expect(splitHeard("Zorp, Inc.")).toEqual(["Zorp", "Inc."]);
+    expect(splitHeard("१,०००, ١,٥")).toEqual(["१,०००", "١,٥"]);
+  });
+
+  test("phrases that read like others stay the ones they were", () => {
+    const known = ["ready", "set", "ready, set"];
+    expect(splitHeard(known.join(", "), known)).toEqual(known);
+    expect(splitHeard("ready, set, ready, set, go", known)).toEqual([
+      ...known,
+      "go",
+    ]);
+    expect(splitHeard("set, ready, set", known)).toEqual(["set", "ready, set"]);
+    // Removed, moved, and written in another way.
+    expect(splitHeard("Zorp, Inc.", ["zorp", "Zorp, Inc."])).toEqual([
+      "Zorp, Inc.",
+    ]);
+    expect(
+      splitHeard("Foo, Ltd., Zorp, Inc.", ["Zorp, Inc.", "Foo, Ltd."]),
+    ).toEqual(["Foo, Ltd.", "Zorp, Inc."]);
+    expect(splitHeard("Zorp,Inc., new", ["Zorp,Inc."])).toEqual([
+      "Zorp,Inc.",
+      "new",
+    ]);
+  });
+
+  test("an entry without a mode keeps none until something changes", () => {
+    const entry = { replace: null };
+    const next = {
+      word: "Zorp",
+      heard: ["zorp"],
+      replace: "always" as const,
+      onlyWith: [],
+    };
+    expect(modeToSave(entry, "always", next, false)).toBeNull();
+    // Picked in the menu, even the one it showed.
+    expect(modeToSave(entry, "always", next, true)).toBe("always");
+    expect(modeToSave(entry, "when_unsure", next, false)).toBe("always");
+    // Each phrase has a rule of its own, so other phrases choose none.
+    expect(
+      modeToSave(entry, "always", { ...next, heard: ["zorp", "zerp"] }, false),
+    ).toBeNull();
+    expect(
+      modeToSave(entry, "always", { ...next, onlyWith: ["app"] }, false),
+    ).toBe("always");
+    expect(
+      modeToSave({ ...entry, replace: "always" }, "always", next, false),
+    ).toBe("always");
+    expect(modeToSave(undefined, undefined, next, false)).toBe("always");
   });
 
   test("a word with misheard text lands in both lists and merges", () => {
@@ -100,6 +186,147 @@ describe("dictionaryModel", () => {
       { word: "Kubernetes", heard: ["cooper netties"], replace: "when_unsure" },
       { word: "Siobhan", heard: ["shiv on"] },
     ]);
+  });
+
+  test("setReplaceFor gives a word with only learned phrases its rule", () => {
+    const lists = { custom_words: ["Kestrel"], word_aliases: [] };
+    const shown = buildEntries(lists, [
+      {
+        heard: "castrol",
+        meant: "Kestrel",
+        stage: "auto",
+        confirmed: 5,
+        rejected: 0,
+        mics: [],
+        apps: [],
+      } as never,
+    ]);
+    expect(
+      setReplaceFor(lists, ["Kestrel"], "always", shown).word_aliases,
+    ).toEqual([{ word: "Kestrel", heard: ["castrol"], replace: "always" }]);
+  });
+
+  test("setReplaceFor saves a phrase learned for two words only once", () => {
+    const lists = { custom_words: ["Kestrel", "Castro"], word_aliases: [] };
+    const learnedAs = (meant: string) =>
+      ({
+        heard: "castrol",
+        meant,
+        stage: "learning",
+        confirmed: 1,
+        rejected: 0,
+        mics: [],
+        apps: [],
+      }) as never;
+    const learned = [learnedAs("Kestrel"), learnedAs("Castro")];
+    const next = setReplaceFor(
+      lists,
+      ["Kestrel", "Castro"],
+      "always",
+      buildEntries(lists, learned),
+    );
+    expect(next.word_aliases).toEqual([
+      { word: "Castro", heard: ["castrol"], replace: "always" },
+    ]);
+    // The other word is a question on the page, not a second rule.
+    expect(openClashes(next, [], learned)).toMatchObject([
+      { heard: "castrol", word: "Kestrel", current: ["Castro"] },
+    ]);
+  });
+
+  test("a phrase another word takes is a question however it is written", () => {
+    const lists = {
+      custom_words: [],
+      word_aliases: [{ word: "Castro", heard: ["cast-rol"] }],
+    };
+    expect(catchersOf(lists, "Cast rol", "Kestrel")).toEqual(["Castro"]);
+    expect(catchersOf(lists, "castrol", "Kestrel")).toEqual([]);
+    expect(catchersOf(lists, "cast rol", "castro")).toEqual([]);
+  });
+
+  test("outvoted names only the learned pairs of the word that loses the phrase", () => {
+    const pair = (heard: string, meant: string) => ({ heard, meant }) as never;
+    expect(
+      outvoted(
+        {
+          custom_words: [],
+          word_aliases: [
+            { word: "Castro", heard: ["cast-rol"] },
+            { word: "Zibbo", heard: ["zip oh"] },
+          ],
+        },
+        [
+          pair("cast rol", "Castro"),
+          pair("Cast-rol", "Kestrel"),
+          pair("cast rol", "Castor"),
+          pair("zip oh", "Zibbo"),
+        ],
+        "cast rol",
+        "Kestrel",
+      ),
+    ).toEqual([{ heard: "cast rol", meant: "Castro" }]);
+  });
+
+  test("a question keeps the learned pairs as they are stored", () => {
+    const pair = (heard: string, meant: string) => ({ heard, meant }) as never;
+    const lists = {
+      custom_words: [],
+      word_aliases: [{ word: "Castro", heard: ["cast rol"] }],
+    };
+    expect(
+      openClashes(
+        lists,
+        [{ heard: "cast rol", word: "Kestrel" }],
+        [pair("cast-rol", "Kestrel"), pair("Cast rol", "kestrel")],
+      ),
+    ).toEqual([
+      {
+        heard: "cast rol",
+        word: "Kestrel",
+        current: ["Castro"],
+        suggested: true,
+        learned: [
+          { heard: "cast-rol", meant: "Kestrel" },
+          { heard: "Cast rol", meant: "kestrel" },
+        ],
+      },
+    ]);
+  });
+
+  test("an unanswered question goes along with a new name", () => {
+    const pair = (heard: string, meant: string) => ({ heard, meant }) as never;
+    const learned = [
+      pair("castrol", "Kestrel"),
+      pair("kes trell", "Kestrel"),
+      pair("castrol", "Zibbo"),
+    ];
+    const next = {
+      custom_words: ["Kestrelle"],
+      word_aliases: [{ word: "Castro", heard: ["castrol"] }],
+    };
+    expect(questionsFor(next, learned, "Kestrel", "Kestrelle")).toEqual([
+      { heard: "castrol", word: "Kestrelle" },
+    ]);
+    // Merged into the word that has the phrase, there is nothing to ask.
+    expect(questionsFor(next, learned, "Kestrel", "Castro")).toEqual([]);
+  });
+
+  test("a final Greek sigma is the same letter as any other", () => {
+    expect(sameHeard("ΟΔΟΣ", "οδοσ")).toBe(true);
+  });
+
+  test("the marks of C++ and C# tell phrases apart", () => {
+    expect(sameHeard("C", "C++")).toBe(false);
+    expect(sameHeard("C#", "c++")).toBe(false);
+    expect(sameHeard("C++", "c++ ")).toBe(true);
+    expect(sameHeard("it's", "its")).toBe(true);
+  });
+
+  test("a number is the one that was written", () => {
+    expect(sameHeard("1,5", "15")).toBe(false);
+    expect(sameHeard("24/7", "247")).toBe(false);
+    expect(sameHeard("and/or", "andor")).toBe(true);
+    expect(sameHeard("take 10:30.", "Take-10:30")).toBe(true);
   });
 
   test("removeWords drops every named word from both lists", () => {
@@ -201,7 +428,7 @@ describe("buildEntries with learned entries", () => {
     const entries = buildEntries(lists, [pair]);
     expect(entries.map((e) => [e.word, e.heard])).toEqual([["Sure", ["so"]]]);
     expect(learnedClashes(lists, [pair])).toEqual([
-      { heard: "so", word: "Sew", current: "Sure" },
+      { heard: "so", word: "Sew", current: ["Sure"] },
     ]);
     expect(learnedClashes(lists, [learned()])).toEqual([]);
   });
@@ -497,6 +724,22 @@ describe("dictionary conflicts", () => {
     ]);
   });
 
+  test("a rename onto another entry is a clash, not a loss", () => {
+    const lists = {
+      custom_words: ["Redd", "Rover"],
+      word_aliases: [{ word: "Rover", heard: ["rowver"] }],
+    };
+    expect(editConflict(lists, "Redd", "rover", [])).toEqual({
+      kind: "exists",
+      other: "Rover",
+    });
+    // Its own name, or a new one, is free.
+    expect(editConflict(lists, "Redd", "REDD", [])).toBeNull();
+    expect(editConflict(lists, "Redd", "Rudd", ["redd"])).toBeNull();
+    // Renamed to a phrase it gives up.
+    expect(editConflict(lists, "Rover", "rowver", [])).toBeNull();
+  });
+
   test("a proposed entry is checked against the others", () => {
     const lists = {
       custom_words: ["Postgres", "Sun Dial"],
@@ -549,6 +792,21 @@ describe("dictionary conflicts", () => {
     expect(replaceMode(entry("medium", "always"), everyday)).toBe("always");
   });
 
+  test("each phrase of an entry without a mode has its own rule", () => {
+    const everyday = new Set(["sea glass"]);
+    const entry = {
+      priority: "medium" as const,
+      replace: null,
+      heard: ["Sea glass", "zorp"],
+    };
+    expect(unsurePhrases(entry, everyday)).toEqual(["Sea glass"]);
+    expect(replaceMode(entry, everyday)).toBe("always");
+    const high = { ...entry, priority: "high" as const };
+    expect(unsurePhrases(high, everyday)).toEqual([]);
+    const chosen = { ...entry, replace: "always" as const };
+    expect(unsurePhrases(chosen, everyday)).toEqual([]);
+  });
+
   test("a merge that would add nothing is not offered", () => {
     const lists = {
       custom_words: ["Postgres"],
@@ -574,5 +832,71 @@ describe("dictionary conflicts", () => {
     expect(keepThis.custom_words).toEqual(["post grass"]);
     expect(findConflicts(keepThis)).toEqual([]);
     expect(keepThis.word_aliases[0].heard).toEqual(["Postgres"]);
+    // A phrase that was only learned for the entry that goes is kept too.
+    const learned = [
+      {
+        heard: "pose grass",
+        meant: pair.first,
+        stage: "auto",
+        confirmed: 5,
+        rejected: 0,
+        mics: [],
+        apps: [],
+      } as never,
+    ];
+    const carried = resolveConflict(loop, pair, "second", learned);
+    expect(carried.word_aliases[0].heard).toEqual(["Post Grass", "pose grass"]);
+  });
+});
+
+describe("learned words in an edit", () => {
+  const pair = (heard: string, meant: string) => ({
+    heard,
+    meant,
+    stage: "Ask" as const,
+    confirmed: 1,
+    rejected: 0,
+    mics: [],
+    apps: [],
+  });
+  const lists = { custom_words: ["Vantle"], word_aliases: [] };
+  const learned = [pair("zorp", "Quill"), pair("vant", "Vantle")];
+
+  test("a phrase learned since the row was drawn goes along", () => {
+    const entry = buildEntries(lists, [])[0];
+    expect(learnedSince(lists, entry, learned)).toEqual(["vant"]);
+    const drawn = buildEntries(lists, learned).find((e) => e.word === "Vantle");
+    expect(learnedSince(lists, drawn, learned)).toEqual([]);
+    expect(learnedSince(lists, undefined, learned)).toEqual([]);
+  });
+
+  test("Set Replacement covers every phrase the row shows", () => {
+    const saved = addWord(lists, "Vantle", ["van till"]);
+    const shown = buildEntries(saved, learned);
+    expect(
+      setReplaceFor(saved, ["Vantle"], "always", shown).word_aliases,
+    ).toEqual([
+      { word: "Vantle", heard: ["van till", "vant"], replace: "always" },
+    ]);
+  });
+
+  test("a rename onto a learned-only word clashes", () => {
+    expect(editConflict(lists, "Vantle", "quill", [], learned)).toEqual({
+      kind: "exists",
+      other: "Quill",
+    });
+    expect(editConflict(lists, "Vantle", "VANTLE", [], learned)).toBeNull();
+  });
+
+  test("a removed phrase or a rename leaves no learned pair behind", () => {
+    const entry = buildEntries(lists, learned).find(
+      (e) => e.word === "Vantle",
+    )!;
+    const old = [{ heard: "vant", meant: "Vantle" }];
+    expect(staleLearnedPairs(entry, learned, "Vantle", ["Vant"])).toEqual([]);
+    expect(staleLearnedPairs(entry, learned, "Vantle", [])).toEqual(old);
+    expect(
+      staleLearnedPairs(entry, learned, "Brisket", ["vant"]),
+    ).toMatchObject(old);
   });
 });

@@ -964,7 +964,7 @@ fn build_menu(app: &AppHandle, inputs: &MenuInputs) -> tauri::Result<(Menu<tauri
     Ok((menu, tooltip))
 }
 
-fn last_transcript_text(entry: &HistoryEntry) -> &str {
+pub(crate) fn last_transcript_text(entry: &HistoryEntry) -> &str {
     entry
         .post_processed_text
         .as_deref()
@@ -1007,8 +1007,9 @@ pub fn recreate_tray_icon(app: &AppHandle) {
     }
 }
 
-fn report_replay(app: &AppHandle, code: NoticeCode) {
-    let notice = Notice::new(code, NoticeSource::Dictation);
+/// `operation` is the replay's: the notice of anything that began later stays.
+fn report_replay(app: &AppHandle, operation: u64, code: NoticeCode) {
+    let notice = Notice::new(code, NoticeSource::Dictation).for_operation(Some(operation));
     // Another dictation may still be using the overlay.
     if dictation_in_progress(app) {
         notices::raise_without_overlay(app, notice);
@@ -1019,11 +1020,11 @@ fn report_replay(app: &AppHandle, code: NoticeCode) {
 
 /// The latest dictation's text, or `None` with a notice saying why not. Waits
 /// briefly for a save still running, so call it off the main thread.
-fn last_transcript(app: &AppHandle) -> Option<String> {
+fn last_transcript(app: &AppHandle, operation: u64) -> Option<String> {
     let history = app.state::<Arc<HistoryManager>>();
-    let keeps = settings::get_settings(app)
-        .history_retention
-        .saves_dictations();
+    let policy = settings::get_settings(app).history_retention;
+    let keeps = policy.saves_dictations();
+    let now = chrono::Utc::now().timestamp();
     let replay = LAST.replay(
         keeps,
         SAVE_WAIT,
@@ -1032,6 +1033,7 @@ fn last_transcript(app: &AppHandle) -> Option<String> {
                 .map_err(|e| error!("Failed to read the last dictation: {e}"))
                 .ok()
                 .flatten()
+                .filter(|entry| !entry.expired(policy, now))
                 .map(|entry| last_transcript_text(&entry).to_string())
         },
         // By id, newest first: entries can share a timestamp.
@@ -1040,17 +1042,18 @@ fn last_transcript(app: &AppHandle) -> Option<String> {
                 .map_err(|e| error!("Failed to read the newest dictation: {e}"))
                 .ok()
                 .and_then(|page| page.entries.into_iter().next())
+                .filter(|entry| !entry.expired(policy, now))
                 .map(|entry| last_transcript_text(&entry).to_string())
         },
     );
     match replay {
         Replay::Text(text) => Some(text),
         Replay::Unavailable => {
-            report_replay(app, NoticeCode::LastDictationUnavailable);
+            report_replay(app, operation, NoticeCode::LastDictationUnavailable);
             None
         }
         Replay::StillSaving => {
-            report_replay(app, NoticeCode::LastDictationPending);
+            report_replay(app, operation, NoticeCode::LastDictationPending);
             None
         }
     }
@@ -1059,15 +1062,17 @@ fn last_transcript(app: &AppHandle) -> Option<String> {
 pub fn copy_last_transcript(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
-        let Some(text) = last_transcript(&app) else {
+        let operation = notices::begin_operation();
+        let Some(text) = last_transcript(&app, operation) else {
             return;
         };
         if let Err(err) = app.clipboard().write_text(text) {
             error!("Failed to copy last transcript to clipboard: {}", err);
-            report_replay(&app, NoticeCode::ClipboardCopyFailed);
+            report_replay(&app, operation, NoticeCode::ClipboardCopyFailed);
             return;
         }
         info!("Copied last transcript to clipboard via tray.");
+        notices::clear_before(&app, NoticeSource::Dictation, operation);
     });
 }
 
@@ -1077,27 +1082,47 @@ pub fn copy_last_transcript(app: &AppHandle) {
 pub fn paste_last_transcript(app: &AppHandle) {
     let app = app.clone();
     std::thread::spawn(move || {
-        let Some(text) = last_transcript(&app) else {
+        // An update waits until the paste is over; once it restarts the app
+        // there is nothing left to paste into.
+        let Some(_working) = crate::restart_hold::start() else {
             return;
         };
-        use crate::clipboard::{ClipboardCopy, PasteOutcome};
-        let code = match crate::clipboard::paste(text, app.clone(), None) {
+        let operation = notices::begin_operation();
+        let Some(text) = last_transcript(&app, operation) else {
+            return;
+        };
+        use crate::clipboard::{ClipboardCopy, PasteFor, PasteOutcome};
+        let code = match crate::clipboard::paste(text, app.clone(), PasteFor::Replay(operation)) {
             Ok(PasteOutcome::Entered { copy_failed, .. }) if copy_failed => {
                 Some(NoticeCode::ClipboardCopyFailed)
             }
+            Ok(PasteOutcome::Entered {
+                clipboard_lost: true,
+                ..
+            }) => Some(NoticeCode::ClipboardNotRestored),
+            Ok(PasteOutcome::Entered {
+                previous_unconfirmed: true,
+                ..
+            })
+            | Ok(PasteOutcome::Dispatched {
+                previous_unconfirmed: true,
+                ..
+            }) => Some(NoticeCode::EarlierPasteUnconfirmed),
             // Only an earlier dictation's Send can be owed here.
-            Ok(PasteOutcome::Entered { not_sent, .. }) => {
-                not_sent.then_some(NoticeCode::TextNotSent)
-            }
-            Ok(PasteOutcome::Dispatched { previous_unsent }) => {
-                previous_unsent.then_some(NoticeCode::TextNotSent)
-            }
+            Ok(PasteOutcome::Entered {
+                previous_unsent, ..
+            })
+            | Ok(PasteOutcome::Dispatched {
+                previous_unsent, ..
+            }) => previous_unsent.then_some(NoticeCode::EarlierTextNotSent),
             Ok(PasteOutcome::NothingEntered(ClipboardCopy::Failed)) => {
                 Some(NoticeCode::ClipboardCopyFailed)
             }
             Ok(PasteOutcome::NothingEntered(_)) => None,
             // The text came from History, so the notice may point there.
             Ok(PasteOutcome::Blocked) => Some(NoticeCode::PasteBlockedElevated),
+            // Only a dictation's paste can be cancelled.
+            Ok(PasteOutcome::Cancelled) => return,
             Ok(PasteOutcome::KeyFailed) => Some(NoticeCode::PasteFailed),
             Err(err) => {
                 error!("Failed to paste the last transcript: {}", err);
@@ -1105,8 +1130,10 @@ pub fn paste_last_transcript(app: &AppHandle) {
             }
         };
         match code {
-            Some(code) => report_replay(&app, code),
-            None => notices::clear(&app, NoticeSource::Dictation),
+            Some(code) => report_replay(&app, operation, code),
+            None => {
+                notices::clear_before(&app, NoticeSource::Dictation, operation);
+            }
         }
     });
 }
@@ -1125,8 +1152,45 @@ pub fn tray_availability(app: &AppHandle) -> TrayAvailability {
         disabled_at_launch: app
             .try_state::<crate::cli::CliArgs>()
             .is_some_and(|args| args.no_tray),
-        created: app.try_state::<TrayIcon>().is_some(),
+        created: app.try_state::<TrayIcon>().is_some() && tray_host_present(),
     }
+}
+
+/// Whether something on screen shows tray icons. Linux builds the indicator
+/// without complaint when nothing does, and a window hidden then is lost.
+#[cfg(target_os = "linux")]
+fn tray_host_present() -> bool {
+    use gtk::gio;
+    use gtk::glib::variant::ToVariant;
+
+    const WATCHER: &str = "org.kde.StatusNotifierWatcher";
+    let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, None::<&gio::Cancellable>) else {
+        return false;
+    };
+    let reply = bus.call_sync(
+        Some(WATCHER),
+        "/StatusNotifierWatcher",
+        "org.freedesktop.DBus.Properties",
+        "Get",
+        Some(&(WATCHER, "IsStatusNotifierHostRegistered").to_variant()),
+        None,
+        gio::DBusCallFlags::NONE,
+        500,
+        None::<&gio::Cancellable>,
+    );
+    // The reply is a boxed boolean. No answer counts as no tray.
+    reply.is_ok_and(|reply| {
+        reply
+            .child_value(0)
+            .as_variant()
+            .and_then(|value| value.get::<bool>())
+            == Some(true)
+    })
+}
+
+#[cfg(not(target_os = "linux"))]
+fn tray_host_present() -> bool {
+    true
 }
 
 #[tauri::command]

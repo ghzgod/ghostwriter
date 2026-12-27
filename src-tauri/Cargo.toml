@@ -1,6 +1,6 @@
 [package]
 name = "ghostwriter"
-version = "2.0.0-beta.30"
+version = "2.0.0-beta.31"
 description = "Ghostwriter"
 authors = ["Ghostwriter contributors"]
 edition = "2021"
@@ -43,7 +43,6 @@ tauri = { version = "~2.12.7", features = [
 ] }
 tauri-plugin-log = "2.10.2"
 tauri-plugin-opener = "2.7.3"
-tauri-plugin-store = "2.5.1"
 tauri-plugin-os = "2.4.0"
 tauri-plugin-clipboard-manager = "2.5.0"
 tauri-plugin-macos-permissions = "2.3.0"
@@ -194,6 +193,9 @@ tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", branch = "v2.
 # Used by the receipt-sequenced ("reliable") paste path for lazy NSPasteboard
 # promises. Versions track what Tauri already pulls in.
 objc2 = "0.6"
+# Reads the program of an old launch agent (autostart.rs); the version Tauri
+# already pulls in.
+plist = "1.8"
 # Block for the MediaRemote now-playing callback (media_control.rs); the
 # version already in the tree via objc2.
 block2 = "0.6.2"
@@ -203,9 +205,10 @@ objc2-service-management = "0.3.2"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 # PRIMARY selection access for Shift+Insert paste (already in the tree via the clipboard plugin).
-arboard = { version = "3.6.1", default-features = false }
+arboard = { version = "3.6.1", default-features = false, features = ["image-data"] }
 # Distinguish an empty PRIMARY selection from one with no text format.
 x11rb = "0.13.2"
+wl-clipboard-rs = "0.9.3"
 gtk-layer-shell = { version = "0.8", features = ["v0_6"] }
 # Renderer policy in src/webkit_renderer.rs compares the linked WebKitGTK
 # version against the release that introduced damage-based compositing.

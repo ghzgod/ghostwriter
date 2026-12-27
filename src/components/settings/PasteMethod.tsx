@@ -2,7 +2,7 @@ import React from "react";
 import { useTranslation } from "react-i18next";
 import { Dropdown, type DropdownOption } from "../ui/Dropdown";
 import { SettingContainer, type SettingRowProps } from "../ui/SettingContainer";
-import { Input } from "../ui/Input";
+import { CommitField } from "./post-processing/CommitField";
 import { useSettings } from "../../hooks/useSettings";
 import { useOsType } from "../../hooks/useOsType";
 import type { PasteMethod } from "@/bindings";
@@ -95,17 +95,15 @@ export const PasteMethodSetting: React.FC<SettingRowProps> = React.memo(
             disabled={isUpdating("paste_method")}
           />
           {selectedMethod === "external_script" && (
-            <Input
-              className="w-[240px]"
-              type="text"
+            <CommitField
               value={externalScriptPath}
-              onChange={(e) =>
-                updateSetting("external_script_path", e.target.value)
+              label={t("settings.advanced.pasteMethod.options.externalScript")}
+              onCommit={(path) =>
+                void updateSetting("external_script_path", path)
               }
               placeholder={t(
                 "settings.advanced.pasteMethod.externalScriptPlaceholder",
               )}
-              disabled={isUpdating("external_script_path")}
             />
           )}
         </div>

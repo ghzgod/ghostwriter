@@ -7,7 +7,6 @@ use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread;
 
-use anyhow::Result;
 use log::{error, info};
 use tauri::{AppHandle, Manager};
 use tauri_specta::Event;
@@ -21,14 +20,14 @@ mod types;
 use crate::managers::history::{HistoryEntry, HistoryManager};
 use crate::managers::transcription::TranscriptionManager;
 use queue::{Jobs, Lane};
-pub use types::{TranscriptionJob, TranscriptionJobStatus};
+pub use types::{FileImportFailure, TranscriptionJob, TranscriptionJobStatus};
 
 /// Owns the job queue and the thread that works through it.
 pub struct TranscriptionJobManager {
     wake: Condvar,
     jobs: Mutex<Jobs>,
-    /// Source files of imports stored without audio, for this run only.
-    sources: Mutex<HashMap<i64, PathBuf>>,
+    /// Source files of the imports of this run, for when no audio is stored.
+    sources: Mutex<HashMap<i64, import::Source>>,
     app: AppHandle,
 }
 
@@ -58,31 +57,41 @@ impl TranscriptionJobManager {
     /// Imports `path`: an entry is created for it and queued behind any
     /// running job. Its audio is stored encrypted when recordings are kept;
     /// otherwise the job reads the file again when it runs.
-    pub fn transcribe_file(&self, path: PathBuf) -> Result<HistoryEntry> {
+    pub fn transcribe_file(&self, path: PathBuf) -> Result<HistoryEntry, FileImportFailure> {
+        let Some(_starting) = crate::restart_hold::start() else {
+            return Err(FileImportFailure::NotAdded);
+        };
         let history = self.app.state::<Arc<HistoryManager>>();
-        let keep = crate::settings::get_recording_retention(&self.app).saves_dictations();
-        let audio = import::import_audio(&path, history.recordings_dir(), keep)?;
+        let keep = || crate::settings::get_recording_retention(&self.app).saves_dictations();
+        let (audio, fingerprint) = import::import_audio(&path, history.recordings_dir(), keep)?;
 
         let label = import::source_label(&path);
         let entry = match history.save_file_entry(audio.clone(), label) {
             Ok(entry) => entry,
             Err(err) => {
                 history.discard_recording(&audio.file_name);
-                return Err(err);
+                error!("Failed to save the entry of an imported file: {err}");
+                return Err(FileImportFailure::NotAdded);
             }
         };
-        if audio.file_name.is_empty() {
-            self.sources().insert(entry.id, path);
-        }
+        // Kept for a stored copy too: turning Keep Recordings off erases it,
+        // also while the file waits its turn.
+        let source = import::Source { path, fingerprint };
+        self.sources().insert(entry.id, source);
         info!("Queued file transcription for history entry {}", entry.id);
         self.queue(entry.id, Lane::File);
         Ok(entry)
     }
 
-    fn sources(&self) -> MutexGuard<'_, HashMap<i64, PathBuf>> {
+    fn sources(&self) -> MutexGuard<'_, HashMap<i64, import::Source>> {
         self.sources
             .lock()
             .unwrap_or_else(|poisoned| poisoned.into_inner())
+    }
+
+    /// Whether an entry is queued or running.
+    pub fn is_busy(&self) -> bool {
+        !self.lock().is_idle()
     }
 
     /// Drops what is remembered about a deleted entry.
@@ -91,9 +100,14 @@ impl TranscriptionJobManager {
     }
 
     /// Transcribes an existing entry again from its recording. Retries are
-    /// served before imported files.
-    pub fn retry(&self, entry_id: i64) {
+    /// served before imported files. `false` while an update restarts the app.
+    pub fn retry(&self, entry_id: i64) -> bool {
+        // Held until the queue counts as busy.
+        let Some(_starting) = crate::restart_hold::start() else {
+            return false;
+        };
         self.queue(entry_id, Lane::Retry);
+        true
     }
 
     /// Adds the entry to a lane, unless it is already queued or running.
@@ -116,7 +130,8 @@ impl TranscriptionJobManager {
     }
 
     /// Cancels the entry's job. A waiting one is removed on the spot; a
-    /// running one halts ahead of its next piece.
+    /// running one halts ahead of its next piece. One already saving its
+    /// text finishes.
     pub fn cancel(&self, entry_id: i64) {
         let mut jobs = self.lock();
         let removed = jobs.unqueue(entry_id);

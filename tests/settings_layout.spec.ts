@@ -408,3 +408,25 @@ test.describe("Page structure", () => {
     expect(untitled).toEqual({});
   });
 });
+
+test("restoring an unsupported system language reads in English", async ({
+  page,
+}) => {
+  await installTauriMock(page, {
+    commands: {
+      get_app_settings: { ...DEFAULT_SETTINGS, app_language: "de" },
+      get_default_settings: { ...DEFAULT_SETTINGS, app_language: "fi" },
+    },
+  });
+  await page.goto("/");
+  await page.locator('p[title="Allgemein"]').click();
+  await page
+    .getByRole("button", { name: "Standardwerte wiederherstellen…" })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button")
+    .filter({ hasText: "wiederherstellen" })
+    .click();
+  await expect(page.locator('p[title="General"]')).toBeVisible();
+});

@@ -841,7 +841,7 @@ test.describe("Dictionary: Ask when unsure", () => {
     test("the built-in marks list as rows", async ({ page }) => {
       await openPunctuation(page);
       const rows = page.getByTestId("builtin-mark");
-      await expect(rows).toHaveCount(24);
+      await expect(rows).toHaveCount(49);
       await expect(rows.first()).toContainText("comma");
       await expect(rows.first()).toContainText(",");
       await expect(
@@ -878,6 +878,61 @@ test.describe("Dictionary: Ask when unsure", () => {
       await expect(
         row.getByRole("button", { name: "Restore comma" }),
       ).toHaveCount(0);
+    });
+
+    test("symbols have a group and a switch of their own", async ({ page }) => {
+      await openPunctuation(page);
+      await expect(heading(page, "Spoken Symbols")).toBeVisible();
+      const row = (text: string) =>
+        page.getByTestId("builtin-mark").filter({ hasText: text }).first();
+      const say = page.getByRole("checkbox", { name: "Say symbols" });
+      await expect(say).toBeChecked();
+      await say.click({ force: true });
+      await expect
+        .poll(() => calls(page, "change_spoken_symbols_setting"))
+        .toEqual([{ enabled: false }]);
+      await expect(
+        row("underscore").getByRole("button", { name: "Edit…" }),
+      ).toBeDisabled();
+      await expect(
+        row("comma").getByRole("button", { name: "Edit…" }),
+      ).toBeEnabled();
+    });
+
+    test("a symbol's dialog names it, starts in the phrase, and gives the focus back", async ({
+      page,
+    }) => {
+      await openPunctuation(page);
+      const edit = page
+        .getByTestId("builtin-mark")
+        .filter({ hasText: "underscore" })
+        .getByRole("button", { name: "Edit…" });
+      await edit.focus();
+      await page.keyboard.press("Enter");
+      await expect(
+        page.getByRole("dialog", { name: "Edit Spoken Symbol" }),
+      ).toBeVisible();
+      await expect(page.getByPlaceholder("smiley")).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(edit).toBeFocused();
+    });
+
+    test("an added mark with a built-in's phrase can still be edited", async ({
+      page,
+    }) => {
+      const own = { said: "hashtag", typed: "#", spacing: "after" };
+      await openPunctuation(page, { settings: { custom_marks: [own] } });
+      await page
+        .getByText("Joins the Word After")
+        .locator("xpath=ancestor::div[@data-row-size][1]")
+        .getByRole("button", { name: "Edit…" })
+        .click();
+      await page.getByPlaceholder(":)").fill("##");
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(() => calls(page, "update_custom_marks"))
+        .toEqual([{ marks: [{ ...own, typed: "##" }] }]);
     });
 
     test("switching a built-in off sends enabled false", async ({ page }) => {
@@ -988,6 +1043,15 @@ test.describe("Dictionary: Learn from edits", () => {
   });
 });
 
+interface DictionarySave {
+  edit: {
+    words?: unknown;
+    folders?: {
+      after: { name: string; words: string[]; collapsed: boolean }[];
+    };
+  };
+}
+
 test.describe("Dictionary: folders", () => {
   const words = ["Siobhan", "Kubernetes", "Zed"];
   const open = async (page: Page, settings: Record<string, unknown> = {}) => {
@@ -1000,15 +1064,8 @@ test.describe("Dictionary: folders", () => {
   };
   const folderWrites = async (page: Page) =>
     (await tauriCalls(page))
-      .filter((c) => c.cmd === "update_dictionary_folders")
-      .map(
-        (c) =>
-          (
-            c.args as {
-              folders: { name: string; words: string[]; collapsed: boolean }[];
-            }
-          ).folders,
-      );
+      .filter((c) => c.cmd === "save_dictionary")
+      .map((c) => (c.args as DictionarySave).edit.folders?.after ?? []);
   const row = (page: Page, word: string) =>
     page.locator("div[data-movable]", { hasText: word });
 
@@ -1152,7 +1209,10 @@ test.describe("Dictionary: folders", () => {
     ]);
     await expect(page.getByText("Siobhan", { exact: true })).toBeVisible();
     expect(
-      (await tauriCalls(page)).filter((c) => c.cmd === "update_custom_words"),
+      (await tauriCalls(page)).filter(
+        (c) =>
+          c.cmd === "save_dictionary" && (c.args as DictionarySave).edit.words,
+      ),
     ).toEqual([]);
   });
 
@@ -1186,9 +1246,9 @@ test.describe("Dictionary: folders", () => {
     const field = page.getByRole("textbox", { name: "Folder Name" });
     await field.fill("");
     await field.press("Enter");
-    expect(await folderWrites(page)).toEqual([
-      [{ name: "Tech", words: [], collapsed: false }],
-    ]);
+    // The old name stands, so there is nothing to write.
+    await expect(field).toHaveCount(0);
+    expect(await folderWrites(page)).toEqual([]);
     await page.locator('[data-folder="Tech"]').getByText("Tech").dblclick();
     await page.getByRole("textbox", { name: "Folder Name" }).fill("Code");
     await page.getByRole("textbox", { name: "Folder Name" }).press("Enter");
@@ -1488,6 +1548,57 @@ test.describe("Add a model from a Hugging Face link", () => {
     ).toBeVisible();
   });
 
+  test("Cancel calls off a download still being checked", async ({ page }) => {
+    await open(
+      page,
+      inspection({
+        selected: "m.gguf",
+        candidates: [cand("m.gguf"), cand("other.gguf")],
+      }),
+    );
+    await expect(download(page)).toBeEnabled();
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+        };
+        __answer?: () => void;
+      };
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+        if (cmd !== "add_hf_link_model") return invoke(cmd, args);
+        await new Promise<void>((done) => (w.__answer = done));
+        return { kind: "cleanup", id: "added" };
+      };
+    });
+    await download(page).click();
+    // The file being downloaded stays the one that is picked.
+    await expect(
+      page.locator('[role="radio"][data-file="other.gguf"]'),
+    ).toBeDisabled();
+    // Checking the link again would call the download off without a word.
+    const field = page.getByLabel("Hugging Face link");
+    await expect(
+      page.getByRole("button", { name: "Check", exact: true }),
+    ).toBeDisabled();
+    await field.press("Enter");
+    await expect(download(page)).toBeVisible();
+    expect(
+      (await tauriCalls(page)).filter((c) => c.cmd === "inspect_hf_link"),
+    ).toHaveLength(1);
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: "Add from Hugging Face" }).click();
+    await field.fill("https://huggingface.co/owner/other");
+    await page.evaluate(() =>
+      (window as unknown as { __answer: () => void }).__answer(),
+    );
+    await page.waitForTimeout(300);
+    await expect(field).toHaveValue("https://huggingface.co/owner/other");
+    expect(
+      (await tauriCalls(page)).filter((c) => c.cmd.startsWith("download_")),
+    ).toEqual([]);
+  });
+
   test("terms not accepted shows the accept button", async ({ page }) => {
     await open(page, inspection({ status: "needs_terms_accepted" }));
     await expect(
@@ -1498,4 +1609,128 @@ test.describe("Add a model from a Hugging Face link", () => {
     ).toBeVisible();
     await expect(download(page)).toBeDisabled();
   });
+});
+
+test("one service's models are not offered while another's list loads", async ({
+  page,
+}) => {
+  const service = (id: string, label: string) => ({
+    id,
+    label,
+    base_url: `http://localhost:1234/${id}`,
+    allow_base_url_edit: false,
+    api_format: "openai",
+  });
+  const settings = {
+    post_process_enabled: true,
+    cleanup_runs_on: "provider",
+    post_process_provider_id: "first",
+    post_process_providers: [
+      service("first", "Quillon"),
+      service("second", "Zorblatt"),
+    ],
+    post_process_models: { first: "vel-one", second: "zorp-one" },
+    post_process_api_keys: { first: "vel-key", second: "zorp-key" },
+  };
+  await installTauriMock(page, {
+    settings,
+    commands: {
+      get_cleanup_models: [],
+      fetch_cleanup_server_models: [],
+      fetch_post_process_models: ["vel-one", "vel-two"],
+    },
+  });
+  await page.goto("/");
+  await sidebarItem(page, "Proofreading").click();
+  const model = page.getByRole("button", { name: /vel-one$/ });
+  await expect(model).toBeVisible();
+  const key = page.getByLabel("API Key", { exact: true });
+  await page.getByRole("button", { name: "Show Key" }).click();
+  await expect(key).toHaveAttribute("type", "text");
+
+  // The second service never answers.
+  await page.evaluate(() => {
+    const w = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+      };
+      __tauriTable: {
+        get_app_settings: { post_process_provider_id: string };
+      };
+    };
+    const invoke = w.__TAURI_INTERNALS__.invoke;
+    w.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+      if (cmd === "set_post_process_provider")
+        w.__tauriTable.get_app_settings.post_process_provider_id = "second";
+      if (cmd === "fetch_post_process_models") await new Promise(() => {});
+      return invoke(cmd, args);
+    };
+  });
+  await page.getByRole("button", { name: /Quillon$/ }).click();
+  await page.getByRole("option", { name: "Zorblatt" }).click();
+
+  await expect(page.getByRole("button", { name: /Zorblatt$/ })).toBeVisible();
+  // Its key was not asked for.
+  await expect(key).toHaveValue("zorp-key");
+  await expect(key).not.toHaveAttribute("type", "text");
+  await expect(page.locator('input[value="zorp-one"]')).toBeVisible();
+  await expect(page.getByRole("button", { name: /zorp-one$/ })).toHaveCount(0);
+});
+
+test("a model list that arrives while one is typed waits", async ({ page }) => {
+  await installTauriMock(page, {
+    settings: {
+      post_process_enabled: true,
+      cleanup_runs_on: "provider",
+      post_process_provider_id: "first",
+      post_process_providers: [
+        {
+          id: "first",
+          label: "Quillon",
+          base_url: "http://localhost:1234/v1",
+          allow_base_url_edit: false,
+          api_format: "openai",
+        },
+      ],
+      post_process_models: { first: "vel-one" },
+    },
+    commands: { get_cleanup_models: [], fetch_cleanup_server_models: [] },
+  });
+  // The list is held back until asked for.
+  await page.addInitScript(() => {
+    const w = window as unknown as {
+      __TAURI_INTERNALS__: {
+        invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+      };
+      __list: () => void;
+    };
+    const invoke = w.__TAURI_INTERNALS__.invoke;
+    const released = new Promise<void>((done) => (w.__list = done));
+    w.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+      if (cmd !== "fetch_post_process_models") return invoke(cmd, args);
+      await released;
+      return ["vel-one", "vel-two"];
+    };
+  });
+  await page.goto("/");
+  await sidebarItem(page, "Proofreading").click();
+  const field = page.locator('input[value="vel-one"]');
+  await field.click();
+  await field.press("End");
+  await field.pressSequentially("-draft");
+  await page.evaluate(() =>
+    (window as unknown as { __list: () => void }).__list(),
+  );
+  await page.waitForTimeout(300);
+  const typed = page.getByRole("textbox", { name: "Model" });
+  await expect(typed).toHaveValue("vel-one-draft");
+
+  await typed.press("Enter");
+  await expect
+    .poll(async () =>
+      (await tauriCalls(page))
+        .filter((c) => c.cmd === "change_post_process_model_setting")
+        .map((c) => (c.args as { model: string }).model),
+    )
+    .toEqual(["vel-one-draft"]);
 });

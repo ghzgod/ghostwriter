@@ -1,7 +1,7 @@
 use crate::managers::model::{ModelInfo, ModelManager, RetiredModel, LANGUAGE_DETECTOR_ID};
 use crate::managers::transcription::{ModelStateEvent, TranscriptionManager};
 use crate::notices::{self, NoticeSource};
-use crate::settings::{get_settings, write_settings, ModelUnloadTimeout};
+use crate::settings::{get_settings, update_settings, ModelUnloadTimeout};
 use log::error;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter, Manager, State};
@@ -118,9 +118,13 @@ pub async fn delete_model(
     transcription_manager: State<'_, Arc<TranscriptionManager>>,
     model_id: String,
 ) -> Result<(), String> {
-    // If deleting the active model, unload it and clear the setting
-    let settings = get_settings(&app_handle);
-    if settings.selected_model == model_id {
+    // Held until the file is gone, so no other model is chosen or loaded
+    // meanwhile. A load that fails puts the earlier model back, which could be
+    // this one, so none may be running even for a model not selected now.
+    let _loading = transcription_manager
+        .try_start_loading()
+        .ok_or_else(|| "Model load already in progress".to_string())?;
+    if get_settings(&app_handle).selected_model == model_id {
         transcription_manager.ensure_model_unlocked()?;
         // Waits for the worker to exit (behind any transcription in progress)
         // before the file is deleted, so keep it off the async workers.
@@ -129,12 +133,9 @@ pub async fn delete_model(
             .await
             .map_err(|e| format!("Failed to unload model: {}", e))?
             .map_err(|e| format!("Failed to unload model: {}", e))?;
-
-        let mut settings = get_settings(&app_handle);
-        settings.selected_model = String::new();
-        write_settings(&app_handle, settings);
     }
 
+    // A failed delete leaves the model selected, and the next use loads it.
     model_manager.delete_model(&model_id).map_err(|e| {
         // The UI only shows a generic failure message, so the cause has to be logged.
         error!("Model delete failed for {}: {}", model_id, e);
@@ -169,16 +170,12 @@ pub fn switch_active_model(app: &AppHandle, model_id: &str) -> Result<(), String
         return Err(format!("Model not downloaded: {}", model_id));
     }
 
-    let settings = get_settings(app);
-    let unload_timeout = settings.model_unload_timeout;
-    let old_model = settings.selected_model.clone();
-
     // Persist the new selection early so the frontend sees the correct model
     // when it reacts to events emitted by load_model.
-    let mut settings = settings;
-    settings.selected_model = model_id.to_string();
-
-    write_settings(app, settings);
+    let (unload_timeout, old_model) = update_settings(app, |settings| {
+        let old = std::mem::replace(&mut settings.selected_model, model_id.to_string());
+        (settings.model_unload_timeout, old)
+    });
 
     // Skip eager loading if unload is set to "Immediately", the model
     // will be loaded on-demand during the next transcription.
@@ -207,9 +204,17 @@ pub fn switch_active_model(app: &AppHandle, model_id: &str) -> Result<(), String
             app,
             transcription_manager.model_load_notice(model_id, &e, NoticeSource::Model),
         );
-        let mut settings = get_settings(app);
-        settings.selected_model = old_model;
-        write_settings(app, settings);
+        update_settings(app, |settings| settings.selected_model = old_model.clone());
+        // The failure was announced while the failed model was still selected.
+        let _ = app.emit(
+            "model-state-changed",
+            ModelStateEvent {
+                event_type: "selection_changed".to_string(),
+                model_id: Some(old_model),
+                model_name: None,
+                error: None,
+            },
+        );
         return Err(e.to_string());
     }
 

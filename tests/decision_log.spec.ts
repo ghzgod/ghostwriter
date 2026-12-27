@@ -35,6 +35,7 @@ const trace = (id: string, at_ms: number, changed: boolean) => ({
     custom_fillers: false,
     restart_removal: "off",
     spoken_punctuation: true,
+    spoken_symbols: true,
     learn_from_edits: false,
     selected_language: "auto",
   },

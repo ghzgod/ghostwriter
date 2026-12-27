@@ -3,7 +3,7 @@ use crate::managers::{
         CleanupReport, HistoryEntry, HistoryManager, PaginatedHistory, RecentWordChange,
         RetentionImpact, RetentionKind, UsageTotals, WordCount,
     },
-    transcription_jobs::TranscriptionJobManager,
+    transcription_jobs::{FileImportFailure, TranscriptionJobManager},
 };
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -43,13 +43,14 @@ pub async fn get_file_transcriptions(
 
 #[tauri::command]
 #[specta::specta]
-pub async fn toggle_history_entry_saved(
+pub async fn set_history_entry_saved(
     _app: AppHandle,
     history_manager: State<'_, Arc<HistoryManager>>,
     id: i64,
+    saved: bool,
 ) -> Result<(), String> {
     history_manager
-        .toggle_saved_status(id)
+        .set_saved(id, saved)
         .await
         .map_err(|e| e.to_string())
 }
@@ -74,6 +75,7 @@ pub async fn get_recording_audio(
     .map_err(|e| e.to_string())?
 }
 
+/// Deletes an entry. `false` when its recording could not be erased yet.
 #[tauri::command]
 #[specta::specta]
 pub async fn delete_history_entry(
@@ -81,7 +83,7 @@ pub async fn delete_history_entry(
     history_manager: State<'_, Arc<HistoryManager>>,
     jobs: State<'_, Arc<TranscriptionJobManager>>,
     id: i64,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     jobs.cancel(id);
     jobs.forget(id);
     history_manager
@@ -91,11 +93,15 @@ pub async fn delete_history_entry(
 }
 
 /// Queues the entry to be transcribed again with the current model. Its
-/// progress and outcome arrive as `TranscriptionJob` events.
+/// progress and outcome arrive as `TranscriptionJob` events. `false`, with
+/// nothing queued, while an update is about to restart the app.
 #[tauri::command]
 #[specta::specta]
-pub fn retry_history_entry_transcription(jobs: State<'_, Arc<TranscriptionJobManager>>, id: i64) {
-    jobs.retry(id);
+pub fn retry_history_entry_transcription(
+    jobs: State<'_, Arc<TranscriptionJobManager>>,
+    id: i64,
+) -> bool {
+    jobs.retry(id)
 }
 
 /// Stops the entry's background transcription: a queued one is dropped, a
@@ -108,18 +114,21 @@ pub fn cancel_history_entry_transcription(jobs: State<'_, Arc<TranscriptionJobMa
 }
 
 /// Adds an audio or video file to History and queues its transcription.
-/// Fails without adding anything if the file has no audio Ghostwriter can read.
+/// Fails without adding anything, saying whether the file could not be read,
+/// is too long, or could not be saved.
 #[tauri::command]
 #[specta::specta]
 pub async fn transcribe_file(
     jobs: State<'_, Arc<TranscriptionJobManager>>,
     path: String,
-) -> Result<HistoryEntry, String> {
+) -> Result<HistoryEntry, FileImportFailure> {
     let jobs = Arc::clone(&jobs);
     tauri::async_runtime::spawn_blocking(move || jobs.transcribe_file(PathBuf::from(path)))
         .await
-        .map_err(|e| format!("Failed to read the file: {}", e))?
-        .map_err(|e| e.to_string())
+        .map_err(|e| {
+            log::error!("Adding a file stopped: {e}");
+            FileImportFailure::NotAdded
+        })?
 }
 
 /// Database errors can name local paths, so the frontend only gets a code.
@@ -187,7 +196,8 @@ pub async fn get_recent_word_changes(
 }
 
 /// Puts `from` back where the dictionary wrote `to` in one entry, and stops
-/// `from` from ever being turned into `to` again.
+/// `from` from ever being turned into `to` again. `false` when the words in
+/// the entry could not be told apart and stay as they are.
 #[tauri::command]
 #[specta::specta]
 pub async fn undo_word_change(
@@ -195,10 +205,10 @@ pub async fn undo_word_change(
     entry_id: i64,
     from: String,
     to: String,
-) -> Result<(), String> {
+    at: Option<u32>,
+) -> Result<bool, String> {
     history_manager
-        .undo_word_change(entry_id, &from, &to)
-        .map(|_| ())
+        .undo_word_change(entry_id, &from, &to, at)
         .map_err(|e| e.to_string())
 }
 
@@ -217,7 +227,8 @@ pub async fn get_dictionary_counts(
 }
 
 /// Writes an entry's final text (cleaned-up text if there is one, else the
-/// transcription) to `path` as UTF-8. The path must be absolute and end in
+/// transcription) to `path` as UTF-8, or always the transcription with
+/// `original`. The path must be absolute and end in
 /// `.txt` or `.md`.
 #[tauri::command]
 #[specta::specta]
@@ -225,9 +236,10 @@ pub async fn export_history_text(
     history_manager: State<'_, Arc<HistoryManager>>,
     entry_id: i64,
     path: String,
+    original: bool,
 ) -> Result<(), String> {
     history_manager
-        .export_entry_text(entry_id, &path)
+        .export_entry_text(entry_id, &path, original)
         .map_err(|e| e.to_string())
 }
 

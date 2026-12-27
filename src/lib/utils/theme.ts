@@ -1,5 +1,6 @@
 import { listen } from "@tauri-apps/api/event";
 import { commands, type Theme } from "@/bindings";
+import { syncLanguageFromSettings } from "@/i18n";
 
 /**
  * Appearance theme handling.
@@ -68,7 +69,8 @@ export const syncThemeFromSettings = async (): Promise<void> => {
  * It is a separate webview from the settings window, so it sets `data-theme`
  * on its own document: last-known theme before render (shared localStorage) to
  * avoid a flash, reconcile with the persisted setting in case it booted first,
- * then follow live changes. It floats over other apps, so a stray right-click
+ * then follow live changes. A hidden webview is reused, so each show takes up
+ * the interface language again. It floats over other apps, so a stray right-click
  * must not open the webview's default menu (Reload, Save as, Print, ...); the
  * menu stays in dev for Inspect.
  */
@@ -76,6 +78,9 @@ export const bootChildWebview = (): void => {
   applyTheme(getStoredTheme());
   void syncThemeFromSettings();
   void listen<Theme>("theme-changed", (event) => applyTheme(event.payload));
+  // The events that show the tray popover and the unsure question.
+  for (const shown of ["tray-popover-shown", "unsure-question"])
+    void listen(shown, () => void syncLanguageFromSettings());
   if (import.meta.env.PROD) {
     window.addEventListener("contextmenu", (e) => e.preventDefault());
   }

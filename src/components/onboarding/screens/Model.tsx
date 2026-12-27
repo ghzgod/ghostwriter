@@ -43,7 +43,7 @@ type Models = ReturnType<typeof useOnboardingModels>;
 const ShowAllArrow = () => (
   <span
     aria-hidden="true"
-    className="inline-block size-[6px] shrink-0 -rotate-45 border-e-[1.5px] border-b-[1.5px] border-current rtl:rotate-[135deg]"
+    className="inline-block size-[6px] shrink-0 -rotate-45 border-e-[1.5px] border-b-[1.5px] border-current rtl:rotate-45"
   />
 );
 
@@ -380,7 +380,7 @@ export const Model: FC<ModelProps> = ({
       <button
         type="button"
         onClick={() => openTable()}
-        className={`${crowded ? "mt-[8px]" : "mt-[14px]"} inline-flex cursor-pointer items-center gap-[4px] self-start rounded-[4px] text-small text-accent hover:underline focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent`}
+        className={`${crowded ? "mt-[8px]" : "mt-[14px]"} inline-flex cursor-pointer items-center gap-[4px] self-start rounded-[4px] text-small text-accent-text hover:underline focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent`}
       >
         {t("onboarding.model.showAll", { count: offered.length })}
         <ShowAllArrow />

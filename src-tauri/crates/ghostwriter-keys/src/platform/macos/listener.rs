@@ -263,15 +263,16 @@ fn react(
     os_flags: CGEventFlags,
     posted_by_us: impl FnOnce() -> bool,
 ) -> Reaction {
+    // What we post ourselves (typing, pasting) is not the user's: it must not
+    // set off a shortcut or be kept from the app it is for, and its synthetic
+    // flags say nothing about what the user holds.
+    if posted_by_us() {
+        return Reaction::PASS;
+    }
     let mut live = state.current_modifiers;
     if !matches!(input, Incoming::Flags { .. }) {
         reconcile_modifiers(&mut live, os_flags);
-        // Events we post ourselves (typing, pasting) carry synthetic flags
-        // that say nothing about what the user holds; storing them would
-        // flip the FlagsChanged toggle. They are still reported as they are.
-        if !posted_by_us() {
-            state.current_modifiers = live;
-        }
+        state.current_modifiers = live;
     }
     let modifiers = with_os_fn(live, os_flags);
 

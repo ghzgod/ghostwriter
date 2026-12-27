@@ -25,6 +25,7 @@ hfLink.error.network
 hfLink.error.no_such_file
 hfLink.error.not_accessible
 hfLink.error.not_enough_disk
+hfLink.error.other_version_added
 hfLink.error.save_failed
 hfLink.error.timeout
 hfLink.error.too_big_for_memory
@@ -320,6 +321,7 @@ settings.general.shortcut.pressKeys
 settings.history.copyError
 settings.history.copyToClipboard
 settings.history.deleteError
+settings.history.starError
 settings.history.empty
 settings.history.fileUnsupported
 settings.history.fixedNoteAfter
@@ -470,7 +472,16 @@ settings.files.copyKept
 settings.files.copyNotKept
 settings.files.deleteBody
 settings.files.loadFailed
+settings.files.noAudioCopy
+settings.files.star
 settings.typing.keptNowhere
 common.settingValue
 common.moreInformation
 common.moreInformationAbout
+settings.history.fileTooLong
+settings.about.softwareUpdate.off
+settings.dictionary.undoError
+settings.dictionary.undoFailed
+settings.dictionary.conflictExists
+footer.waitingToInstall
+settings.history.textDeleted

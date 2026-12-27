@@ -27,7 +27,7 @@
 //! polled from a dedicated recording thread. Events are emitted to the frontend
 //! via Tauri's event system.
 
-use ghostwriter_keys::{Hotkey, HotkeyId, HotkeyManager, HotkeyState, KeyboardListener};
+use ghostwriter_keys::{Hotkey, HotkeyId, HotkeyManager, HotkeyState, KeyboardListener, Modifiers};
 use log::{debug, error, info};
 use serde::Serialize;
 use specta::Type;
@@ -395,6 +395,60 @@ impl Drop for NativeKeysState {
     }
 }
 
+/// The modifiers, both sides of each together.
+const SIDES: [Modifiers; 5] = [
+    Modifiers::CTRL_LEFT.union(Modifiers::CTRL_RIGHT),
+    Modifiers::OPT_LEFT.union(Modifiers::OPT_RIGHT),
+    Modifiers::SHIFT_LEFT.union(Modifiers::SHIFT_RIGHT),
+    Modifiers::CMD_LEFT.union(Modifiers::CMD_RIGHT),
+    Modifiers::FN,
+];
+
+/// Both bindings, without the Fn that macOS sends with some keys on its own and
+/// that matching ignores for them.
+fn pair(a: &str, b: &str) -> Option<(Hotkey, Hotkey)> {
+    let parse = |raw: &str| {
+        let mut hotkey = raw.parse::<Hotkey>().ok()?;
+        if hotkey.key.is_some_and(|key| key.carries_os_fn()) {
+            hotkey.modifiers -= Modifiers::FN;
+        }
+        Some(hotkey)
+    };
+    Some((parse(a)?, parse(b)?))
+}
+
+/// Whether the two bindings match exactly the same presses.
+pub fn equal(a: &str, b: &str) -> bool {
+    pair(a, b).is_some_and(|(a, b)| a == b)
+}
+
+/// Whether one press can match both bindings: the same key, with modifiers that
+/// share a side in every family. Holding both sides on purpose does not count.
+pub fn overlap(a: &str, b: &str) -> bool {
+    let Some((a, b)) = pair(a, b) else {
+        return false;
+    };
+    a.key == b.key
+        && SIDES.iter().all(|&side| {
+            let (left, right) = (a.modifiers & side, b.modifiers & side);
+            left.is_empty() == right.is_empty() && (left.is_empty() || left.intersects(right))
+        })
+}
+
+/// Whether pressing the keys of `whole` one after the other sets off `part` on
+/// the way: `part` is modifiers alone, and `whole` holds them and more.
+pub fn fires_within(part: &str, whole: &str) -> bool {
+    let Some((part, whole)) = pair(part, whole) else {
+        return false;
+    };
+    part.key.is_none()
+        && part != whole
+        && SIDES.iter().all(|&side| {
+            let held = part.modifiers & side;
+            held.is_empty() || held.intersects(whole.modifiers & side)
+        })
+}
+
 /// Validate a shortcut string for the NativeKeys implementation.
 /// NativeKeys is more permissive: allows modifier-only combos and the fn key.
 pub fn validate_shortcut(raw: &str) -> Result<(), String> {
@@ -412,6 +466,7 @@ pub fn validate_shortcut(raw: &str) -> Result<(), String> {
 pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
     let state = NativeKeysState::new(app.clone())?;
 
+    super::repair_bindings(app, settings::KeyboardImplementation::NativeKeys);
     let default_bindings = settings::get_default_settings().bindings;
     let user_settings = settings::load_or_create_app_settings(app);
 
@@ -439,6 +494,15 @@ pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
 
     app.manage(state);
     info!("native-keys shortcuts initialized");
+    Ok(())
+}
+
+/// Start the engine with nothing registered, for a switch that registers the
+/// shortcuts itself.
+pub fn ensure_state(app: &AppHandle) -> Result<(), String> {
+    if app.try_state::<NativeKeysState>().is_none() {
+        app.manage(NativeKeysState::new(app.clone())?);
+    }
     Ok(())
 }
 

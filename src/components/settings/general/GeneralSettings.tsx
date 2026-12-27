@@ -58,11 +58,11 @@ export const GeneralSettings: React.FC<GeneralSettingsProps> = ({
           data-row-size="1"
           className="row-1 flex w-full cursor-pointer items-center gap-3 px-4 text-start transition-colors duration-150 first:rounded-t-[10px] last:rounded-b-[10px] hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
         >
-          <span className="min-w-0 flex-1 truncate">
-            {t("settings.general.speechModel")}
-          </span>
-          <span className="-me-[6px] flex min-w-0 items-center gap-1 text-text2">
-            <span className="min-w-0 truncate">{modelName}</span>
+          <span className="flex-none">{t("settings.general.speechModel")}</span>
+          <span className="-me-[6px] ms-auto flex min-w-0 items-center gap-1 text-text2">
+            <span dir="auto" className="min-w-0 truncate">
+              {modelName}
+            </span>
             <ChevronRight
               className="size-4 flex-none rtl:rotate-180"
               aria-hidden="true"

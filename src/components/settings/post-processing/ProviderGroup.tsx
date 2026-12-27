@@ -96,6 +96,7 @@ export const ProviderGroup: React.FC = () => {
           control="free"
         >
           <CommitField
+            key={id}
             secret
             value={apiKey}
             label={t("settings.cleanup.apiKey")}
@@ -107,7 +108,7 @@ export const ProviderGroup: React.FC = () => {
         </SettingContainer>
         <ModelField
           value={model}
-          fetchKey={`${id}|${apiKey}|${provider?.base_url ?? ""}`}
+          fetchKey={`${id}|${apiKey}|${provider?.base_url ?? ""}|${format}`}
           fetchModels={fetchModels}
           onCommit={(v) =>
             void apply(commands.changePostProcessModelSetting(id, v))

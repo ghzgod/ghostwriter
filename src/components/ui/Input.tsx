@@ -2,6 +2,11 @@ import React from "react";
 
 interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   variant?: "default" | "compact";
+  /** Leaves room for a button at the page's end of the field, whichever way
+   * the typed text reads. */
+  besideButton?: boolean;
+  /** The same for an icon at the page's start of the field. */
+  besideIcon?: boolean;
 }
 
 /** A 24px field: canvas fill, 1px edge, 5px radius, accent focus ring. */
@@ -9,6 +14,8 @@ export const Input: React.FC<InputProps> = ({
   className = "",
   variant = "default",
   disabled,
+  besideButton = false,
+  besideIcon = false,
   ...props
 }) => {
   const baseClasses =
@@ -21,7 +28,9 @@ export const Input: React.FC<InputProps> = ({
   return (
     <input
       data-variant={variant}
-      className={`${baseClasses} ${interactiveClasses} ${className}`}
+      // The typed text sets the direction; a placeholder follows the page.
+      dir={props.value ? "auto" : undefined}
+      className={`${baseClasses} ${besideButton ? "pr-8 [[dir=rtl]_&]:pr-2 [[dir=rtl]_&]:pl-8" : ""} ${besideIcon ? "pl-7 [[dir=rtl]_&]:pl-2 [[dir=rtl]_&]:pr-7" : ""} ${interactiveClasses} ${className}`}
       disabled={disabled}
       {...props}
     />

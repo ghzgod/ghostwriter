@@ -102,9 +102,9 @@ pub async fn verify_hf_token(token: String) -> Result<String, String> {
 #[tauri::command]
 #[specta::specta]
 pub fn change_hf_token_setting(app: AppHandle, token: String) -> Result<(), String> {
-    let mut settings = crate::settings::get_settings(&app);
-    settings.hf_token = crate::settings::HfToken::new(token.trim().to_string());
-    crate::settings::write_settings(&app, settings);
+    crate::settings::update_settings(&app, |settings| {
+        settings.hf_token = crate::settings::HfToken::new(token.trim().to_string())
+    });
     Ok(())
 }
 

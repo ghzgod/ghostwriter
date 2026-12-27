@@ -411,7 +411,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Energiatakarékosság",
-        "description": "Kevesebb háttérmunkát végez, így a diktálás kevesebb töltést használ, a beillesztés lassítása nélkül. Akkumulátoron az élő előnézet ritkábban frissül, és a mikrofon nem marad nyitva a diktálások között. 20% vagy az alatti töltésnél, illetve ha a(z) {{saver}} be van kapcsolva, az élő előnézet leáll, a Lektorálás nem melegít be előre, és a 15 szó alatti diktálások kihagyják a Lektorálást. A Mindig akkor is energiát takarít meg, ha a gép töltőn van.",
+        "description": "Kevesebb háttérmunkát végez, így a diktálás kevesebb töltést használ. Akkumulátoron az élő előnézet ritkábban frissül, és a mikrofon nem marad nyitva a diktálások között. 20% vagy az alatti töltésnél, illetve ha a(z) {{saver}} be van kapcsolva, az élő előnézet még ritkábban frissül, a lektorálás nem melegszik be előre, és a 15 szó alatti diktálások kihagyják a lektorálást. A Mindig akkor is energiát takarít meg, ha a gép töltőn van.",
         "options": {
           "auto": "Automatikus",
           "always": "Mindig",
@@ -615,7 +615,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "A Ghost Bar megjelenése diktálás közben: a Nincs elrejti, a Minimális kompakt sávot mutat, az Élő valós időben mutatja az átírást (csak streamelésre képes modellek, a modellválasztóban a Valós idejű jelvénnyel jelölve). Linuxon a Nincs ajánlott.",
+          "description": "A Ghost Bar megjelenése diktálás közben: a Nincs elrejti, a Minimális kompakt sávot mutat, az Élő valós időben mutatja az átírást (streamelésre képes modell szükséges, vagy bármely modell bekapcsolt Hosszú felvételek darabolása beállítással). Linuxon a Nincs ajánlott.",
           "options": {
             "none": "Nincs",
             "minimal": "Minimális",
@@ -723,7 +723,7 @@
       },
       "fillerWordRemoval": {
         "title": "Töltelékszavak eltávolítása",
-        "description": "Kivágja az öö, hm és az ismételt szavakat, akkor is, ha a Lektorálás ki van kapcsolva"
+        "description": "Kivágja az öö, hm és az ismételt szavakat, akkor is, ha a lektorálás ki van kapcsolva"
       },
       "restartRemoval": {
         "title": "Újrakezdések eltávolítása",
@@ -821,7 +821,7 @@
       },
       "power": {
         "label": "Áramforrás",
-        "description": "A Lektorálás kimarad a másik áramforrásnál, és a diktálás elhangzott formájában kerül beillesztésre",
+        "description": "A lektorálás kimarad a másik áramforrásnál, és a diktálás elhangzott formájában kerül beillesztésre",
         "any": "Bármilyen áramforrás",
         "plugged_in": "Csak töltőre csatlakoztatva",
         "battery": "Csak akkumulátoron"
@@ -829,7 +829,7 @@
       "test": {
         "title": "Ellenőrzés",
         "label": "Lektorálás tesztelése",
-        "description": "Lefuttatja a Lektoráláset a lenti szövegen ezekkel a beállításokkal",
+        "description": "Lefuttatja a lektorálást a lenti szövegen ezekkel a beállításokkal",
         "run": "Teszt",
         "running": "Tesztelés",
         "passed": "Sikeres",
@@ -840,16 +840,16 @@
         "reset": "Visszaállítás",
         "sample": "öö szóval a megbeszélés pénteken nem várj hétfőn három három órakor van",
         "reason": {
-          "noModel": "Nincs letöltött Lektorálás modell",
+          "noModel": "Nincs letöltött lektorálási modell",
           "downloading": "A modell még töltődik le, {{percent}}% kész",
-          "engineFailed": "A Lektorálás motor nem indult el",
+          "engineFailed": "A lektorálási motor nem indult el",
           "noText": "A modell nem adott vissza szöveget",
-          "timedOut": "A Lektorálás időtúllépés miatt leállt",
+          "timedOut": "A lektorálás időtúllépés miatt leállt",
           "requestFailed": "A szerver hibát adott vissza"
         }
       },
       "models": {
-        "title": "Lektorálás modellek",
+        "title": "Lektorálási modellek",
         "note": "A pontosság az egyes modellek kimenetét egy gondos kézi szerkesztéshez hasonlítja, a sebesség pedig azt mutatja, milyen gyorsan szerkeszt egy tipikus diktálást. A pontszámok 10-ből értendők. A zöld 8 vagy több, a narancs 4 és 7,9 között, a piros 4 alatt van.",
         "downloadFailed": "A letöltés leállt. A kapcsolat ellenőrzése után újra kell próbálni.",
         "partial": "{{size}}, {{percent}}% letöltve",
@@ -860,14 +860,14 @@
         "title": "Szolgáltatás",
         "provider": "Szolgáltatás",
         "providerDescription": "Az online szolgáltatás, amely lektorálja az egyes diktálásokat",
-        "sent": "Minden diktálás a(z) {{name}} szolgáltatásnak kerül elküldésre Lektorálásra.",
-        "sentCustom": "Minden diktálás a fenti címre kerül elküldésre Lektorálásra.",
+        "sent": "Minden diktálás a(z) {{name}} szolgáltatásnak kerül elküldésre lektorálásra.",
+        "sentCustom": "Minden diktálás a fenti címre kerül elküldésre lektorálásra.",
         "keyPlaceholder": "API-kulcs"
       },
       "server": {
         "title": "Szerver",
         "keyPlaceholder": "Nem kötelező",
-        "sent": "Minden diktálás erre a szerverre kerül elküldésre Lektorálásra.",
+        "sent": "Minden diktálás erre a szerverre kerül elküldésre lektorálásra.",
         "fallback": "Ha nem válaszol, egy letöltött beépített modell veszi át, amíg vissza nem tér. A Ghostwriter percenként ellenőrzi."
       },
       "address": "Cím",
@@ -916,8 +916,8 @@
         "type_nothing": "Ne írjon be semmit"
       },
       "download": {
-        "title": "Letöltsz egy Lektorálás modellt?",
-        "body": "A Lektorálás ezen a számítógépen fut, és modellre van szüksége. A(z) {{name}} mérete {{size}}."
+        "title": "Letöltesz egy lektorálási modellt?",
+        "body": "A lektorálás ezen a számítógépen fut, és modellre van szüksége. A(z) {{name}} mérete {{size}}."
       }
     },
     "history": {
@@ -933,6 +933,7 @@
       "unsave": "Csillaggal jelölve, így törlésig megmarad. Kattintás a csillag eltávolításához.",
       "delete": "Bejegyzés törlése",
       "deleteError": "A bejegyzés törlése sikertelen. Próbáld újra.",
+      "starError": "A csillag nem változott.",
       "retranscribe": "Átírás újra",
       "cancelTranscription": "Átírás megszakítása",
       "transcribing": "Átírás…",
@@ -940,15 +941,20 @@
       "transcriptionFailedNoAudio": "Az átirat sikertelen volt, és nem maradt meg felvétel.",
       "noAudioDetected": "Nem észlelhető hang",
       "nothingHeard": "Semmi felismerhetőt nem lehetett hallani",
+      "textDeleted": "A teljes szöveg a beírás előtt törölve lett",
       "mediaFiles": "Hang és videó",
       "fileUnsupported": "Nem sikerült hangot beolvasni innen: {{name}}.",
       "fileNotAdded": "Nem sikerült hozzáadni: {{name}}.",
+      "fileTooLong": "{{name}} hosszabb 8 óránál.",
       "transcribeFailed": "Az átírás sikertelen. Próbáld újra.",
+      "updateRestarting": "Az alkalmazás frissítés miatt újraindul",
       "waiting": "Várakozás az átírásra",
       "transcribingPercent": "Átírás, {{percent}}%",
       "readingFile": "Fájl beolvasása…",
       "showMore": "Több megjelenítése",
       "showLess": "Kevesebb megjelenítése",
+      "showOriginal": "Eredeti megjelenítése",
+      "showFinal": "Végleges szöveg megjelenítése",
       "dropTitle": "Engedd el az átíráshoz",
       "dropDescription": "A Fájlok átírása oldalon fog megjelenni.",
       "play": "Lejátszás",
@@ -963,16 +969,16 @@
         "selectionChanged": "A törlendő elemek megváltoztak. Jóváhagyás előtt ellenőrizd az előzményeket.",
         "entriesTitle_one": "{{count}} diktálás törlése?",
         "entriesTitle_other": "{{count}} diktálás törlése?",
-        "entriesBody": "A szöveg és a hang véglegesen törlődik. A csillagozott diktálások és az átírt fájlok megmaradnak.",
+        "entriesBody": "A szöveg és a hang véglegesen törlődik. A csillagozott diktálások és a fájlok átiratai megmaradnak.",
         "entriesConfirm_one": "{{count}} diktálás törlése",
         "entriesConfirm_other": "{{count}} diktálás törlése",
         "recordingsTitle_one": "{{count}} felvétel törlése?",
         "recordingsTitle_other": "{{count}} felvétel törlése?",
-        "recordingsBody": "A hang véglegesen törlődik. Az átiratok az Előzményekben maradnak, a csillagozott felvételek pedig megmaradnak.",
+        "recordingsBody": "A hang véglegesen törlődik. Az átiratok és a csillagozott felvételek megmaradnak.",
         "recordingsConfirm_one": "{{count}} felvétel törlése",
         "recordingsConfirm_other": "{{count}} felvétel törlése",
-        "recordingsToo_one": "További {{count}} diktálás hangja is törlődik. A szövege megmarad.",
-        "recordingsToo_other": "További {{count}} diktálás hangja is törlődik. A szövegük megmarad.",
+        "recordingsToo_one": "További {{count}} felvétel is törlődik. A szövege megmarad.",
+        "recordingsToo_other": "További {{count}} felvétel is törlődik. A szövegük megmarad.",
         "failed": "A beállítás nem változott"
       },
       "deleteConfirm": {
@@ -998,6 +1004,8 @@
       "footnote": "Az átiratok törlésig megmaradnak.",
       "copyKept": "Titkosított hangmásolat marad meg, így a fájl újra átírható.",
       "copyNotKept": "A „Felvételek megtartása” ki van kapcsolva, így nem marad hangmásolat. Egy fájl újbóli átírásához az eredetit kell kiválasztani.",
+      "star": "Csillaggal megjelölve a hang akkor is megmarad, ha a „Felvételek megtartása” ki van kapcsolva",
+      "noAudioCopy": "Nincs megtartható hangmásolat",
       "deleteTitle": "Törli ezt az átiratot?",
       "deleteBody": "A(z) „{{name}}” átirata és a Ghostwriterben lévő esetleges hangmásolat véglegesen törlődik. Az eredeti fájl változatlan marad.",
       "loadFailed": "A fájlokat nem sikerült betölteni.",
@@ -1237,8 +1245,10 @@
         "checking": "Keresés…",
         "noUpdates": "Nincs frissítés",
         "auto": "A frissítéseket automatikusan keresi",
+        "off": "A frissítések keresése ki van kapcsolva",
         "manual": "Az automatikus keresés ki van kapcsolva",
         "install": "Frissítés és újraindítás",
+        "restart": "Újraindítás",
         "lastChecked": "Utoljára ellenőrizve {{when}}"
       }
     },
@@ -1341,7 +1351,7 @@
       "replaceByContext": "Szövegkörnyezet szerint",
       "replaceAlwaysHint": "Minden alkalommal, amikor elhangzik",
       "replaceWhenUnsureHint": "Csak ha a beszédmodell bizonytalan volt a szavakban",
-      "replaceByContextHint": "Ha a mondatban van kontextusszó. Ha nincs megadva egy sem, a korrektúra vagy a bizonytalanság dönt",
+      "replaceByContextHint": "Ha a mondatban van kontextusszó. Ha nincs megadva egy sem, a lektorálás vagy a bizonytalanság dönt",
       "replaceLabel": "Mikor cseréljen",
       "fixed_one": ", egyszer javítva",
       "fixed_other": ", {{count}} alkalommal javítva",
@@ -1375,6 +1385,7 @@
       "clashHint": "A Ghostwriter megtanult egy szót egy olyan kifejezéshez, amelyet egy másik bejegyzés már elkap. Válaszd ki, melyiket tartsd meg.",
       "clashChoice": "{{current}} vagy {{word}}?",
       "keepWord": "{{word}} megtartása",
+      "keepWords": "Megtartás",
       "useWord": "{{word}} használata",
       "recent": "Legutóbbi javítások",
       "thisWeek": "Ezen a héten",
@@ -1390,6 +1401,8 @@
       "undo": "Visszavonás",
       "undoTitle": "Visszaállítja az eredeti szavakat, és leállítja ezt a cserét",
       "recentNote": "A visszavonás visszaállítja az eredeti szavakat, és megakadályozza a csere ismétlődését.",
+      "undoError": "A csere leállt. A szavai változatlanul az Előzményekben maradnak.",
+      "undoFailed": "A cserét nem sikerült visszavonni.",
       "numbers": {
         "title": "Számok",
         "enabled": "Számok írása számjegyekkel",
@@ -1491,6 +1504,8 @@
         "sayHint": "Mondd, hogy „comma”, „period”, „question mark” vagy „new line”, vagy tedd a „quote” és „unquote” szavakat a szavak köré, és a jel beíródik. Egy olyan szó után, mint az „a” vagy a „the”, szó marad, így az „add a comma” érintetlen marad.",
         "quote": "Idézőjel a mások szavaihoz",
         "quoteHint": "Idézőjelek közé teszi az idézett beszédet, például: and say, “Hey, can I have some money?”",
+        "saySymbols": "Szimbólumok kimondása",
+        "saySymbolsHint": "Mondd ki: „slash”, „dash”, „underscore”, „at sign” vagy „hashtag”, és a szimbólum kerül a szövegbe: a „function slash API” helyett „function/API” lesz. Ahol a név közönséges szó, mint a „slash the budget” esetében, szó marad.",
         "remove": "Eltávolítás",
         "lineBreak": "Sortörés",
         "spacingBefore": "Az előző szóhoz tapad",
@@ -1505,6 +1520,7 @@
         "spacingLabel": "Térköz",
         "edit": "Szerkesztés…",
         "editTitle": "Kimondott írásjelek szerkesztése",
+        "editSymbolTitle": "Kimondott szimbólum szerkesztése",
         "save": "Mentés",
         "restore": "{{said}} visszaállítása",
         "note": "A beépített jelek angolul működnek. A sajátjaid bármely nyelven."
@@ -1553,6 +1569,7 @@
       "setPriority": "Prioritás beállítása",
       "conflictReplaced": "Ütközik ezzel: „{{other}}”, amely ezt már cseréli",
       "conflictIsWord": "Ütközik a(z) “{{other}}” szóval, amely már szó a Dictionaryben",
+      "conflictExists": "„{{other}}” már szerepel a bejegyzések között",
       "conflictSame": "Ütközik ezzel: „{{other}}”, amely a szóközöktől vagy kötőjelektől eltekintve ugyanaz a szó",
       "conflictLoop": "„{{a}}” hallott alakja „{{x}}”, „{{b}}” hallott alakja pedig „{{y}}”",
       "mergeInto": "Egyesítés ezzel: „{{name}}”",
@@ -1605,8 +1622,10 @@
     "downloading": "Letöltés… {{progress}}%",
     "installing": "Telepítés…",
     "updateFailed": "A frissítés sikertelen",
+    "restartFailed": "Az újraindítás sikertelen",
     "preparing": "Előkészítés…",
     "checkForUpdates": "Frissítések keresése",
+    "waitingToInstall": "Az átírás befejezésekor települ",
     "portableUpdateTitle": "Kézi frissítés szükséges",
     "portableUpdateMessage": "A hordozható telepítések nem frissíthetők automatikusan. Az alábbi telepítőt le kell tölteni ehhez a rendszerhez, el kell indítani, és ugyanabba a mappába kell telepíteni. A Data/ mappa (beállítások, modellek, felvételek) a helyén marad.",
     "portableUpdateButton": "Telepítő letöltése",
@@ -1642,7 +1661,7 @@
   },
   "errors": {
     "loadDirectory": "Hiba a mappa betöltésekor: {{error}}",
-    "settingNotSaved": "A beállítás nincs mentve.",
+    "settingNotSaved": "A beállítás nincs mentve",
     "micPermissionDeniedTitle": "A mikrofonhozzáférés megtagadva",
     "micPermissionDenied": {
       "generic": "A mikrofonhozzáférést az operációs rendszer megtagadta. A mikrofonengedélyt a rendszerbeállításokban kell megadni.",
@@ -1654,6 +1673,8 @@
     "noInputDevice": "Nem található hangbemeneti eszköz. Csatlakoztass mikrofont vagy headsetet, és próbáld újra.",
     "microphoneSilentTitle": "A mikrofon néma",
     "microphoneSilent": "A mikrofon csak csendet küldött. Ellenőrizni kell, hogy nincs-e elnémítva, vagy másik mikrofont kell választani a Beállításokban.",
+    "recordingCutShortTitle": "A felvétel megszakadt",
+    "recordingCutShort": "A hang egy része nem lett rögzítve, ezért szavak hiányozhatnak a szövegből. A küldőbillentyű lenyomása nem történt meg.",
     "recordingFailedTitle": "A felvétel indítása sikertelen",
     "modelLoadFailed": "A Ghostwriter nem tudta betölteni ezt a modellt. Próbáld újra, vagy válassz másikat.",
     "modelLoadFailedTitle": "A modell betöltése sikertelen",
@@ -1662,30 +1683,49 @@
     "modelDownloadFailed": "A letöltés sikertelen",
     "pasteFailedTitle": "A szöveg beillesztése sikertelen",
     "pasteFailed": "A szöveget nem sikerült beilleszteni az aktív alkalmazásba.",
-    "pasteBlockedElevatedTitle": "Rendszergazdai alkalmazásba nem lehet beilleszteni",
+    "pasteBlockedElevatedTitle": "Admin alkalmazásba nem illeszthető",
     "pasteBlockedElevated": "Az aktív alkalmazás rendszergazdaként fut, ezért a Ghostwriter nem tud beilleszteni. A diktálás az Előzményekből másolható.",
     "pasteBlockedElevatedNotSaved": "Az aktív alkalmazás rendszergazdaként fut, ezért nem fogad beillesztett szöveget.",
+    "earlierPasteUnconfirmedTitle": "Korábbi beillesztés bizonytalan",
+    "earlierPasteUnconfirmed": "Egy alkalmazás nem erősítette meg az utolsó előtti beillesztést, ezért ahhoz nem történt meg a küldőbillentyű lenyomása. Újabb beillesztés előtt érdemes ellenőrizni a szöveget.",
+    "settingsNotLoadedTitle": "A beállítások nem töltődtek be",
+    "settingsNotLoaded": "A beállításokat nem sikerült teljesen beolvasni, ezért a hiányzóknál az alapértékek érvényesek. Az Előzmények megtartja a meglévőket, és semmi újat nem ment, amíg ott nincs korlát kiválasztva.",
+    "recordingLimitLost": "A felvételek korlátját nem sikerült beolvasni. A meglévő felvételek megmaradnak, és újak nem őrződnek meg, amíg az Előzményekben nincs korlát kiválasztva.",
+    "settingsNotKept": "A beállításfájlt nem sikerült megnyitni, ezért az alapértékek érvényesek. A módosítások csak az alkalmazás bezárásáig tartanak, és az Előzmények semmi újat nem ment.",
+    "settingsNotSavedTitle": "Beállítások nincsenek mentve",
+    "settingsNotSaved": "A beállítások legutóbbi módosításait nem sikerült lemezre írni. Elvesznek, ha a Ghostwriter bezárul, mielőtt a mentés sikerülne.",
+    "historyNotSavedTitle": "Nincs mentve az Előzményekbe",
+    "historyNotSaved": "A legutóbbi diktálást vagy a felvételét nem sikerült az Előzményekbe menteni. Ellenőrizze a szabad helyet a lemezen.",
     "pasteUnconfirmedTitle": "A beillesztés bizonytalan",
-    "pasteUnconfirmed": "Újabb beillesztés előtt ellenőrizd a szövegmezőt. A küldés billentyűjét a program nem nyomta meg.",
+    "pasteUnconfirmed": "Újabb beillesztés előtt ellenőrizd a szövegmezőt. Egy alkalmazás nem erősített meg egy beillesztést, ezért ahhoz a küldés billentyűje nem lett lenyomva.",
     "textNotSentTitle": "Beírva, de nincs elküldve",
     "textNotSent": "A szöveg be lett írva, de a küldőbillentyű lenyomása nem történt meg.",
+    "earlierTextNotSentTitle": "Korábbi szöveg nincs elküldve",
+    "earlierTextNotSent": "Az utolsó előtti beillesztésnél nem történt meg a küldőbillentyű lenyomása.",
     "clipboardCopyFailedTitle": "A másolás sikertelen",
     "clipboardCopyFailed": "A szöveget nem sikerült a vágólapra másolni. A már beírt szöveget nem kell újra beilleszteni.",
+    "clipboardNotRestoredTitle": "A vágólap nem állt vissza",
+    "clipboardNotRestored": "A diktálás előtt másolt tartalmat nem sikerült visszatenni.",
     "lastDictationUnavailableTitle": "Nincs utolsó diktálás",
     "lastDictationUnavailable": "Semmi nem lett beillesztve vagy másolva. A legutóbbi diktálásnak nincs mentett szövege, vagy a „Diktálások megőrzése” ki van kapcsolva.",
     "lastDictationPendingTitle": "A diktálás mentése tart",
     "lastDictationPending": "Semmi nem lett beillesztve vagy másolva. A legutóbbi diktálás mentése még nem fejeződött be.",
     "textDiscardedTitle": "A szöveg nem maradt meg",
+    "recordingNotRemovedTitle": "A felvétel nem törlődött",
+    "recordingNotEncryptedTitle": "A felvétel nincs titkosítva",
+    "recordingNotEncrypted": "Egy korábbi verzióból importált felvételt nem sikerült titkosítani, így továbbra is védelem nélküli fájl. A Ghostwriter a következő indításkor újra megpróbálja.",
     "textDiscarded": "A szöveg nem lett beírva, másolva vagy az Előzményekbe mentve.",
-    "postProcessFailedTitle": "Beillesztve Lektorálás nélkül",
-    "postProcessFailed": "A Lektorálás nem készült el időred vagy hibázott, ezért az átirat úgy lett beillesztve, ahogy elhangzott.",
-    "filePostProcessFailedTitle": "Átírva Lektorálás nélkül",
-    "filePostProcessFailed": "A Lektorálás nem készült el időred vagy hibázott, ezért az átirat úgy lett mentve, ahogy elhangzott.",
-    "cleanupFailedNothingTypedTitle": "Lektorálás hiba, nincs bevitel",
-    "cleanupEngineFailedTitle": "A Lektorálás motor hibázott",
+    "postProcessFailedTitle": "Lektorálatlan diktálás",
+    "postProcessFailed": "A lektorálás nem készült el időre vagy hibázott, ezért a diktálás úgy maradt, ahogy elhangzott.",
+    "filePostProcessFailedTitle": "Átírva lektorálás nélkül",
+    "filePostProcessFailed": "A lektorálás nem készült el időre vagy hibázott, ezért az átirat úgy lett mentve, ahogy elhangzott.",
+    "cleanupFailedNothingTypedTitle": "Lektorálási hiba, nincs bevitel",
+    "cleanupEngineFailedTitle": "A lektorálási motor hibázott",
     "cleanupSkippedDownloadingTitle": "Lektorálás kihagyva, letöltés",
     "micTooQuietTitle": "A mikrofon túl halk",
     "micClippingTitle": "A mikrofon torzít",
+    "microphoneNotSwitchedTitle": "A mikrofon nem váltott",
+    "microphoneNotSwitched": "A választott mikrofont nem sikerült megnyitni, ezért újra a korábbi van használatban.",
     "fileTranscriptionFailedTitle": "A fájl átírása sikertelen",
     "fileAudioNotKept": "Ebből a fájlból nem maradt hangmásolat. Az eredeti fájlt újra ki kell választani.",
     "transcriptionFailedTitle": "Az átírás sikertelen",
@@ -1779,7 +1819,7 @@
   "hfLink": {
     "title": {
       "speech": "Beszédmodell hozzáadása a Hugging Face-ről",
-      "cleanup": "Lektorálás modell hozzáadása a Hugging Face-ről"
+      "cleanup": "Lektorálási modell hozzáadása a Hugging Face-ről"
     },
     "description": "Illessz be egy Hugging Face-modellre mutató hivatkozást. A Ghostwriter letöltés előtt ellenőrzi.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1833,6 +1873,7 @@
       "unsupported": "A Ghostwriter nem tudja futtatni ezt a fájlt.",
       "too_big_for_memory": "Ez a modell túl nagy a számítógép memóriájához.",
       "not_enough_disk": "Nincs elég szabad lemezhely.",
+      "other_version_added": "A fájl egy másik verziója már hozzá van adva. Előbb töröld azt, majd add hozzá ezt.",
       "save_failed": "A modellt nem sikerült menteni. Próbáld újra."
     },
     "noScores": "Nincs pontszám: hivatkozással hozzáadva"

@@ -9,6 +9,8 @@ pub(super) struct Running {
     pub(super) entry_id: i64,
     /// Raised by a cancel; the job stops before its next piece.
     pub(super) cancelled: Arc<AtomicBool>,
+    /// The save has begun, so it can no longer be cancelled.
+    pub(super) committing: bool,
 }
 
 /// Which waiting line an entry joins.
@@ -71,9 +73,53 @@ impl Jobs {
 
     /// Raises the running job's cancel flag if it is for `entry_id`.
     pub(super) fn stop_if_running(&self, entry_id: i64) {
-        if let Some(job) = self.running.as_ref().filter(|job| job.entry_id == entry_id) {
+        let running = self.running.as_ref();
+        if let Some(job) = running.filter(|job| job.entry_id == entry_id && !job.committing) {
             job.cancelled
                 .store(true, std::sync::atomic::Ordering::Release);
         }
+    }
+
+    /// Starts the running job's save unless it was cancelled. Under the same
+    /// lock as [`Jobs::stop_if_running`], so exactly one of them wins.
+    pub(super) fn begin_commit(&mut self) -> bool {
+        match self.running.as_mut() {
+            Some(job) if !job.cancelled.load(std::sync::atomic::Ordering::Acquire) => {
+                job.committing = true;
+                true
+            }
+            _ => false,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::atomic::Ordering;
+
+    fn running() -> (Jobs, Arc<AtomicBool>) {
+        let cancelled = Arc::new(AtomicBool::new(false));
+        let jobs = Jobs {
+            running: Some(Running {
+                entry_id: 1,
+                cancelled: cancelled.clone(),
+                committing: false,
+            }),
+            ..Jobs::default()
+        };
+        (jobs, cancelled)
+    }
+
+    #[test]
+    fn a_cancel_and_the_save_cannot_both_win() {
+        let (mut jobs, _) = running();
+        jobs.stop_if_running(1);
+        assert!(!jobs.begin_commit());
+
+        let (mut jobs, cancelled) = running();
+        assert!(jobs.begin_commit());
+        jobs.stop_if_running(1);
+        assert!(!cancelled.load(Ordering::Acquire));
     }
 }

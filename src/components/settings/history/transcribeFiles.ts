@@ -2,7 +2,7 @@ import { open } from "@tauri-apps/plugin-dialog";
 import { create } from "zustand";
 import { notify, useNoticeStore } from "@/stores/noticeStore";
 import i18n from "@/i18n";
-import { commands } from "@/bindings";
+import { commands, type FileImportFailure } from "@/bindings";
 
 // What the file picker offers. Dropped files of any type are still tried.
 const MEDIA_EXTENSIONS = [
@@ -21,6 +21,12 @@ const MEDIA_EXTENSIONS = [
   "mov",
   "webm",
 ];
+
+const FAILURE_TITLE: Record<FileImportFailure, string> = {
+  unreadable: "settings.history.fileUnsupported",
+  too_long: "settings.history.fileTooLong",
+  not_added: "settings.history.fileNotAdded",
+};
 
 const fileName = (path: string) => path.split(/[\\/]/).pop() || path;
 
@@ -72,16 +78,17 @@ export const transcribeFiles = async (paths: string[]): Promise<number> => {
           useNoticeStore.getState().clearLocal(key);
       } else {
         if (latestRead.get(path) !== id) continue;
-        console.error(`Failed to transcribe ${path}:`, result.error);
+        // Not the file's name or folder, which are the user's own.
+        console.error("Failed to transcribe a file:", result.error);
         notify({
-          title: i18n.t("settings.history.fileUnsupported", { name }),
+          title: i18n.t(FAILURE_TITLE[result.error], { name }),
           key,
         });
       }
-    } catch (error) {
+    } catch {
       if (latestRead.get(path) !== id) continue;
       // The call itself failed, which says nothing about the file.
-      console.error(`Failed to transcribe ${path}:`, error);
+      console.error("Failed to transcribe a file: the call failed");
       notify({
         title: i18n.t("settings.history.fileNotAdded", { name }),
         key,

@@ -25,8 +25,9 @@ use tauri::{AppHandle, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
 
 use super::send::{self, SendFacts, SendPlan, Target};
-use super::{evaluate, send_chord, TxState, WaitDecision};
-use crate::clipboard::{report_after_paste, send_return_key};
+use super::snapshot::Snapshot;
+use super::{before_chord, evaluate, send_chord, Cancelled, TxState, WaitDecision, CANCELLED};
+use crate::clipboard::{report_after_paste, send_return_key, PasteOwner};
 use crate::input::EnigoState;
 use crate::notices::NoticeCode;
 use crate::settings::{ClipboardHandling, PasteMethod};
@@ -97,12 +98,13 @@ impl GhostwriterPasteProvider {
 
 struct MacPending {
     state: Arc<Mutex<TxState>>,
-    saved_text: Option<String>,
-    saved_image: Option<tauri::image::Image<'static>>,
+    saved: Snapshot,
     change_count: NSInteger,
     provider: Option<Retained<GhostwriterPasteProvider>>,
     plan: Option<SendPlan>,
-    session: Option<u64>,
+    owner: PasteOwner,
+    /// An update waits until the clipboard is back.
+    _working: crate::restart_hold::Starting,
     /// Where the chord was sent.
     target: Option<Target>,
     /// ClipboardHandling::CopyToClipboard, instead of restoring, settle by
@@ -155,9 +157,12 @@ fn settle(
         || !ownership_lost && NSPasteboard::generalPasteboard().changeCount() == p.change_count;
     let still_ours = is_ours();
 
+    if unconfirmed && settled_early {
+        send::owe_unconfirmed();
+    }
     // A failed chord is reported as a failed paste, not as an unsent one.
     if unconfirmed && !settled_early {
-        report_after_paste(app_handle, p.session, NoticeCode::PasteUnconfirmed);
+        report_after_paste(app_handle, p.owner, NoticeCode::PasteUnconfirmed);
     } else if let Some(plan) = p.plan.filter(|_| !injection_failed) {
         let facts = SendFacts {
             read: receipt_seen,
@@ -180,7 +185,7 @@ fn settle(
         if !sent && settled_early {
             send::owe_unsent();
         } else if !sent {
-            report_after_paste(app_handle, Some(plan.session), NoticeCode::TextNotSent);
+            report_after_paste(app_handle, p.owner, NoticeCode::TextNotSent);
         }
     }
 
@@ -195,20 +200,18 @@ fn settle(
             Ok(()) => info!("[reliable-paste] left transcript on clipboard as plain text"),
             Err(e) => {
                 error!("[reliable-paste] could not leave the transcript on the clipboard: {e}");
-                let session = p.session;
-                report_after_paste(app_handle, session, NoticeCode::ClipboardCopyFailed);
+                let owner = p.owner;
+                report_after_paste(app_handle, owner, NoticeCode::ClipboardCopyFailed);
             }
         }
     } else {
-        let clipboard = app_handle.clipboard();
-        if let Some(text) = &p.saved_text {
-            let _ = clipboard.write_text(text);
-        } else if let Some(image) = &p.saved_image {
-            let _ = clipboard.write_image(image);
-        } else {
-            let _ = clipboard.clear();
+        let mark = p.change_count as i64;
+        if p.saved.restore(app_handle, mark) {
+            info!("[reliable-paste] restored previous clipboard");
+        } else if !injection_failed {
+            // A failed paste has a notice of its own, which matters more.
+            report_after_paste(app_handle, p.owner, NoticeCode::ClipboardNotRestored);
         }
-        info!("[reliable-paste] restored previous clipboard");
     }
 
     // Release the owner; any outstanding promise dies with the pasteboard
@@ -218,7 +221,7 @@ fn settle(
 
 /// If a previous transaction is still holding the clipboard, settle it now so
 /// the caller's snapshot captures the user's original clipboard content.
-fn flush_pending(app_handle: &AppHandle, enigo: &mut enigo::Enigo) {
+pub(super) fn flush_pending(app_handle: &AppHandle, enigo: &mut enigo::Enigo) {
     let previous = match PENDING.lock() {
         Ok(mut slot) => slot.take(),
         Err(_) => None,
@@ -289,28 +292,25 @@ fn spawn_waiter(pending: Arc<Mutex<MacPending>>, app_handle: AppHandle) {
     });
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn run(
     text: &str,
     app_handle: &AppHandle,
     paste_method: &PasteMethod,
     enigo: &mut enigo::Enigo,
     plan: Option<SendPlan>,
-    session: Option<u64>,
+    owner: PasteOwner,
     clipboard_handling: ClipboardHandling,
+    cancelled: &Cancelled,
 ) -> Result<bool, String> {
+    if cancelled() {
+        return Err(CANCELLED.to_string());
+    }
     // Settle any previous transaction first so the snapshot below captures the
     // user's original clipboard, not the previous transcript.
     flush_pending(app_handle, enigo);
 
-    let clipboard = app_handle.clipboard();
-    let saved_text = clipboard.read_text().ok().filter(|t| !t.is_empty());
-    // Only probe for an image when there is no text; reading an image decodes
-    // the full bitmap (mirrors the legacy path).
-    let saved_image = if saved_text.is_none() {
-        clipboard.read_image().ok().map(|image| image.to_owned())
-    } else {
-        None
-    };
+    let saved = Snapshot::take(app_handle);
 
     let state = Arc::new(Mutex::new(TxState::new()));
     let provider = GhostwriterPasteProvider::new(state.clone(), text.to_string());
@@ -334,12 +334,15 @@ pub(super) fn run(
 
     let target = plan.and_then(|_| send::capture());
 
+    let ours =
+        pasteboard.changeCount() == change_count && state.lock().is_ok_and(|st| !st.ownership_lost);
+    let gate = before_chord(cancelled(), ours);
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
     if let Ok(mut st) = state.lock() {
         st.injected_at = Some(Instant::now());
     }
-    let chord = send_chord(enigo, paste_method);
+    let chord = gate.clone().and_then(|()| send_chord(enigo, paste_method));
     let key_sent = chord.is_ok();
     match chord {
         Ok(()) => {
@@ -357,17 +360,22 @@ pub(super) fn run(
 
     let pending = Arc::new(Mutex::new(MacPending {
         state,
-        saved_text,
-        saved_image,
+        saved,
         change_count,
         provider: Some(provider),
         plan,
-        session,
+        owner,
+        _working: crate::restart_hold::work(),
         target,
         preserve_transcript: clipboard_handling == ClipboardHandling::CopyToClipboard,
         transcript: text.to_string(),
         settled: false,
     }));
+    // Nothing will read it after a cancel, so put the clipboard back now.
+    if gate.is_err_and(|e| e == CANCELLED) {
+        settle(&pending, app_handle, Some(enigo), false);
+        return Err(CANCELLED.to_string());
+    }
     if let Ok(mut slot) = PENDING.lock() {
         *slot = Some(pending.clone());
     }

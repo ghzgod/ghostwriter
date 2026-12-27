@@ -12,13 +12,14 @@
 
 use anyhow::{anyhow, bail, Result};
 use ring::aead::{Aad, LessSafeKey, Nonce, UnboundKey, CHACHA20_POLY1305, NONCE_LEN};
+use ring::digest::{digest, SHA256};
 use ring::rand::{SecureRandom, SystemRandom};
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Cursor, Write};
 use std::path::Path;
 use zeroize::Zeroizing;
 
-use crate::audio_toolkit::audio::{read_wav, write_wav};
+use crate::audio_toolkit::audio::write_wav;
 use crate::settings::HistoryRetention;
 
 /// Extension of an encrypted recording.
@@ -81,54 +82,115 @@ fn sealing_key(key: &[u8; KEY_LEN]) -> Result<LessSafeKey> {
     Ok(LessSafeKey::new(unbound))
 }
 
-/// `nonce || ciphertext || tag` of `plaintext` under `key`.
-fn encrypt(key: &[u8; KEY_LEN], plaintext: &[u8]) -> Result<Vec<u8>> {
+/// Turns `plaintext` into `nonce || ciphertext || tag` under `key`, in the
+/// same buffer when it has the room.
+fn encrypt(key: &[u8; KEY_LEN], mut plaintext: Zeroizing<Vec<u8>>) -> Result<Vec<u8>> {
     let mut nonce_bytes = [0u8; NONCE_LEN];
     SystemRandom::new()
         .fill(&mut nonce_bytes)
         .map_err(|_| anyhow!("The system random number generator failed"))?;
-    let mut out = Vec::with_capacity(NONCE_LEN + plaintext.len() + TAG_LEN);
-    out.extend_from_slice(&nonce_bytes);
-    out.extend_from_slice(plaintext);
+    let len = plaintext.len();
+    if plaintext.capacity() - len < NONCE_LEN + TAG_LEN {
+        // Growing in place could leave an unwiped copy behind.
+        let mut roomy = Zeroizing::new(Vec::new());
+        roomy.try_reserve_exact(NONCE_LEN + len + TAG_LEN)?;
+        roomy.extend_from_slice(&plaintext);
+        plaintext = roomy;
+    }
+    plaintext.splice(0..0, nonce_bytes);
     let tag = sealing_key(key)?
         .seal_in_place_separate_tag(
             Nonce::assume_unique_for_key(nonce_bytes),
             Aad::empty(),
-            &mut out[NONCE_LEN..],
+            &mut plaintext[NONCE_LEN..],
         )
         .map_err(|_| anyhow!("Encrypting the recording failed"))?;
-    out.extend_from_slice(tag.as_ref());
-    Ok(out)
+    plaintext.extend_from_slice(tag.as_ref());
+    // Sealed now, so there is nothing left to wipe.
+    Ok(std::mem::take(&mut *plaintext))
 }
 
-/// The plaintext of `sealed`, or an error when the key is wrong or the file
-/// was changed.
-fn decrypt(key: &[u8; KEY_LEN], sealed: &[u8]) -> Result<Zeroizing<Vec<u8>>> {
+/// The plaintext of `sealed`, decrypted in place, or an error when the key is
+/// wrong or the file was changed.
+fn decrypt(key: &[u8; KEY_LEN], mut sealed: Zeroizing<Vec<u8>>) -> Result<Zeroizing<Vec<u8>>> {
     if sealed.len() < NONCE_LEN + TAG_LEN {
         bail!("The recording is too short to be valid");
     }
-    let (nonce, body) = sealed.split_at(NONCE_LEN);
+    let (nonce, body) = sealed.split_at_mut(NONCE_LEN);
     let nonce = Nonce::try_assume_unique_for_key(nonce)
         .map_err(|_| anyhow!("The recording has no valid nonce"))?;
-    let mut buffer = Zeroizing::new(body.to_vec());
     let plain_len = sealing_key(key)?
-        .open_in_place(nonce, Aad::empty(), &mut buffer)
+        .open_in_place(nonce, Aad::empty(), body)
         .map_err(|_| anyhow!("The recording could not be decrypted"))?
         .len();
-    buffer.truncate(plain_len);
-    Ok(buffer)
+    sealed.drain(..NONCE_LEN);
+    sealed.truncate(plain_len);
+    Ok(sealed)
 }
 
-/// 16 kHz mono 16-bit PCM WAV bytes, the format `save_wav_file` writes.
-fn encode_wav(samples: &[f32]) -> Result<Zeroizing<Vec<u8>>> {
-    let mut cursor = Cursor::new(Vec::with_capacity(WAV_HEADER_LEN + samples.len() * 2));
+/// 16 kHz mono 16-bit PCM WAV bytes, the format `save_wav_file` writes, with
+/// room to be sealed in place.
+pub(crate) fn encode_wav(samples: &[f32]) -> Result<Zeroizing<Vec<u8>>> {
+    let mut buffer = Vec::new();
+    buffer.try_reserve_exact(NONCE_LEN + WAV_HEADER_LEN + samples.len() * 2 + TAG_LEN)?;
+    let mut cursor = Cursor::new(buffer);
     write_wav(&mut cursor, samples)?;
     Ok(Zeroizing::new(cursor.into_inner()))
 }
 
+/// The bytes [`encode_wav`] makes, from samples that come a block at a time.
+/// Growing copies into a new buffer and wipes the old one.
+pub(crate) struct WavBuffer {
+    bytes: Zeroizing<Vec<u8>>,
+}
+
+impl WavBuffer {
+    pub(crate) fn new() -> Self {
+        Self {
+            bytes: Zeroizing::new(vec![0; WAV_HEADER_LEN]),
+        }
+    }
+
+    pub(crate) fn push(&mut self, samples: &[f32]) -> Result<()> {
+        let len = self.bytes.len() + samples.len() * 2;
+        if self.bytes.capacity() < len + NONCE_LEN + TAG_LEN {
+            let mut roomy = Zeroizing::new(Vec::new());
+            roomy.try_reserve_exact(len + len / 4 + NONCE_LEN + TAG_LEN)?;
+            roomy.extend_from_slice(&self.bytes);
+            self.bytes = roomy;
+        }
+        for sample in samples {
+            let value = (sample * i16::MAX as f32) as i16;
+            self.bytes.extend_from_slice(&value.to_le_bytes());
+        }
+        Ok(())
+    }
+
+    /// Writes the header, now that the length is known.
+    pub(crate) fn finish(mut self) -> Result<Zeroizing<Vec<u8>>> {
+        let mut header = Cursor::new(Vec::new());
+        write_wav(&mut header, &[])?;
+        let header = header.into_inner();
+        if header.len() != WAV_HEADER_LEN {
+            bail!("Unexpected WAV header");
+        }
+        let data = u32::try_from(self.bytes.len() - WAV_HEADER_LEN)?;
+        self.bytes[..WAV_HEADER_LEN].copy_from_slice(&header);
+        self.bytes[4..8].copy_from_slice(&(data + WAV_HEADER_LEN as u32 - 8).to_le_bytes());
+        self.bytes[WAV_HEADER_LEN - 4..WAV_HEADER_LEN].copy_from_slice(&data.to_le_bytes());
+        Ok(self.bytes)
+    }
+}
+
 /// Normalised samples of WAV `bytes`, as `read_wav_samples` reads a file.
 pub fn wav_samples(bytes: &[u8]) -> Result<Vec<f32>> {
-    read_wav(Cursor::new(bytes))
+    let mut reader = hound::WavReader::new(Cursor::new(bytes))?;
+    let mut samples = Vec::new();
+    samples.try_reserve_exact(reader.len() as usize)?;
+    for sample in reader.samples::<i16>() {
+        samples.push(sample? as f32 / i16::MAX as f32);
+    }
+    Ok(samples)
 }
 
 /// Start of the file name of an imported file's recording. The orphan sweep
@@ -181,10 +243,11 @@ fn publish(
 /// Seals WAV `wav` into a new `<stem>.gwa` in `dir` and checks it reads back.
 pub(crate) fn store_named(
     dir: &Path,
-    wav: &[u8],
+    wav: Zeroizing<Vec<u8>>,
     mut next_stem: impl FnMut() -> Result<String>,
 ) -> Result<StoredAudio> {
     let key = new_key()?;
+    let written = digest(&SHA256, &wav);
     let sealed = encrypt(&key, wav)?;
     let mut free = None;
     for _ in 0..NAME_ATTEMPTS {
@@ -202,13 +265,15 @@ pub(crate) fn store_named(
     }
     let file_name = free.ok_or_else(|| anyhow!("No free name for the recording"))?;
 
+    // Only one copy at a time: the read back replaces what was written.
+    drop(sealed);
     let path = dir.join(&file_name);
     let stored = StoredAudio {
         file_name,
         key: Some(key_to_hex(&key)),
     };
     let verified = read_recording(&path, stored.key.as_deref()).and_then(|back| {
-        if back[..] == *wav {
+        if digest(&SHA256, &back).as_ref() == written.as_ref() {
             Ok(())
         } else {
             bail!("The stored recording does not read back as written")
@@ -223,14 +288,14 @@ pub(crate) fn store_named(
 
 /// Encrypts WAV bytes, unchanged, into a new recording named after `prefix`.
 /// Nothing but ciphertext reaches the disk.
-pub fn store_wav(dir: &Path, prefix: &str, wav: &[u8]) -> Result<StoredAudio> {
+pub fn store_wav(dir: &Path, prefix: &str, wav: Zeroizing<Vec<u8>>) -> Result<StoredAudio> {
     let stamp = chrono::Utc::now().timestamp_millis();
     store_named(dir, wav, || fresh_stem(prefix, stamp))
 }
 
 /// [`store_wav`] for captured or decoded samples.
 pub fn store_recording(dir: &Path, prefix: &str, samples: &[f32]) -> Result<StoredAudio> {
-    store_wav(dir, prefix, &encode_wav(samples)?)
+    store_wav(dir, prefix, encode_wav(samples)?)
 }
 
 /// Length of an encrypted recording, from its size: the header inside cannot
@@ -247,7 +312,7 @@ pub fn encrypted_length_ms(path: &Path) -> Option<i64> {
 pub fn read_recording(path: &Path, key: Option<&str>) -> Result<Zeroizing<Vec<u8>>> {
     let data = Zeroizing::new(fs::read(path)?);
     match key {
-        Some(hex) => decrypt(&*key_from_hex(hex)?, &data),
+        Some(hex) => decrypt(&*key_from_hex(hex)?, data),
         None => Ok(data),
     }
 }
@@ -300,9 +365,13 @@ pub fn erase_file(path: &Path) -> std::io::Result<()> {
         }
         file.sync_all()
     })();
-    // Removed even when the overwrite failed (a read-only file, say).
-    let removed = fs::remove_file(path);
-    overwritten.and(removed)
+    // Removed even when the overwrite failed (a read-only file, say). It is
+    // gone then, and trying again could only hit a new file of that name.
+    fs::remove_file(path)?;
+    if let Err(e) = overwritten {
+        log::warn!("A recording was removed but not overwritten: {e}");
+    }
+    Ok(())
 }
 
 #[cfg(test)]
@@ -314,25 +383,42 @@ mod tests {
         (0..1600).map(|i| (i as f32 / 1600.0) - 0.5).collect()
     }
 
+    fn plain(bytes: &[u8]) -> Zeroizing<Vec<u8>> {
+        Zeroizing::new(bytes.to_vec())
+    }
+
+    #[test]
+    fn a_wav_built_in_blocks_is_the_same_as_one_built_whole() {
+        let samples: Vec<f32> = (0..5_000).map(|i| (i as f32 / 40.0).sin()).collect();
+        let mut buffer = WavBuffer::new();
+        for block in samples.chunks(700) {
+            buffer.push(block).unwrap();
+        }
+        assert_eq!(*buffer.finish().unwrap(), *encode_wav(&samples).unwrap());
+    }
+
     #[test]
     fn encrypt_then_decrypt_returns_the_plaintext() {
         let key = new_key().unwrap();
-        let sealed = encrypt(&key, b"hello recording").unwrap();
+        let sealed = encrypt(&key, plain(b"hello recording")).unwrap();
         assert_eq!(sealed.len(), NONCE_LEN + 15 + TAG_LEN);
         assert!(!sealed.windows(15).any(|w| w == b"hello recording"));
-        assert_eq!(&**decrypt(&key, &sealed).unwrap(), b"hello recording");
+        assert_eq!(
+            &**decrypt(&key, plain(&sealed)).unwrap(),
+            b"hello recording"
+        );
     }
 
     #[test]
     fn a_wrong_key_or_a_changed_file_fails_to_decrypt() {
         let key = new_key().unwrap();
         let other = new_key().unwrap();
-        let mut sealed = encrypt(&key, b"secret").unwrap();
-        assert!(decrypt(&other, &sealed).is_err());
+        let mut sealed = encrypt(&key, plain(b"secret")).unwrap();
+        assert!(decrypt(&other, plain(&sealed)).is_err());
         let last = sealed.len() - 1;
         sealed[last] ^= 1;
-        assert!(decrypt(&key, &sealed).is_err());
-        assert!(decrypt(&key, &[0u8; 5]).is_err());
+        assert!(decrypt(&key, plain(&sealed)).is_err());
+        assert!(decrypt(&key, plain(&[0u8; 5])).is_err());
     }
 
     #[test]
@@ -401,7 +487,10 @@ mod tests {
         fs::write(dir.path().join("taken.gwa"), b"earlier").unwrap();
         fs::write(dir.path().join("busy.gwa.partial"), b"half").unwrap();
         let mut stems = ["taken", "busy", "free"].into_iter();
-        let stored = store_named(dir.path(), b"wav", || Ok(stems.next().unwrap().into())).unwrap();
+        let stored = store_named(dir.path(), Zeroizing::new(b"wav".to_vec()), || {
+            Ok(stems.next().unwrap().into())
+        })
+        .unwrap();
         assert_eq!(stored.file_name, "free.gwa");
         assert_eq!(fs::read(dir.path().join("taken.gwa")).unwrap(), b"earlier");
         assert_eq!(
@@ -413,7 +502,12 @@ mod tests {
             "reservation released"
         );
 
-        assert!(store_named(dir.path(), b"wav", || Ok("taken".into())).is_err());
+        assert!(
+            store_named(dir.path(), Zeroizing::new(b"wav".to_vec()), || Ok(
+                "taken".into()
+            ))
+            .is_err()
+        );
         assert_eq!(fs::read(dir.path().join("taken.gwa")).unwrap(), b"earlier");
     }
 

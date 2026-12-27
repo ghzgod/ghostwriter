@@ -27,7 +27,7 @@
      CSS. Keep overlay.rs in sync when these change. */
   --ov-rest-w: 172px; /* resting compact pill (minimal, recording) */
   --ov-pill-w: 184px; /* base width / Live pill before it opens or collapses */
-  --ov-work-w: 216px; /* working pill (transcribing / polishing): room for longer labels */
+  --ov-work-w: 216px; /* working pill (transcribing / polishing); a longer label widens it */
   --ov-open-w: 392px; /* Live panel, expanded */
   --ov-base-h: 40px; /* control-row height (.ov) */
   --ov-cap-max-h: 54px; /* three 18px lines; the top line is never cut */
@@ -148,9 +148,9 @@
   border-radius: 20px;
 }
 
-/* Compact form: two fixed widths so the recording to working change is an
-   animatable width transition. A notice hugs its title instead, so
-   RecordingOverlay.tsx measures that width and sets it inline. */
+/* Compact form: set widths so the recording to working change is an animatable
+   width transition. A notice hugs its title, and a long working label needs
+   more, so RecordingOverlay.tsx measures those and sets the width inline. */
 .scard.compact {
   animation: none;
   width: var(--ov-rest-w);
@@ -175,6 +175,7 @@
   align-items: center;
   gap: 6px;
   min-width: 0;
+  max-width: 100%; /* a long label ends here, not over the icons beside it */
 }
 
 /* The ghost body stays quiet so the words lead; the accent wave is the bright
@@ -318,7 +319,7 @@ button.xb:active {
   white-space: nowrap;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis; /* safety net past the working pill width */
+  text-overflow: ellipsis; /* safety net past the window */
 }
 
 /* Notice: badge, title and a decorative X, in the pill and the Live panel. */
@@ -350,7 +351,7 @@ button.xb:active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-/* Measures the full title, since the visible one can be cut off. */
+/* Measures the full title or label, since the visible one can be cut off. */
 .nlabel.nprobe {
   position: absolute;
   visibility: hidden;
@@ -387,6 +388,9 @@ button.xb:active {
   max-height: var(--ov-cap-max-h);
   overflow-y: auto;
   overscroll-behavior: contain;
+  /* The script keeps the newest line in view. The browser holding an older
+     line still while the panel widens would work against it. */
+  overflow-anchor: none;
   display: flex;
   flex-direction: column;
   padding: 12px 14px 0;
@@ -405,6 +409,12 @@ button.xb:active {
   /* Bottom-anchor the text when it's shorter than the viewport, avoiding the
      justify-content:flex-end overflow bug that makes the top unscrollable. */
   margin: auto 0 0;
+}
+/* A web address or other word wider than the panel breaks instead of running
+   out of it. */
+.scard.long .stext-cap p {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 /* Live words are drawn by wordPacer.ts as flowing ink: a word enters the text
    once it has settled, and its letters fade in one after another behind a soft
@@ -450,6 +460,14 @@ button.xb:active {
 .stext-cap p.editable {
   cursor: text;
 }
+/* Words said since the edit began: a new paragraph shows as one, as in the
+   edit. */
+.stail {
+  white-space: pre-wrap;
+}
+.scard.short .stail {
+  white-space: pre;
+}
 .sedit {
   outline: none;
   border: 0;
@@ -475,7 +493,9 @@ button.xb:active {
      drawn at full height all the same. */
   margin-block-start: -0.35em;
   translate: 0 2px;
-  margin-inline-start: 1px;
+  /* It takes no room, so it never goes to a line of its own after a word that
+     fills the last one. */
+  margin-inline: 1px -2.5px;
   background: var(--ov-fg);
   border-radius: 2px;
   animation: scaret-breathe 1.1s ease-in-out infinite;
@@ -539,8 +559,12 @@ button.xb:active {
 .scard.long .stext {
   grid-area: 1 / 2;
 }
+/* Room for the caret after a word that ends at the edge. */
+.scard.long .stext-clip {
+  margin-inline: -3px;
+}
 .scard.long .stext-cap {
-  padding: 0;
+  padding: 0 3px;
   margin-top: 3px; /* centers the first 18px line on the 24px ghost */
 }
 .scard.long .mid {

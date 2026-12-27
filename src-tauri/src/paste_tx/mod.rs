@@ -38,6 +38,7 @@
 use std::time::{Duration, Instant};
 
 pub(crate) mod send;
+pub(crate) mod snapshot;
 
 #[cfg(target_os = "macos")]
 mod macos;
@@ -63,6 +64,33 @@ pub(crate) const RESTORE_TIMEOUT: Duration = Duration::from_secs(8);
 /// When the chord could not be injected at all, no legitimate receipt can
 /// arrive, so restore quickly instead of waiting out the full timeout.
 pub(crate) const FAILED_INJECTION_TIMEOUT: Duration = Duration::from_millis(500);
+
+/// The error of a paste the person cancelled. Nothing was entered.
+pub(crate) const CANCELLED: &str = "The paste was cancelled";
+
+/// Whether the dictation a paste belongs to has been cancelled.
+pub(crate) type Cancelled = std::sync::Arc<dyn Fn() -> bool + Send + Sync>;
+
+/// The last check before the paste keys go out: they paste whatever the
+/// clipboard holds, into whatever has the focus.
+pub(crate) fn before_chord(cancelled: bool, clipboard_is_ours: bool) -> Result<(), String> {
+    if cancelled {
+        Err(CANCELLED.to_string())
+    } else if !clipboard_is_ours {
+        Err("The clipboard changed before the paste keys".to_string())
+    } else {
+        Ok(())
+    }
+}
+
+/// How long a restore waits for another program to let go of the clipboard.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub(crate) const RESTORE_RETRY: Duration = Duration::from_secs(2);
+
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+pub(crate) fn keep_trying(since: Instant, now: Instant) -> bool {
+    now.duration_since(since) < RESTORE_RETRY
+}
 
 /// Shared, cross-thread record of one paste transaction.
 #[derive(Debug)]
@@ -182,6 +210,7 @@ pub(crate) fn send_chord(
     paste_method: &crate::settings::PasteMethod,
 ) -> Result<(), String> {
     use crate::settings::PasteMethod;
+    let _sending = crate::input::sending_chord(crate::input::OwnKeys::Paste(*paste_method));
     match paste_method {
         PasteMethod::CtrlV => crate::input::send_paste_ctrl_v(enigo, CHORD_HOLD_MS),
         PasteMethod::CtrlShiftV => crate::input::send_paste_ctrl_shift_v(enigo, CHORD_HOLD_MS),
@@ -193,6 +222,27 @@ pub(crate) fn send_chord(
     }
 }
 
+/// Settles a reliable paste still waiting for its reader, so the clipboard is
+/// the person's own again before another paste saves it. Call off the main
+/// thread.
+#[cfg(any(target_os = "macos", target_os = "windows"))]
+pub(crate) fn settle_pending(app_handle: &tauri::AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        let app = app_handle.clone();
+        crate::clipboard::with_enigo(app_handle, move |enigo| {
+            platform::flush_pending(&app, enigo);
+            Ok(())
+        })
+    }
+    #[cfg(target_os = "windows")]
+    {
+        let _ = app_handle;
+        platform::flush_pending();
+        Ok(())
+    }
+}
+
 /// Attempts the receipt-sequenced paste. Returns `Err` before anything has
 /// been published when the platform transaction cannot start, in which case
 /// the caller should fall back to the legacy paste path. On `Ok` the transcript
@@ -200,14 +250,16 @@ pub(crate) fn send_chord(
 /// the value says whether the chord went out. A failed chord is one attempt,
 /// never a fallback.
 #[cfg(any(target_os = "macos", target_os = "windows"))]
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn try_reliable_paste(
     text: &str,
     app_handle: &tauri::AppHandle,
     paste_method: &crate::settings::PasteMethod,
     enigo: &mut enigo::Enigo,
     plan: Option<send::SendPlan>,
-    session: Option<u64>,
+    owner: crate::clipboard::PasteOwner,
     clipboard_handling: crate::settings::ClipboardHandling,
+    cancelled: &Cancelled,
 ) -> Result<bool, String> {
     platform::run(
         text,
@@ -215,8 +267,9 @@ pub(crate) fn try_reliable_paste(
         paste_method,
         enigo,
         plan,
-        session,
+        owner,
         clipboard_handling,
+        cancelled,
     )
 }
 
@@ -228,6 +281,22 @@ mod tests {
         let mut s = TxState::new();
         s.published_at = Instant::now() - published_ago;
         s
+    }
+
+    #[test]
+    fn the_keys_need_a_live_dictation_and_our_own_clipboard() {
+        assert_eq!(before_chord(false, true), Ok(()));
+        assert_eq!(before_chord(true, true), Err(CANCELLED.to_string()));
+        assert_eq!(before_chord(true, false), Err(CANCELLED.to_string()));
+        assert!(before_chord(false, false).is_err_and(|e| e != CANCELLED));
+    }
+
+    #[test]
+    fn a_busy_clipboard_is_retried_for_a_limited_time() {
+        let since = Instant::now();
+        assert!(keep_trying(since, since));
+        assert!(keep_trying(since, since + RESTORE_RETRY / 2));
+        assert!(!keep_trying(since, since + RESTORE_RETRY));
     }
 
     #[test]

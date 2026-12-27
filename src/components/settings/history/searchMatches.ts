@@ -64,8 +64,54 @@ export function splitMatches(text: string, query: string): MatchPart[] {
   return parts.length > 0 ? parts : [{ text, match: false }];
 }
 
+/**
+ * `splitMatches` for a text shown in pieces: matches are found in the whole
+ * text, so one that spans two pieces is marked in both.
+ */
+export function splitMatchesAcross(
+  pieces: string[],
+  query: string,
+): MatchPart[][] {
+  const whole = splitMatches(pieces.join(""), query);
+  let index = 0;
+  // How much of `whole[index]` earlier pieces took.
+  let used = 0;
+  return pieces.map((piece) => {
+    const parts: MatchPart[] = [];
+    let left = piece.length;
+    while (left > 0) {
+      const { text, match } = whole[index];
+      const taken = text.slice(used, used + left);
+      parts.push({ text: taken, match });
+      left -= taken.length;
+      used += taken.length;
+      if (used === text.length) {
+        index += 1;
+        used = 0;
+      }
+    }
+    return parts;
+  });
+}
+
 /** Whether `text` contains `query`, as the search does. */
 export function matchesQuery(text: string, query: string): boolean {
   const needle = fold(query.trim());
   return !needle || fold(text).includes(needle);
 }
+
+/** What was typed: the proofread text when there is one. It is empty when the
+ * text was deleted in the Ghost Bar. */
+export const finalText = (entry: {
+  transcription_text: string;
+  post_processed_text?: string | null;
+}): string => entry.post_processed_text ?? entry.transcription_text;
+
+/** A search that only the original matches opens the original, to show why. */
+export const onlyOriginalMatches = (
+  entry: Parameters<typeof finalText>[0],
+  query: string,
+): boolean =>
+  query !== "" &&
+  !matchesQuery(finalText(entry), query) &&
+  matchesQuery(entry.transcription_text, query);

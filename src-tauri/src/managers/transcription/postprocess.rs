@@ -8,13 +8,14 @@ use log::{debug, error};
 use super::outcome::panic_payload_message;
 use crate::audio_toolkit::{
     americanize_spelling, apply_close_matches, apply_names_by_context, apply_spoken_marks,
-    apply_spoken_patterns, apply_term_spelling, apply_word_aliases, detect_output_language,
+    apply_spoken_patterns, apply_term_spelling, apply_word_aliases_placed, detect_output_language,
     format_numbers, normalize_transcription_output, quote_direct_speech, quote_given_names,
     quote_mentions, remove_filler_words, remove_restarts, split_merged_words, unsure_word_flags,
-    OutputLanguageEvidence, WordChange, WordConfidence,
+    BuiltinMarks, OutputLanguageEvidence, WordChange, WordConfidence,
 };
 use crate::chinese_script::{chinese_variety_for_text, convert_chinese_script};
 use crate::decision_trace::StepLog;
+use crate::managers::history::{occurrence_at, place};
 use crate::settings::{
     AppSettings, ChineseScript, CloseMatchMode, EffectiveDictionary, RestartRemoval, WordAlias,
 };
@@ -142,17 +143,23 @@ impl Cleanup<'_> {
     /// about it (see `cleanup::decides_by_context`).
     fn aliases(&self, text: String, changes: &mut Vec<WordChange>) -> String {
         let flags = unsure_word_flags(&text, self.confidences, true);
-        let proofread = crate::cleanup::decides_by_context(self.settings);
-        let aliases: Vec<WordAlias> = self
-            .dictionary
-            .aliases
-            .iter()
-            .filter(|alias| !(proofread && alias.waits_for_proofreading()))
-            .cloned()
-            .collect();
-        let (text, made) =
-            apply_word_aliases(&text, &aliases, &self.settings.blocked_swaps, Some(&flags));
-        changes.extend(made);
+        let mut aliases: Vec<WordAlias> = self.dictionary.aliases.clone();
+        if crate::cleanup::decides_by_context(self.settings) {
+            let handed_over = crate::cleanup::by_context_pairs(&self.dictionary.aliases);
+            for alias in aliases.iter_mut().filter(|a| a.waits_for_proofreading()) {
+                let WordAlias { heard, word, .. } = alias;
+                heard.retain(|heard| !handed_over.contains(&(heard.as_str(), word.as_str())));
+            }
+            aliases.retain(|alias| !alias.heard.is_empty());
+        }
+        let blocked = &self.settings.blocked_swaps;
+        let (text, made) = apply_word_aliases_placed(&text, &aliases, blocked, Some(&flags));
+        // Which occurrence it is, while that is known: the same phrase can
+        // stand elsewhere, left alone by the entry's rule.
+        changes.extend(made.into_iter().map(|(mut change, start)| {
+            change.at = occurrence_at(&text, &change.to, start);
+            change
+        }));
         text
     }
 
@@ -353,6 +360,7 @@ pub(super) fn post_process_traced(
     let mut traced_evidence = None;
     let mut word_changes = Vec::new();
     let mut completed = false;
+    let mut aliased = String::new();
     let text = fail_open_text_transform(raw, |raw| {
         let evidence = cleanup.evidence_for(&raw, output_language);
         if log.on() {
@@ -364,6 +372,7 @@ pub(super) fn post_process_traced(
         let text = log.run_changes("word_aliases", text, &mut word_changes, |text, made| {
             cleanup.aliases(text, made)
         });
+        aliased.clone_from(&text);
         let text = if log.on() && !merged_word_split_applies(settings, &evidence) {
             log.skip("merged_word_split", "output language is not English");
             text
@@ -453,7 +462,7 @@ pub(super) fn post_process_traced(
                 text
             }
         };
-        // Spoken punctuation names as the marks; the built-in names are English.
+        // Spoken punctuation and symbol names as the marks; the built-in names are English.
         let english = number_language
             .as_deref()
             .is_some_and(crate::languages::is_english);
@@ -468,10 +477,14 @@ pub(super) fn post_process_traced(
             text,
             |text| apply_spoken_patterns(&text, &settings.spoken_patterns),
         );
+        let said_words = text.chars().any(char::is_alphanumeric);
         let text = log.run("spoken_marks", text, |text| {
             apply_spoken_marks(
                 &text,
-                settings.spoken_punctuation && english,
+                BuiltinMarks {
+                    punctuation: settings.spoken_punctuation && english,
+                    symbols: settings.spoken_symbols && english,
+                },
                 &settings.custom_marks,
                 &settings.builtin_mark_edits,
             )
@@ -510,16 +523,24 @@ pub(super) fn post_process_traced(
             text
         };
         completed = true;
-        // Short, wordless clips often come back as just "." or "?".
         if text.chars().any(char::is_alphanumeric) {
-            text
-        } else {
-            String::new()
+            return text;
+        }
+        // Short, wordless clips often come back as just "." or "?".
+        if !said_words || text.trim().is_empty() {
+            return String::new();
+        }
+        // The name of a mark was all that was said: "Plus sign." is "+", without
+        // the full stop the model ended the sentence with.
+        match text.strip_suffix('.') {
+            Some(mark) if !mark.is_empty() && !mark.ends_with('.') => mark.to_string(),
+            _ => text,
         }
     });
     if !completed {
         word_changes.clear();
     }
+    place(&aliased, &text, &mut word_changes);
     if let Some(evidence) = &traced_evidence {
         log.submit(&traced_raw, evidence);
     }

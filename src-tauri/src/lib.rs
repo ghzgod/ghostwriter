@@ -24,6 +24,8 @@ mod llm_client;
 #[cfg(target_os = "macos")]
 mod login_item;
 #[cfg(target_os = "macos")]
+mod macos_spaces;
+#[cfg(target_os = "macos")]
 mod macos_window;
 mod managers;
 mod media_control;
@@ -36,6 +38,7 @@ pub mod portable;
 #[cfg(any(target_os = "linux", all(test, unix)))]
 mod primary_selection;
 mod recordings;
+mod restart_hold;
 mod secure_input;
 mod settings;
 mod shortcut;
@@ -105,6 +108,19 @@ fn level_filter_from_u8(value: u8) -> log::LevelFilter {
         5 => log::LevelFilter::Trace,
         _ => log::LevelFilter::Trace,
     }
+}
+
+/// Libraries that write typed text and keys into their log lines. Off for the
+/// file, the console and the webview, whatever level is chosen: a bug report
+/// carries the log.
+const TYPED_TEXT_LOG_TARGETS: [&str; 1] = ["enigo"];
+
+fn silence_typed_text(builder: LogBuilder) -> LogBuilder {
+    TYPED_TEXT_LOG_TARGETS
+        .iter()
+        .fold(builder, |builder, target| {
+            builder.level_for(*target, log::LevelFilter::Off)
+        })
 }
 
 fn build_console_filter() -> env_filter::Filter {
@@ -261,6 +277,9 @@ fn apply_startup_activation_policy(app: &mut tauri::App, headless_mode: bool) {
         return;
     }
 
+    // The login item can turn on starting hidden, so it is asked first.
+    autostart::adopt_system(app.handle());
+
     let cli_args = app.state::<CliArgs>().inner().clone();
     let settings = settings::get_settings(app.handle());
 
@@ -329,15 +348,13 @@ fn initialize_core_logic(app_handle: &AppHandle) {
     app_handle.manage(model_manager.clone());
     app_handle.manage(transcription_manager.clone());
     app_handle.manage(history_manager.clone());
-    // Recordings past the retention setting go now, not only after the next
-    // dictation (Off erases every unstarred one).
-    if let Err(e) = history_manager.cleanup_old_recordings() {
-        log::warn!("Failed to prune old recordings at startup: {e}");
-    }
     app_handle.manage(tray::TrayState::new());
     app_handle.manage(TranscriptionJobManager::new(app_handle));
     cleanup::init(app_handle);
     unsure::init(app_handle);
+    // Recordings and entries past their retention go now, not only after the
+    // next dictation (Off erases every unstarred recording).
+    history_manager.start_upkeep();
 
     // Note: Shortcuts are NOT initialized here.
     // The frontend is responsible for calling the `initialize_shortcuts` command
@@ -516,6 +533,8 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         tray::set_tray_visibility(app_handle, false);
     }
 
+    settings::show_settings_notice(app_handle);
+
     // Refresh tray menu when model state changes
     let app_handle_for_listener = app_handle.clone();
     app_handle.listen("model-state-changed", move |_| {
@@ -530,9 +549,24 @@ fn initialize_core_logic(app_handle: &AppHandle) {
         });
     }
 
+    // After the tray exists, so a failure can show there.
+    if let Err(e) = recording_manager.warm_start() {
+        log::error!("Failed to open the microphone at startup: {e}");
+        notices::raise_without_overlay(
+            app_handle,
+            notices::Notice::new(
+                managers::audio::recording_notice_code(&e),
+                notices::NoticeSource::Dictation,
+            ),
+        );
+    }
+
     // Apply the autostart preference (SMAppService login item on macOS 13+,
     // tauri-plugin-autostart elsewhere)
-    autostart::apply_autostart(app_handle, settings.autostart_enabled, false);
+    if !autostart::adopt_system(app_handle) {
+        // Already logged; the next launch tries again.
+        let _ = autostart::apply_autostart(app_handle, settings.autostart_enabled, false);
+    }
 
     // Create the recording overlay window (hidden by default)
     utils::create_recording_overlay(app_handle);
@@ -797,6 +831,49 @@ fn run_headless_transcription(app: &AppHandle, args: &CliArgs) -> i32 {
     0
 }
 
+/// Whether `window` may run `command`. The settings window may run all of
+/// them; the small ones only what they are for, so none can read or change
+/// more than it shows. `scripts/window-commands.test.ts` keeps this complete.
+fn window_may_call(window: &str, command: &str) -> bool {
+    let allowed: &[&str] = match window {
+        "main" => return true,
+        "recording_overlay" => &[
+            "cancel_operation",
+            "dismiss_overlay_notice",
+            "get_app_settings",
+            "get_overlay_session",
+            "has_notch",
+            "live_words_shown",
+            "overlay_ready",
+            "set_overlay_edit",
+        ],
+        "unsure_question" => &[
+            "answer_unsure",
+            "get_app_settings",
+            "hide_unsure_panel",
+            "replay_unsure_clip",
+            "set_unsure_panel_height",
+        ],
+        "tray_popover" => &[
+            "change_autostart_setting",
+            "check_custom_sounds",
+            "get_active_notices",
+            "get_app_settings",
+            "get_available_microphones",
+            "get_available_models",
+            "get_default_settings",
+            "hide_tray_popover",
+            "is_update_checks_locked",
+            "popover_copy_last",
+            "popover_open_main",
+            "popover_quit",
+            "set_tray_popover_height",
+        ],
+        _ => &[],
+    };
+    allowed.contains(&command)
+}
+
 /// Every command and event the frontend can use. Shared by `run` and the
 /// bindings export test.
 fn specta_builder() -> Builder<tauri::Wry> {
@@ -872,16 +949,13 @@ fn specta_builder() -> Builder<tauri::Wry> {
             cleanup::commands::change_cleanup_dynamic_wait_setting,
             cleanup::commands::change_cleanup_fallback_setting,
             cleanup::commands::change_cleanup_power_setting,
-            shortcut::update_custom_words,
-            shortcut::update_word_aliases,
             shortcut::update_custom_marks,
             shortcut::get_builtin_marks,
             shortcut::update_builtin_mark_edits,
             shortcut::update_spoken_patterns,
             shortcut::test_spoken_pattern,
             shortcut::spoken_pattern_examples,
-            shortcut::update_dictionary_folders,
-            shortcut::update_dictionary_meta,
+            shortcut::save_dictionary,
             shortcut::change_close_match_mode_setting,
             shortcut::change_mark_replaced_words_setting,
             shortcut::change_ask_when_unsure_setting,
@@ -898,6 +972,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             shortcut::change_number_format_setting,
             shortcut::get_builtin_number_phrases,
             shortcut::change_spoken_punctuation_setting,
+            shortcut::change_spoken_symbols_setting,
             shortcut::update_blocked_swaps,
             shortcut::suspend_all_bindings,
             shortcut::resume_all_bindings,
@@ -981,6 +1056,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::audio::set_clamshell_microphone,
             commands::audio::get_clamshell_microphone,
             commands::audio::is_recording,
+            commands::audio::is_transcription_in_progress,
+            commands::audio::hold_for_restart,
+            commands::audio::release_restart_hold,
             commands::audio::get_microphone_channels,
             commands::audio::set_selected_channel,
             commands::audio::change_airpods_mode_setting,
@@ -989,7 +1067,7 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::transcription::get_language_status,
             commands::transcription::unload_model_manually,
             commands::history::get_history_entries,
-            commands::history::toggle_history_entry_saved,
+            commands::history::set_history_entry_saved,
             commands::history::delete_history_entry,
             commands::history::retry_history_entry_transcription,
             commands::history::cancel_history_entry_transcription,
@@ -1012,6 +1090,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             notices::dismiss_notice,
             notices::dismiss_overlay_notice,
             tray::set_tray_update,
+            overlay::overlay_ready,
+            actions::live_words_shown,
             overlay::get_overlay_session,
             overlay::set_overlay_edit,
             overlay::has_notch,
@@ -1037,7 +1117,9 @@ fn specta_builder() -> Builder<tauri::Wry> {
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
-pub fn run(cli_args: CliArgs) {
+pub fn run(mut cli_args: CliArgs) {
+    cli_args.take_launch_toggle();
+
     // Avoid ggml-metal residency-set teardown assertions when a native engine
     // outlives the Tauri shutdown sequence. This must happen before
     // transcribe-cpp initializes its Metal device. Advanced users can restore
@@ -1080,7 +1162,13 @@ pub fn run(cli_args: CliArgs) {
     let raw_handler: fn(tauri::ipc::Invoke<tauri::Wry>) -> bool =
         tauri::generate_handler![commands::history::get_recording_audio];
     let invoke_handler = move |invoke: tauri::ipc::Invoke<tauri::Wry>| -> bool {
-        if invoke.message.command() == "get_recording_audio" {
+        let window = invoke.message.webview_ref().label().to_string();
+        if !window_may_call(&window, invoke.message.command()) {
+            let refused = format!("{} is not for {window}", invoke.message.command());
+            log::warn!("{refused}");
+            invoke.resolver.reject(refused);
+            true
+        } else if invoke.message.command() == "get_recording_audio" {
             raw_handler(invoke)
         } else {
             typed_handler(invoke)
@@ -1091,13 +1179,16 @@ pub fn run(cli_args: CliArgs) {
     // note below), not forward to an already-running app.
     let headless_mode =
         cli_args.transcribe_file.is_some() || cli_args.list_devices || cli_args.list_models;
+    if headless_mode {
+        settings::keep_settings_read_only();
+    }
 
     #[allow(unused_mut)]
     let mut builder = tauri::Builder::default()
         .device_event_filter(tauri::DeviceEventFilter::Always)
         .plugin(tauri_plugin_dialog::init())
         .plugin(
-            LogBuilder::new()
+            silence_typed_text(LogBuilder::new())
                 .level(log::LevelFilter::Trace) // Set to most verbose level globally
                 .max_file_size(500_000)
                 .rotation_strategy(RotationStrategy::KeepSome(4))
@@ -1184,7 +1275,6 @@ pub fn run(cli_args: CliArgs) {
         .plugin(tauri_plugin_clipboard_manager::init())
         .plugin(tauri_plugin_macos_permissions::init())
         .plugin(tauri_plugin_opener::init())
-        .plugin(tauri_plugin_store::Builder::default().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
@@ -1193,6 +1283,12 @@ pub fn run(cli_args: CliArgs) {
         .manage(cli_args.clone())
         .manage(notices::NoticeStore::default())
         .setup(move |app| {
+            // A running instance would have taken the arguments and ended this
+            // process already, so there is nothing to cancel.
+            if !headless_mode && cli_args.is_cancel_only() {
+                tauri_plugin_single_instance::destroy(app.handle());
+                std::process::exit(0);
+            }
             #[cfg(target_os = "windows")]
             log::info!(
                 "Vulkan layer policy: VK_LOADER_LAYERS_DISABLE={:?}, GHOSTWRITER_KEEP_VULKAN_IMPLICIT_LAYERS={}",
@@ -1381,7 +1477,8 @@ pub fn run(cli_args: CliArgs) {
             // Show main window only if not starting hidden.
             // CLI --start-hidden flag overrides the setting.
             // But if permission onboarding is required, always show the window.
-            let should_hide = settings.start_hidden || cli_args.start_hidden;
+            // Read again: the login item may have settled it since launch.
+            let should_hide = get_settings(&app_handle).start_hidden || cli_args.start_hidden;
             let should_force_show = should_force_show_permissions_window(&app_handle);
 
             // If start_hidden but tray is disabled, we must show the window
@@ -1439,6 +1536,12 @@ pub fn run(cli_args: CliArgs) {
                     }
                 }
             }
+            // Back from System Settings, perhaps, where the login item can be
+            // allowed. Asking the system takes a moment.
+            tauri::WindowEvent::Focused(true) if window.label() == "main" => {
+                let app = window.app_handle().clone();
+                std::thread::spawn(move || autostart::follow_system(&app));
+            }
             tauri::WindowEvent::ThemeChanged(theme) => {
                 log::info!("Theme changed to: {:?}", theme);
                 // Re-apply the current tray state with the new theme's icon set
@@ -1466,6 +1569,7 @@ pub fn run(cli_args: CliArgs) {
             if let Some(cleanup) = app.try_state::<Arc<cleanup::CleanupManager>>() {
                 cleanup.shutdown();
             }
+            let _ = settings::flush_settings();
         }
         #[cfg(target_os = "macos")]
         tauri::RunEvent::Reopen { .. } => {

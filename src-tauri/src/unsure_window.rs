@@ -258,13 +258,13 @@ fn save_spot(app: &AppHandle) {
         return;
     };
     let logical = position.to_logical::<f64>(scale);
-    let mut settings = settings::get_settings(app);
-    settings.unsure_card_spot = Some(CardSpot {
-        x: logical.x,
-        y: logical.y,
+    settings::update_settings(app, |settings| {
+        settings.unsure_card_spot = Some(CardSpot {
+            x: logical.x,
+            y: logical.y,
+        });
+        settings.unsure_card_position = UnsureCardPosition::WhereLeft;
     });
-    settings.unsure_card_position = UnsureCardPosition::WhereLeft;
-    settings::write_settings(app, settings);
     let _ = app.emit(
         "settings-changed",
         serde_json::json!({ "setting": "unsure_card_position", "value": "where_left" }),
@@ -284,6 +284,7 @@ fn show(app: &AppHandle) {
         #[cfg(target_os = "macos")]
         match with_ns_window(&window, |ns_window| {
             ns_window.makeKeyAndOrderFront(None);
+            crate::macos_spaces::join_every_space(ns_window);
             ns_window.isKeyWindow()
         }) {
             Some(is_key) => {

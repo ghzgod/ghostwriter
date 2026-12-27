@@ -11,7 +11,7 @@ use crate::settings::{self, ShortcutBinding};
 
 use super::handler::handle_shortcut_event;
 
-/// Initialize shortcuts using Tauri's global-shortcut plugin
+/// Initialize shortcuts using Tauri's global-shortcut plugin.
 pub fn init_shortcuts(app: &AppHandle) {
     let default_bindings = settings::get_default_settings().bindings;
     let user_settings = settings::load_or_create_app_settings(app);
@@ -33,6 +33,14 @@ pub fn init_shortcuts(app: &AppHandle) {
         if let Err(e) = register_shortcut(app, binding) {
             error!("Failed to register shortcut {} during init: {}", id, e);
         }
+    }
+}
+
+/// Whether two names stand for one shortcut. `false` when either is not one.
+pub fn same_shortcut(a: &str, b: &str) -> bool {
+    match (a.parse::<Shortcut>(), b.parse::<Shortcut>()) {
+        (Ok(a), Ok(b)) => a == b,
+        _ => false,
     }
 }
 

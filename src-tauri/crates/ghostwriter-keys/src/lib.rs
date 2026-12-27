@@ -117,3 +117,7 @@ pub use crate::listener::KeyboardListener;
 pub use crate::manager::HotkeyManager;
 pub use crate::types::{Hotkey, HotkeyEvent, HotkeyId, HotkeyState, KeyEvent};
 pub use crate::types::{Key, Modifiers};
+
+/// Stamped by the app on the keys it sends itself, so the Windows hook can
+/// tell them from the user's (macOS names the sending process instead).
+pub const OWN_INPUT_MARK: usize = 0x4757_4B59;

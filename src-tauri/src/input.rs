@@ -1,6 +1,9 @@
-use enigo::{Enigo, Key, Keyboard, Mouse, Settings};
-use std::sync::Mutex;
+use enigo::{Direction, Enigo, Key, Keyboard, Mouse, Settings};
+use std::sync::{Mutex, PoisonError};
+use std::time::{Duration, Instant};
 use tauri::{AppHandle, Manager};
+
+use crate::settings::{AutoSubmitKey, PasteMethod};
 
 #[cfg(target_os = "macos")]
 mod macos {
@@ -152,8 +155,12 @@ pub struct EnigoState(pub Mutex<Enigo>);
 
 impl EnigoState {
     pub fn new() -> Result<Self, String> {
-        let enigo = Enigo::new(&Settings::default())
-            .map_err(|e| format!("Failed to initialize Enigo: {}", e))?;
+        let settings = Settings {
+            windows_dw_extra_info: Some(ghostwriter_keys::OWN_INPUT_MARK),
+            ..Settings::default()
+        };
+        let enigo =
+            Enigo::new(&settings).map_err(|e| format!("Failed to initialize Enigo: {}", e))?;
         Ok(Self(Mutex::new(enigo)))
     }
 }
@@ -164,6 +171,169 @@ pub fn get_cursor_position(app_handle: &AppHandle) -> Option<(i32, i32)> {
     let enigo_state = app_handle.try_state::<EnigoState>()?;
     let enigo = enigo_state.0.lock().ok()?;
     enigo.location().ok()
+}
+
+/// How long after sent keys go up a shortcut on them can still be reported.
+const CHORD_ECHO: Duration = Duration::from_millis(150);
+
+/// Keys Ghostwriter presses itself.
+#[derive(Clone, Copy)]
+pub(crate) enum OwnKeys {
+    Paste(PasteMethod),
+    Send(AutoSubmitKey),
+    /// Text typed key by key, with Shift for its capitals.
+    Typing,
+}
+
+/// Keys lately sent, and when that ended.
+struct Chord {
+    keys: OwnKeys,
+    ended: Option<Instant>,
+}
+
+/// The paste keys can still be coming back while the Send keys go out.
+static CHORDS: Mutex<Vec<Chord>> = Mutex::new(Vec::new());
+
+/// Held while the keys are being sent.
+pub(crate) struct SendingChord;
+
+pub(crate) fn sending_chord(keys: OwnKeys) -> SendingChord {
+    let now = Instant::now();
+    let mut chords = CHORDS.lock().unwrap_or_else(PoisonError::into_inner);
+    chords.retain(|chord| chord.recent(now));
+    chords.push(Chord { keys, ended: None });
+    SendingChord
+}
+
+impl Drop for SendingChord {
+    fn drop(&mut self) {
+        let mut chords = CHORDS.lock().unwrap_or_else(PoisonError::into_inner);
+        if let Some(chord) = chords.iter_mut().rfind(|chord| chord.ended.is_none()) {
+            chord.ended = Some(Instant::now());
+        }
+    }
+}
+
+impl Chord {
+    fn recent(&self, now: Instant) -> bool {
+        self.ended
+            .is_none_or(|ended| now.saturating_duration_since(ended) < CHORD_ECHO)
+    }
+
+    /// Whether these keys set off a shortcut on `keys`: the whole chord, or the
+    /// modifiers of it that go down first.
+    fn echoes(&self, keys: &str, now: Instant) -> bool {
+        let mac = cfg!(target_os = "macos");
+        let sent = match self.keys {
+            OwnKeys::Paste(PasteMethod::CtrlV) if mac => "command+v",
+            OwnKeys::Paste(PasteMethod::CtrlV) => "ctrl+v",
+            OwnKeys::Paste(PasteMethod::CtrlShiftV) if mac => "command+shift+v",
+            OwnKeys::Paste(PasteMethod::CtrlShiftV) => "ctrl+shift+v",
+            OwnKeys::Paste(PasteMethod::ShiftInsert) => "shift+insert",
+            OwnKeys::Paste(_) => return false,
+            OwnKeys::Send(AutoSubmitKey::Enter) => "enter",
+            OwnKeys::Send(AutoSubmitKey::CtrlEnter) => "ctrl+enter",
+            OwnKeys::Send(AutoSubmitKey::CmdEnter) => "command+enter",
+            OwnKeys::Typing => return self.recent(now) && is_typed(keys),
+        };
+        self.recent(now)
+            && (crate::shortcut::fires_within(keys, sent) || crate::shortcut::same_keys(keys, sent))
+    }
+}
+
+/// Whether typing a text can press `keys`: a character, Shift, or both.
+fn is_typed(keys: &str) -> bool {
+    keys.split('+')
+        .map(|key| key.trim().to_lowercase())
+        .all(|key| {
+            // Tauri's shortcuts name a key by its place: "KeyA", "Digit1".
+            let placed = ["key", "digit"]
+                .iter()
+                .find_map(|place| key.strip_prefix(place))
+                .is_some_and(|rest| rest.chars().count() == 1);
+            placed
+                || key.chars().count() == 1
+                || key.starts_with("shift")
+                || key.ends_with("shift")
+                || matches!(
+                    key.as_str(),
+                    "space"
+                        | "enter"
+                        | "return"
+                        | "tab"
+                        | "apostrophe"
+                        | "backquote"
+                        | "backslash"
+                        | "backtick"
+                        | "bracketleft"
+                        | "bracketright"
+                        | "comma"
+                        | "dot"
+                        | "equal"
+                        | "equals"
+                        | "grave"
+                        | "intlbackslash"
+                        | "leftbracket"
+                        | "minus"
+                        | "period"
+                        | "quote"
+                        | "rightbracket"
+                        | "section"
+                        | "semicolon"
+                        | "slash"
+                )
+        })
+}
+
+/// Whether a press of `keys` is Ghostwriter's own keys coming back: the system
+/// reports a shortcut for keys an app sends as well, and answering a paste with
+/// a paste would never end.
+pub(crate) fn is_own_chord(keys: &str) -> bool {
+    let now = Instant::now();
+    CHORDS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner)
+        .iter()
+        .any(|chord| chord.echoes(keys, now))
+}
+
+/// Something that takes key events.
+pub(crate) trait KeySink {
+    fn send(&mut self, key: Key, direction: Direction) -> Result<(), String>;
+}
+
+impl KeySink for Enigo {
+    fn send(&mut self, key: Key, direction: Direction) -> Result<(), String> {
+        self.key(key, direction)
+            .map_err(|e| format!("Failed to send {key:?} {direction:?}: {e}"))
+    }
+}
+
+/// Runs `body` with `keys` held down, pressed in order. Every key that did go
+/// down is released again, whatever failed: a stuck modifier turns the next
+/// thing typed into shortcuts.
+pub(crate) fn with_held<K: KeySink>(
+    sink: &mut K,
+    keys: &[Key],
+    body: impl FnOnce(&mut K) -> Result<(), String>,
+) -> Result<(), String> {
+    let mut held = 0;
+    let mut result = Ok(());
+    for key in keys {
+        result = sink.send(*key, Direction::Press);
+        if result.is_err() {
+            break;
+        }
+        held += 1;
+    }
+    if result.is_ok() {
+        result = body(sink);
+    }
+    for key in keys[..held].iter().rev() {
+        let released = sink.send(*key, Direction::Release);
+        result = result.and(released);
+    }
+    result
 }
 
 /// Sends a Ctrl+V or Cmd+V paste command using platform-specific virtual key codes.
@@ -186,20 +356,11 @@ pub fn send_paste_ctrl_v(enigo: &mut Enigo, hold_ms: u64) -> Result<(), String> 
     let (modifier_key, v_key_code) = (Key::Control, Key::Unicode('v'));
 
     // Press modifier + V
-    enigo
-        .key(modifier_key, enigo::Direction::Press)
-        .map_err(|e| format!("Failed to press modifier key: {}", e))?;
-    enigo
-        .key(v_key_code, enigo::Direction::Click)
-        .map_err(|e| format!("Failed to click V key: {}", e))?;
-
-    std::thread::sleep(std::time::Duration::from_millis(hold_ms));
-
-    enigo
-        .key(modifier_key, enigo::Direction::Release)
-        .map_err(|e| format!("Failed to release modifier key: {}", e))?;
-
-    Ok(())
+    with_held(enigo, &[modifier_key], |enigo| {
+        enigo.send(v_key_code, Direction::Click)?;
+        std::thread::sleep(Duration::from_millis(hold_ms));
+        Ok(())
+    })
 }
 
 /// Sends a Ctrl+Shift+V paste command.
@@ -215,26 +376,11 @@ pub fn send_paste_ctrl_shift_v(enigo: &mut Enigo, hold_ms: u64) -> Result<(), St
     let (modifier_key, v_key_code) = (Key::Control, Key::Unicode('v'));
 
     // Press Ctrl/Cmd + Shift + V
-    enigo
-        .key(modifier_key, enigo::Direction::Press)
-        .map_err(|e| format!("Failed to press modifier key: {}", e))?;
-    enigo
-        .key(Key::Shift, enigo::Direction::Press)
-        .map_err(|e| format!("Failed to press Shift key: {}", e))?;
-    enigo
-        .key(v_key_code, enigo::Direction::Click)
-        .map_err(|e| format!("Failed to click V key: {}", e))?;
-
-    std::thread::sleep(std::time::Duration::from_millis(hold_ms));
-
-    enigo
-        .key(Key::Shift, enigo::Direction::Release)
-        .map_err(|e| format!("Failed to release Shift key: {}", e))?;
-    enigo
-        .key(modifier_key, enigo::Direction::Release)
-        .map_err(|e| format!("Failed to release modifier key: {}", e))?;
-
-    Ok(())
+    with_held(enigo, &[modifier_key, Key::Shift], |enigo| {
+        enigo.send(v_key_code, Direction::Click)?;
+        std::thread::sleep(Duration::from_millis(hold_ms));
+        Ok(())
+    })
 }
 
 /// Sends a Shift+Insert paste command (Windows and Linux only).
@@ -251,20 +397,11 @@ pub fn send_paste_shift_insert(enigo: &mut Enigo, hold_ms: u64) -> Result<(), St
     let insert_key_code = Key::Other(0x76); // Shift+Insert isn't offered here
 
     // Press Shift + Insert
-    enigo
-        .key(Key::Shift, enigo::Direction::Press)
-        .map_err(|e| format!("Failed to press Shift key: {}", e))?;
-    enigo
-        .key(insert_key_code, enigo::Direction::Click)
-        .map_err(|e| format!("Failed to click Insert key: {}", e))?;
-
-    std::thread::sleep(std::time::Duration::from_millis(hold_ms));
-
-    enigo
-        .key(Key::Shift, enigo::Direction::Release)
-        .map_err(|e| format!("Failed to release Shift key: {}", e))?;
-
-    Ok(())
+    with_held(enigo, &[Key::Shift], |enigo| {
+        enigo.send(insert_key_code, Direction::Click)?;
+        std::thread::sleep(Duration::from_millis(hold_ms));
+        Ok(())
+    })
 }
 
 /// Pastes text directly using the enigo text method.
@@ -275,4 +412,114 @@ pub fn paste_text_direct(enigo: &mut Enigo, text: &str) -> Result<(), String> {
         .map_err(|e| format!("Failed to send text directly: {}", e))?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Records what was sent, failing the event at index `fail_at`.
+    struct Fake {
+        sent: Vec<(Key, Direction)>,
+        fail_at: usize,
+    }
+
+    impl KeySink for Fake {
+        fn send(&mut self, key: Key, direction: Direction) -> Result<(), String> {
+            self.sent.push((key, direction));
+            if self.sent.len() - 1 == self.fail_at {
+                return Err("refused".into());
+            }
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn only_the_paste_keys_just_sent_come_back() {
+        let now = Instant::now();
+        let keys = if cfg!(target_os = "macos") {
+            "command+v"
+        } else {
+            "ctrl+v"
+        };
+        let chord = |ended| Chord {
+            keys: OwnKeys::Paste(PasteMethod::CtrlV),
+            ended,
+        };
+        assert!(chord(None).echoes(keys, now));
+        assert!(chord(Some(now)).echoes(keys, now + Duration::from_millis(20)));
+        assert!(!chord(Some(now)).echoes(keys, now + CHORD_ECHO));
+        assert!(!chord(None).echoes("f9", now));
+        // Its modifier goes down first, and can be a shortcut by itself.
+        let (alone, other) = if cfg!(target_os = "macos") {
+            ("command", "ctrl")
+        } else {
+            ("ctrl", "command")
+        };
+        assert!(chord(None).echoes(alone, now));
+        assert!(!chord(None).echoes(other, now));
+        assert!(!chord(None).echoes(&format!("{alone}+shift"), now));
+
+        let typed = Chord {
+            keys: OwnKeys::Typing,
+            ended: None,
+        };
+        assert!(!typed.echoes(keys, now));
+        assert!(typed.echoes("shift_left", now));
+        assert!(typed.echoes("a", now) && typed.echoes("Shift+A", now));
+        for other in ["escape", "f9", "alt", "ctrl+a", "option_right"] {
+            assert!(!typed.echoes(other, now), "{other}");
+        }
+
+        // As the other key listener names them.
+        use tauri_plugin_global_shortcut::Shortcut;
+        for (keys, own) in [
+            ("a", true),
+            ("shift+a", true),
+            ("1", true),
+            ("comma", true),
+            ("[", true),
+            ("ctrl+a", false),
+            ("f9", false),
+            ("escape", false),
+        ] {
+            let name = keys.parse::<Shortcut>().unwrap().into_string();
+            assert_eq!(typed.echoes(&name, now), own, "{name}");
+        }
+
+        let send = Chord {
+            keys: OwnKeys::Send(AutoSubmitKey::CtrlEnter),
+            ended: None,
+        };
+        assert!(send.echoes("ctrl", now));
+        assert!(!send.echoes("shift", now));
+    }
+
+    fn releases(fail_at: usize) -> (bool, Vec<Key>) {
+        let mut fake = Fake {
+            sent: Vec::new(),
+            fail_at,
+        };
+        let result = with_held(&mut fake, &[Key::Control, Key::Shift], |sink| {
+            sink.send(Key::Return, Direction::Click)
+        });
+        let released = fake
+            .sent
+            .iter()
+            .filter(|(_, direction)| *direction == Direction::Release)
+            .map(|(key, _)| *key)
+            .collect();
+        (result.is_ok(), released)
+    }
+
+    #[test]
+    fn every_pressed_modifier_is_released_on_every_path() {
+        let both = vec![Key::Shift, Key::Control];
+        assert_eq!(releases(usize::MAX), (true, both.clone()));
+        assert_eq!(releases(0), (false, vec![]));
+        assert_eq!(releases(1), (false, vec![Key::Control]));
+        // The click, then the first release, fail.
+        assert_eq!(releases(2), (false, both.clone()));
+        assert_eq!(releases(3), (false, both));
+    }
 }

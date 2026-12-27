@@ -37,7 +37,32 @@ interface PageDataStore {
   loadChannels: (microphone: string | null | undefined) => Promise<void>;
   loadDictionaryStats: () => Promise<void>;
   loadLearned: () => Promise<void>;
+  /** Forgets learned pairs, then reads again. */
+  forgetLearned: (pairs: LearnedPair[]) => Promise<void>;
+  /** Tries again the deletions that failed, if there are any. */
+  retryForgetting: () => Promise<void>;
 }
+
+type LearnedPair = { heard: string; meant: string };
+
+/** Deletions the database has not done yet, kept until it does. */
+const unforgotten = new Map<string, LearnedPair>();
+
+const forgetPending = () =>
+  Promise.all(
+    [...unforgotten].map(async ([key, pair]) => {
+      try {
+        const result: unknown = await commands.forgetLearned(
+          pair.heard,
+          pair.meant,
+        );
+        if ((result as { status?: string } | null)?.status !== "error")
+          unforgotten.delete(key);
+      } catch {
+        // Stays for the next save or load.
+      }
+    }),
+  );
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -45,7 +70,7 @@ const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 export const deviceName = (microphone: string | null | undefined) =>
   !microphone || microphone === "Default" ? "default" : microphone;
 
-export const usePageDataStore = create<PageDataStore>()((set) => ({
+export const usePageDataStore = create<PageDataStore>()((set, get) => ({
   isLaptop: false,
   power: null,
   retiredModels: [],
@@ -96,7 +121,7 @@ export const usePageDataStore = create<PageDataStore>()((set) => ({
   loadDictionaryStats: async () => {
     const [counts, everyday, recent] = await Promise.all([
       commands.getDictionaryCounts().catch(() => null),
-      commands.getEverydayAliases().catch(() => null),
+      commands.getEverydayAliases([]).catch(() => null),
       commands.getRecentWordChanges(Date.now() - WEEK_MS).catch(() => null),
     ]);
     set({
@@ -114,12 +139,26 @@ export const usePageDataStore = create<PageDataStore>()((set) => ({
     });
   },
 
+  forgetLearned: async (pairs) => {
+    for (const { heard, meant } of pairs)
+      unforgotten.set(JSON.stringify([heard, meant]), { heard, meant });
+    await get().loadLearned();
+  },
+
+  retryForgetting: async () => {
+    if (unforgotten.size > 0) await get().loadLearned();
+  },
+
   loadLearned: async () => {
+    await forgetPending();
     try {
       const result = await commands.getLearnedEntries();
-      set({ learned: Array.isArray(result) ? result : [] });
-    } catch {
-      set({ learned: [] });
+      // A failed read keeps what is shown: a deleted word's pairs are found
+      // there.
+      if (result.status === "ok" && Array.isArray(result.data))
+        set({ learned: result.data });
+    } catch (error) {
+      console.error("Failed to read learned pairs:", error);
     }
   },
 }));

@@ -7,8 +7,9 @@
 //! that is in it is never registered again.
 
 use std::ffi::c_void;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
+use std::time::Duration;
 
 use objc2::rc::Retained;
 use objc2::runtime::{AnyClass, AnyObject};
@@ -29,7 +30,6 @@ unsafe extern "C" {
         list: *const AnyObject,
         seed: *mut u32,
     ) -> *mut NSArray<AnyObject>;
-    fn LSSharedFileListItemCopyDisplayName(item: *const AnyObject) -> *mut NSString;
     fn LSSharedFileListItemCopyResolvedURL(
         item: *const AnyObject,
         flags: u32,
@@ -68,8 +68,9 @@ fn next_step(
 ) -> Step {
     let listed = here + elsewhere > 0;
     if !enabled {
-        // At launch, an entry the user added by hand stays.
-        return if !is_missing(status) || (asked && listed) {
+        // At launch, an entry the user added by hand stays, and so does one
+        // still waiting to be allowed in System Settings.
+        return if asked && (listed || !is_missing(status)) {
             Step::Remove
         } else {
             Step::Leave
@@ -89,6 +90,9 @@ fn next_step(
     }
 }
 
+/// The system's side of a refused switch, in the shape of its own errors.
+const NOT_ALLOWED: &str = "Login item is turned off in System Settings, General, Login Items";
+
 /// `SMAppService` requires macOS 13. The ServiceManagement framework is linked
 /// unconditionally (it has existed since 10.6), so looking up the class doubles
 /// as the OS version check: present exactly when the API is usable.
@@ -96,9 +100,31 @@ pub fn api_available() -> bool {
     AnyClass::get(c"SMAppService").is_some()
 }
 
+/// Whether macOS itself says this app is allowed to open at login.
+pub fn is_allowed() -> bool {
+    (unsafe { SMAppService::mainAppService().status() }) == SMAppServiceStatus::Enabled
+}
+
+/// Whether the app is listed but switched off in System Settings.
+pub fn is_turned_off() -> bool {
+    (unsafe { SMAppService::mainAppService().status() }) == SMAppServiceStatus::RequiresApproval
+}
+
+/// Whether macOS opens the app at login now.
+pub fn is_on() -> bool {
+    let status = unsafe { SMAppService::mainAppService().status() };
+    let own = OwnEntries::read().unwrap_or_default();
+    opens_at_login(status, own.here.len() + own.elsewhere.len())
+}
+
+fn opens_at_login(status: SMAppServiceStatus, entries: usize) -> bool {
+    status == SMAppServiceStatus::Enabled
+        || (entries > 0 && status != SMAppServiceStatus::RequiresApproval)
+}
+
 /// Make the login items match the setting, with one entry at most. `asked` is
 /// true when the user has just changed the setting, false at launch.
-pub fn apply(enabled: bool, asked: bool) {
+pub fn apply(enabled: bool, asked: bool) -> Result<(), String> {
     let service = unsafe { SMAppService::mainAppService() };
     let status = unsafe { service.status() };
     let own = OwnEntries::read().unwrap_or_default();
@@ -113,30 +139,66 @@ pub fn apply(enabled: bool, asked: bool) {
         );
     }
 
-    match step {
-        Step::Leave => {}
+    let done = match step {
+        Step::Leave => Ok(()),
         Step::Register => register(&service),
-        Step::DropExtras => own.remove(own.here.iter().skip(1).chain(&own.elsewhere)),
+        Step::DropExtras => {
+            own.remove(own.here.iter().skip(1).chain(&own.elsewhere));
+            Ok(())
+        }
         Step::Replace => {
             own.remove(&own.elsewhere);
-            register(&service);
+            register(&service)
         }
         Step::Remove => {
+            let mut result = Ok(());
             if !is_missing(status) {
                 if let Err(e) = unsafe { service.unregisterAndReturnError() } {
                     log::warn!("Failed to unregister login item: {e}");
+                    result = Err(e.localizedDescription().to_string());
                 }
             }
             own.remove(own.here.iter().chain(&own.elsewhere));
+            let left = || {
+                // One that was listed and can't be looked for isn't known to be gone.
+                let unknown = here + elsewhere;
+                OwnEntries::read().map_or(unknown, |own| own.here.len() + own.elsewhere.len())
+            };
+            if result.is_ok() && !empties(left, Duration::from_millis(100)) {
+                log::warn!("The login item is still listed after its removal");
+                result = Err("The login item could not be removed".to_string());
+            }
+            result
         }
+    };
+    // Switched off in System Settings, where only the person can allow it.
+    let blocked =
+        enabled && asked && unsafe { service.status() } == SMAppServiceStatus::RequiresApproval;
+    if done.is_ok() && blocked {
+        unsafe { SMAppService::openSystemSettingsLoginItems() };
+        return Err(NOT_ALLOWED.to_string());
     }
+    done
 }
 
-fn register(service: &SMAppService) {
-    // Fails in dev, where there is no signed app bundle.
-    if let Err(e) = unsafe { service.registerAndReturnError() } {
-        log::warn!("Failed to register login item: {e}");
+/// Whether nothing is `left` in the list, which can take a moment to follow a
+/// removal.
+fn empties(mut left: impl FnMut() -> usize, wait: Duration) -> bool {
+    for _ in 0..5 {
+        if left() == 0 {
+            return true;
+        }
+        std::thread::sleep(wait);
     }
+    left() == 0
+}
+
+fn register(service: &SMAppService) -> Result<(), String> {
+    // Fails in dev, where there is no signed app bundle.
+    unsafe { service.registerAndReturnError() }.map_err(|e| {
+        log::warn!("Failed to register login item: {e}");
+        e.localizedDescription().to_string()
+    })
 }
 
 /// The entries that open any copy of this app.
@@ -206,23 +268,38 @@ fn target(item: &AnyObject) -> Option<Retained<NSURL>> {
     }
 }
 
+/// Only the bundle identifier or the path proves an entry is Ghostwriter's. A
+/// display name never does: another app can carry the same one.
 fn opens_app(item: &AnyObject, bundle_id: &NSString) -> bool {
-    if let Some(bundle) = target(item).and_then(|url| NSBundle::bundleWithURL(&url)) {
-        return bundle
-            .bundleIdentifier()
-            .is_some_and(|id| *id == *bundle_id);
-    }
-    // Its app is gone, such as a copy opened from a disk image: go by name.
-    let name = unsafe { Retained::from_raw(LSSharedFileListItemCopyDisplayName(item)) };
-    let own = NSBundle::mainBundle()
-        .bundleURL()
-        .lastPathComponent()
-        .map(|file| file.to_string());
-    match (name, own) {
-        (Some(name), Some(own)) => {
-            name.to_string().trim_end_matches(".app") == own.trim_end_matches(".app")
+    target(item)
+        .and_then(|url| url.path())
+        .is_some_and(|path| is_own_program(Path::new(&path.to_string()), &bundle_id.to_string()))
+}
+
+/// The identifier of the app bundle at `app`; `None` when it can't be read.
+fn bundle_identifier(app: &Path) -> Option<String> {
+    let url = NSURL::fileURLWithPath(&NSString::from_str(app.to_str()?));
+    Some(
+        NSBundle::bundleWithURL(&url)?
+            .bundleIdentifier()?
+            .to_string(),
+    )
+}
+
+/// Whether `path` is this app, or a program inside a copy of it: by the
+/// identifier of the bundle around it, or, once that is gone, by the path the
+/// app is installed at.
+pub fn is_own_program(path: &Path, own_id: &str) -> bool {
+    let app = path
+        .ancestors()
+        .find(|p| p.extension().is_some_and(|e| e == "app"));
+    match app.and_then(bundle_identifier) {
+        Some(id) => id == own_id,
+        None => {
+            let program = "Applications/Ghostwriter.app/Contents/MacOS/ghostwriter";
+            path == Path::new("/").join(program)
+                || std::env::home_dir().is_some_and(|home| path == home.join(program))
         }
-        _ => false,
     }
 }
 
@@ -234,6 +311,17 @@ mod tests {
     /// ServiceManagement framework is linked into the binary, so the class
     /// lookup finds `SMAppService` whenever the host is macOS 13+ (which
     /// anything able to build this crate is).
+    #[test]
+    fn an_entry_that_stays_is_not_taken_for_removed() {
+        let mut looks = 0;
+        let late = || {
+            looks += 1;
+            usize::from(looks < 3)
+        };
+        assert!(empties(late, Duration::ZERO));
+        assert!(!empties(|| 1, Duration::ZERO));
+    }
+
     #[test]
     fn sm_app_service_class_resolves() {
         assert!(api_available());
@@ -278,6 +366,67 @@ mod tests {
         assert_eq!(next_step(false, true, S::NotFound, 0, 0), Step::Leave);
         // At launch, one the user added by hand stays.
         assert_eq!(next_step(false, false, S::NotFound, 1, 0), Step::Leave);
-        assert_eq!(next_step(false, false, S::Enabled, 1, 0), Step::Remove);
+        // One that waits to be allowed in System Settings can still be.
+        let waiting = next_step(false, false, S::RequiresApproval, 1, 0);
+        assert_eq!(waiting, Step::Leave);
+        assert_eq!(
+            next_step(false, true, S::RequiresApproval, 1, 0),
+            Step::Remove
+        );
+    }
+
+    /// A bundle folder with `id` in its Info.plist, under a fresh directory.
+    fn bundle(dir: &Path, name: &str, id: &str) -> PathBuf {
+        let app = dir.join(name);
+        std::fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
+        std::fs::write(
+            app.join("Contents/Info.plist"),
+            format!(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict>\
+                 <key>CFBundleIdentifier</key><string>{id}</string></dict></plist>"
+            ),
+        )
+        .unwrap();
+        app
+    }
+
+    #[test]
+    fn an_entry_opens_the_app_unless_it_is_switched_off() {
+        use SMAppServiceStatus as Status;
+        assert!(opens_at_login(Status::Enabled, 0));
+        assert!(opens_at_login(Status::NotFound, 1));
+        assert!(!opens_at_login(Status::NotRegistered, 0));
+        assert!(!opens_at_login(Status::RequiresApproval, 1));
+    }
+
+    #[test]
+    fn only_the_identifier_or_path_proves_an_entry_is_ours() {
+        let dir = tempfile::tempdir().unwrap();
+        let own = "app.ghostwriter.desktop";
+        let copy = bundle(dir.path(), "Copy.app", own);
+        let other = bundle(dir.path(), "Ghostwriter.app", "com.example.other");
+
+        assert!(is_own_program(&copy, own));
+        assert!(is_own_program(
+            &copy.join("Contents/MacOS/ghostwriter"),
+            own
+        ));
+        // Same name, another app.
+        assert!(!is_own_program(&other, own));
+        assert!(!is_own_program(
+            &other.join("Contents/MacOS/ghostwriter"),
+            own
+        ));
+        // Gone: only the place it was installed at still says so.
+        for gone in [
+            "/Volumes/x/Ghostwriter.app/Contents/MacOS/ghostwriter",
+            "/Volumes/x/Ghostwriter.app",
+        ] {
+            assert!(!is_own_program(Path::new(gone), own));
+        }
+        assert!(!is_own_program(
+            Path::new("/usr/local/bin/ghostwriter"),
+            own
+        ));
     }
 }

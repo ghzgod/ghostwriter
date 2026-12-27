@@ -3,6 +3,7 @@ import {
   collectErrors,
   emitTauriEvent,
   installTauriMock,
+  setTauriCommand,
   tauriCalls,
   waitForListener,
 } from "./tauriMock";
@@ -29,7 +30,7 @@ async function controlDownload(page: Page) {
     };
     const mocked = internals.invoke;
     internals.invoke = (cmd, args) => {
-      if (cmd !== "plugin:updater|download_and_install") {
+      if (cmd !== "plugin:updater|download") {
         return mocked(cmd, args);
       }
       const channel = args?.onEvent as {
@@ -41,7 +42,7 @@ async function controlDownload(page: Page) {
         w.__finishDownload = () => {
           channel.onmessage({ event: "Progress", data: { chunkLength: 600 } });
           channel.onmessage({ event: "Finished" });
-          resolve(null);
+          resolve(11);
         };
         w.__failDownload = () => reject("signature did not match");
       });
@@ -162,6 +163,199 @@ test.describe("updates in the footer", () => {
     await expect(available).toBeVisible();
   });
 
+  test("a downloaded update waits for a transcription to finish", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: {
+        "plugin:updater|check": UPDATE,
+        is_transcription_in_progress: true,
+      },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+
+    await installFromAbout(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __finishDownload: () => void }
+      ).__finishDownload(),
+    );
+    await expect(
+      footer(page).getByText("Installs when the transcription finishes"),
+    ).toBeVisible();
+    const installed = async () =>
+      (await tauriCalls(page)).some((c) => c.cmd === "plugin:updater|install");
+    expect(await installed()).toBe(false);
+
+    await setTauriCommand(page, "is_transcription_in_progress", false);
+    await expect.poll(installed).toBe(true);
+  });
+
+  test("a dictation started while the update installs is finished before the restart", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE, hold_for_restart: false },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+
+    await installFromAbout(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __finishDownload: () => void }
+      ).__finishDownload(),
+    );
+    const called = async (cmd: string) =>
+      (await tauriCalls(page)).some((c) => c.cmd === cmd);
+    await expect.poll(() => called("hold_for_restart")).toBe(true);
+    await expect(
+      footer(page).getByText("Installs when the transcription finishes"),
+    ).toBeVisible();
+    expect(await called("plugin:process|restart")).toBe(false);
+
+    await setTauriCommand(page, "hold_for_restart", true);
+    await expect.poll(() => called("plugin:process|restart")).toBe(true);
+  });
+
+  test("on Windows nothing can start once the installer takes over", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      platform: "windows",
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE, hold_for_restart: false },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+
+    await installFromAbout(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __finishDownload: () => void }
+      ).__finishDownload(),
+    );
+    const called = async (cmd: string) =>
+      (await tauriCalls(page)).some((c) => c.cmd === cmd);
+    await expect.poll(() => called("hold_for_restart")).toBe(true);
+    expect(await called("plugin:updater|install")).toBe(false);
+
+    await setTauriCommand(page, "hold_for_restart", true);
+    await expect.poll(() => called("plugin:updater|install")).toBe(true);
+  });
+
+  test("settings that can't be saved stop the restart", async ({ page }) => {
+    await installTauriMock(page, {
+      platform: "windows",
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __TAURI_INTERNALS__: {
+          invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+        };
+      };
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = (cmd, args) =>
+        cmd === "hold_for_restart"
+          ? Promise.reject("disk full")
+          : invoke(cmd, args);
+    });
+    await installFromAbout(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __finishDownload: () => void }
+      ).__finishDownload(),
+    );
+    await expect(page.getByText("Update Failed").first()).toBeVisible();
+    const called = (await tauriCalls(page)).map((c) => c.cmd);
+    expect(called).not.toContain("plugin:updater|install");
+    expect(called).not.toContain("plugin:process|restart");
+  });
+
+  test("an update that is in place offers only the restart again", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: { "plugin:updater|check": UPDATE },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __diskFull: boolean;
+        __TAURI_INTERNALS__: {
+          invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+        };
+      };
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__diskFull = true;
+      w.__TAURI_INTERNALS__.invoke = (cmd, args) =>
+        cmd === "hold_for_restart" && w.__diskFull
+          ? Promise.reject("disk full")
+          : invoke(cmd, args);
+    });
+    await installFromAbout(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __finishDownload: () => void }
+      ).__finishDownload(),
+    );
+    await expect(page.getByText("Restart Failed").first()).toBeVisible();
+    await page.evaluate(() => {
+      (window as unknown as { __diskFull: boolean }).__diskFull = false;
+    });
+    await page
+      .getByTestId("software-update")
+      .getByRole("button", { name: "Restart", exact: true })
+      .click();
+    const count = async (cmd: string) =>
+      (await tauriCalls(page)).filter((c) => c.cmd === cmd).length;
+    await expect.poll(() => count("plugin:process|restart")).toBe(1);
+    expect(await count("plugin:updater|install")).toBe(1);
+  });
+
+  test("a window closed while the restart waits stays closed", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true },
+      commands: {
+        "plugin:updater|check": UPDATE,
+        hold_for_restart: false,
+        "plugin:window|is_visible": true,
+      },
+    });
+    await controlDownload(page);
+    await page.goto("/");
+
+    await installFromAbout(page);
+    await page.evaluate(() =>
+      (
+        window as unknown as { __finishDownload: () => void }
+      ).__finishDownload(),
+    );
+    const called = async (cmd: string) =>
+      (await tauriCalls(page)).some((c) => c.cmd === cmd);
+    await expect.poll(() => called("hold_for_restart")).toBe(true);
+
+    await setTauriCommand(page, "plugin:window|is_visible", false);
+    await setTauriCommand(page, "hold_for_restart", true);
+    await expect.poll(() => called("plugin:process|restart")).toBe(true);
+    expect(
+      await page.evaluate(() =>
+        localStorage.getItem("ghostwriter.reopenAfterUpdate"),
+      ),
+    ).toBeNull();
+  });
+
   test("a failed install says so and offers the update again", async ({
     page,
   }) => {
@@ -189,6 +383,79 @@ test.describe("updates in the footer", () => {
       (await tauriCalls(page)).some((c) => c.cmd === "plugin:process|restart"),
     ).toBe(false);
   });
+});
+
+test("a rejected install frees the update and offers it again", async ({
+  page,
+}) => {
+  await installTauriMock(page, {
+    settings: { update_checks_enabled: true },
+    commands: { "plugin:updater|check": UPDATE },
+  });
+  await controlDownload(page);
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown>;
+    const internals = w.__TAURI_INTERNALS__ as {
+      invoke: (cmd: string, args?: Record<string, unknown>) => Promise<unknown>;
+    };
+    const mocked = internals.invoke;
+    const closed: unknown[] = (w.__closed = []);
+    const installs: unknown[] = (w.__installs = []);
+    let checks = 0;
+    internals.invoke = async (cmd, args) => {
+      if (cmd === "plugin:resources|close") closed.push(args?.rid);
+      if (cmd === "plugin:updater|install") {
+        installs.push(args?.updateRid);
+        return Promise.reject("installer refused");
+      }
+      const answer = await mocked(cmd, args);
+      // Each check hands out a resource of its own, as the plugin does.
+      return cmd === "plugin:updater|check"
+        ? { ...(answer as object), rid: 100 + ++checks }
+        : answer;
+    };
+  });
+  await page.goto("/");
+
+  await installFromAbout(page);
+  await page.evaluate(() =>
+    (window as unknown as { __finishDownload: () => void }).__finishDownload(),
+  );
+
+  await expect(page.getByText("Update Failed").first()).toBeVisible();
+  await expect(
+    page
+      .getByTestId("software-update")
+      .getByRole("button", { name: "Update and Restart" }),
+  ).toBeVisible();
+  const read = () =>
+    page.evaluate(() => {
+      const w = window as unknown as {
+        __closed: number[];
+        __installs: number[];
+      };
+      return { closed: w.__closed, installs: w.__installs };
+    });
+  const { closed, installs } = await read();
+  expect(installs).toHaveLength(1);
+  // 11 is the downloaded installer, the other the update it was tried with.
+  expect(closed).toContain(11);
+  expect(closed).toContain(installs[0]);
+  expect(
+    (await tauriCalls(page)).some((c) => c.cmd === "plugin:process|restart"),
+  ).toBe(false);
+
+  // Trying again works, with a new update.
+  await page
+    .getByTestId("software-update")
+    .getByRole("button", { name: "Update and Restart" })
+    .click();
+  await page.evaluate(() =>
+    (window as unknown as { __finishDownload: () => void }).__finishDownload(),
+  );
+  await expect.poll(async () => (await read()).installs.length).toBe(2);
+  const again = (await read()).installs;
+  expect(again[1]).not.toBe(again[0]);
 });
 
 /** Makes the update check wait, as a real one does, until `answerCheck`. */
@@ -397,11 +664,24 @@ test.describe("updates on the About page", () => {
     ).toBeVisible();
   });
 
-  test("a click checks even when automatic checks are off", async ({
+  test("with updates off the page says so and offers no check", async ({
     page,
   }) => {
     await installTauriMock(page, {
       settings: { update_checks_enabled: false },
+    });
+    const row = await openAbout(page);
+    await expect(row.getByText("Update checks are off")).toBeVisible();
+    await expect(
+      row.getByRole("button", { name: "Check for Updates" }),
+    ).toBeDisabled();
+  });
+
+  test("a click checks even when automatic checks are off", async ({
+    page,
+  }) => {
+    await installTauriMock(page, {
+      settings: { update_checks_enabled: true, update_checks_automatic: false },
     });
     const row = await openAbout(page);
     await expect(row.getByText("Automatic checks are off")).toBeVisible();

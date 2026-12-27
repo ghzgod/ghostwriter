@@ -8,7 +8,9 @@
 mod cleanup;
 mod defaults;
 mod dictionary;
+mod dictionary_edit;
 mod dictionary_rules;
+mod disk;
 mod engine;
 mod interface;
 mod migrations;
@@ -34,6 +36,7 @@ pub use dictionary::{
     PatternProblem, PatternTest, PhoneStyle, RestartRemoval, SpokenPattern, SuggestedSwap,
     UnsureCardPosition, WordAlias, WordMeta, WordOrigin, WordPriority,
 };
+pub use dictionary_edit::DictionaryEdit;
 pub use dictionary_rules::{new_conflicts, EffectiveDictionary};
 pub use engine::{
     LanguageDetectionMode, ModelUnloadTimeout, TranscribeAcceleratorSetting, VadBackend,
@@ -53,8 +56,10 @@ pub use shortcuts::{
     ShortcutBinding, PASTE_LAST_ID,
 };
 pub use store::{
-    get_bindings, get_default_settings, get_history_retention, get_recording_retention,
-    get_settings, get_stored_binding, load_or_create_app_settings, write_settings,
+    file_was_lost, flush_settings, get_bindings, get_default_settings, get_recording_retention,
+    get_settings, get_stored_binding, keep_settings_read_only, load_or_create_app_settings,
+    show_settings_notice, try_update_settings, try_update_settings_saved, update_settings,
+    update_settings_saved,
 };
 pub use updater::{update_checks_effectively_enabled, update_checks_forced_disabled};
 

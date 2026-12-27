@@ -1162,6 +1162,30 @@ fn value_priority(settings: &AppSettings) -> Option<WordPriority> {
 }
 
 #[test]
+fn a_version_that_is_no_number_erases_nothing() {
+    for version in [json!("9"), json!(null), json!(9.5), json!(-1)] {
+        let stored = json!({ "settings_schema_version": version, "gpu_device": 2 });
+        let (settings, _) = super::migrations::read_stored(&stored);
+        assert!(settings.history_retention_lost && settings.recording_retention_lost);
+        assert_eq!(settings.history_cleanup(), HistoryRetention::Forever);
+        assert_eq!(settings.recording_cleanup(), HistoryRetention::Forever);
+    }
+    // A newer store that lost its version and its History limit.
+    for (kept, value) in [
+        ("recording_retention", json!("forever")),
+        ("cleanup_runs_on", json!("this_device")),
+    ] {
+        let (settings, _) = super::migrations::read_stored(&json!({ kept: value }));
+        assert!(settings.history_retention_lost, "{kept}");
+        assert_eq!(settings.history_cleanup(), HistoryRetention::Forever);
+    }
+    // A store from before versions existed still has its old limits.
+    let (settings, _) = super::migrations::read_stored(&json!({ "history_limit": 20 }));
+    assert!(!settings.history_retention_lost);
+    assert_eq!(settings.history_retention, HistoryRetention::Last25);
+}
+
+#[test]
 fn update_checks_turn_on_once_and_then_stay_as_chosen() {
     let before_the_feed = json!({ "settings_schema_version": 7, "update_checks_enabled": false });
     let (settings, rewrite) = seam_load(&before_the_feed);
@@ -1331,6 +1355,7 @@ fn newer_fields_default_when_missing_from_an_old_store() {
             "unsure_card_spot",
             "dictionary_folders",
             "spoken_punctuation",
+            "spoken_symbols",
             "custom_marks",
             "spoken_patterns",
             "learn_from_edits",
@@ -1346,7 +1371,7 @@ fn newer_fields_default_when_missing_from_an_old_store() {
     assert_eq!(old.unsure_card_position, UnsureCardPosition::ScreenMiddle);
     assert_eq!(old.unsure_card_spot, None);
     assert!(old.dictionary_folders.is_empty());
-    assert!(old.spoken_punctuation && old.custom_marks.is_empty());
+    assert!(old.spoken_punctuation && old.spoken_symbols && old.custom_marks.is_empty());
     assert_eq!(old.spoken_patterns, get_default_settings().spoken_patterns);
     assert!(old.learn_from_edits);
 }

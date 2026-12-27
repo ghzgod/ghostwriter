@@ -12,11 +12,8 @@ import type {
   VadBackend,
   LanguageDetectionMode,
   HistoryRetention,
-  WordAlias,
   BuiltinMarkEdit,
   CustomMark,
-  DictionaryFolder,
-  WordMeta,
   CloseMatchMode,
   RestartRemoval,
   BlockedSwap,
@@ -29,10 +26,19 @@ import type {
   CleanupPower,
   CleanupFallback,
   CleanupReport,
+  SuggestedSwap,
 } from "@/bindings";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
 import i18n from "@/i18n";
+
+/** The parts of the dictionary an edit changes; the rest stays as it is. */
+export type DictionaryChange = Partial<
+  Pick<
+    Settings,
+    "custom_words" | "word_aliases" | "dictionary_meta" | "dictionary_folders"
+  >
+>;
 
 interface SettingsStore {
   settings: Settings | null;
@@ -58,6 +64,10 @@ interface SettingsStore {
   refreshSettings: () => Promise<void>;
   refreshAudioDevices: () => Promise<void>;
   refreshOutputDevices: () => Promise<void>;
+  saveDictionary: (
+    change: DictionaryChange,
+    renamed?: { to: string; questions: SuggestedSwap[] },
+  ) => Promise<boolean>;
   updateBinding: (id: string, binding: string) => Promise<void>;
   resetBinding: (id: string) => Promise<void>;
   getSetting: <K extends keyof Settings>(key: K) => Settings[K] | undefined;
@@ -84,6 +94,16 @@ const DEFAULT_AUDIO_DEVICE: AudioDevice = {
   is_default: true,
 };
 
+/** Settings with a name for each device, where the backend has none for the
+ * system's own choice. */
+const withDeviceNames = (settings: Settings): Settings => ({
+  ...settings,
+  always_on_microphone: settings.always_on_microphone ?? false,
+  selected_microphone: settings.selected_microphone ?? "Default",
+  clamshell_microphone: settings.clamshell_microphone ?? "Default",
+  selected_output_device: settings.selected_output_device ?? "Default",
+});
+
 /** A failure whose updater has already raised its own notice. */
 class ReportedError extends Error {}
 
@@ -105,6 +125,9 @@ interface KeyRequests {
 }
 
 const keyRequests = new Map<keyof Settings, KeyRequests>();
+
+/** The newest dictionary write still in flight. */
+let dictionaryWrite: Promise<boolean> | null = null;
 
 /** The data of a command's answer; throws when the answer is an error. */
 function resultData(result: unknown): unknown {
@@ -164,17 +187,25 @@ const settingUpdaters: {
     commands.changeShortcutActivationSetting(value as ShortcutActivation),
   hold_threshold_ms: (value) =>
     commands.changeHoldThresholdMsSetting(value as number),
-  selected_microphone: (value) =>
-    commands.setSelectedMicrophone(
-      (value as string) === "Default" || value === null
-        ? "default"
-        : (value as string),
-    ),
+  selected_microphone: async (value) => {
+    const switched = resultData(
+      await commands.setSelectedMicrophone(
+        (value as string) === "Default" || value === null
+          ? "default"
+          : (value as string),
+      ),
+    );
+    // The backend went back to the one before and told why.
+    if (switched === false)
+      throw new ReportedError("The microphone couldn't be opened");
+  },
   selected_channel: (value) =>
     commands.setSelectedChannel((value as number | null | undefined) ?? null),
   clamshell_microphone: (value) =>
     commands.setClamshellMicrophone(
-      (value as string) === "Default" ? "default" : (value as string),
+      (value as string) === "Default" || value === null
+        ? "default"
+        : (value as string),
     ),
   selected_output_device: (value) =>
     commands.setSelectedOutputDevice(
@@ -212,12 +243,6 @@ const settingUpdaters: {
     commands.setModelUnloadTimeout(value as ModelUnloadTimeout),
   debug_mode: (value) => commands.changeDebugModeSetting(value as boolean),
   // The backend refuses a change that would make two entries conflict.
-  custom_words: (value) => commands.updateCustomWords(value as string[]),
-  word_aliases: (value) => commands.updateWordAliases(value as WordAlias[]),
-  dictionary_folders: (value) =>
-    commands.updateDictionaryFolders(value as DictionaryFolder[]),
-  dictionary_meta: (value) =>
-    commands.updateDictionaryMeta(value as WordMeta[]),
   close_match_mode: (value) =>
     commands.changeCloseMatchModeSetting(value as CloseMatchMode),
   restart_removal: (value) =>
@@ -228,6 +253,8 @@ const settingUpdaters: {
     commands.changeNumberFormatSetting(value as NumberFormat),
   spoken_punctuation: (value) =>
     commands.changeSpokenPunctuationSetting(value as boolean),
+  spoken_symbols: (value) =>
+    commands.changeSpokenSymbolsSetting(value as boolean),
   quote_direct_speech: (value) =>
     commands.changeQuoteDirectSpeechSetting(value as boolean),
   names_by_context: (value) =>
@@ -388,16 +415,7 @@ export const useSettingsStore = create<SettingsStore>()(
       try {
         const result = await commands.getAppSettings();
         if (result.status === "ok") {
-          const settings = result.data;
-          const normalizedSettings: Settings = {
-            ...settings,
-            always_on_microphone: settings.always_on_microphone ?? false,
-            selected_microphone: settings.selected_microphone ?? "Default",
-            clamshell_microphone: settings.clamshell_microphone ?? "Default",
-            selected_output_device:
-              settings.selected_output_device ?? "Default",
-          };
-          set({ settings: normalizedSettings, isLoading: false });
+          set({ settings: withDeviceNames(result.data), isLoading: false });
         } else {
           console.error("Failed to load settings:", result.error);
           set({ isLoading: false });
@@ -527,15 +545,18 @@ export const useSettingsStore = create<SettingsStore>()(
         return true;
       } catch (error) {
         console.error(`Failed to update setting ${String(key)}:`, error);
-        const actual = RETENTION_KEYS.has(key)
-          ? await readBackendValue(key)
-          : null;
+        const cleansUp = RETENTION_KEYS.has(key);
+        const actual =
+          cleansUp || key === "selected_microphone"
+            ? await readBackendValue(key)
+            : null;
         if (seq === requests.newest) {
-          if (actual) accept(actual.value);
+          if (actual)
+            accept(cleansUp ? actual.value : (actual.value ?? "Default"));
           requests.newestFailed = true;
           show(requests.accepted);
         }
-        if (actual && actual.value === value) {
+        if (cleansUp && actual?.value === value) {
           notifyCleanupIncomplete();
           return true;
         }
@@ -544,15 +565,72 @@ export const useSettingsStore = create<SettingsStore>()(
             title: i18n.t("errors.settingNotSaved"),
             // A cleanup error can name local files.
             detail:
-              !RETENTION_KEYS.has(key) && error instanceof Error
-                ? error.message
-                : undefined,
+              !cleansUp && error instanceof Error ? error.message : undefined,
           });
         }
         return false;
       } finally {
         requests.pending -= 1;
         if (requests.pending === 0) setUpdating(updateKey, false);
+      }
+    },
+
+    // Save several parts of the dictionary in one write. Resolves to true
+    // when it was saved; a refused change leaves the dictionary as it was.
+    // `mergedInto` names the entry that took over the ones removed.
+    saveDictionary: async (change, renamed) => {
+      const { settings, refreshSettings } = get();
+      if (!settings) return false;
+      // What is shown may still be on its way to disk. A change that alters
+      // nothing shown succeeds only if that write does.
+      const unchanged = Object.entries(change).every(
+        ([key, value]) =>
+          JSON.stringify(value) ===
+          JSON.stringify(settings[key as keyof Settings]),
+      );
+      if (unchanged) return dictionaryWrite ?? true;
+      // What it was changed from goes along, so words the app learned in the
+      // meantime are kept.
+      const edited = <T>(before: T[] | undefined, after: T[] | undefined) =>
+        after && { before: before ?? [], after };
+      set({ settings: { ...settings, ...change } });
+      const earlier = dictionaryWrite;
+      const write = (async () => {
+        // Built on a change that is still being saved: without that one it
+        // could save nothing and still pass, so it is refused with it.
+        if (earlier && !(await earlier)) {
+          await refreshSettings();
+          return false;
+        }
+        try {
+          resultData(
+            await commands.saveDictionary({
+              words: edited(settings.custom_words, change.custom_words),
+              aliases: edited(settings.word_aliases, change.word_aliases),
+              meta: edited(settings.dictionary_meta, change.dictionary_meta),
+              folders: edited(
+                settings.dictionary_folders,
+                change.dictionary_folders,
+              ),
+              merged_into: renamed?.to ?? null,
+              questions: renamed?.questions ?? [],
+            }),
+          );
+          return true;
+        } catch (error) {
+          await refreshSettings();
+          notify({
+            title: i18n.t("errors.settingNotSaved"),
+            detail: error instanceof Error ? error.message : undefined,
+          });
+          return false;
+        }
+      })();
+      dictionaryWrite = write;
+      try {
+        return await write;
+      } finally {
+        if (dictionaryWrite === write) dictionaryWrite = null;
       }
     },
 
@@ -613,7 +691,8 @@ export const useSettingsStore = create<SettingsStore>()(
       }
     },
 
-    // Reset a specific binding
+    // Reset a specific binding. Throws when it was refused, for instance
+    // because another shortcut has these keys by now.
     resetBinding: async (id) => {
       const { setUpdating, refreshSettings } = get();
       const updateKey = `binding_${id}`;
@@ -621,10 +700,12 @@ export const useSettingsStore = create<SettingsStore>()(
       setUpdating(updateKey, true);
 
       try {
-        await commands.resetBinding(id);
+        const result = await commands.resetBinding(id);
+        if (result.status === "error") throw new Error(result.error);
+        if (!result.data.success) {
+          throw new Error(result.data.error || "Failed to reset binding");
+        }
         await refreshSettings();
-      } catch (error) {
-        console.error(`Failed to reset binding ${id}:`, error);
       } finally {
         setUpdating(updateKey, false);
       }
@@ -635,7 +716,7 @@ export const useSettingsStore = create<SettingsStore>()(
       try {
         const result = await commands.getDefaultSettings();
         if (result.status === "ok") {
-          set({ defaultSettings: result.data });
+          set({ defaultSettings: withDeviceNames(result.data) });
         } else {
           console.error("Failed to load default settings:", result.error);
         }

@@ -568,25 +568,6 @@ async changeCleanupPowerSetting(power: CleanupPower) : Promise<Result<null, stri
     else return { status: "error", error: e  as any };
 }
 },
-async updateCustomWords(words: string[]) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("update_custom_words", { words }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Replaces the "misheard as" aliases.
- */
-async updateWordAliases(aliases: WordAlias[]) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("update_word_aliases", { aliases }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
 /**
  * Replaces the spoken marks the person added.
  */
@@ -640,22 +621,14 @@ async spokenPatternExamples() : Promise<SpokenPattern[]> {
     return await TAURI_INVOKE("spoken_pattern_examples");
 },
 /**
- * Replaces the dictionary folders (visual grouping only).
+ * Saves an edit of the dictionary in one write, so a refused edit changes
+ * nothing. The words and phrases are checked together: renaming an entry to a
+ * phrase it no longer has is not a conflict. What was learned since the page
+ * read the dictionary stays.
  */
-async updateDictionaryFolders(folders: DictionaryFolder[]) : Promise<Result<null, string>> {
+async saveDictionary(edit: DictionaryEdit) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("update_dictionary_folders", { folders }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Replaces the priority, origin and date of dictionary words.
- */
-async updateDictionaryMeta(meta: WordMeta[]) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("update_dictionary_meta", { meta }) };
+    return { status: "ok", data: await TAURI_INVOKE("save_dictionary", { edit }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -772,16 +745,28 @@ async replayUnsureClip(id: number) : Promise<number | null> {
     return await TAURI_INVOKE("replay_unsure_clip", { id });
 },
 /**
- * Every learned pair, strongest stage first.
+ * Every learned pair, strongest stage first. A failed read is an error, so
+ * the page doesn't take it for nothing learned.
  */
-async getLearnedEntries() : Promise<LearnedEntry[]> {
-    return await TAURI_INVOKE("get_learned_entries");
+async getLearnedEntries() : Promise<Result<LearnedEntry[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_learned_entries") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 },
 /**
- * Forgets a learned pair and everything it was learned from.
+ * Forgets a learned pair and everything it was learned from. A failure is
+ * reported so the page can try again.
  */
-async forgetLearned(heard: string, meant: string) : Promise<void> {
-    await TAURI_INVOKE("forget_learned", { heard, meant });
+async forgetLearned(heard: string, meant: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("forget_learned", { heard, meant }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 },
 /**
  * Sets how spoken numbers are written.
@@ -807,6 +792,17 @@ async getBuiltinNumberPhrases() : Promise<string[]> {
 async changeSpokenPunctuationSetting(enabled: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("change_spoken_punctuation_setting", { enabled }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Sets whether spoken symbol names are typed as symbols.
+ */
+async changeSpokenSymbolsSetting(enabled: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("change_spoken_symbols_setting", { enabled }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1425,7 +1421,11 @@ async getAvailableMicrophones() : Promise<Result<AudioDevice[], string>> {
     else return { status: "error", error: e  as any };
 }
 },
-async setSelectedMicrophone(deviceName: string) : Promise<Result<null, string>> {
+/**
+ * Saves and switches to a microphone. False when it couldn't be opened and the
+ * one before it was saved again, which a notice has already told.
+ */
+async setSelectedMicrophone(deviceName: string) : Promise<Result<boolean, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_selected_microphone", { deviceName }) };
 } catch (e) {
@@ -1490,6 +1490,30 @@ async getClamshellMicrophone() : Promise<Result<string, string>> {
 async isRecording() : Promise<boolean> {
     return await TAURI_INVOKE("is_recording");
 },
+/**
+ * Whether a dictation, an import or a retry is under way. An update waits for
+ * it, since installing one restarts the app.
+ */
+async isTranscriptionInProgress() : Promise<boolean> {
+    return await TAURI_INVOKE("is_transcription_in_progress");
+},
+/**
+ * Holds new dictations and imports back so an update can restart the app;
+ * false when one is under way. [`release_restart_hold`] ends it. Fails, holding
+ * nothing back, when changed settings can't be saved: the restart would lose
+ * them.
+ */
+async holdForRestart() : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("hold_for_restart") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async releaseRestartHold() : Promise<void> {
+    await TAURI_INVOKE("release_restart_hold");
+},
 async getMicrophoneChannels(deviceName: string) : Promise<Result<number, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_microphone_channels", { deviceName }) };
@@ -1551,15 +1575,18 @@ async getHistoryEntries(cursor: number | null, limit: number | null, query: stri
     else return { status: "error", error: e  as any };
 }
 },
-async toggleHistoryEntrySaved(id: number) : Promise<Result<null, string>> {
+async setHistoryEntrySaved(id: number, saved: boolean) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("toggle_history_entry_saved", { id }) };
+    return { status: "ok", data: await TAURI_INVOKE("set_history_entry_saved", { id, saved }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
 },
-async deleteHistoryEntry(id: number) : Promise<Result<null, string>> {
+/**
+ * Deletes an entry. `false` when its recording could not be erased yet.
+ */
+async deleteHistoryEntry(id: number) : Promise<Result<boolean, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("delete_history_entry", { id }) };
 } catch (e) {
@@ -1569,10 +1596,11 @@ async deleteHistoryEntry(id: number) : Promise<Result<null, string>> {
 },
 /**
  * Queues the entry to be transcribed again with the current model. Its
- * progress and outcome arrive as `TranscriptionJob` events.
+ * progress and outcome arrive as `TranscriptionJob` events. `false`, with
+ * nothing queued, while an update is about to restart the app.
  */
-async retryHistoryEntryTranscription(id: number) : Promise<void> {
-    await TAURI_INVOKE("retry_history_entry_transcription", { id });
+async retryHistoryEntryTranscription(id: number) : Promise<boolean> {
+    return await TAURI_INVOKE("retry_history_entry_transcription", { id });
 },
 /**
  * Stops the entry's background transcription: a queued one is dropped, a
@@ -1584,9 +1612,10 @@ async cancelHistoryEntryTranscription(id: number) : Promise<void> {
 },
 /**
  * Adds an audio or video file to History and queues its transcription.
- * Fails without adding anything if the file has no audio Ghostwriter can read.
+ * Fails without adding anything, saying whether the file could not be read,
+ * is too long, or could not be saved.
  */
-async transcribeFile(path: string) : Promise<Result<HistoryEntry, string>> {
+async transcribeFile(path: string) : Promise<Result<HistoryEntry, FileImportFailure>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("transcribe_file", { path }) };
 } catch (e) {
@@ -1656,11 +1685,12 @@ async getRecentWordChanges(sinceMs: number) : Promise<Result<RecentWordChange[],
 },
 /**
  * Puts `from` back where the dictionary wrote `to` in one entry, and stops
- * `from` from ever being turned into `to` again.
+ * `from` from ever being turned into `to` again. `false` when the words in
+ * the entry could not be told apart and stay as they are.
  */
-async undoWordChange(entryId: number, from: string, to: string) : Promise<Result<null, string>> {
+async undoWordChange(entryId: number, from: string, to: string, at: number | null) : Promise<Result<boolean, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("undo_word_change", { entryId, from, to }) };
+    return { status: "ok", data: await TAURI_INVOKE("undo_word_change", { entryId, from, to, at }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1680,12 +1710,13 @@ async getDictionaryCounts() : Promise<Result<WordCount[], string>> {
 },
 /**
  * Writes an entry's final text (cleaned-up text if there is one, else the
- * transcription) to `path` as UTF-8. The path must be absolute and end in
+ * transcription) to `path` as UTF-8, or always the transcription with
+ * `original`. The path must be absolute and end in
  * `.txt` or `.md`.
  */
-async exportHistoryText(entryId: number, path: string) : Promise<Result<null, string>> {
+async exportHistoryText(entryId: number, path: string, original: boolean) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("export_history_text", { entryId, path }) };
+    return { status: "ok", data: await TAURI_INVOKE("export_history_text", { entryId, path, original }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -1704,21 +1735,28 @@ async getUsageTotals() : Promise<Result<UsageTotals, string>> {
 }
 },
 /**
- * The "misheard as" phrases in the dictionary made only of everyday words.
- * Each one also rewrites ordinary speech, so the Dictionary page flags it.
+ * The "misheard as" phrases made only of everyday words, of the dictionary's
+ * and the `typed` ones, which an open editor holds. Each one also rewrites
+ * ordinary speech, so the Dictionary page flags it.
  */
-async getEverydayAliases() : Promise<string[]> {
-    return await TAURI_INVOKE("get_everyday_aliases");
+async getEverydayAliases(typed: string[]) : Promise<string[]> {
+    return await TAURI_INVOKE("get_everyday_aliases", { typed });
 },
 /**
  * Adds a suggested fix to the Dictionary as a "misheard as" phrase. With
  * `take_over`, the phrase first leaves any other entry that catches it, for
  * when the person picked this word over the one the Dictionary had.
  * Returns false when it couldn't go in (another entry still catches the
- * phrase); the suggestion is gone either way.
+ * phrase), and then the entries stay as they were; the suggestion is gone
+ * either way. An error means nothing changed, because it could not be saved.
  */
-async acceptSuggestedSwap(heard: string, word: string, takeOver: boolean) : Promise<boolean> {
-    return await TAURI_INVOKE("accept_suggested_swap", { heard, word, takeOver });
+async acceptSuggestedSwap(heard: string, word: string, insteadOf: string[]) : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("accept_suggested_swap", { heard, word, insteadOf }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 },
 /**
  * Drops a suggested Ghost Bar fix and blocks it, so the same edits never
@@ -1767,6 +1805,19 @@ async dismissOverlayNotice() : Promise<void> {
  */
 async setTrayUpdate(version: string | null, downloading: boolean) : Promise<void> {
     await TAURI_INVOKE("set_tray_update", { version, downloading });
+},
+/**
+ * The overlay page listens now: it gets what it missed.
+ */
+async overlayReady() : Promise<void> {
+    await TAURI_INVOKE("overlay_ready");
+},
+/**
+ * The overlay shows live words of `session`. Text it was only sent does not
+ * count: it can arrive before the overlay is up or after it has folded away.
+ */
+async liveWordsShown(session: number) : Promise<void> {
+    await TAURI_INVOKE("live_words_shown", { session });
 },
 /**
  * The id of the latest dictation, so the overlay can tag its edits.
@@ -2038,6 +2089,11 @@ learn_from_edits?: boolean; number_format?: NumberFormat;
  */
 spoken_punctuation?: boolean; 
 /**
+ * Whether symbol names ("slash", "at sign", "underscore") become the
+ * symbols. English only.
+ */
+spoken_symbols?: boolean; 
+/**
  * Whether words repeated from someone ("and say, Hey, hold on.") get
  * quote marks. English only.
  */
@@ -2069,6 +2125,11 @@ reliable_paste?: boolean; typing_tool?: TypingTool; external_script_path?: strin
  * the text entry stays. Off keeps audio in memory only.
  */
 recording_retention?: HistoryRetention; 
+/**
+ * The stored limit could not be read. Until one is chosen nothing new is
+ * saved and nothing saved is erased.
+ */
+history_retention_lost?: boolean; recording_retention_lost?: boolean; 
 /**
  * Cleanup on or off. When on, the dictation shortcut cleans what you said.
  */
@@ -2184,7 +2245,11 @@ id: string;
 /**
  * The text typed by default.
  */
-typed: string }
+typed: string; 
+/**
+ * Whether it is a symbol, listed and switched apart from punctuation.
+ */
+symbol: boolean }
 /**
  * An edit to one built-in spoken mark, kept by the built-in's default phrase.
  */
@@ -2409,6 +2474,20 @@ typed: string;
 spacing?: MarkSpacing }
 export type CustomSounds = { start: boolean; stop: boolean }
 /**
+ * The lists an edit touches.
+ */
+export type DictionaryEdit = { words?: Edited<string> | null; aliases?: Edited<WordAlias> | null; meta?: Edited<WordMeta> | null; folders?: Edited<DictionaryFolder> | null; 
+/**
+ * The entry the words this edit takes out were merged into.
+ */
+merged_into?: string | null; 
+/**
+ * Corrections learned for a word this edit takes out that are still a
+ * question, because another entry has their phrase: they wait for an
+ * answer under the word that takes its place.
+ */
+questions?: SuggestedSwap[] }
+/**
  * A labeled group of dictionary words. Folders only organize the list and
  * never change matching.
  */
@@ -2429,6 +2508,26 @@ priority?: WordPriority | null;
  * A flat emoji shown in place of the folder glyph.
  */
 icon?: string | null }
+/**
+ * One list as the page showed it and as the edit leaves it.
+ */
+export type Edited<T> = { before: T[]; after: T[] }
+/**
+ * Why a file was not added to History.
+ */
+export type FileImportFailure = 
+/**
+ * No audio could be read from it.
+ */
+"unreadable" | 
+/**
+ * Longer than the longest file that can be transcribed.
+ */
+"too_long" | 
+/**
+ * It was read, but not saved.
+ */
+"not_added"
 /**
  * How a model's memory need compares with this computer's memory.
  */
@@ -2508,7 +2607,7 @@ export type HistoryRetention =
 /**
  * Pushed to the frontend whenever history changes.
  */
-export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number }
+export type HistoryUpdatePayload = { action: "added"; entry: HistoryEntry } | { action: "updated"; entry: HistoryEntry } | { action: "deleted"; id: number } | { action: "toggled"; id: number; saved: boolean }
 /**
  * Result of changing keyboard implementation
  */
@@ -2664,7 +2763,11 @@ export type LinkError =
 /**
  * Adding: could not save the model.
  */
-"save_failed"
+"save_failed" | 
+/**
+ * Adding: another version of the file is in the list.
+ */
+"other_version_added"
 export type LinkInspection = { status: LinkStatus; repo_id: string; 
 /**
  * The repo page, for opening in the browser.
@@ -2823,7 +2926,43 @@ at: number }
 /**
  * The frontend maps each code to its text in `src/lib/notices.ts`.
  */
-export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FileAudioNotKept" | "FilePostProcessFailed" | "CleanupEngineFailed" | "CleanupFailedNothingTyped" | "CleanupSkippedDownloading" | "MicTooQuiet" | "MicClipping" | "TextNotSent" | "PasteUnconfirmed" | "ClipboardCopyFailed" | "PasteBlockedElevatedNotSaved" | "LastDictationUnavailable" | "LastDictationPending" | "TextDiscarded"
+export type NoticeCode = "TranscriptionFailed" | "PasteFailed" | "PasteBlockedElevated" | "NoMicrophone" | "MicrophoneSilent" | "RecordingCutShort" | "MicPermissionDenied" | "RecordingFailed" | "ModelLoadFailed" | "NoModelSelected" | "PostProcessFailed" | "FileTranscriptionFailed" | "FileAudioNotKept" | "FilePostProcessFailed" | "CleanupEngineFailed" | "CleanupFailedNothingTyped" | "CleanupSkippedDownloading" | "MicTooQuiet" | "MicClipping" | 
+/**
+ * The chosen microphone can't be opened, so the one before it is used.
+ */
+"MicrophoneNotSwitched" | "TextNotSent" | 
+/**
+ * Like `TextNotSent`, about the paste before the one just made.
+ */
+"EarlierTextNotSent" | "PasteUnconfirmed" | 
+/**
+ * Like `PasteUnconfirmed`, about the paste before the one just made.
+ */
+"EarlierPasteUnconfirmed" | "ClipboardCopyFailed" | "ClipboardNotRestored" | "PasteBlockedElevatedNotSaved" | "LastDictationUnavailable" | "LastDictationPending" | "TextDiscarded" | "RecordingNotRemoved" | 
+/**
+ * An imported recording from an earlier version is still a plain file.
+ */
+"RecordingNotEncrypted" | 
+/**
+ * The settings file could not be read, so this run began with defaults.
+ */
+"SettingsNotLoaded" | 
+/**
+ * Only the limit for recordings was lost: text is saved as before.
+ */
+"RecordingLimitLost" | 
+/**
+ * The settings file could not be opened, so nothing can be saved to it.
+ */
+"SettingsNotKept" | 
+/**
+ * The latest changes to the settings could not be written.
+ */
+"SettingsNotSaved" | 
+/**
+ * The dictation went through, but it or its recording is not in History.
+ */
+"HistoryNotSaved"
 export type NoticeLevel = 
 /**
  * Nothing came out, or Ghostwriter can't do its job.
@@ -2842,7 +2981,19 @@ export type NoticeSource = "dictation" | "file" | "model" |
 /**
  * The microphone setup: too quiet, or distorting.
  */
-"microphone"
+"microphone" | 
+/**
+ * Recordings that should be gone and are not.
+ */
+"storage" | 
+/**
+ * Imported recordings an earlier version stored without encryption.
+ */
+"encryption" | 
+/**
+ * A dictation or its recording that could not be stored.
+ */
+"history" | "settings"
 export type NoticesChanged = { 
 /**
  * Every active notice, newest first.
@@ -3084,6 +3235,10 @@ tier: SaverLevel }
  */
 export type RecentWordChange = { kind: ChangeKind; to: string; from: string; 
 /**
+ * Which of the entry's equal rewrites this is: `WordChange::at`.
+ */
+at?: number | null; 
+/**
  * Entry time in unix milliseconds.
  */
 timestamp: number; entry_id: number }
@@ -3273,7 +3428,11 @@ kind?: StreamWorkKind | null }
  * A frame of live text for the overlay while a stream runs. The
  * `committed` prefix only ever grows; the `tentative` tail can still change.
  */
-export type StreamTextEvent = { committed: string; tentative: string }
+export type StreamTextEvent = { 
+/**
+ * The dictation the text belongs to.
+ */
+session: number; committed: string; tentative: string }
 /**
  * What the spinner is for, so the frontend can pick the right label.
  */
@@ -3333,7 +3492,7 @@ export type Theme = "system" | "light" | "dark"
 /**
  * The settings that steer the decisions. Values only, never user text.
  */
-export type TraceSettings = { close_match_mode: string; names_by_context: boolean; proofreading: boolean; proofreading_runs_on: string; ask_when_unsure: boolean; ask_sensitivity: string; filler_removal: boolean; custom_fillers: boolean; restart_removal: string; spoken_punctuation: boolean; learn_from_edits: boolean; selected_language: string }
+export type TraceSettings = { close_match_mode: string; names_by_context: boolean; proofreading: boolean; proofreading_runs_on: string; ask_when_unsure: boolean; ask_sensitivity: string; filler_removal: boolean; custom_fillers: boolean; restart_removal: string; spoken_punctuation: boolean; spoken_symbols: boolean; learn_from_edits: boolean; selected_language: string }
 export type TranscribeAcceleratorSetting = "auto" | "cpu" | "gpu"
 /**
  * Emitted when a dictation finishes (not on cancel); onboarding uses it to measure speed.
@@ -3390,7 +3549,7 @@ export type TranscriptionOutcome =
 /**
  * The text went nowhere.
  */
-"discarded" |
+"discarded" | 
 /**
  * A paste chord went out. Delivery is still unconfirmed.
  */
@@ -3551,7 +3710,13 @@ from: string;
 /**
  * What it was rewritten to, without surrounding punctuation.
  */
-to: string; kind: ChangeKind }
+to: string; kind: ChangeKind; 
+/**
+ * Which whole-word occurrence of `to` in the transcription this is,
+ * counting from 0 and ignoring case. `None` when not known, as for
+ * entries saved without it.
+ */
+at?: number | null }
 /**
  * Usage of one dictionary word.
  */

@@ -411,7 +411,7 @@
       "powerSaving": {
         "heading": "Daya",
         "title": "Hemat daya",
-        "description": "Mengurangi pekerjaan latar belakang agar dikte menggunakan lebih sedikit daya baterai, tanpa memperlambat penempelan. Pada baterai, pratinjau langsung diperbarui lebih jarang dan mikrofon tidak dibiarkan terbuka di antara dikte. Pada daya 20% atau kurang, atau saat {{saver}} aktif, pratinjau langsung berhenti, Pemeriksaan teks tidak dipanaskan lebih awal, dan dikte di bawah 15 kata melewati Pemeriksaan teks. Selalu menghemat daya meskipun tersambung ke listrik.",
+        "description": "Mengurangi pekerjaan latar belakang agar dikte menggunakan lebih sedikit daya baterai. Pada baterai, pratinjau langsung diperbarui lebih jarang dan mikrofon tidak dibiarkan terbuka di antara dikte. Pada daya 20% atau kurang, atau saat {{saver}} aktif, pratinjau langsung diperbarui lebih jarang lagi, pemeriksaan teks tidak dipanaskan lebih awal, dan dikte di bawah 15 kata melewati pemeriksaan teks. Selalu menghemat daya meskipun tersambung ke listrik.",
         "options": {
           "auto": "Otomatis",
           "always": "Selalu",
@@ -615,7 +615,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Tampilan Ghost Bar saat dikte: Tidak Ada menyembunyikannya, Minimal menampilkan bilah ringkas, Waktu Nyata menampilkan transkripsi secara waktu nyata (hanya model yang mendukung streaming, ditandai dengan lencana Streaming di pemilih model). Di Linux, Tidak Ada direkomendasikan.",
+          "description": "Tampilan Ghost Bar saat dikte: Tidak Ada menyembunyikannya, Minimal menampilkan bilah ringkas, Waktu Nyata menampilkan transkripsi secara waktu nyata (memerlukan model yang mendukung streaming, atau model apa pun dengan Pecah rekaman panjang aktif). Di Linux, Tidak Ada direkomendasikan.",
           "options": {
             "none": "Tidak Ada",
             "minimal": "Minimal",
@@ -723,7 +723,7 @@
       },
       "fillerWordRemoval": {
         "title": "Hapus Kata Pengisi",
-        "description": "Menghapus eh, em, dan kata berulang, bahkan saat Pemeriksaan teks mati"
+        "description": "Menghapus eh, em, dan kata berulang, bahkan saat pemeriksaan teks mati"
       },
       "restartRemoval": {
         "title": "Hapus Awalan Ulang",
@@ -809,11 +809,11 @@
     "cleanup": {
       "engineTitle": "Mesin",
       "enable": {
-        "label": "Gunakan Pemeriksaan teks",
+        "label": "Gunakan pemeriksaan teks",
         "description": "Membuang kata pengisi, menerapkan koreksi seperti “Jumat, eh, Senin”, dan memperbaiki tanda baca serta angka"
       },
       "runsOn": {
-        "label": "Backend Pemeriksaan teks",
+        "label": "Backend pemeriksaan teks",
         "description": "Tempat pemeriksaan teks dijalankan: model di komputer ini, server hosting sendiri, atau layanan online",
         "built_in": "Komputer ini",
         "own_server": "Server Hosting Sendiri",
@@ -828,8 +828,8 @@
       },
       "test": {
         "title": "Verifikasi",
-        "label": "Uji Pemeriksaan teks",
-        "description": "Menjalankan Pemeriksaan teks pada teks di bawah dengan pengaturan ini",
+        "label": "Uji pemeriksaan teks",
+        "description": "Menjalankan pemeriksaan teks pada teks di bawah dengan pengaturan ini",
         "run": "Uji",
         "running": "Menguji",
         "passed": "Lulus",
@@ -840,16 +840,16 @@
         "reset": "Atur ulang",
         "sample": "um jadi rapatnya hari jumat eh tunggu senin jam jam tiga",
         "reason": {
-          "noModel": "Belum ada model Pemeriksaan teks yang diunduh",
+          "noModel": "Belum ada model pemeriksaan teks yang diunduh",
           "downloading": "Model masih diunduh, {{percent}}% selesai",
-          "engineFailed": "Mesin Pemeriksaan teks tidak mulai",
+          "engineFailed": "Mesin pemeriksaan teks tidak mulai",
           "noText": "Model tidak mengirim teks",
-          "timedOut": "Waktu Pemeriksaan teks habis",
+          "timedOut": "Waktu pemeriksaan teks habis",
           "requestFailed": "Server mengembalikan galat"
         }
       },
       "models": {
-        "title": "Model Pemeriksaan teks",
+        "title": "Model pemeriksaan teks",
         "note": "Akurasi membandingkan keluaran tiap model dengan suntingan manual yang cermat, dan kecepatan adalah seberapa cepat model menyunting dikte biasa. Skor dari 10. Hijau 8 atau lebih, oranye 4 sampai 7,9, merah di bawah 4.",
         "downloadFailed": "Unduhan dihentikan. Periksa koneksi lalu coba lagi.",
         "partial": "{{size}}, {{percent}}% terunduh",
@@ -860,14 +860,14 @@
         "title": "Layanan",
         "provider": "Layanan",
         "providerDescription": "Layanan online yang memeriksa teks setiap dikte",
-        "sent": "Setiap dikte dikirim ke {{name}} untuk Pemeriksaan teks.",
-        "sentCustom": "Setiap dikte dikirim ke alamat di atas untuk Pemeriksaan teks.",
+        "sent": "Setiap dikte dikirim ke {{name}} untuk pemeriksaan teks.",
+        "sentCustom": "Setiap dikte dikirim ke alamat di atas untuk pemeriksaan teks.",
         "keyPlaceholder": "Kunci API"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Opsional",
-        "sent": "Setiap dikte dikirim ke server ini untuk Pemeriksaan teks.",
+        "sent": "Setiap dikte dikirim ke server ini untuk pemeriksaan teks.",
         "fallback": "Jika server berhenti menjawab, model bawaan yang sudah diunduh mengambil alih sampai server kembali. Ghostwriter memeriksanya setiap menit."
       },
       "address": "Alamat",
@@ -916,7 +916,7 @@
         "type_nothing": "Jangan ketik apa pun"
       },
       "download": {
-        "title": "Unduh model Pemeriksaan teks?",
+        "title": "Unduh model pemeriksaan teks?",
         "body": "Pemeriksaan teks berjalan di komputer ini dan butuh model. {{name}} berukuran {{size}}."
       }
     },
@@ -933,6 +933,7 @@
       "unsave": "Berbintang, sehingga tetap ada sampai dihapus. Klik untuk menghapus bintang.",
       "delete": "Hapus entri",
       "deleteError": "Gagal menghapus entri. Silakan coba lagi.",
+      "starError": "Bintang tidak diubah.",
       "retranscribe": "Transkripsikan ulang",
       "cancelTranscription": "Batalkan transkripsi",
       "transcribing": "Mentranskripsikan…",
@@ -940,15 +941,20 @@
       "transcriptionFailedNoAudio": "Transkripsi gagal, dan tidak ada rekaman yang disimpan.",
       "noAudioDetected": "Tidak ada audio terdeteksi",
       "nothingHeard": "Tidak ada yang dapat dikenali yang terdengar",
+      "textDeleted": "Semua teks dihapus sebelum diketik",
       "mediaFiles": "Audio dan video",
       "fileUnsupported": "Tidak dapat membaca audio dari {{name}}.",
       "fileNotAdded": "{{name}} tidak dapat ditambahkan.",
+      "fileTooLong": "{{name}} lebih panjang dari 8 jam.",
       "transcribeFailed": "Transkripsi gagal. Silakan coba lagi.",
+      "updateRestarting": "Aplikasi Akan Dimulai Ulang untuk Pembaruan",
       "waiting": "Menunggu untuk ditranskripsi",
       "transcribingPercent": "Mentranskripsi, {{percent}}%",
       "readingFile": "Membaca file…",
       "showMore": "Tampilkan lebih banyak",
       "showLess": "Tampilkan lebih sedikit",
+      "showOriginal": "Tampilkan Asli",
+      "showFinal": "Tampilkan Teks Akhir",
       "dropTitle": "Lepaskan untuk mentranskripsi",
       "dropDescription": "Akan muncul di Transkripsi File.",
       "play": "Putar",
@@ -963,16 +969,16 @@
         "selectionChanged": "Item yang akan dihapus berubah. Periksa riwayat sebelum mengonfirmasi.",
         "entriesTitle_one": "Hapus {{count}} Dikte?",
         "entriesTitle_other": "Hapus {{count}} Dikte?",
-        "entriesBody": "Teks dan audio dihapus permanen. Dikte berbintang dan file yang ditranskripsi tetap disimpan.",
+        "entriesBody": "Teks dan audio dihapus permanen. Dikte berbintang dan transkripsi file tetap disimpan.",
         "entriesConfirm_one": "Hapus {{count}} Dikte",
         "entriesConfirm_other": "Hapus {{count}} Dikte",
         "recordingsTitle_one": "Hapus {{count}} Rekaman?",
         "recordingsTitle_other": "Hapus {{count}} Rekaman?",
-        "recordingsBody": "Audio dihapus permanen. Transkripsi tetap ada di Riwayat, dan rekaman berbintang tetap disimpan.",
+        "recordingsBody": "Audio dihapus permanen. Transkripsi tetap ada, dan rekaman berbintang tetap disimpan.",
         "recordingsConfirm_one": "Hapus {{count}} Rekaman",
         "recordingsConfirm_other": "Hapus {{count}} Rekaman",
-        "recordingsToo_one": "Audio dari {{count}} dikte lainnya juga dihapus. Teksnya tetap ada.",
-        "recordingsToo_other": "Audio dari {{count}} dikte lainnya juga dihapus. Teksnya tetap ada.",
+        "recordingsToo_one": "{{count}} rekaman lainnya juga dihapus. Teksnya tetap ada.",
+        "recordingsToo_other": "{{count}} rekaman lainnya juga dihapus. Teksnya tetap ada.",
         "failed": "Pengaturan Tidak Diubah"
       },
       "deleteConfirm": {
@@ -998,6 +1004,8 @@
       "footnote": "Transkripsi tetap ada sampai dihapus.",
       "copyKept": "Salinan audio terenkripsi disimpan, sehingga file dapat ditranskripsi lagi.",
       "copyNotKept": "Simpan rekaman mati, sehingga tidak ada salinan audio yang disimpan. Untuk mentranskripsi file lagi, pilih file aslinya.",
+      "star": "Beri bintang untuk menyimpan audio saat Simpan rekaman mati",
+      "noAudioCopy": "Tidak ada salinan audio untuk disimpan",
       "deleteTitle": "Hapus Transkripsi Ini?",
       "deleteBody": "Transkripsi “{{name}}” dan salinan audio apa pun di Ghostwriter dihapus permanen. File asli tidak diubah.",
       "loadFailed": "File tidak dapat dimuat.",
@@ -1237,8 +1245,10 @@
         "checking": "Memeriksa…",
         "noUpdates": "Tidak ada pembaruan",
         "auto": "Pembaruan diperiksa secara otomatis",
+        "off": "Pemeriksaan pembaruan nonaktif",
         "manual": "Pemeriksaan otomatis nonaktif",
         "install": "Perbarui dan Mulai Ulang",
+        "restart": "Mulai Ulang",
         "lastChecked": "Terakhir diperiksa {{when}}"
       }
     },
@@ -1375,6 +1385,7 @@
       "clashHint": "Ghostwriter mempelajari kata untuk frasa yang sudah ditangkap entri lain. Pilih yang akan dipertahankan.",
       "clashChoice": "{{current}} atau {{word}}?",
       "keepWord": "Pertahankan {{word}}",
+      "keepWords": "Pertahankan",
       "useWord": "Gunakan {{word}}",
       "recent": "Koreksi Terbaru",
       "thisWeek": "Minggu Ini",
@@ -1390,6 +1401,8 @@
       "undo": "Urungkan",
       "undoTitle": "Memulihkan kata asli dan menghentikan penggantian ini",
       "recentNote": "Urungkan memulihkan kata asli dan menghentikan penggantian tersebut agar tidak terjadi lagi.",
+      "undoError": "Penggantian dihentikan. Kata-katanya tetap ada di Riwayat apa adanya.",
+      "undoFailed": "Penggantian tidak dapat diurungkan.",
       "numbers": {
         "title": "Angka",
         "enabled": "Tulis angka sebagai digit",
@@ -1491,6 +1504,8 @@
         "sayHint": "Ucapkan “comma”, “period”, “question mark” atau “new line”, atau taruh “quote” dan “unquote” di sekitar kata, lalu tanda itu diketik. Setelah kata seperti “a” atau “the” tetap menjadi kata, jadi “add a comma” dibiarkan.",
         "quote": "Kutip Ucapan Orang",
         "quoteHint": "Memberi tanda kutip pada ucapan yang dikutip, seperti: and say, “Hey, can I have some money?”",
+        "saySymbols": "Ucapkan simbol",
+        "saySymbolsHint": "Ucapkan “slash”, “dash”, “underscore”, “at sign”, atau “hashtag” dan simbolnya diketik: “function slash API” menjadi “function/API”. Jika namanya adalah kata biasa, seperti pada “slash the budget”, tetap menjadi kata.",
         "remove": "Hapus",
         "lineBreak": "Baris baru",
         "spacingBefore": "Menempel pada kata sebelumnya",
@@ -1505,6 +1520,7 @@
         "spacingLabel": "Jarak",
         "edit": "Sunting…",
         "editTitle": "Sunting tanda baca yang diucapkan",
+        "editSymbolTitle": "Edit Simbol Lisan",
         "save": "Simpan",
         "restore": "Pulihkan {{said}}",
         "note": "Tanda bawaan berbahasa Inggris. Tanda buatan Anda berfungsi di bahasa apa pun."
@@ -1553,6 +1569,7 @@
       "setPriority": "Atur Prioritas",
       "conflictReplaced": "Bertentangan dengan “{{other}}”, yang sudah mengganti ini",
       "conflictIsWord": "Bertentangan dengan “{{other}}”, yang sudah menjadi kata di Kamus",
+      "conflictExists": "“{{other}}” sudah memiliki entri",
       "conflictSame": "Bertentangan dengan “{{other}}”, kata yang sama selain spasi atau tanda hubung",
       "conflictLoop": "“{{a}}” terdengar sebagai “{{x}}”, dan “{{b}}” terdengar sebagai “{{y}}”",
       "mergeInto": "Gabungkan ke “{{name}}”",
@@ -1605,8 +1622,10 @@
     "downloading": "Mengunduh… {{progress}}%",
     "installing": "Menginstal…",
     "updateFailed": "Pembaruan gagal",
+    "restartFailed": "Gagal memulai ulang",
     "preparing": "Menyiapkan…",
     "checkForUpdates": "Periksa pembaruan",
+    "waitingToInstall": "Dipasang saat transkripsi selesai",
     "portableUpdateTitle": "Pembaruan manual diperlukan",
     "portableUpdateMessage": "Instalasi portabel tidak dapat diperbarui secara otomatis. Unduh penginstal untuk sistem ini di bawah, jalankan, lalu instal ke folder yang sama. Folder Data/ (pengaturan, model, rekaman) tetap dipertahankan.",
     "portableUpdateButton": "Unduh penginstal",
@@ -1642,7 +1661,7 @@
   },
   "errors": {
     "loadDirectory": "Kesalahan saat memuat direktori: {{error}}",
-    "settingNotSaved": "Pengaturan tidak disimpan.",
+    "settingNotSaved": "Pengaturan Tidak Disimpan",
     "micPermissionDeniedTitle": "Akses Mikrofon Ditolak",
     "micPermissionDenied": {
       "generic": "Akses mikrofon ditolak oleh sistem operasi. Berikan izin mikrofon di pengaturan sistem.",
@@ -1654,6 +1673,8 @@
     "noInputDevice": "Tidak ada perangkat masukan audio yang terdeteksi. Hubungkan mikrofon atau headset lalu coba lagi.",
     "microphoneSilentTitle": "Mikrofon Senyap",
     "microphoneSilent": "Mikrofon hanya mengirim keheningan. Periksa apakah tidak dibisukan, atau pilih mikrofon lain di Pengaturan.",
+    "recordingCutShortTitle": "Perekaman Terputus",
+    "recordingCutShort": "Sebagian suara tidak terekam, jadi mungkin ada kata yang hilang dari teks. Tombol kirim tidak ditekan.",
     "recordingFailedTitle": "Gagal Memulai Perekaman",
     "modelLoadFailed": "Ghostwriter tidak dapat memuat model ini. Coba lagi atau pilih model lain.",
     "modelLoadFailedTitle": "Gagal Memuat Model",
@@ -1665,31 +1686,50 @@
     "pasteBlockedElevatedTitle": "Gagal Tempel ke Aplikasi Admin",
     "pasteBlockedElevated": "Aplikasi aktif berjalan sebagai administrator, sehingga Ghostwriter tidak dapat menempel ke dalamnya. Dikte dapat disalin dari Riwayat.",
     "pasteBlockedElevatedNotSaved": "Aplikasi aktif berjalan sebagai administrator, sehingga tidak menerima teks yang ditempelkan.",
+    "earlierPasteUnconfirmedTitle": "Tempelan Sebelumnya Belum Pasti",
+    "earlierPasteUnconfirmed": "Sebuah aplikasi tidak mengonfirmasi penempelan sebelum yang terakhir, jadi tombol kirim tidak ditekan untuknya. Teks itu perlu diperiksa sebelum ditempel lagi.",
+    "settingsNotLoadedTitle": "Pengaturan Tidak Dimuat",
+    "settingsNotLoaded": "Pengaturan tidak dapat dibaca seluruhnya, jadi nilai bawaan digunakan untuk yang hilang. Riwayat menyimpan isi yang ada dan tidak menyimpan hal baru sampai batas dipilih di sana.",
+    "recordingLimitLost": "Batas untuk rekaman tidak dapat dibaca. Rekaman yang ada tetap disimpan, dan rekaman baru tidak disimpan sampai batas dipilih di Riwayat.",
+    "settingsNotKept": "Berkas pengaturan tidak dapat dibuka, jadi nilai bawaan digunakan. Perubahan hanya bertahan sampai aplikasi ditutup, dan Riwayat tidak menyimpan hal baru.",
+    "settingsNotSavedTitle": "Pengaturan tidak disimpan",
+    "settingsNotSaved": "Perubahan pengaturan terbaru tidak dapat ditulis ke disk. Perubahan akan hilang jika Ghostwriter ditutup sebelum penyimpanan berhasil.",
+    "historyNotSavedTitle": "Tidak disimpan ke Riwayat",
+    "historyNotSaved": "Dikte terbaru atau rekamannya tidak dapat disimpan ke Riwayat. Periksa ruang kosong di disk.",
     "pasteUnconfirmedTitle": "Penempelan belum pasti",
-    "pasteUnconfirmed": "Periksa kolom teks sebelum menempelkan lagi. Tombol kirim tidak ditekan.",
+    "pasteUnconfirmed": "Periksa kolom teks sebelum menempelkan lagi. Sebuah aplikasi tidak mengonfirmasi penempelan, jadi tombol kirim tidak ditekan untuk teks itu.",
     "textNotSentTitle": "Teks Belum Terkirim",
     "textNotSent": "Teks sudah dimasukkan, tetapi tombol kirim tidak ditekan.",
+    "earlierTextNotSentTitle": "Teks Sebelumnya Belum Terkirim",
+    "earlierTextNotSent": "Tombol kirim tidak ditekan untuk penempelan sebelum yang terakhir.",
     "clipboardCopyFailedTitle": "Gagal Menyalin Teks",
     "clipboardCopyFailed": "Teks tidak dapat disalin ke papan klip. Teks yang sudah dimasukkan tidak perlu ditempelkan lagi.",
+    "clipboardNotRestoredTitle": "Papan Klip Tidak Dipulihkan",
+    "clipboardNotRestored": "Isi yang disalin sebelum dikte tidak dapat dikembalikan.",
     "lastDictationUnavailableTitle": "Dikte Terakhir Tidak Tersedia",
     "lastDictationUnavailable": "Tidak ada yang ditempelkan atau disalin. Dikte terbaru tidak memiliki teks tersimpan, atau Simpan dikte mati.",
     "lastDictationPendingTitle": "Dikte Masih Disimpan",
     "lastDictationPending": "Tidak ada yang ditempelkan atau disalin. Dikte terbaru belum selesai disimpan.",
     "textDiscardedTitle": "Teks Tidak Disimpan",
+    "recordingNotRemovedTitle": "Rekaman Tidak Dihapus",
+    "recordingNotEncryptedTitle": "Rekaman Tidak Dienkripsi",
+    "recordingNotEncrypted": "Rekaman yang diimpor dari versi sebelumnya tidak dapat dienkripsi dan masih berupa file biasa. Ghostwriter mencoba lagi saat dimulai berikutnya.",
     "textDiscarded": "Teks tidak dimasukkan, disalin, maupun disimpan ke Riwayat.",
-    "postProcessFailedTitle": "Ditempel tanpa Pemeriksaan teks",
-    "postProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi transkrip ditempel apa adanya.",
-    "filePostProcessFailedTitle": "Ditranskripsi tanpa Pemeriksaan teks",
+    "postProcessFailedTitle": "Dikte tanpa pemeriksaan teks",
+    "postProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi dikte dibiarkan apa adanya.",
+    "filePostProcessFailedTitle": "Ditranskripsi tanpa pemeriksaan teks",
     "filePostProcessFailed": "Pemeriksaan teks tidak selesai tepat waktu atau gagal, jadi transkrip disimpan apa adanya.",
-    "cleanupFailedNothingTypedTitle": "Pemeriksaan teks gagal, tidak mengetik",
-    "cleanupEngineFailedTitle": "Mesin Pemeriksaan teks gagal",
-    "cleanupSkippedDownloadingTitle": "Pemeriksaan teks dilewati, model diunduh",
+    "cleanupFailedNothingTypedTitle": "Pemeriksaan gagal, tidak mengetik",
+    "cleanupEngineFailedTitle": "Mesin pemeriksaan teks gagal",
+    "cleanupSkippedDownloadingTitle": "Tanpa pemeriksaan, model diunduh",
     "micTooQuietTitle": "Mikrofon Terlalu Pelan",
     "micClippingTitle": "Mikrofon Menyebabkan Distorsi",
+    "microphoneNotSwitchedTitle": "Mikrofon Tidak Diganti",
+    "microphoneNotSwitched": "Mikrofon yang dipilih tidak dapat dibuka, jadi mikrofon sebelumnya digunakan lagi.",
     "fileTranscriptionFailedTitle": "Transkripsi File Gagal",
     "fileAudioNotKept": "Tidak ada salinan audio file ini yang disimpan. Pilih file aslinya lagi.",
     "transcriptionFailedTitle": "Transkripsi Gagal",
-    "cleanupSkippedPercent": "Pemeriksaan teks dilewati: {{percent}}% terunduh"
+    "cleanupSkippedPercent": "Tanpa pemeriksaan: {{percent}}% terunduh"
   },
   "notices": {
     "errorOne": "{{n}} kesalahan",
@@ -1779,7 +1819,7 @@
   "hfLink": {
     "title": {
       "speech": "Tambah model ucapan dari Hugging Face",
-      "cleanup": "Tambah model Pemeriksaan teks dari Hugging Face"
+      "cleanup": "Tambah model pemeriksaan teks dari Hugging Face"
     },
     "description": "Tempel tautan model di Hugging Face. Ghostwriter memeriksanya sebelum mengunduh apa pun.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1833,6 +1873,7 @@
       "unsupported": "Ghostwriter tidak bisa menjalankan file ini.",
       "too_big_for_memory": "Model ini terlalu besar untuk memori komputer ini.",
       "not_enough_disk": "Ruang disk kosong tidak cukup.",
+      "other_version_added": "Versi lain dari file ini sudah ditambahkan. Hapus versi itu dulu, lalu tambahkan yang ini.",
       "save_failed": "Model tidak bisa disimpan. Coba lagi."
     },
     "noScores": "Tanpa skor: ditambahkan lewat tautan"

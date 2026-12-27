@@ -3,12 +3,18 @@
 use log::debug;
 use transcribe_cpp::Transcript;
 
-use super::postprocess::{post_process_traced, PostProcessed};
+use super::postprocess::{
+    post_process_traced, post_process_transcription_text, PostProcessed, PreviewScript,
+};
 use super::setup::RunSetup;
 use crate::audio_toolkit::chunking;
-use crate::audio_toolkit::{word_confidences, WordChange, WordConfidence};
+use crate::audio_toolkit::text::align_confidence_rows;
+use crate::audio_toolkit::{
+    detect_output_language, word_confidences, OutputLanguageEvidence, WordChange, WordConfidence,
+};
 use crate::engine_supervisor::EngineError;
 use crate::language_detection::LanguageDecision;
+use crate::overlay_edit::{cut, gap_after, marks_after, number_went_on, EditSplit};
 use crate::settings::AppSettings;
 
 /// A finished transcription.
@@ -19,6 +25,8 @@ pub struct Transcription {
     pub language: Option<LanguageDecision>,
     /// Every word the dictionary rewrote in `text`.
     pub word_changes: Vec<WordChange>,
+    /// A dictation's words before the text rules.
+    pub heard: Option<Box<HeardText>>,
 }
 
 impl Transcription {
@@ -28,6 +36,7 @@ impl Transcription {
             text: String::new(),
             language: None,
             word_changes: Vec::new(),
+            heard: None,
         }
     }
 }
@@ -59,6 +68,113 @@ impl RunOutcome {
             model_detected_language,
             confidences,
             timings,
+        }
+    }
+}
+
+/// What the model heard, with everything the text rules need, so a part of it
+/// can go through them by itself.
+pub struct HeardText {
+    text: String,
+    settings: AppSettings,
+    custom_words_prompted: bool,
+    confidences: Vec<WordConfidence>,
+    output_language: OutputLanguageEvidence,
+    languages: Vec<String>,
+}
+
+impl HeardText {
+    pub(super) fn new(outcome: &RunOutcome, settings: &AppSettings) -> Self {
+        let known = outcome
+            .setup
+            .output_language(settings, outcome.model_detected_language.clone());
+        Self::of(
+            &outcome.text,
+            settings,
+            outcome.setup.custom_words_prompted(),
+            &outcome.confidences,
+            &known,
+            &outcome.setup.languages,
+        )
+    }
+
+    pub(super) fn of(
+        text: &str,
+        settings: &AppSettings,
+        custom_words_prompted: bool,
+        confidences: &[WordConfidence],
+        known: &OutputLanguageEvidence,
+        languages: &[String],
+    ) -> Self {
+        // Decided once, from all of it: a few words say too little.
+        let output_language = match known {
+            OutputLanguageEvidence::Unknown if settings.selected_language == "auto" => {
+                detect_output_language(text, languages)
+                    .map_or(OutputLanguageEvidence::Unknown, |language| {
+                        OutputLanguageEvidence::TextDetected(language)
+                    })
+            }
+            known => known.clone(),
+        };
+        // The preview is in the script the user writes in.
+        let script = PreviewScript::new(settings.chinese_script, &output_language);
+        HeardText {
+            text: script.convert(text, "").0,
+            settings: settings.clone(),
+            custom_words_prompted,
+            confidences: confidences.to_vec(),
+            output_language,
+            languages: languages.to_vec(),
+        }
+    }
+
+    fn written(
+        &self,
+        text: &str,
+        confidences: &[WordConfidence],
+        settings: &AppSettings,
+    ) -> String {
+        post_process_transcription_text(
+            text.to_string(),
+            settings,
+            self.custom_words_prompted,
+            confidences,
+            &self.output_language,
+            &self.languages,
+        )
+        .text
+    }
+
+    /// The model's confidences for the words after the first `words`.
+    fn confidences_after(&self, words: usize) -> &[WordConfidence] {
+        let all: Vec<&str> = self.text.split_whitespace().collect();
+        let rows = align_confidence_rows(&all, &self.confidences);
+        let first = rows.iter().skip(words).find_map(|row| *row);
+        &self.confidences[first.unwrap_or(self.confidences.len())..]
+    }
+
+    /// Cut where `base`, a preview of it, ended.
+    pub fn split_after(&self, base: &str) -> EditSplit {
+        // As `preview_text` has it.
+        let mut previewed = self.settings.clone();
+        previewed.number_format.enabled = false;
+        let shown = |text: &str| self.written(text, &self.confidences, &previewed);
+        let finished = |text: &str| self.written(text, &self.confidences, &self.settings);
+        // Every number in digits, whether or not the text is to have it so.
+        let mut digits = self.settings.clone();
+        digits.number_format.enabled = true;
+        digits.number_format.spell_out_up_to = 0;
+        let counted = |text: &str| self.written(text, &self.confidences, &digits);
+        let (before, after) = self.text.split_at(cut(base, &self.text, shown, counted));
+        let rest = self.confidences_after(before.split_whitespace().count());
+        let written = finished(before);
+        EditSplit {
+            whole: self.written(&self.text, &self.confidences, &self.settings),
+            seen: marks_after(&finished(base)),
+            number: number_went_on(base, before, &written, counted),
+            before: written,
+            after: self.written(after, rest, &self.settings),
+            gap: gap_after(before),
         }
     }
 }

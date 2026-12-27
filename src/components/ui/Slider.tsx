@@ -47,7 +47,7 @@ export const Slider: React.FC<SliderProps> = ({
   icons,
   settingKeys,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const fraction = Math.min(1, Math.max(0, (value - min) / (max - min)));
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onChange(parseFloat(e.target.value));
@@ -98,7 +98,8 @@ export const Slider: React.FC<SliderProps> = ({
             className="h-1 min-w-0 flex-1 cursor-pointer appearance-none rounded-sm focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50"
             style={{
               // The fill ends under the thumb's centre, which travels 7px in from each end.
-              background: `linear-gradient(to right, var(--color-background-ui) calc(7px + (100% - 14px) * ${fraction}), var(--color-line-strong) 0)`,
+              // In right-to-left languages the thumb starts at the right.
+              background: `linear-gradient(to ${i18n.dir() === "rtl" ? "left" : "right"}, var(--color-background-ui) calc(7px + (100% - 14px) * ${fraction}), var(--color-line-strong) 0)`,
             }}
           />
           {icons?.[1]}
@@ -109,7 +110,7 @@ export const Slider: React.FC<SliderProps> = ({
             className="flex-none whitespace-nowrap text-end text-xs tabular-nums text-text2"
             style={{ width: valueWidth }}
           >
-            {formatValue(value)}
+            <bdi>{formatValue(value)}</bdi>
           </span>
         )}
       </div>

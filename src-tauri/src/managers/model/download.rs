@@ -172,7 +172,12 @@ impl Job<'_> {
 
     async fn confirm(&self) -> Result<HttpDownloadOutcome> {
         verify_announced(self.model_id, self.partial, self.sha256, self.emit).await?;
-        Ok(HttpDownloadOutcome::Completed)
+        // Stopped during the check: the whole file stays for the next try.
+        Ok(if self.cancel.is_cancelled() {
+            HttpDownloadOutcome::Cancelled
+        } else {
+            HttpDownloadOutcome::Completed
+        })
     }
 
     /// Issue the GET; `None` means the caller cancelled while it was pending.

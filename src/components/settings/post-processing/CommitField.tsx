@@ -40,7 +40,8 @@ export const CommitField: React.FC<Props> = ({
   return (
     <span className={`relative inline-flex ${className}`}>
       <Input
-        className={`w-full ${secret ? "pe-8" : ""}`}
+        className="w-full"
+        besideButton={secret}
         type={secret && !shown ? MASKED : "text"}
         value={draft}
         placeholder={placeholder}

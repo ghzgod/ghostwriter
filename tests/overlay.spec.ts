@@ -3,6 +3,7 @@ import {
   collectErrors,
   emitTauriEvent,
   installTauriMock,
+  tauriCalls,
   waitForListener,
   type TauriMockOptions,
 } from "./tauriMock";
@@ -28,6 +29,29 @@ async function openOverlay(page: Page, options: TauriMockOptions = {}) {
 }
 
 const card = (page: Page) => page.locator(".scard");
+
+type Internals = {
+  __TAURI_INTERNALS__: {
+    invoke: (cmd: string, args?: unknown) => Promise<unknown>;
+  };
+  __release?: () => void;
+  __inkAtReport?: number[];
+};
+
+/** Holds every settings read until `release`, as a slow backend does. */
+const holdSettings = (page: Page) =>
+  page.evaluate(() => {
+    const w = window as unknown as Internals;
+    const invoke = w.__TAURI_INTERNALS__.invoke;
+    const released = new Promise<void>((done) => (w.__release = done));
+    w.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+      if (cmd === "get_app_settings") await released;
+      return invoke(cmd, args);
+    };
+  });
+
+const release = (page: Page) =>
+  page.evaluate(() => (window as unknown as Internals).__release!());
 
 test.describe("recording overlay state machine", () => {
   test("renders nothing until it is shown", async ({ page }) => {
@@ -115,6 +139,365 @@ test.describe("recording overlay state machine", () => {
     );
     await expect(card(page)).toHaveClass(/level-error/);
     await expect(page.locator(".wf")).toHaveCount(0);
+  });
+
+  test("a notice that opens the bar shows its whole title", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await emitTauriEvent(page, "overlay-notice", {
+      code: "PostProcessFailed",
+      level: "warning",
+      source: "Dictation",
+      detail: null,
+    });
+    await emitTauriEvent(page, "show-overlay", "notice");
+    const label = page.locator(".nlabel:not(.nprobe)");
+    await expect(label).toBeVisible();
+    await page.waitForTimeout(700);
+    expect(
+      await label.evaluate((el) => el.scrollWidth - el.clientWidth),
+    ).toBeLessThanOrEqual(0);
+  });
+
+  test("the page asks for what it missed only once it listens", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await expect
+      .poll(async () =>
+        (await tauriCalls(page)).some((c) => c.cmd === "overlay_ready"),
+      )
+      .toBe(true);
+    const order = (await tauriCalls(page)).map((c) => c.cmd);
+    expect(order.lastIndexOf("plugin:event|listen")).toBeLessThan(
+      order.indexOf("overlay_ready"),
+    );
+  });
+
+  test("live words are reported once per dictation, and only when the panel shows them", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    const reported = async () =>
+      (await tauriCalls(page))
+        .filter((c) => c.cmd === "live_words_shown")
+        .map((c) => (c.args as { session: number }).session);
+    const words = (session: number, committed: string) =>
+      emitTauriEvent(page, "stream-text-event", {
+        session,
+        committed,
+        tentative: "",
+      });
+
+    // Text for a panel that never opened was not seen.
+    await words(3, "good morning everyone");
+    await expect.poll(async () => (await tauriCalls(page)).length).toBeTruthy();
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await expect(card(page)).toBeVisible();
+    expect(await reported()).toEqual([]);
+
+    await words(4, "good morning everyone");
+    await expect.poll(reported).toEqual([4]);
+    await words(4, "good morning everyone and welcome");
+    await expect(page.locator(".paced")).toContainText("welcome");
+    expect(await reported()).toEqual([4]);
+
+    // Words that arrive once the panel has folded away are not seen either.
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await emitTauriEvent(page, "stream-phase-event", {
+      phase: "working",
+      kind: "transcribing",
+    });
+    await expect(card(page)).toHaveClass(/working/);
+    await words(5, "the last words");
+    await page.waitForTimeout(400);
+    expect(await reported()).toEqual([4]);
+  });
+
+  test("words and working that arrive while the bar is still loading stay", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await holdSettings(page);
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await emitTauriEvent(page, "stream-text-event", {
+      session: 1,
+      committed: "said before the bar was ready",
+      tentative: "",
+    });
+    await emitTauriEvent(page, "stream-phase-event", {
+      phase: "working",
+      kind: "transcribing",
+    });
+    await release(page);
+    await expect(page.locator(".paced")).toHaveText(
+      "said before the bar was ready",
+    );
+    await expect(card(page)).toHaveClass(/working/);
+  });
+
+  test("words show before recording stops while settings are slow to read", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await holdSettings(page);
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await emitTauriEvent(page, "stream-text-event", {
+      session: 1,
+      committed: "said before the bar was ready",
+      tentative: "",
+    });
+    await expect(card(page)).toHaveClass(/\bopen\b/);
+    const last = page.locator(".paced .ch").last();
+    await expect(last).toBeVisible();
+    await expect(last).toHaveCSS("opacity", "1");
+  });
+
+  test("a hide during loading is not undone by the show before it", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await holdSettings(page);
+    await emitTauriEvent(page, "show-overlay", "recording");
+    await emitTauriEvent(page, "hide-overlay");
+    await release(page);
+    await page.waitForTimeout(400);
+    await expect(card(page)).toHaveCount(0);
+  });
+
+  test("words count as shown only once a whole word is on screen", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await page.evaluate(() => {
+      const w = window as unknown as Internals;
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = (cmd, args) => {
+        if (cmd === "live_words_shown") {
+          // The faintest letter of the first word at the time of the report.
+          const word = document.querySelector(".paced")!.firstElementChild!;
+          w.__inkAtReport = [word, ...word.querySelectorAll("*")].map((el) =>
+            Number(getComputedStyle(el).opacity),
+          );
+        }
+        return invoke(cmd, args);
+      };
+    });
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await expect(card(page)).toBeVisible();
+    await emitTauriEvent(page, "stream-text-event", {
+      session: 1,
+      committed: "extraordinarily",
+      tentative: "",
+    });
+    const ink = () =>
+      page.evaluate(() => (window as unknown as Internals).__inkAtReport);
+    await expect.poll(ink).toBeDefined();
+    expect(Math.min(...(await ink())!)).toBe(1);
+  });
+
+  test("a first word taken back while it fades in is not reported", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await expect(card(page)).toBeVisible();
+    // Sends the next preview the moment the last letters start to ease in.
+    const nextPreviewDuringFade = (session: number, committed: string) =>
+      page.evaluate(
+        ([session, committed]) => {
+          const w = window as unknown as {
+            __emitTauriEvent: (e: string, p: unknown) => void;
+            __sentInFade?: number;
+          };
+          const paced = document.querySelector(".paced")!;
+          const observer = new MutationObserver(() => {
+            const fading = [...paced.querySelectorAll<HTMLElement>(".ch")].some(
+              (ch) => ch.style.transition,
+            );
+            if (!fading) return;
+            observer.disconnect();
+            w.__sentInFade = session;
+            w.__emitTauriEvent("stream-text-event", {
+              session,
+              committed,
+              tentative: "",
+            });
+          });
+          observer.observe(paced, { attributes: true, subtree: true });
+        },
+        [session, committed] as const,
+      );
+    const first = (session: number) =>
+      emitTauriEvent(page, "stream-text-event", {
+        session,
+        committed: "extraordinarily",
+        tentative: "",
+      });
+    const reported = async () =>
+      (await tauriCalls(page))
+        .filter((c) => c.cmd === "live_words_shown")
+        .map((c) => (c.args as { session: number }).session);
+
+    const sentInFade = () =>
+      page.evaluate(
+        () => (window as unknown as { __sentInFade?: number }).__sentInFade,
+      );
+
+    await nextPreviewDuringFade(1, "");
+    await first(1);
+    await expect.poll(sentInFade).toBe(1);
+    await expect(page.locator(".paced .w")).toHaveCount(0);
+    await page.waitForTimeout(600);
+    expect(await reported()).toEqual([]);
+
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await expect(page.locator(".paced .w")).toHaveCount(0);
+    await nextPreviewDuringFade(2, "extraordinarily good");
+    await first(2);
+    await expect.poll(reported).toEqual([2]);
+  });
+
+  test("a word put in first place is reported once it has faded in", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await page.evaluate(() => {
+      const w = window as unknown as Internals;
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = (cmd, args) => {
+        if (cmd === "live_words_shown") {
+          const word = document.querySelector(".paced")!.firstElementChild!;
+          w.__inkAtReport = [word, ...word.querySelectorAll("*")].map((el) =>
+            Number(getComputedStyle(el).opacity),
+          );
+        }
+        return invoke(cmd, args);
+      };
+    });
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await expect(card(page)).toBeVisible();
+    // Puts a word ahead of the first as its last letters start to ease in.
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __emitTauriEvent: (e: string, p: unknown) => void;
+      };
+      const paced = document.querySelector(".paced")!;
+      const observer = new MutationObserver(() => {
+        const fading = [...paced.querySelectorAll<HTMLElement>(".ch")].some(
+          (ch) => ch.style.transition,
+        );
+        if (!fading) return;
+        observer.disconnect();
+        w.__emitTauriEvent("stream-text-event", {
+          session: 1,
+          committed: "good morning all",
+          tentative: "",
+        });
+      });
+      observer.observe(paced, { attributes: true, subtree: true });
+    });
+    await emitTauriEvent(page, "stream-text-event", {
+      session: 1,
+      committed: "morning all",
+      tentative: "",
+    });
+    const ink = () =>
+      page.evaluate(() => (window as unknown as Internals).__inkAtReport);
+    await expect.poll(ink).toBeDefined();
+    await expect(page.locator(".paced .w").first()).toHaveText("good ");
+    expect(Math.min(...(await ink())!)).toBe(1);
+  });
+
+  test("words written without spaces show while they keep changing", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    const paced = page.locator(".paced");
+    let text = "";
+    // Every preview comes before a quiet second has passed.
+    for (const letter of "今日はとても良い天気") {
+      text += letter;
+      await emitTauriEvent(page, "stream-text-event", {
+        session: 1,
+        committed: "",
+        tentative: text,
+      });
+      await page.waitForTimeout(200);
+    }
+    expect((await paced.textContent())?.trim()).not.toBe("");
+  });
+
+  test("a later word's revision does not cut the first word's fade short", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await page.evaluate(() => {
+      const w = window as unknown as Internals;
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = (cmd, args) => {
+        if (cmd === "live_words_shown") {
+          const word = document.querySelector(".paced")!.firstElementChild!;
+          w.__inkAtReport = [word, ...word.querySelectorAll("*")].map((el) =>
+            Number(getComputedStyle(el).opacity),
+          );
+        }
+        return invoke(cmd, args);
+      };
+    });
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    await expect(card(page)).toBeVisible();
+    // Lengthens the second word as the first word's letters start to ease in.
+    await page.evaluate(() => {
+      const w = window as unknown as {
+        __emitTauriEvent: (e: string, p: unknown) => void;
+      };
+      const paced = document.querySelector(".paced")!;
+      const observer = new MutationObserver(() => {
+        const fading = [...paced.querySelectorAll<HTMLElement>(".ch")].some(
+          (ch) => ch.style.transition,
+        );
+        if (!fading) return;
+        observer.disconnect();
+        w.__emitTauriEvent("stream-text-event", {
+          session: 1,
+          committed: "morning everyone",
+          tentative: "",
+        });
+      });
+      observer.observe(paced, { attributes: true, subtree: true });
+    });
+    await emitTauriEvent(page, "stream-text-event", {
+      session: 1,
+      committed: "morning a",
+      tentative: "",
+    });
+    const ink = () =>
+      page.evaluate(() => (window as unknown as Internals).__inkAtReport);
+    await expect.poll(ink).toBeDefined();
+    await expect(page.locator(".paced")).toContainText("everyone");
+    expect(Math.min(...(await ink())!)).toBe(1);
+  });
+
+  test("an unsupported system language reads in English", async ({ page }) => {
+    await openOverlay(page, { settings: { app_language: "de" } });
+    await emitTauriEvent(page, "show-overlay", "recording");
+    const cancel = page.getByRole("button", { name: "Abbrechen" });
+    await expect(cancel).toBeVisible();
+    // Restoring the defaults leaves no saved language, on a Finnish system.
+    await page.evaluate(() => {
+      const w = window as unknown as Internals;
+      const invoke = w.__TAURI_INTERNALS__.invoke;
+      w.__TAURI_INTERNALS__.invoke = async (cmd, args) => {
+        if (cmd === "plugin:os|locale") return "fi-FI";
+        if (cmd === "get_app_settings") return {};
+        return invoke(cmd, args);
+      };
+    });
+    await emitTauriEvent(page, "show-overlay", "recording");
+    await expect(page.getByRole("button", { name: /cancel/i })).toBeVisible();
   });
 
   test("clicking a notice asks the backend to dismiss it", async ({ page }) => {
@@ -301,6 +684,74 @@ test.describe("recording overlay state machine", () => {
       .toEqual({ lines: true, overflow: false });
   });
 
+  for (const [name, text] of [
+    [
+      "many words",
+      "the lantern harbor meeting moved to friday please bring the blue folder and the signed forms with you and also the second copy of the budget sheet if you still have it in the cabinet",
+    ],
+    ["one long address", `and https://example.com/${"quillon-".repeat(25)}`],
+  ]) {
+    test(`${name} in one update end with the last line whole`, async ({
+      page,
+    }) => {
+      await openOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: text,
+        tentative: "",
+      });
+      const hidden = () =>
+        page.locator(".stext-cap").evaluate((el) => ({
+          below: Math.round(el.scrollHeight - el.clientHeight - el.scrollTop),
+          beside: el.scrollWidth - el.clientWidth,
+          scrolls: el.scrollHeight > el.clientHeight,
+        }));
+      await expect(page.locator(".paced")).toContainText(text.slice(-12));
+      await expect
+        .poll(hidden, { timeout: 6000 })
+        .toEqual({ below: 0, beside: 0, scrolls: true });
+    });
+  }
+
+  test("scrolling back up holds the text still until it is scrolled down again", async ({
+    page,
+  }) => {
+    await openOverlay(page);
+    await emitTauriEvent(page, "show-overlay", "streaming");
+    const words = "the quiet lantern drifts over the harbor ".repeat(8).trim();
+    const say = (committed: string) =>
+      emitTauriEvent(page, "stream-text-event", { committed, tentative: "" });
+    const cap = page.locator(".stext-cap");
+    const below = () =>
+      cap.evaluate((el) =>
+        Math.round(el.scrollHeight - el.clientHeight - el.scrollTop),
+      );
+    await say(words);
+    await expect(card(page)).toHaveClass(/long/);
+    await expect.poll(below, { timeout: 6000 }).toBe(0);
+
+    await cap.hover();
+    await page.mouse.wheel(0, -60);
+    await expect.poll(below).toBeGreaterThan(40);
+    await page.waitForTimeout(300);
+    const top = await cap.evaluate((el) => el.scrollTop);
+    await say(
+      `${words} and then it turns back toward the old stone pier again`,
+    );
+    await expect(page.locator(".paced")).toContainText("pier again");
+    await page.waitForTimeout(1000);
+    expect(await cap.evaluate((el) => el.scrollTop)).toBe(top);
+
+    await page.mouse.wheel(0, 600);
+    await expect.poll(below).toBe(0);
+    await say(
+      `${words} and then it turns back toward the old stone pier again where the small boats wait for morning light`,
+    );
+    await expect(page.locator(".paced")).toContainText("morning light");
+    await page.waitForTimeout(800);
+    expect(await below()).toBe(0);
+  });
+
   test("one-line live text sits centered and the panel grows to it", async ({
     page,
   }) => {
@@ -328,8 +779,23 @@ test.describe("recording overlay state machine", () => {
     await expect
       .poll(async () => (await card(page).boundingBox())!.width)
       .toBeGreaterThan(narrow + 100);
-    await page.waitForTimeout(400); // the width animation settles
-    const wide = (await card(page).boundingBox())!.width;
+    const settledWidth = async () => {
+      let last = -1;
+      await expect
+        .poll(async () => {
+          const before = last;
+          last = (await card(page).boundingBox())!.width;
+          const moving = await card(page).evaluate((el) =>
+            el
+              .getAnimations()
+              .some((animation) => animation.playState === "running"),
+          );
+          return !moving && last === before;
+        })
+        .toBe(true);
+      return last;
+    };
+    const wide = await settledWidth();
     // A revision that comes back shorter keeps the panel at its widest.
     await emitTauriEvent(page, "stream-text-event", {
       committed: "",
@@ -337,7 +803,7 @@ test.describe("recording overlay state machine", () => {
     });
     await expect(page.locator(".paced")).toHaveText("Okay, cool.");
     await page.waitForTimeout(400);
-    expect((await card(page).boundingBox())!.width).toBe(wide);
+    expect(await settledWidth()).toBe(wide);
   });
 
   test("a live notice keeps the transcript and shows the notice row", async ({
@@ -501,6 +967,36 @@ test.describe("recording overlay state machine", () => {
       expect(offset).toBe(10);
     });
 
+    test("in right-to-left text the arrows move the caret as on screen", async ({
+      page,
+    }) => {
+      await openOverlay(page, {
+        platform: "macos",
+        settings: { app_language: "he" },
+        commands: { get_overlay_session: 7 },
+      });
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      // Invented words.
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "זרפ קולן",
+        tentative: "",
+      });
+      await page.waitForTimeout(400);
+      await waitForListener(page, "overlay-edit-key");
+      await emitTauriEvent(page, "overlay-edit-key", "right");
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await expect(page.locator('[dir="rtl"]').first()).toBeVisible();
+      const offset = () =>
+        page.evaluate(() => window.getSelection()?.anchorOffset);
+      // The text ends on the left, so right goes back into it.
+      expect(await offset()).toBe(7);
+      await page.keyboard.press("ArrowRight");
+      expect(await offset()).toBe(6);
+      await page.keyboard.press("ArrowLeft");
+      expect(await offset()).toBe(7);
+    });
+
     test("select all in an edit takes in the words said since", async ({
       page,
     }) => {
@@ -529,7 +1025,7 @@ test.describe("recording overlay state machine", () => {
       const selected = await page.evaluate(
         () => window.getSelection()?.toString() ?? "",
       );
-      expect(selected).toMatch(/^get some\S* content!? and more words$/);
+      expect(selected.replace("!", "")).toBe("get some content and more words");
       await page.keyboard.type("all new");
       await expect(edit).toHaveText("all new");
       await expect
@@ -593,6 +1089,358 @@ test.describe("recording overlay state machine", () => {
           base: "get some content and more words",
           edited: "get some context and fewer words",
         });
+    });
+
+    test("a symbol that joins the edit takes the place of its full stop", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "This is a function.",
+        tentative: "",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "This is a function/API call.",
+        tentative: "",
+      });
+      await expect(page.locator(".stail")).toHaveText("/API call.");
+      await expect(edit).toHaveText("This is a function");
+      await expect(page.locator(".stext-cap p")).toHaveText(
+        "This is a function/API call.",
+      );
+
+      // Nothing was typed, so what joins the edit is no change to learn from.
+      const tail = (await page.locator(".stail").boundingBox())!;
+      await page.mouse.click(
+        tail.x + tail.width * 0.5,
+        tail.y + tail.height / 2,
+      );
+      await expect(page.locator(".stail")).toHaveCount(0);
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({
+          session: 7,
+          base: "This is a function/API call.",
+          edited: "This is a function/API call.",
+        });
+    });
+
+    test("a comma that comes after the edit is drawn and joins it", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "yes",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("sure");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "yes, and",
+        tentative: "then",
+      });
+      const tail = page.locator(".stail");
+      await expect(tail).toHaveText(", and then");
+      await emitTauriEvent(page, "overlay-edit-key", "left");
+      await expect(tail).toHaveCount(0);
+      await expect(page.locator(".sedit")).toHaveText("sure, and then");
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({
+          session: 7,
+          base: "yes, and then",
+          edited: "sure, and then",
+        });
+    });
+
+    test("a mark after an edit that ends in a space is drawn", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "yes",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("sure ");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "yes, and",
+        tentative: "then",
+      });
+      const tail = page.locator(".stail");
+      expect(await tail.evaluate((el) => el.textContent)).toBe(", and then");
+      // Drawn as it will be, with no space before the mark.
+      const line = page.locator(".stext-cap p");
+      await expect
+        .poll(() => line.evaluate((el) => el.textContent))
+        .toBe("sure, and then");
+      const right = () =>
+        line.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          range.setEndBefore(el.querySelector(".scaret")!);
+          return range.getBoundingClientRect().right;
+        });
+      const before = await right();
+      await emitTauriEvent(page, "overlay-edit-key", "left");
+      await expect(page.locator(".sedit")).toHaveText("sure, and then");
+      expect(Math.abs((await right()) - before)).toBeLessThan(0.5);
+    });
+
+    test("a new paragraph after an edit is drawn as it joins", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "done.",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("ready. ");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "done.\n\nThen",
+        tentative: "go",
+      });
+      await expect(card(page)).toHaveClass(/long/);
+      const line = page.locator(".stext-cap p");
+      await expect
+        .poll(() => line.evaluate((el) => el.textContent))
+        .toBe("ready.\n\nThen go");
+      await page.waitForTimeout(600);
+      const drawn = () =>
+        line.evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          range.setEndBefore(el.querySelector(".scaret")!);
+          const box = range.getBoundingClientRect();
+          const card = el.closest(".scard")!.getBoundingClientRect();
+          return { height: box.height, top: box.top - card.top };
+        });
+      const before = await drawn();
+      expect(before.height).toBeGreaterThan(45);
+      expect(before.top).toBeGreaterThan(8);
+      await emitTauriEvent(page, "overlay-edit-key", "left");
+      await expect(page.locator(".stail")).toHaveCount(0);
+      const after = await drawn();
+      expect(Math.abs(after.height - before.height)).toBeLessThan(1);
+      expect(Math.abs(after.top - before.top)).toBeLessThan(1);
+    });
+
+    for (const [name, count] of [
+      ["four", 21],
+      // The last word ends right at the edge.
+      ["exactly four", 24],
+      ["seven", 40],
+    ] as const)
+      test(`the text stays where it is when an edit of ${name} lines begins or joins`, async ({
+        page,
+      }) => {
+        await macOverlay(page);
+        await emitTauriEvent(page, "show-overlay", "streaming");
+        const said = Array.from({ length: count }, (_, i) => `word${i + 10}`);
+        await emitTauriEvent(page, "stream-text-event", {
+          committed: said.join(" "),
+          tentative: "",
+        });
+        const cap = page.locator(".stext-cap");
+        const scroll = () =>
+          cap.evaluate((el) => ({
+            top: el.scrollTop,
+            left: el.scrollHeight - el.clientHeight - el.scrollTop,
+          }));
+        await expect(page.locator(".paced")).toContainText(said[count - 1]);
+        await page.waitForTimeout(1200);
+        const before = await scroll();
+        expect(before.top).toBeGreaterThan(0);
+        expect(before.left).toBeLessThan(2);
+
+        const box = (await cap.boundingBox())!;
+        await page.mouse.click(box.x + 60, box.y + box.height - 27);
+        const edit = page.locator(".sedit");
+        await expect(edit).toBeFocused();
+        await page.waitForTimeout(300);
+        expect(Math.abs((await scroll()).top - before.top)).toBeLessThan(2);
+        await page.keyboard.type("!");
+
+        // New words join it twice, by arrow.
+        for (const next of ["and more", "and still more"]) {
+          said.push(...next.split(" "));
+          await emitTauriEvent(page, "stream-text-event", {
+            committed: said.join(" "),
+            tentative: "",
+          });
+          await expect(page.locator(".stail")).toHaveText(next);
+          await page.waitForTimeout(600);
+          const joined = await scroll();
+          await emitTauriEvent(page, "overlay-edit-key", "left");
+          await expect(page.locator(".stail")).toHaveCount(0);
+          await page.waitForTimeout(300);
+          const now = await scroll();
+          expect(Math.abs(now.top - joined.top)).toBeLessThan(2);
+          expect(now.left).toBeLessThan(2);
+        }
+        await page.keyboard.press("ControlOrMeta+a");
+        await page.waitForTimeout(200);
+        expect((await scroll()).left).toBeLessThan(2);
+      });
+
+    test("new words join a text that was all deleted without its mark", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "yes",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.press("Backspace");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "yes, and",
+        tentative: "then",
+      });
+      const tail = page.locator(".stail");
+      await expect(tail).toHaveCount(1);
+      expect(await tail.evaluate((el) => el.textContent)).toBe("and then");
+      await tail.click();
+      await expect(tail).toHaveCount(0);
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toMatchObject({ edited: "and then" });
+    });
+
+    test("the caret shows after a word that fills its line", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      const words = Array.from({ length: 20 }, (_, i) => `word${i + 10}`);
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: `${words.join(" ")} mom I arm him lip is to him lit fit`,
+        tentative: "",
+      });
+      await expect(page.locator(".paced")).toContainText("lit fit");
+      await page.waitForTimeout(1200);
+      // Whatever the font's widths, a caret 2.5px past the text column shows.
+      const { caret, clip, column } = await page.evaluate(() => {
+        const box = (s: string) =>
+          document.querySelector(s)!.getBoundingClientRect();
+        return {
+          caret: box(".scaret").right,
+          clip: box(".stext-clip").right,
+          column: box(".stext-cap p").right,
+        };
+      });
+      expect(caret).toBeLessThanOrEqual(clip);
+      expect(clip - column).toBeGreaterThanOrEqual(2.5);
+    });
+
+    // The second one is wider than the narrowest bar, and its words come while
+    // the bar is still growing in.
+    for (const said of [
+      "word10 word11 word12",
+      "Okay, cool. I understand this. Can you make it",
+    ])
+      test(`one line stays where it is when an edit begins: ${said}`, async ({
+        page,
+      }) => {
+        await macOverlay(page);
+        await emitTauriEvent(page, "show-overlay", "streaming");
+        await emitTauriEvent(page, "stream-text-event", {
+          committed: said,
+          tentative: "",
+        });
+        await expect(page.locator(".paced")).toHaveText(said);
+        await page.waitForTimeout(1200);
+        const start = () =>
+          page.evaluate(() => {
+            const range = document.createRange();
+            range.selectNodeContents(document.querySelector(".stext-cap p")!);
+            return range.getBoundingClientRect().left;
+          });
+        const before = await start();
+        await emitTauriEvent(page, "overlay-edit-key", "left");
+        await expect(page.locator(".sedit")).toBeFocused();
+        await page.waitForTimeout(400);
+        expect(Math.abs((await start()) - before)).toBeLessThan(0.6);
+      });
+
+    test("an amount said on after the edit joins it whole", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "we paid",
+        tentative: "20",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("they paid 20");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "we paid $20",
+        tentative: "today",
+      });
+      await expect(page.locator(".stail")).toHaveText("today");
+      await emitTauriEvent(page, "overlay-edit-key", "left");
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({
+          session: 7,
+          base: "we paid $20 today",
+          edited: "they paid $20 today",
+        });
+    });
+
+    test("an edit that ends in a space keeps one space before new words", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "get some",
+        tentative: "content",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("get some context ");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "get some content and",
+        tentative: "more words",
+      });
+      const tail = page.locator(".stail");
+      await expect(tail).toHaveText("and more words");
+      expect(await tail.evaluate((el) => el.textContent)).toBe(
+        "and more words",
+      );
+      await page.waitForTimeout(400);
+      // A click at the start of the tail puts the caret there, not one off.
+      const box = (await tail.boundingBox())!;
+      await page.mouse.click(box.x + 1, box.y + box.height / 2);
+      await expect(page.locator(".sedit")).toHaveText(
+        "get some context and more words",
+      );
+      expect(
+        await page.evaluate(() => window.getSelection()?.anchorOffset),
+      ).toBe("get some context ".length);
     });
 
     test("a word the preview revises inside an untouched edit is not sent as a fix", async ({
@@ -686,6 +1534,96 @@ test.describe("recording overlay state machine", () => {
       await expect(edit).toHaveText("hello there!");
     });
 
+    test("a click between digits after Japanese text edits the digit there", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "今日は 会議",
+        tentative: "1234",
+      });
+      await page.waitForTimeout(400);
+      const paragraph = page.locator(".stext-cap p");
+      await expect(page.locator(".paced")).toHaveText("今日は 会議1234");
+      // A letter that is not drawn yet can't be clicked.
+      await expect(page.locator(".paced .ch").last()).toHaveCSS("opacity", "1");
+      const third = (await page
+        .locator(".paced .ch", { hasText: "3" })
+        .last()
+        .boundingBox())!;
+      await page.mouse.click(third.x + 1, third.y + third.height / 2);
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await page.keyboard.press("Backspace");
+      await expect(paragraph).toHaveText("今日は 会議134");
+    });
+
+    test("a click after a new paragraph lands where it was made", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "done\n\nnext",
+        tentative: "part",
+      });
+      await page.waitForTimeout(400);
+      const x = (await page
+        .locator(".paced .ch", { hasText: "x" })
+        .last()
+        .boundingBox())!;
+      await page.mouse.click(x.x + x.width - 1, x.y + x.height / 2);
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await page.keyboard.press("Backspace");
+      expect(await edit.evaluate((el) => el.textContent)).toBe(
+        "done\n\nnet part",
+      );
+    });
+
+    test("a click lands where it was made while an earlier word is revised", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "in this room 1234",
+      });
+      await expect(page.locator(".paced")).toHaveText("in this room 1234");
+      await page.waitForTimeout(400);
+      // The old spelling stays drawn over the new one for the whole test.
+      await page.addStyleTag({
+        content: ".stext-cap .wold { animation-duration: 60s !important; }",
+      });
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "",
+        tentative: "in that room 1234",
+      });
+      await expect(page.locator(".paced .wold")).toHaveText("this");
+      const at = await page
+        .locator(".paced .wt", { hasText: "1234" })
+        .evaluate((el) => {
+          const letters = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          const chars: [Text, number][] = [];
+          while (letters.nextNode()) {
+            const text = letters.currentNode as Text;
+            for (let i = 0; i < text.length; i++) chars.push([text, i]);
+          }
+          const [text, i] = chars[1];
+          const range = document.createRange();
+          range.setStart(text, i);
+          range.setEnd(text, i + 1);
+          const box = range.getBoundingClientRect();
+          return { x: box.left + 1, y: box.top + box.height / 2 };
+        });
+      await page.mouse.click(at.x, at.y);
+      await expect(page.locator(".sedit")).toBeFocused();
+      await page.keyboard.press("Backspace");
+      await expect(page.locator(".stext-cap p")).toHaveText("in that room 234");
+    });
+
     test("the text is not interactive off macOS", async ({ page }) => {
       await openOverlay(page);
       await emitTauriEvent(page, "show-overlay", "streaming");
@@ -703,3 +1641,34 @@ test.describe("recording overlay state machine", () => {
     });
   });
 });
+
+for (const language of ["en", "hy", "id"]) {
+  test(`the working pill holds its whole label inside its window (${language})`, async ({
+    page,
+  }) => {
+    // The compact window (OVERLAY_WIDTH and OVERLAY_HEIGHT in overlay.rs).
+    await page.setViewportSize({ width: 320, height: 52 });
+    await openOverlay(page, { settings: { app_language: language } });
+    for (const state of ["transcribing", "processing"]) {
+      await emitTauriEvent(page, "show-overlay", state);
+      await expect(page.locator("html")).toHaveAttribute("lang", language);
+      const label = page.locator(".wlabel");
+      await expect(label).toBeVisible();
+      await expect
+        .poll(() =>
+          card(page).evaluate((el) => {
+            const label = el.querySelector(".wlabel")!;
+            const box = el.getBoundingClientRect();
+            return {
+              moving: el
+                .getAnimations()
+                .some((animation) => animation.playState === "running"),
+              cut: label.scrollWidth > label.clientWidth,
+              outside: box.left < 12 || box.right > innerWidth - 12,
+            };
+          }),
+        )
+        .toEqual({ moving: false, cut: false, outside: false });
+    }
+  });
+}

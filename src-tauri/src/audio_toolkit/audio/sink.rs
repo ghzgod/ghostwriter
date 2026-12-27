@@ -249,6 +249,8 @@ impl CaptureSink {
         if self.policy != VadPolicy::Disabled {
             let tail = self.vad.detector.drain_tail();
             if !tail.is_empty() {
+                // A short word released before the detector made up its mind.
+                self.heard.speech.store(true, Ordering::Release);
                 Self::emit(&mut self.samples, &self.on_audio, &tail);
             }
         }

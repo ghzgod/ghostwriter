@@ -9,6 +9,10 @@ mod schema;
 mod usage;
 mod words;
 
+#[cfg(test)]
+pub(crate) use words::revert;
+pub(crate) use words::{occurrence_at, offset, place};
+
 pub use model::{
     CleanupReport, HistoryEntry, HistoryOutcome, HistoryUpdatePayload, PaginatedHistory,
     RecentWordChange, RetentionImpact, RetentionKind, UsageTotals, WordCount,
@@ -16,6 +20,7 @@ pub use model::{
 
 use crate::audio_toolkit::WordChange;
 use crate::language_detection::LanguageDecision;
+use crate::notices::{Notice, NoticeCode, NoticeSource};
 use crate::recordings::{self, StoredAudio};
 use crate::settings::{BlockedSwap, HistoryRetention, WordAlias};
 use anyhow::{anyhow, Result};
@@ -24,14 +29,17 @@ use log::{debug, error, info};
 use rusqlite::Connection;
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::time::Duration;
 use tauri::AppHandle;
 use tauri_specta::Event;
 
 const RECENT_CHANGES_LIMIT: usize = 50;
+const CLEANUP_EVERY: Duration = Duration::from_secs(60 * 60);
 
 pub struct HistoryManager {
     // Keep stars and other cleanups stable from the final check through removal.
     retention_lock: std::sync::Mutex<()>,
+    text_lock: std::sync::Mutex<()>,
     app_handle: AppHandle,
     recordings_dir: PathBuf,
     db_path: PathBuf,
@@ -39,14 +47,48 @@ pub struct HistoryManager {
 
 /// Every connection zeroes freed pages, so deleted text and cleared keys do
 /// not linger in the file.
+const DATABASE: &str = "history.db";
+
 fn open(db_path: &Path) -> Result<Connection> {
     let conn = Connection::open(db_path)?;
     conn.pragma_update(None, "secure_delete", "ON")?;
     Ok(conn)
 }
 
+/// Whether the History in the folder of `file` has entries. One that can't be
+/// read counts as having some. Nothing is created.
+pub(crate) fn has_entries_beside(file: &Path) -> bool {
+    let db = file.with_file_name(DATABASE);
+    if !db.exists() {
+        return false;
+    }
+    Connection::open_with_flags(&db, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)
+        .and_then(|conn| {
+            let tables = "SELECT COUNT(*) FROM sqlite_master WHERE name = 'transcription_history'";
+            if conn.query_row(tables, [], |row| row.get::<_, i64>(0))? == 0 {
+                return Ok(false);
+            }
+            let any = "SELECT EXISTS(SELECT 1 FROM transcription_history)";
+            conn.query_row(any, [], |row| row.get(0))
+        })
+        .unwrap_or(true)
+}
+
 fn not_found(id: i64) -> anyhow::Error {
     anyhow!("History entry {} not found", id)
+}
+
+/// The audio an entry may point at under the limits as they are now, and the
+/// file that has to go because it may not be kept.
+fn kept_audio(
+    audio: StoredAudio,
+    history: HistoryRetention,
+    recording: HistoryRetention,
+) -> (StoredAudio, Option<String>) {
+    if recordings::keep_audio(history, recording) || audio.file_name.is_empty() {
+        return (audio, None);
+    }
+    (StoredAudio::none(), Some(audio.file_name))
 }
 
 impl HistoryManager {
@@ -54,9 +96,10 @@ impl HistoryManager {
         let base = crate::portable::app_data_dir(app_handle)?;
         let manager = Self {
             retention_lock: std::sync::Mutex::new(()),
+            text_lock: std::sync::Mutex::new(()),
             app_handle: app_handle.clone(),
             recordings_dir: base.join("recordings"),
-            db_path: base.join("history.db"),
+            db_path: base.join(DATABASE),
         };
         if !manager.recordings_dir.exists() {
             fs::create_dir_all(&manager.recordings_dir)?;
@@ -66,7 +109,6 @@ impl HistoryManager {
         info!("Initializing database at {:?}", manager.db_path);
         let mut conn = manager.connect()?;
         schema::prepare(&mut conn, &manager.recordings_dir)?;
-        manager.encrypt_plain_imports();
         Ok(manager)
     }
 
@@ -75,15 +117,78 @@ impl HistoryManager {
         open(&self.db_path)
     }
 
-    /// In the background: long imports take a while to encrypt.
-    fn encrypt_plain_imports(&self) {
-        let (db_path, dir) = (self.db_path.clone(), self.recordings_dir.clone());
+    /// On its own thread, so startup does not wait: cleanup now and then
+    /// hourly, and the plain copies earlier imports left get encrypted.
+    pub fn start_upkeep(self: &std::sync::Arc<Self>) {
+        let manager = std::sync::Arc::clone(self);
         std::thread::spawn(move || {
-            let done = open(&db_path).and_then(|conn| files::encrypt_plain_imports(&conn, &dir));
-            if let Err(e) = done {
-                error!("Failed to encrypt earlier imports: {}", e);
+            manager.run_scheduled_cleanup();
+            let mut encrypted = manager.finish_import_migration(true);
+            loop {
+                std::thread::sleep(CLEANUP_EVERY);
+                manager.run_scheduled_cleanup();
+                encrypted = encrypted || manager.finish_import_migration(false);
             }
         });
+    }
+
+    /// An age limit runs out on its own. A count limit is applied as dictations
+    /// are saved, and here for a star taken off or a cleanup that was cut short.
+    fn run_scheduled_cleanup(&self) {
+        let cleaned = self.lock_retention().and_then(|_guard| {
+            let policy = crate::settings::get_settings(&self.app_handle).history_cleanup();
+            self.clean_up(Some(policy))
+        });
+        self.report_cleanup("Scheduled", cleaned);
+    }
+
+    /// For cleanups nobody is waiting on. Their failure never counts against
+    /// the dictation that set them off.
+    fn report_cleanup(&self, which: &str, cleaned: Result<CleanupReport>) {
+        match cleaned {
+            Ok(report) if report.failed > 0 => {
+                crate::notices::raise(
+                    &self.app_handle,
+                    Notice::new(NoticeCode::RecordingNotRemoved, NoticeSource::Storage),
+                );
+            }
+            Ok(_) => {}
+            Err(e) => log::warn!("{which} history cleanup failed: {e}"),
+        }
+    }
+
+    /// Long imports take a while to encrypt. Whether every one is, so a
+    /// failure is tried again; only the first try reports it, so a notice that
+    /// was dismissed stays away.
+    fn finish_import_migration(&self, first: bool) -> bool {
+        let done = self.connect().and_then(|conn| {
+            let failed = files::encrypt_plain_imports(&conn, &self.recordings_dir)?;
+            Ok((failed, files::has_leftovers(&conn)?))
+        });
+        let encrypted = match done {
+            Ok((failed, leftovers)) => {
+                if leftovers {
+                    crate::notices::raise(
+                        &self.app_handle,
+                        Notice::new(NoticeCode::RecordingNotRemoved, NoticeSource::Storage),
+                    );
+                }
+                failed == 0
+            }
+            Err(e) => {
+                error!("Failed to encrypt earlier imports: {}", e);
+                false
+            }
+        };
+        if encrypted {
+            crate::notices::clear(&self.app_handle, NoticeSource::Encryption);
+        } else if first {
+            crate::notices::raise(
+                &self.app_handle,
+                Notice::new(NoticeCode::RecordingNotEncrypted, NoticeSource::Encryption),
+            );
+        }
+        encrypted
     }
 
     fn announce(&self, payload: HistoryUpdatePayload) {
@@ -145,7 +250,8 @@ impl HistoryManager {
 
     /// Saves a finished dictation. Its audio is already in the recordings
     /// directory; `duration_ms` counts toward the totals even when no
-    /// recording was kept.
+    /// recording was kept. `None` when saving was turned off since the
+    /// recording ended: neither the text nor the audio is kept then.
     #[allow(clippy::too_many_arguments)]
     pub fn save_entry(
         &self,
@@ -158,7 +264,23 @@ impl HistoryManager {
         language: Option<LanguageDecision>,
         word_changes: Vec<WordChange>,
         outcome: Option<HistoryOutcome>,
-    ) -> Result<HistoryEntry> {
+    ) -> Result<Option<HistoryEntry>> {
+        // Held until the entry is stored, so a change of the limits comes
+        // wholly before or after it.
+        let limits = self.lock_retention()?;
+        let settings = crate::settings::get_settings(&self.app_handle);
+        let (audio, refused) = kept_audio(
+            audio,
+            settings.history_retention,
+            settings.recording_retention,
+        );
+        if let Some(file) = refused {
+            self.erase_refused("Dictation", &file)?;
+        }
+        if !settings.history_retention.saves_dictations() {
+            debug!("Saving was turned off since the recording ended; nothing is kept");
+            return Ok(None);
+        }
         let (language, language_source) = entries::language_columns(language);
         let draft = HistoryEntry {
             transcription_text,
@@ -173,18 +295,39 @@ impl HistoryManager {
             ..HistoryEntry::draft(audio.file_name)
         };
         let saved = self.store(draft, audio.key.as_deref())?;
+        drop(limits);
         self.count_dictation(&saved);
-        self.cleanup_old_entries()?;
-        Ok(saved)
+        self.report_cleanup("Dictation", self.cleanup_old_entries());
+        Ok(Some(saved))
+    }
+
+    /// Erases audio that a limit changed since it was written no longer allows.
+    fn erase_refused(&self, what: &str, file: &str) -> Result<()> {
+        let erased = files::shred_unreferenced(&self.connect()?, &self.recordings_dir, file);
+        let failed = u32::from(!matches!(erased, Ok(true)));
+        self.report_cleanup(
+            what,
+            Ok(CleanupReport {
+                failed,
+                ..CleanupReport::default()
+            }),
+        );
+        Ok(())
     }
 
     /// Saves the entry of a transcribed file, with or without a stored copy of
-    /// its audio. Retention leaves it alone; only deleting it removes it.
+    /// its audio. No limit removes the entry; only deleting it does. The copy
+    /// goes with Keep Recordings unless it is starred, and is not kept when
+    /// recordings were turned off since it was made: the entry then names no
+    /// file.
     pub fn save_file_entry(&self, audio: StoredAudio, source_name: String) -> Result<HistoryEntry> {
-        let draft = HistoryEntry {
-            source_name: Some(source_name),
-            ..HistoryEntry::draft(audio.file_name)
-        };
+        let _limits = self.lock_retention()?;
+        let recording = crate::settings::get_recording_retention(&self.app_handle);
+        let (audio, refused) = kept_audio(audio, recording, recording);
+        if let Some(file) = refused {
+            self.erase_refused("Import", &file)?;
+        }
+        let draft = HistoryEntry::imported(audio.file_name, source_name);
         self.store(draft, audio.key.as_deref())
     }
 
@@ -198,6 +341,7 @@ impl HistoryManager {
         language: Option<LanguageDecision>,
         word_changes: Vec<WordChange>,
     ) -> Result<HistoryEntry> {
+        let _one_at_a_time = self.lock_text();
         let conn = self.connect()?;
         let touched = entries::overwrite_transcription(
             &conn,
@@ -215,6 +359,7 @@ impl HistoryManager {
         }
         let entry = self.timed(entries::get(&conn, id)?);
         debug!("Updated transcription for history entry {}", id);
+        crate::last_dictation::LAST.correct(id, entry.final_text());
         self.announce(HistoryUpdatePayload::Updated {
             entry: entry.clone(),
         });
@@ -243,6 +388,7 @@ impl HistoryManager {
                         kind: words::reason(&c, &dictionary),
                         from: c.from,
                         to: c.to,
+                        at: c.at,
                     })
                     .collect::<Vec<_>>()
             })
@@ -251,52 +397,48 @@ impl HistoryManager {
     }
 
     /// Reverts one rewrite in an entry and blocks that swap from happening
-    /// again.
-    pub fn undo_word_change(&self, entry_id: i64, from: &str, to: &str) -> Result<HistoryEntry> {
-        let conn = self.connect()?;
-        let before = entries::find(&conn, entry_id)?.ok_or_else(|| not_found(entry_id))?;
-
-        let restore = |text: &str| words::revert(text, from, to);
-        let text = restore(&before.transcription_text)
-            .unwrap_or_else(|| before.transcription_text.clone());
-        let cleaned = before
-            .post_processed_text
-            .as_deref()
-            .map(|t| restore(t).unwrap_or_else(|| t.to_string()));
-        let mut remaining = before.word_changes;
-        if let Some(at) = remaining.iter().position(|c| c.from == from && c.to == to) {
-            remaining.remove(at);
-        }
-        entries::overwrite_after_undo(&conn, entry_id, &text, cleaned.as_deref(), &remaining)?;
+    /// again. `false` when the swap is blocked but the words could not be
+    /// put back.
+    pub fn undo_word_change(
+        &self,
+        entry_id: i64,
+        from: &str,
+        to: &str,
+        at: Option<u32>,
+    ) -> Result<bool> {
+        let _one_at_a_time = self.lock_text();
+        let mut conn = self.connect()?;
+        let restored = entries::undo_change(&mut conn, entry_id, from, to, at)?;
 
         self.block_swap(from, to);
         crate::unsure::note_undo(&conn, from, to);
 
         let entry = self.timed(entries::get(&conn, entry_id)?);
-        self.announce(HistoryUpdatePayload::Updated {
-            entry: entry.clone(),
-        });
-        Ok(entry)
+        if restored {
+            crate::last_dictation::LAST.correct(entry_id, entry.final_text());
+        }
+        self.announce(HistoryUpdatePayload::Updated { entry });
+        Ok(restored)
     }
 
     fn block_swap(&self, heard: &str, word: &str) {
-        let mut settings = crate::settings::get_settings(&self.app_handle);
-        let same = |b: &BlockedSwap| {
-            b.heard.to_lowercase() == heard.to_lowercase()
-                && b.word.to_lowercase() == word.to_lowercase()
-        };
-        if settings.blocked_swaps.iter().any(same) {
-            return;
-        }
-        settings.blocked_swaps.push(BlockedSwap {
-            heard: heard.to_string(),
-            word: word.to_string(),
+        crate::settings::update_settings(&self.app_handle, |settings| {
+            let same = |b: &BlockedSwap| {
+                b.heard.to_lowercase() == heard.to_lowercase()
+                    && b.word.to_lowercase() == word.to_lowercase()
+            };
+            if settings.blocked_swaps.iter().any(same) {
+                return;
+            }
+            settings.blocked_swaps.push(BlockedSwap {
+                heard: heard.to_string(),
+                word: word.to_string(),
+            });
         });
-        crate::settings::write_settings(&self.app_handle, settings);
     }
 
     /// Writes the entry's final text to an absolute `.txt` or `.md` path.
-    pub fn export_entry_text(&self, entry_id: i64, path: &str) -> Result<()> {
+    pub fn export_entry_text(&self, entry_id: i64, path: &str, original: bool) -> Result<()> {
         let target = Path::new(path);
         let allowed = target
             .extension()
@@ -311,6 +453,7 @@ impl HistoryManager {
             target,
             entry
                 .post_processed_text
+                .filter(|_| !original)
                 .unwrap_or(entry.transcription_text),
         )?;
         Ok(())
@@ -331,15 +474,17 @@ impl HistoryManager {
     /// Applies the history retention setting, then the recording retention.
     pub fn cleanup_old_entries(&self) -> Result<CleanupReport> {
         let _guard = self.lock_retention()?;
-        let policy = crate::settings::get_history_retention(&self.app_handle);
+        let policy = crate::settings::get_settings(&self.app_handle).history_cleanup();
         self.clean_up(Some(policy))
     }
 
-    /// Drops recordings the recording retention no longer keeps; the text
-    /// stays.
-    pub fn cleanup_old_recordings(&self) -> Result<CleanupReport> {
-        let _guard = self.lock_retention()?;
-        self.clean_up(None)
+    /// Held from a change of an entry until everyone was told, so the last one
+    /// told is the last one saved: a deleted entry never shows up again. Taken
+    /// after the retention lock when both are needed.
+    fn lock_text(&self) -> std::sync::MutexGuard<'_, ()> {
+        self.text_lock
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
     fn lock_retention(&self) -> Result<std::sync::MutexGuard<'_, ()>> {
@@ -362,32 +507,53 @@ impl HistoryManager {
             &conn,
             kind,
             retention,
-            crate::settings::get_recording_retention(&self.app_handle),
+            crate::settings::get_settings(&self.app_handle).recording_cleanup(),
             Utc::now().timestamp(),
         )?;
         if plan.impact().selection != selection {
             return Err(anyhow!("Retention selection changed"));
         }
-        let mut settings = crate::settings::get_settings(&self.app_handle);
-        match kind {
-            RetentionKind::History => settings.history_retention = retention,
-            RetentionKind::Recording => settings.recording_retention = retention,
+        let before = crate::settings::get_settings(&self.app_handle);
+        let limit_was_lost = match kind {
+            RetentionKind::History => before.history_retention_lost,
+            RetentionKind::Recording => before.recording_retention_lost,
+        };
+        // On disk before anything is erased: a setting lost in a crash would
+        // leave the old limit and the files already gone.
+        crate::settings::update_settings_saved(&self.app_handle, |settings| match kind {
+            RetentionKind::History => {
+                settings.history_retention = retention;
+                settings.history_retention_lost = false;
+            }
+            RetentionKind::Recording => {
+                settings.recording_retention = retention;
+                settings.recording_retention_lost = false;
+            }
+        })
+        .map_err(anyhow::Error::msg)?;
+        let settings = crate::settings::get_settings(&self.app_handle);
+        if limit_was_lost {
+            crate::settings::show_settings_notice(&self.app_handle);
         }
         if !settings.history_retention.saves_dictations() {
             crate::last_dictation::LAST.invalidate(None);
         }
-        crate::settings::write_settings(&self.app_handle, settings);
         self.apply_plan(&conn, &plan)
     }
 
     fn clean_up(&self, history: Option<HistoryRetention>) -> Result<CleanupReport> {
-        let recording = crate::settings::get_recording_retention(&self.app_handle);
+        let recording = crate::settings::get_settings(&self.app_handle).recording_cleanup();
         let conn = self.connect()?;
+        files::retry_leftovers(&conn, &self.recordings_dir)?;
+        if !files::has_leftovers(&conn)? {
+            crate::notices::clear(&self.app_handle, NoticeSource::Storage);
+        }
         let plan = retention::plan(&conn, history, recording, Utc::now().timestamp())?;
         self.apply_plan(&conn, &plan)
     }
 
     fn apply_plan(&self, conn: &Connection, plan: &retention::Plan) -> Result<CleanupReport> {
+        let _one_at_a_time = self.lock_text();
         let report = retention::apply(conn, &self.recordings_dir, plan, |id| {
             crate::last_dictation::LAST.invalidate(Some(id));
             self.announce(HistoryUpdatePayload::Deleted { id });
@@ -408,7 +574,7 @@ impl HistoryManager {
         kind: RetentionKind,
         retention: HistoryRetention,
     ) -> Result<RetentionImpact> {
-        let recording = crate::settings::get_recording_retention(&self.app_handle);
+        let recording = crate::settings::get_settings(&self.app_handle).recording_cleanup();
         let plan = retention::change_plan(
             &self.connect()?,
             kind,
@@ -424,7 +590,8 @@ impl HistoryManager {
         let (file_name, key) =
             entries::recording_ref(&self.connect()?, id)?.ok_or_else(|| not_found(id))?;
         if file_name.is_empty() {
-            return Err(anyhow!("This entry has no recording"));
+            let none = "This entry has no recording";
+            return Err(std::io::Error::new(std::io::ErrorKind::NotFound, none).into());
         }
         recordings::read_recording(&self.recordings_dir.join(file_name), key.as_deref())
     }
@@ -463,11 +630,12 @@ impl HistoryManager {
         self.timed_page(true, cursor, limit, None)
     }
 
-    pub async fn toggle_saved_status(&self, id: i64) -> Result<()> {
+    pub async fn set_saved(&self, id: i64, saved: bool) -> Result<()> {
         let _guard = self.lock_retention()?;
-        let now_saved = entries::flip_saved(&self.connect()?, id)?;
-        debug!("Toggled saved status for entry {}: {}", id, now_saved);
-        self.announce(HistoryUpdatePayload::Toggled { id });
+        let _one_at_a_time = self.lock_text();
+        entries::set_saved(&self.connect()?, id, saved)?;
+        debug!("Set saved status for entry {}: {}", id, saved);
+        self.announce(HistoryUpdatePayload::Toggled { id, saved });
         Ok(())
     }
 
@@ -475,16 +643,18 @@ impl HistoryManager {
         Ok(entries::find(&self.connect()?, id)?.map(|e| self.timed(e)))
     }
 
-    pub async fn delete_entry(&self, id: i64) -> Result<()> {
+    /// `false` when the entry went but its recording could not be erased yet.
+    pub async fn delete_entry(&self, id: i64) -> Result<bool> {
         let _guard = self.lock_retention()?;
+        let _one_at_a_time = self.lock_text();
         let conn = self.connect()?;
         let file = entries::file_of(&conn, id)?.unwrap_or_default();
-        retention::remove_entry(&conn, &self.recordings_dir, id, &file)?;
+        let erased = retention::remove_entry(&conn, &self.recordings_dir, id, &file)?;
         retention::flush_wal(&conn)?;
         debug!("Deleted history entry with id: {}", id);
         crate::last_dictation::LAST.invalidate(Some(id));
         self.announce(HistoryUpdatePayload::Deleted { id });
-        Ok(())
+        Ok(erased)
     }
 }
 

@@ -130,6 +130,7 @@
       "hint": {
         "pickOne": "Escolha pelo menos um idioma",
         "weak_one": "{{languages}}: nenhum modelo entende bem ainda",
+        "weak_many": "{{languages}}: nenhum modelo entende bem esses idiomas ainda",
         "weak_other": "{{languages}}: nenhum modelo entende bem esses idiomas ainda"
       }
     },
@@ -298,6 +299,7 @@
     "addAnother": "Adicionar outro",
     "remove": "Remover {{language}}",
     "alreadyAdded_one": "{{languages}} já foi adicionado.",
+    "alreadyAdded_many": "{{languages}} já foram adicionados.",
     "alreadyAdded_other": "{{languages}} já foram adicionados.",
     "addLanguage": "Adicionar um idioma"
   },
@@ -411,7 +413,7 @@
       "powerSaving": {
         "heading": "Energia",
         "title": "Economia de energia",
-        "description": "Faz menos trabalho em segundo plano para que o ditado use menos bateria, sem atrasar a colagem. Na bateria, a prévia ao vivo é atualizada com menos frequência e o microfone não fica aberto entre os ditados. Com 20% de carga ou menos, ou com {{saver}} ativado, a prévia ao vivo é interrompida, a Revisão não é aquecida antecipadamente e ditados com menos de 15 palavras pulam a Revisão. Sempre economiza energia, mesmo na tomada.",
+        "description": "Faz menos trabalho em segundo plano para que o ditado use menos bateria. Na bateria, a prévia ao vivo é atualizada com menos frequência e o microfone não fica aberto entre os ditados. Com 20% de carga ou menos, ou com {{saver}} ativado, a prévia ao vivo é atualizada com frequência ainda menor, a revisão não é aquecida antecipadamente e ditados com menos de 15 palavras pulam a revisão. Sempre economiza energia, mesmo na tomada.",
         "options": {
           "auto": "Automático",
           "always": "Sempre",
@@ -458,6 +460,7 @@
       "untestedNote": "Não testados com o Ghostwriter. Podem ser mais lentos ou cometer mais erros.",
       "listNote": "As pontuações são de 10, a partir de gravações de teste no idioma em Pontuações dos Modelos. Verde é 8 ou mais, laranja de 4 a 7,9 e vermelho abaixo de 4.",
       "untestedHidden_one": "Mais {{count}} modelo não é otimizado para ditado. Busque para encontrá-lo.",
+      "untestedHidden_many": "Mais {{count}} modelos não são otimizados para ditado. Busque para encontrar um.",
       "untestedHidden_other": "Mais {{count}} modelos não são otimizados para ditado. Busque para encontrar um.",
       "emptyYours": "Nenhum modelo baixado ainda.",
       "showMore": "Mostrar mais {{count}}",
@@ -616,7 +619,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Como a Ghost Bar aparece durante o ditado: Nenhum a oculta, Minimalista mostra uma barra compacta, Ao vivo mostra a transcrição em tempo real (somente modelos com streaming, marcados com o selo Streaming no seletor de modelos). No Linux, Nenhum é recomendado.",
+          "description": "Como a Ghost Bar aparece durante o ditado: Nenhum a oculta, Minimalista mostra uma barra compacta, Ao vivo mostra a transcrição em tempo real (requer um modelo com streaming, ou qualquer modelo com Dividir gravações longas ativado). No Linux, Nenhum é recomendado.",
           "options": {
             "none": "Nenhum",
             "minimal": "Minimalista",
@@ -695,8 +698,10 @@
           "immediately": "Só ao ditar",
           "sec15": "Por 15 segundos (Debug)",
           "forMinutes_one": "Por {{count}} minuto",
+          "forMinutes_many": "Por {{count}} minutos",
           "forMinutes_other": "Por {{count}} minutos",
           "forHours_one": "Por {{count}} hora",
+          "forHours_many": "Por {{count}} horas",
           "forHours_other": "Por {{count}} horas"
         }
       },
@@ -724,7 +729,7 @@
       },
       "fillerWordRemoval": {
         "title": "Remover palavras de preenchimento",
-        "description": "Remove hum, é e palavras repetidas, mesmo com o Revisão desligado"
+        "description": "Remove hum, é e palavras repetidas, mesmo com a revisão desligada"
       },
       "restartRemoval": {
         "title": "Remover recomeços",
@@ -810,11 +815,11 @@
     "cleanup": {
       "engineTitle": "Motor",
       "enable": {
-        "label": "Usar o Revisão",
+        "label": "Usar a revisão",
         "description": "Remove palavras de preenchimento, aplica correções como “sexta, não, segunda” e corrige pontuação e números"
       },
       "runsOn": {
-        "label": "Back-end da Revisão",
+        "label": "Back-end de revisão",
         "description": "Onde a revisão é executada: um modelo neste computador, um servidor próprio ou um serviço online",
         "built_in": "Este computador",
         "own_server": "Servidor próprio",
@@ -822,15 +827,15 @@
       },
       "power": {
         "label": "Fonte de energia",
-        "description": "A Revisão é ignorada na outra fonte de energia, e o ditado é colado como foi falado",
+        "description": "A revisão é ignorada na outra fonte de energia, e o ditado é colado como foi falado",
         "any": "Qualquer energia",
         "plugged_in": "Só na tomada",
         "battery": "Só na bateria"
       },
       "test": {
         "title": "Verificação",
-        "label": "Testar o Revisão",
-        "description": "Executa o Revisão no texto abaixo com estas configurações",
+        "label": "Testar a revisão",
+        "description": "Executa a revisão no texto abaixo com estas configurações",
         "run": "Testar",
         "running": "Testando",
         "passed": "Aprovado",
@@ -841,16 +846,16 @@
         "reset": "Redefinir",
         "sample": "hum então a reunião é na sexta não espera na segunda às às três",
         "reason": {
-          "noModel": "Nenhum modelo do Revisão foi baixado",
+          "noModel": "Nenhum modelo de revisão foi baixado",
           "downloading": "O modelo ainda está sendo baixado, {{percent}}% concluído",
-          "engineFailed": "O motor do Revisão não iniciou",
+          "engineFailed": "O motor de revisão não iniciou",
           "noText": "O modelo não devolveu texto",
-          "timedOut": "O Revisão ficou sem tempo",
+          "timedOut": "A revisão ficou sem tempo",
           "requestFailed": "O servidor devolveu um erro"
         }
       },
       "models": {
-        "title": "Modelos do Revisão",
+        "title": "Modelos de revisão",
         "note": "A precisão compara a saída de cada modelo com uma edição manual cuidadosa, e a velocidade mostra a rapidez com que ele edita um ditado típico. As notas vão até 10. Verde é 8 ou mais, laranja de 4 a 7,9 e vermelho abaixo de 4.",
         "downloadFailed": "Download interrompido. Verifique a conexão e tente novamente.",
         "partial": "{{size}}, {{percent}}% baixado",
@@ -861,14 +866,14 @@
         "title": "Serviço",
         "provider": "Serviço",
         "providerDescription": "O serviço online que revisa cada ditado",
-        "sent": "Cada ditado é enviado para {{name}} para a Revisão.",
-        "sentCustom": "Cada ditado é enviado para o endereço acima para a Revisão.",
+        "sent": "Cada ditado é enviado para {{name}} para revisão.",
+        "sentCustom": "Cada ditado é enviado para o endereço acima para revisão.",
         "keyPlaceholder": "Chave de API"
       },
       "server": {
         "title": "Servidor",
         "keyPlaceholder": "Opcional",
-        "sent": "Cada ditado é enviado para este servidor para a Revisão.",
+        "sent": "Cada ditado é enviado para este servidor para revisão.",
         "fallback": "Se ele parar de responder, um modelo integrado baixado assume até ele voltar. O Ghostwriter verifica a cada minuto."
       },
       "address": "Endereço",
@@ -908,6 +913,7 @@
         "waitUpTo": "Esperar até",
         "waitUpToDescription": "Quanto tempo um ditado espera pela revisão antes de a alternativa ser aplicada",
         "seconds_one": "{{count}} segundo",
+        "seconds_many": "{{count}} segundos",
         "seconds_other": "{{count}} segundos",
         "dynamicWait": "Espera dinâmica",
         "dynamicWaitDescription": "Permite até o dobro de Esperar até enquanto a CPU está ocupada",
@@ -917,8 +923,8 @@
         "type_nothing": "Não digitar nada"
       },
       "download": {
-        "title": "Baixar um modelo do Revisão?",
-        "body": "O Revisão roda neste computador e precisa de um modelo. {{name}} tem {{size}}."
+        "title": "Baixar um modelo de revisão?",
+        "body": "A revisão roda neste computador e precisa de um modelo. {{name}} tem {{size}}."
       }
     },
     "history": {
@@ -934,6 +940,7 @@
       "unsave": "Marcado com estrela, então permanece até a exclusão. Clicar remove a estrela.",
       "delete": "Excluir entrada",
       "deleteError": "Falha ao excluir entrada. Por favor, tente novamente.",
+      "starError": "A estrela não foi alterada.",
       "retranscribe": "Transcrever de novo",
       "cancelTranscription": "Cancelar transcrição",
       "transcribing": "Transcrevendo…",
@@ -941,15 +948,20 @@
       "transcriptionFailedNoAudio": "A transcrição falhou e nenhuma gravação foi mantida.",
       "noAudioDetected": "Nenhum áudio detectado",
       "nothingHeard": "Nada reconhecível foi ouvido",
+      "textDeleted": "Todo o texto foi excluído antes de ser digitado",
       "mediaFiles": "Áudio e vídeo",
       "fileUnsupported": "Não foi possível ler o áudio de {{name}}.",
       "fileNotAdded": "Não foi possível adicionar {{name}}.",
+      "fileTooLong": "{{name}} tem mais de 8 horas.",
       "transcribeFailed": "A transcrição falhou. Tente novamente.",
+      "updateRestarting": "O app vai reiniciar para atualizar",
       "waiting": "Aguardando transcrição",
       "transcribingPercent": "Transcrevendo, {{percent}}%",
       "readingFile": "Lendo arquivo…",
       "showMore": "Mostrar mais",
       "showLess": "Mostrar menos",
+      "showOriginal": "Mostrar original",
+      "showFinal": "Mostrar texto final",
       "dropTitle": "Solte para transcrever",
       "dropDescription": "Vai aparecer em Transcrever arquivos.",
       "play": "Reproduzir",
@@ -965,20 +977,20 @@
         "entriesTitle_one": "Excluir {{count}} ditado?",
         "entriesTitle_many": "Excluir {{count}} de ditados?",
         "entriesTitle_other": "Excluir {{count}} ditados?",
-        "entriesBody": "O texto e o áudio são apagados de forma definitiva. Ditados marcados com estrela e arquivos transcritos são mantidos.",
+        "entriesBody": "O texto e o áudio são apagados de forma definitiva. Ditados marcados com estrela e transcrições de arquivos são mantidos.",
         "entriesConfirm_one": "Excluir {{count}} ditado",
         "entriesConfirm_many": "Excluir {{count}} de ditados",
         "entriesConfirm_other": "Excluir {{count}} ditados",
         "recordingsTitle_one": "Excluir {{count}} gravação?",
         "recordingsTitle_many": "Excluir {{count}} de gravações?",
         "recordingsTitle_other": "Excluir {{count}} gravações?",
-        "recordingsBody": "O áudio é apagado de forma definitiva. As transcrições permanecem no Histórico, e as gravações marcadas com estrela são mantidas.",
+        "recordingsBody": "O áudio é apagado de forma definitiva. As transcrições permanecem, e as gravações marcadas com estrela são mantidas.",
         "recordingsConfirm_one": "Excluir {{count}} gravação",
         "recordingsConfirm_many": "Excluir {{count}} de gravações",
         "recordingsConfirm_other": "Excluir {{count}} gravações",
-        "recordingsToo_one": "O áudio de mais {{count}} ditado também é apagado. O texto dele permanece.",
-        "recordingsToo_many": "O áudio de mais {{count}} de ditados também é apagado. O texto deles permanece.",
-        "recordingsToo_other": "O áudio de mais {{count}} ditados também é apagado. O texto deles permanece.",
+        "recordingsToo_one": "Mais {{count}} gravação também é apagada. O texto dela permanece.",
+        "recordingsToo_many": "Mais {{count}} de gravações também são apagadas. O texto delas permanece.",
+        "recordingsToo_other": "Mais {{count}} gravações também são apagadas. O texto delas permanece.",
         "failed": "Configuração não alterada"
       },
       "deleteConfirm": {
@@ -1004,6 +1016,8 @@
       "footnote": "As transcrições permanecem até serem excluídas.",
       "copyKept": "Uma cópia criptografada do áudio é mantida para que o arquivo possa ser transcrito de novo.",
       "copyNotKept": "Manter gravações está desativado, então nenhuma cópia do áudio é mantida. Para transcrever um arquivo de novo, é preciso escolher o original.",
+      "star": "Marcar com estrela mantém o áudio quando Manter gravações está desativado",
+      "noAudioCopy": "Nenhuma cópia do áudio para manter",
       "deleteTitle": "Excluir esta transcrição?",
       "deleteBody": "A transcrição de “{{name}}” e qualquer cópia do áudio no Ghostwriter são apagadas de forma definitiva. O arquivo original não é alterado.",
       "loadFailed": "Não foi possível carregar os arquivos.",
@@ -1042,6 +1056,7 @@
         "resume": "Retomar",
         "copied": "Copiado",
         "lineCount_one": "{{count}} linha",
+        "lineCount_many": "{{count}} linhas",
         "lineCount_other": "{{count}} linhas",
         "empty": "Nenhuma linha de log ainda."
       },
@@ -1186,8 +1201,10 @@
         "title": "Ditados Recentes",
         "description": "O que cada etapa fez com as palavras de cada ditado, registrado enquanto o modo de depuração está ativado. Cada palavra é mantida como marcador como W1 com seu comprimento e caixa, e cada entrada do Dicionário como código curto. A cópia só adiciona o texto real para ditados ativados na lista.",
         "count_one": "{{count}} ditado",
+        "count_many": "{{count}} ditados",
         "count_other": "{{count}} ditados",
         "withText_one": "{{count}} com texto",
+        "withText_many": "{{count}} com texto",
         "withText_other": "{{count}} com texto",
         "copied": "Copiado",
         "dictation": "Ditado",
@@ -1195,6 +1212,7 @@
         "includeText": "Incluir texto de {{at}}",
         "duration": "{{ms}} ms",
         "changes_one": "{{count}} alteração",
+        "changes_many": "{{count}} alterações",
         "changes_other": "{{count}} alterações",
         "noChanges": "Sem alterações",
         "empty": "Nenhum ditado registrado ainda. Os ditados feitos com o modo de depuração ativado aparecem aqui."
@@ -1244,8 +1262,10 @@
         "checking": "Verificando…",
         "noUpdates": "Sem atualizações",
         "auto": "As atualizações são verificadas automaticamente",
+        "off": "A verificação de atualizações está desativada",
         "manual": "A verificação automática está desativada",
         "install": "Atualizar e reiniciar",
+        "restart": "Reiniciar",
         "lastChecked": "Última verificação {{when}}"
       }
     },
@@ -1315,11 +1335,14 @@
       "notInFolder": "Sem pasta",
       "movedWordTo": "{{word}} movida para {{folder}}",
       "movedCountTo_one": "{{count}} palavra movida para {{folder}}",
+      "movedCountTo_many": "{{count}} palavras movidas para {{folder}}",
       "movedCountTo_other": "{{count}} palavras movidas para {{folder}}",
       "movedWordOut": "{{word}} retirada da pasta",
       "movedCountOut_one": "{{count}} palavra retirada de sua pasta",
+      "movedCountOut_many": "{{count}} palavras retiradas de suas pastas",
       "movedCountOut_other": "{{count}} palavras retiradas de suas pastas",
       "dragCount_one": "{{count}} palavra",
+      "dragCount_many": "{{count}} palavras",
       "dragCount_other": "{{count}} palavras",
       "addToFolder": "Adicionar à pasta",
       "addToFolderNamed": "Adicionar a {{name}}",
@@ -1328,10 +1351,12 @@
       "selectWord": "Selecionar {{word}}",
       "selectAll": "Selecionar tudo",
       "selectedCount_one": "1 selecionada",
+      "selectedCount_many": "{{count}} selecionadas",
       "selectedCount_other": "{{count}} selecionadas",
       "setReplace": "Definir substituição",
       "deleteSelected": "Excluir",
       "deleteSelectedTitle_one": "Excluir 1 palavra?",
+      "deleteSelectedTitle_many": "Excluir {{count}} palavras?",
       "deleteSelectedTitle_other": "Excluir {{count}} palavras?",
       "spellingHint": "Dica de grafia",
       "aliasOne": "Ouvido como “{{a}}”",
@@ -1351,8 +1376,10 @@
       "replaceByContextHint": "Quando a frase tem uma palavra de contexto. Se não houver nenhuma na lista, a revisão ou a dúvida decide",
       "replaceLabel": "Quando substituir",
       "fixed_one": ", corrigida uma vez",
+      "fixed_many": ", corrigida {{count}} vezes",
       "fixed_other": ", corrigida {{count}} vezes",
       "used_one": ", usada uma vez",
+      "used_many": ", usada {{count}} vezes",
       "used_other": ", usada {{count}} vezes",
       "edit": "Editar {{word}} ou adicionar como é ouvida",
       "delete": "Excluir {{word}}",
@@ -1382,6 +1409,7 @@
       "clashHint": "O Ghostwriter aprendeu uma palavra para uma frase que outra entrada já captura. Escolha qual manter.",
       "clashChoice": "{{current}} ou {{word}}?",
       "keepWord": "Manter {{word}}",
+      "keepWords": "Manter",
       "useWord": "Usar {{word}}",
       "recent": "Correções recentes",
       "thisWeek": "Esta semana",
@@ -1397,6 +1425,8 @@
       "undo": "Desfazer",
       "undoTitle": "Restaurar as palavras originais e parar esta substituição",
       "recentNote": "Desfazer restaura as palavras originais e impede que essa substituição aconteça de novo.",
+      "undoError": "A substituição foi interrompida. Suas palavras permanecem no Histórico como estão.",
+      "undoFailed": "Não foi possível desfazer a substituição.",
       "numbers": {
         "title": "Números",
         "enabled": "Escrever números como dígitos",
@@ -1498,6 +1528,8 @@
         "sayHint": "Diga “comma”, “period”, “question mark” ou “new line”, ou coloque “quote” e “unquote” em volta de palavras, e o sinal é digitado. Depois de uma palavra como “a” ou “the” continua sendo uma palavra, então “add a comma” fica como está.",
         "quote": "Citar o que as pessoas dizem",
         "quoteHint": "Coloca aspas em falas repetidas, como: and say, “Hey, can I have some money?”",
+        "saySymbols": "Dizer símbolos",
+        "saySymbolsHint": "Diga “slash”, “dash”, “underscore”, “at sign” ou “hashtag” e o símbolo é digitado: “function slash API” vira “function/API”. Quando o nome é uma palavra comum, como em “slash the budget”, continua sendo uma palavra.",
         "remove": "Remover",
         "lineBreak": "Quebra de linha",
         "spacingBefore": "Cola na palavra anterior",
@@ -1512,6 +1544,7 @@
         "spacingLabel": "Espaçamento",
         "edit": "Editar…",
         "editTitle": "Editar pontuação falada",
+        "editSymbolTitle": "Editar símbolo falado",
         "save": "Salvar",
         "restore": "Restaurar {{said}}",
         "note": "Os sinais integrados são em inglês. Os seus funcionam em qualquer idioma."
@@ -1560,6 +1593,7 @@
       "setPriority": "Definir prioridade",
       "conflictReplaced": "Entra em conflito com “{{other}}”, que já substitui isto",
       "conflictIsWord": "Entra em conflito com “{{other}}”, que já é uma palavra no Dicionário",
+      "conflictExists": "“{{other}}” já tem uma entrada",
       "conflictSame": "Entra em conflito com “{{other}}”, que é a mesma palavra, exceto por espaços ou hifens",
       "conflictLoop": "“{{a}}” é ouvida como “{{x}}” e “{{b}}” é ouvida como “{{y}}”",
       "mergeInto": "Mesclar em “{{name}}”",
@@ -1612,8 +1646,10 @@
     "downloading": "Baixando… {{progress}}%",
     "installing": "Instalando…",
     "updateFailed": "Falha na atualização",
+    "restartFailed": "Falha ao reiniciar",
     "preparing": "Preparando…",
     "checkForUpdates": "Verificar atualizações",
+    "waitingToInstall": "Será instalada quando a transcrição terminar",
     "portableUpdateTitle": "Atualização manual necessária",
     "portableUpdateMessage": "Instalações portáteis não podem ser atualizadas automaticamente. O instalador para este sistema deve ser baixado abaixo, executado e instalado na mesma pasta. A pasta Data/ (configurações, modelos, gravações) é mantida.",
     "portableUpdateButton": "Baixar instalador",
@@ -1649,7 +1685,7 @@
   },
   "errors": {
     "loadDirectory": "Erro ao carregar diretório: {{error}}",
-    "settingNotSaved": "Configuração não salva.",
+    "settingNotSaved": "Configuração não salva",
     "micPermissionDeniedTitle": "Acesso ao microfone negado",
     "micPermissionDenied": {
       "generic": "O acesso ao microfone foi negado pelo sistema operacional. A permissão de microfone deve ser concedida nas configurações do sistema.",
@@ -1661,6 +1697,8 @@
     "noInputDevice": "Nenhum dispositivo de entrada de áudio foi detectado. Conecte um microfone ou fone de ouvido e tente novamente.",
     "microphoneSilentTitle": "O microfone está mudo",
     "microphoneSilent": "O microfone enviou apenas silêncio. Verifique se não está sem som ou escolha outro microfone em Configurações.",
+    "recordingCutShortTitle": "Gravação interrompida",
+    "recordingCutShort": "Parte do som não foi gravada, então podem faltar palavras no texto. A tecla de envio não foi pressionada.",
     "recordingFailedTitle": "Falha ao iniciar a gravação",
     "modelLoadFailed": "O Ghostwriter não conseguiu carregar este modelo. Tente novamente ou escolha outro.",
     "modelLoadFailedTitle": "Falha ao carregar o modelo",
@@ -1672,31 +1710,50 @@
     "pasteBlockedElevatedTitle": "Colagem bloqueada por app admin",
     "pasteBlockedElevated": "O aplicativo ativo está sendo executado como administrador, então o Ghostwriter não consegue colar nele. O ditado pode ser copiado do Histórico.",
     "pasteBlockedElevatedNotSaved": "O aplicativo ativo está sendo executado como administrador, então não aceita texto colado.",
+    "earlierPasteUnconfirmedTitle": "Colagem anterior não confirmada",
+    "earlierPasteUnconfirmed": "Um app não confirmou a penúltima colagem, então a tecla de envio não foi pressionada para ela. Convém verificar esse texto antes de colá-lo de novo.",
+    "settingsNotLoadedTitle": "Configurações não carregadas",
+    "settingsNotLoaded": "Não foi possível ler todas as configurações, então os valores padrão estão em uso para as que faltam. O histórico mantém o que tem e não salva nada novo até que um limite seja escolhido nele.",
+    "recordingLimitLost": "Não foi possível ler o limite das gravações. As que existem ficam, e nenhuma nova é mantida até que um limite seja escolhido no histórico.",
+    "settingsNotKept": "Não foi possível abrir o arquivo de configurações, então os valores padrão estão em uso. As alterações duram só até o aplicativo ser fechado, e o histórico não salva nada novo.",
+    "settingsNotSavedTitle": "Ajustes não salvos",
+    "settingsNotSaved": "Não foi possível gravar no disco as alterações mais recentes das configurações. Elas serão perdidas se o Ghostwriter for fechado antes que o salvamento funcione.",
+    "historyNotSavedTitle": "Não salvo no Histórico",
+    "historyNotSaved": "Não foi possível salvar no Histórico o último ditado ou a gravação dele. Verifique o espaço livre no disco.",
     "pasteUnconfirmedTitle": "Colagem não confirmada",
-    "pasteUnconfirmed": "Confira o campo de texto antes de colar de novo. A tecla de envio não foi pressionada.",
+    "pasteUnconfirmed": "Confira o campo de texto antes de colar de novo. Um app não confirmou uma colagem, então a tecla de envio não foi pressionada para esse texto.",
     "textNotSentTitle": "Texto inserido, não enviado",
     "textNotSent": "O texto foi inserido, mas a tecla de envio não foi pressionada.",
+    "earlierTextNotSentTitle": "Texto anterior não enviado",
+    "earlierTextNotSent": "A tecla de envio não foi pressionada para a penúltima colagem.",
     "clipboardCopyFailedTitle": "Falha ao copiar",
     "clipboardCopyFailed": "Não foi possível copiar o texto para a área de transferência. O texto que já foi inserido não precisa ser colado de novo.",
+    "clipboardNotRestoredTitle": "Copiado não restaurado",
+    "clipboardNotRestored": "Não foi possível devolver o que estava copiado antes do ditado.",
     "lastDictationUnavailableTitle": "Último ditado indisponível",
     "lastDictationUnavailable": "Nada foi colado nem copiado. O último ditado não tem texto salvo, ou Manter ditados está desativado.",
     "lastDictationPendingTitle": "Ditado ainda sendo salvo",
     "lastDictationPending": "Nada foi colado nem copiado. O último ditado ainda não terminou de ser salvo.",
     "textDiscardedTitle": "Texto não mantido",
+    "recordingNotRemovedTitle": "Gravação não removida",
+    "recordingNotEncryptedTitle": "Gravação não criptografada",
+    "recordingNotEncrypted": "Não foi possível criptografar uma gravação importada de uma versão anterior, e ela ainda é um arquivo comum. O Ghostwriter tenta de novo na próxima inicialização.",
     "textDiscarded": "O texto não foi inserido, copiado nem salvo no Histórico.",
-    "postProcessFailedTitle": "Colado sem o Revisão",
-    "postProcessFailed": "O Revisão não terminou a tempo ou falhou, então a transcrição foi colada como foi ouvida.",
-    "filePostProcessFailedTitle": "Transcrito sem o Revisão",
-    "filePostProcessFailed": "O Revisão não terminou a tempo ou falhou, então a transcrição foi salva como foi ouvida.",
+    "postProcessFailedTitle": "Ditado sem revisão",
+    "postProcessFailed": "A revisão não terminou a tempo ou falhou, então o ditado foi mantido como foi ouvido.",
+    "filePostProcessFailedTitle": "Transcrito sem revisão",
+    "filePostProcessFailed": "A revisão não terminou a tempo ou falhou, então a transcrição foi salva como foi ouvida.",
     "cleanupFailedNothingTypedTitle": "Revisão falhou, nada digitado",
-    "cleanupEngineFailedTitle": "Falha no motor do Revisão",
-    "cleanupSkippedDownloadingTitle": "Revisão ignorado, baixando",
+    "cleanupEngineFailedTitle": "Falha no motor de revisão",
+    "cleanupSkippedDownloadingTitle": "Revisão ignorada, baixando",
     "micTooQuietTitle": "Microfone muito baixo",
     "micClippingTitle": "Microfone distorcendo",
+    "microphoneNotSwitchedTitle": "Microfone não trocado",
+    "microphoneNotSwitched": "Não foi possível abrir o microfone escolhido, então o anterior voltou a ser usado.",
     "fileTranscriptionFailedTitle": "Falha na transcrição do arquivo",
     "fileAudioNotKept": "Nenhuma cópia do áudio deste arquivo foi mantida. É preciso escolher o arquivo original de novo.",
     "transcriptionFailedTitle": "Falha na transcrição",
-    "cleanupSkippedPercent": "Revisão ignorado: {{percent}}% baixado"
+    "cleanupSkippedPercent": "Revisão ignorada: {{percent}}% baixado"
   },
   "notices": {
     "errorOne": "{{n}} erro",
@@ -1727,8 +1784,10 @@
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} pode estar bloqueando 1 atalho",
+    "blockedWithCulprit_many": "{{name}} pode estar bloqueando {{count}} atalhos",
     "blockedWithCulprit_other": "{{name}} pode estar bloqueando {{count}} atalhos",
     "blockedNoCulprit_one": "O macOS está bloqueando temporariamente 1 atalho",
+    "blockedNoCulprit_many": "O macOS está bloqueando temporariamente {{count}} atalhos",
     "blockedNoCulprit_other": "O macOS está bloqueando temporariamente {{count}} atalhos",
     "recorderBlockedWithCulprit": "{{name}} pode estar bloqueando alterações nos atalhos",
     "recorderBlockedNoCulprit": "O macOS está bloqueando temporariamente alterações nos atalhos",
@@ -1786,7 +1845,7 @@
   "hfLink": {
     "title": {
       "speech": "Adicionar modelo de fala do Hugging Face",
-      "cleanup": "Adicionar modelo do Revisão do Hugging Face"
+      "cleanup": "Adicionar modelo de revisão do Hugging Face"
     },
     "description": "Cole o link de um modelo no Hugging Face. O Ghostwriter verifica o link antes de baixar qualquer coisa.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1840,6 +1899,7 @@
       "unsupported": "O Ghostwriter não consegue executar este arquivo.",
       "too_big_for_memory": "Este modelo é grande demais para a memória deste computador.",
       "not_enough_disk": "Não há espaço livre suficiente no disco.",
+      "other_version_added": "Outra versão deste arquivo já foi adicionada. Exclua essa primeiro e depois adicione esta.",
       "save_failed": "Não foi possível salvar o modelo. Tente novamente."
     },
     "noScores": "Sem pontuação: adicionado por link"

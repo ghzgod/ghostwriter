@@ -38,8 +38,9 @@ const CandidateRow: React.FC<{
   c: LinkCandidate;
   selected: boolean;
   free: number;
+  disabled: boolean;
   onSelect: () => void;
-}> = ({ c, selected, free, onSelect }) => {
+}> = ({ c, selected, free, disabled, onSelect }) => {
   const { t } = useTranslation();
   const bad = "text-neg";
   const warn = "text-warn";
@@ -49,8 +50,9 @@ const CandidateRow: React.FC<{
       role="radio"
       aria-checked={selected}
       data-file={c.filename}
+      disabled={disabled}
       onClick={onSelect}
-      className="flex w-full cursor-pointer items-start gap-2 px-4 py-2 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent"
+      className="flex w-full cursor-pointer items-start gap-2 px-4 py-2 text-start transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:-outline-offset-2 focus-visible:outline-accent disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
     >
       <Radio checked={selected} className="mt-0.5" />
       <span className="min-w-0 flex-1">
@@ -130,6 +132,17 @@ export const AddFromHuggingFace: React.FC<Props> = ({
     setSelected(null);
   }, [open]);
 
+  /** An edited link drops what was found for the one before it. */
+  const editUrl = (value: string) => {
+    run.current++;
+    setUrl(value);
+    setChecking(false);
+    setAdding(false);
+    setError(null);
+    setResult(null);
+    setSelected(null);
+  };
+
   const check = useCallback(
     async (value: string) => {
       const text = value.trim();
@@ -164,6 +177,8 @@ export const AddFromHuggingFace: React.FC<Props> = ({
 
   const add = async () => {
     if (!result || !candidate || adding) return;
+    // Closing the dialog or changing the link calls the download off.
+    const id = ++run.current;
     setAdding(true);
     const r = await commands.addHfLinkModel(
       url.trim(),
@@ -171,6 +186,7 @@ export const AddFromHuggingFace: React.FC<Props> = ({
       result.revision,
       kind,
     );
+    if (id !== run.current) return;
     setAdding(false);
     if (r.status === "ok") {
       onAdded(r.data.id);
@@ -199,7 +215,7 @@ export const AddFromHuggingFace: React.FC<Props> = ({
           </Button>
           <Button
             variant="primary"
-            disabled={blocked !== null || adding}
+            disabled={blocked !== null || checking || adding}
             onClick={() => void add()}
           >
             {t("settings.models.downloadAction")}
@@ -212,17 +228,17 @@ export const AddFromHuggingFace: React.FC<Props> = ({
           <Input
             type="text"
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onChange={(e) => editUrl(e.target.value)}
             onPaste={(e) => {
               const text = e.clipboardData.getData("text");
               if (text.trim()) {
                 e.preventDefault();
-                setUrl(text.trim());
+                editUrl(text.trim());
                 void check(text);
               }
             }}
             onKeyDown={(e) => {
-              if (e.key === "Enter") void check(url);
+              if (e.key === "Enter" && !adding) void check(url);
             }}
             placeholder={t("hfLink.placeholder")}
             aria-label={t("hfLink.urlLabel")}
@@ -234,7 +250,7 @@ export const AddFromHuggingFace: React.FC<Props> = ({
           />
           <Button
             variant="secondary"
-            disabled={checking || !url.trim()}
+            disabled={checking || adding || !url.trim()}
             onClick={() => void check(url)}
           >
             {t("hfLink.check")}
@@ -287,7 +303,11 @@ export const AddFromHuggingFace: React.FC<Props> = ({
                 </Button>
               )}
               {status !== "not_found" && status !== "no_models" && (
-                <Button variant="secondary" onClick={() => void check(url)}>
+                <Button
+                  variant="secondary"
+                  disabled={adding}
+                  onClick={() => void check(url)}
+                >
                   {t("hfLink.checkAgain")}
                 </Button>
               )}
@@ -308,6 +328,7 @@ export const AddFromHuggingFace: React.FC<Props> = ({
                   c={c}
                   selected={c.filename === selected}
                   free={result.disk_free}
+                  disabled={adding}
                   onSelect={() => setSelected(c.filename)}
                 />
               ))}

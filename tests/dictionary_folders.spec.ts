@@ -21,18 +21,22 @@ const open = async (page: Page, settings: Record<string, unknown> = {}) => {
 
 const lastFolders = async (page: Page) => {
   const calls = (await tauriCalls(page)).filter(
-    (c) => c.cmd === "update_dictionary_folders",
+    (c) => c.cmd === "save_dictionary",
   );
   return (
     calls.at(-1)?.args as {
-      folders: {
-        name: string;
-        collapsed?: boolean;
-        icon?: string;
-        priority?: string;
-      }[];
+      edit: {
+        folders: {
+          after: {
+            name: string;
+            collapsed?: boolean;
+            icon?: string;
+            priority?: string;
+          }[];
+        };
+      };
     }
-  ).folders;
+  ).edit.folders.after;
 };
 
 const SETTINGS = {

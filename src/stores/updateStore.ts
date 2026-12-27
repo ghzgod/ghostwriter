@@ -1,11 +1,12 @@
 import { create } from "zustand";
 import { check } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
-import { rememberOpenWindow } from "@/lib/reopenAfterUpdate";
+import { forgetOpenWindow, rememberOpenWindow } from "@/lib/reopenAfterUpdate";
 import { arch, platform } from "@tauri-apps/plugin-os";
 import i18n from "@/i18n";
 import { commands } from "@/bindings";
 import { notify } from "@/stores/noticeStore";
+import { useFileReadsStore } from "@/components/settings/history/transcribeFiles";
 import {
   resolvePortableInstallerUrl,
   PORTABLE_RELEASES_URL,
@@ -26,6 +27,10 @@ interface UpdateStore {
   offeredNotes: ReleaseNoteFiles | null;
   isInstalling: boolean;
   downloadProgress: number;
+  /** The update is downloaded and waits for a transcription to finish. */
+  waitingToInstall: boolean;
+  /** The update is in place and only the restart is left. */
+  installed: boolean;
   showUpToDate: boolean;
   /** True when the last check threw (no answer, or a bad one). */
   lastCheckFailed: boolean;
@@ -70,12 +75,43 @@ const notesInFeed = (rawJson: Record<string, unknown>) => {
 
 let inFlightCheck: Promise<boolean> | null = null;
 let isManualCheck = false;
+/** Goes up on every reset, so an answer asked for before it is ignored. */
+let checkRound = 0;
+
+const BUSY_RECHECK_MS = 1000;
+
+/** Installing restarts the app, which would lose a dictation or an import. */
+const untilIdle = async (
+  busy: () => boolean | Promise<boolean>,
+  onBusy: () => void,
+) => {
+  while (await busy()) {
+    onBusy();
+    await new Promise((resolve) => setTimeout(resolve, BUSY_RECHECK_MS));
+  }
+};
+
+const transcribing = async () =>
+  useFileReadsStore.getState().reads.length > 0 ||
+  (await commands.isTranscriptionInProgress());
+
+/** Idle, and nothing can start until the app restarts or the hold is released. */
+const notHeld = async () => {
+  if (useFileReadsStore.getState().reads.length > 0) return true;
+  const held = await commands.holdForRestart();
+  if (held.status === "error") throw new Error(held.error);
+  return !held.data;
+};
 
 export const useUpdateStore = create<UpdateStore>((set, get) => {
   const runCheck = async (): Promise<boolean> => {
+    const round = checkRound;
     try {
       set({ isChecking: true });
       const update = await check({ timeout: CHECK_TIMEOUT_MS });
+      // Only its details are kept: `install` asks again.
+      void update?.close().catch(() => {});
+      if (round !== checkRound) return true;
       const now = Date.now();
       set({ lastCheckFailed: false, lastCheckedAt: now });
       try {
@@ -112,11 +148,13 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
       return true;
     } catch (error) {
       console.error("Failed to check for updates:", error);
-      set({ lastCheckFailed: true });
+      if (round === checkRound) set({ lastCheckFailed: true });
       return false;
     } finally {
-      set({ isChecking: false });
-      isManualCheck = false;
+      if (round === checkRound) {
+        set({ isChecking: false });
+        isManualCheck = false;
+      }
     }
   };
 
@@ -127,6 +165,8 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
     offeredNotes: null,
     isInstalling: false,
     downloadProgress: 0,
+    waitingToInstall: false,
+    installed: false,
     showUpToDate: false,
     lastCheckFailed: false,
     lastCheckedAt: storedLastChecked(),
@@ -136,9 +176,10 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
     check: (options) => {
       if (options?.manual) isManualCheck = true;
       if (!inFlightCheck) {
-        inFlightCheck = runCheck().finally(() => {
-          inFlightCheck = null;
+        const running = runCheck().finally(() => {
+          if (inFlightCheck === running) inFlightCheck = null;
         });
+        inFlightCheck = running;
       }
       return inFlightCheck;
     },
@@ -146,24 +187,32 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
     install: async () => {
       // The tray, the footer and About can all ask; only the first one runs.
       if (get().isInstalling) return;
-      const portable = await commands.isPortable();
-      if (portable) {
-        set({ showPortableUpdateDialog: true });
-        return;
-      }
+      set({ isInstalling: true, downloadProgress: 0 });
 
       let downloadedBytes = 0;
       let contentLength = 0;
+      let update: Awaited<ReturnType<typeof check>> = null;
       try {
-        set({ isInstalling: true, downloadProgress: 0 });
-        const update = await check();
+        if (await commands.isPortable()) {
+          set({ showPortableUpdateDialog: true });
+          return;
+        }
+        const waiting = () => set({ waitingToInstall: true });
+        const restart = async () => {
+          await untilIdle(notHeld, waiting);
+          await rememberOpenWindow();
+          await relaunch();
+        };
+        // The files are replaced already; doing it again could only fail.
+        if (get().installed) return await restart();
+        update = await check();
 
         if (!update) {
           console.log("No update available during install attempt");
           return;
         }
 
-        await update.downloadAndInstall((event) => {
+        await update.download((event) => {
           switch (event.event) {
             case "Started":
               downloadedBytes = 0;
@@ -180,16 +229,36 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
             }
           }
         });
-        await rememberOpenWindow();
-        await relaunch();
+        await untilIdle(transcribing, waiting);
+        const endsApp = platform() === "windows";
+        if (endsApp) {
+          await untilIdle(notHeld, waiting);
+          // Before installing: the installer ends the app itself.
+          await rememberOpenWindow();
+        }
+        set({ waitingToInstall: false });
+        await update.install();
+        set({ installed: true });
+        // Elsewhere dictation keeps working while the files are replaced.
+        await (endsApp ? relaunch() : restart());
       } catch (error) {
+        forgetOpenWindow();
+        await commands.releaseRestartHold().catch(() => {});
         console.error("Failed to install update:", error);
         notify({
-          title: i18n.t("footer.updateFailed"),
+          title: i18n.t(
+            get().installed ? "footer.restartFailed" : "footer.updateFailed",
+          ),
           detail: String(error),
         });
       } finally {
-        set({ isInstalling: false, downloadProgress: 0 });
+        // Also frees the downloaded installer.
+        await update?.close().catch(() => {});
+        set({
+          isInstalling: false,
+          downloadProgress: 0,
+          waitingToInstall: false,
+        });
       }
     },
 
@@ -197,6 +266,9 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
 
     reset: () => {
       if (upToDateTimeout) clearTimeout(upToDateTimeout);
+      checkRound += 1;
+      inFlightCheck = null;
+      isManualCheck = false;
       set({
         isChecking: false,
         updateAvailable: false,
@@ -208,7 +280,11 @@ export const useUpdateStore = create<UpdateStore>((set, get) => {
 });
 
 /** The progress line shared by the footer and the About page. */
-export function installStatusText(downloadProgress: number): string {
+export function installStatusText(
+  downloadProgress: number,
+  waitingToInstall: boolean,
+): string {
+  if (waitingToInstall) return i18n.t("footer.waitingToInstall");
   return downloadProgress > 0 && downloadProgress < 100
     ? i18n.t("footer.downloading", {
         progress: downloadProgress.toString().padStart(3),

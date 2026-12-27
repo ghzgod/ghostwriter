@@ -40,6 +40,9 @@ const TrayPopover: FC = () => {
   const loadModels = useModelStore((s) => s.loadModels);
   const notices = useNoticeStore((s) => s.notices);
   const initializeNotices = useNoticeStore((s) => s.initialize);
+  // A change made here that failed is only known to this window.
+  const failed = useNoticeStore((s) => s.local[0]);
+  const clearFailed = useNoticeStore((s) => s.hide);
   const [activity, setActivity] = useState<Activity>("idle");
   const stageRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -67,6 +70,7 @@ const TrayPopover: FC = () => {
       track(
         await listen<string>("tray-popover-shown", (event) => {
           if (isActivity(event.payload)) setActivity(event.payload);
+          clearFailed();
           void refreshSettings();
           void loadModels();
         }),
@@ -76,7 +80,7 @@ const TrayPopover: FC = () => {
       cancelled = true;
       unlisteners.forEach((unlisten) => unlisten());
     };
-  }, [refreshSettings, loadModels]);
+  }, [refreshSettings, loadModels, clearFailed]);
 
   useEffect(() => {
     void loadModels();
@@ -117,7 +121,9 @@ const TrayPopover: FC = () => {
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  // The window is as tall as its content, shadow room included.
+  // The window is as tall as its content, shadow room included. There is no
+  // content to measure until the settings are read.
+  const ready = settings !== null;
   useEffect(() => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -127,7 +133,7 @@ const TrayPopover: FC = () => {
     const observer = new ResizeObserver(report);
     observer.observe(stage);
     return () => observer.disconnect();
-  }, []);
+  }, [ready]);
 
   const selectedModel = settings?.selected_model ?? "";
   const modelName = useMemo(
@@ -143,20 +149,25 @@ const TrayPopover: FC = () => {
       return { label: t("overlay.transcribing"), tone: "busy" };
     if (activity === "processing")
       return { label: t("overlay.processing"), tone: "busy" };
+    if (failed)
+      return {
+        label: failed.title,
+        tone: failed.level === "warning" ? "warning" : "error",
+      };
     if (notice)
       return {
         label: noticeTitleText(t, notice.code, notice.detail),
         tone: notice.level === "error" ? "error" : "warning",
       };
     return { label: t("onboarding.done.panel.ready"), tone: "ready" };
-  }, [activity, notice, t]);
+  }, [activity, failed, notice, t]);
 
   const setAtLogin = useCallback(
-    async (on: boolean) => {
-      if (await updateSetting("autostart_enabled", on))
-        await updateSetting("start_hidden", on);
+    (on: boolean) => {
+      clearFailed();
+      void updateSetting("autostart_enabled", on);
     },
-    [updateSetting],
+    [updateSetting, clearFailed],
   );
 
   const menu = useMemo(

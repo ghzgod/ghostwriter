@@ -1,7 +1,7 @@
 {
   "name": "ghostwriter",
   "private": true,
-  "version": "2.0.0-beta.30",
+  "version": "2.0.0-beta.31",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -19,7 +19,7 @@
     "format:frontend": "prettier --write .",
     "format:backend": "cd src-tauri && cargo fmt",
     "test:keyboard": "bun src/lib/utils/keyboard.test.ts",
-    "test:unit": "bun test src/__tests__",
+    "test:unit": "bun test ./src ./scripts",
     "test:playwright": "playwright test",
     "test:playwright:ui": "playwright test --ui",
     "check:translations": "bun scripts/check-translations.ts",

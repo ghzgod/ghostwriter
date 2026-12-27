@@ -7,6 +7,7 @@ pub mod catalog;
 pub mod commands;
 pub mod engine;
 pub mod native;
+mod owners;
 #[cfg(test)]
 mod prompt_snapshots;
 mod protected_spellings;
@@ -17,7 +18,7 @@ use crate::managers::model::download::{HttpDownloadEvent, HttpDownloadOutcome};
 use crate::managers::model::{DownloadProgress, ModelManager};
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::settings::{
-    get_settings, write_settings, AppSettings, CleanupRunsOn, DEFAULT_CLEANUP_PROMPT,
+    get_settings, update_settings, AppSettings, CleanupRunsOn, WordAlias, DEFAULT_CLEANUP_PROMPT,
 };
 use catalog::{CatalogModel, PromptFormat};
 use hf_hub::api::tokio::CancellationToken;
@@ -77,35 +78,43 @@ const BY_CONTEXT_CAP: usize = 20;
 /// entries. A built-in model trained on one fixed prompt can't be, so the text
 /// pipeline keeps those entries.
 pub(crate) fn decides_by_context(settings: &AppSettings) -> bool {
+    let builtin = settings.cleanup_model_id.as_deref().and_then(catalog::find);
+    let takes_a_prompt =
+        |m: &CatalogModel| m.format == PromptFormat::Chat && m.system_prompt.is_none();
     settings.post_process_enabled
         && match settings.cleanup_runs_on {
-            CleanupRunsOn::BuiltIn => settings
-                .cleanup_model_id
-                .as_deref()
-                .and_then(catalog::find)
-                .is_some_and(|m| m.format == PromptFormat::Chat && m.system_prompt.is_none()),
+            CleanupRunsOn::BuiltIn => builtin.is_some_and(takes_a_prompt),
+            // The built-in model proofreads while the server isn't answering.
+            CleanupRunsOn::OwnServer if server_health::is_down(&settings.cleanup_server_url) => {
+                builtin.is_none_or(takes_a_prompt)
+            }
             CleanupRunsOn::OwnServer | CleanupRunsOn::Provider => true,
         }
 }
 
-/// The line that hands the by-context dictionary entries to the model:
-/// "\"coast writer\" may be Ghostwriter". The text pipeline leaves these
-/// phrases alone while [`decides_by_context`], so the model decides from the
-/// sentence. An entry with context words is settled by them instead. Empty when
-/// no entry is left to the model.
-fn by_context_line(settings: &AppSettings) -> Option<String> {
-    let pairs: Vec<String> = settings
-        .effective_dictionary()
-        .aliases
+/// The by-context phrases named to the model, each with its word: the first
+/// [`BY_CONTEXT_CAP`]. The text pipeline leaves these to it while
+/// [`decides_by_context`] and settles the rest itself. An entry with context
+/// words is settled by them instead.
+pub(crate) fn by_context_pairs(aliases: &[WordAlias]) -> Vec<(&str, &str)> {
+    aliases
         .iter()
         .filter(|alias| alias.waits_for_proofreading())
         .flat_map(|alias| {
-            alias
-                .heard
-                .iter()
-                .map(move |heard| format!("\"{heard}\" may be {}", alias.word))
+            let word = alias.word.as_str();
+            alias.heard.iter().map(move |heard| (heard.as_str(), word))
         })
         .take(BY_CONTEXT_CAP)
+        .collect()
+}
+
+/// The line that hands them over: "\"coast writer\" may be Ghostwriter", so the
+/// model decides from the sentence. Empty when nothing is left to it.
+fn by_context_line(settings: &AppSettings) -> Option<String> {
+    let aliases = settings.effective_dictionary().aliases;
+    let pairs: Vec<String> = by_context_pairs(&aliases)
+        .into_iter()
+        .map(|(heard, word)| format!("\"{heard}\" may be {word}"))
         .collect();
     if pairs.is_empty() {
         return None;
@@ -186,6 +195,11 @@ pub struct CleanupManager {
     engine_root: PathBuf,
     /// `<app data>/cleanup-models`
     models_dir: PathBuf,
+    /// Which file each added model owns in `models_dir`.
+    owners: Mutex<owners::Owners>,
+    /// Held while the engine is downloaded and installed: two downloads would
+    /// share its files.
+    engine_install: tokio::sync::Mutex<()>,
     server: Arc<server::CleanupServer>,
     downloads: Mutex<HashMap<String, CancellationToken>>,
     /// Percent done of each running download, engine and model together.
@@ -209,6 +223,31 @@ impl Drop for DownloadSlot<'_> {
     }
 }
 
+/// The file records, completed for models installed before there were any.
+fn owned_files(dir: &std::path::Path, added: &[catalog::CustomCleanupModel]) -> owners::Owners {
+    let mut owned = owners::load(dir);
+    let models: Vec<_> = added
+        .iter()
+        .map(|m| owners::Added {
+            id: &m.id,
+            plain: m.file.replace('/', "__"),
+            size: m.size,
+            sha256: &m.sha256,
+        })
+        .collect();
+    let reserved: Vec<_> = catalog::CATALOG.iter().map(|m| m.local_name()).collect();
+    let before = owned.clone();
+    let length = |name: &str| std::fs::metadata(dir.join(name)).ok().map(|m| m.len());
+    let digest = |name: &str| crate::utils::file_sha256(&dir.join(name)).ok();
+    owners::drop_wrong(&mut owned, &models, &reserved);
+    owners::drop_unproven(&mut owned, &models, length, digest);
+    owners::assign(&mut owned, &models, &reserved, length, digest);
+    if owned != before {
+        owners::save(dir, &owned);
+    }
+    owned
+}
+
 impl CleanupManager {
     pub fn new(app: &AppHandle) -> anyhow::Result<Self> {
         let data = crate::portable::app_data_dir(app)
@@ -226,8 +265,12 @@ impl CleanupManager {
             &engine_root.join(server::PID_FILE_NAME),
             &engine::server_binary(&engine_root),
         );
-        catalog::custom::set(&get_settings(app).cleanup_custom_models);
+        let added = get_settings(app).cleanup_custom_models;
+        catalog::custom::set(&added);
+        let owners = owned_files(&models_dir, &added);
         Ok(Self {
+            owners: Mutex::new(owners),
+            engine_install: tokio::sync::Mutex::new(()),
             app: app.clone(),
             engine_root,
             models_dir,
@@ -244,24 +287,78 @@ impl CleanupManager {
     }
 
     /// Add a model the user picked from a Hugging Face link. It is listed at
-    /// once; the caller starts its download.
-    pub fn add_custom_model(&self, model: catalog::CustomCleanupModel) -> Result<(), String> {
-        let mut settings = get_settings(&self.app);
-        settings.cleanup_custom_models.retain(|m| m.id != model.id);
-        settings.cleanup_custom_models.push(model);
-        catalog::custom::set(&settings.cleanup_custom_models);
-        write_settings(&self.app, settings);
+    /// once; the caller starts its download. Two versions of a file share one
+    /// place, so the second is refused while the first is there.
+    pub fn add_custom_model(
+        &self,
+        model: catalog::CustomCleanupModel,
+    ) -> Result<(), crate::hf_link::LinkError> {
+        use crate::hf_link::LinkError;
+        let listed = get_settings(&self.app)
+            .cleanup_custom_models
+            .into_iter()
+            .find(|listed| listed.id == model.id);
+        if let Some(listed) = listed.filter(|listed| !listed.same_file(&model)) {
+            if let Some(known) = catalog::find(&listed.id) {
+                if self.is_downloaded(known) || self.is_downloading(known.id) {
+                    return Err(LinkError::OtherVersionAdded);
+                }
+                // The new file can't go on from half of the other one.
+                if let Err(err) = std::fs::remove_file(self.partial_path(known)) {
+                    if err.kind() != std::io::ErrorKind::NotFound {
+                        error!("Could not remove an unfinished download: {err}");
+                        return Err(LinkError::SaveFailed);
+                    }
+                }
+            }
+        }
+        {
+            let mut owned = self.owners.lock().unwrap_or_else(|e| e.into_inner());
+            if !owners::register(&mut owned, &model.id) {
+                error!("No file name is free for '{}'", model.id);
+                return Err(LinkError::SaveFailed);
+            }
+            owners::save(&self.models_dir, &owned);
+        }
+        update_settings(&self.app, |settings| {
+            settings.cleanup_custom_models.retain(|m| m.id != model.id);
+            settings.cleanup_custom_models.push(model);
+            catalog::custom::set(&settings.cleanup_custom_models);
+        });
         let _ = self.app.emit("cleanup-models-updated", ());
         Ok(())
     }
 
+    /// The file name `model` owns: its recorded one for an added model.
+    fn file_name(&self, model: &CatalogModel) -> String {
+        if !catalog::is_custom(model.id) {
+            return model.local_name();
+        }
+        self.owners
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .get(model.id)
+            .cloned()
+            .unwrap_or_else(|| owners::nowhere(model.id))
+    }
+
+    /// Whether `model` has a file of its own to be downloaded to.
+    fn has_file_name(&self, model: &CatalogModel) -> bool {
+        !catalog::is_custom(model.id)
+            || self
+                .owners
+                .lock()
+                .unwrap_or_else(|e| e.into_inner())
+                .contains_key(model.id)
+    }
+
     fn model_path(&self, model: &CatalogModel) -> PathBuf {
-        self.models_dir.join(model.local_name())
+        self.models_dir.join(self.file_name(model))
     }
 
     fn partial_path(&self, model: &CatalogModel) -> PathBuf {
         self.models_dir
-            .join(format!("{}.partial", model.local_name()))
+            .join(format!("{}.partial", self.file_name(model)))
     }
 
     fn is_downloaded(&self, model: &CatalogModel) -> bool {
@@ -281,7 +378,8 @@ impl CleanupManager {
             .keys()
             .map(|id| percents.get(id).copied().unwrap_or(0.0))
             .reduce(f64::max)
-            .map(|p| p.clamp(0.0, 100.0) as u32)
+            // Still downloading, so never quite done.
+            .map(|p| p.clamp(0.0, 99.0) as u32)
     }
 
     pub fn get_models(&self) -> Vec<CleanupModelInfo> {
@@ -343,9 +441,7 @@ impl CleanupManager {
         ) {
             return false;
         }
-        let mut settings = settings;
-        settings.post_process_enabled = false;
-        write_settings(&self.app, settings);
+        update_settings(&self.app, |settings| settings.post_process_enabled = false);
         let _ = self.app.emit(
             "settings-changed",
             serde_json::json!({ "setting": "post_process_enabled", "value": false }),
@@ -547,11 +643,11 @@ impl CleanupManager {
 
     /// The first model to finish becomes the one in use.
     fn adopt_first_model(self: &Arc<Self>, model: &CatalogModel) {
-        let mut settings = get_settings(&self.app);
-        if settings.cleanup_model_id.is_none() {
-            settings.cleanup_model_id = Some(model.id.to_string());
-            write_settings(&self.app, settings);
-        }
+        update_settings(&self.app, |settings| {
+            if settings.cleanup_model_id.is_none() {
+                settings.cleanup_model_id = Some(model.id.to_string());
+            }
+        });
         self.reconcile();
     }
 
@@ -561,6 +657,9 @@ impl CleanupManager {
         model: &'static CatalogModel,
         token: &CancellationToken,
     ) -> Result<bool, String> {
+        if !self.has_file_name(model) {
+            return Err(format!("No file name is free for '{}'", model.id));
+        }
         let engine_archive = if engine::is_installed(&self.engine_root) {
             None
         } else {
@@ -599,7 +698,16 @@ impl CleanupManager {
             }
         };
 
-        if let Some(archive) = engine_archive {
+        let installing = match engine_archive {
+            Some(_) => tokio::select! {
+                turn = self.engine_install.lock() => Some(turn),
+                () = token.cancelled() => return Ok(false),
+            },
+            None => None,
+        };
+        // Another download can have installed it meanwhile.
+        let missing = engine_archive.filter(|_| !engine::is_installed(&self.engine_root));
+        if let Some(archive) = missing {
             let archive_path = self.engine_root.join(format!("{}.partial", archive.name));
             let outcome = ModelManager::download_http_resumable_with_events(
                 model.id,
@@ -625,6 +733,7 @@ impl CleanupManager {
             .map_err(|e| e.to_string())?;
             info!("Cleanup engine {} installed", engine::ENGINE_BUILD);
         }
+        drop(installing);
 
         let partial = self.partial_path(model);
         let hf_token = crate::hf_auth::saved_token(&self.app);
@@ -667,19 +776,25 @@ impl CleanupManager {
                 Err(e) => return Err(format!("Could not delete the model: {e}")),
             }
         }
-        let mut settings = get_settings(&self.app);
-        if settings.cleanup_model_id.as_deref() == Some(id) {
-            settings.cleanup_model_id = catalog::all()
+        if get_settings(&self.app).cleanup_model_id.as_deref() == Some(id) {
+            let next = catalog::all()
                 .into_iter()
                 .find(|m| m.id != id && self.is_downloaded(m))
                 .map(|m| m.id.to_string());
-            write_settings(&self.app, settings);
+            update_settings(&self.app, |settings| {
+                if settings.cleanup_model_id.as_deref() == Some(id) {
+                    settings.cleanup_model_id = next;
+                }
+            });
         }
         if catalog::is_custom(id) {
-            let mut settings = get_settings(&self.app);
-            settings.cleanup_custom_models.retain(|m| m.id != id);
-            catalog::custom::set(&settings.cleanup_custom_models);
-            write_settings(&self.app, settings);
+            update_settings(&self.app, |settings| {
+                settings.cleanup_custom_models.retain(|m| m.id != id);
+                catalog::custom::set(&settings.cleanup_custom_models);
+            });
+            let mut owned = self.owners.lock().unwrap_or_else(|e| e.into_inner());
+            owned.remove(id);
+            owners::save(&self.models_dir, &owned);
         }
         if let Ok(mut errors) = self.errors.lock() {
             errors.remove(id);
@@ -696,9 +811,9 @@ impl CleanupManager {
         if !self.is_downloaded(model) {
             return Err("Download this model first".to_string());
         }
-        let mut settings = get_settings(&self.app);
-        settings.cleanup_model_id = Some(model.id.to_string());
-        write_settings(&self.app, settings);
+        update_settings(&self.app, |settings| {
+            settings.cleanup_model_id = Some(model.id.to_string())
+        });
         let _ = self.app.emit("cleanup-models-updated", ());
         self.reconcile();
         Ok(())
@@ -715,22 +830,75 @@ async fn clean_on_own_server(settings: &AppSettings, raw: &str) -> Result<String
     if model.is_empty() {
         return Err("No server model is set".to_string());
     }
+    let prompt = with_personal_spellings(
+        build_system_prompt(settings.effective_cleanup_prompt()),
+        settings,
+    );
+    ask_own_server(settings, url, model, prompt, raw).await
+}
+
+/// Whether the user's own server proofreads a word. Neither the user's prompt
+/// nor their words go along: nothing was dictated.
+async fn own_server_proofreads(settings: &AppSettings) -> bool {
+    let url = settings.cleanup_server_url.trim();
+    let model = settings.cleanup_server_model.trim();
+    let prompt = "Reply with the same word.".to_string();
+    !url.is_empty()
+        && !model.is_empty()
+        && ask_own_server(settings, url, model, prompt, "Hello.")
+            .await
+            .is_ok()
+}
+
+/// One request to the user's own server. A reply without any text is an error,
+/// so another model can take over.
+async fn ask_own_server(
+    settings: &AppSettings,
+    url: &str,
+    model: &str,
+    prompt: String,
+    text: &str,
+) -> Result<String, String> {
     crate::llm_client::send_chat_completion(
         url,
         settings.cleanup_server_api_key.as_str(),
         model,
-        Some(with_personal_spellings(
-            build_system_prompt(settings.effective_cleanup_prompt()),
-            settings,
-        )),
-        raw.to_string(),
+        Some(prompt),
+        text.to_string(),
         crate::llm_client::ChatOptions {
             disable_reasoning: true,
             ..Default::default()
         },
     )
     .await?
+    .filter(|reply| {
+        !strip_invisible_chars(strip_think_block(reply))
+            .trim()
+            .is_empty()
+    })
     .ok_or_else(|| "The server sent no text".to_string())
+}
+
+/// The built-in model that proofreads when the user's own server doesn't
+/// answer, if one is downloaded.
+fn server_fallback<'a>(
+    settings: &AppSettings,
+    builtin: Option<&'a Arc<CleanupManager>>,
+) -> Option<&'a Arc<CleanupManager>> {
+    builtin.filter(|manager| !manager.builtin_not_installed(settings))
+}
+
+/// The time limit ended a run: with a built-in model to use instead, a server
+/// that kept it waiting is skipped until it answers again. A run the user
+/// canceled says nothing about the server and doesn't come here.
+pub(crate) fn ran_out_of_time(settings: &AppSettings, builtin: Option<&Arc<CleanupManager>>) {
+    let url = settings.cleanup_server_url.trim();
+    if settings.cleanup_runs_on == CleanupRunsOn::OwnServer
+        && !url.is_empty()
+        && server_fallback(settings, builtin).is_some()
+    {
+        server_health::record(url, false);
+    }
 }
 
 /// The user's server, or the built-in model when the server isn't answering
@@ -742,21 +910,18 @@ async fn clean_on_own_server_or_builtin(
     raw: &str,
 ) -> Result<String, String> {
     let url = settings.cleanup_server_url.trim();
-    let fallback = builtin.filter(|manager| !manager.builtin_not_installed(settings));
-    let Some(manager) = fallback else {
+    let Some(manager) = server_fallback(settings, builtin) else {
         return clean_on_own_server(settings, raw).await;
     };
     if !server_health::is_down(url) {
-        let attempt = server_health::Attempt::new(url);
         match clean_on_own_server(settings, raw).await {
-            Ok(text) => {
-                attempt.answered();
-                return Ok(text);
-            }
-            // The attempt marks the server down as it drops.
-            Err(e) => warn!("Proofreading server failed, using the built-in model: {e}"),
+            Ok(text) => return Ok(text),
+            Err(e) => warn!(
+                "Proofreading server failed, using the built-in model: {}",
+                crate::llm_client::without_server_reply(&e)
+            ),
         }
-        drop(attempt);
+        server_health::record(url, false);
     }
     manager.clean_builtin(settings, raw).await
 }
@@ -785,6 +950,16 @@ fn provider_user_prompt(prompt: &str, settings: &AppSettings) -> String {
         return prompt.to_string();
     }
     format!("{}\n\n{prompt}", lines.join("\n\n"))
+}
+
+/// `prompt` with the transcript in its place, or after it when the prompt was
+/// saved without one.
+fn with_transcript(prompt: &str, raw: &str) -> String {
+    if prompt.contains("${output}") {
+        prompt.replace("${output}", raw)
+    } else {
+        format!("{prompt}\n\n{raw}")
+    }
 }
 
 /// A provider preset (OpenAI, Anthropic, OpenRouter, ...) or the custom
@@ -842,8 +1017,9 @@ async fn clean_on_provider(settings: &AppSettings, raw: &str) -> Result<String, 
             Ok(Some(content)) => return Ok(extract_structured_text(&content)),
             Ok(None) => return Err("The provider sent no text".to_string()),
             Err(e) => warn!(
-                "Structured output failed for provider '{}': {e}. Falling back to a plain request",
-                provider.id
+                "Structured output failed for provider '{}': {}. Falling back to a plain request",
+                provider.id,
+                crate::llm_client::without_server_reply(&e)
             ),
         }
     }
@@ -852,7 +1028,7 @@ async fn clean_on_provider(settings: &AppSettings, raw: &str) -> Result<String, 
         &provider,
         api_key,
         &model,
-        provider_user_prompt(&prompt, settings).replace("${output}", raw),
+        with_transcript(&provider_user_prompt(&prompt, settings), raw),
         disable_reasoning,
     )
     .await?
@@ -877,6 +1053,8 @@ pub(crate) async fn run_cleanup(
     let cleaned = strip_invisible_chars(strip_think_block(&text));
     let cleaned = boundary_guard::keep_speaker_boundaries(raw, &cleaned);
     let cleaned = boundary_guard::keep_spoken_mark_names(raw, &cleaned);
+    let cleaned = boundary_guard::keep_joined_words(raw, &cleaned);
+    let cleaned = boundary_guard::drop_half_quotes(raw, &cleaned);
     // Every path ends here, so a High word is spelled as written whatever the
     // model did, including the built-in model that takes no prompt lines.
     Ok(protected_spellings::restore_protected_spellings(
@@ -1077,6 +1255,12 @@ mod tests {
             provider_user_prompt("Tidy: ${output}", &get_default_settings()),
             "Tidy: ${output}"
         );
+        assert_eq!(with_transcript("Tidy: ${output}", "um hi"), "Tidy: um hi");
+        // A prompt saved without the placeholder still sends the words.
+        assert_eq!(
+            with_transcript("Tidy this.", "um hi"),
+            "Tidy this.\n\num hi"
+        );
     }
 
     #[test]
@@ -1122,6 +1306,16 @@ mod tests {
         settings.cleanup_model_id = Some("s1-mini".into());
         assert!(!decides_by_context(&settings));
         settings.cleanup_runs_on = CleanupRunsOn::OwnServer;
+        settings.cleanup_server_url = "http://context.test:8080/v1".into();
+        assert!(decides_by_context(&settings));
+        // While it isn't answering, the built-in model proofreads.
+        let _alone = server_health::ONE_TEST.lock();
+        server_health::record(&settings.cleanup_server_url, false);
+        assert!(!decides_by_context(&settings));
+        settings.cleanup_model_id = None;
+        assert!(decides_by_context(&settings));
+        settings.cleanup_model_id = Some("s1-mini".into());
+        server_health::record(&settings.cleanup_server_url, true);
         assert!(decides_by_context(&settings));
         settings.post_process_enabled = false;
         assert!(!decides_by_context(&settings));

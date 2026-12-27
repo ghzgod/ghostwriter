@@ -1,5 +1,6 @@
 //! Which entries and recordings the retention settings have expired, and how
-//! they are erased. Starred entries and transcribed files are never chosen.
+//! they are erased. Starred entries are never chosen. Transcribed files keep
+//! their text under every limit, and their audio until Keep Recordings is off.
 
 use super::entries;
 use super::files::shred_unreferenced;
@@ -14,7 +15,7 @@ use std::path::Path;
 pub enum Target {
     /// Whole dictations, text included.
     Dictations,
-    /// Only dictations that still have audio; their text is kept.
+    /// Only entries that still have audio; their text is kept.
     Recordings,
 }
 
@@ -30,9 +31,10 @@ fn collect(conn: &Connection, sql: &str, args: impl rusqlite::Params) -> Result<
     Ok(rows)
 }
 
-/// What `policy` has expired at `now` (unix seconds). Recordings: with
-/// history off every unstarred recording goes; otherwise the same count or
-/// age rule applies, counted among dictations that still have audio.
+/// What `policy` has expired at `now` (unix seconds). Recordings: with the
+/// limit off every unstarred recording goes, transcribed files included;
+/// otherwise the same count or age rule applies, counted among dictations that
+/// still have audio.
 pub fn expired(
     conn: &Connection,
     policy: HistoryRetention,
@@ -47,7 +49,7 @@ pub fn expired(
     if target == Target::Recordings && !policy.saves_dictations() {
         return collect(
             conn,
-            &format!("SELECT id, file_name FROM transcription_history WHERE {scope}"),
+            "SELECT id, file_name FROM transcription_history WHERE saved = 0 AND file_name != ''",
             [],
         );
     }

@@ -193,7 +193,8 @@
   "new paragraph the next section begins here"  {otherwise}
   "The next section begins here"  {0,16,18,22,32,33,34,35,36,37,38,39}
 == 64 [spoken] "the list has three items dash apples dash pears dash plums"
-  "the list has three items dash apples dash pears dash plums"  {all}
+  "the list has three items - apples - pears - plums"  {otherwise}
+  "the list has three items dash apples dash pears dash plums"  {3,5,9,13,14,19,20,21,24,30,31}
 == 65 [spoken] "call me at the office period then send the file period"
   "call me at the office period then send the file."  {otherwise}
   "call me at the office period then send the file period"  {3,5,8,9,10,11,12,13,14,15,19,20,21,24,30,31}
@@ -290,34 +291,46 @@
 == 99 [email] "please copy sales at example dot org on the thread"
   "please copy sales at example.org on the thread"  {all}
 == 100 [url] "go to www dot example dot com slash docs"
-  "go to www.example.com slash docs"  {all}
+  "go to www.example.com slash docs"  {otherwise}
+  "go to www.example.com/docs"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 101 [url] "the link is https colon slash slash example dot org slash page"
   "the link is https colon slash slash example.org slash page"  {otherwise}
-  "the link is https: slash slash example.org slash page"  {0,16,18,22,32,33,34,35,36,37,38,39}
+  "the link is https://example.org/page"  {0,16,18,22,32,33,34,35,36,37,38,39}
+  "the link is https colon//example.org/page"  {8,10,11,15}
 == 102 [url] "visit docs dot example dot io for the guide"
   "visit docs.example.io for the guide"  {all}
 == 103 [url] "the endpoint is api dot example dot com slash v2 slash users"
-  "the endpoint is api.example.com slash v2 slash users"  {all}
+  "the endpoint is api.example.com slash v2 slash users"  {otherwise}
+  "the endpoint is api.example.com/v2/users"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 104 [url] "the repo lives at git dot example dot org slash team slash project"
-  "the repo lives at git.example.org slash team slash project"  {all}
+  "the repo lives at git.example.org slash team slash project"  {otherwise}
+  "the repo lives at git.example.org/team/project"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 105 [url] "check https://example.org/path?query=1&page=2 for details"
   "check https://example.org/path?query=1&page=2 for details"  {all}
 == 106 [url] "download it from http://example.com/files/app.tar.gz"
   "download it from http://example.com/files/app.tar.gz"  {all}
 == 107 [cli] "run kube cuddle get pods dash dash all dash namespaces"
   "run kube cuddle get pods dash dash all dash namespaces"  {otherwise}
-  "run kubectl get pods dash dash all dash namespaces" +[alias:"kube cuddle">"kubectl"]  {4,7,8,15,19,24,26,31,36,39}
+  "run kube cuddle get pods --all-namespaces"  {0,10,11,16,18,22,32,33,34,35,37,38}
+  "run kubectl get pods dash dash all dash namespaces" +[alias:"kube cuddle">"kubectl"]  {4,7,19,24,26,31}
+  "run kubectl get pods --all-namespaces" +[alias:"kube cuddle">"kubectl"]  {8,15,36,39}
 == 108 [cli] "type docker run dash dash rm dash it ubuntu"
   "type docker run dash dash rm dash it ubuntu"  {otherwise}
-  "type Docker run dash dash rm dash it ubuntu" +[spelling:"docker">"Docker"]  {3,7,12,15,18,26,29,31,35,39}
+  "type docker run --rm-it ubuntu"  {0,8,10,11,16,22,32,33,34,36,37,38}
+  "type Docker run dash dash rm dash it ubuntu" +[spelling:"docker">"Docker"]  {3,7,12,26,29,31}
+  "type Docker run --rm-it ubuntu" +[spelling:"docker">"Docker"]  {15,18,35,39}
 == 109 [cli] "use git commit dash m and then git push"
-  "use git commit dash m and then git push"  {all}
+  "use git commit dash m and then git push"  {otherwise}
+  "use git commit -m and then git push"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 110 [cli] "the flag is dash dash verbose or dash v"
-  "the flag is dash dash verbose or dash v"  {all}
+  "the flag is dash dash verbose or dash v"  {otherwise}
+  "the flag is --verbose or -v"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 111 [cli] "run npm install dash dash save dev"
-  "run npm install dash dash save dev"  {all}
+  "run npm install dash dash save dev"  {otherwise}
+  "run npm install --save dev"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 112 [cli] "cd into the folder and run ls dash la"
-  "cd into the folder and run ls dash la"  {all}
+  "cd into the folder and run ls dash la"  {otherwise}
+  "cd into the folder and run ls - la"  {0,8,10,11,15,16,18,22,32,33,34,35,36,37,38,39}
 == 113 [cli] "set the variable FOO equals bar before running make"
   "set the variable FOO equals bar before running make"  {all}
 == 114 [cli] "restart the service with systemctl restart nginx"
@@ -329,7 +342,9 @@
   "run Terraform plan then Terraform apply" +[spelling:"terraform">"Terraform" spelling:"terraform">"Terraform"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
 == 117 [cli] "run ansible playbook dash i inventory site dot yml"
   "run ansible playbook dash i inventory site dot yml"  {otherwise}
-  "run Ansible playbook dash i inventory site dot yml" +[spelling:"ansible">"Ansible"]  {2,7,11,15,17,21,26,31,34,39}
+  "run ansible playbook -i inventory site dot yml"  {0,8,10,16,18,22,32,33,35,36,37,38}
+  "run Ansible playbook dash i inventory site dot yml" +[spelling:"ansible">"Ansible"]  {2,7,17,21,26,31}
+  "run Ansible playbook -i inventory site dot yml" +[spelling:"ansible">"Ansible"]  {11,15,34,39}
 == 118 [mixedcase] "KUBERNETES is the platform we use"
   "KUBERNETES is the platform we use"  {otherwise}
   "Kubernetes is the platform we use" +[spelling:"KUBERNETES">"Kubernetes"]  {1,6,7,9,10,15,16,20,26,27,28,31,33,38,39}
@@ -368,7 +383,7 @@
   "a well-known state-of-the-art tool"  {all}
 == 131 [hyphen] "node.js and nodejs and NodeJS are the same"
   "node.js and nodejs and NodeJS are the same"  {otherwise}
-  "Node.js and Node.js and Node.js are the same" +[spelling:"node.js">"Node.js" spelling:"nodejs">"Node.js" spelling:"NodeJS">"Node.js"]  {5,7,13,15,22,25,26,31,37,39}
+  "Node.js and NodeJS and NodeJS are the same" +[spelling:"node.js">"Node.js" spelling:"nodejs">"NodeJS"]  {5,7,13,15,22,25,26,31,37,39}
 == 132 [hyphen] "the build-time and run-time settings differ"
   "the build-time and run-time settings differ"  {all}
 == 133 [hyphen] "a twenty-one year old and a thirty-two year old"
@@ -461,16 +476,14 @@
 == 167 [everyday] "the kitchen is red is what she said"
   "the kitchen is red is what she said"  {all}
 == 168 [everyday] "we will rust up the old bike"
-  "we will rust up the old bike"  {otherwise}
-  "we will Rustup the old bike" +[spelling:"rust up">"Rustup"]  {7,12,15,26,31,39}
+  "we will rust up the old bike"  {all}
 == 169 [everyday] "the crone told the story"
   "the crone told the story"  {all}
 == 170 [everyday] "please dock her paycheck for nothing"
   "please dock her paycheck for nothing"  {otherwise}
   "please Docker paycheck for nothing" +[alias:"dock her">"Docker"]  {18,35}
 == 171 [everyday] "they are going to rust up later"
-  "they are going to rust up later"  {otherwise}
-  "they are going to Rustup later" +[spelling:"rust up">"Rustup"]  {7,12,15,26,31,39}
+  "they are going to rust up later"  {all}
 == 172 [everyday] "ask him for the answer"
   "ask him for the answer"  {all}
 == 173 [everyday] "the engine x marks the spot"
@@ -633,9 +646,7 @@
   "Debian and Debian and Debian" +[spelling:"deb ian">"Debian" close:"dev ian">"Debian"]  {26}
 == 241 [alias_heard] "rust up and rustup and Rustup"
   "rust up and rustup and Rustup"  {otherwise}
-  "Rustup and Rustup and Rustup" +[spelling:"rust up">"Rustup" spelling:"rustup">"Rustup"]  {7,15,26,31,39}
-  "rust up and Rustup and Rustup" +[spelling:"rustup">"Rustup"]  {3,18,29,35}
-  "Rustup and Rustup and Rustup" +[spelling:"rustup">"Rustup" spelling:"rust up">"Rustup"]  {12}
+  "rust up and Rustup and Rustup" +[spelling:"rustup">"Rustup"]  {3,7,12,15,18,26,29,31,35,39}
 == 242 [alias_heard] "Kubernetes Kubernetes Kubernetes"
   "Kubernetes"  {all}
 == 243 [alias_heard] "PostgreSQL post gress PostgreSQL"

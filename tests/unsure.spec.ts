@@ -3,6 +3,7 @@ import {
   collectErrors,
   emitTauriEvent,
   installTauriMock,
+  setTauriCommand,
   tauriCalls,
   waitForListener,
 } from "./tauriMock";
@@ -33,6 +34,16 @@ async function open(page: Page, payload: object = question) {
 
 test.describe("Ask when unsure pop-up", () => {
   test.use({ deviceScaleFactor: 2 });
+
+  test("a reused window follows a changed interface language", async ({
+    page,
+  }) => {
+    await open(page);
+    await expect(page.getByText("Suggestions", { exact: true })).toBeVisible();
+    await setTauriCommand(page, "get_app_settings", { app_language: "de" });
+    await emitTauriEvent(page, "unsure-question", { ...question, id: 8 });
+    await expect(page.getByText("Vorschläge", { exact: true })).toBeVisible();
+  });
 
   test("renders the context, guesses, usual marker and footer", async ({
     page,

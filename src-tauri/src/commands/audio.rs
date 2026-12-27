@@ -1,12 +1,12 @@
 use crate::audio_feedback;
 use crate::audio_toolkit::audio::list_output_devices;
 use crate::managers::audio::{AudioRecordingManager, MicrophoneMode};
-use crate::settings::{get_settings, write_settings};
+use crate::settings::{get_settings, update_settings};
 use log::warn;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::sync::Arc;
-use tauri::{AppHandle, Manager};
+use tauri::{AppHandle, Emitter, Manager};
 
 #[cfg(target_os = "windows")]
 use winreg::{
@@ -195,11 +195,6 @@ pub fn open_microphone_privacy_settings() -> Result<(), String> {
 #[tauri::command]
 #[specta::specta]
 pub async fn update_microphone_mode(app: AppHandle, always_on: bool) -> Result<(), String> {
-    // Update settings (fast, stays inline)
-    let mut settings = get_settings(&app);
-    settings.always_on_microphone = always_on;
-    write_settings(&app, settings);
-
     // Update the audio manager mode. update_mode can stop/start the cpal stream
     // (blocking CoreAudio) and takes the manager std mutexes, run it on a
     // blocking thread, NOT inline on the webview/main run loop (a slow device
@@ -212,7 +207,17 @@ pub async fn update_microphone_mode(app: AppHandle, always_on: bool) -> Result<(
     };
 
     joined(tokio::task::spawn_blocking(move || rm.update_mode(new_mode)).await)?
-        .map_err(|e| format!("Failed to update microphone mode: {}", e))
+        .map_err(|e| format!("Failed to update microphone mode: {}", e))?;
+
+    // Saved only once it works, so the switch and the stored value agree.
+    update_settings(&app, |settings| settings.always_on_microphone = always_on);
+    // Going back to the earlier microphone may have made the window read the
+    // settings before this was in them.
+    let _ = app.emit(
+        "settings-changed",
+        serde_json::json!({ "setting": "always_on_microphone", "value": always_on }),
+    );
+    Ok(())
 }
 
 #[tauri::command]
@@ -247,19 +252,20 @@ pub async fn get_available_microphones() -> Result<Vec<AudioDevice>, String> {
     )?
 }
 
+/// Saves and switches to a microphone. False when it couldn't be opened and the
+/// one before it was saved again, which a notice has already told.
 #[tauri::command]
 #[specta::specta]
-pub async fn set_selected_microphone(app: AppHandle, device_name: String) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.selected_microphone = to_choice(device_name);
-    write_settings(&app, settings);
+pub async fn set_selected_microphone(app: AppHandle, device_name: String) -> Result<bool, String> {
+    let previous = update_settings(&app, |settings| {
+        std::mem::replace(&mut settings.selected_microphone, to_choice(device_name))
+    });
 
-    // Update the audio manager to use the new device. update_selected_device
+    // Switch the audio manager to the new device. change_microphone
     // can restart the cpal stream (blocking CoreAudio), run it on a blocking
     // thread, not inline on the webview/main run loop.
     let rm = app.state::<Arc<AudioRecordingManager>>().inner().clone();
-    joined(tokio::task::spawn_blocking(move || rm.update_selected_device()).await)?
-        .map_err(|e| format!("Failed to update selected device: {}", e))
+    joined(tokio::task::spawn_blocking(move || rm.change_microphone(previous)).await)
 }
 
 #[tauri::command]
@@ -293,9 +299,9 @@ pub async fn get_available_output_devices() -> Result<Vec<AudioDevice>, String> 
 #[tauri::command]
 #[specta::specta]
 pub fn set_selected_output_device(app: AppHandle, device_name: String) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.selected_output_device = to_choice(device_name);
-    write_settings(&app, settings);
+    update_settings(&app, |settings| {
+        settings.selected_output_device = to_choice(device_name)
+    });
     Ok(())
 }
 
@@ -323,9 +329,9 @@ pub async fn play_test_sound(app: AppHandle, sound_type: String) {
 #[tauri::command]
 #[specta::specta]
 pub fn set_clamshell_microphone(app: AppHandle, device_name: String) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.clamshell_microphone = to_choice(device_name);
-    write_settings(&app, settings);
+    update_settings(&app, |settings| {
+        settings.clamshell_microphone = to_choice(device_name)
+    });
     Ok(())
 }
 
@@ -341,6 +347,46 @@ pub fn get_clamshell_microphone(app: AppHandle) -> Result<String, String> {
 pub fn is_recording(app: AppHandle) -> bool {
     let audio_manager = app.state::<Arc<AudioRecordingManager>>();
     audio_manager.is_recording()
+}
+
+/// Whether a dictation, an import or a retry is under way. An update waits for
+/// it, since installing one restarts the app.
+#[tauri::command]
+#[specta::specta]
+pub fn is_transcription_in_progress(app: AppHandle) -> bool {
+    crate::restart_hold::is_starting() || transcribing(&app)
+}
+
+/// Holds new dictations and imports back so an update can restart the app;
+/// false when one is under way. [`release_restart_hold`] ends it. Fails, holding
+/// nothing back, when changed settings can't be saved: the restart would lose
+/// them.
+#[tauri::command]
+#[specta::specta]
+pub fn hold_for_restart(app: AppHandle) -> Result<bool, String> {
+    if !crate::restart_hold::take(|| transcribing(&app)) {
+        return Ok(false);
+    }
+    // The Windows installer ends the app without its usual goodbye.
+    if let Err(e) = crate::settings::flush_settings() {
+        crate::restart_hold::release();
+        return Err(e);
+    }
+    Ok(true)
+}
+
+#[tauri::command]
+#[specta::specta]
+pub fn release_restart_hold() {
+    crate::restart_hold::release();
+}
+
+fn transcribing(app: &AppHandle) -> bool {
+    use crate::managers::transcription_jobs::TranscriptionJobManager;
+    crate::tray::dictation_in_progress(app)
+        || app
+            .try_state::<Arc<TranscriptionJobManager>>()
+            .is_some_and(|jobs| jobs.is_busy())
 }
 
 #[tauri::command]
@@ -375,9 +421,7 @@ pub async fn set_selected_channel(app: AppHandle, channel: Option<u16>) -> Resul
     joined(tokio::task::spawn_blocking(move || manager.update_selected_channel(channel)).await)?
         .map_err(|e| format!("Failed to update channel selection: {e}"))?;
 
-    let mut settings = get_settings(&app);
-    settings.selected_channel = channel;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.selected_channel = channel);
     Ok(())
 }
 
@@ -390,8 +434,6 @@ pub async fn change_airpods_mode_setting(app: AppHandle, enabled: bool) -> Resul
     joined(tokio::task::spawn_blocking(move || manager.update_airpods_mode(enabled)).await)?
         .map_err(|e| format!("Failed to update AirPods mode: {e}"))?;
 
-    let mut settings = get_settings(&app);
-    settings.airpods_mode = enabled;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.airpods_mode = enabled);
     Ok(())
 }

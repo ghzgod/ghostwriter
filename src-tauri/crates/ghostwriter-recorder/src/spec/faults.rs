@@ -144,6 +144,23 @@ fn survivable_errors_do_not_fail_anything() {
 }
 
 #[test]
+fn an_overload_counts_only_when_audio_is_missing() {
+    for (overload, complete) in [(true, false), (false, true)] {
+        let m = mic(16_000, 1);
+        let rec = open_as::<Keeper>(&m, passthrough(160));
+        begin(&rec, Keeper::default());
+        feed(&m, &ramp(0, 100));
+        std::thread::sleep(Duration::from_millis(250));
+        if overload {
+            assert!(m.report_error(BackendError::new(BackendErrorKind::Xrun, "xrun")));
+        }
+        feed(&m, &ramp(100, 100));
+        let done = end_with(&rec, &m, &[0.5f32]).unwrap();
+        assert_eq!(done.is_complete(), complete, "{:?}", done.gap);
+    }
+}
+
+#[test]
 fn silence_from_the_device_fails_with_no_audio_even_for_empty_callbacks() {
     for empties in [false, true] {
         let m = mic(16_000, 1);
@@ -308,6 +325,8 @@ fn a_sink_panic_ends_only_that_recording() {
     assert_eq!(done.sink.1.chunks.len(), 2);
     assert!(!done.is_complete());
 
+    // The first one ended before its last block, which is still queued.
+    settle();
     begin(&rec, PanicsAt(usize::MAX, Keeper::default()));
     feed(&m, &ramp(0, 200));
     let done = end_with(&rec, &m, &[0.5f32]).unwrap();

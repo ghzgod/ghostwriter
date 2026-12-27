@@ -28,6 +28,10 @@ c.d@y.co.uk
 @zarnik
 @kit
 
+# .NET with the wrong mark, from the tests of corrected words.
+@net
+@nett
+
 # A URL with a password in it, from the tests that strip one out.
 pw@huggingface.co
 

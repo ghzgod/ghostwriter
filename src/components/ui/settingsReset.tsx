@@ -65,9 +65,16 @@ export const changedKeys = (
  * that changes only the named fields.
  */
 export const restoreKeys = async (keys: readonly SettingPath[]) => {
-  const { resetSetting, updateSetting } = useSettingsStore.getState();
+  const { resetSetting, updateSetting, defaultSettings } =
+    useSettingsStore.getState();
   const fields = new Map<SettingKey, string[]>();
-  for (const path of keys) {
+  // One command sets both startup settings, so neither is written alone.
+  const atLogin = (path: SettingPath) =>
+    path === "autostart_enabled" || path === "start_hidden";
+  const loginDefault = defaultSettings?.autostart_enabled;
+  if (keys.some(atLogin) && loginDefault !== undefined)
+    await updateSetting("autostart_enabled", loginDefault);
+  for (const path of keys.filter((path) => !atLogin(path))) {
     const [key, field] = splitPath(path);
     if (field === undefined) await resetSetting(key);
     else fields.set(key, [...(fields.get(key) ?? []), field]);

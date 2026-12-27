@@ -104,6 +104,7 @@ export const DEFAULT_SETTINGS = {
     rules: [],
   },
   spoken_punctuation: true,
+  spoken_symbols: true,
   custom_marks: [],
   builtin_mark_edits: [],
   // The settings sweeps (layout, alignment, icons) see a filled list.
@@ -162,6 +163,8 @@ export const DEFAULT_COMMANDS: CommandTable = {
   get_app_settings: DEFAULT_SETTINGS,
   get_default_settings: DEFAULT_SETTINGS,
   is_update_checks_locked: false,
+  is_transcription_in_progress: false,
+  hold_for_restart: true,
   check_custom_sounds: { start: false, stop: false },
   get_retired_models: [],
   get_builtin_marks: [
@@ -189,7 +192,33 @@ export const DEFAULT_COMMANDS: CommandTable = {
     ["close parenthesis", ")"],
     ["open bracket", "["],
     ["close bracket", "]"],
-  ].map(([id, typed]) => ({ id, typed })),
+    // From here on, symbols.
+    ["slash", "/"],
+    ["forward slash", "/"],
+    ["backslash", "\\"],
+    ["hyphen", "-"],
+    ["dash", "-"],
+    ["underscore", "_"],
+    ["at sign", "@"],
+    ["hashtag", "#"],
+    ["number sign", "#"],
+    ["dollar sign", "$"],
+    ["tilde", "~"],
+    ["percent sign", "%"],
+    ["degree sign", "\u00b0"],
+    ["ampersand", "&"],
+    ["asterisk", "*"],
+    ["plus sign", "+"],
+    ["minus sign", "-"],
+    ["equals sign", "="],
+    ["equal sign", "="],
+    ["greater than sign", ">"],
+    ["less than sign", "<"],
+    ["vertical bar", "|"],
+    ["backtick", "`"],
+    ["open brace", "{"],
+    ["close brace", "}"],
+  ].map(([id, typed], i) => ({ id, typed, symbol: i >= 24 })),
   update_builtin_mark_edits: null,
   get_available_models: [],
   get_available_microphones: [],
@@ -374,10 +403,26 @@ export async function installTauriMock(
         }
       };
       w.__tauriCalls = calls;
+      w.__tauriTable = table;
       w.__tauriListenerCount = (event: string) =>
         listeners.get(event)?.size ?? 0;
     },
     { table, platform, latencyMs },
+  );
+}
+
+/** Changes what a command answers from now on, in a page already loaded. */
+export async function setTauriCommand(
+  page: Page,
+  cmd: string,
+  answer: unknown,
+) {
+  await page.evaluate(
+    ({ cmd, answer }) => {
+      const w = window as unknown as { __tauriTable: Record<string, unknown> };
+      w.__tauriTable[cmd] = answer;
+    },
+    { cmd, answer },
   );
 }
 

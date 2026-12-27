@@ -451,10 +451,11 @@ impl Chunker {
     }
 }
 
-/// Scripts written without spaces between words, and CJK punctuation.
+/// Scripts written without spaces between words, and CJK punctuation. The
+/// katakana length mark and middle dot belong to no one script.
 static UNSPACED: Lazy<Regex> = Lazy::new(|| {
     Regex::new(
-        r"[\p{Han}\p{Hiragana}\p{Katakana}\p{Bopomofo}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}\x{3000}-\x{303f}\x{ff00}-\x{ffef}]",
+        r"[\p{Han}\p{Hiragana}\p{Katakana}\p{Bopomofo}\p{Thai}\p{Lao}\p{Khmer}\p{Myanmar}\x{30fb}\x{30fc}\x{3000}-\x{303f}\x{ff00}-\x{ffef}]",
     )
     .unwrap()
 });

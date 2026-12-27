@@ -26,8 +26,8 @@ export const IconButton: React.FC<IconButtonProps> = ({
     onClick={onClick}
     disabled={disabled}
     aria-label={title}
-    className={`grid size-6 cursor-pointer place-items-center rounded-[5px] transition-colors duration-150 hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 ${
-      active ? activeClass : "text-text2 hover:text-text"
+    className={`grid size-6 cursor-pointer place-items-center rounded-[5px] transition-colors duration-150 enabled:hover:bg-hover focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40 ${
+      active ? activeClass : "text-text2 enabled:hover:text-text"
     } ${className}`}
     title={title}
   >

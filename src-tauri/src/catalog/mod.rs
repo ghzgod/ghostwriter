@@ -517,6 +517,35 @@ pub fn file_matching(
     same.then_some((desc, quant))
 }
 
+/// Whether `model_id` (`"{repo_id}/{filename}"`) is a file of the catalog, and
+/// not another file of the same name.
+pub fn lists(model_id: &str) -> bool {
+    ROOT.models.iter().any(|m| {
+        m.files
+            .values()
+            .any(|f| format!("{}/{}", m.repository, f.filename) == model_id)
+    })
+}
+
+/// The recorded sha256 and size of `filename` in the catalog entry of
+/// `repo_id`, whether that is its identity or its download repo.
+pub fn file_record(repo_id: &str, filename: &str) -> Option<(&'static str, u64)> {
+    ROOT.models
+        .iter()
+        .filter(|m| m.repository == repo_id || m.fetch_repository() == repo_id)
+        .find_map(|m| m.files.values().find(|f| f.filename == filename))
+        .map(|f| (f.sha256.as_str(), f.size))
+}
+
+/// The sha256 the catalog pins for `filename` at this download repo and revision.
+pub fn pinned_sha256(repo_id: &str, revision: &str, filename: &str) -> Option<String> {
+    ROOT.models
+        .iter()
+        .filter(|m| m.fetch_repository() == repo_id && m.revision == revision)
+        .find_map(|m| m.files.values().find(|f| f.filename == filename))
+        .map(|f| f.sha256.clone())
+}
+
 /// The catalog's recorded sha256 and size for a file name.
 #[cfg(test)]
 pub fn recorded_file(filename: &str) -> Option<(String, u64)> {

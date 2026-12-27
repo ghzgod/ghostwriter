@@ -15,7 +15,7 @@ mod types;
 pub(crate) mod download;
 
 use crate::managers::model_capabilities::CapabilityProbe;
-use crate::settings::{get_settings, write_settings};
+use crate::settings::update_settings;
 use anyhow::{anyhow, Result};
 use hf_hub::api::tokio::CancellationToken;
 use layout::{Layout, Resolved};
@@ -24,7 +24,7 @@ use registry::Registry;
 use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager};
 use types::Advertised;
@@ -49,7 +49,55 @@ impl Drop for RescanSlot<'_> {
     }
 }
 
-type CancelTable = Mutex<HashMap<String, CancellationToken>>;
+/// Per model id, the newest transfer's serial and cancel token.
+type CancelTable = Mutex<HashMap<String, (u64, CancellationToken)>>;
+
+static TRANSFER_SERIAL: AtomicU64 = AtomicU64::new(0);
+
+/// File a new cancel token under `id`, replacing a cancelled attempt's. `None`
+/// while another one runs: Stop could not reach two.
+fn register_token(tokens: &CancelTable, id: &str) -> Option<(u64, CancellationToken)> {
+    let mut tokens = tokens.lock().unwrap();
+    if tokens
+        .get(id)
+        .is_some_and(|(_, token)| !token.is_cancelled())
+    {
+        return None;
+    }
+    let serial = TRANSFER_SERIAL.fetch_add(1, Ordering::Relaxed);
+    let token = CancellationToken::new();
+    tokens.insert(id.to_owned(), (serial, token.clone()));
+    Some((serial, token))
+}
+
+/// Remove `id`'s token if it is still the one filed as `serial`.
+fn release_token(tokens: &CancelTable, id: &str, serial: u64) -> bool {
+    let mut tokens = tokens.lock().unwrap();
+    let ours = tokens.get(id).is_some_and(|(filed, _)| *filed == serial);
+    if ours {
+        tokens.remove(id);
+    }
+    ours
+}
+
+/// Mark the model as downloading and file a cancel token for it. `None` while
+/// it is being downloaded already.
+fn claim_transfer<'a>(
+    registry: &'a Registry,
+    tokens: &'a CancelTable,
+    id: &str,
+) -> Option<(CancellationToken, InFlight<'a>)> {
+    let (serial, token) = register_token(tokens, id)?;
+    registry.edit(id, |m| m.is_downloading = true);
+    let claim = InFlight {
+        registry,
+        tokens,
+        id: id.to_owned(),
+        serial,
+        live: true,
+    };
+    Some((token, claim))
+}
 
 /// An active transfer's registration: the model reads as downloading and a
 /// cancel token is on file. Unless `complete`d, dropping it undoes both.
@@ -57,6 +105,7 @@ struct InFlight<'a> {
     registry: &'a Registry,
     tokens: &'a CancelTable,
     id: String,
+    serial: u64,
     live: bool,
 }
 
@@ -65,16 +114,19 @@ impl InFlight<'_> {
     /// the caller set, and tell the page.
     fn complete(mut self, app: &AppHandle) {
         self.live = false;
-        self.tokens.lock().unwrap().remove(&self.id);
+        if release_token(self.tokens, &self.id, self.serial) {
+            self.registry.release(&self.id);
+        }
         let _ = app.emit("model-download-complete", &self.id);
     }
 }
 
 impl Drop for InFlight<'_> {
     fn drop(&mut self) {
-        if self.live {
+        // A newer attempt owns the model's state once it has filed its token.
+        if self.live && release_token(self.tokens, &self.id, self.serial) {
             self.registry.edit(&self.id, |m| m.is_downloading = false);
-            self.tokens.lock().unwrap().remove(&self.id);
+            self.registry.release(&self.id);
         }
     }
 }
@@ -202,66 +254,54 @@ impl ModelManager {
     /// Drop a saved selection whose files are gone, and, once onboarding is
     /// done, pick the best downloaded model when nothing is selected.
     fn settle_selection(&self) -> Result<()> {
-        let mut settings = get_settings(&self.app_handle);
-        let mut chosen = settings.selected_model.clone();
+        update_settings(&self.app_handle, |settings| {
+            let mut chosen = settings.selected_model.clone();
 
-        // A saved id from when this catalog file was listed under another
-        // repo owner now maps to the catalog entry.
-        if let Some(catalog_id) = self.registry.catalog_id_for(&chosen) {
-            info!(
-                "Selected model '{}' is catalog model '{}'; remapping",
-                chosen, catalog_id
-            );
-            settings.selected_model = catalog_id.clone();
-            write_settings(&self.app_handle, settings.clone());
-            chosen = catalog_id;
-        }
+            // A saved id from when this catalog file was listed under another
+            // repo owner now maps to the catalog entry.
+            if let Some(catalog_id) = self.registry.catalog_id_for(&chosen) {
+                info!(
+                    "Selected model '{}' is catalog model '{}'; remapping",
+                    chosen, catalog_id
+                );
+                settings.selected_model = catalog_id.clone();
 
-        // A retired model on disk stays selected so the frontend can offer its
-        // replacement; it is not in the registry and cannot load.
-        if !chosen.is_empty()
-            && !self.registry.is_available(&chosen)
-            && !retired::is_retired_and_present(self.layout.models_dir(), &chosen)
-        {
-            info!(
-                "Selected model '{}' is not available on disk; clearing selection",
-                chosen
-            );
-            settings.selected_model.clear();
-            write_settings(&self.app_handle, settings.clone());
-        }
-
-        // Onboarding presents the first choice explicitly.
-        if !settings.onboarding_completed {
-            debug!("Skipping model auto-selection until onboarding is complete");
-            return Ok(());
-        }
-        if settings.selected_model.is_empty() {
-            if let Some(best) = self.registry.ranked().into_iter().find(|m| m.is_downloaded) {
-                info!("Auto-selecting model: {} ({})", best.id, best.name);
-                settings.selected_model = best.id.clone();
-                write_settings(&self.app_handle, settings);
-                info!("Successfully auto-selected model: {}", best.id);
+                chosen = catalog_id;
             }
-        }
+
+            // A retired model on disk stays selected so the frontend can offer its
+            // replacement; it is not in the registry and cannot load.
+            if !chosen.is_empty()
+                && !self.registry.is_available(&chosen)
+                && !retired::is_retired_and_present(self.layout.models_dir(), &chosen)
+            {
+                info!(
+                    "Selected model '{}' is not available on disk; clearing selection",
+                    chosen
+                );
+                settings.selected_model.clear();
+            }
+
+            // Onboarding presents the first choice explicitly.
+            if !settings.onboarding_completed {
+                debug!("Skipping model auto-selection until onboarding is complete");
+                return;
+            }
+            if settings.selected_model.is_empty() {
+                if let Some(best) = self.registry.ranked().into_iter().find(|m| m.is_downloaded) {
+                    info!("Auto-selecting model: {} ({})", best.id, best.name);
+                    settings.selected_model = best.id.clone();
+
+                    info!("Successfully auto-selected model: {}", best.id);
+                }
+            }
+        });
+
         Ok(())
     }
 
-    /// Mark the model as downloading and file a cancel token for it.
-    fn begin_transfer(&self, id: &str) -> (CancellationToken, InFlight<'_>) {
-        self.registry.edit(id, |m| m.is_downloading = true);
-        let token = CancellationToken::new();
-        self.tokens
-            .lock()
-            .unwrap()
-            .insert(id.to_owned(), token.clone());
-        let claim = InFlight {
-            registry: &self.registry,
-            tokens: &self.tokens,
-            id: id.to_owned(),
-            live: true,
-        };
-        (token, claim)
+    fn begin_transfer(&self, id: &str) -> Option<(CancellationToken, InFlight<'_>)> {
+        claim_transfer(&self.registry, &self.tokens, id)
     }
 
     pub async fn download_model(&self, model_id: &str) -> Result<()> {
@@ -284,7 +324,10 @@ impl ModelManager {
             return Ok(());
         }
 
-        let (token, claim) = self.begin_transfer(model_id);
+        let Some((token, claim)) = self.begin_transfer(model_id) else {
+            debug!("{model_id} is being downloaded already");
+            return Ok(());
+        };
         // A URL source has no authoritative size: the server's content-length
         // stands in for it.
         let outcome = self
@@ -320,32 +363,42 @@ impl ModelManager {
 
     /// List a file picked from a Hugging Face link, ready for
     /// [`Self::download_model`]. Same id and shape as the cache scan gives it
-    /// after a restart. Returns the id.
+    /// after a restart: a file of the catalog is the catalog's, whichever
+    /// repository the link names. Returns the id. Two versions of a file share
+    /// one, so the second is refused while the first is there. Can read a whole
+    /// model file.
     pub fn register_hf_link_model(
         &self,
         repo_id: &str,
         revision: &str,
         filename: &str,
         size_bytes: u64,
+        sha256: Option<&str>,
         probe: &CapabilityProbe,
-    ) -> String {
-        let id = format!("{repo_id}/{filename}");
-        let entry = ModelInfo::unrated(
-            id.clone(),
-            scan::display_name(probe)
-                .unwrap_or_else(|| filename.trim_end_matches(".gguf").to_owned()),
-            format!("From Hugging Face: {repo_id}"),
-            filename.to_owned(),
-            ModelSource::HuggingFace {
-                repo_id: repo_id.to_owned(),
-                revision: revision.to_owned(),
-            },
+    ) -> Result<String, OtherVersion> {
+        let entry = linked_entry(repo_id, revision, filename, size_bytes, sha256, probe);
+        let id = entry.id.clone();
+        let in_flight = self.tokens.lock().unwrap().contains_key(&id);
+        let listed = admit(
+            &self.registry,
+            &self.layout,
+            entry,
             size_bytes,
-            Advertised::from_probe(probe),
+            sha256,
+            in_flight,
         );
-        self.registry.add_if_absent(entry);
+        if let Err(refused) = listed {
+            // Another app put it in the shared cache since the last scan. It
+            // has to be listed to be deleted.
+            if self.registry.get(&id).is_none() {
+                if let Err(e) = self.rescan_local_models() {
+                    warn!("Could not list the other version of {id}: {e}");
+                }
+            }
+            return Err(refused);
+        }
         self.sync_with_disk();
-        id
+        Ok(id)
     }
 
     pub fn delete_model(&self, model_id: &str) -> Result<()> {
@@ -365,6 +418,12 @@ impl ModelManager {
                 model_id
             );
         }
+        update_settings(&self.app_handle, |settings| {
+            if settings.selected_model == model_id {
+                settings.selected_model.clear();
+            }
+        });
+        self.registry.release(model_id);
         let (forget, resync) = match &info.source {
             ModelSource::HuggingFace { repo_id, .. } => (
                 registry::is_catalog_alternate_quant(repo_id, &info.filename),
@@ -372,11 +431,19 @@ impl ModelManager {
             ),
             _ => (info.is_custom, !info.is_custom),
         };
-        if forget {
+        // Another version of a file outside the catalog can be in the shared
+        // cache. It is a model of its own, listed with what it can do.
+        let another = matches!(info.source, ModelSource::HuggingFace { .. })
+            && !crate::catalog::lists(model_id)
+            && self.layout.holds_complete(&info);
+        if forget || another {
             self.registry.remove(model_id);
         }
         if resync {
             self.sync_with_disk();
+        }
+        if another {
+            self.rescan_local_models()?;
         }
         let _ = self.app_handle.emit("model-deleted", model_id);
         Ok(())
@@ -427,17 +494,129 @@ impl ModelManager {
     pub fn cancel_download(&self, model_id: &str) -> Result<()> {
         debug!("ModelManager: cancel_download called for: {}", model_id);
         match self.tokens.lock().unwrap().get(model_id) {
-            Some(token) => {
+            Some((_, token)) => {
                 token.cancel();
                 info!("Cancellation token triggered for: {}", model_id);
             }
             None => warn!("No active download found for: {}", model_id),
         }
         self.registry.edit(model_id, |m| m.is_downloading = false);
+        self.registry.release(model_id);
         self.sync_with_disk();
         let _ = self.app_handle.emit("model-download-cancelled", model_id);
         info!("Download cancellation initiated for: {}", model_id);
         Ok(())
+    }
+}
+
+/// Another version of the file a link names has its place in the list.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct OtherVersion;
+
+/// Lists `entry`, the file of `size` bytes and digest `sha256` a link names.
+fn admit(
+    registry: &Registry,
+    layout: &Layout,
+    entry: ModelInfo,
+    size: u64,
+    sha256: Option<&str>,
+    in_flight: bool,
+) -> Result<(), OtherVersion> {
+    let id = entry.id.clone();
+    if !crate::catalog::lists(&id) {
+        let known = registry.get(&id);
+        let same = match (layout.resolve(known.as_ref().unwrap_or(&entry)), &known) {
+            (Resolved::Ready(file), _) => hf_cache::holds(&file, size, sha256),
+            (_, Some(known)) if in_flight => match (&known.source, &entry.source) {
+                (
+                    ModelSource::HuggingFace { revision: old, .. },
+                    ModelSource::HuggingFace { revision: new, .. },
+                ) => old == new,
+                _ => false,
+            },
+            // Listed by an earlier try that brought no file.
+            (_, Some(_)) => {
+                registry.put(entry.clone());
+                true
+            }
+            (_, None) => true,
+        };
+        if !same {
+            return Err(OtherVersion);
+        }
+    }
+    // Kept until its first download ends, though no file backs it yet.
+    registry.hold(&id);
+    registry.add_if_absent(entry);
+    Ok(())
+}
+
+/// The listing for a file a link leads to: the catalog's own when it is that
+/// file, else one of its own.
+fn linked_entry(
+    repo_id: &str,
+    revision: &str,
+    filename: &str,
+    size_bytes: u64,
+    sha256: Option<&str>,
+    probe: &CapabilityProbe,
+) -> ModelInfo {
+    let pinned = crate::catalog::pinned_sha256(repo_id, revision, filename);
+    let listed = sha256
+        .or(pinned.as_deref())
+        .and_then(|hash| crate::catalog::file_matching(filename, size_bytes, Some(hash)));
+    if let Some((desc, quant)) = listed {
+        return desc.to_model_info_for_file(quant, &DiskStatus::default());
+    }
+    ModelInfo::unrated(
+        format!("{repo_id}/{filename}"),
+        scan::display_name(probe).unwrap_or_else(|| filename.trim_end_matches(".gguf").to_owned()),
+        format!("From Hugging Face: {repo_id}"),
+        filename.to_owned(),
+        ModelSource::HuggingFace {
+            repo_id: repo_id.to_owned(),
+            revision: revision.to_owned(),
+        },
+        size_bytes,
+        Advertised::from_probe(probe),
+    )
+}
+
+#[cfg(test)]
+mod link_tests {
+    use super::*;
+
+    #[test]
+    fn a_catalog_file_added_by_link_is_the_catalogs() {
+        let (desc, quant) = crate::catalog::CATALOG
+            .iter()
+            .find_map(|desc| {
+                let standard = desc.default_file()?;
+                let other = desc
+                    .files
+                    .iter()
+                    .find(|f| f.filename != standard.filename)?;
+                Some((desc, other))
+            })
+            .unwrap();
+        let ModelSource::HuggingFace { repo_id, revision } = &desc.source else {
+            panic!("a catalog model comes from Hugging Face");
+        };
+        let fetched = crate::catalog::download_repository(repo_id);
+        let (hash, size) = crate::catalog::file_record(repo_id, &quant.filename).unwrap();
+        let listed = desc.to_model_info_for_file(quant, &DiskStatus::default());
+        let probe = CapabilityProbe::default();
+        let link = |repo: &str, revision: &str, hash: Option<&str>| {
+            linked_entry(repo, revision, &quant.filename, size, hash, &probe).id
+        };
+        // Told by its content, in any repository, or by the pinned revision.
+        assert_eq!(link(fetched, "main", Some(hash)), listed.id);
+        assert_eq!(link("someone/copy", "main", Some(hash)), listed.id);
+        assert_eq!(link(fetched, revision, None), listed.id);
+        // Another file of that name is a model of its own.
+        let own = format!("someone/copy/{}", quant.filename);
+        assert_eq!(link("someone/copy", "main", Some("00")), own);
+        assert_eq!(link("someone/copy", "main", None), own);
     }
 }
 

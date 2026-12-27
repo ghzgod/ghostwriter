@@ -32,13 +32,25 @@ import {
   arrowMove,
   moveCaret,
   placeCaret,
-  tailAfter,
+  focusInPlace,
+  showCaret,
+  joinPreview,
+  marksFor,
+  marksLeft,
+  meetUnspaced,
+  newSpeech,
+  settleNumber,
+  withoutGuess,
+  offsetInText,
 } from "./overlayEdit";
 import {
   FLUSH_MS,
   QUIET_SETTLE_MS,
   WordPacer,
   domHost,
+  firstWordDue,
+  firstWordWait,
+  swapFadeWait,
   makeRealClock,
   wordsOf,
 } from "./wordPacer";
@@ -58,21 +70,32 @@ const prefersReducedMotion = () =>
 /** Seconds for the live text to ease most of the way to the newest line. */
 const SCROLL_TAU_S = 0.14;
 
+/** How far a text is scrolled, and how far it could be. */
+interface ScrollSpot {
+  top: number;
+  max: number;
+}
+
+const scrollSpot = (el: HTMLElement): ScrollSpot => ({
+  top: el.scrollTop,
+  max: el.scrollHeight - el.clientHeight,
+});
+
 /**
  * Moves `el` toward its bottom by one frame of `dt` seconds. Returns true
- * while it has not arrived. `lastSet` remembers where it left the scroll, so
- * the scroll handler can tell this from the user scrolling.
+ * while it has not arrived. `last` remembers where it left the scroll, so the
+ * scroll handler can tell this from the user scrolling.
  */
 function followBottom(
   el: HTMLElement,
   dt: number,
-  lastSet: { current: number },
+  last: { current: ScrollSpot },
 ): boolean {
   const target = el.scrollHeight - el.clientHeight;
   const gap = target - el.scrollTop;
   if (prefersReducedMotion() || Math.abs(gap) < 1) {
     el.scrollTop = el.scrollHeight;
-    lastSet.current = el.scrollTop;
+    last.current = scrollSpot(el);
     return false;
   }
   if (dt > 0) {
@@ -80,7 +103,7 @@ function followBottom(
     // A step under a pixel would round away and never arrive.
     el.scrollTop +=
       Math.sign(gap) * Math.min(Math.abs(gap), Math.max(1, Math.abs(step)));
-    lastSet.current = el.scrollTop;
+    last.current = scrollSpot(el);
   }
   return true;
 }
@@ -103,11 +126,18 @@ const OVERLAY_FADE_MS = 300;
 
 // 8px padding on each side, the 24px icon and cancel columns, and two 8px gaps.
 const NOTICE_PILL_CHROME = 80;
+// The same, and the dimmed dots with their gap to the label.
+const WORK_PILL_CHROME = NOTICE_PILL_CHROME + 29;
 // The Live panel's control row is inset 14px a side instead of 8px.
 const LIVE_ROW_EXTRA = 12;
 
 // The one-line Live panel's text inset: 14px on each side (.scard.short .ov).
 const LIVE_TEXT_INSET = 28;
+
+/** The width `el` is laid out at, rounded up. The panel is scaled while it pops
+ * in, and a bounding box would be that much too narrow. */
+const layoutWidth = (el: Element) =>
+  Math.ceil(parseFloat(getComputedStyle(el).width) || 0);
 
 // Debug evidence for "the overlay vanished" reports, written to the app log
 // through tauri-plugin-log's own command (the JS package isn't a dependency).
@@ -125,6 +155,8 @@ const logDebug = (message: string) => {
 // Frames that came late enough for the timer to run the live text instead,
 // logged at most once per this long.
 const LATE_FRAME_LOG_MS = 2000;
+/** Longest a show waits for the settings that style the bar. */
+const SETTINGS_WAIT_MS = 300;
 let lateFrames = 0;
 let lateLoggedAt = 0;
 const pacerClock = makeRealClock(() => {
@@ -148,6 +180,8 @@ const CancelGlyph = (
   </svg>
 );
 
+const NO_TEXT: StreamTextEvent = { session: 0, committed: "", tentative: "" };
+
 const RecordingOverlay: React.FC = () => {
   const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
@@ -168,10 +202,7 @@ const RecordingOverlay: React.FC = () => {
   // it open after the load so it doesn't collapse and reopen when text arrives.
   const [loadNoticeShown, setLoadNoticeShown] = useState(false);
   const [levels, setLevels] = useState<number[]>(Array(WAVE_BARS).fill(0));
-  const [streamText, setStreamText] = useState<StreamTextEvent>({
-    committed: "",
-    tentative: "",
-  });
+  const [streamText, setStreamText] = useState<StreamTextEvent>(NO_TEXT);
   // Clicking the live text edits it (macOS only: the other platforms' overlay
   // would take focus from the app being typed into). `editBase` is the text
   // shown at the click; once set, the span below holds the user's version and
@@ -193,6 +224,9 @@ const RecordingOverlay: React.FC = () => {
   const lastTailRef = useRef("");
   // Whether the caret is in the edit; otherwise the end-of-line caret shows.
   const [editFocused, setEditFocused] = useState(false);
+  // The text of the edit as it reads now: what already ends it, a space or a
+  // mark, isn't drawn again before the new words.
+  const [editText, setEditText] = useState("");
   const [phase, setPhase] = useState<StreamPhase>("listening");
   const [workKind, setWorkKind] = useState<StreamWorkKind>("transcribing");
   // Bumped on each new streaming session so the Live card remounts fresh (replays
@@ -212,11 +246,15 @@ const RecordingOverlay: React.FC = () => {
   // The one-line Live text's natural width, which the panel grows to.
   const [liveTextWidth, setLiveTextWidth] = useState(0);
   const [notice, setNotice] = useState<Notice | null>(null);
-  const [noticeWidth, setNoticeWidth] = useState<number>();
-  const noticeProbeRef = useRef<HTMLSpanElement>(null);
+  const [pillTextWidth, setPillTextWidth] = useState<number>();
+  const pillProbeRef = useRef<HTMLSpanElement>(null);
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout>>();
   /** Settles the last word once the previews go quiet (a pause). */
   const quietTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  const stopQuietTimer = useCallback(() => {
+    clearTimeout(quietTimerRef.current);
+    quietTimerRef.current = undefined;
+  }, []);
   // When the last mic-level arrived, to spot a stalled feed while recording.
   const lastLevelAtRef = useRef(0);
 
@@ -226,8 +264,8 @@ const RecordingOverlay: React.FC = () => {
   // until they scroll back down.
   const capRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
-  // The scrollTop the last programmatic scroll left, to tell it from the user's.
-  const lastScrollRef = useRef(-1);
+  // Where the text was last scrolled to, to tell the user's scrolling apart.
+  const lastScrollRef = useRef<ScrollSpot>({ top: 0, max: 0 });
   const direction = getLanguageDirection(i18n.language);
   // The notch placement stays solid black with light text, so it takes none of
   // the chosen look.
@@ -256,11 +294,80 @@ const RecordingOverlay: React.FC = () => {
   }
   const pacer = pacerRef.current;
   const phaseRef = useRef<StreamPhase>("listening");
+  // The dictation whose live words the open panel can show, 0 when none, and
+  // the last one reported. The backend relies on words that were really seen.
+  const showableRef = useRef(0);
+  const reportedRef = useRef(0);
+  const reportShown = useCallback((visible: boolean) => {
+    const shown = showableRef.current;
+    if (!visible || !shown || shown === reportedRef.current || document.hidden)
+      return;
+    reportedRef.current = shown;
+    void commands.liveWordsShown(shown);
+  }, []);
+  // Reports once a whole word is on screen, not at its first letter.
+  const shownTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  // The word that is first now, since when, and when its fade is due to end.
+  const firstWordRef = useRef({ word: "", since: 0, due: 0 });
+  const forgetFirstWord = useCallback(() => {
+    clearTimeout(shownTimerRef.current);
+    shownTimerRef.current = undefined;
+    firstWordRef.current = { word: "", since: 0, due: 0 };
+  }, []);
+  const reportWhenShown = useCallback(() => {
+    const session = showableRef.current;
+    const word = pacer.visible[0] ?? "";
+    // A first word that changed or went away is no longer the one waited for.
+    if (firstWordRef.current.word !== word) {
+      forgetFirstWord();
+      firstWordRef.current = { word, since: performance.now(), due: 0 };
+    }
+    const revealWait = () =>
+      firstWordWait(
+        pacer.visible,
+        pacer.head,
+        pacer.length,
+        prefersReducedMotion(),
+      );
+    const reveal = revealWait();
+    const first = firstWordRef.current;
+    const now = performance.now();
+    first.due = firstWordDue(first.due, now, reveal);
+    if (!session || reveal === null) return;
+    // A word put in first place behind the reveal still fades in on its own.
+    const wait = Math.max(
+      reveal,
+      first.due - now,
+      swapFadeWait(now - first.since, prefersReducedMotion()),
+    );
+    if (wait <= 0) return reportShown(true);
+    shownTimerRef.current ??= setTimeout(() => {
+      shownTimerRef.current = undefined;
+      if (
+        showableRef.current === session &&
+        pacer.visible[0] === word &&
+        revealWait() !== null
+      )
+        reportShown(true);
+    }, wait);
+  }, [pacer, reportShown, forgetFirstWord]);
   const attachPaced = useCallback(
     (el: HTMLSpanElement | null) => {
-      pacer.attach(el ? domHost(el, prefersReducedMotion) : null);
+      if (!el) return pacer.attach(null);
+      const host = domHost(el, prefersReducedMotion);
+      pacer.attach({
+        ...host,
+        set: (words) => {
+          host.set(words);
+          reportShown(words.length > 0);
+        },
+        reveal: (head, edge) => {
+          host.reveal(head, edge);
+          reportWhenShown();
+        },
+      });
     },
-    [pacer],
+    [pacer, reportShown, reportWhenShown],
   );
 
   useEffect(() => {
@@ -279,7 +386,10 @@ const RecordingOverlay: React.FC = () => {
         setNotice(event.payload);
       });
 
+      // Counts shows and hides, so a show that waited can tell it is late.
+      let latestShow = 0;
       const unlistenShow = await listen("show-overlay", async (event) => {
+        const show = ++latestShow;
         const overlayState = event.payload as OverlayState;
         lastLevelAtRef.current = 0;
         clearTimeout(fadeTimerRef.current);
@@ -291,22 +401,34 @@ const RecordingOverlay: React.FC = () => {
           setCaptureReady(false);
           smoothedLevelsRef.current = Array(16).fill(0);
           setLevels(Array(WAVE_BARS).fill(0));
-          setStreamText({ committed: "", tentative: "" });
+          setStreamText(NO_TEXT);
+          stopQuietTimer();
           pacer.reset();
           phaseRef.current = "listening";
           setEditBase(null);
+          forgetFirstWord();
+          // Words and phases can arrive during the awaits below, so nothing
+          // after them may set these.
+          if (overlayState === "streaming") {
+            setPhase("listening");
+            setWorkKind("transcribing");
+            setLoadNoticeShown(false);
+            setSession((s) => s + 1); // remount the card for this session
+          }
         } else {
           pacer.flushNow();
         }
 
-        await syncLanguageFromSettings();
-        // The Live panel flows downward from a top overlay and upward from a
-        // bottom one; read the placement so the layout can flip to match.
-        try {
-          const settings = await commands.getAppSettings();
-          if (settings.status === "ok") {
+        const styled = (async () => {
+          await syncLanguageFromSettings();
+          // The Live panel flows downward from a top overlay and upward from a
+          // bottom one; read the placement so the layout can flip to match.
+          try {
+            const settings = await commands.getAppSettings();
+            if (settings.status !== "ok") return;
             const saved = settings.data.overlay_position;
             const onNotch = saved === "notch" && (await commands.hasNotch());
+            if (show !== latestShow) return;
             setNotch(onNotch);
             setLook(
               overlayLook(
@@ -317,21 +439,23 @@ const RecordingOverlay: React.FC = () => {
             setPosition(
               saved === "top" || saved === "notch" ? "top" : "bottom",
             );
+          } catch {
+            // Keep the previous/default placement if settings can't be read.
           }
-        } catch {
-          // Keep the previous/default placement if settings can't be read.
-        }
+        })();
+        // A slow read never holds back the words: the bar shows as it last
+        // looked, and the settings apply once they are in.
+        await Promise.race([
+          styled,
+          new Promise((resolve) => setTimeout(resolve, SETTINGS_WAIT_MS)),
+        ]);
+        if (show !== latestShow) return;
         setState(overlayState);
-        if (overlayState === "streaming") {
-          setPhase("listening");
-          setWorkKind("transcribing");
-          setLoadNoticeShown(false);
-          setSession((s) => s + 1); // remount the card fresh for this session
-        }
         setIsVisible(true);
       });
 
       const unlistenHide = await listen("hide-overlay", () => {
+        latestShow += 1;
         lastLevelAtRef.current = 0;
         // Whatever the pacing still holds shows now; nothing waits on it.
         pacer.flushNow();
@@ -342,7 +466,8 @@ const RecordingOverlay: React.FC = () => {
         clearTimeout(fadeTimerRef.current);
         fadeTimerRef.current = setTimeout(() => {
           setNotice(null);
-          setStreamText({ committed: "", tentative: "" });
+          setStreamText(NO_TEXT);
+          stopQuietTimer();
           pacer.reset();
           setEditBase(null);
         }, OVERLAY_FADE_MS);
@@ -376,22 +501,30 @@ const RecordingOverlay: React.FC = () => {
         const words = wordsOf(
           committed ? `${committed} ${tentative}` : tentative,
         );
-        pacer.update(words, wordsOf(committed).length);
+        pacer.update(
+          words,
+          wordsOf(committed).length,
+          meetUnspaced(committed, tentative),
+        );
         // Counts only, never the words: which side stalls when text stops.
         logDebug(
           `live text: words=${words.length} shown=${pacer.visible.length} waiting=${pacer.pending} head=${Math.round(pacer.head)}/${pacer.length}`,
         );
-        clearTimeout(quietTimerRef.current);
+        // Until a word is on screen the first wait runs on: a language written
+        // without spaces is one word that every preview changes.
+        const firstWait =
+          quietTimerRef.current !== undefined && pacer.visible.length === 0;
+        if (!firstWait) stopQuietTimer();
         if (document.hidden) pacer.flushNow();
         // Once recording has stopped this is the final text: show it at once.
         else if (phaseRef.current === "working") pacer.flushWithin(FLUSH_MS);
         // A pause sends no more previews, so the last word would wait for
         // the next one; show it once the previews have been quiet a moment.
         else if (pacer.pending > 0 || pacer.visible.length < words.length)
-          quietTimerRef.current = setTimeout(
-            () => pacer.settleTail(),
-            QUIET_SETTLE_MS,
-          );
+          quietTimerRef.current ??= setTimeout(() => {
+            quietTimerRef.current = undefined;
+            pacer.settleTail();
+          }, QUIET_SETTLE_MS);
       });
 
       const unlistenPhase = await events.streamPhaseEvent.listen((event) => {
@@ -440,6 +573,9 @@ const RecordingOverlay: React.FC = () => {
         unlistenPhase();
         unlistenModel();
       });
+      // A first dictation can start before this page has loaded; whatever was
+      // sent until now comes again.
+      if (!cancelled) void commands.overlayReady();
     };
 
     setupEventListeners();
@@ -448,19 +584,31 @@ const RecordingOverlay: React.FC = () => {
       unlisteners.forEach((unlisten) => unlisten());
       clearTimeout(modelLoadTimerRef.current);
       clearTimeout(fadeTimerRef.current);
-      clearTimeout(quietTimerRef.current);
+      stopQuietTimer();
+      forgetFirstWord();
     };
-  }, [pacer]);
+  }, [pacer, forgetFirstWord, stopQuietTimer]);
+
+  useEffect(() => {
+    showableRef.current =
+      isVisible && state === "streaming" && phase !== "working"
+        ? (streamText.session ?? 0)
+        : 0;
+    reportWhenShown();
+  }, [isVisible, state, phase, streamText, reportWhenShown]);
 
   useEffect(() => {
     logDebug(`isVisible=${isVisible} state=${state}`);
   }, [isVisible, state]);
 
   useEffect(() => {
-    const onVisibility = () => logDebug(`document ${document.visibilityState}`);
+    const onVisibility = () => {
+      logDebug(`document ${document.visibilityState}`);
+      reportWhenShown();
+    };
     document.addEventListener("visibilitychange", onVisibility);
     return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
+  }, [reportWhenShown]);
 
   // Stick to the bottom as text streams in, but only while pinned, so a user who
   // has scrolled up to read history isn't yanked back down by the next chunk.
@@ -469,6 +617,21 @@ const RecordingOverlay: React.FC = () => {
     if (!el) return;
     if (pinnedRef.current) pacer.follow();
   }, [streamText, multiline, pacer]);
+
+  // The panel opening or the text wrapping anew moves the bottom without a new
+  // word, so the scroll follows that too. A scroll the browser makes to fit is
+  // not the user reading back.
+  useEffect(() => {
+    const el = capRef.current;
+    const text = el?.firstElementChild;
+    if (!el || !text) return;
+    const observer = new ResizeObserver(() => {
+      if (pinnedRef.current) pacer.follow();
+    });
+    observer.observe(el);
+    observer.observe(text);
+    return () => observer.disconnect();
+  }, [state, isVisible, session, pacer]);
 
   // `session` re-runs this when a new Live session starts mid-load (e.g. a
   // retry during a cold load), since the reset doesn't change the other deps.
@@ -483,11 +646,12 @@ const RecordingOverlay: React.FC = () => {
     const el = editRef.current;
     if (editBase === null || !el) return;
     el.textContent = editFillRef.current;
-    el.focus();
+    focusInPlace(el);
     placeCaret(el, editCaretRef.current);
     const arrow = pendingArrowRef.current;
     pendingArrowRef.current = null;
     if (arrow) moveCaret(arrow);
+    if (capRef.current) showCaret(capRef.current);
   }, [editBase]);
 
   // Each fresh streaming session starts pinned to the bottom, on one line.
@@ -509,8 +673,7 @@ const RecordingOverlay: React.FC = () => {
       const openWidth = parseFloat(
         getComputedStyle(p).getPropertyValue("--ov-open-w"),
       );
-      const width =
-        Math.ceil(p.getBoundingClientRect().width) + LIVE_TEXT_INSET;
+      const width = layoutWidth(p) + LIVE_TEXT_INSET;
       // The panel only grows within a session: a revised word that comes back
       // shorter must not make it shrink and spring back out.
       setLiveTextWidth((widest) => Math.max(widest, width));
@@ -525,21 +688,99 @@ const RecordingOverlay: React.FC = () => {
     ? noticeTitleText(t, shownNotice.code, shownNotice.detail)
     : "";
 
-  // CSS can't animate to an intrinsic width, so a notice pill gets a measured one.
+  const transcribingLabel = modelLoading
+    ? t("overlay.loadingModel")
+    : t("overlay.transcribing");
+  // Live has no state of its own for the work: `phase` says it is under way.
+  const working =
+    state === "streaming"
+      ? phase === "working"
+      : state === "transcribing" ||
+        state === "processing" ||
+        state === "cancelling";
+  const polishing =
+    state === "streaming" ? workKind === "polishing" : state === "processing";
+  const workLabel = polishing
+    ? t("overlay.processing")
+    : state === "cancelling"
+      ? t("overlay.cancelling")
+      : transcribingLabel;
+
+  // CSS can't animate to an intrinsic width, so a notice or working pill gets a
+  // measured one.
+  const pillText = shownNotice ? noticeTitle : working ? workLabel : "";
   useLayoutEffect(() => {
-    const probe = noticeProbeRef.current;
-    if (!probe) return;
-    setNoticeWidth(
-      Math.ceil(probe.getBoundingClientRect().width) + NOTICE_PILL_CHROME,
-    );
-  }, [noticeTitle, isVisible]);
+    const probe = pillProbeRef.current;
+    if (probe) setPillTextWidth(layoutWidth(probe));
+  }, [pillText, isVisible]);
+  const noticeWidth =
+    pillTextWidth === undefined
+      ? undefined
+      : pillTextWidth + NOTICE_PILL_CHROME;
+  // A short label keeps the usual width.
+  const workStyle =
+    pillTextWidth === undefined
+      ? undefined
+      : {
+          width: `max(var(--ov-work-w), ${pillTextWidth + WORK_PILL_CHROME}px)`,
+        };
 
   // The text as the preview shows it, and what clicking it edits; while an
   // edit is open, the words said since it began.
-  const previewText = streamText.committed
-    ? `${streamText.committed} ${streamText.tentative}`
-    : streamText.tentative;
-  const editTail = editBase !== null ? tailAfter(editBase, previewText) : "";
+  const previewText = joinPreview(streamText.committed, streamText.tentative);
+  // Kept between microphone levels: comparing two long texts is slow.
+  const {
+    before: editBefore,
+    tail: editTail,
+    marks: editMarks,
+    gap: editSpace,
+    guess: editGuess,
+  } = useMemo(
+    () =>
+      editBase !== null
+        ? newSpeech(editBase, previewText)
+        : { before: "", tail: "", marks: "", gap: " ", guess: "" },
+    [editBase, previewText],
+  );
+  // What the final text will have between the edit and the words after it:
+  // nothing once the edited text is all deleted.
+  const gapAfter = (edited: string, marks: string) =>
+    edited.trim() === "" ? "" : marksFor(edited, marks) + editSpace;
+  // The number the edit began at may stand anywhere in it now.
+  const settled = (edited: string) =>
+    settleNumber(edited, (editBase ?? "").trimEnd(), editBefore, editMarks);
+  // Not again for every microphone level: only when a text changed.
+  const drawnMarks = useMemo(
+    () => settled(editText.trimEnd()).drawn,
+    [editText, editBase, editBefore, editMarks],
+  );
+  const editGap = gapAfter(editText, drawnMarks);
+  const endsInSpace = /\s$/u.test(editText);
+  // An edit that ends in a space needs no second one.
+  const drawnGap = editGap === " " && endsInSpace ? "" : editGap;
+
+  // A space the edit ends in goes once a mark or a new paragraph follows it, as
+  // in the final text. So does the full stop that a symbol replaced ("a
+  // function." is "a function/API" now). Not while the caret is there.
+  const strayEnd =
+    editTail !== "" &&
+    ((endsInSpace && (drawnGap !== "" || editText.trim() === "")) ||
+      withoutGuess(editText, editGuess) !== editText) &&
+    !editFocused;
+  useLayoutEffect(() => {
+    const el = editRef.current;
+    if (!strayEnd || !el) return;
+    const kept = withoutGuess((el.textContent ?? "").trimEnd(), editGuess);
+    el.textContent = kept;
+    setEditText(kept);
+  }, [strayEnd]);
+
+  // A new paragraph takes the wrapped panel; on one line there is no room.
+  const hasParagraphs =
+    editBase !== null && (/\n/u.test(editText) || editSpace.includes("\n"));
+  useLayoutEffect(() => {
+    if (hasParagraphs) setMultiline(true);
+  }, [hasParagraphs]);
 
   // New speech after an edit ends it: the caret goes back to the end of the
   // line, as while dictating. A click on the text edits again.
@@ -589,14 +830,17 @@ const RecordingOverlay: React.FC = () => {
   const handleStreamScroll = () => {
     const el = capRef.current;
     if (!el) return;
-    // Our own eased scrolling is not the user reading back.
-    if (Math.abs(el.scrollTop - lastScrollRef.current) < 1) return;
-    pinnedRef.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 16;
+    const last = lastScrollRef.current;
+    const now = scrollSpot(el);
+    lastScrollRef.current = now;
+    if (now.max - now.top <= 16) {
+      pinnedRef.current = true;
+    } else if (now.top <= last.top - 1 && now.max >= last.max) {
+      // Only the user moves the text back up. The eased scroll only follows it
+      // down, and the browser only moves it up when there is less to scroll.
+      pinnedRef.current = false;
+    }
   };
-
-  const transcribingLabel = modelLoading
-    ? t("overlay.loadingModel")
-    : t("overlay.transcribing");
 
   // ---- Shared building blocks (one visual language for every overlay form) ----
   // Ghost left, content centered, cancel right: the same 3-column row in the pill
@@ -650,7 +894,7 @@ const RecordingOverlay: React.FC = () => {
     </div>
   );
 
-  const workingRow = (label: string) => (
+  const workingRow = (
     <div className="ov">
       {ghostIcon(true)}
       <span className="mid">
@@ -659,7 +903,7 @@ const RecordingOverlay: React.FC = () => {
             <i key={i} />
           ))}
         </span>
-        <span className="wlabel">{label}</span>
+        <span className="wlabel">{workLabel}</span>
       </span>
       {cancelBtn}
     </div>
@@ -677,9 +921,9 @@ const RecordingOverlay: React.FC = () => {
       </span>
     </div>
   );
-  const noticeProbe = shownNotice && (
-    <span ref={noticeProbeRef} className="nlabel nprobe" aria-hidden="true">
-      {noticeTitle}
+  const pillProbe = pillText && (
+    <span ref={pillProbeRef} className="nlabel nprobe" aria-hidden="true">
+      {pillText}
     </span>
   );
   const noticeClass = shownNotice ? `cnotice level-${shownNotice.level}` : "";
@@ -698,7 +942,6 @@ const RecordingOverlay: React.FC = () => {
   if (state === "streaming" || liveNotice) {
     const hasText =
       streamText.committed.length > 0 || streamText.tentative.length > 0;
-    const working = !liveNotice && phase === "working";
     // A notice keeps the transcript; with none, the panel explains the notice.
     const noticeText =
       liveNotice && !hasText
@@ -719,28 +962,40 @@ const RecordingOverlay: React.FC = () => {
 
     const editable = canEdit && !working && !liveNotice && hasText;
 
-    // Characters of `container` before the point clicked, if it lies inside.
-    const offsetAt = (container: Node, x: number, y: number) => {
+    // The text of `container` before the point clicked, if it lies inside. A
+    // word's old spelling is still drawn while it fades and doesn't count.
+    const shownBefore = (container: Node, x: number, y: number) => {
       const hit = document.caretRangeFromPoint?.(x, y);
-      if (!hit || !container.contains(hit.startContainer)) return null;
+      if (!hit) return null;
+      // The very start of the new words counts as the end of the edit.
+      if (editRef.current?.contains(hit.startContainer)) return "";
+      if (!container.contains(hit.startContainer)) return null;
       const before = document.createRange();
       before.setStart(container, 0);
       before.setEnd(hit.startContainer, hit.startOffset);
-      return before.toString().length;
+      const shown = before.cloneContents();
+      shown.querySelectorAll(".wold").forEach((old) => old.remove());
+      return shown.textContent ?? "";
     };
 
     // The words said since the edit began join it, so they can be changed
-    // too. `inTail` is where the caret lands within them, or "all" to select
-    // the whole joined line.
-    const absorbTail = (el: HTMLSpanElement, inTail: CaretSpot) => {
-      const edited = (el.textContent ?? "").trimEnd();
-      const merged = `${edited} ${editTail}`;
+    // too. The caret lands `fromEnd` characters before the end, or "all"
+    // selects the whole joined line.
+    const absorbTail = (el: HTMLSpanElement, fromEnd: CaretSpot) => {
+      const from = withoutGuess((editBase ?? "").trimEnd(), editGuess);
+      const typed = withoutGuess((el.textContent ?? "").trimEnd(), editGuess);
+      const { head: edited, marks } = settled(typed);
+      const merged = `${edited}${gapAfter(edited, marks)}${editTail}`;
       // What the person saw: the text the edit began from plus the new words.
       // Not the preview as it reads now, which may since have revised words
       // inside the edit; that revision is the model's, not a fix to learn.
-      const base = `${(editBase ?? "").trimEnd()} ${editTail}`.trim();
-      editCaretRef.current = inTail === "all" ? "all" : edited.length + inTail;
+      const { head: begun, marks: said } = settled(from);
+      const base =
+        `${begun}${marksLeft(begun, said)}${editSpace}${editTail}`.trim();
+      editCaretRef.current =
+        fromEnd === "all" ? "all" : merged.length - fromEnd;
       editFillRef.current = merged;
+      setEditText(merged);
       editSessionRef.current
         ?.then((id) => commands.setOverlayEdit(id, base, merged))
         .catch(() => {});
@@ -755,14 +1010,14 @@ const RecordingOverlay: React.FC = () => {
       if (!el || editBase === null || el.contains(e.target as Node)) return;
       const tail = tailRef.current;
       if (editTail && tail?.contains(e.target as Node)) {
-        absorbTail(
-          el,
-          offsetAt(tail, e.clientX, e.clientY) ?? tail.textContent?.length ?? 0,
-        );
+        const drawn = tail.textContent ?? "";
+        const shown = shownBefore(tail, e.clientX, e.clientY) ?? drawn;
+        absorbTail(el, drawn.length - shown.length);
         return;
       }
-      el.focus();
+      focusInPlace(el);
       placeCaret(el, el.textContent?.length ?? 0);
+      if (capRef.current) showCaret(capRef.current);
     };
 
     // An arrow key: edit from the end of the whole text, or, with an edit
@@ -775,6 +1030,7 @@ const RecordingOverlay: React.FC = () => {
         const base = previewText.trimEnd();
         editCaretRef.current = base.length;
         editFillRef.current = base;
+        setEditText(base);
         editSessionRef.current = commands.getOverlaySession();
         pendingArrowRef.current = key;
         setEditBase(base);
@@ -782,14 +1038,15 @@ const RecordingOverlay: React.FC = () => {
       }
       if (editTail) {
         pendingArrowRef.current = key;
-        absorbTail(el, editTail.length + 1);
+        absorbTail(el, 0);
         return;
       }
       if (document.activeElement !== el) {
-        el.focus();
+        focusInPlace(el);
         placeCaret(el, el.textContent?.length ?? 0);
       }
       moveCaret(key);
+      if (capRef.current) showCaret(capRef.current);
     };
 
     // Select All covers the whole line, the words said since included.
@@ -806,12 +1063,15 @@ const RecordingOverlay: React.FC = () => {
         continueEdit(e);
         return;
       }
+      // Read first: the words the flush brings in can move the ones drawn.
+      const shown = shownBefore(e.currentTarget, e.clientX, e.clientY);
       // The edit starts from the whole text, not the part paced in so far.
       pacer.flushNow();
       const base = previewText.trimEnd();
-      const clicked = offsetAt(e.currentTarget, e.clientX, e.clientY);
-      editCaretRef.current = Math.min(clicked ?? base.length, base.length);
+      editCaretRef.current =
+        shown === null ? base.length : offsetInText(shown, base);
       editFillRef.current = base;
+      setEditText(base);
       editSessionRef.current = commands.getOverlaySession();
       setEditBase(base);
     };
@@ -822,6 +1082,7 @@ const RecordingOverlay: React.FC = () => {
       const el = editRef.current;
       if (!el || editBase === null) return;
       const edited = el.textContent ?? "";
+      setEditText(edited);
       editSessionRef.current
         ?.then((id) => commands.setOverlayEdit(id, editBase, edited))
         .catch(() => {});
@@ -833,7 +1094,7 @@ const RecordingOverlay: React.FC = () => {
         className={`ov-stage ${position}${notch ? " notch" : ""}${lookClass}`}
         style={lookStyle}
       >
-        {noticeProbe}
+        {pillProbe}
         <div
           key={session}
           className={`scard ${open ? `open ${multiline ? "long" : "short"}` : ""} ${collapsed ? "working" : ""} ${
@@ -852,7 +1113,9 @@ const RecordingOverlay: React.FC = () => {
                         : liveTextWidth
                     }px, var(--ov-open-w))`,
                   }
-                : undefined
+                : collapsed
+                  ? workStyle
+                  : undefined
           }
           onClick={dismissNotice}
           data-tauri-drag-region={dragRegion}
@@ -865,6 +1128,8 @@ const RecordingOverlay: React.FC = () => {
                 onScroll={handleStreamScroll}
               >
                 <p
+                  // What is said sets the direction, not the app language.
+                  dir="auto"
                   className={editable ? "editable" : undefined}
                   onClick={startEdit}
                   // Clicking the text starts an edit, so it is a control.
@@ -899,7 +1164,7 @@ const RecordingOverlay: React.FC = () => {
                       />
                       {editTail && (
                         <span ref={tailRef} className="stail">
-                          {" "}
+                          {drawnGap}
                           {editTail}
                         </span>
                       )}
@@ -920,15 +1185,7 @@ const RecordingOverlay: React.FC = () => {
               </div>
             </div>
           </div>
-          {liveNotice
-            ? noticeRow
-            : working
-              ? workingRow(
-                  workKind === "polishing"
-                    ? t("overlay.processing")
-                    : transcribingLabel,
-                )
-              : listeningRow}
+          {liveNotice ? noticeRow : working ? workingRow : listeningRow}
         </div>
       </div>
     );
@@ -937,35 +1194,26 @@ const RecordingOverlay: React.FC = () => {
   // ---- Minimal overlay: exactly one row at a time, waveform (recording), or
   // dimmed dots + label (transcribing / processing). Never both. The pill animates
   // its width between them; the ghost and cancel are in both rows so they stay put.
-  const working =
-    state === "transcribing" ||
-    state === "processing" ||
-    state === "cancelling";
-  const workLabel =
-    state === "processing"
-      ? t("overlay.processing")
-      : state === "cancelling"
-        ? t("overlay.cancelling")
-        : transcribingLabel;
-
   return (
     <div
       dir={direction}
       className={`ov-stage ${position}${notch ? " notch" : ""}${lookClass} ov-fade ${isVisible ? "show" : ""}`}
       style={lookStyle}
     >
-      {noticeProbe}
+      {pillProbe}
       <div
         className={`scard compact ${working && isVisible ? "cworking" : ""} ${noticeClass}`}
-        style={shownNotice ? { width: noticeWidth } : undefined}
+        style={
+          shownNotice
+            ? { width: noticeWidth }
+            : working && isVisible
+              ? workStyle
+              : undefined
+        }
         onClick={dismissNotice}
         data-tauri-drag-region={dragRegion}
       >
-        {shownNotice
-          ? noticeRow
-          : working
-            ? workingRow(workLabel)
-            : listeningRow}
+        {shownNotice ? noticeRow : working ? workingRow : listeningRow}
       </div>
     </div>
   );

@@ -42,8 +42,17 @@ import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
 import { HistoryRetention } from "../HistoryRetention";
 import { RecordingRetention } from "../RecordingRetention";
 import { copyToClipboard } from "./clipboard";
-import { markChanges } from "./markChanges";
-import { matchesQuery, splitMatches } from "./searchMatches";
+import { hasOriginal, OriginalToggle, TEXT_LINK_CLASS } from "./OriginalToggle";
+import { retryTranscription } from "./retryTranscription";
+import { carryChanges, markChanges } from "./markChanges";
+import {
+  finalText,
+  matchesQuery,
+  onlyOriginalMatches,
+  splitMatches,
+  splitMatchesAcross,
+  type MatchPart,
+} from "./searchMatches";
 import { openOrNotify } from "@/lib/utils/openFolder";
 import { isComposingKeyEvent } from "@/lib/utils/keyboard";
 
@@ -87,39 +96,24 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       commands.getHistoryEntries(cursor, limit, query || null),
     [query],
   );
-  const { entries, setEntries, loading, failed, sentinelRef, reload } =
-    useHistoryFeed({
-      fetchPage,
-      // Transcribed files have their own page; a search keeps only its matches.
-      accepts: (entry) =>
-        !entry.source_name &&
-        (matchesQuery(entry.transcription_text, query) ||
-          matchesQuery(entry.post_processed_text ?? "", query)),
-      resetKey: query,
-      cacheKey: "history",
-    });
-
-  const toggleSaved = async (id: number) => {
-    // Optimistic update
-    setEntries((prev) =>
-      prev.map((e) => (e.id === id ? { ...e, saved: !e.saved } : e)),
-    );
-    try {
-      const result = await commands.toggleHistoryEntrySaved(id);
-      if (result.status !== "ok") {
-        // Revert on failure
-        setEntries((prev) =>
-          prev.map((e) => (e.id === id ? { ...e, saved: !e.saved } : e)),
-        );
-      }
-    } catch (error) {
-      console.error("Failed to toggle saved status:", error);
-      // Revert on failure
-      setEntries((prev) =>
-        prev.map((e) => (e.id === id ? { ...e, saved: !e.saved } : e)),
-      );
-    }
-  };
+  const {
+    entries,
+    setEntries,
+    loading,
+    failed,
+    sentinelRef,
+    reload,
+    toggleSaved,
+  } = useHistoryFeed({
+    fetchPage,
+    // Transcribed files have their own page; a search keeps only its matches.
+    accepts: (entry) =>
+      !entry.source_name &&
+      (matchesQuery(entry.transcription_text, query) ||
+        matchesQuery(entry.post_processed_text ?? "", query)),
+    resetKey: query,
+    cacheKey: "history",
+  });
 
   // The recording is decrypted in Rust and sent as raw bytes, then played
   // from a Blob; the player revokes the URL when it is done with it. Called
@@ -142,6 +136,9 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
       if (result.status !== "ok") {
         throw new Error(String(result.error));
       }
+      // Deleted, but the recording's file is still there for now.
+      if (result.data === false)
+        notify({ title: t("errors.recordingNotRemovedTitle") });
     } catch (error) {
       console.error("Failed to delete entry:", error);
       reload();
@@ -201,7 +198,8 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
           }}
           placeholder={t("settings.history.searchPlaceholder")}
           aria-label={t("settings.history.searchPlaceholder")}
-          className="w-full ps-7 [&::-webkit-search-cancel-button]:appearance-none"
+          besideIcon
+          className="w-full [&::-webkit-search-cancel-button]:appearance-none"
         />
       </div>
       {loading && (
@@ -246,10 +244,10 @@ export const HistorySettings: React.FC<HistorySettingsProps> = ({
                     query={query}
                     job={jobs[entry.id]}
                     onToggleSaved={() => toggleSaved(entry.id)}
-                    onCopyText={() => copyToClipboard(entry.transcription_text)}
+                    onCopyText={copyToClipboard}
                     getAudioUrl={getAudioUrl}
                     deleteAudio={deleteAudioEntry}
-                    retryTranscription={commands.retryHistoryEntryTranscription}
+                    retryTranscription={retryTranscription}
                     cancelTranscription={
                       commands.cancelHistoryEntryTranscription
                     }
@@ -296,7 +294,7 @@ interface HistoryEntryProps {
   query: string;
   job?: ActiveJobStatus;
   onToggleSaved: () => void;
-  onCopyText: () => Promise<boolean>;
+  onCopyText: (text: string) => Promise<boolean>;
   getAudioUrl: (id: number) => Promise<string | null>;
   deleteAudio: (id: number) => Promise<void>;
   retryTranscription: (id: number) => Promise<void>;
@@ -324,6 +322,20 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   const [overflows, setOverflows] = useState(false);
   const textRef = useRef<HTMLParagraphElement>(null);
 
+  // Proofreading can change the text. What was typed shows; the transcription
+  // is a click away. `null` leaves the choice to the search.
+  const [original, setOriginal] = useState<boolean | null>(null);
+  // A new search makes its own choice again.
+  const [originalQuery, setOriginalQuery] = useState(query);
+  if (originalQuery !== query) {
+    setOriginalQuery(query);
+    setOriginal(null);
+  }
+  const differs = hasOriginal(entry);
+  const showingOriginal =
+    differs && (original ?? onlyOriginalMatches(entry, query));
+  const text = showingOriginal ? entry.transcription_text : finalText(entry);
+
   // Queued or being transcribed in the background.
   const retrying = job !== undefined;
   useEffect(() => {
@@ -332,10 +344,12 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   const hasTranscription = entry.transcription_text.trim().length > 0;
   // Recordings can be off or already erased; the entry keeps its text.
   const hasRecording = entry.file_name.length > 0;
-  const folded = hasTranscription && !retrying && !expanded;
+  const hasText = hasTranscription && text.trim().length > 0;
+  const folded = hasText && !retrying && !expanded;
   // A row with no text says why: only an old row or a failure reads as one.
-  const emptyLabel =
-    entry.outcome === "no_audio"
+  const emptyLabel = hasTranscription
+    ? t("settings.history.textDeleted")
+    : entry.outcome === "no_audio"
       ? t("settings.history.noAudioDetected")
       : entry.outcome === "nothing_heard"
         ? t("settings.history.nothingHeard")
@@ -352,12 +366,12 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [folded, entry.transcription_text]);
+  }, [folded, text]);
 
   const shownText = useMemo(() => {
     // The search's matches get the accent wash, inside replaced words too.
-    const withMarks = (text: string, keyBase: string) =>
-      splitMatches(text, query).map((part, i) =>
+    const withMarks = (parts: MatchPart[], keyBase: string) =>
+      parts.map((part, i) =>
         part.match ? (
           <mark
             key={`${keyBase}-${i}`}
@@ -370,27 +384,41 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
         ),
       );
     if (markReplaced && (entry.word_changes?.length ?? 0) > 0) {
-      return markChanges(entry.transcription_text, entry.word_changes).map(
-        (part, i) =>
-          part.replaced ? (
-            <span
-              key={i}
-              className="underline decoration-text2 decoration-dotted decoration-[1.5px] underline-offset-[3px]"
-              title={t("settings.history.fixedWordTitle")}
-            >
-              {withMarks(part.text, `r${i}`)}
-            </span>
-          ) : (
-            <React.Fragment key={i}>
-              {withMarks(part.text, `p${i}`)}
-            </React.Fragment>
-          ),
+      // Stored positions are the transcription's.
+      const changes =
+        text === entry.transcription_text
+          ? entry.word_changes
+          : carryChanges(entry.transcription_text, text, entry.word_changes);
+      const parts = markChanges(text, changes);
+      const matches = splitMatchesAcross(
+        parts.map((part) => part.text),
+        query,
+      );
+      return parts.map((part, i) =>
+        part.replaced ? (
+          <span
+            key={i}
+            className="underline decoration-text2 decoration-dotted decoration-[1.5px] underline-offset-[3px]"
+            title={t("settings.history.fixedWordTitle")}
+          >
+            {withMarks(matches[i], `r${i}`)}
+          </span>
+        ) : (
+          <React.Fragment key={i}>
+            {withMarks(matches[i], `p${i}`)}
+          </React.Fragment>
+        ),
       );
     }
-    return query
-      ? withMarks(entry.transcription_text, "m")
-      : entry.transcription_text;
-  }, [markReplaced, entry.word_changes, entry.transcription_text, query, t]);
+    return query ? withMarks(splitMatches(text, query), "m") : text;
+  }, [
+    markReplaced,
+    entry.word_changes,
+    entry.transcription_text,
+    text,
+    query,
+    t,
+  ]);
 
   const handleLoadAudio = useCallback(
     () => getAudioUrl(entry.id),
@@ -398,11 +426,11 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   );
 
   const handleCopyText = async () => {
-    if (!hasTranscription) {
+    if (!hasText) {
       return;
     }
 
-    const copied = await onCopyText();
+    const copied = await onCopyText(text);
     if (!copied) {
       notify({ title: t("settings.history.copyError") });
       return;
@@ -450,10 +478,11 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
       <div className="min-w-0 flex-1">
         <p
           ref={textRef}
+          dir={hasText && !retrying ? "auto" : undefined}
           className={`w-full ${
             retrying
               ? ""
-              : hasTranscription
+              : hasText
                 ? "select-text cursor-text whitespace-pre-wrap break-words text-pretty text-text"
                 : "text-text2"
           }`}
@@ -471,19 +500,31 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
           }
         >
           {retrying && <TranscribePulseKeyframes />}
-          {retrying ? progressText : hasTranscription ? shownText : emptyLabel}
+          {retrying ? progressText : hasText ? shownText : emptyLabel}
         </p>
-        {hasTranscription && !retrying && (expanded || overflows) && (
-          <button
-            type="button"
-            onClick={() => setExpanded(!expanded)}
-            className="mt-1 cursor-pointer text-xs text-accent hover:underline hover:underline-offset-2"
-          >
-            {expanded
-              ? t("settings.history.showLess")
-              : t("settings.history.showMore")}
-          </button>
-        )}
+        {hasTranscription &&
+          !retrying &&
+          ((hasText && (expanded || overflows)) || differs) && (
+            <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              {hasText && (expanded || overflows) && (
+                <button
+                  type="button"
+                  onClick={() => setExpanded(!expanded)}
+                  className={TEXT_LINK_CLASS}
+                >
+                  {expanded
+                    ? t("settings.history.showLess")
+                    : t("settings.history.showMore")}
+                </button>
+              )}
+              {differs && (
+                <OriginalToggle
+                  showing={showingOriginal}
+                  onToggle={() => setOriginal(!showingOriginal)}
+                />
+              )}
+            </div>
+          )}
         <div className="mt-1 flex items-center gap-2 text-xs tabular-nums text-text2">
           <span>{formattedTime}</span>
         </div>
@@ -494,7 +535,7 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
       <div className="-me-1 -mt-0.5 flex shrink-0 items-center gap-0.5">
         <IconButton
           onClick={handleCopyText}
-          disabled={!hasTranscription || retrying}
+          disabled={!hasText || retrying}
           title={t("settings.history.copyToClipboard")}
         >
           {showCopied ? <Check size={16} /> : <Copy size={16} />}

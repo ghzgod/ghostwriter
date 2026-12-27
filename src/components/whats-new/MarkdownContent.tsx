@@ -73,7 +73,7 @@ const components: Components = {
       {children}
     </ul>
   ),
-  li: ({ children }) => <li className="pl-1 marker:text-ink-3">{children}</li>,
+  li: ({ children }) => <li className="ps-1 marker:text-ink-3">{children}</li>,
   ol: ({ children }) => (
     <ol className="list-decimal space-y-1 ps-5 text-sm leading-relaxed text-text">
       {children}
@@ -134,7 +134,7 @@ const components: Components = {
           event.preventDefault();
           void openSafeUrl(href);
         }}
-        className="text-logo-primary underline decoration-logo-primary underline-offset-2 hover:decoration-logo-primary"
+        className="text-accent-text underline decoration-logo-primary underline-offset-2 hover:decoration-logo-primary"
       >
         {children}
       </a>

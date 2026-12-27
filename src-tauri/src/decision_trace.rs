@@ -99,6 +99,7 @@ pub struct TraceSettings {
     pub custom_fillers: bool,
     pub restart_removal: String,
     pub spoken_punctuation: bool,
+    pub spoken_symbols: bool,
     pub learn_from_edits: bool,
     pub selected_language: String,
 }
@@ -676,6 +677,7 @@ impl Trace {
                 custom_fillers: settings.custom_filler_words.is_some(),
                 restart_removal: format!("{:?}", settings.restart_removal),
                 spoken_punctuation: settings.spoken_punctuation,
+                spoken_symbols: settings.spoken_symbols,
                 learn_from_edits: settings.learn_from_edits,
                 selected_language: settings.selected_language.clone(),
             },
@@ -1343,6 +1345,7 @@ mod tests {
                 from: "zorble".into(),
                 to: "Zorbel".into(),
                 kind: crate::audio_toolkit::ChangeKind::Alias,
+                at: None,
             });
             t.replace("zorble", "Zorbel")
         });

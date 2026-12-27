@@ -173,7 +173,7 @@ export const LiveLogViewer: React.FC<SettingRowProps> = ({
       layout="stacked"
     >
       <div className="flex items-center justify-between mb-2 gap-2">
-        <div className="flex items-center gap-2 text-xs text-ink-3 min-w-0">
+        <div className="flex items-center gap-2 text-xs text-ink-2 min-w-0">
           <span
             className={`inline-block w-2 h-2 rounded-full shrink-0 ${
               paused ? "bg-ink-3" : "bg-moss animate-pulse"
@@ -224,7 +224,7 @@ export const LiveLogViewer: React.FC<SettingRowProps> = ({
         className="mb-2 max-h-72 min-h-24 overflow-y-auto rounded-lg border-[0.5px] border-[var(--field-border)] bg-[var(--field)] shadow-[var(--field-shadow)] p-3 font-mono text-xs leading-relaxed select-text"
       >
         {logs.length === 0 ? (
-          <div className="text-ink-3 select-none">
+          <div className="text-ink-2 select-none">
             {t("settings.debug.liveLogs.empty")}
           </div>
         ) : (
@@ -232,7 +232,7 @@ export const LiveLogViewer: React.FC<SettingRowProps> = ({
             const meta = metaFor(line.level);
             return (
               <div key={line.id} className="flex gap-2">
-                <span className="text-ink-3 shrink-0 select-none tabular-nums">
+                <span className="text-ink-2 shrink-0 select-none tabular-nums">
                   {line.time}
                 </span>
                 <span

@@ -23,62 +23,51 @@ use log::{error, info, warn};
 use tauri::Manager;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{
-    SetLastError, ERROR_SUCCESS, HANDLE, HGLOBAL, HINSTANCE, HWND, LPARAM, LRESULT, WPARAM,
+    SetLastError, ERROR_SUCCESS, HANDLE, HINSTANCE, HWND, LPARAM, LRESULT, WPARAM,
 };
 
 use super::send::{self, SendFacts, SendPlan, Target};
-use super::{evaluate, send_chord, TxState, WaitDecision};
-use crate::clipboard::{report_after_paste, send_return_key};
+use super::snapshot::win;
+use super::{
+    before_chord, evaluate, keep_trying, send_chord, Cancelled, TxState, WaitDecision, CANCELLED,
+};
+use crate::clipboard::{report_after_paste, send_return_key, PasteOwner};
 use crate::input::EnigoState;
 use crate::notices::NoticeCode;
 use crate::settings::{ClipboardHandling, PasteMethod};
 use windows::Win32::Foundation::GlobalFree;
 use windows::Win32::System::DataExchange::{
-    CloseClipboard, EmptyClipboard, EnumClipboardFormats, GetClipboardData, GetClipboardOwner,
-    OpenClipboard, RegisterClipboardFormatW, SetClipboardData,
+    CloseClipboard, EmptyClipboard, GetClipboardOwner, OpenClipboard, RegisterClipboardFormatW,
+    SetClipboardData,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::System::Memory::{
-    GlobalAlloc, GlobalLock, GlobalSize, GlobalUnlock, GMEM_MOVEABLE,
-};
-use windows::Win32::System::Ole::{
-    CF_BITMAP, CF_DSPBITMAP, CF_DSPENHMETAFILE, CF_DSPMETAFILEPICT, CF_DSPTEXT, CF_ENHMETAFILE,
-    CF_OWNERDISPLAY, CF_PALETTE, CF_UNICODETEXT,
-};
+use windows::Win32::System::Memory::{GlobalAlloc, GlobalLock, GlobalUnlock, GMEM_MOVEABLE};
+use windows::Win32::System::Ole::CF_UNICODETEXT;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CopyImage, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetMessageW,
     GetWindowLongPtrW, KillTimer, PostQuitMessage, RegisterClassW, SetTimer, SetWindowLongPtrW,
-    GDI_IMAGE_TYPE, GWLP_USERDATA, HWND_MESSAGE, IMAGE_FLAGS, MSG, WINDOW_EX_STYLE, WINDOW_STYLE,
-    WM_DESTROYCLIPBOARD, WM_RENDERALLFORMATS, WM_RENDERFORMAT, WM_TIMER, WNDCLASSW,
+    GWLP_USERDATA, HWND_MESSAGE, MSG, WINDOW_EX_STYLE, WINDOW_STYLE, WM_DESTROYCLIPBOARD,
+    WM_RENDERALLFORMATS, WM_RENDERFORMAT, WM_TIMER, WNDCLASSW,
 };
 
 const CLASS_NAME: PCWSTR = w!("GhostwriterPasteTxWindow");
 const TIMER_ID: usize = 1;
 const TIMER_INTERVAL_MS: u32 = 25;
-/// Skip clipboard formats larger than this when snapshotting.
-const MAX_FORMAT_BYTES: usize = 64 * 1024 * 1024;
-
-const IMAGE_BITMAP_TYPE: GDI_IMAGE_TYPE = GDI_IMAGE_TYPE(0);
-const LR_CREATEDIBSECTION_FLAG: IMAGE_FLAGS = IMAGE_FLAGS(0x2000);
-
-struct SavedFormat {
-    format: u32,
-    data: Vec<u8>,
-}
-
 pub(super) struct WinTxShared {
     state: Mutex<TxState>,
     text: String,
-    snapshot: Mutex<Vec<SavedFormat>>,
-    /// Copied HBITMAP (as raw usize), restored via SetClipboardData.
-    saved_bitmap: Mutex<Option<usize>>,
+    snapshot: Mutex<win::Contents>,
+    /// When a restore first found another program holding the clipboard.
+    busy_since: Mutex<Option<Instant>>,
     // The message window belongs to the pump thread. Other threads only
     // use its identity for the clipboard API while the pump is alive.
     owner: std::sync::OnceLock<isize>,
     settled: Mutex<bool>,
     app_handle: tauri::AppHandle,
     plan: Option<SendPlan>,
-    session: Option<u64>,
+    owner_paste: PasteOwner,
+    /// An update waits until the clipboard is back.
+    _working: crate::restart_hold::Starting,
     /// Where the chord was sent.
     target: Mutex<Option<Target>>,
     /// ClipboardHandling::CopyToClipboard, settle by leaving the transcript
@@ -139,10 +128,13 @@ fn decide_send(shared: &WinTxShared, settled_early: bool) {
             st.unconfirmed(),
         )
     };
+    if unconfirmed && settled_early {
+        send::owe_unconfirmed();
+    }
     if unconfirmed && !settled_early {
         report_after_paste(
             &shared.app_handle,
-            shared.session,
+            shared.owner_paste,
             NoticeCode::PasteUnconfirmed,
         );
         return;
@@ -175,7 +167,7 @@ fn decide_send(shared: &WinTxShared, settled_early: bool) {
     } else if !sent {
         report_after_paste(
             &shared.app_handle,
-            Some(plan.session),
+            shared.owner_paste,
             NoticeCode::TextNotSent,
         );
     }
@@ -283,7 +275,7 @@ fn ensure_window_class(hinstance: HINSTANCE) {
 /// the snapshot below captures the user's original clipboard content. The
 /// previous worker observes `settled` on its next timer tick and tears down
 /// without restoring.
-fn flush_pending() {
+pub(super) fn flush_pending() {
     let previous = match PENDING.lock() {
         Ok(mut slot) => slot.take(),
         Err(_) => None,
@@ -298,8 +290,14 @@ fn flush_pending() {
         return;
     }
     decide_send(&previous, true);
-    if owns_clipboard(&previous) {
-        unsafe { settle_clipboard(&previous) };
+    // This thread owns no clipboard window yet, so it can wait here.
+    let since = Instant::now();
+    while owns_clipboard(&previous) && !unsafe { settle_clipboard(&previous) } {
+        if !keep_trying(since, Instant::now()) {
+            give_up_on_clipboard(&previous);
+            break;
+        }
+        thread::sleep(std::time::Duration::from_millis(20));
     }
     *settled = true;
 }
@@ -308,132 +306,86 @@ fn flush_pending() {
 /// restore the snapshot, or, for ClipboardHandling::CopyToClipboard, replace
 /// the concealed promise with plain transcript text, so clipboard history and
 /// managers record it and it survives this transaction's window going away.
-unsafe fn settle_clipboard(shared: &WinTxShared) {
-    let injection_failed = shared.state.lock().is_ok_and(|st| st.injection_failed);
-    if !shared.preserve_transcript || injection_failed {
-        restore_snapshot(shared);
-        return;
+/// Returns `false` if another program holds the clipboard: try again.
+unsafe fn settle_clipboard(shared: &WinTxShared) -> bool {
+    if !keeps_transcript(shared) {
+        return restore_snapshot(shared);
     }
     if !open_owned_clipboard(shared) {
-        warn!("[reliable-paste] could not open clipboard to leave transcript");
-        let session = shared.session;
-        report_after_paste(&shared.app_handle, session, NoticeCode::ClipboardCopyFailed);
-        return;
+        return !owns_clipboard(shared);
     }
     let copied = EmptyClipboard().is_ok() && render_text(shared);
     let _ = CloseClipboard();
     if !copied {
         report_after_paste(
             &shared.app_handle,
-            shared.session,
+            shared.owner_paste,
             NoticeCode::ClipboardCopyFailed,
         );
-        return;
+        return true;
     }
     info!("[reliable-paste] left transcript on clipboard as plain text");
+    true
+}
+
+fn keeps_transcript(shared: &WinTxShared) -> bool {
+    shared.preserve_transcript && !shared.state.lock().is_ok_and(|st| st.injection_failed)
+}
+
+fn give_up_on_clipboard(shared: &WinTxShared) {
+    warn!("[reliable-paste] the clipboard stayed busy; leaving it as it is");
+    if keeps_transcript(shared) {
+        report_after_paste(
+            &shared.app_handle,
+            shared.owner_paste,
+            NoticeCode::ClipboardCopyFailed,
+        );
+    } else {
+        report_not_restored(shared);
+    }
+}
+
+fn report_not_restored(shared: &WinTxShared) {
+    // A failed paste has a notice of its own, which matters more.
+    if !shared.state.lock().is_ok_and(|st| st.injection_failed) {
+        report_after_paste(
+            &shared.app_handle,
+            shared.owner_paste,
+            NoticeCode::ClipboardNotRestored,
+        );
+    }
 }
 
 /// Restores the snapshotted clipboard contents. Safe to call from any thread.
-unsafe fn restore_snapshot(shared: &WinTxShared) {
+/// Returns `false` if another program holds the clipboard.
+unsafe fn restore_snapshot(shared: &WinTxShared) -> bool {
     if !open_owned_clipboard(shared) {
-        warn!("[reliable-paste] could not open clipboard to restore");
-        return;
+        return !owns_clipboard(shared);
     }
-    if EmptyClipboard().is_err() {
-        let _ = CloseClipboard();
-        return;
-    }
-    if let Ok(formats) = shared.snapshot.lock() {
-        for saved in formats.iter() {
-            if saved.data.is_empty() {
-                continue;
-            }
-            let Ok(hg) = GlobalAlloc(GMEM_MOVEABLE, saved.data.len()) else {
-                continue;
-            };
-            let ptr = GlobalLock(hg) as *mut u8;
-            if ptr.is_null() {
-                let _ = GlobalFree(Some(hg));
-                continue;
-            }
-            std::ptr::copy_nonoverlapping(saved.data.as_ptr(), ptr, saved.data.len());
-            let _ = GlobalUnlock(hg);
-            // SetClipboardData takes ownership of the handle on success.
-            if SetClipboardData(saved.format, Some(HANDLE(hg.0))).is_err() {
-                let _ = GlobalFree(Some(hg));
-            }
-        }
-    }
-    if let Ok(mut bitmap) = shared.saved_bitmap.lock() {
-        if let Some(raw) = bitmap.take() {
-            let _ = SetClipboardData(CF_BITMAP.0 as u32, Some(HANDLE(raw as *mut _)));
-        }
-    }
+    let restored = EmptyClipboard().is_ok()
+        && shared
+            .snapshot
+            .lock()
+            .is_ok_and(|mut contents| win::write(&mut contents));
     let _ = CloseClipboard();
-    info!("[reliable-paste] restored previous clipboard");
+    if restored {
+        info!("[reliable-paste] restored previous clipboard");
+    } else {
+        report_not_restored(shared);
+    }
+    true
 }
 
-unsafe fn snapshot_clipboard(hwnd: HWND, shared: &WinTxShared) -> Result<(), String> {
+/// Keeps what the clipboard holds and publishes the transcript as a
+/// delayed-render promise plus clipboard history / cloud / monitoring opt-out
+/// markers (the same formats Chrome uses for Incognito copies). All in one
+/// opening: something copied between two would be lost.
+unsafe fn publish(hwnd: HWND, shared: &WinTxShared) -> Result<(), String> {
     OpenClipboard(Some(hwnd)).map_err(|e| format!("OpenClipboard failed: {e}"))?;
-    let mut formats = Vec::new();
-    let mut format = 0u32;
-    loop {
-        format = EnumClipboardFormats(format);
-        if format == 0 {
-            break;
-        }
-        if format == CF_BITMAP.0 as u32 {
-            // GDI object, not global memory: duplicate the handle instead.
-            if let Ok(handle) = GetClipboardData(CF_BITMAP.0 as u32) {
-                if let Ok(copy) =
-                    CopyImage(handle, IMAGE_BITMAP_TYPE, 0, 0, LR_CREATEDIBSECTION_FLAG)
-                {
-                    if let Ok(mut slot) = shared.saved_bitmap.lock() {
-                        *slot = Some(copy.0 as usize);
-                    }
-                }
-            }
-            continue;
-        }
-        // Formats whose handles are not plain global memory cannot be
-        // byte-copied; skipping them matches what the legacy path restored.
-        if format == CF_ENHMETAFILE.0 as u32
-            || format == CF_DSPENHMETAFILE.0 as u32
-            || format == CF_DSPBITMAP.0 as u32
-            || format == CF_DSPMETAFILEPICT.0 as u32
-            || format == CF_DSPTEXT.0 as u32
-            || format == CF_OWNERDISPLAY.0 as u32
-            || format == CF_PALETTE.0 as u32
-        {
-            continue;
-        }
-        if let Ok(handle) = GetClipboardData(format) {
-            let hg = HGLOBAL(handle.0);
-            let size = GlobalSize(hg);
-            if size == 0 || size > MAX_FORMAT_BYTES {
-                continue;
-            }
-            let ptr = GlobalLock(hg) as *const u8;
-            if ptr.is_null() {
-                continue;
-            }
-            let data = std::slice::from_raw_parts(ptr, size).to_vec();
-            let _ = GlobalUnlock(hg);
-            formats.push(SavedFormat { format, data });
-        }
-    }
-    let _ = CloseClipboard();
+    let contents = win::read();
     if let Ok(mut slot) = shared.snapshot.lock() {
-        *slot = formats;
+        *slot = contents;
     }
-    Ok(())
-}
-
-/// Publishes the transcript as a delayed-render promise plus clipboard
-/// history / cloud / monitoring opt-out markers (the same formats Chrome uses
-/// for Incognito copies).
-unsafe fn publish(hwnd: HWND) -> Result<(), String> {
-    OpenClipboard(Some(hwnd)).map_err(|e| format!("OpenClipboard failed: {e}"))?;
     let published = publish_formats();
     let closed = CloseClipboard();
     published?;
@@ -512,7 +464,10 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
             st.injection_failed,
         )
     };
-    if ownership_lost {
+    // A busy clipboard brings this back on every tick; say why only once.
+    if shared.busy_since.lock().is_ok_and(|busy| busy.is_some()) {
+        log::trace!("[reliable-paste] settling: the clipboard is busy, trying again");
+    } else if ownership_lost {
         info!("[reliable-paste] settling: clipboard ownership lost");
     } else if receipt {
         info!("[reliable-paste] settling: reads went quiet");
@@ -525,7 +480,16 @@ fn on_timer(_hwnd: HWND, shared: &WinTxShared) {
     decide_send(shared, false);
 
     if !ownership_lost && owns_clipboard(shared) {
-        unsafe { settle_clipboard(shared) };
+        if !unsafe { settle_clipboard(shared) } {
+            // Retried on the next tick: sleeping here would stall the pump a
+            // reader of our promise may be waiting on.
+            if let Ok(mut busy) = shared.busy_since.lock() {
+                if keep_trying(*busy.get_or_insert_with(Instant::now), Instant::now()) {
+                    return;
+                }
+            }
+            give_up_on_clipboard(shared);
+        }
     } else {
         info!("[reliable-paste] clipboard changed externally; leaving it untouched");
     }
@@ -596,29 +560,27 @@ fn pump_thread(shared: Arc<WinTxShared>, ready: Sender<Result<(), String>>) {
         );
 
         let _ = shared.owner.set(hwnd.0 as isize);
-        let published = match snapshot_clipboard(hwnd, &shared) {
-            Ok(()) => match publish(hwnd) {
-                Ok(()) => Ok(()),
-                Err(e) => {
-                    // publish may have emptied the clipboard before failing;
-                    // put the snapshot back so the legacy fallback's own
-                    // snapshot captures the user's clipboard, not an empty one.
-                    restore_snapshot(&shared);
-                    Err(e)
-                }
-            },
-            Err(e) => Err(e),
-        };
-        if let Err(e) = published {
+        if let Err(e) = publish(hwnd, &shared) {
+            // publish may have emptied the clipboard before failing; put the
+            // snapshot back so the legacy fallback's own snapshot captures the
+            // user's clipboard, not an empty one. Does nothing while the
+            // clipboard isn't this window's.
+            restore_snapshot(&shared);
             destroy_window_and_shared(hwnd);
             let _ = ready.send(Err(e));
+            return;
+        }
+        // The timer puts the clipboard back and ends this thread.
+        if SetTimer(Some(hwnd), TIMER_ID, TIMER_INTERVAL_MS, None) == 0 {
+            restore_snapshot(&shared);
+            destroy_window_and_shared(hwnd);
+            let _ = ready.send(Err("SetTimer failed".to_string()));
             return;
         }
         shared.state.lock().unwrap().published_at = Instant::now();
         if let Ok(mut slot) = PENDING.lock() {
             *slot = Some(shared.clone());
         }
-        let _ = SetTimer(Some(hwnd), TIMER_ID, TIMER_INTERVAL_MS, None);
         let _ = ready.send(Ok(()));
 
         let mut msg = MSG::default();
@@ -631,25 +593,31 @@ fn pump_thread(shared: Arc<WinTxShared>, ready: Sender<Result<(), String>>) {
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 pub(super) fn run(
     text: &str,
     app_handle: &tauri::AppHandle,
     paste_method: &PasteMethod,
     enigo: &mut enigo::Enigo,
     plan: Option<SendPlan>,
-    session: Option<u64>,
+    owner: PasteOwner,
     clipboard_handling: ClipboardHandling,
+    cancelled: &Cancelled,
 ) -> Result<bool, String> {
+    if cancelled() {
+        return Err(CANCELLED.to_string());
+    }
     let shared = Arc::new(WinTxShared {
         state: Mutex::new(TxState::new()),
         text: text.to_string(),
-        snapshot: Mutex::new(Vec::new()),
-        saved_bitmap: Mutex::new(None),
+        snapshot: Mutex::new(win::Contents::default()),
+        busy_since: Mutex::new(None),
         owner: std::sync::OnceLock::new(),
         settled: Mutex::new(false),
         app_handle: app_handle.clone(),
         plan,
-        session,
+        owner_paste: owner,
+        _working: crate::restart_hold::work(),
         target: Mutex::new(None),
         preserve_transcript: clipboard_handling == ClipboardHandling::CopyToClipboard,
     });
@@ -674,12 +642,14 @@ pub(super) fn run(
         *target = send::capture();
     }
 
+    let ours = owns_clipboard(&shared) && shared.state.lock().is_ok_and(|st| !st.ownership_lost);
+    let gate = before_chord(cancelled(), ours);
     // Mark injection *before* sending: enigo holds the chord for ~100ms and a
     // fast target may legitimately read while the chord is still held.
     if let Ok(mut st) = shared.state.lock() {
         st.injected_at = Some(Instant::now());
     }
-    let chord = send_chord(enigo, paste_method);
+    let chord = gate.clone().and_then(|()| send_chord(enigo, paste_method));
     let key_sent = chord.is_ok();
     match chord {
         Ok(()) => {
@@ -690,9 +660,14 @@ pub(super) fn run(
             // after the short failed-injection timeout.
             if let Ok(mut st) = shared.state.lock() {
                 st.injection_failed = true;
+                // A cancel needs no wait at all.
+                st.cancelled = gate.as_ref().is_err_and(|e| e == CANCELLED);
             }
             error!("[reliable-paste] failed to send paste chord: {e}");
         }
+    }
+    if gate.is_err_and(|e| e == CANCELLED) {
+        return Err(CANCELLED.to_string());
     }
 
     Ok(key_sent)

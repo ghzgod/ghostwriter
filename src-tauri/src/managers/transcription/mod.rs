@@ -48,10 +48,12 @@ pub use accel::{
     describe_compute_devices, get_available_accelerators, report_compute_devices,
     AvailableAccelerators,
 };
+#[cfg(test)]
+pub(crate) use events::send_frame;
 pub use events::{ModelStateEvent, StreamPhaseEvent, StreamTextEvent, StreamWorkKind};
 pub use job::ChunkControl;
 pub(crate) use outcome::panic_payload_message;
-pub use outcome::Transcription;
+pub use outcome::{HeardText, Transcription};
 pub use router::StreamRouter;
 
 #[cfg(test)]
@@ -75,6 +77,28 @@ use {
     },
 };
 
+/// What a live preview last heard before any piece of the recording was final.
+#[derive(Default)]
+struct EarlyWords(Option<Heard>);
+
+struct Heard {
+    model: String,
+    text: String,
+    confidences: Vec<crate::audio_toolkit::WordConfidence>,
+}
+
+impl EarlyWords {
+    /// A preview's words. One that hears nothing keeps those before it, and
+    /// once a piece is final there are none.
+    fn hear(&mut self, heard: Heard, piece_is_final: bool) {
+        if piece_is_final {
+            self.0 = None;
+        } else if !heard.text.trim().is_empty() {
+            self.0 = Some(heard);
+        }
+    }
+}
+
 /// State shared by everything on the transcription side. All fields are
 /// handles, so a clone given to a worker thread sees the same model.
 #[derive(Clone)]
@@ -88,6 +112,9 @@ pub struct TranscriptionManager {
     language_detector: Arc<LanguageDetector>,
     /// Pause-cap scorer, built the first time it is needed.
     pause_scorer: Arc<Mutex<Option<Box<dyn SpeechScorer>>>>,
+    /// What the last live preview heard while nothing was final yet, and how
+    /// sure the model was of each word.
+    early_words: Arc<Mutex<EarlyWords>>,
     /// Latched once the pause cap fails, so the warning appears once.
     pause_cap_warned: Arc<AtomicBool>,
 
@@ -145,6 +172,7 @@ impl TranscriptionManager {
             live_running: Arc::default(),
             worker_slot: Arc::default(),
             pause_scorer: Arc::default(),
+            early_words: Arc::default(),
             pause_cap_warned: Arc::default(),
         };
         let handle = idle::spawn_watcher(&manager);

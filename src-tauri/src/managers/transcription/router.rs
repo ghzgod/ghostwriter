@@ -12,6 +12,9 @@ use crate::engine_supervisor::EngineError;
 /// What the worker answers a finalize with.
 pub(super) type StreamFinalizeReply = Result<Option<RunOutcome>, EngineError>;
 
+/// What a live decode came to, and the id of the model that did it.
+pub(super) type LiveReply = Result<Option<(RunOutcome, String)>, EngineError>;
+
 /// Commands sent to the streaming worker thread. Audio frames and the finalize
 /// request travel the same channel so FIFO ordering guarantees every fed frame
 /// is processed before finalize runs.
@@ -23,7 +26,7 @@ pub(super) enum StreamCmd {
     /// `samples` is the whole recording's length, for a chunked decode that
     /// checks it saw it all.
     Finalize {
-        reply: mpsc::Sender<StreamFinalizeReply>,
+        reply: mpsc::Sender<LiveReply>,
         samples: usize,
     },
     Cancel,
@@ -57,6 +60,8 @@ pub struct StreamRouter {
     /// True while a stream is pending or active (channel is open), so the
     /// audio callback can skip the lock when nothing listens.
     open: AtomicBool,
+    /// Stop was asked for on the recording being decoded.
+    stopping: AtomicBool,
 }
 
 impl StreamRouter {
@@ -64,6 +69,7 @@ impl StreamRouter {
         StreamRouter {
             slots: Mutex::new(Slots::default()),
             open: AtomicBool::new(false),
+            stopping: AtomicBool::new(false),
         }
     }
 
@@ -94,6 +100,7 @@ impl StreamRouter {
     /// channel is still open.
     pub(super) fn open(&self) -> (mpsc::Receiver<StreamCmd>, Arc<AtomicBool>) {
         let (tx, rx) = mpsc::channel();
+        self.stopping.store(false, Ordering::Release);
         let cancelled = Arc::new(AtomicBool::new(false));
         {
             let mut slots = self.slots();
@@ -102,22 +109,27 @@ impl StreamRouter {
                 cancelled: cancelled.clone(),
             });
             slots.live_cancel = Some(cancelled.clone());
+            self.open.store(true, Ordering::Relaxed);
         }
-        self.open.store(true, Ordering::Relaxed);
         (rx, cancelled)
     }
 
     /// Closes the channel to new audio and hands the route to the caller for
     /// its last command.
     pub(super) fn take(&self) -> Option<Route> {
+        let mut slots = self.slots();
         self.open.store(false, Ordering::Relaxed);
-        self.slots().route.take()
+        slots.route.take()
     }
 
-    /// Closes without a last command, for a worker that gave up on its own.
-    pub(super) fn clear(&self) {
-        self.open.store(false, Ordering::Relaxed);
-        self.slots().route = None;
+    /// Closes without a last command, for the worker of `cancelled` that gave
+    /// up on its own. A newer worker's channel stays.
+    pub(super) fn clear(&self, cancelled: &Arc<AtomicBool>) {
+        let mut slots = self.slots();
+        if matches!(&slots.route, Some(route) if Arc::ptr_eq(&route.cancelled, cancelled)) {
+            slots.route = None;
+            self.open.store(false, Ordering::Relaxed);
+        }
     }
 
     /// Hands a 16 kHz frame to the active worker. A single relaxed load when
@@ -130,6 +142,15 @@ impl StreamRouter {
         if let Some(route) = &slots.route {
             let _ = route.tx.send(StreamCmd::Feed(frame.to_vec()));
         }
+    }
+
+    /// Stop was asked for; audio may still arrive until the finalize.
+    pub(super) fn request_stop(&self) {
+        self.stopping.store(true, Ordering::Release);
+    }
+
+    pub(super) fn stop_requested(&self) -> bool {
+        self.stopping.load(Ordering::Acquire)
     }
 
     /// Whether a stream is pending or active.

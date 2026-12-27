@@ -59,6 +59,8 @@ fn key_event(tap: &Tap, code: u16, phase: PressPhase, flags: CGEventFlags) -> bo
     let event = CGEvent::new_keyboard_event(None, code, phase != Up).unwrap();
     let auto = i64::from(phase == Repeat);
     CGEvent::set_integer_value_field(Some(&event), CGEventField::KeyboardEventAutorepeat, auto);
+    // An event made here carries this process, which only our own keys may.
+    CGEvent::set_integer_value_field(Some(&event), CGEventField::EventSourceUnixProcessID, 0);
     CGEvent::set_flags(Some(&event), flags);
     let kind = if phase == Up {
         CGEventType::KeyUp
@@ -68,12 +70,13 @@ fn key_event(tap: &Tap, code: u16, phase: PressPhase, flags: CGEventFlags) -> bo
     feed(tap, kind, &event).is_null()
 }
 
-fn raw_event(tap: &Tap, kind: CGEventType, code: u16, flags: u64, pid: i64) {
+/// Like [`key_event`], from the process `pid`.
+fn raw_event(tap: &Tap, kind: CGEventType, code: u16, flags: u64, pid: i64) -> bool {
     let event = CGEvent::new_keyboard_event(None, code, true).unwrap();
     CGEvent::set_type(Some(&event), kind);
     CGEvent::set_flags(Some(&event), CGEventFlags(flags));
     CGEvent::set_integer_value_field(Some(&event), CGEventField::EventSourceUnixProcessID, pid);
-    feed(tap, kind, &event);
+    feed(tap, kind, &event).is_null()
 }
 
 fn drain(rx: &Receiver<KeyEvent>) -> Vec<KeyEvent> {
@@ -374,28 +377,25 @@ fn own_posted_events_do_not_disturb_held_modifiers() {
 }
 
 #[test]
-fn own_posted_events_report_their_own_flags() {
-    let (tap, rx) = tap_plain();
+fn own_posted_events_reach_the_app_and_set_nothing_off() {
+    const V: u16 = 0x09;
+    const LEFT_CMD: u16 = 0x37;
+    let cmd = CGEventFlags::MaskCommand.0;
     let me = i64::from(std::process::id());
-    raw_event(
-        &tap,
-        CGEventType::FlagsChanged,
-        RIGHT_CTRL,
-        CGEventFlags::MaskControl.0,
-        0,
-    );
-    drain(&rx);
-    raw_event(&tap, CGEventType::KeyDown, A, 0, me);
-    raw_event(
-        &tap,
-        CGEventType::KeyDown,
-        A,
-        CGEventFlags::MaskCommand.0,
-        me,
-    );
-    let got = drain(&rx);
-    assert_eq!(got[0].modifiers, Modifiers::empty());
-    assert_eq!(got[1].modifiers, Modifiers::CMD_LEFT);
+    let (tap, rx, _set) = tap_blocking(&["Cmd+V"]);
+    for (kind, code, flags) in [
+        (CGEventType::FlagsChanged, LEFT_CMD, cmd),
+        (CGEventType::KeyDown, V, cmd),
+        (CGEventType::KeyUp, V, cmd),
+        (CGEventType::FlagsChanged, LEFT_CMD, 0),
+    ] {
+        assert!(!raw_event(&tap, kind, code, flags, me));
+    }
+    assert!(drain(&rx).is_empty());
+    assert!(tap.shared.lock().unwrap().current_modifiers.is_empty());
+    // The same keys from the user are the shortcut.
+    assert!(raw_event(&tap, CGEventType::KeyDown, V, cmd, 0));
+    assert_eq!(drain(&rx).len(), 1);
 }
 
 #[test]

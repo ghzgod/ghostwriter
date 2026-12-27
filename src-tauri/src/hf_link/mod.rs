@@ -59,6 +59,8 @@ pub enum LinkError {
     NotEnoughDisk,
     /// Adding: could not save the model.
     SaveFailed,
+    /// Adding: another version of the file is in the list.
+    OtherVersionAdded,
 }
 
 /// What stands between the user and the download.
@@ -647,7 +649,14 @@ pub async fn add_hf_link_model(
                 .get(&file)
                 .cloned()
                 .ok_or(LinkError::Unsupported)?;
-            models.register_hf_link_model(&out.repo_id, &commit, &file, cand.size_bytes, &caps)
+            let models = Arc::clone(&models);
+            let (repo, size, sha256) = (out.repo_id.clone(), cand.size_bytes, cand.sha256.clone());
+            tauri::async_runtime::spawn_blocking(move || {
+                models.register_hf_link_model(&repo, &commit, &file, size, sha256.as_deref(), &caps)
+            })
+            .await
+            .map_err(|_| LinkError::SaveFailed)?
+            .map_err(|_| LinkError::OtherVersionAdded)?
         }
         LinkKind::Cleanup => {
             let custom = crate::cleanup::catalog::CustomCleanupModel::from_link(
@@ -660,8 +669,7 @@ pub async fn add_hf_link_model(
             );
             let id = custom.id.clone();
             app.state::<Arc<crate::cleanup::CleanupManager>>()
-                .add_custom_model(custom)
-                .map_err(|_| LinkError::SaveFailed)?;
+                .add_custom_model(custom)?;
             id
         }
     };

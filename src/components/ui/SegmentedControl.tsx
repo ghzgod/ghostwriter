@@ -85,7 +85,7 @@ export const SegmentedControl: React.FC<SegmentedControlProps> = ({
             className={`h-6 min-w-24 cursor-pointer rounded-[5px] px-3 text-[13px] transition-colors duration-150 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent ${
               selected
                 ? "bg-[var(--control)] text-text shadow-[var(--control-shadow)]"
-                : "text-text2 hover:text-text"
+                : "text-[color-mix(in_srgb,var(--text2)_75%,var(--text))] hover:text-text"
             }`}
           >
             {/* The bold label's width is reserved by a hidden pseudo-element, so

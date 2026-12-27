@@ -15,13 +15,13 @@ use super::outcome::RunOutcome;
 use super::perf::{lock_perf, StreamPerf};
 use super::policy::LiveDecode;
 use super::postprocess::PreviewScript;
-use super::preview::{should_run, PreviewClock};
+use super::preview::{should_run, PreviewClock, Tick};
 use super::router::StreamFinalizeReply;
 use super::setup::RunSetup;
 use super::TranscriptionManager;
 use crate::audio_toolkit::OutputLanguageEvidence;
 use crate::engine_supervisor::{EngineError, LoadedInfo, StreamHandle, StreamProgress};
-use crate::helpers::saver::{self, Tier};
+use crate::helpers::saver;
 use crate::settings::{get_settings, OverlayStyle};
 
 /// Final text plus the language the model claimed, when it claimed one.
@@ -51,12 +51,13 @@ impl<'a> LiveSession<'a> {
         mode: LiveDecode,
         loaded: &LoadedInfo,
         model_id: &str,
+        dictation: u64,
     ) -> Option<Self> {
         let (tm, info) = (manager, loaded);
         let (engine, pacing) = match mode {
             LiveDecode::None => return None,
-            LiveDecode::Stream => (open_stream(tm, info, model_id)?, None),
-            LiveDecode::Chunked => open_pieces(tm, info, model_id),
+            LiveDecode::Stream => (open_stream(tm, info, model_id, dictation)?, None),
+            LiveDecode::Chunked => open_pieces(tm, info, model_id, dictation),
         };
         Some(Self { engine, pacing })
     }
@@ -81,11 +82,11 @@ impl<'a> LiveSession<'a> {
     pub(super) fn preview_wait(&self) -> Option<Duration> {
         self.pacing
             .as_ref()
-            .and_then(|pacing| pacing.wait(saver::current().saving()))
+            .and_then(|pacing| pacing.wait(saver::current()))
     }
 
     /// Decodes a preview of the still-open piece when the clock allows.
-    pub(super) fn preview_if_due(&mut self) {
+    pub(super) fn preview_if_due(&mut self, stopping: bool) {
         let Engine::Pieces(pieces) = &mut self.engine else {
             return;
         };
@@ -95,8 +96,11 @@ impl<'a> LiveSession<'a> {
         if pieces.failed() {
             return;
         }
-        let verdict = pacing.tick(pieces.open_secs(), saver::current().saving());
-        if should_run(verdict) {
+        let verdict = pacing.tick(pieces.open_secs(), saver::current());
+        if should_run(Tick {
+            stopping,
+            ..verdict
+        }) {
             let t0 = Instant::now();
             pieces.show_preview();
             pacing.ran(t0);
@@ -130,6 +134,7 @@ fn open_stream<'a>(
     tm: &'a TranscriptionManager,
     info: &LoadedInfo,
     model_id: &str,
+    dictation: u64,
 ) -> Option<Engine<'a>> {
     let settings = get_settings(&tm.app_handle);
     let plan = tm.plan_language(&settings, model_id, info);
@@ -150,7 +155,7 @@ fn open_stream<'a>(
             if let Some(text) = progress.text {
                 stats.record_emit();
                 let (done, pending) = script.convert(&text.committed, &text.tentative);
-                emit_stream_text(&app, &done, &pending);
+                emit_stream_text(&app, dictation, &done, &pending);
             }
             stats.maybe_log();
         }
@@ -187,27 +192,31 @@ fn open_stream<'a>(
     Some(Engine::Streaming(session, Box::new(setup)))
 }
 
+/// The preview schedule of a recording. Choosing Live shows words on every
+/// power tier; saving power only slows them.
+fn preview_clock(style: OverlayStyle) -> Option<PreviewClock> {
+    (style == OverlayStyle::Live).then(PreviewClock::new)
+}
+
 fn open_pieces<'a>(
     tm: &'a TranscriptionManager,
     info: &LoadedInfo,
     model_id: &str,
+    dictation: u64,
 ) -> (Engine<'a>, Option<PreviewClock>) {
     let settings = get_settings(&tm.app_handle);
     let plan = tm.plan_language(&settings, model_id, info);
     info!("Live long-form chunking started (model '{}')", model_id);
     // The stop path reads this to know the live overlay is up.
     tm.live_running.store(true, Ordering::Release);
-    // On the low power tier nothing previews; the overlay keeps its waveform
-    // until the paste. Pieces still decode as they close so the paste is fast.
-    let previews = settings.overlay_style == OverlayStyle::Live && saver::current() != Tier::Low;
-    let pacing = previews.then(PreviewClock::new);
+    let pacing = preview_clock(settings.overlay_style);
     let vad = settings.vad_backend;
     let setup = ChunkSetup::Pending(Box::new(PendingSetup {
         settings,
         plan,
         info: info.clone(),
     }));
-    let pieces = ChunkedDecode::live(tm, model_id, vad, setup, tm.engine.cancel_mark());
+    let pieces = ChunkedDecode::live(tm, model_id, vad, setup, tm.engine.cancel_mark(), dictation);
     (Engine::Pieces(Box::new(pieces)), pacing)
 }
 
@@ -304,5 +313,26 @@ impl StreamSession<'_> {
         };
         lock_perf(&self.perf).log_finalized(produced);
         decoded
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::helpers::saver::Tier;
+
+    #[test]
+    fn live_on_low_power_still_previews() {
+        let mut clock = preview_clock(OverlayStyle::Live).expect("Live has a preview clock");
+        clock.note_feed(false);
+        assert!(super::super::preview::should_run(
+            clock.tick(1.0, Tier::Low)
+        ));
+    }
+
+    #[test]
+    fn other_styles_have_no_preview() {
+        assert!(preview_clock(OverlayStyle::None).is_none());
+        assert!(preview_clock(OverlayStyle::Minimal).is_none());
     }
 }

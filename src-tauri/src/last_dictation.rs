@@ -21,6 +21,9 @@ struct Dictations {
     /// In the order they were spoken: the newest settled one and any pending
     /// after it, so a cancelled dictation hands "latest" back.
     by_order: BTreeMap<u64, Latest>,
+    /// Corrections of entries whose dictation has not reported its save yet:
+    /// History shows an entry a moment before that.
+    early: Vec<(i64, String)>,
 }
 
 pub(crate) struct Store {
@@ -44,6 +47,7 @@ impl Store {
             dictations: Mutex::new(Dictations {
                 next: 0,
                 by_order: BTreeMap::new(),
+                early: Vec::new(),
             }),
             changed: Condvar::new(),
         }
@@ -87,7 +91,14 @@ impl Store {
     fn set(&self, order: u64, state: Option<Latest>) {
         let mut dictations = self.lock();
         match state {
-            Some(state) => {
+            Some(mut state) => {
+                if let Latest::Saved(id, text) = &mut state {
+                    if let Some((_, corrected)) =
+                        dictations.early.iter().rev().find(|(early, _)| early == id)
+                    {
+                        text.clone_from(corrected);
+                    }
+                }
                 if let Some(slot) = dictations.by_order.get_mut(&order) {
                     if *slot == Latest::Pending {
                         *slot = state;
@@ -97,6 +108,9 @@ impl Store {
             None => {
                 dictations.by_order.remove(&order);
             }
+        }
+        if !dictations.by_order.values().any(|s| *s == Latest::Pending) {
+            dictations.early.clear();
         }
         // Two settled ones are kept: a double tap can still withdraw the newer.
         let oldest_kept = dictations
@@ -122,6 +136,22 @@ impl Store {
             }
         }
         self.changed.notify_all();
+    }
+
+    /// The saved text of `id` changed: a retry or an undone replacement.
+    /// Other dictations keep theirs.
+    pub fn correct(&self, id: i64, text: &str) {
+        let mut dictations = self.lock();
+        if dictations.by_order.values().any(|s| *s == Latest::Pending) {
+            dictations.early.push((id, text.to_string()));
+        }
+        for latest in dictations.by_order.values_mut() {
+            if let Latest::Saved(saved, cached) = latest {
+                if *saved == id {
+                    *cached = text.to_string();
+                }
+            }
+        }
     }
 
     /// The text to replay. `entry` checks the saved row still exists; `newest` the
@@ -229,6 +259,30 @@ mod tests {
         store.begin(|| false).saved(7, "entry 7".into());
         assert_eq!(replay(&store, true), text("entry 7"));
         assert_eq!(replay(&store, false), Replay::Unavailable);
+    }
+
+    #[test]
+    fn a_corrected_entry_replays_its_new_text_without_touching_a_newer_one() {
+        let store = Store::new();
+        store.begin(|| false).saved(1, String::new());
+        assert_eq!(replay(&store, true), Replay::Unavailable);
+        store.correct(1, "retried");
+        assert_eq!(replay(&store, true), text("retried"));
+        store.begin(|| false).saved(2, "newer".into());
+        store.correct(1, "retried again");
+        assert_eq!(replay(&store, true), text("newer"));
+    }
+
+    #[test]
+    fn a_correction_made_before_the_save_is_reported_still_counts() {
+        let store = Store::new();
+        let pending = store.begin(|| false);
+        store.correct(3, "an older entry");
+        store.correct(4, "corrected");
+        pending.saved(4, "as heard".into());
+        assert_eq!(replay(&store, true), text("corrected"));
+        store.begin(|| false).saved(4, "again".into());
+        assert_eq!(replay(&store, true), text("again"));
     }
 
     #[test]

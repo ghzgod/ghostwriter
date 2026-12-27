@@ -156,7 +156,8 @@ export const HfTokenField: React.FC<HfTokenFieldProps> = ({
           aria-label={t(row ? "hfToken.rowLabel" : "hfToken.title")}
           autoComplete="off"
           spellCheck={false}
-          className="w-full pe-8 font-mono placeholder:font-sans"
+          className="w-full font-mono placeholder:font-sans"
+          besideButton
         />
         <button
           type="button"

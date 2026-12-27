@@ -2,6 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   matchesQuery,
   splitMatches,
+  splitMatchesAcross,
+  finalText,
+  onlyOriginalMatches,
 } from "../components/settings/history/searchMatches";
 
 describe("splitMatches", () => {
@@ -90,5 +93,52 @@ describe("the backend's comparison rule", () => {
     expect(marked("\u0130zmir", "i")).toEqual(["\u0130", "i"]);
     expect(marked("cafe\u0301", "cafe")).toEqual([]);
     expect(marked("x\u0301y", "x")).toEqual(["x\u0301"]);
+  });
+});
+
+describe("the text a row shows", () => {
+  const proofread = {
+    transcription_text: "um the blue one",
+    post_processed_text: "The blue one.",
+  };
+  test("is the proofread one, else the transcription", () => {
+    expect(finalText(proofread)).toBe("The blue one.");
+    // Every word deleted in the Ghost Bar is not the same as no proofreading.
+    expect(
+      finalText({ transcription_text: "raw", post_processed_text: "" }),
+    ).toBe("");
+    expect(
+      finalText({ transcription_text: "raw", post_processed_text: null }),
+    ).toBe("raw");
+  });
+  test("turns to the original when only that matches the search", () => {
+    expect(onlyOriginalMatches(proofread, "um the")).toBe(true);
+    expect(onlyOriginalMatches(proofread, "blue")).toBe(false);
+    expect(onlyOriginalMatches(proofread, "")).toBe(false);
+  });
+});
+
+describe("splitMatchesAcross", () => {
+  test("marks a match that spans two pieces in both", () => {
+    expect(
+      splitMatchesAcross(["send the ", "zorblatt", " today"], "the zorb"),
+    ).toEqual([
+      [
+        { text: "send ", match: false },
+        { text: "the ", match: true },
+      ],
+      [
+        { text: "zorb", match: true },
+        { text: "latt", match: false },
+      ],
+      [{ text: " today", match: false }],
+    ]);
+  });
+
+  test("keeps the pieces whole when nothing is searched", () => {
+    expect(splitMatchesAcross(["send ", "zorblatt"], " ")).toEqual([
+      [{ text: "send ", match: false }],
+      [{ text: "zorblatt", match: false }],
+    ]);
   });
 });

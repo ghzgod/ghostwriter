@@ -222,6 +222,10 @@ pub struct AppSettings {
     /// unquote") become the marks. English only.
     #[serde(default = "defaults::yes")]
     pub spoken_punctuation: bool,
+    /// Whether symbol names ("slash", "at sign", "underscore") become the
+    /// symbols. English only.
+    #[serde(default = "defaults::yes")]
+    pub spoken_symbols: bool,
     /// Whether words repeated from someone ("and say, Hey, hold on.") get
     /// quote marks. English only.
     #[serde(default = "defaults::yes")]
@@ -277,6 +281,12 @@ pub struct AppSettings {
     /// the text entry stays. Off keeps audio in memory only.
     #[serde(default = "defaults::recordings_kept")]
     pub recording_retention: HistoryRetention,
+    /// The stored limit could not be read. Until one is chosen nothing new is
+    /// saved and nothing saved is erased.
+    #[serde(default)]
+    pub history_retention_lost: bool,
+    #[serde(default)]
+    pub recording_retention_lost: bool,
 
     // ---- AI cleanup ----
     /// Cleanup on or off. When on, the dictation shortcut cleans what you said.
@@ -439,6 +449,7 @@ impl AppSettings {
             learn_from_edits: true,
             number_format: NumberFormat::default(),
             spoken_punctuation: true,
+            spoken_symbols: true,
             quote_direct_speech: true,
             custom_marks: Vec::new(),
             builtin_mark_edits: Vec::new(),
@@ -460,6 +471,8 @@ impl AppSettings {
             external_script_path: None,
 
             history_retention: defaults::history_kept(),
+            history_retention_lost: false,
+            recording_retention_lost: false,
             recording_retention: defaults::recordings_kept(),
 
             post_process_enabled: false,
@@ -565,5 +578,63 @@ impl AppSettings {
 impl Default for AppSettings {
     fn default() -> Self {
         Self::fresh()
+    }
+}
+
+impl AppSettings {
+    /// The history limit is unknown: nothing new is saved, nothing is erased.
+    pub(super) fn lose_history_retention(&mut self) {
+        self.history_retention = HistoryRetention::Off;
+        self.history_retention_lost = true;
+    }
+
+    /// [`Self::lose_history_retention`] for recordings.
+    pub(super) fn lose_recording_retention(&mut self) {
+        self.recording_retention = HistoryRetention::Off;
+        self.recording_retention_lost = true;
+    }
+
+    /// The limit cleanup applies to entries.
+    pub fn history_cleanup(&self) -> HistoryRetention {
+        match self.history_retention_lost {
+            true => HistoryRetention::Forever,
+            false => self.history_retention,
+        }
+    }
+
+    /// The limit cleanup applies to recordings.
+    pub fn recording_cleanup(&self) -> HistoryRetention {
+        match self.recording_retention_lost {
+            true => HistoryRetention::Forever,
+            false => self.recording_retention,
+        }
+    }
+
+    /// Empties every saved key and token, keeping the provider ids.
+    pub(crate) fn blank_secrets(&mut self) {
+        self.post_process_api_keys
+            .values_mut()
+            .for_each(String::clear);
+        self.cleanup_server_api_key = ServerApiKey::default();
+        self.hf_token = HfToken::default();
+    }
+}
+
+#[cfg(test)]
+mod blank_secrets_tests {
+    use super::*;
+
+    #[test]
+    fn no_saved_key_or_token_is_left() {
+        let mut settings = AppSettings::fresh();
+        settings
+            .post_process_api_keys
+            .insert("custom".into(), "invented-key".into());
+        settings.cleanup_server_api_key = ServerApiKey::new("invented-server-key".into());
+        settings.hf_token = HfToken::new("invented-token".into());
+        settings.blank_secrets();
+        let stored = serde_json::to_string(&settings).unwrap();
+        assert!(!stored.contains("invented-"), "{stored}");
+        assert!(settings.post_process_api_keys.contains_key("custom"));
     }
 }

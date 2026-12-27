@@ -23,8 +23,8 @@ pub enum Tier {
     Full,
     /// Previews are slower and at low priority, the idle microphone closes.
     Battery,
-    /// Also: no preview decodes, no cleanup warm-up, no AI cleanup of short
-    /// dictations.
+    /// Also: previews slower still, no cleanup warm-up, no AI cleanup of
+    /// short dictations.
     Low,
 }
 

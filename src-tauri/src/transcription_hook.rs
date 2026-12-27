@@ -51,12 +51,12 @@ async fn run(hook: &Path, text: &str) -> anyhow::Result<String> {
     .context("timed out")?;
     let output = output?;
 
-    let stderr = String::from_utf8_lossy(&output.stderr);
+    // The hook's error output is left out: it can repeat the dictation it read.
     anyhow::ensure!(
         output.status.success(),
-        "exited with {}: {}",
+        "exited with {} ({} bytes of error output)",
         output.status,
-        stderr.trim()
+        output.stderr.len()
     );
 
     // Drop one trailing newline so `echo` output doesn't submit a terminal line.

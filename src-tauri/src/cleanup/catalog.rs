@@ -185,6 +185,13 @@ pub mod custom {
                 sha256: sha256.unwrap_or_default(),
             }
         }
+
+        /// Whether both are one version of a file: from one commit, or with
+        /// one checksum.
+        pub fn same_file(&self, other: &Self) -> bool {
+            self.commit == other.commit
+                || (!self.sha256.is_empty() && self.sha256.eq_ignore_ascii_case(&other.sha256))
+        }
     }
 
     /// Entries are leaked once so the rest of the app can keep handing out
@@ -276,6 +283,25 @@ impl CatalogModel {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_changed_in_a_later_commit_is_another_one() {
+        let model = |commit: &str, sha256: Option<&str>| {
+            let sha256 = sha256.map(str::to_string);
+            custom::CustomCleanupModel::from_link(
+                "someone/added",
+                commit,
+                "m.gguf",
+                4,
+                sha256,
+                None,
+            )
+        };
+        assert!(model("one", None).same_file(&model("one", Some("aa"))));
+        assert!(model("one", Some("aa")).same_file(&model("two", Some("AA"))));
+        assert!(!model("one", Some("aa")).same_file(&model("two", Some("bb"))));
+        assert!(!model("one", None).same_file(&model("two", None)));
+    }
 
     #[test]
     fn every_entry_is_pinned_and_unique() {

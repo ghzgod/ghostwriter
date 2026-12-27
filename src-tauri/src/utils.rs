@@ -282,9 +282,11 @@ pub fn cancel_current_operation(app: &AppHandle) {
 
 /// Cancels a dictation that never heard speech: the overlay says "Cancelling…"
 /// for a moment instead of vanishing, so the user sees why nothing was typed.
-pub fn cancel_nothing_heard(app: &AppHandle, why: &str) {
+///
+/// `true` when the recording had failed or lost sound by then.
+pub fn cancel_nothing_heard(app: &AppHandle, why: &str) -> bool {
     info!("Cancelling the dictation: {why}");
-    cancel_with_exit(app, CancelExit::ShowCancelling);
+    cancel_with_exit(app, CancelExit::ShowCancelling)
 }
 
 /// How the overlay leaves when an operation is cancelled.
@@ -296,7 +298,8 @@ enum CancelExit {
     ShowCancelling,
 }
 
-fn cancel_with_exit(app: &AppHandle, exit: CancelExit) {
+/// `true` when a recording was discarded that had failed or lost sound.
+fn cancel_with_exit(app: &AppHandle, exit: CancelExit) -> bool {
     info!("Initiating operation cancellation...");
 
     // An open "what did you mean?" question ends as Keep.
@@ -309,7 +312,7 @@ fn cancel_with_exit(app: &AppHandle, exit: CancelExit) {
     // Cancel any ongoing recording
     let audio_manager = app.state::<Arc<AudioRecordingManager>>();
     let recording_was_active = audio_manager.is_recording();
-    audio_manager.cancel_recording();
+    let cut_short = audio_manager.cancel_recording();
 
     // Cancelling a recording ends it like stopping does, so it sounds the same.
     // cancel_recording has already restored any mute, so the sound is heard.
@@ -341,6 +344,7 @@ fn cancel_with_exit(app: &AppHandle, exit: CancelExit) {
     }
 
     info!("Operation cancellation completed - returned to idle state");
+    cut_short
 }
 
 /// Check if using the Wayland display server protocol

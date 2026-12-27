@@ -84,6 +84,7 @@ def tolerance_for(baseline: dict, set_name: str, metric: str) -> float:
 
 def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
     problems: list[str] = []
+    compared = 0
     base_models = baseline.get("models", {})
     for model, sets in scores.items():
         for name, now in sets.items():
@@ -93,6 +94,7 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
                 continue
             for metric in METRICS:
                 if metric in now and metric in before:
+                    compared += 1
                     allowed = tolerance_for(baseline, name, metric)
                     if now[metric] - before[metric] > allowed + 1e-9:
                         problems.append(
@@ -102,10 +104,13 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
     if not partial:
         for model, sets in base_models.items():
             if model not in scores:
+                problems.append(f"{model}: in the baseline but not scored")
                 continue
             for name in sets:
                 if name not in scores[model]:
                     problems.append(f"{model} / {name}: in the baseline but not scored")
+        if compared == 0:
+            problems.append("nothing was compared with the baseline")
     return problems
 
 

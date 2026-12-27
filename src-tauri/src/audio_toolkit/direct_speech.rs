@@ -15,10 +15,10 @@
 //! should"), a weekday or month, a capitalized name followed by a comma ("I
 //! said, Sarah, come here"; a word in the English list such as "Hey," does
 //! count), a list of names ("asked Sarah, Tom, and Bob"), and a lone name or
-//! rank that ends the sentence ("I told him, Major.").
+//! title that ends the sentence ("I told him, Doctor.").
 //!
 //! "Text", "reply", "message" and "answer" are not cues: they are nouns far
-//! more often ("sorry for the long text, Captain"). Their past forms are.
+//! more often ("sorry for the long text, Doctor"). Their past forms are.
 
 use super::text::{is_listed_english_word, lower_word, word_spans};
 
@@ -358,7 +358,7 @@ fn quoted_span_end(
             return None;
         }
     }
-    // A lone name or rank closing the sentence ("I told him, Major.") is
+    // A lone name or title closing the sentence ("I told him, Doctor.") is
     // the person being addressed. A lone reply ("He said, Hi.") still counts.
     if end == first && !span.ends_with(['?', '!']) {
         let core = lowered.replace('\u{2019}', "'");
@@ -490,13 +490,13 @@ mod tests {
             "If he goes, They will follow.",
             "it looks like, The best option.",
             "In reply, Tom was fine.",
-            "Sorry for the long text, Captain.",
-            "Sorry for the long text, captain.",
+            "Sorry for the long text, Doctor.",
+            "Sorry for the long text, doctor.",
             "Thanks for the quick reply, Sarah.",
             "Got your last message, Tom.",
             "Here is my final answer, Boss.",
             "Text her, Running late.",
-            "I told him, Major.",
+            "I told him, Doctor.",
             "He said, Sarah",
             "I asked, Sir.",
             "That was my say, The end.",

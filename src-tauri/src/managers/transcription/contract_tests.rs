@@ -15,10 +15,11 @@ use crate::audio_toolkit::chunking::chunk_timings;
 use crate::audio_toolkit::OutputLanguageEvidence as Evidence;
 use crate::audio_toolkit::WordConfidence;
 use crate::engine_supervisor::{EngineError, LoadedInfo};
+use crate::helpers::saver::Tier;
 use crate::language_detection::{LanguageDecision, LanguageSource};
 use crate::settings::{
     AppSettings, ChineseScript, CloseMatchMode, CustomMark, MarkSpacing,
-    TranscribeAcceleratorSetting,
+    TranscribeAcceleratorSetting, WordAlias,
 };
 fn strings(codes: &[&str]) -> Vec<String> {
     codes.iter().map(|c| c.to_string()).collect()
@@ -150,7 +151,8 @@ fn due() -> Tick {
         new_speech: true,
         chunk_pending: false,
         open_secs: 3.0,
-        saving: false,
+        tier: Tier::Full,
+        stopping: false,
     }
 }
 
@@ -186,7 +188,7 @@ fn preview_gate_table() {
         (
             "battery short",
             Tick {
-                saving: true,
+                tier: Tier::Battery,
                 ms_since_last: 1499,
                 ..due()
             },
@@ -195,7 +197,7 @@ fn preview_gate_table() {
         (
             "battery met",
             Tick {
-                saving: true,
+                tier: Tier::Battery,
                 ms_since_last: 1500,
                 ..due()
             },
@@ -310,25 +312,25 @@ fn preview_gate_table() {
 #[test]
 fn preview_clock_follows_feeds_and_runs() {
     let mut clock = PreviewClock::new();
-    assert_eq!(clock.wait(false), None);
+    assert_eq!(clock.wait(Tier::Full), None);
     clock.note_feed(false);
     assert_eq!(
-        clock.wait(false),
+        clock.wait(Tier::Full),
         None,
         "next feed decides before a first run"
     );
     clock.ran(Instant::now());
-    assert_eq!(clock.wait(false), None, "nothing new since");
+    assert_eq!(clock.wait(Tier::Full), None, "nothing new since");
     clock.note_feed(false);
-    let left = clock.wait(false).expect("interval still running");
+    let left = clock.wait(Tier::Full).expect("interval still running");
     assert!(left <= Duration::from_millis(700));
-    assert!(clock.wait(true).expect("battery") > left);
+    assert!(clock.wait(Tier::Battery).expect("battery") > left);
 
     let mut chunky = PreviewClock::new();
     chunky.note_feed(true);
-    assert!(chunky.tick(3.0, false).chunk_pending);
-    assert!(!chunky.tick(3.0, false).chunk_pending, "reported once");
-    let first = chunky.tick(3.0, false);
+    assert!(chunky.tick(3.0, Tier::Full).chunk_pending);
+    assert!(!chunky.tick(3.0, Tier::Full).chunk_pending, "reported once");
+    let first = chunky.tick(3.0, Tier::Full);
     assert_eq!(first.ms_since_last, u64::MAX);
     assert_eq!(first.ms_since_end, u64::MAX);
     assert!(first.new_speech);
@@ -423,8 +425,10 @@ fn router_opens_feeds_takes_and_clears() {
     route.tx.send(StreamCmd::Cancel).unwrap();
     assert!(matches!(rx.try_recv(), Ok(StreamCmd::Cancel)));
 
-    let (_rx, _flag) = router.open();
-    router.clear();
+    let (_rx, flag) = router.open();
+    router.clear(&cancelled);
+    assert!(router.is_open(), "an earlier worker leaves a newer route");
+    router.clear(&flag);
     assert!(!router.is_open());
     assert!(router.take().is_none());
 }
@@ -514,11 +518,12 @@ fn event_and_accelerator_shapes_are_stable() {
     use serde_json::{json, to_value};
     assert_eq!(
         to_value(StreamTextEvent {
+            session: 3,
             committed: "a".into(),
             tentative: "b".into()
         })
         .unwrap(),
-        json!({"committed": "a", "tentative": "b"})
+        json!({"session": 3, "committed": "a", "tentative": "b"})
     );
     assert_eq!(
         to_value(StreamPhaseEvent {
@@ -1274,6 +1279,39 @@ fn word_changes_come_back_with_the_text() {
 }
 
 #[test]
+fn a_rewrite_only_some_sentences_get_is_taken_back_where_it_was_made() {
+    let settings = AppSettings {
+        selected_language: "en".into(),
+        word_aliases: vec![crate::settings::WordAlias {
+            word: "new".into(),
+            heard: strings(&["new file"]),
+            replace: Some(crate::settings::AliasReplace::Always),
+            only_with: strings(&["size"]),
+        }],
+        ..Default::default()
+    };
+    let said = "Open the new file. Check the new file size.";
+    let done = post_process_transcription_text(
+        said.to_string(),
+        &settings,
+        false,
+        &[],
+        &Evidence::UserSelected("en".into()),
+        &strings(&["en"]),
+    );
+    assert_eq!(done.text, "Open the new file. Check the new size.");
+    let change = &done.word_changes[0];
+    assert_eq!(change.at, Some(1));
+    let back = crate::managers::history::revert(
+        &done.text,
+        None,
+        &done.word_changes,
+        (&change.from, &change.to, change.at),
+    );
+    assert_eq!(back.text, said);
+}
+
+#[test]
 fn spelling_follows_the_english_spoken() {
     let supported = strings(&["en", "es"]);
     let en = Evidence::UserSelected("en".into());
@@ -1327,6 +1365,43 @@ fn spoken_punctuation_survives_post_processing() {
         ),
         "dear Sam\n\nThanks"
     );
+
+    // Symbol names, through the number and spacing steps around them.
+    for (said, typed) in [
+        (
+            "This is a function slash API call.",
+            "This is a function/API call.",
+        ),
+        ("That costs dollar sign 500.", "That costs $500."),
+        (
+            "It is seventy degree sign outside.",
+            "It is 70\u{b0} outside.",
+        ),
+        (
+            "Run backtic git status backtik now.",
+            "Run `git status` now.",
+        ),
+        (
+            "They slash prices every winter.",
+            "They slash prices every winter.",
+        ),
+        // A mark is all that was said.
+        ("plus sign", "+"),
+        ("Plus sign.", "+"),
+        // These names need words beside them, and stay words without.
+        ("Question mark.", "Question mark."),
+        ("Period.", "Period."),
+        ("Forward slash.", "Forward slash."),
+        // Nothing was.
+        (".", ""),
+        ("New line.", ""),
+    ] {
+        assert_eq!(
+            finished_text(said, &settings, true, &en, &supported),
+            typed,
+            "{said}"
+        );
+    }
 
     // Off, or another language: the built-in names stay words.
     let off = AppSettings {
@@ -1673,4 +1748,337 @@ fn preview_text_corrects_only_the_words_the_final_text_corrects() {
         preview_text(raw.to_string(), &[], &settings, &setup),
         final_text
     );
+}
+
+/// The pasted text when `edited` was typed over the preview `base`.
+fn edited_over(base: &str, edited: &str, raw: &str, settings: &AppSettings) -> String {
+    let language = settings.selected_language.clone();
+    let heard = outcome::HeardText::of(
+        raw,
+        settings,
+        false,
+        &[],
+        &Evidence::UserSelected(language.clone()),
+        &[language],
+    );
+    let split = heard.split_after(base);
+    crate::overlay_edit::merge_edit(edited, &split, &split.whole)
+}
+
+#[test]
+fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
+    let mut settings = crate::settings::get_default_settings();
+    settings.selected_language = "en".into();
+    settings.number_format.enabled = true;
+    settings.word_aliases = vec![WordAlias {
+        word: "report".into(),
+        heard: vec!["project status update".into()],
+        replace: None,
+        only_with: Vec::new(),
+    }];
+    for (base, edited, raw, merged) in [
+        (
+            "review project status",
+            "check project status",
+            "review project status update tomorrow",
+            "check project status update tomorrow",
+        ),
+        // The preview of a model that can't stream has the entry applied.
+        (
+            "review report",
+            "check report",
+            "review project status update tomorrow",
+            "check report tomorrow",
+        ),
+        (
+            "add one two",
+            "take one two",
+            "add one two then twelve boxes",
+            "take one two then 12 boxes",
+        ),
+        ("send it", "mail it", "send it", "mail it"),
+        (
+            "This is a function",
+            "That is a function",
+            "This is a function slash API call.",
+            "That is a function/API call.",
+        ),
+        // The words said since had joined the edit.
+        (
+            "This is a function/API call.",
+            "That is a function/API call.",
+            "This is a function slash API call. It works.",
+            "That is a function/API call. It works.",
+        ),
+        (
+            "name it user",
+            "call it user",
+            "name it user underscore id",
+            "call it user_id",
+        ),
+        // The full stop was only where the speech had stopped.
+        (
+            "This is a function.",
+            "That is a function",
+            "This is a function slash API call.",
+            "That is a function/API call.",
+        ),
+        (
+            "This is a function.",
+            "That is a function.",
+            "This is a function slash API call.",
+            "That is a function/API call.",
+        ),
+        (
+            "the answer is 5",
+            "the answer is 6",
+            "the answer is 5+2",
+            "the answer is 6+2",
+        ),
+        (
+            "we need 5",
+            "we need 5 today",
+            "we need 5 plus sign 2",
+            "we need 5 today + 2",
+        ),
+        (
+            "we need 5",
+            "we need 5 today",
+            "we need 5 + 2",
+            "we need 5 today + 2",
+        ),
+    ] {
+        assert_eq!(edited_over(base, edited, raw, &settings), merged, "{raw}");
+    }
+    for (base, edited, raw, merged) in [
+        // The model wrote the number itself this time, or no longer does.
+        (
+            "we need twenty five",
+            "we want twenty five",
+            "we need 25 boxes",
+            "we want twenty five boxes",
+        ),
+        (
+            "we need 25",
+            "we want 25",
+            "we need twenty five boxes",
+            "we want 25 boxes",
+        ),
+        // "$20" is only half of what was edited.
+        (
+            "it costs twenty",
+            "it is twenty",
+            "it costs twenty dollars today",
+            "it is twenty dollars today",
+        ),
+        (
+            "we visit our web site",
+            "we open our web site",
+            "we visit our website twice",
+            "we open our web site twice",
+        ),
+    ] {
+        assert_eq!(edited_over(base, edited, raw, &settings), merged, "{raw}");
+    }
+    // The number rule leaves a row of numbers like this one as it is.
+    assert_eq!(
+        edited_over(
+            "add one two",
+            "take one two",
+            "add one two twelve boxes",
+            &settings
+        ),
+        "take one two twelve boxes"
+    );
+    // The number went on after the edit, or is in digits with that off.
+    for on in [true, false] {
+        settings.number_format.enabled = on;
+        for (base, edited, raw, merged) in [
+            (
+                "we paid 20",
+                "they paid 20",
+                "we paid $20 today",
+                "they paid $20 today",
+            ),
+            (
+                "we need one hundred and twenty five",
+                "they need one hundred and twenty five",
+                "we need 125 boxes today",
+                "they need one hundred and twenty five boxes today",
+            ),
+            (
+                "we need twelve thousand three hundred and forty five",
+                "they need twelve thousand three hundred and forty five",
+                "we need 12345 boxes today",
+                "they need twelve thousand three hundred and forty five boxes today",
+            ),
+            (
+                "we need twenty",
+                "they need twenty",
+                "we need 25 boxes",
+                "they need 25 boxes",
+            ),
+            (
+                "we need one hundred",
+                "they need one hundred",
+                "we need 125 boxes",
+                "they need 125 boxes",
+            ),
+            ("twenty", "about twenty", "25 boxes", "about 25 boxes"),
+            (
+                "it costs twenty",
+                "it is twenty",
+                "it costs $20 today",
+                "it is $20 today",
+            ),
+            (
+                "call at 3",
+                "ring at 3",
+                "call at 3:30pm tomorrow",
+                if on {
+                    "ring at 3:30 PM tomorrow"
+                } else {
+                    "ring at 3:30pm tomorrow"
+                },
+            ),
+            (
+                "call at three",
+                "ring at three",
+                "call at 3pm tomorrow",
+                if on {
+                    "ring at 3 PM tomorrow"
+                } else {
+                    "ring at 3pm tomorrow"
+                },
+            ),
+            (
+                "we need twenty",
+                "they need twenty",
+                "we need 20kg today",
+                "they need 20kg today",
+            ),
+            // Changed by the edit, it stays.
+            (
+                "we need twenty",
+                "we need thirty",
+                "we need 25 boxes",
+                "we need thirty boxes",
+            ),
+            ("it is 20", "that is 20", "it is 20%", "that is 20%"),
+            (
+                "we need 12500",
+                "they need 12500",
+                "we need 12 500 boxes",
+                "they need 12 500 boxes",
+            ),
+            (
+                "it is 5",
+                "that is 5",
+                "it is -5 degrees",
+                "that is -5 degrees",
+            ),
+            (
+                "we need twenty five",
+                "they need twenty five",
+                "we need 2.5 liters",
+                "they need 2.5 liters",
+            ),
+            (
+                "we need 5",
+                "they need 5",
+                "we need .5 liters",
+                "they need .5 liters",
+            ),
+            (
+                "we need five",
+                "they need five",
+                "we need .5 liters",
+                "they need .5 liters",
+            ),
+            (
+                "we need 5",
+                "they need 5",
+                "we need ,5 liters",
+                "they need ,5 liters",
+            ),
+            // The edit has the currency already.
+            (
+                "we paid 500",
+                "they paid \u{20AC} 500",
+                "we paid $500 today",
+                "they paid \u{20AC} 500 today",
+            ),
+            (
+                "we paid \u{20AC} 5",
+                "they paid \u{20AC} 5",
+                "we paid \u{20AC}5.50 today",
+                "they paid \u{20AC}5.50 today",
+            ),
+            // A number the edit made longer is another one.
+            (
+                "we paid 500",
+                "we paid 1 500",
+                "we paid $500 today",
+                "we paid 1 500 today",
+            ),
+        ] {
+            assert_eq!(edited_over(base, edited, raw, &settings), merged, "{raw}");
+        }
+    }
+    settings.number_format.enabled = true;
+    settings.selected_language = "de".into();
+    assert_eq!(
+        edited_over(
+            "zwanzig Prozent",
+            "etwa zwanzig Prozent",
+            "zwanzig Prozent mehr",
+            &settings
+        ),
+        "etwa zwanzig Prozent mehr"
+    );
+}
+
+#[test]
+fn an_edit_ending_in_a_spoken_mark_does_not_get_it_again() {
+    let mut settings = crate::settings::get_default_settings();
+    settings.selected_language = "en".into();
+    settings.spoken_punctuation = true;
+    for (base, edited, raw, merged) in [
+        ("yes,", "sure,", "yes comma tomorrow", "sure, tomorrow"),
+        ("yes comma", "sure,", "yes comma tomorrow", "sure, tomorrow"),
+        ("yes", "sure", "yes comma tomorrow", "sure, tomorrow"),
+    ] {
+        assert_eq!(edited_over(base, edited, raw, &settings), merged, "{base}");
+    }
+}
+
+#[test]
+fn by_context_phrases_past_the_ones_handed_over_are_settled_here() {
+    let mut settings = crate::settings::get_default_settings();
+    settings.selected_language = "en".into();
+    settings.close_match_mode = CloseMatchMode::Off;
+    settings.post_process_enabled = true;
+    settings.cleanup_runs_on = crate::settings::CleanupRunsOn::OwnServer;
+    settings.word_aliases = (0..21u8)
+        .map(|i| {
+            let name = char::from(b'a' + i);
+            WordAlias {
+                word: format!("Z{name}mbor"),
+                heard: vec![format!("{name}mber")],
+                replace: Some(crate::settings::AliasReplace::ByContext),
+                only_with: Vec::new(),
+            }
+        })
+        .collect();
+    let raw = "one tmber and umber";
+    let unsure = spoken(&[("one", 0.99), ("tmber", 0.1), ("and", 0.99), ("umber", 0.1)]);
+    let done = post_process_transcription_text(
+        raw.to_string(),
+        &settings,
+        false,
+        &unsure,
+        &Evidence::UserSelected("en".into()),
+        &strings(&["en"]),
+    );
+    assert_eq!(done.text, "one tmber and Zumbor");
 }

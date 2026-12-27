@@ -22,7 +22,9 @@ import { InfoTooltip } from "../../ui/InfoTooltip";
 import { Input } from "../../ui/Input";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { Switch } from "../../ui/Switch";
+import { editPlace } from "./editPlace";
 import { noteClass } from "./sectionStyles";
+import { useCloseWhenSaved } from "./useCloseWhenSaved";
 
 const P = "settings.dictionary.patterns";
 
@@ -73,24 +75,24 @@ const blankPattern = (): SpokenPattern => ({
 /** A pattern's shape in a row: slots as chips, literal words as text. */
 const Shape: React.FC<{ text: string; regex: boolean }> = ({ text, regex }) =>
   regex ? (
-    <span className="truncate">{text}</span>
+    <span dir="auto" className="inline-block max-w-full truncate align-bottom">
+      {text}
+    </span>
   ) : (
-    <>
+    <span dir="auto" className="inline-block max-w-full truncate align-bottom">
       {splitSlots(text).map((run, i) =>
         run.slot ? (
           <span
             key={i}
-            className="rounded-[4px] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] px-1 font-medium text-accent"
+            className="mx-0.5 rounded-[4px] bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] px-1 font-medium text-accent-text"
           >
             {run.slot}
           </span>
         ) : (
-          <span key={i} className="whitespace-pre">
-            {run.text.trim()}
-          </span>
+          <span key={i}>{run.text}</span>
         ),
       )}
-    </>
+    </span>
   );
 
 /**
@@ -121,7 +123,7 @@ const SlotInput: React.FC<{
     if (mirror.current) mirror.current.scrollLeft = e.currentTarget.scrollLeft;
   };
   return (
-    <div className="relative">
+    <div className="relative" dir={value ? "auto" : undefined}>
       {!regex && (
         <div
           ref={mirror}
@@ -135,7 +137,7 @@ const SlotInput: React.FC<{
                 className={`rounded-[3px] ${
                   run.slot === badSlot
                     ? "bg-[color-mix(in_srgb,var(--neg)_16%,transparent)] text-neg"
-                    : "bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-accent"
+                    : "bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-accent-text"
                 }`}
               >
                 {run.text}
@@ -185,7 +187,7 @@ const Field: React.FC<{
         <span
           role="alert"
           title={error}
-          className="ml-auto truncate pl-2 text-xs text-neg"
+          className="ms-auto truncate ps-2 text-xs text-neg"
         >
           {error}
         </span>
@@ -217,10 +219,16 @@ const ToggleRow: React.FC<{
 const WordChips: React.FC<{
   words: string[];
   onChange: (words: string[]) => void;
+  /** Told what is in the field and not a chip yet. */
+  onTyping: (text: string) => void;
   ariaLabel: string;
-}> = ({ words, onChange, ariaLabel }) => {
+}> = ({ words, onChange, onTyping, ariaLabel }) => {
   const { t } = useTranslation();
-  const [entry, setEntry] = useState("");
+  const [entry, setEntryText] = useState("");
+  const setEntry = (text: string) => {
+    setEntryText(text);
+    onTyping(text);
+  };
   const commit = (text: string) => {
     const added = text
       .split(",")
@@ -277,7 +285,7 @@ const PatternDialog: React.FC<{
   initial: SpokenPattern | null;
   isNew: boolean;
   takenNames: string[];
-  onSave: (pattern: SpokenPattern) => void;
+  onSave: (pattern: SpokenPattern) => Promise<boolean>;
   onDelete: () => void;
   onClose: () => void;
 }> = ({ open, initial, isNew, takenNames, onSave, onDelete, onClose }) => {
@@ -297,6 +305,16 @@ const PatternDialog: React.FC<{
   );
   const [sample, setSample] = useState("");
   const [test, setTest] = useState<PatternTest | null>(null);
+
+  // Words typed into a chip field and not added yet, by field.
+  const [typing, setTyping] = useState<Record<string, string>>({});
+  const typingIn = (field: string) => (text: string) =>
+    setTyping((now) => ({ ...now, [field]: text }));
+
+  const closeWhenSaved = useCloseWhenSaved(
+    [draft, onlyWhen, oneOf, Object.values(typing).filter(Boolean)],
+    onClose,
+  );
 
   const slots = useMemo(() => slotsIn(draft.said), [draft.said]);
   const kindOf = (slot: string): PartKind =>
@@ -339,7 +357,11 @@ const PatternDialog: React.FC<{
 
   const problem = test?.problem ?? null;
   const badSlot = problem?.code === "unknown_slot" ? problem.slot : null;
-  const nameTaken = takenNames.includes(nameKey(draft.name));
+  // While it is saved, a new pattern is already in the list itself.
+  const [savingAs, setSavingAs] = useState<string | null>(null);
+  const nameTaken =
+    nameKey(draft.name) !== savingAs &&
+    takenNames.includes(nameKey(draft.name));
   const canSave =
     draft.name.trim() !== "" &&
     !nameTaken &&
@@ -389,7 +411,7 @@ const PatternDialog: React.FC<{
           {!isNew && (
             <Button
               variant="danger-ghost"
-              className="mr-auto"
+              className="me-auto"
               onClick={onDelete}
             >
               {t(`${P}.delete`)}
@@ -401,7 +423,15 @@ const PatternDialog: React.FC<{
           <Button
             variant="primary"
             disabled={!canSave}
-            onClick={() => canSave && onSave(built)}
+            onClick={() =>
+              canSave &&
+              void closeWhenSaved(async () => {
+                setSavingAs(nameKey(draft.name));
+                const saved = await onSave(built);
+                setSavingAs(null);
+                return saved;
+              })
+            }
           >
             {t(`${P}.save`)}
           </Button>
@@ -418,7 +448,7 @@ const PatternDialog: React.FC<{
             className="w-full"
             value={draft.name}
             aria-label={t(`${P}.nameLabel`)}
-            autoFocus={isNew}
+            autoFocus
             aria-invalid={nameTaken || undefined}
             onChange={(e) => set({ name: e.target.value })}
             placeholder={t(`${P}.namePlaceholder`)}
@@ -464,7 +494,7 @@ const PatternDialog: React.FC<{
               slots.map((slot) => (
                 <div key={slot} className="flex flex-col gap-2 px-3 py-2">
                   <div className="flex min-h-6 items-center gap-2">
-                    <span className="flex-1">
+                    <span className="min-w-0 flex-1">
                       <Shape text={`{${slot}}`} regex={false} />
                     </span>
                     <Dropdown
@@ -481,6 +511,7 @@ const PatternDialog: React.FC<{
                       onChange={(words) =>
                         setOneOf((o) => ({ ...o, [slot]: words }))
                       }
+                      onTyping={typingIn(`one of ${slot}`)}
                     />
                   )}
                 </div>
@@ -512,6 +543,7 @@ const PatternDialog: React.FC<{
             ariaLabel={t(`${P}.onlyWhenLabel`)}
             words={onlyWhen}
             onChange={setOnlyWhen}
+            onTyping={typingIn("only when")}
           />
         </Field>
 
@@ -572,7 +604,28 @@ export const PatternsSection: React.FC = () => {
   const patterns = getSetting("spoken_patterns") ?? [];
   const [examples, setExamples] = useState<SpokenPattern[]>([]);
   // null: closed; -1: a new pattern; otherwise the index being edited.
-  const [editing, setEditing] = useState<number | null>(null);
+  // `opening` keys the dialog, which stays mounted when a saved new pattern
+  // turns into an edit of it.
+  const [shown, setShown] = useState<{
+    index: number;
+    key: string;
+    opening: number;
+  } | null>(null);
+  const openings = useRef(0);
+  const editing =
+    shown && shown.index >= 0
+      ? editPlace(patterns, shown.index, shown.key, (p) => nameKey(p.name))
+      : (shown?.index ?? null);
+  const setEditing = (index: number | null) =>
+    setShown(
+      index === null
+        ? null
+        : {
+            index,
+            key: nameKey(patterns[index]?.name ?? ""),
+            opening: (openings.current += 1),
+          },
+    );
   const [startFrom, setStartFrom] = useState<SpokenPattern | null>(null);
 
   useEffect(() => {
@@ -580,7 +633,7 @@ export const PatternsSection: React.FC = () => {
   }, []);
 
   const save = (next: SpokenPattern[]) =>
-    void updateSetting("spoken_patterns", next);
+    updateSetting("spoken_patterns", next);
   const missingExamples = examples.filter(
     (ex) => !patterns.some((p) => nameKey(p.name) === nameKey(ex.name)),
   );
@@ -594,8 +647,10 @@ export const PatternsSection: React.FC = () => {
   };
 
   const open = editing !== null;
-  const isNew = editing === -1;
-  const current = isNew ? startFrom : open ? patterns[editing] : null;
+  // One just added is gone again when its write fails: saving adds it then.
+  const isNew = open && !patterns[editing];
+  const current =
+    editing === -1 ? startFrom : open ? (patterns[editing] ?? null) : null;
   const takenNames = patterns
     .filter((_, i) => i !== editing)
     .map((p) => nameKey(p.name));
@@ -622,11 +677,13 @@ export const PatternsSection: React.FC = () => {
               className="flex min-w-0 flex-1 cursor-default flex-col items-start text-start focus-visible:outline-2 focus-visible:outline-accent"
               onClick={() => setEditing(index)}
             >
-              <span className="truncate">{pattern.name}</span>
+              <span dir="auto" className="max-w-full truncate">
+                {pattern.name}
+              </span>
               <span className="mt-0.5 flex min-w-0 max-w-full items-center gap-1 overflow-hidden text-xs text-text2">
                 <Shape text={pattern.said} regex={pattern.is_regex ?? false} />
                 <ArrowRight
-                  className="size-4 shrink-0 text-muted"
+                  className="size-4 shrink-0 text-muted rtl:rotate-180"
                   aria-hidden="true"
                 />
                 <Shape text={pattern.typed} regex={pattern.is_regex ?? false} />
@@ -647,7 +704,10 @@ export const PatternsSection: React.FC = () => {
               className="grid size-6 cursor-default place-items-center rounded-[5px] text-muted hover:text-text"
               onClick={() => setEditing(index)}
             >
-              <ChevronRight className="size-4" aria-hidden="true" />
+              <ChevronRight
+                className="size-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
             </button>
           </div>
         ))}
@@ -673,24 +733,32 @@ export const PatternsSection: React.FC = () => {
       </SettingsGroup>
       <p className={noteClass}>{t(`${P}.note`)}</p>
       <PatternDialog
-        key={editing ?? "closed"}
+        key={shown?.opening ?? "closed"}
         open={open}
         initial={current}
         isNew={isNew}
         takenNames={takenNames}
         onClose={() => setEditing(null)}
         onDelete={() => {
-          if (editing !== null && editing >= 0)
+          if (editing !== null && !isNew)
             save(patterns.filter((_, i) => i !== editing));
           setEditing(null);
         }}
-        onSave={(pattern) => {
-          save(
+        onSave={async (pattern) => {
+          const at = {
+            index: isNew ? patterns.length : (editing ?? 0),
+            key: nameKey(pattern.name),
+            opening: openings.current,
+          };
+          const saved = await save(
             isNew
               ? [...patterns, pattern]
               : patterns.map((p, i) => (i === editing ? pattern : p)),
           );
-          setEditing(null);
+          // Typed on while it saved: the next Save updates this pattern.
+          if (saved)
+            setShown((now) => (now?.opening === at.opening ? at : now));
+          return saved;
         }}
       />
     </>

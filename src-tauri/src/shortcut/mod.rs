@@ -34,36 +34,50 @@ use crate::tray;
 
 // Note: Commands are accessed via shortcut::native_keys:: in lib.rs
 
-/// Initialize shortcuts using the configured implementation
-pub fn init_shortcuts(app: &AppHandle) {
+/// Initialize shortcuts using the configured implementation. `Err` when no
+/// implementation could start, so nothing listens; a single shortcut that
+/// could not be registered is only logged.
+pub fn init_shortcuts(app: &AppHandle) -> Result<(), String> {
     let user_settings = settings::load_or_create_app_settings(app);
 
     // Check which implementation to use
     match user_settings.keyboard_implementation {
         KeyboardImplementation::Tauri => {
+            repair_bindings(app, KeyboardImplementation::Tauri);
             tauri_impl::init_shortcuts(app);
         }
         KeyboardImplementation::NativeKeys => {
             if let Err(e) = native_keys::init_shortcuts(app) {
                 error!("Failed to initialize native-keys shortcuts: {}", e);
-                // Fall back to Tauri implementation and persist this fallback
-                warn!("Falling back to Tauri global shortcut implementation and saving fallback to settings");
-
-                // Update settings to persist the fallback so we don't retry NativeKeys on next launch
-                let mut settings = settings::get_settings(app);
-                settings.keyboard_implementation = KeyboardImplementation::Tauri;
-                settings::write_settings(app, settings);
-
-                tauri_impl::init_shortcuts(app);
+                warn!("Falling back to the Tauri global shortcut implementation");
+                let engine = KeyboardImplementation::Tauri;
+                let (bindings, reset) = bindings_for(&user_settings.bindings, engine);
+                // Saved only when it works, so the next launch tries again
+                // with the same keys.
+                match start_implementation(app, engine, &bindings) {
+                    Ok(()) => {
+                        settings::update_settings(app, |settings| {
+                            settings.keyboard_implementation = engine
+                        });
+                        save_reset_bindings(app, &bindings, &reset);
+                        tell_shortcuts_changed(app);
+                    }
+                    Err(e) => {
+                        error!("The fallback could not take every shortcut either: {e}");
+                        return Err(e);
+                    }
+                }
             }
         }
         KeyboardImplementation::None => {
             info!("Built-in keyboard shortcuts disabled; use CLI flags or signals");
         }
     }
+    Ok(())
 }
 
 /// What a reconcile pass must do to bring the registered state to the request.
+#[cfg(any(not(target_os = "linux"), test))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Reconcile {
     Register,
@@ -72,6 +86,7 @@ enum Reconcile {
 }
 
 /// The step that moves a held key set from `registered` to `requested`.
+#[cfg(any(not(target_os = "linux"), test))]
 fn reconcile_step(requested: bool, registered: bool) -> Reconcile {
     match (requested, registered) {
         (true, false) => Reconcile::Register,
@@ -82,12 +97,13 @@ fn reconcile_step(requested: bool, registered: bool) -> Reconcile {
 
 /// A set of shortcuts held only while the recording lifecycle asks for them.
 /// `requested` is written synchronously by start/stop so it always holds the
-/// latest request; `registered` is what the backend actually holds, and its
-/// lock also serializes reconciliation passes.
+/// latest request; `held` is what is actually registered and with which engine,
+/// so a switch or a new cancel key while recording gives back the right keys.
+/// Its lock also serializes reconciliation passes.
 struct HeldKeys {
     requested: AtomicBool,
     #[cfg(not(target_os = "linux"))]
-    registered: std::sync::Mutex<bool>,
+    held: std::sync::Mutex<Option<(KeyboardImplementation, Vec<ShortcutBinding>)>>,
 }
 
 impl HeldKeys {
@@ -95,7 +111,7 @@ impl HeldKeys {
         Self {
             requested: AtomicBool::new(false),
             #[cfg(not(target_os = "linux"))]
-            registered: std::sync::Mutex::new(false),
+            held: std::sync::Mutex::new(None),
         }
     }
 
@@ -119,41 +135,39 @@ impl HeldKeys {
 
         #[cfg(not(target_os = "linux"))]
         {
-            let mut registered = self.registered.lock().unwrap_or_else(|e| e.into_inner());
-            let step = reconcile_step(self.requested.load(Ordering::SeqCst), *registered);
-            if step == Reconcile::Nothing {
-                return;
-            }
-            let Some(list) = bindings(app) else {
-                return;
-            };
-
-            match step {
+            let mut held = self.held.lock().unwrap_or_else(|e| e.into_inner());
+            match reconcile_step(self.requested.load(Ordering::SeqCst), held.is_some()) {
                 Reconcile::Register => {
-                    let mut done: Vec<&ShortcutBinding> = Vec::new();
-                    for binding in &list {
-                        if let Err(e) = register_shortcut(app, binding.clone()) {
-                            error!("Failed to register {} shortcut: {}", label, e);
-                            // All or nothing: give back what was taken.
-                            for taken in done {
-                                let _ = unregister_shortcut(app, taken.clone());
-                            }
-                            return;
-                        }
-                        done.push(binding);
+                    let Some(list) = bindings(app) else {
+                        return;
+                    };
+                    let settings = get_settings(app);
+                    let engine = settings.keyboard_implementation;
+                    let list: Vec<ShortcutBinding> = list
+                        .iter()
+                        .filter_map(|binding| registrable(&settings.bindings, binding))
+                        .collect();
+                    match register_all(app, engine, &list) {
+                        Ok(()) => *held = Some((engine, list)),
+                        Err(e) => error!("The {label} keys could not be held: {e}"),
                     }
-                    *registered = true;
                 }
                 Reconcile::Unregister => {
-                    let mut all_ok = true;
-                    for binding in list {
-                        if let Err(e) = unregister_shortcut(app, binding) {
-                            error!("Failed to unregister {} shortcut: {}", label, e);
-                            all_ok = false;
-                        }
-                    }
-                    if all_ok {
-                        *registered = false;
+                    let Some((engine, list)) = held.take() else {
+                        return;
+                    };
+                    let left: Vec<ShortcutBinding> = list
+                        .into_iter()
+                        .filter(|binding| {
+                            let result = unregister_with(app, engine, binding.clone());
+                            if let Err(e) = &result {
+                                error!("Failed to unregister {label} shortcut: {e}");
+                            }
+                            result.is_err()
+                        })
+                        .collect();
+                    if !left.is_empty() {
+                        *held = Some((engine, left));
                     }
                 }
                 Reconcile::Nothing => {}
@@ -183,6 +197,15 @@ fn ghost_bar_arrow_bindings() -> Vec<ShortcutBinding> {
             name: format!("Ghost Bar {key}"),
             description: "Moves the caret in the Ghost Bar text".to_string(),
         })
+        .collect()
+}
+
+/// The arrow bindings whose key no shortcut has: one that is taken can't be
+/// registered, and must not take the others with it.
+fn free_arrows(bindings: &HashMap<String, ShortcutBinding>) -> Vec<ShortcutBinding> {
+    ghost_bar_arrow_bindings()
+        .into_iter()
+        .filter(|arrow| binding_in_use(bindings, &arrow.id, &arrow.current_binding).is_none())
         .collect()
 }
 
@@ -221,8 +244,8 @@ pub fn release_ghost_bar_arrows_for(app: &AppHandle, session: u64) {
 fn schedule_ghost_bar_reconcile(app: &AppHandle) {
     let app = app.clone();
     tauri::async_runtime::spawn(async move {
-        GHOST_BAR_ARROWS_HELD.reconcile(&app, "Ghost Bar arrow", |_| {
-            Some(ghost_bar_arrow_bindings())
+        GHOST_BAR_ARROWS_HELD.reconcile(&app, "Ghost Bar arrow", |app| {
+            Some(free_arrows(&get_settings(app).bindings))
         });
     });
 }
@@ -329,12 +352,38 @@ pub(crate) fn rides_on_dictation(
     settings::double_tap_keys(paste_last).is_some_and(|keys| {
         bindings
             .get("transcribe")
-            .is_some_and(|t| same_keys(&t.current_binding, keys))
+            .is_some_and(|t| equal_keys(&t.current_binding, keys))
     })
 }
 
-/// Two bindings press the same keys, ignoring case and key order.
-fn same_keys(a: &str, b: &str) -> bool {
+/// Whether the keys of Paste Last set off a dictation on the way down: the
+/// dictation keys are modifiers alone, and Paste Last holds them and more.
+pub(crate) fn passes_dictation(
+    bindings: &HashMap<String, ShortcutBinding>,
+    paste_last: &str,
+) -> bool {
+    bindings.get("transcribe").is_some_and(|dictation| {
+        native_keys::fires_within(
+            &dictation.current_binding,
+            settings::binding_keys(paste_last),
+        )
+    })
+}
+
+/// Whether pressing the keys of `whole` sets off `part` on the way.
+pub(crate) fn fires_within(part: &str, whole: &str) -> bool {
+    native_keys::fires_within(part, whole)
+}
+
+/// One press can set off both bindings. "Ctrl" is either Ctrl key, so it covers
+/// the left one too.
+pub(crate) fn same_keys(a: &str, b: &str) -> bool {
+    equal_keys(a, b) || native_keys::overlap(a, b)
+}
+
+/// Every press that sets off one binding sets off the other, whatever the case,
+/// order or names of their keys.
+fn equal_keys(a: &str, b: &str) -> bool {
     let norm = |s: &str| {
         let mut keys: Vec<String> = s
             .split('+')
@@ -344,13 +393,16 @@ fn same_keys(a: &str, b: &str) -> bool {
         keys.sort();
         keys
     };
-    let (a, b) = (norm(a), norm(b));
-    !a.is_empty() && a == b
+    let (left, right) = (norm(a), norm(b));
+    // One key can go by two names, such as "esc" and "escape".
+    !left.is_empty()
+        && (left == right || tauri_impl::same_shortcut(a, b) || native_keys::equal(a, b))
 }
 
 /// The binding that already presses `keys` the same way, if any. A double tap
-/// of the dictation keys is the one shared press allowed: the two presses
-/// tell it apart from dictation.
+/// of exactly the dictation keys is the one shared press allowed: the two
+/// presses tell it apart from dictation. Keys that only overlap would paste on
+/// presses that are not Paste Last's.
 fn binding_in_use(
     bindings: &HashMap<String, ShortcutBinding>,
     id: &str,
@@ -359,8 +411,23 @@ fn binding_in_use(
     bindings
         .values()
         .filter(|other| other.id != id)
+        // Cancel's own keys are never registered on Linux (see `reconcile`).
+        .filter(|other| !cfg!(target_os = "linux") || (id != "cancel" && other.id != "cancel"))
         .find(|other| {
             let other_keys = &other.current_binding;
+            // On the way to a longer shortcut its modifiers alone go off: Cancel
+            // would throw the recording away, or a dictation key would send the
+            // one that was to be canceled.
+            let (mine, theirs) = (
+                settings::binding_keys(keys),
+                settings::binding_keys(other_keys),
+            );
+            if (id == "cancel" || other.id == "cancel")
+                && (native_keys::fires_within(mine, theirs)
+                    || native_keys::fires_within(theirs, mine))
+            {
+                return true;
+            }
             if !same_keys(
                 settings::binding_keys(other_keys),
                 settings::binding_keys(keys),
@@ -372,12 +439,12 @@ fn binding_in_use(
             let on_dictation = |paste: &str, other: &str| {
                 paste == settings::PASTE_LAST_ID && other == "transcribe"
             };
-            if double_here != double_there
-                && (on_dictation(id, &other.id) || on_dictation(&other.id, id))
-            {
-                return false;
-            }
-            true
+            double_here == double_there
+                || !equal_keys(
+                    settings::binding_keys(other_keys),
+                    settings::binding_keys(keys),
+                )
+                || !(on_dictation(id, &other.id) || on_dictation(&other.id, id))
         })
         .map(|other| other.id.clone())
 }
@@ -388,7 +455,15 @@ pub fn register_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<()
     let Some(binding) = registrable(&settings.bindings, &binding) else {
         return Ok(());
     };
-    match settings.keyboard_implementation {
+    register_with(app, settings.keyboard_implementation, binding)
+}
+
+fn register_with(
+    app: &AppHandle,
+    engine: KeyboardImplementation,
+    binding: ShortcutBinding,
+) -> Result<(), String> {
+    match engine {
         KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
         KeyboardImplementation::NativeKeys => native_keys::register_shortcut(app, binding),
         KeyboardImplementation::None => Ok(()),
@@ -401,7 +476,15 @@ pub fn unregister_shortcut(app: &AppHandle, binding: ShortcutBinding) -> Result<
     let Some(binding) = registrable(&settings.bindings, &binding) else {
         return Ok(());
     };
-    match settings.keyboard_implementation {
+    unregister_with(app, settings.keyboard_implementation, binding)
+}
+
+fn unregister_with(
+    app: &AppHandle,
+    engine: KeyboardImplementation,
+    binding: ShortcutBinding,
+) -> Result<(), String> {
+    match engine {
         KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
         KeyboardImplementation::NativeKeys => native_keys::unregister_shortcut(app, binding),
         KeyboardImplementation::None => Ok(()),
@@ -466,7 +549,7 @@ fn change_binding_inner(
     binding: String,
 ) -> Result<BindingResponse, String> {
     let app = app.clone();
-    let mut settings = settings::get_settings(&app);
+    let settings = settings::get_settings(&app);
 
     // Get the binding to modify, or create it from defaults if it doesn't exist
     let binding_to_modify = match settings.bindings.get(&id) {
@@ -499,9 +582,14 @@ fn change_binding_inner(
     // It's managed dynamically, so we don't register/unregister here
     if id == "cancel" {
         if let Some(mut b) = settings.bindings.get(&id).cloned() {
+            // Registered only while recording, when it is too late to say no.
+            if !binding.is_empty() {
+                validate_shortcut_for_implementation(&binding, settings.keyboard_implementation)?;
+            }
             b.current_binding = binding;
-            settings.bindings.insert(id.clone(), b.clone());
-            settings::write_settings(&app, settings);
+            settings::update_settings(&app, |settings| {
+                settings.bindings.insert(id.clone(), b.clone())
+            });
             crate::secure_input::reconcile_fallback(&app);
             return Ok(BindingResponse {
                 success: true,
@@ -521,8 +609,9 @@ fn change_binding_inner(
     if binding.is_empty() {
         let mut cleared = binding_to_modify.clone();
         cleared.current_binding = String::new();
-        settings.bindings.insert(id, cleared.clone());
-        settings::write_settings(&app, settings);
+        settings::update_settings(&app, |settings| {
+            settings.bindings.insert(id, cleared.clone())
+        });
         crate::secure_input::reconcile_fallback(&app);
         return Ok(BindingResponse {
             success: true,
@@ -562,10 +651,10 @@ fn change_binding_inner(
     }
 
     // Update the binding in the settings
-    settings.bindings.insert(id, updated_binding.clone());
-
     // Save the settings and synchronize any active Secure Input shadows.
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.bindings.insert(id, updated_binding.clone())
+    });
     crate::secure_input::reconcile_fallback(&app);
 
     // Return the updated binding
@@ -587,11 +676,22 @@ fn restore_registration(app: &AppHandle, binding: &ShortcutBinding) {
     }
 }
 
+/// Gives every shortcut the default its engine can register, the one Reset
+/// goes back to.
+pub(crate) fn show_engine_defaults(settings: &mut settings::AppSettings) {
+    let engine = settings.keyboard_implementation;
+    for binding in settings.bindings.values_mut() {
+        binding.default_binding = engine_default(binding, engine);
+    }
+}
+
 #[tauri::command]
 #[specta::specta]
 pub fn reset_binding(app: AppHandle, id: String) -> Result<BindingResponse, String> {
     let binding = settings::get_stored_binding(&settings::get_settings(&app), &id)?;
-    change_binding(app, id, binding.default_binding)
+    let implementation = settings::get_settings(&app).keyboard_implementation;
+    let default = engine_default(&binding, implementation);
+    change_binding(app, id, default)
 }
 
 /// Unregister every binding while the user is recording a new shortcut in
@@ -687,9 +787,7 @@ pub fn change_keyboard_implementation_setting(
     unregister_all_shortcuts(&app, current_impl);
 
     // Update the setting
-    let mut settings = settings::get_settings(&app);
-    settings.keyboard_implementation = new_impl;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.keyboard_implementation = new_impl);
 
     // Carbon fallback registrations use the Tauri plugin. Remove them before
     // registering the full Tauri implementation to avoid duplicate conflicts.
@@ -697,19 +795,17 @@ pub fn change_keyboard_implementation_setting(
         crate::secure_input::reconcile_fallback(&app);
     }
 
-    // Initialize new implementation if needed (NativeKeys needs state)
-    if new_impl == KeyboardImplementation::NativeKeys && initialize_native_keys_with_rollback(&app)?
-    {
-        // Shortcuts already registered during init.
-        crate::secure_input::reconcile_fallback(&app);
-        return Ok(ImplementationChangeResult {
-            success: true,
-            reset_bindings: vec![],
+    let (bindings, reset_bindings) = bindings_for(&current_settings.bindings, new_impl);
+    if let Err(e) = start_implementation(&app, new_impl, &bindings) {
+        error!("Could not switch to {new_impl:?}: {e}. Going back to {current_impl:?}.");
+        settings::update_settings(&app, |settings| {
+            settings.keyboard_implementation = current_impl
         });
+        resume_all_shortcuts(&app);
+        crate::secure_input::reconcile_fallback(&app);
+        return Err(e);
     }
-
-    // Register all shortcuts with new implementation, resetting invalid ones
-    let reset_bindings = register_all_shortcuts_for_implementation(&app, new_impl);
+    save_reset_bindings(&app, &bindings, &reset_bindings);
     crate::secure_input::reconcile_fallback(&app);
 
     // Emit event to notify frontend of the change
@@ -758,6 +854,186 @@ fn validate_shortcut_for_implementation(
     }
 }
 
+/// Used where an action's factory keys can't be registered by the engine: the
+/// Tauri one takes neither a lone nor a side-specific modifier.
+const PORTABLE_DICTATION_KEYS: &str = "alt+space";
+
+/// The default keys of a factory binding that `implementation` can register.
+fn engine_default(factory: &ShortcutBinding, implementation: KeyboardImplementation) -> String {
+    let keys = &factory.default_binding;
+    // The spare keys belong to dictation; Cancel's own work everywhere.
+    if keys.is_empty()
+        || factory.id == "cancel"
+        || validate_shortcut_for_implementation(keys, implementation).is_ok()
+    {
+        keys.clone()
+    } else {
+        PORTABLE_DICTATION_KEYS.to_string()
+    }
+}
+
+/// `current` with every shortcut `implementation` can't register replaced by
+/// its default for that engine, and the ids that were replaced.
+fn bindings_for(
+    current: &HashMap<String, ShortcutBinding>,
+    implementation: KeyboardImplementation,
+) -> (HashMap<String, ShortcutBinding>, Vec<String>) {
+    let mut bindings = current.clone();
+    let mut reset = Vec::new();
+    for (id, factory) in settings::get_default_settings().bindings {
+        let binding = bindings
+            .entry(id.clone())
+            .or_insert_with(|| factory.clone());
+        let keys = settings::binding_keys(&binding.current_binding);
+        if keys.is_empty() {
+            continue;
+        }
+        if let Err(e) = validate_shortcut_for_implementation(keys, implementation) {
+            info!("Shortcut '{id}' is invalid for {implementation:?}: {e}. Resetting to default.");
+            binding.current_binding = engine_default(&factory, implementation);
+            reset.push(id);
+        }
+    }
+    reset.sort();
+    // Two shortcuts on the same keys can't both be registered. The dictation
+    // keys stay before Paste Last's, and Cancel's stay before either.
+    let mut ids: Vec<String> = bindings
+        .keys()
+        .filter(|id| *id != "cancel")
+        .cloned()
+        .collect();
+    ids.sort_by_key(|id| (id == "transcribe", id.clone()));
+    // A default can be what another shortcut was set to, so that one goes back
+    // to its default as well.
+    let mut next = 0;
+    loop {
+        let Some(id) = reset.get(next).cloned() else {
+            let clash = ids.iter().find(|id| {
+                let keys = &bindings[*id].current_binding;
+                !reset.contains(id)
+                    && !keys.is_empty()
+                    && binding_in_use(&bindings, id, keys).is_some()
+            });
+            let factory = clash.and_then(|id| settings::get_default_settings().bindings.remove(id));
+            let Some(factory) = factory else {
+                break;
+            };
+            info!(
+                "Shortcut '{}' has the keys of another. Resetting to default.",
+                factory.id
+            );
+            if let Some(binding) = bindings.get_mut(&factory.id) {
+                binding.current_binding = engine_default(&factory, implementation);
+            }
+            reset.push(factory.id);
+            continue;
+        };
+        let keys = bindings[&id].current_binding.clone();
+        let other = (!keys.is_empty())
+            .then(|| binding_in_use(&bindings, &id, &keys))
+            .flatten()
+            .filter(|other| !reset.contains(other));
+        let factory =
+            other.and_then(|other| settings::get_default_settings().bindings.remove(&other));
+        match factory {
+            Some(factory) => {
+                if let Some(binding) = bindings.get_mut(&factory.id) {
+                    binding.current_binding = engine_default(&factory, implementation);
+                }
+                reset.push(factory.id);
+            }
+            None => next += 1,
+        }
+    }
+    reset.sort();
+    (bindings, reset)
+}
+
+/// Save the replaced shortcuts only, onto the latest settings.
+fn save_reset_bindings(
+    app: &AppHandle,
+    bindings: &HashMap<String, ShortcutBinding>,
+    reset: &[String],
+) {
+    if reset.is_empty() {
+        return;
+    }
+    settings::update_settings(app, |settings| {
+        for id in reset {
+            if let Some(binding) = bindings.get(id) {
+                settings.bindings.insert(id.clone(), binding.clone());
+            }
+        }
+    });
+}
+
+/// Replace stored shortcuts the engine about to start can't register.
+fn repair_bindings(app: &AppHandle, implementation: KeyboardImplementation) {
+    let (bindings, reset) = bindings_for(&settings::get_bindings(app), implementation);
+    save_reset_bindings(app, &bindings, &reset);
+    if !reset.is_empty() {
+        tell_shortcuts_changed(app);
+    }
+}
+
+/// The window can have read the settings before this start changed them.
+fn tell_shortcuts_changed(app: &AppHandle) {
+    let _ = app.emit(
+        "settings-changed",
+        serde_json::json!({ "setting": "bindings" }),
+    );
+}
+
+/// Register every shortcut, or none: a failure takes back the ones already
+/// registered.
+fn register_or_undo(
+    list: &[ShortcutBinding],
+    mut register: impl FnMut(ShortcutBinding) -> Result<(), String>,
+    mut unregister: impl FnMut(ShortcutBinding),
+) -> Result<(), String> {
+    for (index, binding) in list.iter().enumerate() {
+        if let Err(e) = register(binding.clone()) {
+            list[..index].iter().cloned().for_each(&mut unregister);
+            return Err(format!("Failed to register shortcut '{}': {e}", binding.id));
+        }
+    }
+    Ok(())
+}
+
+/// Start `implementation` with `bindings`, leaving nothing registered on error.
+fn start_implementation(
+    app: &AppHandle,
+    implementation: KeyboardImplementation,
+    bindings: &HashMap<String, ShortcutBinding>,
+) -> Result<(), String> {
+    if implementation == KeyboardImplementation::NativeKeys {
+        native_keys::ensure_state(app)?;
+    }
+    let list: Vec<ShortcutBinding> = bindings
+        .values()
+        .filter(|binding| binding.id != "cancel")
+        .filter_map(|binding| registrable(bindings, binding))
+        .collect();
+    register_all(app, implementation, &list)
+}
+
+/// Registers the whole list with `engine`, or nothing.
+fn register_all(
+    app: &AppHandle,
+    engine: KeyboardImplementation,
+    list: &[ShortcutBinding],
+) -> Result<(), String> {
+    register_or_undo(
+        list,
+        |binding| register_with(app, engine, binding),
+        |binding| {
+            if let Err(e) = unregister_with(app, engine, binding) {
+                warn!("Failed to take back a shortcut: {e}");
+            }
+        },
+    )
+}
+
 /// Parse a keyboard implementation string into the enum
 fn parse_keyboard_implementation(s: &str) -> KeyboardImplementation {
     match s {
@@ -787,113 +1063,13 @@ fn unregister_all_shortcuts(app: &AppHandle, implementation: KeyboardImplementat
             continue;
         };
 
-        let result = match implementation {
-            KeyboardImplementation::Tauri => tauri_impl::unregister_shortcut(app, binding),
-            KeyboardImplementation::NativeKeys => native_keys::unregister_shortcut(app, binding),
-            KeyboardImplementation::None => Ok(()),
-        };
-
-        if let Err(e) = result {
+        if let Err(e) = unregister_with(app, implementation, binding) {
             warn!(
                 "Failed to unregister shortcut '{}' during switch: {}",
                 id, e
             );
         }
     }
-}
-
-/// Register all shortcuts for a specific implementation, validating and resetting invalid ones
-fn register_all_shortcuts_for_implementation(
-    app: &AppHandle,
-    implementation: KeyboardImplementation,
-) -> Vec<String> {
-    let mut reset_bindings = Vec::new();
-    let default_bindings = settings::get_default_settings().bindings;
-    let mut current_settings = settings::get_settings(app);
-
-    for (id, default_binding) in &default_bindings {
-        // Skip cancel shortcut as it's dynamically registered
-        if id == "cancel" {
-            continue;
-        }
-
-        let mut binding = current_settings
-            .bindings
-            .get(id)
-            .cloned()
-            .unwrap_or_else(|| default_binding.clone());
-
-        // An unset shortcut has nothing to validate or register.
-        if registrable(&current_settings.bindings, &binding).is_none() {
-            continue;
-        }
-
-        // Validate the shortcut for the target implementation
-        if let Err(e) = validate_shortcut_for_implementation(
-            settings::binding_keys(&binding.current_binding),
-            implementation,
-        ) {
-            info!(
-                "Shortcut '{}' ({}) is invalid for {:?}: {}. Resetting to default.",
-                id, binding.current_binding, implementation, e
-            );
-
-            // Reset to default
-            binding.current_binding = default_binding.current_binding.clone();
-            current_settings
-                .bindings
-                .insert(id.clone(), binding.clone());
-            reset_bindings.push(id.clone());
-        }
-
-        // Register with the appropriate implementation
-        let Some(binding) = registrable(&current_settings.bindings, &binding) else {
-            continue;
-        };
-        let result = match implementation {
-            KeyboardImplementation::Tauri => tauri_impl::register_shortcut(app, binding),
-            KeyboardImplementation::NativeKeys => native_keys::register_shortcut(app, binding),
-            KeyboardImplementation::None => Ok(()),
-        };
-
-        if let Err(e) = result {
-            error!(
-                "Failed to register shortcut '{}' for {:?}: {}",
-                id, implementation, e
-            );
-        }
-    }
-
-    // Save settings if any bindings were reset
-    if !reset_bindings.is_empty() {
-        settings::write_settings(app, current_settings);
-    }
-
-    reset_bindings
-}
-
-/// Initialize NativeKeys if not already initialized, with rollback on failure
-fn initialize_native_keys_with_rollback(app: &AppHandle) -> Result<bool, String> {
-    if app.try_state::<native_keys::NativeKeysState>().is_some() {
-        return Ok(false); // Already initialized, caller should continue
-    }
-
-    if let Err(e) = native_keys::init_shortcuts(app) {
-        error!("Failed to initialize NativeKeys: {}", e);
-        // Rollback to Tauri
-        let mut settings = settings::get_settings(app);
-        settings.keyboard_implementation = KeyboardImplementation::Tauri;
-        settings::write_settings(app, settings);
-        crate::secure_input::reconcile_fallback(app);
-        tauri_impl::init_shortcuts(app);
-        return Err(format!(
-            "Failed to initialize NativeKeys: {}. Reverted to Tauri.",
-            e
-        ));
-    }
-
-    // init_shortcuts already registered shortcuts
-    Ok(true)
 }
 
 // ============================================================================
@@ -906,43 +1082,34 @@ pub fn change_shortcut_activation_setting(
     app: AppHandle,
     activation: ShortcutActivation,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.shortcut_activation = activation;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.shortcut_activation = activation);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_hold_threshold_ms_setting(app: AppHandle, ms: u64) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.hold_threshold_ms = ms;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.hold_threshold_ms = ms);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_audio_feedback_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.audio_feedback = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.audio_feedback = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_audio_feedback_volume_setting(app: AppHandle, volume: f32) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.audio_feedback_volume = volume;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.audio_feedback_volume = volume);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_sound_theme_setting(app: AppHandle, theme: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
     let parsed = match theme.as_str() {
         "marimba" => SoundTheme::Marimba,
         "pop" => SoundTheme::Pop,
@@ -957,26 +1124,26 @@ pub fn change_sound_theme_setting(app: AppHandle, theme: String) -> Result<(), S
             SoundTheme::Marimba
         }
     };
-    settings.sound_theme = parsed;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.sound_theme = parsed);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_theme_setting(app: AppHandle, theme: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let parsed = match theme.as_str() {
-        "system" => Theme::System,
-        "light" => Theme::Light,
-        "dark" => Theme::Dark,
-        other => {
-            warn!("Invalid theme '{}', defaulting to system", other);
-            Theme::System
-        }
-    };
-    settings.theme = parsed;
-    settings::write_settings(&app, settings);
+    let parsed = settings::update_settings(&app, |settings| {
+        let parsed = match theme.as_str() {
+            "system" => Theme::System,
+            "light" => Theme::Light,
+            "dark" => Theme::Dark,
+            other => {
+                warn!("Invalid theme '{}', defaulting to system", other);
+                Theme::System
+            }
+        };
+        settings.theme = parsed;
+        parsed
+    });
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     apply_window_theme(&app, parsed);
     // Notify other webviews (the recording overlay) so they re-apply the palette
@@ -1011,18 +1178,16 @@ pub fn apply_window_theme(app: &AppHandle, theme: Theme) {
 #[tauri::command]
 #[specta::specta]
 pub fn change_translate_to_english_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.translate_to_english = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.translate_to_english = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_selected_language_setting(app: AppHandle, language: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.selected_language = language.clone();
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.selected_language = language.clone()
+    });
     tray::update_tray_menu(&app);
 
     // The tray can change it too; keep the settings window in sync.
@@ -1042,9 +1207,7 @@ pub fn change_spoken_languages_setting(
     app: AppHandle,
     languages: Vec<String>,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.spoken_languages = languages;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.spoken_languages = languages);
     tray::update_tray_menu(&app);
     Ok(())
 }
@@ -1052,20 +1215,20 @@ pub fn change_spoken_languages_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let parsed = match position.as_str() {
-        // "none" is retired (visibility is overlay_style now); fold legacy callers
-        // onto Bottom rather than warn.
-        "none" | "bottom" => OverlayPosition::Bottom,
-        "top" => OverlayPosition::Top,
-        "notch" => OverlayPosition::Notch,
-        other => {
-            warn!("Invalid overlay position '{}', defaulting to bottom", other);
-            OverlayPosition::Bottom
-        }
-    };
-    settings.overlay_position = parsed;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        let parsed = match position.as_str() {
+            // "none" is retired (visibility is overlay_style now); fold legacy callers
+            // onto Bottom rather than warn.
+            "none" | "bottom" => OverlayPosition::Bottom,
+            "top" => OverlayPosition::Top,
+            "notch" => OverlayPosition::Notch,
+            other => {
+                warn!("Invalid overlay position '{}', defaulting to bottom", other);
+                OverlayPosition::Bottom
+            }
+        };
+        settings.overlay_position = parsed;
+    });
 
     // Whether the overlay shows at all is owned by overlay_style now; position
     // only ever toggles Top/Bottom, so the enabled cache is untouched here.
@@ -1078,18 +1241,19 @@ pub fn change_overlay_position_setting(app: AppHandle, position: String) -> Resu
 #[tauri::command]
 #[specta::specta]
 pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let parsed = match style.as_str() {
-        "none" => OverlayStyle::None,
-        "minimal" => OverlayStyle::Minimal,
-        "live" => OverlayStyle::Live,
-        other => {
-            warn!("Invalid overlay style '{}', defaulting to minimal", other);
-            OverlayStyle::Minimal
-        }
-    };
-    settings.overlay_style = parsed;
-    settings::write_settings(&app, settings);
+    let parsed = settings::update_settings(&app, |settings| {
+        let parsed = match style.as_str() {
+            "none" => OverlayStyle::None,
+            "minimal" => OverlayStyle::Minimal,
+            "live" => OverlayStyle::Live,
+            other => {
+                warn!("Invalid overlay style '{}', defaulting to minimal", other);
+                OverlayStyle::Minimal
+            }
+        };
+        settings.overlay_style = parsed;
+        parsed
+    });
 
     // Keep the cached overlay-enabled flag in sync so emit_levels stops (or
     // resumes) emitting on the next audio callback.
@@ -1106,9 +1270,7 @@ pub fn change_overlay_style_setting(app: AppHandle, style: String) -> Result<(),
 pub fn change_overlay_color_setting(app: AppHandle, color: String) -> Result<(), String> {
     let normalized = settings::normalize_hex_color(&color)
         .ok_or_else(|| format!("Invalid overlay color '{}', expected #rrggbb", color))?;
-    let mut settings = settings::get_settings(&app);
-    settings.overlay_color = normalized;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.overlay_color = normalized);
     Ok(())
 }
 
@@ -1117,27 +1279,23 @@ pub fn change_overlay_color_setting(app: AppHandle, color: String) -> Result<(),
 pub fn change_app_icon_color_setting(app: AppHandle, color: String) -> Result<(), String> {
     let normalized = settings::normalize_hex_color(&color)
         .ok_or_else(|| format!("Invalid app icon color '{}', expected #rrggbb", color))?;
-    let mut settings = settings::get_settings(&app);
-    settings.app_icon_color = normalized;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.app_icon_color = normalized);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_overlay_opacity_setting(app: AppHandle, opacity: u8) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.overlay_opacity = settings::clamp_overlay_opacity(opacity);
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.overlay_opacity = settings::clamp_overlay_opacity(opacity)
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_debug_mode_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.debug_mode = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.debug_mode = enabled);
 
     // Keep webview log streaming in sync: the live log viewer only exists in
     // debug mode, so logs are forwarded to the frontend only while it is on.
@@ -1159,9 +1317,7 @@ pub fn change_debug_mode_setting(app: AppHandle, enabled: bool) -> Result<(), St
 #[tauri::command]
 #[specta::specta]
 pub fn change_start_hidden_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.start_hidden = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.start_hidden = enabled);
 
     // Notify frontend
     let _ = app.emit(
@@ -1178,21 +1334,10 @@ pub fn change_start_hidden_setting(app: AppHandle, enabled: bool) -> Result<(), 
 #[tauri::command]
 #[specta::specta]
 pub fn change_autostart_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.autostart_enabled = enabled;
-    settings::write_settings(&app, settings);
+    // Saved only once the system took it, so the switch shows what will happen.
+    crate::autostart::apply_autostart(&app, enabled, true)?;
 
-    // Apply the autostart setting immediately
-    crate::autostart::apply_autostart(&app, enabled, true);
-
-    // Notify frontend
-    let _ = app.emit(
-        "settings-changed",
-        serde_json::json!({
-            "setting": "autostart_enabled",
-            "value": enabled
-        }),
-    );
+    crate::autostart::save_choice(&app, enabled);
 
     Ok(())
 }
@@ -1207,9 +1352,7 @@ pub fn change_update_checks_setting(app: AppHandle, enabled: bool) -> Result<(),
         );
     }
 
-    let mut settings = settings::get_settings(&app);
-    settings.update_checks_enabled = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.update_checks_enabled = enabled);
 
     let _ = app.emit(
         "settings-changed",
@@ -1232,9 +1375,7 @@ pub fn change_update_checks_automatic_setting(app: AppHandle, enabled: bool) -> 
         );
     }
 
-    let mut settings = settings::get_settings(&app);
-    settings.update_checks_automatic = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.update_checks_automatic = enabled);
 
     let _ = app.emit(
         "settings-changed",
@@ -1253,9 +1394,7 @@ pub fn change_show_whats_new_on_update_setting(
     app: AppHandle,
     enabled: bool,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.show_whats_new_on_update = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.show_whats_new_on_update = enabled);
 
     let _ = app.emit(
         "settings-changed",
@@ -1275,9 +1414,9 @@ pub fn change_whats_new_last_seen_version_setting(
     version: String,
 ) -> Result<(), String> {
     let version = version.trim().to_string();
-    let mut settings = settings::get_settings(&app);
-    settings.whats_new_last_seen_version = version.clone();
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.whats_new_last_seen_version = version.clone()
+    });
 
     let _ = app.emit(
         "settings-changed",
@@ -1287,19 +1426,6 @@ pub fn change_whats_new_last_seen_version_setting(
         }),
     );
 
-    Ok(())
-}
-
-#[tauri::command]
-#[specta::specta]
-pub fn update_custom_words(app: AppHandle, words: Vec<String>) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    refuse_new_conflict(
-        (&settings.custom_words, &settings.word_aliases),
-        (&words, &settings.word_aliases),
-    )?;
-    settings.custom_words = words;
-    settings::write_settings(&app, settings);
     Ok(())
 }
 
@@ -1323,27 +1449,36 @@ fn refuse_new_conflict(
     ))
 }
 
-/// Replaces the "misheard as" aliases.
+/// Saves an edit of the dictionary in one write, so a refused edit changes
+/// nothing. The words and phrases are checked together: renaming an entry to a
+/// phrase it no longer has is not a conflict. What was learned since the page
+/// read the dictionary stays.
 #[tauri::command]
 #[specta::specta]
-pub fn update_word_aliases(app: AppHandle, aliases: Vec<WordAlias>) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    refuse_new_conflict(
-        (&settings.custom_words, &settings.word_aliases),
-        (&settings.custom_words, &aliases),
-    )?;
-    settings.word_aliases = aliases;
-    settings::write_settings(&app, settings);
-    Ok(())
-}
-
-/// Replaces the priority, origin and date of dictionary words.
-#[tauri::command]
-#[specta::specta]
-pub fn update_dictionary_meta(app: AppHandle, meta: Vec<settings::WordMeta>) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.dictionary_meta = meta;
-    settings::write_settings(&app, settings);
+pub fn save_dictionary(app: AppHandle, edit: settings::DictionaryEdit) -> Result<(), String> {
+    let mut stale = false;
+    // On disk before this returns: the page forgets the learned words it
+    // renamed next.
+    settings::try_update_settings_saved(&app, |settings| {
+        stale = edit.is_stale(settings);
+        let (words, aliases) = (settings.custom_words.clone(), settings.word_aliases.clone());
+        let swaps =
+            |s: &settings::AppSettings| (s.suggested_swaps.clone(), s.blocked_swaps.clone());
+        let before = swaps(settings);
+        edit.apply(settings);
+        // The page did not make this change itself.
+        stale |= swaps(settings) != before;
+        refuse_new_conflict(
+            (&words, &aliases),
+            (&settings.custom_words, &settings.word_aliases),
+        )
+    })?;
+    if stale {
+        let _ = app.emit(
+            "settings-changed",
+            serde_json::json!({ "setting": "word_aliases" }),
+        );
+    }
     Ok(())
 }
 
@@ -1361,20 +1496,18 @@ pub fn update_builtin_mark_edits(
     app: AppHandle,
     edits: Vec<BuiltinMarkEdit>,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.builtin_mark_edits = clean_builtin_mark_edits(edits);
-    settings::write_settings(&app, settings);
-    Ok(())
+    settings::update_settings_saved(&app, |settings| {
+        settings.builtin_mark_edits = clean_builtin_mark_edits(edits)
+    })
 }
 
 /// Replaces the spoken marks the person added.
 #[tauri::command]
 #[specta::specta]
 pub fn update_custom_marks(app: AppHandle, marks: Vec<CustomMark>) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.custom_marks = clean_custom_marks(marks);
-    settings::write_settings(&app, settings);
-    Ok(())
+    settings::update_settings_saved(&app, |settings| {
+        settings.custom_marks = clean_custom_marks(marks)
+    })
 }
 
 /// Replaces the person's spoken patterns. Patterns with a problem are kept so
@@ -1382,10 +1515,9 @@ pub fn update_custom_marks(app: AppHandle, marks: Vec<CustomMark>) -> Result<(),
 #[tauri::command]
 #[specta::specta]
 pub fn update_spoken_patterns(app: AppHandle, patterns: Vec<SpokenPattern>) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.spoken_patterns = clean_spoken_patterns(patterns);
-    settings::write_settings(&app, settings);
-    Ok(())
+    settings::update_settings_saved(&app, |settings| {
+        settings.spoken_patterns = clean_spoken_patterns(patterns)
+    })
 }
 
 /// Tries one pattern on a sample, enabled or not.
@@ -1406,9 +1538,15 @@ pub fn spoken_pattern_examples() -> Vec<SpokenPattern> {
 #[tauri::command]
 #[specta::specta]
 pub fn change_spoken_punctuation_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.spoken_punctuation = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.spoken_punctuation = enabled);
+    Ok(())
+}
+
+/// Sets whether spoken symbol names are typed as symbols.
+#[tauri::command]
+#[specta::specta]
+pub fn change_spoken_symbols_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
+    settings::update_settings(&app, |settings| settings.spoken_symbols = enabled);
     Ok(())
 }
 
@@ -1416,9 +1554,7 @@ pub fn change_spoken_punctuation_setting(app: AppHandle, enabled: bool) -> Resul
 #[tauri::command]
 #[specta::specta]
 pub fn change_quote_direct_speech_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.quote_direct_speech = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.quote_direct_speech = enabled);
     Ok(())
 }
 
@@ -1426,22 +1562,7 @@ pub fn change_quote_direct_speech_setting(app: AppHandle, enabled: bool) -> Resu
 #[tauri::command]
 #[specta::specta]
 pub fn change_names_by_context_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.names_by_context = enabled;
-    settings::write_settings(&app, settings);
-    Ok(())
-}
-
-/// Replaces the dictionary folders (visual grouping only).
-#[tauri::command]
-#[specta::specta]
-pub fn update_dictionary_folders(
-    app: AppHandle,
-    folders: Vec<settings::DictionaryFolder>,
-) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.dictionary_folders = folders;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.names_by_context = enabled);
     Ok(())
 }
 
@@ -1449,9 +1570,7 @@ pub fn update_dictionary_folders(
 #[tauri::command]
 #[specta::specta]
 pub fn change_close_match_mode_setting(app: AppHandle, mode: CloseMatchMode) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.close_match_mode = mode;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.close_match_mode = mode);
     Ok(())
 }
 
@@ -1459,9 +1578,7 @@ pub fn change_close_match_mode_setting(app: AppHandle, mode: CloseMatchMode) -> 
 #[tauri::command]
 #[specta::specta]
 pub fn change_restart_removal_setting(app: AppHandle, mode: RestartRemoval) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.restart_removal = mode;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.restart_removal = mode);
     Ok(())
 }
 
@@ -1469,9 +1586,7 @@ pub fn change_restart_removal_setting(app: AppHandle, mode: RestartRemoval) -> R
 #[tauri::command]
 #[specta::specta]
 pub fn change_mark_replaced_words_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.mark_replaced_words = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.mark_replaced_words = enabled);
     Ok(())
 }
 
@@ -1479,9 +1594,7 @@ pub fn change_mark_replaced_words_setting(app: AppHandle, enabled: bool) -> Resu
 #[tauri::command]
 #[specta::specta]
 pub fn change_ask_when_unsure_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.ask_when_unsure = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.ask_when_unsure = enabled);
     Ok(())
 }
 
@@ -1489,9 +1602,7 @@ pub fn change_ask_when_unsure_setting(app: AppHandle, enabled: bool) -> Result<(
 #[tauri::command]
 #[specta::specta]
 pub fn change_learn_from_edits_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.learn_from_edits = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.learn_from_edits = enabled);
     Ok(())
 }
 
@@ -1502,9 +1613,7 @@ pub fn change_ask_sensitivity_setting(
     app: AppHandle,
     sensitivity: settings::AskSensitivity,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.ask_sensitivity = sensitivity;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.ask_sensitivity = sensitivity);
     Ok(())
 }
 
@@ -1513,9 +1622,9 @@ pub fn change_ask_sensitivity_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_unsure_answer_secs_setting(app: AppHandle, seconds: u32) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.unsure_answer_secs = settings::clamp_unsure_answer_secs(seconds);
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.unsure_answer_secs = settings::clamp_unsure_answer_secs(seconds)
+    });
     Ok(())
 }
 
@@ -1524,9 +1633,9 @@ pub fn change_unsure_answer_secs_setting(app: AppHandle, seconds: u32) -> Result
 #[tauri::command]
 #[specta::specta]
 pub fn change_unsure_card_limit_secs_setting(app: AppHandle, seconds: u32) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.unsure_card_limit_secs = settings::clamp_unsure_card_limit_secs(seconds);
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.unsure_card_limit_secs = settings::clamp_unsure_card_limit_secs(seconds)
+    });
     Ok(())
 }
 
@@ -1537,9 +1646,7 @@ pub fn change_unsure_card_position_setting(
     app: AppHandle,
     position: settings::UnsureCardPosition,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.unsure_card_position = position;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.unsure_card_position = position);
     Ok(())
 }
 
@@ -1547,10 +1654,7 @@ pub fn change_unsure_card_position_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_number_format_setting(app: AppHandle, format: NumberFormat) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.number_format = format;
-    settings::write_settings(&app, settings);
-    Ok(())
+    settings::update_settings_saved(&app, |settings| settings.number_format = format)
 }
 
 /// The built-in phrases whose numbers stay words ("nine to five"), for the
@@ -1565,10 +1669,7 @@ pub fn get_builtin_number_phrases() -> Vec<String> {
 #[tauri::command]
 #[specta::specta]
 pub fn update_blocked_swaps(app: AppHandle, swaps: Vec<BlockedSwap>) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.blocked_swaps = swaps;
-    settings::write_settings(&app, settings);
-    Ok(())
+    settings::update_settings_saved(&app, |settings| settings.blocked_swaps = swaps)
 }
 
 #[tauri::command]
@@ -1577,9 +1678,9 @@ pub fn change_word_correction_threshold_setting(
     app: AppHandle,
     threshold: f64,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.word_correction_threshold = threshold;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.word_correction_threshold = threshold
+    });
     Ok(())
 }
 
@@ -1589,9 +1690,7 @@ pub fn change_language_detection_setting(
     app: AppHandle,
     mode: LanguageDetectionMode,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.language_detection = mode;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.language_detection = mode);
     tray::update_tray_menu(&app);
     Ok(())
 }
@@ -1600,18 +1699,16 @@ pub fn change_language_detection_setting(
 #[specta::specta]
 pub fn change_language_detection_window_setting(app: AppHandle, secs: u32) -> Result<(), String> {
     let (min, max) = settings::LANGUAGE_DETECTION_WINDOW_SECS.into_inner();
-    let mut settings = settings::get_settings(&app);
-    settings.language_detection_window_secs = secs.clamp(min, max);
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.language_detection_window_secs = secs.clamp(min, max)
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_extra_recording_buffer_setting(app: AppHandle, ms: u64) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.extra_recording_buffer_ms = ms;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.extra_recording_buffer_ms = ms);
     Ok(())
 }
 
@@ -1621,61 +1718,52 @@ pub fn change_cancel_when_nothing_heard_setting(
     app: AppHandle,
     enabled: bool,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.cancel_when_nothing_heard = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.cancel_when_nothing_heard = enabled
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_silence_timeout_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.silence_timeout_enabled = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.silence_timeout_enabled = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_silence_timeout_secs_setting(app: AppHandle, secs: u32) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.silence_timeout_secs = settings::clamp_silence_timeout_secs(secs);
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.silence_timeout_secs = settings::clamp_silence_timeout_secs(secs)
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_paste_delay_ms_setting(app: AppHandle, ms: u64) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.paste_delay_ms = ms;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.paste_delay_ms = ms);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_paste_delay_after_ms_setting(app: AppHandle, ms: u64) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.paste_delay_after_ms = ms;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.paste_delay_after_ms = ms);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_reliable_paste_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.reliable_paste = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.reliable_paste = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_paste_method_setting(app: AppHandle, method: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
     let parsed = match method.as_str() {
         "ctrl_v" => PasteMethod::CtrlV,
         "direct" => PasteMethod::Direct,
@@ -1688,8 +1776,7 @@ pub fn change_paste_method_setting(app: AppHandle, method: String) -> Result<(),
             PasteMethod::CtrlV
         }
     };
-    settings.paste_method = parsed;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.paste_method = parsed);
     Ok(())
 }
 
@@ -1709,7 +1796,6 @@ pub fn get_available_typing_tools() -> Vec<String> {
 #[tauri::command]
 #[specta::specta]
 pub fn change_typing_tool_setting(app: AppHandle, tool: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
     let parsed = match tool.as_str() {
         "auto" => TypingTool::Auto,
         "wtype" => TypingTool::Wtype,
@@ -1722,8 +1808,7 @@ pub fn change_typing_tool_setting(app: AppHandle, tool: String) -> Result<(), St
             TypingTool::Auto
         }
     };
-    settings.typing_tool = parsed;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.typing_tool = parsed);
     Ok(())
 }
 
@@ -1733,65 +1818,59 @@ pub fn change_external_script_path_setting(
     app: AppHandle,
     path: Option<String>,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.external_script_path = path;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.external_script_path = path);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_clipboard_handling_setting(app: AppHandle, handling: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let parsed = match handling.as_str() {
-        "dont_modify" => ClipboardHandling::DontModify,
-        "copy_to_clipboard" => ClipboardHandling::CopyToClipboard,
-        other => {
-            warn!(
-                "Invalid clipboard handling '{}', defaulting to dont_modify",
-                other
-            );
-            ClipboardHandling::DontModify
-        }
-    };
-    settings.clipboard_handling = parsed;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        let parsed = match handling.as_str() {
+            "dont_modify" => ClipboardHandling::DontModify,
+            "copy_to_clipboard" => ClipboardHandling::CopyToClipboard,
+            other => {
+                warn!(
+                    "Invalid clipboard handling '{}', defaulting to dont_modify",
+                    other
+                );
+                ClipboardHandling::DontModify
+            }
+        };
+        settings.clipboard_handling = parsed;
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_auto_submit_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.auto_submit = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.auto_submit = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_auto_submit_key_setting(app: AppHandle, key: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let parsed = match key.as_str() {
-        "enter" => AutoSubmitKey::Enter,
-        "ctrl_enter" => AutoSubmitKey::CtrlEnter,
-        "cmd_enter" => AutoSubmitKey::CmdEnter,
-        other => {
-            warn!("Invalid auto submit key '{}', defaulting to enter", other);
-            AutoSubmitKey::Enter
-        }
-    };
-    settings.auto_submit_key = parsed;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        let parsed = match key.as_str() {
+            "enter" => AutoSubmitKey::Enter,
+            "ctrl_enter" => AutoSubmitKey::CtrlEnter,
+            "cmd_enter" => AutoSubmitKey::CmdEnter,
+            other => {
+                warn!("Invalid auto submit key '{}', defaulting to enter", other);
+                AutoSubmitKey::Enter
+            }
+        };
+        settings.auto_submit_key = parsed;
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.post_process_enabled = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.post_process_enabled = enabled);
     // The `transcribe` hotkey cleans when this is on, so there is no shortcut to
     // register; the engine just needs to be up (or down).
     if let Some(cleanup) = app.try_state::<std::sync::Arc<crate::cleanup::CleanupManager>>() {
@@ -1803,9 +1882,7 @@ pub fn change_post_process_enabled_setting(app: AppHandle, enabled: bool) -> Res
 #[tauri::command]
 #[specta::specta]
 pub fn change_experimental_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.experimental_enabled = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.experimental_enabled = enabled);
     Ok(())
 }
 
@@ -1816,25 +1893,33 @@ pub fn change_post_process_base_url_setting(
     provider_id: String,
     base_url: String,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let label = settings
-        .post_process_provider(&provider_id)
-        .map(|provider| provider.label.clone())
-        .ok_or_else(|| format!("Provider '{}' not found", provider_id))?;
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        let label = settings
+            .post_process_provider(&provider_id)
+            .map(|provider| provider.label.clone())
+            .ok_or_else(|| format!("Provider '{}' not found", provider_id))?;
 
-    let provider = settings
-        .post_process_provider_mut(&provider_id)
-        .expect("Provider looked up above must exist");
+        let provider = settings
+            .post_process_provider_mut(&provider_id)
+            .expect("Provider looked up above must exist");
 
-    if provider.id != "custom" {
-        return Err(format!(
-            "Provider '{}' does not allow editing the base URL",
-            label
-        ));
-    }
+        if provider.id != "custom" {
+            return Err(format!(
+                "Provider '{}' does not allow editing the base URL",
+                label
+            ));
+        }
 
-    provider.base_url = base_url;
-    settings::write_settings(&app, settings);
+        let moved = crate::llm_client::is_another_server(&provider.base_url, &base_url);
+        provider.base_url = base_url;
+        // The key belongs to the server it was entered for; a new one never sees it.
+        if moved {
+            settings
+                .post_process_api_keys
+                .insert(provider_id, String::new());
+        }
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -1845,20 +1930,21 @@ pub fn change_post_process_api_format_setting(
     provider_id: String,
     api_format: settings::PostProcessApiFormat,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    let provider = settings
-        .post_process_provider_mut(&provider_id)
-        .ok_or_else(|| format!("Provider '{}' not found", provider_id))?;
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        let provider = settings
+            .post_process_provider_mut(&provider_id)
+            .ok_or_else(|| format!("Provider '{}' not found", provider_id))?;
 
-    if provider.id != "custom" {
-        return Err(format!(
-            "Provider '{}' does not allow changing the API format",
-            provider.label
-        ));
-    }
+        if provider.id != "custom" {
+            return Err(format!(
+                "Provider '{}' does not allow changing the API format",
+                provider.label
+            ));
+        }
 
-    provider.api_format = api_format;
-    settings::write_settings(&app, settings);
+        provider.api_format = api_format;
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -1884,10 +1970,11 @@ pub fn change_post_process_api_key_setting(
     provider_id: String,
     api_key: String,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    validate_provider_exists(&settings, &provider_id)?;
-    settings.post_process_api_keys.insert(provider_id, api_key);
-    settings::write_settings(&app, settings);
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        validate_provider_exists(settings, &provider_id)?;
+        settings.post_process_api_keys.insert(provider_id, api_key);
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -1898,20 +1985,22 @@ pub fn change_post_process_model_setting(
     provider_id: String,
     model: String,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    validate_provider_exists(&settings, &provider_id)?;
-    settings.post_process_models.insert(provider_id, model);
-    settings::write_settings(&app, settings);
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        validate_provider_exists(settings, &provider_id)?;
+        settings.post_process_models.insert(provider_id, model);
+        Ok(())
+    })?;
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn set_post_process_provider(app: AppHandle, provider_id: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    validate_provider_exists(&settings, &provider_id)?;
-    settings.post_process_provider_id = provider_id;
-    settings::write_settings(&app, settings);
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        validate_provider_exists(settings, &provider_id)?;
+        settings.post_process_provider_id = provider_id;
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -1922,19 +2011,19 @@ pub fn add_post_process_prompt(
     name: String,
     prompt: String,
 ) -> Result<LLMPrompt, String> {
-    let mut settings = settings::get_settings(&app);
+    let new_prompt = settings::update_settings(&app, |settings| {
+        // Generate unique ID using timestamp and random component
+        let id = format!("prompt_{}", chrono::Utc::now().timestamp_millis());
 
-    // Generate unique ID using timestamp and random component
-    let id = format!("prompt_{}", chrono::Utc::now().timestamp_millis());
+        let new_prompt = LLMPrompt {
+            id: id.clone(),
+            name,
+            prompt,
+        };
 
-    let new_prompt = LLMPrompt {
-        id: id.clone(),
-        name,
-        prompt,
-    };
-
-    settings.post_process_prompts.push(new_prompt.clone());
-    settings::write_settings(&app, settings);
+        settings.post_process_prompts.push(new_prompt.clone());
+        new_prompt
+    });
 
     Ok(new_prompt)
 }
@@ -1947,47 +2036,45 @@ pub fn update_post_process_prompt(
     name: String,
     prompt: String,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-
-    if let Some(existing_prompt) = settings
-        .post_process_prompts
-        .iter_mut()
-        .find(|p| p.id == id)
-    {
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        let Some(existing_prompt) = settings
+            .post_process_prompts
+            .iter_mut()
+            .find(|p| p.id == id)
+        else {
+            return Err(format!("Prompt with id '{}' not found", id));
+        };
         existing_prompt.name = name;
         existing_prompt.prompt = prompt;
-        settings::write_settings(&app, settings);
         Ok(())
-    } else {
-        Err(format!("Prompt with id '{}' not found", id))
-    }
+    })
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn delete_post_process_prompt(app: AppHandle, id: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        // Don't allow deleting the last prompt
+        if settings.post_process_prompts.len() <= 1 {
+            return Err("Cannot delete the last prompt".to_string());
+        }
 
-    // Don't allow deleting the last prompt
-    if settings.post_process_prompts.len() <= 1 {
-        return Err("Cannot delete the last prompt".to_string());
-    }
+        // Find and remove the prompt
+        let original_len = settings.post_process_prompts.len();
+        settings.post_process_prompts.retain(|p| p.id != id);
 
-    // Find and remove the prompt
-    let original_len = settings.post_process_prompts.len();
-    settings.post_process_prompts.retain(|p| p.id != id);
+        if settings.post_process_prompts.len() == original_len {
+            return Err(format!("Prompt with id '{}' not found", id));
+        }
 
-    if settings.post_process_prompts.len() == original_len {
-        return Err(format!("Prompt with id '{}' not found", id));
-    }
+        // If the deleted prompt was selected, select the first one or None
+        if settings.post_process_selected_prompt_id.as_ref() == Some(&id) {
+            settings.post_process_selected_prompt_id =
+                settings.post_process_prompts.first().map(|p| p.id.clone());
+        }
 
-    // If the deleted prompt was selected, select the first one or None
-    if settings.post_process_selected_prompt_id.as_ref() == Some(&id) {
-        settings.post_process_selected_prompt_id =
-            settings.post_process_prompts.first().map(|p| p.id.clone());
-    }
-
-    settings::write_settings(&app, settings);
+        Ok(())
+    })?;
     Ok(())
 }
 
@@ -2027,24 +2114,22 @@ pub async fn fetch_post_process_models(
 #[tauri::command]
 #[specta::specta]
 pub fn set_post_process_selected_prompt(app: AppHandle, id: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
+    settings::try_update_settings(&app, |settings| -> Result<(), String> {
+        // Verify the prompt exists
+        if !settings.post_process_prompts.iter().any(|p| p.id == id) {
+            return Err(format!("Prompt with id '{}' not found", id));
+        }
 
-    // Verify the prompt exists
-    if !settings.post_process_prompts.iter().any(|p| p.id == id) {
-        return Err(format!("Prompt with id '{}' not found", id));
-    }
-
-    settings.post_process_selected_prompt_id = Some(id);
-    settings::write_settings(&app, settings);
+        settings.post_process_selected_prompt_id = Some(id);
+        Ok(())
+    })?;
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_mute_while_recording_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.mute_while_recording = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.mute_while_recording = enabled);
     Ok(())
 }
 
@@ -2054,45 +2139,37 @@ pub fn change_pause_media_while_recording_setting(
     app: AppHandle,
     enabled: bool,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.pause_media_while_recording = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.pause_media_while_recording = enabled
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_append_trailing_space_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.append_trailing_space = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.append_trailing_space = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_lazy_stream_close_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.lazy_stream_close = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.lazy_stream_close = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_vad_enabled_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.vad_enabled = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.vad_enabled = enabled);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_long_form_chunking_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.long_form_chunking = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.long_form_chunking = enabled);
     Ok(())
 }
 
@@ -2115,9 +2192,9 @@ pub async fn change_vad_backend_setting(app: AppHandle, backend: VadBackend) -> 
         .map_err(|e| format!("audio task join failed: {e}"))?
         .map_err(|e| format!("Failed to update VAD backend: {e}"))?;
 
-    let mut current_settings = settings::get_settings(&app);
-    current_settings.vad_backend = backend;
-    settings::write_settings(&app, current_settings);
+    settings::update_settings(&app, |current_settings| {
+        current_settings.vad_backend = backend
+    });
     Ok(())
 }
 
@@ -2127,27 +2204,23 @@ pub fn change_filler_word_removal_enabled_setting(
     app: AppHandle,
     enabled: bool,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.filler_word_removal_enabled = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| {
+        settings.filler_word_removal_enabled = enabled
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_chinese_script_setting(app: AppHandle, script: ChineseScript) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.chinese_script = script;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.chinese_script = script);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.app_language = language.clone();
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.app_language = language.clone());
 
     // Refresh the tray menu with the new language
     tray::update_tray_menu(&app);
@@ -2158,9 +2231,7 @@ pub fn change_app_language_setting(app: AppHandle, language: String) -> Result<(
 #[tauri::command]
 #[specta::specta]
 pub fn change_show_tray_icon_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.show_tray_icon = enabled;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.show_tray_icon = enabled);
 
     // Apply change immediately
     tray::set_tray_visibility(&app, enabled);
@@ -2174,16 +2245,17 @@ pub fn change_close_window_action_setting(
     app: AppHandle,
     action: settings::CloseWindowAction,
 ) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.close_window_action = action;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.close_window_action = action);
     Ok(())
 }
 
 /// Save accelerator settings and make the next model use reload with them.
 /// The currently running transcription, if any, keeps its existing engine.
-fn save_accelerator_and_reload_next_use(app: &AppHandle, s: settings::AppSettings) {
-    settings::write_settings(app, s);
+fn save_accelerator_and_reload_next_use(
+    app: &AppHandle,
+    change: impl FnOnce(&mut settings::AppSettings),
+) {
+    settings::update_settings(app, change);
 
     let tm = app.state::<std::sync::Arc<crate::managers::transcription::TranscriptionManager>>();
     tm.reload_model_on_next_use();
@@ -2195,9 +2267,7 @@ pub fn change_transcribe_accelerator_setting(
     app: AppHandle,
     accelerator: settings::TranscribeAcceleratorSetting,
 ) -> Result<(), String> {
-    let mut s = settings::get_settings(&app);
-    s.transcribe_accelerator = accelerator;
-    save_accelerator_and_reload_next_use(&app, s);
+    save_accelerator_and_reload_next_use(&app, |s| s.transcribe_accelerator = accelerator);
     app.state::<std::sync::Arc<crate::managers::transcription::TranscriptionManager>>()
         .retry_transcribe_gpu("the transcribe.cpp accelerator setting changed");
     Ok(())
@@ -2206,9 +2276,7 @@ pub fn change_transcribe_accelerator_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_transcribe_gpu_device(app: AppHandle, device: Option<String>) -> Result<(), String> {
-    let mut s = settings::get_settings(&app);
-    s.transcribe_gpu_device = device;
-    save_accelerator_and_reload_next_use(&app, s);
+    save_accelerator_and_reload_next_use(&app, |s| s.transcribe_gpu_device = device);
     app.state::<std::sync::Arc<crate::managers::transcription::TranscriptionManager>>()
         .retry_transcribe_gpu("the transcribe.cpp GPU device setting changed");
     Ok(())
@@ -2237,10 +2305,10 @@ pub async fn get_available_accelerators(
 #[cfg(test)]
 mod tests {
     use super::{
-        binding_in_use, ghost_bar_arrow_bindings, ghost_bar_key, holds_cancel_key, reconcile_step,
-        registrable, CancelPhase, Reconcile,
+        binding_in_use, free_arrows, ghost_bar_arrow_bindings, ghost_bar_key, holds_cancel_key,
+        reconcile_step, refuse_new_conflict, registrable, CancelPhase, Reconcile,
     };
-    use crate::settings::{ShortcutBinding, PASTE_LAST_ID};
+    use crate::settings::{ShortcutBinding, WordAlias, PASTE_LAST_ID};
     use ghostwriter_keys::Hotkey;
     use std::collections::HashMap;
     use tauri_plugin_global_shortcut::Shortcut;
@@ -2259,6 +2327,27 @@ mod tests {
                 (id.to_string(), binding)
             })
             .collect()
+    }
+
+    #[test]
+    fn a_word_can_take_the_name_of_a_phrase_it_gives_up() {
+        let alias = |word: &str, heard: &[&str]| WordAlias {
+            word: word.to_string(),
+            heard: heard.iter().map(|h| h.to_string()).collect(),
+            replace: None,
+            only_with: Vec::new(),
+        };
+        let before = (
+            &["Sun Dial".to_string()][..],
+            &[alias("Sun Dial", &["sundyal", "sun dyal"])][..],
+        );
+        let after = (
+            &["sundyal".to_string()][..],
+            &[alias("sundyal", &["sun dyal"])][..],
+        );
+        assert!(refuse_new_conflict(before, after).is_ok());
+        // One list at a time, the first half of the same edit is refused.
+        assert!(refuse_new_conflict(before, (after.0, before.1)).is_err());
     }
 
     #[test]
@@ -2287,12 +2376,67 @@ mod tests {
         );
         assert_eq!(
             binding_in_use(&taken, PASTE_LAST_ID, "double:escape").as_deref(),
-            Some("cancel")
+            // Cancel has no shortcut of its own on Linux.
+            (!cfg!(target_os = "linux")).then_some("cancel")
         );
         assert_eq!(
             binding_in_use(&taken, PASTE_LAST_ID, "shift+command+v").as_deref(),
             None
         );
+        // A double tap that covers only some of the dictation presses, or more
+        // than them, would paste on a press that is not its own.
+        for (dictation, paste) in [
+            ("ctrl+space", "double:ctrl_left+space"),
+            ("ctrl_left+space", "double:ctrl+space"),
+        ] {
+            let own = bindings(&[("transcribe", dictation), (PASTE_LAST_ID, paste)]);
+            assert_eq!(
+                binding_in_use(&own, PASTE_LAST_ID, paste).as_deref(),
+                Some("transcribe")
+            );
+            assert_eq!(
+                binding_in_use(&own, "transcribe", dictation).as_deref(),
+                Some(PASTE_LAST_ID)
+            );
+            assert!(registrable(&own, &own[PASTE_LAST_ID]).is_some());
+        }
+        // Cancel on a modifier would go off on the way to a longer shortcut.
+        if !cfg!(target_os = "linux") {
+            let own = bindings(&[("transcribe", "option_left+d"), ("cancel", "option_left")]);
+            assert_eq!(
+                binding_in_use(&own, "cancel", "option_left").as_deref(),
+                Some("transcribe")
+            );
+            assert_eq!(
+                binding_in_use(&own, "transcribe", "option+d").as_deref(),
+                Some("cancel")
+            );
+            assert_eq!(binding_in_use(&own, "transcribe", "option_right+d"), None);
+            assert_eq!(binding_in_use(&own, "cancel", "shift"), None);
+            let own = bindings(&[("transcribe", "option_left"), ("cancel", "escape")]);
+            assert_eq!(
+                binding_in_use(&own, "cancel", "option_left+c").as_deref(),
+                Some("transcribe")
+            );
+        }
+        // An arrow that is a shortcut stays one; the Ghost Bar takes the rest.
+        let left = bindings(&[(PASTE_LAST_ID, "left")]);
+        let free: Vec<_> = free_arrows(&left)
+            .into_iter()
+            .map(|b| b.current_binding)
+            .collect();
+        if cfg!(target_os = "macos") {
+            assert_eq!(free, ["right", "up", "down"]);
+        }
+        // macOS sends Fn with Home, held or not.
+        let home = bindings(&[("transcribe", "home")]);
+        assert_eq!(
+            binding_in_use(&home, PASTE_LAST_ID, "fn+home").as_deref(),
+            Some("transcribe")
+        );
+        assert_eq!(binding_in_use(&home, PASTE_LAST_ID, "double:fn+home"), None);
+        let riding = bindings(&[("transcribe", "home"), (PASTE_LAST_ID, "double:fn+home")]);
+        assert!(registrable(&riding, &riding[PASTE_LAST_ID]).is_none());
         // Order and case don't make keys different.
         let combo = bindings(&[("transcribe", "command+shift+space")]);
         assert_eq!(
@@ -2367,5 +2511,139 @@ mod tests {
         assert_eq!(ghost_bar_key("ghost_bar_down"), Some("down"));
         assert_eq!(ghost_bar_key("ghost_bar_home"), None);
         assert_eq!(ghost_bar_key("cancel"), None);
+    }
+}
+
+#[cfg(test)]
+mod engine_switch_tests {
+    use super::*;
+
+    #[test]
+    fn every_factory_shortcut_has_a_default_both_engines_accept() {
+        for implementation in [
+            KeyboardImplementation::Tauri,
+            KeyboardImplementation::NativeKeys,
+        ] {
+            for (id, factory) in settings::get_default_settings().bindings {
+                let keys = engine_default(&factory, implementation);
+                assert!(
+                    keys.is_empty()
+                        || validate_shortcut_for_implementation(&keys, implementation).is_ok(),
+                    "{id} {keys}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_lone_modifier_is_replaced_for_the_tauri_engine() {
+        let mut current = settings::get_default_settings().bindings;
+        current.get_mut("transcribe").unwrap().current_binding = "option_left".into();
+        let (bindings, reset) = bindings_for(&current, KeyboardImplementation::Tauri);
+        assert_eq!(reset, vec!["transcribe".to_string()]);
+        let keys = &bindings["transcribe"].current_binding;
+        assert!(validate_shortcut_for_implementation(keys, KeyboardImplementation::Tauri).is_ok());
+    }
+
+    #[test]
+    fn cancel_goes_back_to_its_own_default() {
+        let mut current = settings::get_default_settings().bindings;
+        current.get_mut("cancel").unwrap().current_binding = "option_left".into();
+        let (bindings, reset) = bindings_for(&current, KeyboardImplementation::Tauri);
+        assert!(reset.contains(&"cancel".to_string()), "{reset:?}");
+        assert_eq!(bindings["cancel"].current_binding, "escape");
+        let (_, reset) = bindings_for(&bindings, KeyboardImplementation::Tauri);
+        assert!(!reset.contains(&"cancel".to_string()), "{reset:?}");
+    }
+
+    // Cancel has no shortcut of its own on Linux.
+    #[cfg(not(target_os = "linux"))]
+    #[test]
+    fn two_saved_shortcuts_on_one_key_are_told_apart() {
+        let mut current = settings::get_default_settings().bindings;
+        current.get_mut("cancel").unwrap().current_binding = "escape".into();
+        current.get_mut("transcribe").unwrap().current_binding = "esc".into();
+        let (bindings, reset) = bindings_for(&current, KeyboardImplementation::Tauri);
+        assert_eq!(reset, vec!["transcribe".to_string()]);
+        assert_eq!(bindings["cancel"].current_binding, "escape");
+        assert_eq!(
+            bindings["transcribe"].current_binding,
+            engine_default(&current["transcribe"], KeyboardImplementation::Tauri)
+        );
+        let (bindings, reset) = bindings_for(&current, KeyboardImplementation::NativeKeys);
+        assert_eq!(reset, vec!["transcribe".to_string()]);
+        assert_eq!(bindings["cancel"].current_binding, "escape");
+    }
+
+    #[test]
+    fn dictation_keeps_the_keys_that_paste_last_shares() {
+        let mut current = settings::get_default_settings().bindings;
+        current.get_mut("transcribe").unwrap().current_binding = "ctrl+shift+d".into();
+        current
+            .get_mut(settings::PASTE_LAST_ID)
+            .unwrap()
+            .current_binding = "shift+ctrl+d".into();
+        let (bindings, reset) = bindings_for(&current, KeyboardImplementation::Tauri);
+        assert_eq!(reset, vec![settings::PASTE_LAST_ID.to_string()]);
+        assert_eq!(bindings["transcribe"].current_binding, "ctrl+shift+d");
+    }
+
+    #[test]
+    fn the_default_shown_is_the_one_reset_goes_back_to() {
+        let mut settings = settings::get_default_settings();
+        settings.keyboard_implementation = KeyboardImplementation::Tauri;
+        show_engine_defaults(&mut settings);
+        let keys = &settings.bindings["transcribe"].default_binding;
+        assert!(validate_shortcut_for_implementation(keys, KeyboardImplementation::Tauri).is_ok());
+        assert_eq!(settings.bindings["cancel"].default_binding, "escape");
+    }
+
+    #[cfg(not(target_os = "linux"))]
+    #[test]
+    fn a_default_that_another_shortcut_uses_resets_that_one_too() {
+        let mut current = settings::get_default_settings().bindings;
+        current.get_mut("cancel").unwrap().current_binding = "option_left".into();
+        current.get_mut("transcribe").unwrap().current_binding = "esc".into();
+        let (bindings, reset) = bindings_for(&current, KeyboardImplementation::Tauri);
+        assert_eq!(reset, vec!["cancel".to_string(), "transcribe".to_string()]);
+        assert_eq!(bindings["cancel"].current_binding, "escape");
+        for (id, binding) in &bindings {
+            let taken = binding_in_use(&bindings, id, &binding.current_binding);
+            assert_eq!(taken, None, "{id}");
+        }
+    }
+
+    #[test]
+    fn one_key_by_two_names_is_the_same_key() {
+        assert!(same_keys("esc", "escape"));
+        assert!(same_keys("Shift+esc", "shift+escape"));
+        assert!(!same_keys("esc", "shift+escape"));
+        assert!(!same_keys("option_left", "option_right"));
+        // Either Ctrl key is also the left one.
+        assert!(same_keys("ctrl+space", "ctrl_left+space"));
+        assert!(!same_keys("ctrl_left+space", "ctrl_right+space"));
+        assert!(!same_keys("ctrl+space", "ctrl_left+shift+space"));
+        assert!(!same_keys("", ""));
+    }
+
+    #[test]
+    fn one_failed_registration_takes_back_the_others() {
+        let factory = settings::get_default_settings().bindings;
+        let list = vec![factory["transcribe"].clone(), factory["cancel"].clone()];
+        let mut registered = Vec::new();
+        let taken_back = std::cell::RefCell::new(Vec::new());
+        let out = register_or_undo(
+            &list,
+            |b| {
+                if b.id == "cancel" {
+                    return Err("taken".to_string());
+                }
+                registered.push(b.id);
+                Ok(())
+            },
+            |b| taken_back.borrow_mut().push(b.id),
+        );
+        assert!(out.is_err());
+        assert_eq!(registered, *taken_back.borrow());
     }
 }

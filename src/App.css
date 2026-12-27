@@ -340,6 +340,13 @@ body {
     min-height: 52px;
   }
 }
+/* A name cut short keeps its beginning whatever way the page reads (dir="auto"
+   on the element), and still starts at the row's own edge. */
+@layer components {
+  [dir="auto"].truncate {
+    text-align: -webkit-match-parent;
+  }
+}
 /* Body copy: no single-word last lines. */
 @layer base {
   p {

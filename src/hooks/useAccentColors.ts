@@ -20,18 +20,21 @@ export function resolveColor(value: string): Rgb | null {
 function apply() {
   const accent = resolveColor("var(--accent)");
   const text = resolveColor("var(--text)");
-  // The hovered card is the hardest place these words appear.
-  const background = resolveColor(
-    "color-mix(in srgb, var(--text) var(--hover-mix), var(--group))",
-  );
-  if (!accent || !text || !background) return;
+  // The page, a row under the pointer, and a chip in the accent's tint on it.
+  const row = "color-mix(in srgb, var(--text) var(--hover-mix), var(--group))";
+  const backgrounds = [
+    "var(--canvas)",
+    row,
+    `color-mix(in srgb, var(--accent) 14%, ${row})`,
+  ].map(resolveColor);
+  if (!accent || !text || !backgrounds.every((color) => color !== null)) return;
   const { fill, on } = accentFill(accent);
   const style = document.documentElement.style;
   style.setProperty("--live-accent-fill", toCss(fill));
   style.setProperty("--live-on-accent", toCss(on));
   style.setProperty(
     "--live-accent-text",
-    toCss(accentText(accent, text, background)),
+    toCss(accentText(accent, text, backgrounds)),
   );
 }
 

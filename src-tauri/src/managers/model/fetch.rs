@@ -3,7 +3,7 @@
 
 use super::download::{HttpDownloadOutcome, DOWNLOAD_STALL_TIMEOUT, PROGRESS_TICK};
 use super::progress::{HubReporter, ProgressTarget};
-use super::{ModelInfo, ModelManager, LANGUAGE_DETECTOR_ID};
+use super::{register_token, release_token, ModelInfo, ModelManager, LANGUAGE_DETECTOR_ID};
 use crate::catalog::{LanguageDetectorFile, MirrorFile};
 use anyhow::{anyhow, Result};
 use hf_hub::api::tokio::{ApiBuilder, ApiError, CancellationToken};
@@ -28,6 +28,19 @@ struct FileTransfer<'a> {
     filename: &'a str,
     mirrors: Vec<MirrorFile>,
     progress: ProgressTarget,
+}
+
+/// The hub client: the token goes only to Hugging Face itself, not to a
+/// mirror named by `HF_ENDPOINT` or a storage host.
+fn hub_api(token: Option<String>) -> ApiBuilder {
+    ApiBuilder::from_env()
+        .with_token(token)
+        .with_token_gate(crate::hf_auth::is_hf_url)
+}
+
+/// The catalog's digest, when the transfer is of the revision it pins.
+fn pinned_sha256(transfer: &FileTransfer<'_>) -> Option<String> {
+    crate::catalog::pinned_sha256(transfer.repo_id, transfer.revision, transfer.filename)
 }
 
 /// How one attempt ended, short of an error that aborts the whole fetch.
@@ -60,12 +73,16 @@ impl ModelManager {
         let have_model = self.layout.holds_complete(info);
         let detector = self.missing_detector_for(info);
         if have_model && detector.is_none() {
+            self.registry.release(id);
             self.sync_with_disk();
             let _ = self.app_handle.emit("model-download-complete", id);
             return Ok(());
         }
 
-        let (token, claim) = self.begin_transfer(id);
+        let Some((token, claim)) = self.begin_transfer(id) else {
+            info!("{} is being downloaded already", id);
+            return Ok(());
+        };
 
         let mut skip_bytes = 0;
         if let Some(detector) = detector {
@@ -136,15 +153,13 @@ impl ModelManager {
     /// Download the language detector alone, tracked and cancelled under
     /// [`LANGUAGE_DETECTOR_ID`] like a model.
     pub async fn download_language_detector(&self) -> Result<()> {
-        let token = CancellationToken::new();
-        self.tokens
-            .lock()
-            .unwrap()
-            .insert(LANGUAGE_DETECTOR_ID.to_owned(), token.clone());
+        let Some((serial, token)) = register_token(&self.tokens, LANGUAGE_DETECTOR_ID) else {
+            return Ok(());
+        };
         let outcome = self
             .fetch_language_detector(ProgressTarget::own(LANGUAGE_DETECTOR_ID), &token)
             .await;
-        self.tokens.lock().unwrap().remove(LANGUAGE_DETECTOR_ID);
+        release_token(&self.tokens, LANGUAGE_DETECTOR_ID, serial);
         if outcome? {
             let _ = self
                 .app_handle
@@ -193,8 +208,8 @@ impl ModelManager {
     ) -> Result<Ending> {
         // A fresh client per attempt, so a wedged connection cannot poison the
         // retry. Only the token saved in settings is ever used.
-        let api = ApiBuilder::from_env()
-            .with_token(crate::hf_auth::saved_token(&self.app_handle))
+        let api = hub_api(crate::hf_auth::saved_token(&self.app_handle))
+            .with_sha256(pinned_sha256(transfer))
             .with_progress(false)
             .with_max_files(streams)
             .build()
@@ -373,8 +388,12 @@ impl ModelManager {
         fs::create_dir_all(self.layout.models_dir())?;
         let finished = self.layout.local(filename);
         let partial = self.layout.partial(filename);
-        if finished.exists() {
-            return Ok(true);
+        if let Ok(there) = finished.metadata() {
+            // Another model's file of this name stays.
+            return match there.len() == mirror.size_bytes {
+                true => Ok(true),
+                false => Err(anyhow!("{filename} is another model's file")),
+            };
         }
         let outcome = self
             .download_http_resumable(
@@ -425,5 +444,148 @@ mod tests {
             stopped.cancel();
             assert!(pause_unless_cancelled(Duration::from_secs(30), &stopped).await);
         });
+    }
+
+    use hf_hub::api::tokio::{ApiBuilder, ApiError};
+    use hf_hub::Cache;
+    use sha2::{Digest, Sha256};
+    use std::io::{Read, Write};
+    use std::sync::{Arc, Mutex};
+
+    const BODY: &[u8] = b"0123456789abcdef";
+
+    #[derive(Clone, Copy, PartialEq)]
+    enum Served {
+        Whole,
+        Short,
+        WrongRange,
+        WrongBytes,
+    }
+
+    /// A local hub serving `BODY`; records the head of every request.
+    fn hub(served: Served) -> (String, Arc<Mutex<Vec<String>>>) {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let endpoint = format!("http://{}", listener.local_addr().unwrap());
+        let seen = Arc::new(Mutex::new(Vec::new()));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming() {
+                let Ok(mut stream) = stream else { return };
+                let mut head = Vec::new();
+                let mut byte = [0u8; 1];
+                while !head.ends_with(b"\r\n\r\n") {
+                    if !matches!(stream.read(&mut byte), Ok(1)) {
+                        break;
+                    }
+                    head.push(byte[0]);
+                }
+                let head = String::from_utf8_lossy(&head).to_lowercase();
+                let asked = head
+                    .lines()
+                    .find_map(|line| line.strip_prefix("range: bytes="))
+                    .and_then(|range| range.trim().split_once('-'))
+                    .map(|(a, b)| (a.parse().unwrap_or(0), b.parse().unwrap_or(0)));
+                log.lock().unwrap().push(head);
+                let (start, stop): (usize, usize) = asked.unwrap_or((0, BODY.len() - 1));
+                let probe = stop == 0;
+                let mut body = BODY[start..=stop.min(BODY.len() - 1)].to_vec();
+                let mut said = start;
+                if !probe {
+                    match served {
+                        Served::Short => drop(body.pop()),
+                        Served::WrongRange => said += 1,
+                        Served::WrongBytes => body[0] ^= 1,
+                        Served::Whole => {}
+                    }
+                }
+                let digest = format!("{:x}", Sha256::digest(BODY));
+                let response = format!(
+                    "HTTP/1.1 206 Partial Content\r\nx-repo-commit: abc123\r\n\
+                     etag: \"{digest}\"\r\ncontent-range: bytes {said}-{stop}/{}\r\n\
+                     content-length: {}\r\nconnection: close\r\n\r\n",
+                    BODY.len(),
+                    body.len()
+                );
+                let _ = stream.write_all(response.as_bytes());
+                let _ = stream.write_all(&body);
+            }
+        });
+        (endpoint, seen)
+    }
+
+    fn fetch(served: Served) -> (Result<Vec<u8>, ApiError>, bool) {
+        let (endpoint, _) = hub(served);
+        let dir = tempfile::TempDir::new().unwrap();
+        let api = ApiBuilder::from_cache(Cache::new(dir.path().to_path_buf()))
+            .with_endpoint(endpoint)
+            .with_progress(false)
+            .build()
+            .unwrap();
+        let runtime = tokio::runtime::Runtime::new().unwrap();
+        let fetched = runtime
+            .block_on(api.model("a/b".to_string()).download("m.gguf"))
+            .map(|path| std::fs::read(path).unwrap());
+        let published = Cache::new(dir.path().to_path_buf())
+            .model("a/b".to_string())
+            .get("m.gguf")
+            .is_some();
+        (fetched, published)
+    }
+
+    #[test]
+    fn only_a_whole_and_matching_file_is_published() {
+        let (whole, published) = fetch(Served::Whole);
+        assert_eq!(whole.unwrap(), BODY);
+        assert!(published);
+        for served in [Served::Short, Served::WrongRange, Served::WrongBytes] {
+            let (failed, published) = fetch(served);
+            assert!(failed.is_err());
+            assert!(!published);
+        }
+    }
+
+    #[test]
+    fn the_token_stays_off_requests_to_other_hosts() {
+        let authorized = |gate: fn(&str) -> bool| {
+            let (endpoint, seen) = hub(Served::Whole);
+            let dir = tempfile::TempDir::new().unwrap();
+            let api = ApiBuilder::from_cache(Cache::new(dir.path().to_path_buf()))
+                .with_endpoint(endpoint.clone())
+                .with_token(Some("invented-token".to_string()))
+                .with_token_gate(gate)
+                .with_progress(false)
+                .build()
+                .unwrap();
+            tokio::runtime::Runtime::new()
+                .unwrap()
+                .block_on(api.metadata(&format!("{endpoint}/a/b/resolve/main/m.gguf")))
+                .unwrap();
+            let sent = seen.lock().unwrap().join("");
+            sent.contains("authorization:")
+        };
+        assert!(!authorized(crate::hf_auth::is_hf_url));
+        assert!(authorized(|_| true));
+    }
+
+    #[test]
+    fn the_catalog_digest_is_pinned_with_no_mirror() {
+        let (model, quant) = crate::catalog::CATALOG
+            .iter()
+            .find_map(|d| Some((d, d.default_file()?)))
+            .unwrap();
+        let crate::managers::model::ModelSource::HuggingFace { repo_id, revision } = &model.source
+        else {
+            panic!("not HF sourced");
+        };
+        let transfer = super::FileTransfer {
+            label: "test",
+            repo_id: crate::catalog::download_repository(repo_id),
+            revision,
+            filename: &quant.filename,
+            mirrors: Vec::new(),
+            progress: super::ProgressTarget::own("test"),
+        };
+        let (sha256, _) = crate::catalog::file_record(repo_id, &quant.filename).unwrap();
+        assert_eq!(super::pinned_sha256(&transfer).as_deref(), Some(sha256));
     }
 }

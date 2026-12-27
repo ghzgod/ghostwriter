@@ -6,7 +6,7 @@ use crate::language_detection::{LanguageDecision, LanguageSource};
 use anyhow::Result;
 use icu_normalizer::ComposingNormalizerBorrowed;
 use rusqlite::functions::FunctionFlags;
-use rusqlite::{params, Connection, OptionalExtension, Row};
+use rusqlite::{params, Connection, OptionalExtension, Row, TransactionBehavior};
 
 /// Columns read into an entry, in the order `from_row` expects them.
 const FIELDS: [&str; 14] = [
@@ -144,20 +144,37 @@ pub fn overwrite_transcription(conn: &Connection, id: i64, r: Retranscription) -
     )?)
 }
 
-pub fn overwrite_after_undo(
-    conn: &Connection,
+/// Takes one rewrite back in an entry. `false` when its place could not be
+/// told and the words stay as they are. An entry that no longer lists the
+/// rewrite, after a retry or an earlier undo, is refused.
+pub fn undo_change(
+    conn: &mut Connection,
     id: i64,
-    text: &str,
-    cleaned: Option<&str>,
-    changes: &[crate::audio_toolkit::WordChange],
-) -> Result<()> {
-    conn.execute(
+    from: &str,
+    to: &str,
+    at: Option<u32>,
+) -> Result<bool> {
+    // Nothing else may write between the read and the write.
+    let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+    let before = find(&tx, id)?.ok_or_else(|| super::not_found(id))?;
+    let listed = |c: &crate::audio_toolkit::WordChange| c.from == from && c.to == to && c.at == at;
+    if !before.word_changes.iter().any(listed) {
+        return Err(anyhow::anyhow!("the entry no longer has this replacement"));
+    }
+    let done = words::revert(
+        &before.transcription_text,
+        before.post_processed_text.as_deref(),
+        &before.word_changes,
+        (from, to, at),
+    );
+    tx.execute(
         "UPDATE transcription_history
              SET transcription_text = ?1, post_processed_text = ?2, word_changes = ?3
              WHERE id = ?4",
-        params![text, cleaned, words::encode(changes), id],
+        params![done.text, done.cleaned, words::encode(&done.changes), id],
     )?;
-    Ok(())
+    tx.commit()?;
+    Ok(done.restored)
 }
 
 pub fn find(conn: &Connection, id: i64) -> Result<Option<HistoryEntry>> {
@@ -262,18 +279,24 @@ pub fn latest_any(conn: &Connection) -> Result<Option<HistoryEntry>> {
     newest_where(conn, "")
 }
 
-/// Flips `saved` and returns the new value. Errors when the row is missing.
-pub fn flip_saved(conn: &Connection, id: i64) -> Result<bool> {
-    let current: bool = conn.query_row(
-        "SELECT saved FROM transcription_history WHERE id = ?1",
+/// Sets `saved`. Errors when the row is missing, and when a file's transcript
+/// would get a star with no audio left for it to keep: the audio can be erased
+/// while the star is being clicked.
+pub fn set_saved(conn: &Connection, id: i64, saved: bool) -> Result<()> {
+    let (current, nothing_to_keep): (bool, bool) = conn.query_row(
+        "SELECT saved, source_name IS NOT NULL AND file_name = ''
+         FROM transcription_history WHERE id = ?1",
         [id],
-        |row| row.get(0),
+        |row| Ok((row.get(0)?, row.get(1)?)),
     )?;
+    if saved && !current && nothing_to_keep {
+        anyhow::bail!("The audio of entry {id} was erased");
+    }
     conn.execute(
         "UPDATE transcription_history SET saved = ?1 WHERE id = ?2",
-        params![!current, id],
+        params![saved, id],
     )?;
-    Ok(!current)
+    Ok(())
 }
 
 pub fn file_of(conn: &Connection, id: i64) -> Result<Option<String>> {

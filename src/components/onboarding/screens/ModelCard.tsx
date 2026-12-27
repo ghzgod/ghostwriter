@@ -190,7 +190,7 @@ export const ModelCard: FC<CardProps> = ({
         <RadioMark id={id} on={on} />
         <b
           {...vtName(id, "r")}
-          className={`text-[12px] font-semibold ${on ? "text-accent" : "text-text2"}`}
+          className={`text-[12px] font-semibold ${on ? "text-accent-text" : "text-text2"}`}
         >
           {t(`modelTable.roles.${ROLE_WORD[role]}`)}
         </b>

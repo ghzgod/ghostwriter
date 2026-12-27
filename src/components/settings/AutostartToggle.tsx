@@ -5,8 +5,8 @@ import type { SettingRowProps } from "../ui/SettingContainer";
 import { useSettings } from "../../hooks/useSettings";
 
 /**
- * Open at login. Opening at login also opens without a window, so the one
- * switch sets `start_hidden` to the same value.
+ * Open at login. Opening at login also opens without a window, so the backend
+ * sets `start_hidden` to the same value.
  */
 export const AutostartToggle: React.FC<SettingRowProps> = React.memo(
   ({ grouped = false }) => {
@@ -17,10 +17,7 @@ export const AutostartToggle: React.FC<SettingRowProps> = React.memo(
       <ToggleSwitch
         settingKeys={["autostart_enabled", "start_hidden"]}
         checked={getSetting("autostart_enabled") ?? false}
-        onChange={async (enabled) => {
-          if (await updateSetting("autostart_enabled", enabled))
-            await updateSetting("start_hidden", enabled);
-        }}
+        onChange={(enabled) => updateSetting("autostart_enabled", enabled)}
         isUpdating={isUpdating("autostart_enabled")}
         label={t("settings.advanced.autostart.label")}
         description={t("settings.advanced.autostart.description")}

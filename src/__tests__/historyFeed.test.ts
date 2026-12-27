@@ -1,7 +1,7 @@
 import { describe, expect, spyOn, test } from "bun:test";
 import type { HistoryEntry } from "@/bindings";
 import { matchesQuery } from "@/components/settings/history/searchMatches";
-import { applyUpdate, readPage } from "@/hooks/useHistoryFeed";
+import { applyEvent, applyUpdate, readPage } from "@/hooks/useHistoryFeed";
 
 const entry = (id: number, text: string) =>
   ({ id, transcription_text: text }) as HistoryEntry;
@@ -32,6 +32,19 @@ describe("applyUpdate", () => {
       "apple pie",
       "APPLE cake",
     ]);
+  });
+});
+
+describe("applyEvent", () => {
+  test("a star set during a refresh is applied to the older rows", () => {
+    const older = [{ ...entry(1, "apple"), saved: false }];
+    const next = applyEvent(
+      older,
+      { action: "toggled", id: 1, saved: true },
+      accepts,
+      false,
+    );
+    expect(next[0].saved).toBe(true);
   });
 });
 

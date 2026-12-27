@@ -267,16 +267,21 @@ mod tests {
     #[cfg(target_os = "macos")]
     #[test]
     fn coreaudio_reads_the_same_switch_as_applescript() {
-        let Some(direct) = coreaudio::get() else {
-            return;
-        };
-        let out = std::process::Command::new("osascript")
-            .args(["-e", "output muted of (get volume settings)"])
-            .output()
-            .unwrap();
-        assert_eq!(
-            direct,
-            String::from_utf8_lossy(&out.stdout).trim() == "true"
-        );
+        // A dictation on this Mac can flip the switch between the two reads, so
+        // only a pair with the same answer on both sides of it counts.
+        for _ in 0..5 {
+            let Some(before) = coreaudio::get() else {
+                return;
+            };
+            let out = std::process::Command::new("osascript")
+                .args(["-e", "output muted of (get volume settings)"])
+                .output()
+                .unwrap();
+            let script = String::from_utf8_lossy(&out.stdout).trim() == "true";
+            if coreaudio::get() == Some(before) {
+                assert_eq!(before, script);
+                return;
+            }
+        }
     }
 }

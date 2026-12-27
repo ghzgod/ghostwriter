@@ -1,9 +1,12 @@
+use std::sync::Arc;
+
 use serde::Serialize;
 use specta::Type;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
 use crate::helpers::power;
 use crate::helpers::saver::{self, Tier};
+use crate::managers::audio::AudioRecordingManager;
 use crate::settings::{self, PowerSaving};
 
 /// The power source as the settings page shows it.
@@ -40,9 +43,9 @@ impl From<Tier> for SaverLevel {
 #[tauri::command]
 #[specta::specta]
 pub fn change_power_saving_setting(app: AppHandle, mode: PowerSaving) -> Result<(), String> {
-    let mut settings = settings::get_settings(&app);
-    settings.power_saving = mode;
-    settings::write_settings(&app, settings);
+    settings::update_settings(&app, |settings| settings.power_saving = mode);
+    app.state::<Arc<AudioRecordingManager>>()
+        .power_saving_changed();
     Ok(())
 }
 

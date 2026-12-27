@@ -30,17 +30,28 @@ pub(super) fn vanishes_with_file(model: &ModelInfo) -> bool {
 
 pub(super) struct Registry {
     models: Mutex<HashMap<String, ModelInfo>>,
+    /// Added by link and waiting for a first download: kept without a file.
+    held: Mutex<HashSet<String>>,
 }
 
 impl Registry {
     pub(super) fn holding(models: HashMap<String, ModelInfo>) -> Self {
         Registry {
             models: Mutex::new(models),
+            held: Mutex::default(),
         }
     }
 
     fn lock(&self) -> std::sync::MutexGuard<'_, HashMap<String, ModelInfo>> {
         self.models.lock().unwrap()
+    }
+
+    pub(super) fn hold(&self, id: &str) {
+        self.held.lock().unwrap().insert(id.to_owned());
+    }
+
+    pub(super) fn release(&self, id: &str) {
+        self.held.lock().unwrap().remove(id);
     }
 
     pub(super) fn get(&self, id: &str) -> Option<ModelInfo> {
@@ -95,6 +106,11 @@ impl Registry {
         self.lock().entry(info.id.clone()).or_insert(info);
     }
 
+    /// Add `info`, in place of an entry with its id.
+    pub(super) fn put(&self, info: ModelInfo) {
+        self.lock().insert(info.id.clone(), info);
+    }
+
     pub(super) fn is_available(&self, id: &str) -> bool {
         self.lock().get(id).is_some_and(|m| m.is_downloaded)
     }
@@ -118,13 +134,17 @@ impl Registry {
     /// events); entries that exist only as files and whose file is gone are
     /// dropped unless a download of theirs is in flight.
     pub(super) fn refresh(&self, layout: &Layout, in_flight: &HashSet<String>) {
+        // Read under the registry lock: an entry registered while this waited
+        // for it is already held by then.
         let mut models = self.lock();
+        let held = self.held.lock().unwrap().clone();
         let mut gone = Vec::new();
         for model in models.values_mut() {
             model.is_downloaded = layout.holds_complete(model);
             model.is_downloading = false;
             model.partial_size = layout.partial_bytes(&model.filename);
-            let abandoned = !model.is_downloaded && !in_flight.contains(&model.id);
+            let abandoned =
+                !model.is_downloaded && !in_flight.contains(&model.id) && !held.contains(&model.id);
             if abandoned && vanishes_with_file(model) {
                 gone.push(model.id.clone());
             }
@@ -176,5 +196,35 @@ impl Registry {
             m.is_downloaded = status.is_downloaded;
             m.partial_size = status.partial_size;
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn an_entry_added_while_a_rescan_waits_is_kept() {
+        let registry = Registry::holding(HashMap::new());
+        let dir = tempfile::TempDir::new().unwrap();
+        let layout = Layout::over(dir.path().to_path_buf(), Vec::new());
+        let (desc, quant) = crate::catalog::CATALOG
+            .iter()
+            .find_map(|d| Some((d, d.default_file()?)))
+            .unwrap();
+        let mut entry = desc.to_model_info_for_file(quant, &Default::default());
+        entry.id = "someone/added/model.gguf".into();
+        entry.filename = "model.gguf".into();
+        entry.is_custom = true;
+        let id = entry.id.clone();
+
+        std::thread::scope(|scope| {
+            let mut models = registry.lock();
+            scope.spawn(|| registry.refresh(&layout, &Default::default()));
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            registry.hold(&id);
+            models.insert(id.clone(), entry);
+        });
+        assert!(registry.get(&id).is_some());
     }
 }

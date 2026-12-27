@@ -21,15 +21,29 @@ applyTheme(getStoredTheme());
 syncThemeFromSettings();
 
 // Initialize i18n
-import "./i18n";
+import i18n, { getSupportedLanguage } from "./i18n";
 
 // Initialize model store (loads models and sets up event listeners)
 import { useModelStore } from "./stores/modelStore";
+import { useSettingsStore } from "./stores/settingsStore";
 import { useNoticeStore } from "./stores/noticeStore";
 import { useTranscriptionJobsStore } from "./stores/transcriptionJobsStore";
 useModelStore.getState().initialize();
 useTranscriptionJobsStore.getState().initialize();
 useNoticeStore.getState().initialize();
+
+// The window follows the saved theme and language however they change: picked
+// on their rows, put back by a reset, or restored after a failed save.
+useSettingsStore.subscribe(({ settings }, { settings: before }) => {
+  if (!settings || !before) return;
+  if (settings.theme !== before.theme) applyTheme(settings.theme ?? "system");
+  if (settings.app_language !== before.app_language) {
+    // An unsupported system locale reads in English, as at startup.
+    void i18n.changeLanguage(
+      getSupportedLanguage(settings.app_language) ?? "en",
+    );
+  }
+});
 
 loadAppVersion().catch((error) =>
   console.error("Failed to get app version:", error),

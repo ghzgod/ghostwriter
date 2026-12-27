@@ -411,7 +411,7 @@
       "powerSaving": {
         "heading": "Energie",
         "title": "Energie besparen",
-        "description": "Doet minder achtergrondwerk zodat dicteren minder stroom verbruikt, zonder het plakken te vertragen. Op batterij wordt het livevoorbeeld minder vaak bijgewerkt en blijft de microfoon tussen dictaten niet open. Bij 20% lading of lager, of met {{saver}} aan, stopt het livevoorbeeld, wordt Nalezen niet vooraf opgewarmd en slaan dictaten van minder dan 15 woorden Nalezen over. Bespaart altijd stroom, ook als het apparaat is aangesloten.",
+        "description": "Doet minder achtergrondwerk zodat dicteren minder stroom verbruikt. Op batterij wordt het livevoorbeeld minder vaak bijgewerkt en blijft de microfoon tussen dictaten niet open. Bij 20% lading of lager, of met {{saver}} aan, wordt het livevoorbeeld nog minder vaak bijgewerkt, wordt het nalezen niet vooraf opgewarmd en slaan dictaten van minder dan 15 woorden het nalezen over. Bespaart altijd stroom, ook als het apparaat is aangesloten.",
         "options": {
           "auto": "Automatisch",
           "always": "Altijd",
@@ -615,7 +615,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Hoe de Ghost Bar er tijdens het dicteren uitziet: Geen verbergt hem, Minimaal toont een compacte balk, Live toont de transcriptie in realtime (alleen modellen met streaming, gemarkeerd met het label Streaming in de modelkiezer). Op Linux wordt Geen aanbevolen.",
+          "description": "Hoe de Ghost Bar er tijdens het dicteren uitziet: Geen verbergt hem, Minimaal toont een compacte balk, Live toont de transcriptie in realtime (vereist een model met streaming, of een willekeurig model met Lange opnames splitsen ingeschakeld). Op Linux wordt Geen aanbevolen.",
           "options": {
             "none": "Geen",
             "minimal": "Minimaal",
@@ -723,7 +723,7 @@
       },
       "fillerWordRemoval": {
         "title": "Opvulwoorden verwijderen",
-        "description": "Haalt eh, uh en herhaalde woorden weg, ook als Nalezen uit staat"
+        "description": "Haalt eh, uh en herhaalde woorden weg, ook als het nalezen uit staat"
       },
       "restartRemoval": {
         "title": "Herstarts verwijderen",
@@ -829,7 +829,7 @@
       "test": {
         "title": "Controle",
         "label": "Nalezen testen",
-        "description": "Voert Nalezen met deze instellingen uit op de tekst hieronder",
+        "description": "Voert het nalezen met deze instellingen uit op de tekst hieronder",
         "run": "Testen",
         "running": "Bezig met testen",
         "passed": "Geslaagd",
@@ -840,16 +840,16 @@
         "reset": "Herstel",
         "sample": "eh dus de vergadering is is op vrijdag nee wacht maandag om drie uur",
         "reason": {
-          "noModel": "Er is geen Nalezen-model gedownload",
+          "noModel": "Er is geen naleesmodel gedownload",
           "downloading": "Het model wordt nog gedownload, {{percent}}% klaar",
-          "engineFailed": "De Nalezen-engine is niet gestart",
+          "engineFailed": "De naleesengine is niet gestart",
           "noText": "Het model gaf geen tekst terug",
-          "timedOut": "Nalezen had te weinig tijd",
+          "timedOut": "Het nalezen had te weinig tijd",
           "requestFailed": "De server gaf een fout terug"
         }
       },
       "models": {
-        "title": "Nalezen-modellen",
+        "title": "Naleesmodellen",
         "note": "Nauwkeurigheid vergelijkt de uitvoer van elk model met een zorgvuldige handmatige bewerking, en snelheid is hoe snel het een gemiddeld dictaat bewerkt. De scores lopen tot 10. Groen is 8 of hoger, oranje 4 tot 7,9, rood onder 4.",
         "downloadFailed": "Download gestopt. De verbinding controleren en opnieuw proberen.",
         "partial": "{{size}}, {{percent}}% gedownload",
@@ -860,14 +860,14 @@
         "title": "Dienst",
         "provider": "Dienst",
         "providerDescription": "De onlinedienst die elk dictaat nakijkt",
-        "sent": "Elk dictaat wordt voor Nalezen naar {{name}} gestuurd.",
-        "sentCustom": "Elk dictaat wordt voor Nalezen naar het bovenstaande adres gestuurd.",
+        "sent": "Elk dictaat wordt voor nalezen naar {{name}} gestuurd.",
+        "sentCustom": "Elk dictaat wordt voor nalezen naar het bovenstaande adres gestuurd.",
         "keyPlaceholder": "API-sleutel"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Optioneel",
-        "sent": "Elk dictaat wordt voor Nalezen naar deze server gestuurd.",
+        "sent": "Elk dictaat wordt voor nalezen naar deze server gestuurd.",
         "fallback": "Als hij niet meer antwoordt, neemt een gedownload ingebouwd model het over tot hij terug is. Ghostwriter controleert hem elke minuut."
       },
       "address": "Adres",
@@ -916,8 +916,8 @@
         "type_nothing": "Niets typen"
       },
       "download": {
-        "title": "Een Nalezen-model downloaden?",
-        "body": "Nalezen draait op deze computer en heeft een model nodig. {{name}} is {{size}}."
+        "title": "Een naleesmodel downloaden?",
+        "body": "Het nalezen draait op deze computer en heeft een model nodig. {{name}} is {{size}}."
       }
     },
     "history": {
@@ -933,6 +933,7 @@
       "unsave": "Met een ster, dus het blijft bewaard tot verwijdering. Klikken om de ster te verwijderen.",
       "delete": "Item verwijderen",
       "deleteError": "Item verwijderen mislukt. Probeer het opnieuw.",
+      "starError": "De ster is niet gewijzigd.",
       "retranscribe": "Opnieuw transcriberen",
       "cancelTranscription": "Transcriptie annuleren",
       "transcribing": "Transcriberen…",
@@ -940,15 +941,20 @@
       "transcriptionFailedNoAudio": "Transcriptie mislukt en er is geen opname bewaard.",
       "noAudioDetected": "Geen audio gedetecteerd",
       "nothingHeard": "Er was niets herkenbaars te horen",
+      "textDeleted": "Alle tekst is verwijderd voordat deze werd getypt",
       "mediaFiles": "Audio en video",
       "fileUnsupported": "Kon geen audio lezen uit {{name}}.",
       "fileNotAdded": "{{name}} kon niet worden toegevoegd.",
+      "fileTooLong": "{{name}} is langer dan 8 uur.",
       "transcribeFailed": "Transcriptie mislukt. Probeer het opnieuw.",
+      "updateRestarting": "De app start opnieuw voor een update",
       "waiting": "Wacht op transcriptie",
       "transcribingPercent": "Transcriberen, {{percent}}%",
       "readingFile": "Bestand lezen…",
       "showMore": "Meer tonen",
       "showLess": "Minder tonen",
+      "showOriginal": "Origineel tonen",
+      "showFinal": "Definitieve tekst tonen",
       "dropTitle": "Loslaten om te transcriberen",
       "dropDescription": "Verschijnt daarna in “Bestand naar tekst”.",
       "play": "Afspelen",
@@ -963,16 +969,16 @@
         "selectionChanged": "De te verwijderen items zijn gewijzigd. Controleer de geschiedenis voordat je bevestigt.",
         "entriesTitle_one": "{{count}} dictaat verwijderen?",
         "entriesTitle_other": "{{count}} dictaten verwijderen?",
-        "entriesBody": "De tekst en audio worden definitief gewist. Dictaten met een ster en getranscribeerde bestanden blijven bewaard.",
+        "entriesBody": "De tekst en audio worden definitief gewist. Dictaten met een ster en transcripties van bestanden blijven bewaard.",
         "entriesConfirm_one": "{{count}} dictaat verwijderen",
         "entriesConfirm_other": "{{count}} dictaten verwijderen",
         "recordingsTitle_one": "{{count}} opname verwijderen?",
         "recordingsTitle_other": "{{count}} opnames verwijderen?",
-        "recordingsBody": "De audio wordt definitief gewist. Transcripties blijven in Geschiedenis en opnames met een ster blijven bewaard.",
+        "recordingsBody": "De audio wordt definitief gewist. Transcripties en opnames met een ster blijven bewaard.",
         "recordingsConfirm_one": "{{count}} opname verwijderen",
         "recordingsConfirm_other": "{{count}} opnames verwijderen",
-        "recordingsToo_one": "Ook de audio van nog {{count}} dictaat wordt gewist. De tekst blijft bewaard.",
-        "recordingsToo_other": "Ook de audio van nog {{count}} dictaten wordt gewist. De tekst ervan blijft bewaard.",
+        "recordingsToo_one": "Ook nog {{count}} opname wordt gewist. De tekst blijft bewaard.",
+        "recordingsToo_other": "Ook nog {{count}} opnames worden gewist. De tekst ervan blijft bewaard.",
         "failed": "Instelling niet gewijzigd"
       },
       "deleteConfirm": {
@@ -998,6 +1004,8 @@
       "footnote": "Transcripties blijven bewaard tot verwijdering.",
       "copyKept": "Er wordt een versleutelde kopie van de audio bewaard, zodat een bestand opnieuw kan worden getranscribeerd.",
       "copyNotKept": "Opnamen bewaren staat uit, dus er wordt geen kopie van de audio bewaard. Kies het origineel om een bestand opnieuw te transcriberen.",
+      "star": "Met een ster blijft de audio bewaard als Opnamen bewaren uit staat",
+      "noAudioCopy": "Geen kopie van de audio om te bewaren",
       "deleteTitle": "Deze transcriptie verwijderen?",
       "deleteBody": "De transcriptie van “{{name}}” en een eventuele audiokopie in Ghostwriter worden definitief gewist. Het oorspronkelijke bestand blijft ongemoeid.",
       "loadFailed": "Bestanden konden niet worden geladen.",
@@ -1237,8 +1245,10 @@
         "checking": "Controleren…",
         "noUpdates": "Geen updates",
         "auto": "Updates worden automatisch gecontroleerd",
+        "off": "Controleren op updates staat uit",
         "manual": "Automatisch controleren staat uit",
         "install": "Bijwerken en opnieuw starten",
+        "restart": "Opnieuw starten",
         "lastChecked": "Laatst gecontroleerd {{when}}"
       }
     },
@@ -1341,7 +1351,7 @@
       "replaceByContext": "Op basis van context",
       "replaceAlwaysHint": "Elke keer dat het gehoord wordt",
       "replaceWhenUnsureHint": "Alleen als het spraakmodel twijfelde aan de woorden",
-      "replaceByContextHint": "Als de zin een contextwoord bevat. Zonder contextwoorden beslist proeflezen of twijfel",
+      "replaceByContextHint": "Als de zin een contextwoord bevat. Zonder contextwoorden beslist het nalezen of twijfel",
       "replaceLabel": "Wanneer vervangen",
       "fixed_one": ", één keer gecorrigeerd",
       "fixed_other": ", {{count}} keer gecorrigeerd",
@@ -1375,6 +1385,7 @@
       "clashHint": "Ghostwriter heeft een woord geleerd voor een zin die een ander item al opvangt. Kies welke je wilt houden.",
       "clashChoice": "{{current}} of {{word}}?",
       "keepWord": "{{word}} houden",
+      "keepWords": "Houden",
       "useWord": "{{word}} gebruiken",
       "recent": "Recente correcties",
       "thisWeek": "Deze week",
@@ -1390,6 +1401,8 @@
       "undo": "Ongedaan maken",
       "undoTitle": "De oorspronkelijke woorden herstellen en deze vervanging stoppen",
       "recentNote": "Ongedaan maken herstelt de oorspronkelijke woorden en voorkomt dat die vervanging opnieuw gebeurt.",
+      "undoError": "De vervanging is gestopt. De woorden blijven in Geschiedenis zoals ze zijn.",
+      "undoFailed": "De vervanging kon niet ongedaan worden gemaakt.",
       "numbers": {
         "title": "Getallen",
         "enabled": "Getallen als cijfers schrijven",
@@ -1491,6 +1504,8 @@
         "sayHint": "Zeg “comma”, “period”, “question mark” of “new line”, of zet “quote” en “unquote” rond woorden, en het teken wordt getypt. Na een woord als “a” of “the” blijft het een woord, dus “add a comma” blijft ongemoeid.",
         "quote": "Citeer wat mensen zeggen",
         "quoteHint": "Zet aanhalingstekens rond herhaalde spraak, zoals: and say, “Hey, can I have some money?”",
+        "saySymbols": "Symbolen uitspreken",
+        "saySymbolsHint": "Zeg ‘slash’, ‘dash’, ‘underscore’, ‘at sign’ of ‘hashtag’ en het symbool wordt getypt: ‘function slash API’ wordt ‘function/API’. Waar de naam een gewoon woord is, zoals in ‘slash the budget’, blijft het een woord.",
         "remove": "Verwijderen",
         "lineBreak": "Regeleinde",
         "spacingBefore": "Plakt aan het woord ervoor",
@@ -1505,6 +1520,7 @@
         "spacingLabel": "Spatiëring",
         "edit": "Bewerken…",
         "editTitle": "Gesproken leestekens bewerken",
+        "editSymbolTitle": "Gesproken symbool bewerken",
         "save": "Bewaren",
         "restore": "{{said}} herstellen",
         "note": "De ingebouwde tekens zijn Engels. Je eigen tekens werken in elke taal."
@@ -1553,6 +1569,7 @@
       "setPriority": "Prioriteit instellen",
       "conflictReplaced": "Conflicteert met “{{other}}”, dat dit al vervangt",
       "conflictIsWord": "Conflicteert met “{{other}}”, dat al een woord in het Woordenboek is",
+      "conflictExists": "“{{other}}” heeft al een item",
       "conflictSame": "Conflicteert met “{{other}}”, hetzelfde woord op spaties of koppeltekens na",
       "conflictLoop": "“{{a}}” wordt gehoord als “{{x}}” en “{{b}}” als “{{y}}”",
       "mergeInto": "Samenvoegen met “{{name}}”",
@@ -1605,8 +1622,10 @@
     "downloading": "Downloaden… {{progress}}%",
     "installing": "Installeren…",
     "updateFailed": "Update mislukt",
+    "restartFailed": "Opnieuw starten mislukt",
     "preparing": "Voorbereiden…",
     "checkForUpdates": "Controleren op updates",
+    "waitingToInstall": "Wordt geïnstalleerd als de transcriptie klaar is",
     "portableUpdateTitle": "Handmatige update vereist",
     "portableUpdateMessage": "Portable-installaties kunnen niet automatisch worden bijgewerkt. Het installatieprogramma voor dit systeem hieronder downloaden, uitvoeren en in dezelfde map installeren. De map Data/ (instellingen, modellen, opnamen) blijft behouden.",
     "portableUpdateButton": "Installatiebestand downloaden",
@@ -1642,7 +1661,7 @@
   },
   "errors": {
     "loadDirectory": "Fout bij laden van map: {{error}}",
-    "settingNotSaved": "Instelling niet opgeslagen.",
+    "settingNotSaved": "Instelling niet opgeslagen",
     "micPermissionDeniedTitle": "Microfoontoegang geweigerd",
     "micPermissionDenied": {
       "generic": "Toegang tot de microfoon is geweigerd door het besturingssysteem. Microfoontoestemming verlenen in de systeeminstellingen.",
@@ -1654,6 +1673,8 @@
     "noInputDevice": "Er is geen audio-invoerapparaat gedetecteerd. Sluit een microfoon of headset aan en probeer het opnieuw.",
     "microphoneSilentTitle": "Microfoon is stil",
     "microphoneSilent": "De microfoon stuurde alleen stilte. Controleren of hij niet is gedempt, of een andere microfoon kiezen in Instellingen.",
+    "recordingCutShortTitle": "Opname afgebroken",
+    "recordingCutShort": "Een deel van het geluid is niet opgenomen, dus er kunnen woorden in de tekst ontbreken. Er is niet op de verzendtoets gedrukt.",
     "recordingFailedTitle": "Opname starten mislukt",
     "modelLoadFailed": "Ghostwriter kon dit model niet laden. Probeer het opnieuw of kies een ander model.",
     "modelLoadFailedTitle": "Model laden mislukt",
@@ -1665,27 +1686,46 @@
     "pasteBlockedElevatedTitle": "Kan niet plakken in admin-apps",
     "pasteBlockedElevated": "De actieve toepassing draait als beheerder, dus Ghostwriter kan er niet in plakken. Het dictaat kan uit Geschiedenis worden gekopieerd.",
     "pasteBlockedElevatedNotSaved": "De actieve toepassing draait als beheerder en accepteert daarom geen geplakte tekst.",
+    "earlierPasteUnconfirmedTitle": "Eerder plakken niet bevestigd",
+    "earlierPasteUnconfirmed": "Een app heeft de voorlaatste plakactie niet bevestigd, dus is daarvoor niet op de verzendtoets gedrukt. Controle van die tekst is nodig voordat die opnieuw wordt geplakt.",
+    "settingsNotLoadedTitle": "Instellingen niet geladen",
+    "settingsNotLoaded": "De instellingen konden niet volledig worden gelezen, dus gelden voor de ontbrekende de standaardwaarden. Geschiedenis houdt wat er staat en bewaart niets nieuws tot daar een limiet is gekozen.",
+    "recordingLimitLost": "De limiet voor opnamen kon niet worden gelezen. Bestaande opnamen blijven, en nieuwe worden pas bewaard als er in Geschiedenis een limiet is gekozen.",
+    "settingsNotKept": "Het instellingenbestand kon niet worden geopend, dus gelden de standaardwaarden. Wijzigingen gelden alleen tot de app wordt gesloten, en Geschiedenis bewaart niets nieuws.",
+    "settingsNotSavedTitle": "Instellingen niet bewaard",
+    "settingsNotSaved": "De laatste wijzigingen van de instellingen konden niet naar de schijf worden geschreven. Ze gaan verloren als Ghostwriter wordt gesloten voordat bewaren lukt.",
+    "historyNotSavedTitle": "Niet in Geschiedenis opgeslagen",
+    "historyNotSaved": "Het nieuwste dictaat of de opname ervan kon niet in Geschiedenis worden opgeslagen. Controleer de vrije ruimte op de schijf.",
     "pasteUnconfirmedTitle": "Plakken niet bevestigd",
-    "pasteUnconfirmed": "Controleer het tekstveld voordat je opnieuw plakt. De verzendtoets is niet ingedrukt.",
+    "pasteUnconfirmed": "Controleer het tekstveld voordat je opnieuw plakt. Een app heeft een plakactie niet bevestigd, dus is de verzendtoets daarvoor niet ingedrukt.",
     "textNotSentTitle": "Tekst niet verzonden",
     "textNotSent": "De tekst is ingevoerd, maar er is niet op de verzendtoets gedrukt.",
+    "earlierTextNotSentTitle": "Eerdere tekst niet verzonden",
+    "earlierTextNotSent": "Voor de voorlaatste plakactie is niet op de verzendtoets gedrukt.",
     "clipboardCopyFailedTitle": "Kopiëren mislukt",
     "clipboardCopyFailed": "De tekst kon niet naar het klembord worden gekopieerd. Al ingevoerde tekst hoeft niet opnieuw te worden geplakt.",
+    "clipboardNotRestoredTitle": "Klembord niet hersteld",
+    "clipboardNotRestored": "Wat vóór het dictaat gekopieerd was, kon niet worden teruggezet.",
     "lastDictationUnavailableTitle": "Laatste dictaat ontbreekt",
     "lastDictationUnavailable": "Er is niets geplakt of gekopieerd. Het nieuwste dictaat heeft geen opgeslagen tekst, of Dictaten bewaren staat uit.",
     "lastDictationPendingTitle": "Dictaat wordt nog opgeslagen",
     "lastDictationPending": "Er is niets geplakt of gekopieerd. Het opslaan van het nieuwste dictaat is nog niet voltooid.",
     "textDiscardedTitle": "Tekst niet bewaard",
+    "recordingNotRemovedTitle": "Opname niet verwijderd",
+    "recordingNotEncryptedTitle": "Opname niet versleuteld",
+    "recordingNotEncrypted": "Een geïmporteerde opname uit een eerdere versie kon niet worden versleuteld en is nog een gewoon bestand. Ghostwriter probeert het bij de volgende start opnieuw.",
     "textDiscarded": "De tekst is niet ingevoerd, gekopieerd of in Geschiedenis opgeslagen.",
-    "postProcessFailedTitle": "Geplakt zonder Nalezen",
-    "postProcessFailed": "Nalezen was niet op tijd klaar of mislukte, dus het transcript is geplakt zoals het klonk.",
-    "filePostProcessFailedTitle": "Getranscribeerd zonder Nalezen",
-    "filePostProcessFailed": "Nalezen was niet op tijd klaar of mislukte, dus het transcript is opgeslagen zoals het klonk.",
+    "postProcessFailedTitle": "Dictaat niet nagelezen",
+    "postProcessFailed": "Het nalezen was niet op tijd klaar of mislukte, dus het dictaat is gelaten zoals het klonk.",
+    "filePostProcessFailedTitle": "Getranscribeerd zonder nalezen",
+    "filePostProcessFailed": "Het nalezen was niet op tijd klaar of mislukte, dus het transcript is opgeslagen zoals het klonk.",
     "cleanupFailedNothingTypedTitle": "Nalezen mislukt, niets getypt",
-    "cleanupEngineFailedTitle": "Nalezen-engine mislukt",
+    "cleanupEngineFailedTitle": "Naleesengine mislukt",
     "cleanupSkippedDownloadingTitle": "Nalezen overgeslagen, laadt",
     "micTooQuietTitle": "Microfoon te zacht",
     "micClippingTitle": "Microfoon vervormt",
+    "microphoneNotSwitchedTitle": "Microfoon niet gewisseld",
+    "microphoneNotSwitched": "De gekozen microfoon kon niet worden geopend, dus de vorige is weer in gebruik.",
     "fileTranscriptionFailedTitle": "Transcriptie van bestand mislukt",
     "fileAudioNotKept": "Er is geen audiokopie van dit bestand bewaard. Kies het oorspronkelijke bestand opnieuw.",
     "transcriptionFailedTitle": "Transcriptie mislukt",
@@ -1779,7 +1819,7 @@
   "hfLink": {
     "title": {
       "speech": "Spraakmodel toevoegen vanaf Hugging Face",
-      "cleanup": "Nalezen-model toevoegen vanaf Hugging Face"
+      "cleanup": "Naleesmodel toevoegen vanaf Hugging Face"
     },
     "description": "Plak de link naar een model op Hugging Face. Ghostwriter controleert hem voordat er iets wordt gedownload.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1833,6 +1873,7 @@
       "unsupported": "Ghostwriter kan dit bestand niet uitvoeren.",
       "too_big_for_memory": "Dit model is te groot voor het geheugen van deze computer.",
       "not_enough_disk": "Er is niet genoeg vrije schijfruimte.",
+      "other_version_added": "Er is al een andere versie van dit bestand toegevoegd. Verwijder die eerst en voeg dan deze toe.",
       "save_failed": "Het model kon niet worden opgeslagen. Probeer het opnieuw."
     },
     "noScores": "Niet beoordeeld: toegevoegd via een link"

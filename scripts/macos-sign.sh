@@ -30,5 +30,5 @@ trap 'rm -rf "$work"' EXIT
 "$rcodesign" sign --p12-file "$p12" --p12-password-file "$work/password" \
   --code-signature-flags runtime --entitlements-xml-path "$entitlements" \
   --timestamp-url none "$app" >/dev/null
-codesign --verify --strict "$app"
+bash "$here/macos-check-signature.sh" "$app"
 codesign -d -r- "$app" 2>&1 | grep '^designated'

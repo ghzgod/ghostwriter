@@ -256,3 +256,12 @@ fn sound_the_vad_drops_is_heard_as_sound_not_speech() {
     assert!(h.sink.heard.sound());
     assert!(!h.sink.heard.speech());
 }
+
+#[test]
+fn a_voiced_tail_counts_as_speech() {
+    let h = harness_with_tail(VadPolicy::Offline, vec![0.5; FRAME]);
+    let heard = Arc::clone(&h.sink.heard);
+    assert!(!heard.speech());
+    h.sink.finish();
+    assert!(heard.speech());
+}

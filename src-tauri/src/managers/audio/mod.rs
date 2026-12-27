@@ -20,10 +20,11 @@ use crate::audio_toolkit::{
 use crate::helpers::clamshell;
 use crate::managers::transcription::StreamRouter;
 use crate::media_control;
-use crate::settings::{get_settings, write_settings, AppSettings, VadBackend};
+use crate::notices::{self, Notice, NoticeCode, NoticeSource};
+use crate::settings::{get_settings, update_settings, AppSettings, VadBackend};
 use crate::utils;
 use anyhow::{anyhow, Result};
-use device::{DeviceCache, Preference, Resolution};
+use device::{DeviceCache, Preference, Resolution, StreamUse};
 use ghostwriter_recorder::{ErrorKind, StartError};
 use ledger::{MediaLedger, MuteLedger};
 use log::{debug, error, info, trace, warn};
@@ -54,6 +55,51 @@ impl RecordingReadiness {
     }
 }
 
+/// What a finished recording yields.
+pub struct Recorded {
+    pub samples: Vec<f32>,
+    /// The microphone or the audio processing failed partway, so this holds
+    /// only what was heard before that.
+    pub cut_short: bool,
+    /// Sound arrived but never speech.
+    pub only_noise: bool,
+}
+
+/// A microphone choice saved but not yet in use.
+#[derive(Clone, Debug, PartialEq, Eq)]
+struct DeviceChange {
+    /// The saved value to put back if the new one can't be opened.
+    previous: Option<String>,
+    chosen: Option<String>,
+}
+
+impl DeviceChange {
+    /// Folds a later choice into one still waiting: the value to go back to is
+    /// the one that was last in use.
+    fn then(waiting: Option<Self>, next: Self) -> Self {
+        match waiting {
+            Some(waiting) => Self {
+                previous: waiting.previous,
+                chosen: next.chosen,
+            },
+            None => next,
+        }
+    }
+
+    /// Puts the old value back, unless another one has been picked since.
+    fn undo(&self, saved: &mut Option<String>) {
+        if *saved == self.chosen {
+            saved.clone_from(&self.previous);
+        }
+    }
+
+    /// Whether `missing`, a microphone that isn't connected, is the one picked:
+    /// then there is one to go back to.
+    fn picked(&self, missing: &str) -> bool {
+        self.previous != self.chosen && self.chosen.as_deref() == Some(missing)
+    }
+}
+
 /// The microphone the recorder has open.
 #[derive(Clone, Debug)]
 pub struct CurrentInput {
@@ -79,6 +125,16 @@ struct Core {
     on_levels: LevelCallback,
     on_audio: AudioFrameCallback,
     stream_open: Mutex<bool>,
+    /// A microphone picked during a recording, applied once it has ended.
+    device_change: Mutex<Option<DeviceChange>>,
+    /// A microphone picked while the stream was closed. The next open tries it,
+    /// and goes back to the one before when it can't be opened.
+    untried: Mutex<Option<DeviceChange>>,
+    /// The last open asked for the microphone reserved for a closed lid, so it
+    /// says nothing about the regular choice.
+    lid_used: AtomicBool,
+    /// The microphone the open stream was asked for.
+    stream_use: Mutex<StreamUse>,
     capturing: Mutex<bool>,
     mute: Mutex<MuteLedger>,
     media: Mutex<MediaLedger>,
@@ -115,9 +171,6 @@ impl AudioRecordingManager {
         let on_levels: LevelCallback =
             Arc::new(move |levels| utils::emit_levels(&levels_app, &levels));
         let on_audio: AudioFrameCallback = Arc::new(move |frame| stream_router.feed(frame));
-        let warm_start = matches!(mode, MicrophoneMode::AlwaysOn)
-            && !crate::helpers::saver::now(settings.power_saving).saving();
-
         let manager = Self {
             core: Arc::new(Core {
                 app: app.clone(),
@@ -130,6 +183,10 @@ impl AudioRecordingManager {
                 on_levels,
                 on_audio,
                 stream_open: Mutex::new(false),
+                device_change: Mutex::new(None),
+                untried: Mutex::new(None),
+                lid_used: AtomicBool::new(false),
+                stream_use: Mutex::default(),
                 capturing: Mutex::new(false),
                 mute: Mutex::new(MuteLedger::default()),
                 media: Mutex::new(MediaLedger::default()),
@@ -143,10 +200,17 @@ impl AudioRecordingManager {
                 heard: Mutex::new(None),
             }),
         };
-        if warm_start {
-            manager.start_microphone_stream()?;
-        }
         Ok(manager)
+    }
+
+    /// Opens the always-on stream at startup. A failure leaves the manager idle
+    /// and the next recording tries again, so the app still starts.
+    pub fn warm_start(&self) -> Result<()> {
+        let always_on = matches!(*self.core.mode.lock().unwrap(), MicrophoneMode::AlwaysOn);
+        if always_on && !self.saves_power() {
+            self.start_microphone_stream()?;
+        }
+        Ok(())
     }
 
     fn settings(&self) -> AppSettings {
@@ -184,6 +248,9 @@ impl AudioRecordingManager {
             settings.selected_microphone.as_deref(),
             probe,
         );
+        let lid_used = matches!(preference, Preference::LidClosed(_));
+        self.core.lid_used.store(lid_used, Ordering::Release);
+        let mut stream_use = StreamUse::new(&preference);
         let began = Instant::now();
         let resolution = device::resolve(preference, &self.core.devices, || {
             ghostwriter_recorder::list_input_devices()
@@ -194,18 +261,57 @@ impl AudioRecordingManager {
             began.elapsed(),
             resolution.device.is_some()
         );
+        stream_use.resolved(&resolution);
+        *self.core.stream_use.lock().unwrap() = stream_use;
         resolution
+    }
+
+    /// Whether the lid, or the microphone picked for a closed one, asks for
+    /// another device than the open stream was opened for, or the one it was
+    /// opened for couldn't be found then and is there now.
+    fn wants_another_device(&self) -> bool {
+        let settings = self.settings();
+        let now = Preference::from_settings(
+            settings.clamshell_microphone.as_deref(),
+            settings.selected_microphone.as_deref(),
+            || clamshell::is_clamshell().unwrap_or(false),
+        );
+        self.core.stream_use.lock().unwrap().outdated(&now, |name| {
+            ghostwriter_recorder::list_input_devices()
+                .is_ok_and(|all| all.iter().any(|device| device.name == name))
+        })
+    }
+
+    /// [`Self::resolve_device`], refusing the system default for a microphone
+    /// that was just picked and can't be found: the one before it is better.
+    fn resolve_wanted(&self, settings: &AppSettings) -> Result<Resolution> {
+        let resolution = self.resolve_device(settings);
+        let untried = self.core.untried.lock().unwrap();
+        let picked = |name: &str| untried.as_ref().is_some_and(|change| change.picked(name));
+        match (&resolution.missing_choice, &resolution.unlisted_choice) {
+            (Some(missing), _) if picked(missing) => {
+                Err(anyhow!("The microphone '{missing}' is not connected"))
+            }
+            (_, Some(unlisted)) if picked(unlisted) => Err(anyhow!(
+                "The microphones could not be listed to find '{unlisted}'"
+            )),
+            _ => Ok(resolution),
+        }
     }
 
     /// After a successful fallback to the default, make settings and UI say
     /// so. Re-reads first so a microphone the user picked meanwhile survives.
     fn forget_missing_choice(&self, missing: &str) {
-        let mut settings = self.settings();
-        if settings.selected_microphone.as_deref() != Some(missing) {
+        let forgotten = update_settings(&self.core.app, |settings| {
+            let still_chosen = settings.selected_microphone.as_deref() == Some(missing);
+            if still_chosen {
+                settings.selected_microphone = None;
+            }
+            still_chosen
+        });
+        if !forgotten {
             return;
         }
-        settings.selected_microphone = None;
-        write_settings(&self.core.app, settings);
         let _ = self.core.app.emit(
             "settings-changed",
             serde_json::json!({ "setting": "selected_microphone", "value": "Default" }),
@@ -329,7 +435,7 @@ impl AudioRecordingManager {
             Err(first) if resolution.from_cache => {
                 warn!("Recorder open failed ({first}); re-resolving device and retrying once");
                 self.invalidate_device_cache();
-                resolution = self.resolve_device(settings);
+                resolution = self.resolve_wanted(settings)?;
                 let microphone = mic::open_on_channel(&spec_for(&resolution))?;
                 Ok((microphone, resolution))
             }
@@ -349,11 +455,17 @@ impl AudioRecordingManager {
                 .unwrap()
                 .as_ref()
                 .is_none_or(OpenMicrophone::needs_reopen);
-            if !failed {
+            // A recording on a failed stream keeps what it has; reopening now
+            // would throw it away.
+            if *self.core.capturing.lock().unwrap() || !(failed || self.wants_another_device()) {
                 trace!("Microphone stream already active");
                 return Ok(());
             }
-            warn!("Microphone stream failed; reopening");
+            if failed {
+                warn!("Microphone stream failed; reopening");
+            } else {
+                info!("Another microphone is asked for; reopening the stream");
+            }
             // Inline teardown: stop_microphone_stream would re-take `stream_open`.
             self.release_mute_quietly();
             let dead = self.core.mic.lock().unwrap().take();
@@ -370,11 +482,15 @@ impl AudioRecordingManager {
         self.release_mute_quietly();
 
         let settings = self.settings();
-        let resolution = self.resolve_device(&settings);
+        let resolution = self.resolve_wanted(&settings)?;
         let frames = self.chunk_size()?;
         let (microphone, resolution) = self.open_with_one_retry(&settings, resolution, frames)?;
         *self.core.mic.lock().unwrap() = Some(microphone);
         *open = true;
+        if !self.core.lid_used.load(Ordering::Acquire) {
+            // The saved choice works, so it is the one to go back to from now on.
+            *self.core.untried.lock().unwrap() = None;
+        }
 
         if let Some(missing) = &resolution.missing_choice {
             // Only now: a failed fallback must not erase the preference.
@@ -411,7 +527,7 @@ impl AudioRecordingManager {
 
     /// Stops the recording on `microphone`, takes back its detector and
     /// returns the audio.
-    fn collect(&self, microphone: &OpenMicrophone) -> Vec<f32> {
+    fn collect(&self, microphone: &OpenMicrophone) -> (Vec<f32>, bool) {
         let done = mic::finish(microphone);
         {
             let mut slot = self.core.vad.lock().unwrap();
@@ -423,7 +539,7 @@ impl AudioRecordingManager {
         self.core
             .last_silent
             .store(done.input_silent, Ordering::Release);
-        done.samples
+        (done.samples, done.cut_short)
     }
 
     /// After a recording: on-demand mode closes the stream (lazily if so
@@ -461,18 +577,52 @@ impl AudioRecordingManager {
         });
     }
 
+    fn saves_power(&self) -> bool {
+        crate::helpers::saver::now(self.settings().power_saving).saving()
+    }
+
+    /// Power Saving was changed: closes the stream that always-on mode keeps
+    /// open while idle, or opens it again. Opening a device takes a while, so
+    /// it happens off the caller's thread.
+    pub fn power_saving_changed(&self) {
+        let me = self.clone();
+        thread::spawn(move || {
+            // Held across it, so a recording can't start into it. One going on
+            // settles it when it ends.
+            let state = me.core.state.lock().unwrap();
+            let always_on = matches!(*me.core.mode.lock().unwrap(), MicrophoneMode::AlwaysOn);
+            if !always_on || !state.is_idle() {
+                return;
+            }
+            if !me.saves_power() {
+                me.cancel_pending_close();
+                if let Err(e) = me.open_or_go_back() {
+                    warn!("Failed to open the microphone after power saving ended: {e}");
+                }
+            } else if *me.core.stream_open.lock().unwrap() {
+                me.release_microphone_when_idle();
+            }
+        });
+    }
+
     pub fn update_mode(&self, new_mode: MicrophoneMode) -> Result<()> {
         let current = self.core.mode.lock().unwrap().clone();
         match (current, &new_mode) {
             (MicrophoneMode::AlwaysOn, MicrophoneMode::OnDemand) => {
-                if self.core.state.lock().unwrap().is_idle() {
+                // Held across the close, so a recording can't start into it.
+                let state = self.core.state.lock().unwrap();
+                if state.is_idle() {
                     self.cancel_pending_close();
                     self.stop_microphone_stream();
                 }
             }
             (MicrophoneMode::OnDemand, MicrophoneMode::AlwaysOn) => {
-                self.cancel_pending_close();
-                self.start_microphone_stream()?;
+                let _state = self.core.state.lock().unwrap();
+                // As at launch, power saving opens it only to record.
+                if !self.saves_power() {
+                    self.cancel_pending_close();
+                    self.open_or_go_back()?;
+                }
             }
             _ => {}
         }
@@ -556,6 +706,7 @@ impl AudioRecordingManager {
             return Err(anyhow!("Already recording"));
         }
         self.cancel_pending_close();
+        self.apply_device_change();
 
         // A recorder can die just before this start, ahead of its failure
         // handler; the start then reports it. Reopen and try once more.
@@ -563,7 +714,7 @@ impl AudioRecordingManager {
         loop {
             // On-demand opens here; always-on only checks the stream is still
             // alive and rebuilds it if the device went away.
-            if let Err(e) = self.start_microphone_stream() {
+            if let Err(e) = self.open_or_go_back() {
                 error!("Failed to open microphone stream: {e}");
                 return Err(e);
             }
@@ -598,26 +749,152 @@ impl AudioRecordingManager {
                         "Failed to restore microphone stream after VAD backend change failed: {rollback_error}"
                     );
                 }
+                self.release_microphone_when_idle();
                 return Err(anyhow!(
                     "Failed to reopen microphone with {:?} VAD: {change_error}",
                     backend
                 ));
             }
+            self.release_microphone_when_idle();
         }
         info!("VAD backend changed to {:?}", backend);
         drop(state);
         Ok(())
     }
 
-    pub fn update_selected_device(&self) -> Result<()> {
-        self.invalidate_device_cache();
-        let was_open = *self.core.stream_open.lock().unwrap();
-        if was_open {
-            self.cancel_pending_close();
-            self.stop_microphone_stream();
-            self.start_microphone_stream()?;
+    /// Switches to the microphone just saved. During a recording the switch
+    /// waits for its end. When the new one can't be opened, `previous` is saved
+    /// again and reopened, and a notice says so. Returns whether the new one is
+    /// in use or still to be tried.
+    pub fn change_microphone(&self, previous: Option<String>) -> bool {
+        let change = DeviceChange {
+            previous,
+            chosen: self.settings().selected_microphone,
+        };
+        let state = self.core.state.lock().unwrap();
+        let mut waiting = self.core.device_change.lock().unwrap();
+        let change = DeviceChange::then(waiting.take(), change);
+        if !state.is_idle() {
+            *waiting = Some(change);
+            return true;
         }
+        drop(waiting);
+        let switched = self.reopen_on(&change);
+        if let Err(e) = &switched {
+            self.report_failed_switch(e);
+        }
+        // Reopening cancelled the close that was waiting.
+        self.release_microphone_when_idle();
+        switched.is_ok()
+    }
+
+    /// The caller holds `state`, idle.
+    fn reopen_on(&self, change: &DeviceChange) -> Result<()> {
+        // Another one was picked: what the last switch said is over.
+        notices::clear_matching(
+            &self.core.app,
+            NoticeSource::Microphone,
+            Some(NoticeCode::MicrophoneNotSwitched),
+        );
+        self.invalidate_device_cache();
+        {
+            let mut untried = self.core.untried.lock().unwrap();
+            *untried = Some(DeviceChange::then(untried.take(), change.clone()));
+        }
+        if !*self.core.stream_open.lock().unwrap() {
+            return Ok(());
+        }
+        self.cancel_pending_close();
+        self.stop_microphone_stream();
+        let Err(error) = self.start_microphone_stream() else {
+            return Ok(());
+        };
+        if self.core.lid_used.load(Ordering::Acquire) {
+            // The choice itself wasn't tried; the next recording reports this.
+            warn!("Failed to reopen the microphone for a closed lid: {error}");
+            return Ok(());
+        }
+        let untried = self.core.untried.lock().unwrap().take();
+        self.go_back(untried.as_ref().unwrap_or(change));
+        if let Err(again) = self.start_microphone_stream() {
+            error!("Failed to reopen the previous microphone: {again}");
+        }
+        Err(error)
+    }
+
+    /// Saves the microphone `change` replaced again, and shows it.
+    fn go_back(&self, change: &DeviceChange) {
+        update_settings(&self.core.app, |settings| {
+            change.undo(&mut settings.selected_microphone)
+        });
+        self.invalidate_device_cache();
+        let _ = self.core.app.emit(
+            "settings-changed",
+            serde_json::json!({ "setting": "selected_microphone" }),
+        );
+    }
+
+    /// Opens the stream. When a microphone picked since it was last open can't
+    /// be opened, the one before it is saved again and used, with a notice. The
+    /// caller holds `state`.
+    fn open_or_go_back(&self) -> Result<()> {
+        let Err(error) = self.start_microphone_stream() else {
+            return Ok(());
+        };
+        if self.core.lid_used.load(Ordering::Acquire) {
+            return Err(error);
+        }
+        let untried = self.core.untried.lock().unwrap().take();
+        let Some(change) = untried.filter(|change| change.previous != change.chosen) else {
+            return Err(error);
+        };
+        self.go_back(&change);
+        self.start_microphone_stream()?;
+        self.report_failed_switch(&error);
         Ok(())
+    }
+
+    /// Tells which microphone is in use when the one before it opened, else why
+    /// none is.
+    fn report_failed_switch(&self, error: &anyhow::Error) {
+        error!("Failed to switch microphones: {error}");
+        let notice = match self.current_input_device() {
+            Some(in_use) => {
+                Notice::new(NoticeCode::MicrophoneNotSwitched, NoticeSource::Microphone)
+                    .with_detail(in_use.name)
+            }
+            None => Notice::new(recording_notice_code(error), NoticeSource::Dictation),
+        };
+        notices::raise_without_overlay(&self.core.app, notice);
+    }
+
+    /// Applies a choice that waited for a recording to end. The caller holds
+    /// `state`, idle.
+    fn apply_device_change(&self) {
+        let Some(change) = self.core.device_change.lock().unwrap().take() else {
+            return;
+        };
+        let Err(e) = self.reopen_on(&change) else {
+            return;
+        };
+        self.report_failed_switch(&e);
+    }
+
+    /// [`Self::apply_device_change`] off the caller's thread, so opening a
+    /// device never delays the transcription.
+    fn apply_device_change_soon(&self) {
+        if self.core.device_change.lock().unwrap().is_none() {
+            return;
+        }
+        let me = self.clone();
+        thread::spawn(move || {
+            let state = me.core.state.lock().unwrap();
+            if !state.is_idle() {
+                return;
+            }
+            me.apply_device_change();
+            me.release_microphone_when_idle();
+        });
     }
 
     /// Runs `change` on a stopped stream and reopens it after, undoing the
@@ -642,6 +919,7 @@ impl AudioRecordingManager {
                 undo();
                 return Err(error);
             }
+            self.release_microphone_when_idle();
         }
         drop(state);
         Ok(())
@@ -702,7 +980,7 @@ impl AudioRecordingManager {
         self.core.last_silent.load(Ordering::Acquire)
     }
 
-    pub fn stop_recording(&self, binding_id: &str, cancel_generation: u64) -> Option<Vec<f32>> {
+    pub fn stop_recording(&self, binding_id: &str, cancel_generation: u64) -> Option<Recorded> {
         self.invalidate_recording_readiness();
         let mut state = self.core.state.lock().unwrap();
         if !state.owned_by(binding_id) {
@@ -727,26 +1005,34 @@ impl AudioRecordingManager {
             }
         }
 
-        let samples = match self.core.mic.lock().unwrap().as_ref() {
+        let (samples, cut_short) = match self.core.mic.lock().unwrap().as_ref() {
             Some(microphone) => self.collect(microphone),
             None => {
                 error!("Recorder not available");
                 self.core.last_silent.store(false, Ordering::Release);
-                Vec::new()
+                (Vec::new(), true)
             }
         };
+        // Read now that the buffer and the detector's last frames are in, and
+        // before another recording can replace it.
+        let only_noise = self.heard_now(Heard::sound) && !self.heard_speech();
         *self.core.capturing.lock().unwrap() = false;
         {
             let mut state = self.core.state.lock().unwrap();
             self.set_state(&mut state, RecordingState::Idle);
         }
         self.release_microphone_when_idle();
+        self.apply_device_change_soon();
 
         if self.was_cancelled_since(cancel_generation) {
             debug!("Recording stop cancelled; discarding captured samples");
             return None;
         }
-        Some(session::pad_short_clip(samples))
+        Some(Recorded {
+            samples: session::pad_short_clip(samples),
+            cut_short,
+            only_noise,
+        })
     }
 
     /// Lock-free: polled from the webview thread, which must never wait on
@@ -761,12 +1047,6 @@ impl AudioRecordingManager {
         self.heard_now(Heard::speech)
     }
 
-    /// Whether the current recording's microphone has delivered anything but
-    /// digital silence. True when unknown.
-    pub fn heard_sound(&self) -> bool {
-        self.heard_now(Heard::sound)
-    }
-
     fn heard_now(&self, read: fn(&Heard) -> bool) -> bool {
         self.core
             .heard
@@ -776,8 +1056,10 @@ impl AudioRecordingManager {
             .is_none_or(|heard| read(heard))
     }
 
-    /// Discards a running recording without returning audio.
-    pub fn cancel_recording(&self) {
+    /// Discards a running recording without returning audio. `true` when the
+    /// recording had failed or lost sound by then.
+    pub fn cancel_recording(&self) -> bool {
+        let mut cut_short = false;
         self.invalidate_recording_readiness();
         self.core.cancel_ticket.fetch_add(1, Ordering::AcqRel);
         let mut state = self.core.state.lock().unwrap();
@@ -795,11 +1077,55 @@ impl AudioRecordingManager {
                 self.remove_mute();
                 self.resume_media();
                 if let Some(microphone) = self.core.mic.lock().unwrap().as_ref() {
-                    let _ = self.collect(microphone);
+                    cut_short = self.collect(microphone).1;
                 }
                 *self.core.capturing.lock().unwrap() = false;
                 self.release_microphone_when_idle();
+                self.apply_device_change_soon();
             }
         }
+        cut_short
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::DeviceChange;
+
+    fn change(previous: &str, chosen: &str) -> DeviceChange {
+        DeviceChange {
+            previous: Some(previous.into()),
+            chosen: Some(chosen.into()),
+        }
+    }
+
+    #[test]
+    fn a_second_choice_while_waiting_keeps_the_microphone_in_use_to_go_back_to() {
+        let waiting = DeviceChange::then(None, change("desk", "headset"));
+        let merged = DeviceChange::then(Some(waiting), change("headset", "webcam"));
+        assert_eq!(merged, change("desk", "webcam"));
+    }
+
+    #[test]
+    fn a_failed_switch_puts_the_saved_value_back_unless_it_moved_on() {
+        let mut saved = Some("headset".to_string());
+        change("desk", "headset").undo(&mut saved);
+        assert_eq!(saved.as_deref(), Some("desk"));
+        let mut saved = Some("webcam".to_string());
+        change("desk", "headset").undo(&mut saved);
+        assert_eq!(saved.as_deref(), Some("webcam"));
+    }
+
+    #[test]
+    fn only_a_picked_microphone_that_is_missing_goes_back() {
+        assert!(change("desk", "headset").picked("headset"));
+        assert!(!change("desk", "headset").picked("webcam"));
+        // Picked again: there is nothing else to go back to.
+        assert!(!change("headset", "headset").picked("headset"));
+        let from_default = DeviceChange {
+            previous: None,
+            chosen: Some("headset".into()),
+        };
+        assert!(from_default.picked("headset"));
     }
 }

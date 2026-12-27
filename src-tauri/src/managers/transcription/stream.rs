@@ -1,9 +1,10 @@
 //! The worker thread behind a recording's live decode, and the calls that
 //! start, finish and cancel it.
 
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{mpsc, Arc};
 use std::thread;
+use std::time::Duration;
 
 use anyhow::Result;
 use log::{info, warn};
@@ -17,6 +18,27 @@ use super::TranscriptionManager;
 use crate::engine_supervisor::{EngineError, LoadedInfo};
 use crate::settings::get_settings;
 
+/// Waits for the worker before this one to end, then takes its place. `false`
+/// when the dictation was cancelled first.
+fn claim_slot(slot: &AtomicU64, id: u64, cancelled: &AtomicBool) -> bool {
+    while slot
+        .compare_exchange(0, id, Ordering::AcqRel, Ordering::Acquire)
+        .is_err()
+    {
+        if cancelled.load(Ordering::Acquire) {
+            return false;
+        }
+        thread::sleep(Duration::from_millis(5));
+    }
+    true
+}
+
+/// Whether another model than the one the live decode `began` with is loaded.
+/// None at all keeps what is decoded: there may be nothing better.
+pub(super) fn is_other_model(loaded: Option<&str>, began: &str) -> bool {
+    loaded.is_some_and(|loaded| loaded != began)
+}
+
 impl TranscriptionManager {
     /// Begin a recording's live decode on the held engine's session. Audio
     /// frames pushed via [`StreamRouter::feed`](super::StreamRouter::feed)
@@ -29,26 +51,24 @@ impl TranscriptionManager {
     /// worker idles until finalize/cancel and reports `None` so the caller
     /// falls back to batch transcription. Frames sent before the decode begins
     /// queue on the channel and are not lost.
-    pub fn start_stream(&self) {
-        if self.router.is_open() || self.worker_slot.load(Ordering::Acquire) != 0 {
-            warn!("start_stream called while a stream worker is already active");
+    ///
+    /// A cancelled worker can still be in the middle of a decode. The new one
+    /// takes audio from the start all the same and waits for it to end.
+    pub fn start_stream(&self, dictation: u64) {
+        if self.router.is_open() {
+            warn!("start_stream called while a stream is already open");
             return;
         }
         let id = self.worker_ids.fetch_add(1, Ordering::Relaxed);
-        let claimed = self
-            .worker_slot
-            .compare_exchange(0, id, Ordering::AcqRel, Ordering::Acquire);
-        if claimed.is_err() {
-            warn!("start_stream lost a race with another stream worker");
-            return;
-        }
         let (commands, cancelled) = self.router.open();
         self.live_running.store(false, Ordering::Release);
 
         let tm = self.clone();
         thread::spawn(move || {
             crate::helpers::priority::raise_current_thread();
-            tm.stream_worker(commands, cancelled, id)
+            if claim_slot(&tm.worker_slot, id, &cancelled) {
+                tm.stream_worker(commands, cancelled, id, dictation)
+            }
         });
     }
 
@@ -57,6 +77,7 @@ impl TranscriptionManager {
         commands: mpsc::Receiver<StreamCmd>,
         cancelled: Arc<AtomicBool>,
         id: u64,
+        dictation: u64,
     ) {
         let _exit = StreamWorkerGuard {
             worker_id: id,
@@ -65,29 +86,47 @@ impl TranscriptionManager {
             router: self.router.clone(),
             cancelled: cancelled.clone(),
         };
+        // The worker before this one has ended, so none of its words follow.
+        self.forget_early_words();
 
         // start_stream races the background load kicked off when recording
-        // starts, so wait for it.
+        // starts, and that load can be for the model selected before.
         self.wait_for_load();
+        let selected = match cancelled.load(Ordering::Acquire) {
+            true => false,
+            false => match self.require_selected_model() {
+                Ok(_) => true,
+                Err(e) => {
+                    warn!("No live words: {e}");
+                    false
+                }
+            },
+        };
 
         let model_id = self.get_current_model().unwrap_or_default();
         let session = self
             .engine
             .loaded()
-            .and_then(|info| self.open_live(&info, &model_id));
+            .filter(|_| selected)
+            .and_then(|info| self.open_live(&info, &model_id, dictation));
         let Some(session) = session else {
             // No live decode: the finished recording goes through batch.
-            self.router.clear();
+            self.router.clear(&cancelled);
             drain_until_finalize(commands);
             return;
         };
         self.mark_used();
-        self.serve(session, commands, &cancelled);
+        self.serve(session, &model_id, commands, &cancelled);
     }
 
     /// Starts the live decode the loaded model supports. The loaded model, not
     /// the registry entry, decides what the run path may use.
-    fn open_live<'a>(&'a self, info: &LoadedInfo, model_id: &str) -> Option<LiveSession<'a>> {
+    fn open_live<'a>(
+        &'a self,
+        info: &LoadedInfo,
+        model_id: &str,
+        dictation: u64,
+    ) -> Option<LiveSession<'a>> {
         let caps = &info.capabilities;
         info!(
             "Live preview for '{}': arch={} variant={} streaming={} translate={} languages={:?}",
@@ -100,7 +139,7 @@ impl TranscriptionManager {
         );
         let chunking = get_settings(&self.app_handle).long_form_chunking;
         let mode = live_decode(ModelTraits::of(info), chunking);
-        LiveSession::begin(self, mode, info, model_id)
+        LiveSession::begin(self, mode, info, model_id, dictation)
     }
 
     /// Applies queued commands to `session` until the stream ends. Dropping
@@ -108,11 +147,15 @@ impl TranscriptionManager {
     fn serve(
         &self,
         mut session: LiveSession<'_>,
+        model_id: &str,
         commands: mpsc::Receiver<StreamCmd>,
         cancelled: &AtomicBool,
     ) {
         let is_cancelled = || cancelled.load(Ordering::Acquire);
         let mut backlog: Vec<StreamCmd> = Vec::new();
+        // Another model can be chosen while the recording runs. Pieces decoded
+        // by two models never make one text.
+        let mut replaced = false;
         loop {
             let mut pending = std::mem::take(&mut backlog);
             if pending.is_empty() {
@@ -141,6 +184,7 @@ impl TranscriptionManager {
                 }
                 self.mark_used();
                 session.feed(pcm);
+                replaced |= is_other_model(self.get_current_model().as_deref(), model_id);
             }
             match drained.end {
                 Some(StreamCmd::Finalize { reply, samples }) => {
@@ -148,7 +192,16 @@ impl TranscriptionManager {
                         true => Err(EngineError::Cancelled),
                         false => session.finish(samples),
                     };
-                    let _ = reply.send(result);
+                    replaced |= is_other_model(self.get_current_model().as_deref(), model_id);
+                    let result = match result {
+                        Ok(_) if replaced => {
+                            info!("The model changed during the recording; decoding it whole");
+                            Ok(None)
+                        }
+                        done => done,
+                    };
+                    let live = |outcome| (outcome, model_id.to_owned());
+                    let _ = reply.send(result.map(|done| done.map(live)));
                     return;
                 }
                 Some(StreamCmd::Cancel) => return,
@@ -157,7 +210,7 @@ impl TranscriptionManager {
             // More arrived while decoding: apply it before any preview.
             backlog.extend(commands.try_iter());
             if backlog.is_empty() && !is_cancelled() {
-                session.preview_if_due();
+                session.preview_if_due(self.router.stop_requested());
             }
         }
     }
@@ -170,7 +223,10 @@ impl TranscriptionManager {
     /// `Err`: the transcription was cancelled. No timeout applies, since
     /// waiting behind a model load is only a place in line and the engine
     /// already limits finalize to the audio left to decode.
-    pub(super) fn finalize_live(&self, recorded_samples: usize) -> Result<Option<RunOutcome>> {
+    pub(super) fn finalize_live(
+        &self,
+        recorded_samples: usize,
+    ) -> Result<Option<(RunOutcome, String)>> {
         let Some(route) = self.router.take() else {
             return Ok(None);
         };
@@ -185,6 +241,18 @@ impl TranscriptionManager {
         inbox
             .recv()
             .map_or(Ok(None), |answer| answer.map_err(anyhow::Error::from))
+    }
+
+    /// The recording is being stopped: no new preview starts, so none is in
+    /// the way of the final decode.
+    pub fn stop_previews(&self) {
+        self.router.request_stop();
+    }
+
+    /// Drops what an earlier dictation's preview heard.
+    pub fn forget_early_words(&self) {
+        let mut early = self.early_words.lock().unwrap_or_else(|e| e.into_inner());
+        early.0 = None;
     }
 
     /// Drops the live decode without any text, as on a cancel. A chunk that
@@ -209,5 +277,34 @@ impl TranscriptionManager {
     /// Switches the streaming overlay to its spinner with the label for `kind`.
     pub fn emit_stream_working(&self, kind: StreamWorkKind) {
         emit_working_phase(&self.app_handle, kind);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_another_loaded_model_replaces_the_live_one() {
+        assert!(is_other_model(Some("b"), "a"));
+        assert!(!is_other_model(Some("a"), "a"));
+        assert!(!is_other_model(None, "a"));
+    }
+
+    #[test]
+    fn a_new_worker_waits_for_the_cancelled_one_and_gives_up_if_cancelled_too() {
+        let slot = AtomicU64::new(1);
+        let cancelled = AtomicBool::new(false);
+        thread::scope(|scope| {
+            let claimed = scope.spawn(|| claim_slot(&slot, 2, &cancelled));
+            thread::sleep(Duration::from_millis(30));
+            assert_eq!(slot.load(Ordering::Acquire), 1);
+            slot.store(0, Ordering::Release);
+            assert!(claimed.join().unwrap());
+        });
+        assert_eq!(slot.load(Ordering::Acquire), 2);
+        cancelled.store(true, Ordering::Release);
+        assert!(!claim_slot(&slot, 3, &cancelled));
+        assert_eq!(slot.load(Ordering::Acquire), 2);
     }
 }

@@ -12,6 +12,7 @@ use crate::tray_i18n::TrayStrings;
 use log::warn;
 use serde::{Deserialize, Serialize};
 use specta::Type;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, MutexGuard, PoisonError};
 use tauri::{AppHandle, Manager, State};
 use tauri_specta::Event;
@@ -36,6 +37,13 @@ pub enum NoticeSource {
     Model,
     /// The microphone setup: too quiet, or distorting.
     Microphone,
+    /// Recordings that should be gone and are not.
+    Storage,
+    /// Imported recordings an earlier version stored without encryption.
+    Encryption,
+    /// A dictation or its recording that could not be stored.
+    History,
+    Settings,
 }
 
 /// The frontend maps each code to its text in `src/lib/notices.ts`.
@@ -46,6 +54,7 @@ pub enum NoticeCode {
     PasteBlockedElevated,
     NoMicrophone,
     MicrophoneSilent,
+    RecordingCutShort,
     MicPermissionDenied,
     RecordingFailed,
     ModelLoadFailed,
@@ -59,13 +68,33 @@ pub enum NoticeCode {
     CleanupSkippedDownloading,
     MicTooQuiet,
     MicClipping,
+    /// The chosen microphone can't be opened, so the one before it is used.
+    MicrophoneNotSwitched,
     TextNotSent,
+    /// Like `TextNotSent`, about the paste before the one just made.
+    EarlierTextNotSent,
     PasteUnconfirmed,
+    /// Like `PasteUnconfirmed`, about the paste before the one just made.
+    EarlierPasteUnconfirmed,
     ClipboardCopyFailed,
+    ClipboardNotRestored,
     PasteBlockedElevatedNotSaved,
     LastDictationUnavailable,
     LastDictationPending,
     TextDiscarded,
+    RecordingNotRemoved,
+    /// An imported recording from an earlier version is still a plain file.
+    RecordingNotEncrypted,
+    /// The settings file could not be read, so this run began with defaults.
+    SettingsNotLoaded,
+    /// Only the limit for recordings was lost: text is saved as before.
+    RecordingLimitLost,
+    /// The settings file could not be opened, so nothing can be saved to it.
+    SettingsNotKept,
+    /// The latest changes to the settings could not be written.
+    SettingsNotSaved,
+    /// The dictation went through, but it or its recording is not in History.
+    HistoryNotSaved,
 }
 
 impl NoticeCode {
@@ -90,12 +119,24 @@ impl NoticeCode {
             | Self::FilePostProcessFailed
             | Self::CleanupEngineFailed
             | Self::CleanupSkippedDownloading
+            | Self::RecordingCutShort
             | Self::MicTooQuiet
             | Self::MicClipping
+            | Self::MicrophoneNotSwitched
             | Self::TextNotSent
+            | Self::EarlierTextNotSent
             | Self::PasteUnconfirmed
+            | Self::EarlierPasteUnconfirmed
+            | Self::SettingsNotLoaded
+            | Self::RecordingLimitLost
+            | Self::SettingsNotKept
+            | Self::SettingsNotSaved
+            | Self::HistoryNotSaved
             | Self::ClipboardCopyFailed
-            | Self::TextDiscarded => NoticeLevel::Warning,
+            | Self::ClipboardNotRestored
+            | Self::TextDiscarded
+            | Self::RecordingNotRemoved
+            | Self::RecordingNotEncrypted => NoticeLevel::Warning,
         }
     }
 
@@ -108,13 +149,23 @@ impl NoticeCode {
                 &strings.paste_blocked_elevated_title
             }
             Self::TextNotSent => &strings.text_not_sent_title,
+            Self::MicrophoneNotSwitched => &strings.microphone_not_switched_title,
+            Self::EarlierTextNotSent => &strings.earlier_text_not_sent_title,
             Self::PasteUnconfirmed => &strings.paste_unconfirmed_title,
+            Self::EarlierPasteUnconfirmed => &strings.earlier_paste_unconfirmed_title,
+            Self::SettingsNotLoaded | Self::RecordingLimitLost | Self::SettingsNotKept => {
+                &strings.settings_not_loaded_title
+            }
+            Self::SettingsNotSaved => &strings.settings_not_saved_title,
+            Self::HistoryNotSaved => &strings.history_not_saved_title,
             Self::ClipboardCopyFailed => &strings.clipboard_copy_failed_title,
+            Self::ClipboardNotRestored => &strings.clipboard_not_restored_title,
             Self::LastDictationUnavailable => &strings.last_dictation_unavailable_title,
             Self::LastDictationPending => &strings.last_dictation_pending_title,
             Self::TextDiscarded => &strings.text_discarded_title,
             Self::NoMicrophone => &strings.no_input_device_title,
             Self::MicrophoneSilent => &strings.microphone_silent_title,
+            Self::RecordingCutShort => &strings.recording_cut_short_title,
             Self::MicPermissionDenied => &strings.mic_permission_denied_title,
             Self::RecordingFailed => &strings.recording_failed_title,
             Self::ModelLoadFailed => &strings.model_load_failed_title,
@@ -129,6 +180,8 @@ impl NoticeCode {
             Self::CleanupSkippedDownloading => &strings.cleanup_skipped_downloading_title,
             Self::MicTooQuiet => &strings.mic_too_quiet_title,
             Self::MicClipping => &strings.mic_clipping_title,
+            Self::RecordingNotRemoved => &strings.recording_not_removed_title,
+            Self::RecordingNotEncrypted => &strings.recording_not_encrypted_title,
         }
     }
 }
@@ -142,6 +195,21 @@ pub struct Notice {
     pub detail: Option<String>,
     /// When it happened, in Unix seconds.
     pub at: i64,
+    /// The dictation it is about, when it is about one.
+    #[serde(skip)]
+    pub session: Option<u64>,
+    /// Where it stands among everything that can report: a paste's notice
+    /// counts from when the paste began, any other from when it was raised.
+    #[serde(skip)]
+    pub operation: Option<u64>,
+}
+
+static OPERATIONS: AtomicU64 = AtomicU64::new(0);
+
+/// Marks the start of something that may report or clear a notice much later,
+/// without replacing one that came in between.
+pub fn begin_operation() -> u64 {
+    OPERATIONS.fetch_add(1, Ordering::SeqCst)
 }
 
 impl Notice {
@@ -152,7 +220,19 @@ impl Notice {
             source,
             detail: None,
             at: chrono::Utc::now().timestamp(),
+            session: None,
+            operation: None,
         }
+    }
+
+    pub fn for_operation(mut self, operation: Option<u64>) -> Self {
+        self.operation = operation;
+        self
+    }
+
+    pub fn for_session(mut self, session: impl Into<Option<u64>>) -> Self {
+        self.session = session.into();
+        self
     }
 
     pub fn with_detail(mut self, detail: impl Into<Option<String>>) -> Self {
@@ -179,9 +259,23 @@ impl NoticeStore {
     }
 }
 
-fn insert(active: &mut Vec<Notice>, notice: Notice) {
+fn later<T: PartialOrd>(shown: Option<T>, other: Option<T>) -> bool {
+    matches!((shown, other), (Some(shown), Some(other)) if shown > other)
+}
+
+/// Returns `false`, changing nothing, if the source already shows the notice of
+/// a later dictation or operation.
+fn insert(active: &mut Vec<Notice>, notice: Notice) -> bool {
+    let stale = active.iter().any(|shown| {
+        shown.source == notice.source
+            && (later(shown.session, notice.session) || later(shown.operation, notice.operation))
+    });
+    if stale {
+        return false;
+    }
     remove(active, notice.source, None);
     active.insert(0, notice);
+    true
 }
 
 /// Removes the source's notice, if it has `code` when one is given. Returns
@@ -212,25 +306,39 @@ fn publish(app: &AppHandle, active: &[Notice], raised: Option<Notice>) {
 }
 
 /// Replaces the source's previous notice. A dictation notice also replaces the
-/// overlay.
-pub fn raise(app: &AppHandle, notice: Notice) {
+/// overlay. `false` when a later notice stays instead.
+pub fn raise(app: &AppHandle, mut notice: Notice) -> bool {
     if notice.source == NoticeSource::Dictation {
+        // Only the latest dictation takes the overlay.
+        notice.session = notice.session.or_else(|| Some(overlay::current_session()));
+    }
+    let stored = store(app, &mut notice);
+    if stored && notice.source == NoticeSource::Dictation {
         overlay::show_overlay_notice(app, &notice);
     }
-    raise_without_overlay(app, notice);
+    stored
 }
 
 /// [`raise`] for a failure that isn't the session on the overlay, such as a
 /// late paste from an earlier one.
-pub fn raise_without_overlay(app: &AppHandle, notice: Notice) {
-    crate::bug_report::note_raised(&notice);
+pub fn raise_without_overlay(app: &AppHandle, mut notice: Notice) {
+    store(app, &mut notice);
+}
+
+/// `false` when a later notice stays instead.
+fn store(app: &AppHandle, notice: &mut Notice) -> bool {
+    crate::bug_report::note_raised(notice);
     {
         let store = app.state::<NoticeStore>();
         let mut active = store.lock();
-        insert(&mut active, notice.clone());
-        publish(app, &active, Some(notice));
+        notice.operation.get_or_insert_with(begin_operation);
+        if !insert(&mut active, notice.clone()) {
+            return false;
+        }
+        publish(app, &active, Some(notice.clone()));
     }
     tray::refresh_tray_icon(app);
+    true
 }
 
 /// Call when `source` next succeeds, before raising anything about that run.
@@ -240,10 +348,33 @@ pub fn clear(app: &AppHandle, source: NoticeSource) {
 
 /// Clears the source's notice, but only if it has `code` when one is given.
 pub fn clear_matching(app: &AppHandle, source: NoticeSource, code: Option<NoticeCode>) {
+    clear_where(app, |active| remove(active, source, code));
+}
+
+/// [`clear`] for `operation`: a notice raised since it began stays, its own
+/// too. Returns whether none stayed.
+pub fn clear_before(app: &AppHandle, source: NoticeSource, operation: u64) -> bool {
+    let mut stayed = false;
+    clear_where(app, |active| {
+        let removed = remove_before(active, source, operation);
+        stayed = active.iter().any(|shown| shown.source == source);
+        removed
+    });
+    !stayed
+}
+
+fn remove_before(active: &mut Vec<Notice>, source: NoticeSource, operation: u64) -> bool {
+    let newer = active
+        .iter()
+        .any(|shown| shown.source == source && shown.operation >= Some(operation));
+    !newer && remove(active, source, None)
+}
+
+fn clear_where(app: &AppHandle, clear: impl FnOnce(&mut Vec<Notice>) -> bool) {
     let cleared = {
         let store = app.state::<NoticeStore>();
         let mut active = store.lock();
-        let cleared = remove(&mut active, source, code);
+        let cleared = clear(&mut active);
         if cleared {
             publish(app, &active, None);
         }
@@ -315,6 +446,39 @@ mod tests {
                 file(NoticeCode::FileTranscriptionFailed),
             ]
         );
+    }
+
+    #[test]
+    fn an_older_dictation_never_replaces_a_newer_ones_notice() {
+        let mut active = Vec::new();
+        let newer = dictation(NoticeCode::TranscriptionFailed).for_session(2);
+        assert!(insert(&mut active, newer.clone()));
+        let older = dictation(NoticeCode::PasteUnconfirmed).for_session(1);
+        assert!(!insert(&mut active, older));
+        assert_eq!(active, vec![newer]);
+
+        let same = dictation(NoticeCode::PasteFailed).for_session(2);
+        assert!(insert(&mut active, same.clone()));
+        assert_eq!(active, vec![same]);
+        // One that is about no dictation is what just happened.
+        assert!(insert(&mut active, dictation(NoticeCode::PasteFailed)));
+    }
+
+    #[test]
+    fn a_replay_never_touches_what_happened_after_it_began() {
+        let (replay, later) = (Some(4), Some(5));
+        let newer = dictation(NoticeCode::NoModelSelected).for_operation(later);
+        let mut active = vec![newer.clone()];
+        let late = dictation(NoticeCode::PasteUnconfirmed).for_operation(replay);
+        assert!(!insert(&mut active, late.clone()));
+        assert!(!remove_before(&mut active, NoticeSource::Dictation, 4));
+        assert_eq!(active, vec![newer]);
+
+        let mut active = vec![dictation(NoticeCode::PasteFailed).for_operation(Some(3))];
+        assert!(insert(&mut active, late));
+        // What the paste itself raised while it ran is still true at its end.
+        assert!(!remove_before(&mut active, NoticeSource::Dictation, 4));
+        assert!(remove_before(&mut active, NoticeSource::Dictation, 6));
     }
 
     #[test]

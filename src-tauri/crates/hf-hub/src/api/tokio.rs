@@ -215,6 +215,14 @@ pub enum ApiError {
     #[error("Server ignored Range request (status {0})")]
     RangeNotSupported(StatusCode),
 
+    /// A ranged response is not the part that was asked for.
+    #[error("Wrong part: {0}")]
+    WrongRange(String),
+
+    /// The finished file does not have the expected sha256.
+    #[error("Downloaded file is corrupt (sha256 mismatch)")]
+    DigestMismatch,
+
     /// The server sent a different number of bytes than the file size.
     #[error("Expected {expected} bytes, received {received}")]
     SizeMismatch {
@@ -231,6 +239,8 @@ pub struct ApiBuilder {
     endpoint: String,
     cache: Cache,
     token: Option<String>,
+    token_gate: fn(&str) -> bool,
+    sha256: Option<String>,
     max_files: usize,
     chunk_size: Option<usize>,
     parallel_failures: usize,
@@ -310,6 +320,8 @@ impl ApiBuilder {
             endpoint: "https://huggingface.co".to_string(),
             cache,
             token,
+            token_gate: |_| false,
+            sha256: None,
             max_files: 1,
             // We need to have some chunk size for things to be able to resume.
             chunk_size: Some(10_000_000),
@@ -344,6 +356,18 @@ impl ApiBuilder {
         self
     }
 
+    /// Decides per URL whether a request carries the token. Without it, none does.
+    pub fn with_token_gate(mut self, gate: fn(&str) -> bool) -> Self {
+        self.token_gate = gate;
+        self
+    }
+
+    /// The digest the next downloaded file must have.
+    pub fn with_sha256(mut self, sha256: Option<String>) -> Self {
+        self.sha256 = sha256;
+        self
+    }
+
     /// Sets the number of open files
     pub fn with_max_files(mut self, max_files: usize) -> Self {
         self.max_files = max_files;
@@ -371,18 +395,20 @@ impl ApiBuilder {
             .collect::<Vec<_>>()
             .join("; ");
         headers.insert(USER_AGENT, HeaderValue::from_str(&user_agent)?);
-        if let Some(token) = &self.token {
-            headers.insert(
-                AUTHORIZATION,
-                HeaderValue::from_str(&format!("Bearer {token}"))?,
-            );
-        }
         Ok(headers)
     }
 
     /// Consumes the builder and builds the final [`Api`]
     pub fn build(self) -> Result<Api, ApiError> {
         let headers = self.build_headers()?;
+        let auth = match &self.token {
+            Some(token) => {
+                let mut value = HeaderValue::from_str(&format!("Bearer {token}"))?;
+                value.set_sensitive(true);
+                Some(value)
+            }
+            None => None,
+        };
         let client = Client::builder().default_headers(headers.clone()).build()?;
 
         // Policy: only follow relative redirects
@@ -413,6 +439,9 @@ impl ApiBuilder {
             cache: self.cache,
             client,
             relative_redirect_client,
+            auth,
+            token_gate: self.token_gate,
+            sha256: self.sha256,
             max_files: self.max_files,
             chunk_size: self.chunk_size,
             parallel_failures: self.parallel_failures,
@@ -455,6 +484,9 @@ pub struct Api {
     cache: Cache,
     client: Client,
     relative_redirect_client: Client,
+    auth: Option<HeaderValue>,
+    token_gate: fn(&str) -> bool,
+    sha256: Option<String>,
     max_files: usize,
     chunk_size: Option<usize>,
     parallel_failures: usize,
@@ -536,11 +568,14 @@ impl Api {
         &self.client
     }
 
+    /// The token for `url`, when the gate lets it go there.
+    fn auth_for(&self, url: &str) -> Option<HeaderValue> {
+        self.auth.clone().filter(|_| (self.token_gate)(url))
+    }
+
     /// Get metadata for the file at the given URL.
     pub async fn metadata(&self, url: &str) -> Result<Metadata, ApiError> {
-        let response = self
-            .relative_redirect_client
-            .get(url)
+        let response = authorized(&self.relative_redirect_client, url, self.auth_for(url))
             .header(RANGE, "bytes=0-0")
             .send()
             .await?;
@@ -648,6 +683,35 @@ impl Api {
     }
 }
 
+/// A GET for `url`. The token goes on the request, never on the client, so a
+/// redirect to another host leaves without it.
+fn authorized(client: &Client, url: &str, auth: Option<HeaderValue>) -> RequestBuilder {
+    match auth {
+        Some(value) => client.get(url).header(AUTHORIZATION, value),
+        None => client.get(url),
+    }
+}
+
+/// Whether `reply` covers exactly `start..=stop` of a file of `length` bytes.
+fn is_requested_range(reply: &str, start: usize, stop: usize, length: usize) -> bool {
+    reply
+        .strip_prefix(&format!("bytes {start}-{stop}/"))
+        .is_some_and(|total| total == "*" || total.parse() == Ok(length))
+}
+
+/// An LFS etag is the file's sha256.
+fn is_sha256(text: &str) -> bool {
+    text.len() == 64 && text.bytes().all(|b| b.is_ascii_hexdigit())
+}
+
+fn file_digest(path: &Path) -> Result<String, std::io::Error> {
+    use sha2::{Digest, Sha256};
+    let mut file = std::fs::File::open(path)?;
+    let mut hasher = Sha256::new();
+    std::io::copy(&mut file, &mut hasher)?;
+    Ok(format!("{:x}", hasher.finalize()))
+}
+
 /// Shorthand for accessing things within a particular repo
 /// You can inspect repos with [`ApiRepo::info`]
 /// or download files with [`ApiRepo::download`]
@@ -663,6 +727,20 @@ impl ApiRepo {
     }
 }
 
+/// A file's path as part of a URL, its slashes kept: a "#" or "?" in a name
+/// would otherwise end it.
+fn encode_path(path: &str) -> String {
+    let mut out = String::with_capacity(path.len());
+    for byte in path.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~' | b'/') {
+            out.push(byte as char);
+        } else {
+            out.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    out
+}
+
 impl ApiRepo {
     /// Get the fully qualified URL of the remote filename
     /// ```
@@ -675,6 +753,7 @@ impl ApiRepo {
         let endpoint = &self.api.endpoint;
         let revision = &self.repo.url_revision();
         let repo_id = self.repo.url();
+        let filename = encode_path(filename);
         format!("{endpoint}/{repo_id}/resolve/{revision}/{filename}")
     }
 
@@ -710,6 +789,9 @@ impl ApiRepo {
                     } else {
                         0
                     }
+                } else if len == length as u64 {
+                    // Stopped while it was being checked: all of it is there.
+                    length
                 } else {
                     0
                 }
@@ -740,8 +822,9 @@ impl ApiRepo {
             let url = url.to_string();
             let filename = filename.clone();
             let client = self.api.client.clone();
+            let auth = self.api.auth_for(&url);
 
-            let stop = std::cmp::min(start + chunk_size - 1, length);
+            let stop = std::cmp::min(start + chunk_size - 1, length - 1);
             let permit = semaphore.clone();
             let parallel_failures = self.api.parallel_failures;
             let max_retries = self.api.max_retries;
@@ -749,9 +832,13 @@ impl ApiRepo {
             let progress = progressbar.clone();
             join_set.spawn(async move {
                 let permit = permit.acquire_owned().await?;
-                let mut chunk =
-                    Self::download_chunk(&client, &url, &filename, start, stop, progress.clone())
-                        .await;
+                let mut chunk = Self::download_chunk(
+                    authorized(&client, &url, auth.clone()),
+                    &filename,
+                    (start, stop, length),
+                    progress.clone(),
+                )
+                .await;
                 let mut i = 0;
                 if parallel_failures > 0 {
                     while let Err(dlerr) = chunk {
@@ -768,11 +855,9 @@ impl ApiRepo {
                             .await;
 
                         chunk = Self::download_chunk(
-                            &client,
-                            &url,
+                            authorized(&client, &url, auth.clone()),
                             &filename,
-                            start,
-                            stop,
+                            (start, stop, length),
                             progress.clone(),
                         )
                         .await;
@@ -877,7 +962,10 @@ impl ApiRepo {
         progressbar.init(length, name).await;
         progressbar.update(0).await;
 
-        let response = self.api.client.get(url).send().await?.error_for_status()?;
+        let response = authorized(&self.api.client, url, self.api.auth_for(url))
+            .send()
+            .await?
+            .error_for_status()?;
         let mut file = tokio::fs::OpenOptions::new()
             .write(true)
             .open(&filename)
@@ -919,11 +1007,9 @@ impl ApiRepo {
     }
 
     async fn download_chunk<P>(
-        client: &reqwest::Client,
-        url: &str,
+        request: RequestBuilder,
         filename: &PathBuf,
-        start: usize,
-        stop: usize,
+        (start, stop, length): (usize, usize, usize),
         mut progress: P,
     ) -> Result<(usize, usize), ApiError>
     where
@@ -931,8 +1017,7 @@ impl ApiRepo {
     {
         // Process each socket concurrently.
         let range = format!("bytes={start}-{stop}");
-        let response = client
-            .get(url)
+        let response = request
             .header(RANGE, range)
             .send()
             .await?
@@ -943,6 +1028,16 @@ impl ApiRepo {
         let status = response.status();
         if status != StatusCode::PARTIAL_CONTENT {
             return Err(ApiError::RangeNotSupported(status));
+        }
+        let range = response
+            .headers()
+            .get(CONTENT_RANGE)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default();
+        if !is_requested_range(range, start, stop, length) {
+            return Err(ApiError::WrongRange(format!(
+                "asked for {start}-{stop} of {length}, got '{range}'"
+            )));
         }
         // Never read past the requested range, whatever the server sends.
         let max_len = stop - start + 1;
@@ -955,6 +1050,12 @@ impl ApiRepo {
             }
             buf.extend(&next);
             progress.update(next.len()).await;
+        }
+        if buf.len() != max_len {
+            return Err(ApiError::WrongRange(format!(
+                "asked for {max_len} bytes, got {}",
+                buf.len()
+            )));
         }
         let mut file = tokio::fs::OpenOptions::new()
             .write(true)
@@ -1098,9 +1199,35 @@ impl ApiRepo {
         progress.init(metadata.size, filename).await;
         let mut tmp_path = blob_path.clone();
         tmp_path.set_extension(EXTENSION);
+        let mut heartbeat = progress.clone();
         let tmp_filename = self
             .download_tempfile(&url, metadata.size, tmp_path, filename, progress, &cancel)
             .await?;
+
+        // Checked before the file gets its published name.
+        let expected = self
+            .api
+            .sha256
+            .clone()
+            .or_else(|| Some(metadata.etag.clone()).filter(|etag| is_sha256(etag)));
+        if let Some(expected) = expected {
+            let path = tmp_filename.clone();
+            let mut hashing = tokio::task::spawn_blocking(move || file_digest(&path));
+            let found = loop {
+                tokio::select! {
+                    done = &mut hashing => break done??,
+                    _ = cancel.cancelled() => return Err(ApiError::Cancelled),
+                    // Tells a stall watchdog that hashing is still going.
+                    _ = tokio::time::sleep(std::time::Duration::from_secs(1)) => {
+                        heartbeat.update(0).await;
+                    }
+                }
+            };
+            if !found.eq_ignore_ascii_case(&expected) {
+                tokio::fs::remove_file(&tmp_filename).await?;
+                return Err(ApiError::DigestMismatch);
+            }
+        }
 
         tokio::fs::rename(&tmp_filename, &blob_path).await?;
         drop(lock);
@@ -1147,7 +1274,7 @@ impl ApiRepo {
     /// ```
     pub fn info_request(&self) -> RequestBuilder {
         let url = format!("{}/api/{}", self.api.endpoint, self.repo.api_url());
-        self.api.client.get(url)
+        authorized(&self.api.client, &url, self.api.auth_for(&url))
     }
 }
 
@@ -1885,10 +2012,8 @@ mod tests {
         assert!(matches!(result, Err(ApiError::Cancelled)), "got {result:?}");
 
         // A resumable partial must remain behind.
-        assert!(
-            find_sync_part(&tmp.path).is_some(),
-            "expected a .sync.part tempfile to remain after cancellation"
-        );
+        let part = find_sync_part(&tmp.path)
+            .expect("expected a .sync.part tempfile to remain after cancellation");
 
         // Phase 2: no delay, no cancellation → resume/complete into correct bytes.
         delay_ms.store(0, Ordering::Relaxed);
@@ -1901,6 +2026,16 @@ mod tests {
         assert_eq!(bytes.len(), TOTAL);
         let expected: Vec<u8> = (0..TOTAL).map(|i| i as u8).collect();
         assert_eq!(bytes, expected, "resumed download produced wrong bytes");
+
+        // Phase 3: a file stopped while it was being checked is whole, without
+        // the marker. It is used as it is; other bytes show nothing was fetched.
+        std::fs::write(&part, vec![7u8; TOTAL]).unwrap();
+        let downloaded = api
+            .model("test/repo".to_string())
+            .download_cancellable("model.bin", CancellationToken::new())
+            .await
+            .unwrap();
+        assert!(std::fs::read(&downloaded).unwrap().iter().all(|b| *b == 7));
     }
 
     /// A proxy that strips `Range` makes every chunk request return the whole
@@ -1982,5 +2117,17 @@ mod tests {
         assert_eq!(bytes.len(), TOTAL);
         assert_eq!(bytes, expected, "fallback download produced wrong bytes");
         assert_eq!(*progress.0.lock().unwrap(), (TOTAL, TOTAL));
+    }
+
+    #[test]
+    fn a_file_name_is_encoded_in_its_url() {
+        let api = ApiBuilder::new()
+            .with_endpoint("https://hub.test".to_string())
+            .build()
+            .unwrap();
+        assert_eq!(
+            api.model("test/repo".to_string()).url("a b/v#2 100%.bin"),
+            "https://hub.test/test/repo/resolve/main/a%20b/v%232%20100%25.bin"
+        );
     }
 }

@@ -30,6 +30,9 @@ pub struct RecentWordChange {
     pub kind: ChangeKind,
     pub to: String,
     pub from: String,
+    /// Which of the entry's equal rewrites this is: `WordChange::at`.
+    #[serde(default)]
+    pub at: Option<u32>,
     /// Entry time in unix milliseconds.
     pub timestamp: i64,
     pub entry_id: i64,
@@ -143,7 +146,7 @@ pub enum HistoryUpdatePayload {
     Added { entry: HistoryEntry },
     Updated { entry: HistoryEntry },
     Deleted { id: i64 },
-    Toggled { id: i64 },
+    Toggled { id: i64, saved: bool },
 }
 
 impl Stale {
@@ -161,6 +164,15 @@ impl HistoryEntry {
         let mut entry = Self::from_parts(file_name, Utc::now().timestamp());
         entry.title = Self::title_for(entry.timestamp);
         entry
+    }
+
+    /// A draft for an imported file. Its words are never proofread, so it is not
+    /// marked for it.
+    pub fn imported(file_name: String, source_name: String) -> Self {
+        Self {
+            source_name: Some(source_name),
+            ..Self::draft(file_name)
+        }
     }
 
     fn from_parts(file_name: String, timestamp: i64) -> Self {
@@ -194,6 +206,15 @@ impl HistoryEntry {
         }
     }
 
+    /// Past the age limit and not exempt, whether or not cleanup has run.
+    pub fn expired(&self, policy: crate::settings::HistoryRetention, now: i64) -> bool {
+        !self.saved
+            && self.source_name.is_none()
+            && policy
+                .max_age_secs()
+                .is_some_and(|age| self.timestamp < now - age)
+    }
+
     /// What was actually typed: the cleaned-up text when there is one.
     pub fn final_text(&self) -> &str {
         self.post_processed_text
@@ -214,6 +235,13 @@ mod tests {
     use super::*;
 
     #[test]
+    fn an_import_names_its_file_and_is_never_marked_for_proofreading() {
+        let import = HistoryEntry::imported("ghostwriter-1.wav".into(), "talk.mp3".into());
+        assert_eq!(import.source_name.as_deref(), Some("talk.mp3"));
+        assert!(!import.post_process_requested);
+    }
+
+    #[test]
     fn a_draft_is_unsaved_untouched_and_titled() {
         let d = HistoryEntry::draft("ghostwriter-1.wav".to_string());
         assert_eq!((d.id, d.saved, d.source_name.is_none()), (0, false, true));
@@ -232,6 +260,21 @@ mod tests {
     }
 
     #[test]
+    fn only_an_old_unstarred_dictation_expires_and_only_by_age() {
+        use crate::settings::HistoryRetention::{Day1, Forever, Last5};
+        let mut e = HistoryEntry::draft(String::new());
+        let now = e.timestamp + 2 * 86_400;
+        assert!(e.expired(Day1, now));
+        assert!(!e.expired(Day1, e.timestamp + 60));
+        assert!(!e.expired(Last5, now) && !e.expired(Forever, now));
+        e.saved = true;
+        assert!(!e.expired(Day1, now), "starred");
+        e.saved = false;
+        e.source_name = Some("memo.wav".into());
+        assert!(!e.expired(Day1, now), "imported");
+    }
+
+    #[test]
     fn an_unrepresentable_time_falls_back_to_a_plain_label() {
         assert_eq!(
             HistoryEntry::title_for(i64::MAX),
@@ -243,8 +286,12 @@ mod tests {
     fn update_payloads_keep_their_wire_tags() {
         let json = serde_json::to_value(HistoryUpdatePayload::Deleted { id: 4 }).unwrap();
         assert_eq!(json, serde_json::json!({"action": "deleted", "id": 4}));
-        let json = serde_json::to_value(HistoryUpdatePayload::Toggled { id: 9 }).unwrap();
-        assert_eq!(json, serde_json::json!({"action": "toggled", "id": 9}));
+        let json =
+            serde_json::to_value(HistoryUpdatePayload::Toggled { id: 9, saved: true }).unwrap();
+        assert_eq!(
+            json,
+            serde_json::json!({"action": "toggled", "id": 9, "saved": true})
+        );
     }
 
     #[test]

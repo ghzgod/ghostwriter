@@ -20,10 +20,6 @@ on:
         required: false
         type: string
         default: "ghostwriter"
-      asset-name-pattern:
-        required: false
-        type: string
-        default: ""
       upload-artifacts:
         required: false
         type: boolean
@@ -46,8 +42,8 @@ on:
 
 jobs:
   build:
-    permissions:
-      contents: write
+    # Permissions and secrets come from the caller: only release.yml passes
+    # the signing keys.
     runs-on: ${{ inputs.platform }}
     # Mac result, below, decides for the Macs.
     continue-on-error: ${{ startsWith(inputs.platform, 'macos') }}
@@ -71,6 +67,7 @@ jobs:
         with:
           repository: ${{ inputs.repository }}
           ref: ${{ inputs.ref }}
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Get version from tauri.conf.json
@@ -196,19 +193,6 @@ jobs:
         # A universal Mac build uses both Mac targets, installed with the toolchain.
         if: ${{ inputs.target != '' && !contains(inputs.target, 'universal') && !contains(inputs.target, 'x86_64-unknown-linux-gnu') && !contains(inputs.target, 'aarch64-unknown-linux-gnu') && !contains(inputs.target, 'x86_64-pc-windows-msvc') }}
         run: rustup target add ${{ inputs.target }}
-
-      - name: Patch asset name pattern
-        id: patch-release-name
-        shell: bash
-        if: ${{ inputs.release-id != '' && inputs.asset-name-pattern != '' }}
-        run: |
-          platform="${{ inputs.platform }}"
-          replacement="$(echo ${platform} | sed -E 's/-latest//')"
-          patched_platform=$(echo '${{ inputs.asset-name-pattern }}' | sed -E "s/\[platform\]/${replacement}/")
-          if [[ -n "${{ inputs.asset-prefix }}" ]]; then
-            patched_platform="${{ inputs.asset-prefix }}_${patched_platform}"
-          fi
-          echo "platform=${patched_platform}" >> $GITHUB_OUTPUT
 
       # ggml refuses to build its ARM CPU backend under MSVC (upstream check in
       # ggml/src/ggml-cpu/CMakeLists.txt: "MSVC is not supported for ARM, use
@@ -422,8 +406,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "$CERTIFICATE" ]; then
-            echo "No signing certificate; the app stays ad-hoc signed"
-            exit 0
+            echo "::error::APPLE_CERTIFICATE is missing: an update signed any other way loses the app's permissions"
+            exit 1
           fi
           keychain="$RUNNER_TEMP/signing.keychain-db"
           password="$(openssl rand -hex 16)"
@@ -462,19 +446,25 @@ jobs:
           # X-AppImage-Version for desktop integration tools such as Gear Lever.
           LINUXDEPLOY_OUTPUT_VERSION: ${{ contains(inputs.platform, 'ubuntu') && steps.get-version.outputs.version || '' }}
         with:
-          tagName: ${{ inputs.release-id && format('v{0}', steps.get-version.outputs.version) || '' }}
-          releaseName: ${{ inputs.release-id && format('v{0}', steps.get-version.outputs.version) || '' }}
-          releaseId: ${{ inputs.release-id }}
-          assetNamePattern: ${{ steps.patch-release-name.outputs.platform }}
-          # Windows updates install with the per-user NSIS installer, which
-          # needs no administrator prompt; the MSI would.
-          updaterJsonPreferNsis: true
           # Release builds also make the signed update files.
           args: ${{ inputs.build-args }}${{ inputs.release-id && ' --config src-tauri/tauri.release.conf.json' || '' }}
 
-      # tauri-action uploads release assets before returning. All AppImage
+      # The update archive is what installed copies download; macOS keeps their
+      # permissions only when it carries the same certificate.
+      - name: Check the Mac app's signature
+        if: contains(inputs.platform, 'macos') && inputs.release-id
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="$(find src-tauri/target -path '*/bundle/macos/*.app.tar.gz' -print -quit)"
+          [ -n "$archive" ] || { echo "::error::No update archive was built"; exit 1; }
+          dir="$(mktemp -d)"
+          tar -xzf "$archive" -C "$dir"
+          bash scripts/macos-check-signature.sh "$dir"/*.app
+
+      # tauri-action only builds here; nothing is uploaded yet. All AppImage
       # filtering therefore happens inside linuxdeploy above; this verifies the
-      # exact artifact Tauri signed and uploaded.
+      # exact artifact Tauri signed.
       - name: Verify AppImage version metadata
         if: contains(inputs.platform, 'ubuntu')
         shell: bash
@@ -823,6 +813,30 @@ jobs:
           path: |
             src-tauri/target/${{ inputs.target != '' && inputs.target != 'x86_64-pc-windows-msvc' && format('{0}/{1}', inputs.target, steps.build-profile.outputs.profile) || steps.build-profile.outputs.profile }}/bundle/msi/*.msi
             src-tauri/target/${{ inputs.target != '' && inputs.target != 'x86_64-pc-windows-msvc' && format('{0}/{1}', inputs.target, steps.build-profile.outputs.profile) || steps.build-profile.outputs.profile }}/bundle/nsis/*.exe
+          retention-days: 30
+
+      # Last among the build's steps, so only packages that passed every check
+      # above leave the runner. release.yml attaches them to the draft once
+      # every platform is done.
+      - name: Collect release files
+        if: inputs.release-id
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          mkdir release-files
+          for file in src-tauri/target/{,*/}release/bundle/{deb/*.deb,rpm/*.rpm,appimage/*.AppImage,msi/*.msi,nsis/*.exe,dmg/*.dmg,macos/*.app.tar.gz}{,.sig}; do
+            cp "$file" release-files/
+          done
+
+      - name: Keep release files for the draft
+        if: inputs.release-id
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ inputs.platform }}-${{ inputs.target }}
+          path: release-files
+          if-no-files-found: error
+          overwrite: true
           retention-days: 30
 
   # Fails the run if the build really failed on a Mac, and lets it pass if GitHub

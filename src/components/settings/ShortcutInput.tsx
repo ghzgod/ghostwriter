@@ -13,7 +13,10 @@ import { SettingContainer } from "../ui/SettingContainer";
 import { GroupWidthsContext } from "../ui/SettingsGroup";
 import { useSettings } from "../../hooks/useSettings";
 import { useOsType } from "../../hooks/useOsType";
-import { useShortcutCapture } from "../../hooks/useShortcutCapture";
+import {
+  notifyBindingError,
+  useShortcutCapture,
+} from "../../hooks/useShortcutCapture";
 import { usePressAway } from "../../hooks/usePressAway";
 
 /** The narrowest a shortcut field gets. */
@@ -141,8 +144,8 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
           onClick={capturing ? undefined : start}
           aria-label={
             keys
-              ? formatKeyCombination(keys, osType).split(" + ").join(" ")
-              : undefined
+              ? `${translatedName}: ${formatKeyCombination(keys, osType).split(" + ").join(" ")}`
+              : `${translatedName}: ${t("settings.general.shortcut.notSet")}`
           }
           className={`h-full min-w-0 flex-1 whitespace-nowrap rounded-[5px] px-2 text-start focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent ${
             capturing
@@ -168,7 +171,9 @@ export const ShortcutInput: React.FC<ShortcutInputProps> = ({
           <ResetButton
             className="me-px size-[22px] flex-none"
             ariaLabel={t("common.resetSetting", { setting: translatedName })}
-            onClick={() => resetBinding(shortcutId)}
+            onClick={() =>
+              void resetBinding(shortcutId).catch(notifyBindingError)
+            }
             disabled={isUpdating(`binding_${shortcutId}`)}
           />
         )}

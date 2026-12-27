@@ -56,7 +56,7 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
                   : "hover:bg-wash cursor-pointer"
               } ${
                 currentModelId === model.id
-                  ? "bg-logo-primary/10 text-logo-primary"
+                  ? "bg-logo-primary/10 text-accent-text"
                   : ""
               }`}
             >
@@ -65,24 +65,28 @@ const ModelDropdown: React.FC<ModelDropdownProps> = ({
                   <div className="text-sm text-text">
                     {getTranslatedModelName(model, t)}
                     {model.is_custom && (
-                      <span className="ms-1.5 text-[10px] font-medium text-muted uppercase">
+                      <span
+                        className={`ms-1.5 text-[11px] font-medium ${currentModelId === model.id ? "text-text" : "text-text2"}`}
+                      >
                         {t("modelSelector.custom")}
                       </span>
                     )}
                     {model.supports_streaming && (
-                      <span className="ms-1.5 text-[10px] font-medium text-logo-primary uppercase">
+                      <span className="ms-1.5 text-[11px] font-medium text-accent-text">
                         {t("modelSelector.streaming")}
                       </span>
                     )}
                   </div>
-                  <div className="text-xs text-muted italic pe-4">
+                  <div
+                    className={`text-xs italic pe-4 ${currentModelId === model.id ? "text-text" : "text-text2"}`}
+                  >
                     {getTranslatedModelDescription(model, t)}
                   </div>
                 </div>
                 {currentModelId === model.id && (
                   <div
                     data-model-active
-                    className="shrink-0 text-xs text-logo-primary"
+                    className="shrink-0 text-xs text-accent-text"
                   >
                     {t("modelSelector.active")}
                   </div>

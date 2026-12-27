@@ -7,9 +7,10 @@ use std::sync::Arc;
 
 use serde_json::{json, to_value};
 
-use super::import::{import_audio, job_samples, source_label};
+use super::import::{import_audio, job_samples, read_samples, source_label, Source};
 use super::queue::{Jobs, Lane, Running};
 use super::runner::crashed;
+use super::types::FileImportFailure;
 use super::types::NO_STORED_AUDIO;
 use super::{TranscriptionJob, TranscriptionJobStatus};
 use crate::recordings::StoredAudio;
@@ -18,6 +19,7 @@ fn running(entry_id: i64) -> Running {
     Running {
         entry_id,
         cancelled: Arc::new(AtomicBool::new(false)),
+        committing: false,
     }
 }
 
@@ -137,7 +139,7 @@ fn a_kept_import_is_only_ciphertext_on_disk() {
     let to = tempfile::tempdir().unwrap();
     let (source, original) = source_file(from.path());
 
-    let audio = import_audio(&source, to.path(), true).unwrap();
+    let (audio, _) = import_audio(&source, to.path(), || true).unwrap();
     assert!(audio.file_name.starts_with("ghostwriter-file-"));
     assert!(audio.file_name.ends_with(".gwa"));
     assert!(audio.key.is_some());
@@ -156,30 +158,69 @@ fn an_import_without_recordings_writes_no_audio() {
     let to = tempfile::tempdir().unwrap();
     let (source, original) = source_file(from.path());
 
-    let audio = import_audio(&source, to.path(), false).unwrap();
+    let (audio, _) = import_audio(&source, to.path(), || false).unwrap();
     assert_eq!(audio, StoredAudio::none());
     assert_eq!(std::fs::read_dir(to.path()).unwrap().count(), 0);
     assert_eq!(std::fs::read(&source).unwrap(), original);
 
+    // Turned off while the file was being read.
+    let asked = std::cell::Cell::new(0);
+    let keep = || asked.replace(asked.get() + 1) == 0;
+    let (audio, _) = import_audio(&source, to.path(), keep).unwrap();
+    assert_eq!(audio, StoredAudio::none());
+    assert_eq!(std::fs::read_dir(to.path()).unwrap().count(), 0);
+
     let garbage = from.path().join("notes.wav");
     std::fs::write(&garbage, b"not audio").unwrap();
-    assert!(import_audio(&garbage, to.path(), false).is_err());
+    assert_eq!(
+        import_audio(&garbage, to.path(), || false).unwrap_err(),
+        FileImportFailure::Unreadable
+    );
+    // Read, but the copy has nowhere to go.
+    assert_eq!(
+        import_audio(&source, &to.path().join("missing"), || true).unwrap_err(),
+        FileImportFailure::NotAdded
+    );
 }
 
 #[test]
 fn a_job_reads_the_source_only_while_it_is_known() {
     let from = tempfile::tempdir().unwrap();
-    let (source, _) = source_file(from.path());
+    let (path, _) = source_file(from.path());
     let unused = || panic!("there is no stored recording");
+    let source = Source {
+        fingerprint: read_samples(&path).unwrap().1,
+        path: path.clone(),
+    };
 
     let samples = job_samples("", Some(&source), unused).unwrap();
     assert_eq!(samples.len(), 1600);
-    // After a restart, or once the file is gone.
+    // The stored copy comes first, and may be erased just before it is read.
+    let kept = job_samples("a.gwa", Some(&source), || Ok(vec![0.5])).unwrap();
+    assert_eq!(kept, [0.5]);
+    let erased = job_samples("a.gwa", Some(&source), || Err(anyhow::anyhow!("gone"))).unwrap();
+    assert_eq!(erased.len(), 1600);
+    assert!(job_samples("a.gwa", None, || Err(anyhow::anyhow!("gone"))).is_err());
+    // After a restart, or once the file is changed or gone.
     let after_restart = job_samples("", None, unused).unwrap_err();
     assert_eq!(after_restart.to_string(), NO_STORED_AUDIO);
-    std::fs::remove_file(&source).unwrap();
+    crate::audio_toolkit::save_wav_file(&path, &[0.25; 1600]).unwrap();
+    let changed = job_samples("", Some(&source), unused).unwrap_err();
+    assert_eq!(changed.to_string(), NO_STORED_AUDIO);
+    std::fs::remove_file(&path).unwrap();
     let gone = job_samples("", Some(&source), unused).unwrap_err();
     assert_eq!(gone.to_string(), NO_STORED_AUDIO);
+    // A stored copy that is there and can't be read is another failure than
+    // one that was erased.
+    let missing = || Err(std::io::Error::from(std::io::ErrorKind::NotFound).into());
+    let erased = job_samples("a.gwa", Some(&source), missing).unwrap_err();
+    assert_eq!(erased.to_string(), NO_STORED_AUDIO);
+    let damaged = || Err(anyhow::anyhow!("damaged"));
+    let unread = job_samples("a.gwa", Some(&source), damaged).unwrap_err();
+    assert_eq!(unread.to_string(), "Failed to load audio: damaged");
+    std::fs::write(&path, b"no audio").unwrap();
+    let both = job_samples("a.gwa", Some(&source), damaged).unwrap_err();
+    assert_eq!(both.to_string(), "Failed to load audio: damaged");
 
     let stored = job_samples("a.gwa", None, || Ok(vec![0.5])).unwrap();
     assert_eq!(stored, [0.5]);

@@ -50,7 +50,7 @@ pub struct RecordingStateEvent {
     pub phase: RecordingPhase,
 }
 
-fn emit_recording_phase(app: &AppHandle, phase: RecordingPhase) {
+pub(crate) fn emit_recording_phase(app: &AppHandle, phase: RecordingPhase) {
     if let Err(e) = (RecordingStateEvent { phase }).emit(app) {
         warn!("Failed to emit recording state {phase:?}: {e}");
     }
@@ -223,8 +223,17 @@ enum Effect {
 /// Commands processed sequentially by the coordinator thread.
 enum Command {
     Input(InputEvent),
-    Cancel { recording_was_active: bool },
+    Cancel {
+        recording_was_active: bool,
+    },
     ProcessingFinished,
+    /// The press before turned out to be part of another shortcut.
+    Withdraw {
+        since: Instant,
+        then: Box<dyn FnOnce() + Send>,
+    },
+    /// Work that must not run while a recording starts or stops.
+    Run(Box<dyn FnOnce() + Send>),
 }
 
 /// Decide whether a key-up should be deferred (so auto-repeat can cancel it)
@@ -271,6 +280,8 @@ fn classify_ptt_event(
 ///   short tap locks the session, and the next press stops
 struct CoordinatorState {
     stage: Stage,
+    /// When the press that started the current dictation was made.
+    began: Option<Instant>,
     hold: Option<Hold>,
     last_press: Option<Instant>,
     pending_release: Option<PendingRelease>,
@@ -292,6 +303,7 @@ impl CoordinatorState {
         Self {
             release_grace,
             stage: Stage::Idle,
+            began: None,
             hold: None,
             last_press: None,
             pending_release: None,
@@ -545,14 +557,13 @@ impl CoordinatorState {
         }
     }
 
-    /// The stop effect was swapped for a cancel because nothing was heard, so
-    /// no pipeline runs and nothing will report `ProcessingFinished`. Back to
-    /// idle at once; the cancel that follows only repeats this.
-    fn on_stop_cancelled(&mut self) {
-        if matches!(self.stage, Stage::Processing) {
-            self.stage = Stage::Idle;
-            self.hold = None;
-        }
+    /// Takes back every press since `since`. Whether the dictation in progress
+    /// has to be canceled for it: an earlier one, still being transcribed,
+    /// only loses the press waiting for its end.
+    fn withdraw_press(&mut self, since: Instant) -> bool {
+        self.pending_release = None;
+        self.pending_press = None;
+        self.stage != Stage::Idle && self.began.is_some_and(|began| began >= since)
     }
 
     fn on_processing_finished(&mut self) -> Option<Effect> {
@@ -591,6 +602,7 @@ impl CoordinatorState {
         locked: bool,
     ) -> Effect {
         self.stage = Stage::Recording(binding_id.clone());
+        self.began = Some(pressed_at);
         self.hold = Some(Hold { pressed_at, locked });
         Effect::Start {
             binding_id,
@@ -680,6 +692,13 @@ impl TranscriptionCoordinator {
                                 run_effect(&app, &mut state, effect);
                             }
                         }
+                        Command::Withdraw { since, then } => {
+                            if state.withdraw_press(since) {
+                                crate::utils::cancel_current_operation(&app);
+                            }
+                            then();
+                        }
+                        Command::Run(work) => work(),
                     }
                     if !was_locked && state.is_recording_locked() {
                         emit_recording_phase(&app, RecordingPhase::Locked);
@@ -766,6 +785,23 @@ impl TranscriptionCoordinator {
         }
     }
 
+    /// Takes back the presses sent since `since`, with the dictation they
+    /// started, then runs `then` on the coordinator's thread.
+    pub fn withdraw_press(&self, since: Instant, then: impl FnOnce() + Send + 'static) {
+        let then = Box::new(then);
+        if self.tx.send(Command::Withdraw { since, then }).is_err() {
+            warn!("Transcription coordinator channel closed");
+        }
+    }
+
+    /// Runs `work` on the coordinator's thread, between recordings starting
+    /// and stopping.
+    pub fn run(&self, work: impl FnOnce() + Send + 'static) {
+        if self.tx.send(Command::Run(Box::new(work))).is_err() {
+            warn!("Transcription coordinator channel closed");
+        }
+    }
+
     pub fn notify_processing_finished(&self) {
         if self.tx.send(Command::ProcessingFinished).is_err() {
             warn!("Transcription coordinator channel closed");
@@ -789,15 +825,6 @@ fn run_effect(app: &AppHandle, state: &mut CoordinatorState, effect: Effect) {
             binding_id,
             hotkey_string,
         } => {
-            // A stop with nothing heard is a cancel. It is decided here, not
-            // in the action: the machine is already in Processing, and a
-            // cancel that arrives there leaves it waiting for a pipeline that
-            // never starts. The cancel's own command emits the Cancelled phase.
-            if nothing_heard(app, &binding_id) {
-                state.on_stop_cancelled();
-                crate::utils::cancel_nothing_heard(app, "stopped before any speech was heard");
-                return;
-            }
             stop(app, &binding_id, &hotkey_string);
             emit_recording_phase(app, RecordingPhase::Stopped);
         }
@@ -820,19 +847,6 @@ fn start(app: &AppHandle, binding_id: &str, hotkey_string: &str) -> bool {
         crate::overlay::end_recording();
     }
     recording
-}
-
-/// Whether a stop for `binding_id` should cancel instead: a dictation that
-/// recorded sound but never speech, with the setting on. A microphone that
-/// sent only digital silence is left to the normal stop, which says so.
-fn nothing_heard(app: &AppHandle, binding_id: &str) -> bool {
-    if !is_transcribe_binding(binding_id)
-        || !crate::settings::get_settings(app).cancel_when_nothing_heard
-    {
-        return false;
-    }
-    app.try_state::<Arc<AudioRecordingManager>>()
-        .is_some_and(|rm| rm.is_recording() && rm.heard_sound() && !rm.heard_speech())
 }
 
 fn stop(app: &AppHandle, binding_id: &str, hotkey_string: &str) {
@@ -1201,6 +1215,33 @@ mod tests {
     /// Cancel while processing abandons a remembered press: the pipeline drains
     /// to idle and nothing starts.
     #[test]
+    fn a_withdrawn_press_takes_only_its_own_dictation_with_it() {
+        let ms = Duration::from_millis;
+        let start = Instant::now();
+        let mut state = CoordinatorState::with_release_grace(Duration::ZERO);
+        assert!(!state.withdraw_press(start));
+
+        // An earlier dictation is still being transcribed: only the press
+        // waiting for its end goes.
+        state.on_input(toggle_input(false), start);
+        state.on_input(toggle_input(false), start + ms(1000));
+        assert_eq!(state.stage, Stage::Processing);
+        state.on_input(toggle_input(false), start + ms(2000));
+        assert!(state.pending_press.is_some());
+        assert!(!state.withdraw_press(start + ms(2000)));
+        assert_eq!(state.on_processing_finished(), None);
+
+        // The press started a dictation of its own.
+        state.on_input(toggle_input(false), start + ms(3000));
+        assert!(state.withdraw_press(start + ms(3000)));
+
+        // It had already ended, and is being transcribed.
+        state.on_input(toggle_input(false), start + ms(3300));
+        assert_eq!(state.stage, Stage::Processing);
+        assert!(state.withdraw_press(start + ms(3000)));
+    }
+
+    #[test]
     fn cancel_during_processing_drops_remembered_press() {
         let mut state = CoordinatorState::new();
         let now = Instant::now();
@@ -1397,33 +1438,6 @@ mod tests {
 
     fn ms(n: u64) -> Duration {
         Duration::from_millis(n)
-    }
-
-    /// A stop swapped for a cancel (nothing heard) must not leave the machine
-    /// waiting in Processing, and the cancel that follows changes nothing.
-    #[test]
-    fn a_stop_cancelled_for_silence_returns_to_idle_and_the_next_press_starts() {
-        let mut state = CoordinatorState::with_release_grace(Duration::ZERO);
-        let now = Instant::now();
-        assert!(matches!(
-            state.on_input(input(ShortcutActivation::Toggle, true), now),
-            Some(Effect::Start { .. })
-        ));
-        assert!(matches!(
-            state.on_input(input(ShortcutActivation::Toggle, true), now + ms(500)),
-            Some(Effect::Stop { .. })
-        ));
-        assert_eq!(state.stage, Stage::Processing);
-
-        state.on_stop_cancelled();
-        assert_eq!(state.stage, Stage::Idle);
-        state.on_cancel(true);
-        assert_eq!(state.stage, Stage::Idle);
-
-        assert!(matches!(
-            state.on_input(input(ShortcutActivation::Toggle, true), now + ms(900)),
-            Some(Effect::Start { .. })
-        ));
     }
 
     /// Hold-or-toggle: a key held past the threshold is push-to-talk, the

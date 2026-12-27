@@ -14,11 +14,22 @@ export const noteOpenSection = (section: string) => {
   openSection = section;
 };
 
-/** Called just before the update relaunches the app. */
+/** Called when the update failed, so a later start opens as usual. */
+export const forgetOpenWindow = () => {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // Without storage nothing was saved.
+  }
+};
+
+/** Called just before the app restarts for an update. A hidden window stays
+ * closed afterward. */
 export const rememberOpenWindow = async () => {
   try {
     if (await getCurrentWindow().isVisible())
       localStorage.setItem(KEY, openSection);
+    else localStorage.removeItem(KEY);
   } catch {
     // Without a window or storage the app simply starts as it normally does.
   }

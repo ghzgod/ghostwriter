@@ -7,10 +7,13 @@ import {
   type NoticeSource,
 } from "@/bindings";
 
+/** `done`: something a click did, not a failure. Never kept in the footer. */
+export type LocalLevel = NoticeLevel | "done";
+
 /** A message from the frontend, so the backend doesn't hold it. */
 export interface LocalNotice {
   id: string;
-  level: NoticeLevel;
+  level: LocalLevel;
   title: string;
   detail?: string;
   /** When it happened, in Unix seconds. */
@@ -23,7 +26,7 @@ export interface LocalNotice {
 export interface NotifyOptions {
   title: string;
   detail?: string;
-  level?: NoticeLevel;
+  level?: LocalLevel;
   action?: LocalNotice["action"];
   /**
    * Keeps the notice in the footer until it's dismissed or cleared with this
@@ -100,7 +103,14 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
       });
     });
     const notices = await commands.getActiveNotices();
-    if (!changed) set({ notices });
+    // One raised before the window listened pops up like any other.
+    if (!changed)
+      set(({ toasts, panelOpen }) => ({
+        notices,
+        toasts: panelOpen
+          ? toasts
+          : [...new Set([...toasts, ...notices.map(({ source }) => source)])],
+      }));
   },
 
   notify: ({ title, detail, level = "error", action, key }) =>

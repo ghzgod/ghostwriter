@@ -18,6 +18,7 @@ use crate::audio_toolkit::chunking::Chunker;
 use crate::audio_toolkit::{word_confidences, WordChange};
 use crate::engine_supervisor::EngineError;
 use crate::managers::audio::create_detector;
+use crate::managers::history::offset;
 use crate::settings::AppSettings;
 
 /// How many times one piece is tried when dictation keeps cancelling it.
@@ -73,6 +74,20 @@ impl PieceRun<'_> {
     }
 }
 
+/// Whether Proofreading follows once the pieces are paragraphs.
+fn proofreads(asked: bool, enabled: bool, transcripts: &[Transcript]) -> bool {
+    let heard: Vec<&str> = transcripts.iter().map(|piece| piece.text.trim()).collect();
+    crate::actions::proofreads_again(asked, enabled, heard.join(" ").trim())
+}
+
+/// Makes `settings` proofread as `now` says.
+fn proofread_as(settings: &mut AppSettings, now: AppSettings) {
+    settings.post_process_enabled = now.post_process_enabled;
+    settings.cleanup_runs_on = now.cleanup_runs_on;
+    settings.cleanup_model_id = now.cleanup_model_id;
+    settings.cleanup_server_url = now.cleanup_server_url;
+}
+
 /// Post-processes each piece into a paragraph, dropping the empty ones.
 fn paragraphs_of(
     transcripts: Vec<Transcript>,
@@ -84,7 +99,10 @@ fn paragraphs_of(
     for piece in transcripts {
         let evidence = setup.output_language(settings, piece.language);
         let confidences = word_confidences(&piece.words, &piece.tokens);
-        let PostProcessed { text, word_changes } = post_process_transcription_text(
+        let PostProcessed {
+            text,
+            mut word_changes,
+        } = post_process_transcription_text(
             piece.text,
             settings,
             setup.custom_words_prompted(),
@@ -95,6 +113,7 @@ fn paragraphs_of(
         if text.trim().is_empty() {
             continue;
         }
+        offset(&paragraphs, &mut word_changes);
         changes.extend(word_changes);
         paragraphs.push(text);
     }
@@ -107,6 +126,7 @@ impl TranscriptionManager {
     pub fn transcribe_in_chunks(
         &self,
         audio: Vec<f32>,
+        proofread: bool,
         control: &dyn ChunkControl,
     ) -> Result<Option<Transcription>> {
         let clock = Instant::now();
@@ -119,12 +139,11 @@ impl TranscriptionManager {
         self.initiate_model_load(false);
         // Read once: the model can't change until the job ends.
         let BatchContext {
-            settings,
+            mut settings,
             active_model,
             setup,
             ..
         } = self.read_batch_context(&audio)?;
-
         let run = PieceRun {
             model: &active_model,
             setup: &setup,
@@ -135,6 +154,13 @@ impl TranscriptionManager {
         };
 
         debug!("Transcribed {} chunks in the background", transcripts.len());
+        // What the Dictionary leaves for Proofreading is settled here when none
+        // will follow. Decoding takes a while, so the switch is read after it.
+        // So is what proofreads: not every model takes the phrases left to it.
+        let now = crate::settings::get_settings(&self.app_handle);
+        proofread_as(&mut settings, now);
+        settings.post_process_enabled =
+            proofreads(proofread, settings.post_process_enabled, &transcripts);
         let language = setup.spoken_language(agreed_language(&transcripts).as_deref());
         let (paragraphs, word_changes) = paragraphs_of(transcripts, &settings, &setup);
 
@@ -151,6 +177,7 @@ impl TranscriptionManager {
             text: paragraphs.join("\n\n"),
             language: Some(language),
             word_changes,
+            heard: None,
         }))
     }
 
@@ -193,5 +220,27 @@ impl TranscriptionManager {
                 return Ok(Some(transcripts));
             }
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::settings::{get_default_settings, CleanupRunsOn};
+
+    #[test]
+    fn a_change_of_what_proofreads_during_the_run_counts() {
+        let mut settings = get_default_settings();
+        settings.cleanup_server_url = "http://old.test/v1".into();
+        let mut now = settings.clone();
+        now.post_process_enabled = !settings.post_process_enabled;
+        now.cleanup_runs_on = CleanupRunsOn::OwnServer;
+        now.cleanup_model_id = Some("other".into());
+        now.cleanup_server_url = "http://new.test/v1".into();
+        proofread_as(&mut settings, now.clone());
+        assert_eq!(settings.post_process_enabled, now.post_process_enabled);
+        assert!(settings.cleanup_runs_on == CleanupRunsOn::OwnServer);
+        assert_eq!(settings.cleanup_model_id, now.cleanup_model_id);
+        assert_eq!(settings.cleanup_server_url, now.cleanup_server_url);
     }
 }

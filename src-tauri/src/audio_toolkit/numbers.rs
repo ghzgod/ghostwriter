@@ -1119,7 +1119,7 @@ fn protected_phrases(f: &NumberFormat, builtin: bool) -> Vec<Vec<String>> {
     if builtin {
         for p in FIXED_PHRASES {
             if !removed.contains(&phrase_key(p)) {
-                out.push(words(*p));
+                out.push(words(p));
             }
         }
     }

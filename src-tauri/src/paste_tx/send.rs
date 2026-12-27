@@ -48,10 +48,23 @@ fn matches<F: PartialEq>(
     }
 }
 
-/// No tool here can name the active window, so its silence means nothing.
+/// Nothing here can name the active window, so its silence means nothing.
 #[cfg(target_os = "linux")]
 fn never_told() -> bool {
-    window_tool().is_none_or(|tool| !crate::primary_selection::which(tool))
+    let wayland = crate::utils::is_wayland();
+    unnameable(
+        wayland,
+        window_tool()
+            .filter(|_| wayland)
+            .map(crate::primary_selection::which),
+    )
+}
+
+/// X11 itself can always be asked. A Wayland desktop only through its own
+/// tool, if it has one and it is installed.
+#[cfg_attr(not(target_os = "linux"), allow(dead_code))]
+fn unnameable(wayland: bool, tool_installed: Option<bool>) -> bool {
+    wayland && !tool_installed.unwrap_or(false)
 }
 
 #[cfg(not(target_os = "linux"))]
@@ -152,6 +165,17 @@ pub(crate) fn take_unsent() -> bool {
     OWED.swap(false, Ordering::SeqCst)
 }
 
+/// An unread paste that an early settle retired, reported like [`OWED`].
+static UNCONFIRMED: AtomicBool = AtomicBool::new(false);
+
+pub(crate) fn owe_unconfirmed() {
+    UNCONFIRMED.store(true, Ordering::SeqCst);
+}
+
+pub(crate) fn take_unconfirmed() -> bool {
+    UNCONFIRMED.swap(false, Ordering::SeqCst)
+}
+
 /// The target keystrokes would reach now. On macOS call on the main thread.
 #[cfg(target_os = "macos")]
 pub(crate) fn capture() -> Option<Target> {
@@ -201,6 +225,7 @@ pub(crate) fn capture() -> Option<Target> {
         }
     };
     let window = match window_tool()? {
+        "xdotool" if !crate::primary_selection::which("xdotool") => x11_active_window(),
         "hyprctl" => ask("hyprctl", &["activewindow", "-j"]).and_then(|json| {
             let value: serde_json::Value = serde_json::from_str(&json).ok()?;
             value.get("address")?.as_str().map(str::to_string)
@@ -213,6 +238,29 @@ pub(crate) fn capture() -> Option<Target> {
     window
         .filter(|id| !matches!(id.trim(), "" | "0" | "0x0" | "null"))
         .map(|app| Target { app, focus: None })
+}
+
+/// The window manager's own record of the active window.
+#[cfg(target_os = "linux")]
+fn x11_active_window() -> Option<String> {
+    use x11rb::connection::Connection;
+    use x11rb::protocol::xproto::{AtomEnum, ConnectionExt};
+
+    let (conn, screen) = x11rb::connect(None).ok()?;
+    let root = conn.setup().roots.get(screen)?.root;
+    let name = conn
+        .intern_atom(false, b"_NET_ACTIVE_WINDOW")
+        .ok()?
+        .reply()
+        .ok()?
+        .atom;
+    let reply = conn
+        .get_property(false, root, name, AtomEnum::WINDOW, 0, 1)
+        .ok()?
+        .reply()
+        .ok()?;
+    let window = reply.value32()?.next();
+    window.map(|id| id.to_string())
 }
 
 /// The id of the focused window in sway's tree.
@@ -408,6 +456,22 @@ mod tests {
             same_target(Some(&unfocused), Some(&unfocused)),
             cfg!(target_os = "linux")
         );
+    }
+
+    #[test]
+    fn x11_silence_is_always_a_doubt() {
+        assert!(!unnameable(false, None));
+        assert!(!unnameable(false, Some(false)));
+        assert!(unnameable(true, None));
+        assert!(unnameable(true, Some(false)));
+        assert!(!unnameable(true, Some(true)));
+    }
+
+    #[test]
+    fn an_owed_warning_is_taken_once() {
+        owe_unconfirmed();
+        assert!(take_unconfirmed());
+        assert!(!take_unconfirmed());
     }
 
     #[test]

@@ -130,6 +130,8 @@
       "hint": {
         "pickOne": "Vyberte alespoň jeden jazyk",
         "weak_one": "{{languages}}: zatím ho žádný model dobře neslyší",
+        "weak_few": "{{languages}}: zatím je žádný model dobře neslyší",
+        "weak_many": "{{languages}}: zatím je žádný model dobře neslyší",
         "weak_other": "{{languages}}: zatím je žádný model dobře neslyší"
       }
     },
@@ -298,6 +300,8 @@
     "addAnother": "Přidat další",
     "remove": "Odebrat: {{language}}",
     "alreadyAdded_one": "{{languages}} je již přidán.",
+    "alreadyAdded_few": "{{languages}} jsou již přidány.",
+    "alreadyAdded_many": "{{languages}} jsou již přidány.",
     "alreadyAdded_other": "{{languages}} jsou již přidány.",
     "addLanguage": "Přidat jazyk"
   },
@@ -411,7 +415,7 @@
       "powerSaving": {
         "heading": "Napájení",
         "title": "Úspora energie",
-        "description": "Dělá méně práce na pozadí, aby diktování spotřebovalo méně energie a nezpomalilo vkládání. Na baterii se živý náhled aktualizuje méně často a mikrofon se mezi diktáty nenechává otevřený. Při nabití 20 % a méně nebo při zapnutém {{saver}} se živý náhled zastaví, Korektura se předem nezahřívá a diktáty kratší než 15 slov Korekturu přeskočí. Šetří energii vždy, i při připojení k napájení.",
+        "description": "Dělá méně práce na pozadí, aby diktování spotřebovalo méně energie. Na baterii se živý náhled aktualizuje méně často a mikrofon se mezi diktáty nenechává otevřený. Při nabití 20 % a méně nebo při zapnutém {{saver}} se živý náhled aktualizuje ještě méně často, korektura se předem nezahřívá a diktáty kratší než 15 slov korekturu přeskočí. Šetří energii vždy, i při připojení k napájení.",
         "options": {
           "auto": "Automaticky",
           "always": "Vždy",
@@ -458,6 +462,8 @@
       "untestedNote": "Netestováno s Ghostwriter. Mohou být pomalejší nebo dělat více chyb.",
       "listNote": "Skóre je z 10, z testovacích nahrávek v jazyce pod položkou „Hodnocení Modelů“. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
       "untestedHidden_one": "Další {{count}} model není vyladěn pro diktování. Najdete ho hledáním.",
+      "untestedHidden_few": "Další {{count}} modely nejsou vyladěny pro diktování. Najdete je hledáním.",
+      "untestedHidden_many": "Dalších {{count}} modelu není vyladěno pro diktování. Najdete je hledáním.",
       "untestedHidden_other": "Dalších {{count}} modelů není vyladěno pro diktování. Najdete je hledáním.",
       "emptyYours": "Zatím nejsou stažené žádné modely.",
       "showMore": "Zobrazit další ({{count}})",
@@ -617,7 +623,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "Vzhled Ghost Bar při diktování: „Žádné“ ho skryje, „Minimální“ ukáže kompaktní lištu a „Živě“ zobrazuje přepis v reálném čase (jen modely s podporou streamování, označené štítkem Streamování ve výběru modelu). V systému Linux se doporučuje „Žádné“.",
+          "description": "Vzhled Ghost Bar při diktování: „Žádné“ ho skryje, „Minimální“ ukáže kompaktní lištu a „Živě“ zobrazuje přepis v reálném čase (vyžaduje model se streamováním, nebo libovolný model se zapnutou volbou Dělit dlouhé nahrávky). V systému Linux se doporučuje „Žádné“.",
           "options": {
             "none": "Žádné",
             "minimal": "Minimální",
@@ -696,8 +702,12 @@
           "immediately": "Jen při diktování",
           "sec15": "Po dobu 15 sekund (Debug)",
           "forMinutes_one": "Po dobu {{count}} minuty",
+          "forMinutes_few": "Po dobu {{count}} minut",
+          "forMinutes_many": "Po dobu {{count}} minuty",
           "forMinutes_other": "Po dobu {{count}} minut",
           "forHours_one": "Po dobu {{count}} hodiny",
+          "forHours_few": "Po dobu {{count}} hodin",
+          "forHours_many": "Po dobu {{count}} hodiny",
           "forHours_other": "Po dobu {{count}} hodin"
         }
       },
@@ -725,7 +735,7 @@
       },
       "fillerWordRemoval": {
         "title": "Odstranit výplňová slova",
-        "description": "Odstraní ehm, ééé a opakovaná slova, i když je Korektura vypnutý"
+        "description": "Odstraní ehm, ééé a opakovaná slova, i když je korektura vypnutá"
       },
       "restartRemoval": {
         "title": "Odstranit opakované začátky",
@@ -811,11 +821,11 @@
     "cleanup": {
       "engineTitle": "Modul",
       "enable": {
-        "label": "Používat Korektura",
+        "label": "Používat korekturu",
         "description": "Odstraní vycpávková slova, použije opravy jako „pátek, ne, pondělí“ a opraví interpunkci a čísla"
       },
       "runsOn": {
-        "label": "Backend Korektury",
+        "label": "Backend korektury",
         "description": "Kde běží korektura: model v tomto počítači, vlastní server nebo online služba",
         "built_in": "Tento počítač",
         "own_server": "Vlastní server",
@@ -830,8 +840,8 @@
       },
       "test": {
         "title": "Ověření",
-        "label": "Otestovat Korektura",
-        "description": "Spustí Korektura na text níže s těmito nastaveními",
+        "label": "Otestovat korekturu",
+        "description": "Spustí korekturu na textu níže s těmito nastaveními",
         "run": "Vyzkoušet",
         "running": "Zkouším",
         "passed": "Úspěšné",
@@ -842,16 +852,16 @@
         "reset": "Obnovit",
         "sample": "no takže schůzka je v pátek ne počkej v pondělí ve ve tři",
         "reason": {
-          "noModel": "Není stažený žádný model Korektura",
+          "noModel": "Není stažený žádný model korektury",
           "downloading": "Model se stále stahuje, hotovo {{percent}} %",
-          "engineFailed": "Modul Korektura se nespustil",
+          "engineFailed": "Modul korektury se nespustil",
           "noText": "Model nevrátil žádný text",
-          "timedOut": "Korektura překročil časový limit",
+          "timedOut": "Korektura překročila časový limit",
           "requestFailed": "Server vrátil chybu"
         }
       },
       "models": {
-        "title": "Modely Korektura",
+        "title": "Modely korektury",
         "note": "Přesnost porovnává výstup každého modelu s pečlivou ruční úpravou a rychlost říká, jak rychle upraví typické diktování. Skóre je z 10. Zelená je 8 a více, oranžová 4 až 7,9, červená pod 4.",
         "downloadFailed": "Stahování se zastavilo. Zkontrolujte připojení a zkuste to znovu.",
         "partial": "{{size}}, staženo {{percent}} %",
@@ -862,14 +872,14 @@
         "title": "Služba",
         "provider": "Služba",
         "providerDescription": "Online služba, která provádí korekturu každého diktátu",
-        "sent": "Každý diktát se pro Korekturu odešle na {{name}}.",
-        "sentCustom": "Každý diktát se pro Korekturu odešle na výše uvedenou adresu.",
+        "sent": "Každý diktát se pro korekturu odešle na {{name}}.",
+        "sentCustom": "Každý diktát se pro korekturu odešle na výše uvedenou adresu.",
         "keyPlaceholder": "Klíč API"
       },
       "server": {
         "title": "Server",
         "keyPlaceholder": "Volitelné",
-        "sent": "Každý diktát se pro Korekturu odešle na tento server.",
+        "sent": "Každý diktát se pro korekturu odešle na tento server.",
         "fallback": "Když přestane odpovídat, převezme práci stažený vestavěný model, dokud se nevrátí. Ghostwriter ho kontroluje každou minutu."
       },
       "address": "Adresa",
@@ -897,7 +907,7 @@
         "name": "Název",
         "nameDescription": "Název zobrazený v části Uložené pokyny",
         "text": "Pokyny",
-        "textPlaceholder": "Pokyny, jak Korektura upravuje diktát",
+        "textPlaceholder": "Pokyny, jak korektura upravuje diktát",
         "tip": "${output} označuje, kam diktát přijde",
         "builtInPlaceholder": "Vestavěné pokyny se používají, dokud nejsou napsány vlastní",
         "useBuiltIn": "Použít vestavěné",
@@ -909,6 +919,8 @@
         "waitUpTo": "Čekat nejvýše",
         "waitUpToDescription": "Jak dlouho diktát čeká na korekturu, než se použije záloha",
         "seconds_one": "{{count}} sekunda",
+        "seconds_few": "{{count}} sekundy",
+        "seconds_many": "{{count}} sekundy",
         "seconds_other": "{{count}} sekund",
         "dynamicWait": "Dynamické čekání",
         "dynamicWaitDescription": "Dovoluje až dvojnásobek hodnoty „Čekat nejvýše“, když je procesor vytížený",
@@ -918,7 +930,7 @@
         "type_nothing": "Nepsat nic"
       },
       "download": {
-        "title": "Stáhnout model Korektura?",
+        "title": "Stáhnout model korektury?",
         "body": "Korektura běží na tomto počítači a potřebuje model. {{name}} má {{size}}."
       }
     },
@@ -935,6 +947,7 @@
       "unsave": "Označeno hvězdičkou, proto zůstane, dokud nebude smazáno. Kliknutím se hvězdička odebere.",
       "delete": "Smazat záznam",
       "deleteError": "Nepodařilo se smazat záznam. Zkuste to prosím znovu.",
+      "starError": "Hvězdička se nezměnila.",
       "retranscribe": "Přepsat znovu",
       "cancelTranscription": "Zrušit přepis",
       "transcribing": "Přepisuji…",
@@ -942,15 +955,20 @@
       "transcriptionFailedNoAudio": "Přepis selhal a nebyla uchována žádná nahrávka.",
       "noAudioDetected": "Nebyl zjištěn žádný zvuk",
       "nothingHeard": "Nebylo slyšet nic rozpoznatelného",
+      "textDeleted": "Veškerý text byl smazán, než byl napsán",
       "mediaFiles": "Zvuk a video",
       "fileUnsupported": "Ze souboru {{name}} se nepodařilo načíst zvuk.",
       "fileNotAdded": "{{name}} se nepodařilo přidat.",
+      "fileTooLong": "{{name}} je delší než 8 hodin.",
       "transcribeFailed": "Přepis se nezdařil. Zkuste to prosím znovu.",
+      "updateRestarting": "Aplikace se restartuje kvůli aktualizaci",
       "waiting": "Čeká na přepis",
       "transcribingPercent": "Přepisuji, {{percent}} %",
       "readingFile": "Načítám soubor…",
       "showMore": "Zobrazit více",
       "showLess": "Zobrazit méně",
+      "showOriginal": "Zobrazit originál",
+      "showFinal": "Zobrazit konečný text",
       "dropTitle": "Pusťte pro přepis",
       "dropDescription": "Objeví se v části „Přepis souborů“.",
       "play": "Přehrát",
@@ -967,7 +985,7 @@
         "entriesTitle_few": "Smazat {{count}} diktáty?",
         "entriesTitle_many": "Smazat {{count}} diktátu?",
         "entriesTitle_other": "Smazat {{count}} diktátů?",
-        "entriesBody": "Text i zvuk se natrvalo vymažou. Diktáty s hvězdičkou a přepsané soubory zůstanou.",
+        "entriesBody": "Text i zvuk se natrvalo vymažou. Diktáty s hvězdičkou a přepisy souborů zůstanou.",
         "entriesConfirm_one": "Smazat {{count}} diktát",
         "entriesConfirm_few": "Smazat {{count}} diktáty",
         "entriesConfirm_many": "Smazat {{count}} diktátu",
@@ -976,15 +994,15 @@
         "recordingsTitle_few": "Smazat {{count}} nahrávky?",
         "recordingsTitle_many": "Smazat {{count}} nahrávky?",
         "recordingsTitle_other": "Smazat {{count}} nahrávek?",
-        "recordingsBody": "Zvuk se natrvalo vymaže. Přepisy zůstanou v Historii a nahrávky s hvězdičkou se zachovají.",
+        "recordingsBody": "Zvuk se natrvalo vymaže. Přepisy zůstanou a nahrávky s hvězdičkou se zachovají.",
         "recordingsConfirm_one": "Smazat {{count}} nahrávku",
         "recordingsConfirm_few": "Smazat {{count}} nahrávky",
         "recordingsConfirm_many": "Smazat {{count}} nahrávky",
         "recordingsConfirm_other": "Smazat {{count}} nahrávek",
-        "recordingsToo_one": "Vymaže se i zvuk ještě {{count}} diktátu. Jeho text zůstane.",
-        "recordingsToo_few": "Vymaže se i zvuk ještě {{count}} diktátů. Jejich text zůstane.",
-        "recordingsToo_many": "Vymaže se i zvuk ještě {{count}} diktátu. Jejich text zůstane.",
-        "recordingsToo_other": "Vymaže se i zvuk ještě {{count}} diktátů. Jejich text zůstane.",
+        "recordingsToo_one": "Vymaže se i {{count}} další nahrávka. Její text zůstane.",
+        "recordingsToo_few": "Vymažou se i {{count}} další nahrávky. Jejich text zůstane.",
+        "recordingsToo_many": "Vymaže se i {{count}} další nahrávky. Jejich text zůstane.",
+        "recordingsToo_other": "Vymaže se i {{count}} dalších nahrávek. Jejich text zůstane.",
         "failed": "Nastavení nezměněno"
       },
       "deleteConfirm": {
@@ -1010,6 +1028,8 @@
       "footnote": "Přepisy zůstávají, dokud nejsou smazány.",
       "copyKept": "Uchovává se šifrovaná kopie zvuku, aby bylo možné soubor přepsat znovu.",
       "copyNotKept": "Volba „Uchovávat nahrávky“ je vypnutá, takže se kopie zvuku neuchovává. Pro nový přepis souboru je třeba vybrat originál.",
+      "star": "Hvězdička, aby zvuk zůstal i při vypnuté volbě „Uchovávat nahrávky“",
+      "noAudioCopy": "Není žádná kopie zvuku k uchování",
       "deleteTitle": "Smazat tento přepis?",
       "deleteBody": "Přepis souboru „{{name}}“ i případná kopie zvuku v aplikaci Ghostwriter se natrvalo vymažou. Původní soubor zůstane beze změny.",
       "loadFailed": "Soubory se nepodařilo načíst.",
@@ -1049,6 +1069,8 @@
         "resume": "Pokračovat",
         "copied": "Zkopírováno",
         "lineCount_one": "{{count}} řádek",
+        "lineCount_few": "{{count}} řádky",
+        "lineCount_many": "{{count}} řádku",
         "lineCount_other": "{{count}} řádků",
         "empty": "Zatím žádné řádky protokolu."
       },
@@ -1193,8 +1215,12 @@
         "title": "Nedávná diktování",
         "description": "Co každý krok udělal se slovy každého diktování, zaznamenáno při zapnutém režimu ladění. Každé slovo se uchovává jako zástupná značka typu W1 s délkou a velikostí písmen, každá položka Slovníku jako krátký kód. Kopie přidá skutečný text jen u diktování zapnutých v seznamu.",
         "count_one": "{{count}} diktování",
+        "count_few": "{{count}} diktování",
+        "count_many": "{{count}} diktování",
         "count_other": "{{count}} diktování",
         "withText_one": "{{count}} s textem",
+        "withText_few": "{{count}} s textem",
+        "withText_many": "{{count}} s textem",
         "withText_other": "{{count}} s textem",
         "copied": "Zkopírováno",
         "dictation": "Diktování",
@@ -1202,6 +1228,8 @@
         "includeText": "Zahrnout text pro {{at}}",
         "duration": "{{ms}} ms",
         "changes_one": "{{count}} změna",
+        "changes_few": "{{count}} změny",
+        "changes_many": "{{count}} změny",
         "changes_other": "{{count}} změn",
         "noChanges": "Beze změn",
         "empty": "Zatím nejsou zaznamenána žádná diktování. Diktování pořízená při zapnutém režimu ladění se zobrazí zde."
@@ -1251,8 +1279,10 @@
         "checking": "Kontroluji…",
         "noUpdates": "Žádné aktualizace",
         "auto": "Aktualizace se kontrolují automaticky",
+        "off": "Kontrola aktualizací je vypnutá",
         "manual": "Automatická kontrola je vypnutá",
         "install": "Aktualizovat a restartovat",
+        "restart": "Restartovat",
         "lastChecked": "Naposledy zkontrolováno {{when}}"
       }
     },
@@ -1403,6 +1433,7 @@
       "clashHint": "Ghostwriter se naučil slovo pro frázi, kterou už zachytává jiná položka. Vyberte, které ponechat.",
       "clashChoice": "{{current}}, nebo {{word}}?",
       "keepWord": "Ponechat {{word}}",
+      "keepWords": "Ponechat",
       "useWord": "Použít {{word}}",
       "recent": "Nedávné opravy",
       "thisWeek": "Tento týden",
@@ -1418,6 +1449,8 @@
       "undo": "Vrátit zpět",
       "undoTitle": "Obnoví původní slova a zastaví tuto výměnu",
       "recentNote": "Vrácením zpět se obnoví původní slova a tato výměna se přestane opakovat.",
+      "undoError": "Výměna je zastavená. Její slova zůstávají v Historii beze změny.",
+      "undoFailed": "Výměnu se nepodařilo vrátit zpět.",
       "numbers": {
         "title": "Čísla",
         "enabled": "Zapisovat čísla číslicemi",
@@ -1519,6 +1552,8 @@
         "sayHint": "Řekněte „comma“, „period“, „question mark“ nebo „new line“, případně dejte „quote“ a „unquote“ kolem slov, a znak se napíše. Po slově jako „a“ nebo „the“ zůstane slovem, takže „add a comma“ se nechá beze změny.",
         "quote": "Uvozovky pro cizí slova",
         "quoteHint": "Dá uvozovky kolem opakované řeči, třeba: and say, “Hey, can I have some money?”",
+        "saySymbols": "Vyslovovat symboly",
+        "saySymbolsHint": "Řekněte „slash“, „dash“, „underscore“, „at sign“ nebo „hashtag“ a napíše se symbol: z „function slash API“ bude „function/API“. Kde je název běžným slovem, jako ve „slash the budget“, zůstane slovem.",
         "remove": "Odebrat",
         "lineBreak": "Zalomení řádku",
         "spacingBefore": "Lepí se na předchozí slovo",
@@ -1533,6 +1568,7 @@
         "spacingLabel": "Mezery",
         "edit": "Upravit…",
         "editTitle": "Upravit diktovanou interpunkci",
+        "editSymbolTitle": "Upravit vyslovený symbol",
         "save": "Uložit",
         "restore": "Obnovit {{said}}",
         "note": "Vestavěné znaky jsou anglické. Vaše vlastní fungují v libovolném jazyce."
@@ -1581,6 +1617,7 @@
       "setPriority": "Nastavit prioritu",
       "conflictReplaced": "Koliduje s „{{other}}“, které to už nahrazuje",
       "conflictIsWord": "Koliduje s „{{other}}“, což je už slovo ve Slovníku",
+      "conflictExists": "„{{other}}“ už má položku",
       "conflictSame": "Koliduje s „{{other}}“: stejné slovo, liší se jen mezerami nebo spojovníky",
       "conflictLoop": "„{{a}}“ je slyšet jako „{{x}}“ a „{{b}}“ jako „{{y}}“",
       "mergeInto": "Sloučit do „{{name}}“",
@@ -1633,8 +1670,10 @@
     "downloading": "Stahování… {{progress}}%",
     "installing": "Instalace…",
     "updateFailed": "Aktualizace se nezdařila",
+    "restartFailed": "Restartování se nezdařilo",
     "preparing": "Příprava…",
     "checkForUpdates": "Zkontrolovat aktualizace",
+    "waitingToInstall": "Nainstaluje se po dokončení přepisu",
     "portableUpdateTitle": "Vyžadována ruční aktualizace",
     "portableUpdateMessage": "Přenosné instalace nelze aktualizovat automaticky. Instalátor pro tento systém se stáhne tlačítkem níže, spustí se a nainstaluje do stejné složky. Složka Data/ (nastavení, modely, nahrávky) zůstane na místě.",
     "portableUpdateButton": "Stáhnout instalátor",
@@ -1670,7 +1709,7 @@
   },
   "errors": {
     "loadDirectory": "Chyba při načítání adresáře: {{error}}",
-    "settingNotSaved": "Nastavení neuloženo.",
+    "settingNotSaved": "Nastavení neuloženo",
     "micPermissionDeniedTitle": "Přístup k mikrofonu byl odepřen",
     "micPermissionDenied": {
       "generic": "Přístup k mikrofonu byl odepřen operačním systémem. Oprávnění k mikrofonu je třeba udělit v nastavení systému.",
@@ -1682,6 +1721,8 @@
     "noInputDevice": "Nebylo detekováno žádné zvukové vstupní zařízení. Připojte mikrofon nebo sluchátka a zkuste to znovu.",
     "microphoneSilentTitle": "Mikrofon je tichý",
     "microphoneSilent": "Mikrofon posílá jen ticho. Je třeba zkontrolovat, že není ztlumený, nebo vybrat jiný mikrofon v Nastavení.",
+    "recordingCutShortTitle": "Nahrávka přerušena",
+    "recordingCutShort": "Část zvuku se nenahrála, takže v textu mohou chybět slova. Klávesa pro odeslání nebyla stisknuta.",
     "recordingFailedTitle": "Nepodařilo se spustit nahrávání",
     "modelLoadFailed": "Ghostwriter nemohl načíst tento model. Zkuste to znovu nebo vyberte jiný.",
     "modelLoadFailedTitle": "Nepodařilo se načíst model",
@@ -1693,31 +1734,50 @@
     "pasteBlockedElevatedTitle": "Nelze vložit do aplikace správce",
     "pasteBlockedElevated": "Aktivní aplikace běží jako správce, takže do ní Ghostwriter nemůže vkládat. Diktát lze zkopírovat z Historie.",
     "pasteBlockedElevatedNotSaved": "Aktivní aplikace běží jako správce, takže nepřijímá vkládaný text.",
+    "earlierPasteUnconfirmedTitle": "Dřívější vložení nepotvrzeno",
+    "earlierPasteUnconfirmed": "Aplikace nepotvrdila předposlední vložení, proto pro něj nebyla stisknuta klávesa pro odeslání. Před dalším vložením je vhodné text zkontrolovat.",
+    "settingsNotLoadedTitle": "Nastavení nenačteno",
+    "settingsNotLoaded": "Nastavení se nepodařilo přečíst celé, proto se pro chybějící části používají výchozí hodnoty. Historie si ponechává, co má, a nic nového neukládá, dokud v ní není zvolen limit.",
+    "recordingLimitLost": "Limit pro nahrávky se nepodařilo přečíst. Stávající nahrávky zůstávají a nové se neukládají, dokud v Historii není zvolen limit.",
+    "settingsNotKept": "Soubor s nastavením se nepodařilo otevřít, proto se používají výchozí hodnoty. Změny vydrží jen do zavření aplikace a Historie nic nového neukládá.",
+    "settingsNotSavedTitle": "Nastavení se neuložilo",
+    "settingsNotSaved": "Poslední změny nastavení se nepodařilo zapsat na disk. Pokud se Ghostwriter zavře dřív, než se uložení podaří, budou ztraceny.",
+    "historyNotSavedTitle": "Neuloženo do Historie",
+    "historyNotSaved": "Poslední diktát nebo jeho nahrávku se nepodařilo uložit do Historie. Zkontrolujte volné místo na disku.",
     "pasteUnconfirmedTitle": "Vložení nepotvrzeno",
-    "pasteUnconfirmed": "Před dalším vložením zkontrolujte textové pole. Klávesa pro odeslání nebyla stisknuta.",
+    "pasteUnconfirmed": "Před dalším vložením zkontrolujte textové pole. Aplikace vložení nepotvrdila, proto pro něj nebyla stisknuta klávesa pro odeslání.",
     "textNotSentTitle": "Vloženo, ale neodesláno",
     "textNotSent": "Text byl zadán, ale klávesa pro odeslání nebyla stisknuta.",
+    "earlierTextNotSentTitle": "Dřívější text neodeslán",
+    "earlierTextNotSent": "Pro předposlední vložení nebyla stisknuta klávesa pro odeslání.",
     "clipboardCopyFailedTitle": "Kopírování se nezdařilo",
     "clipboardCopyFailed": "Text se nepodařilo zkopírovat do schránky. Již zadaný text není třeba vkládat znovu.",
+    "clipboardNotRestoredTitle": "Schránka nebyla obnovena",
+    "clipboardNotRestored": "Nepodařilo se vrátit to, co bylo zkopírováno před diktováním.",
     "lastDictationUnavailableTitle": "Poslední diktát není dostupný",
     "lastDictationUnavailable": "Nic nebylo vloženo ani zkopírováno. Poslední diktát nemá uložený text, nebo je volba „Uchovávat diktáty“ vypnutá.",
     "lastDictationPendingTitle": "Diktát se ještě ukládá",
     "lastDictationPending": "Nic nebylo vloženo ani zkopírováno. Ukládání posledního diktátu ještě neskončilo.",
     "textDiscardedTitle": "Text nebyl uchován",
+    "recordingNotRemovedTitle": "Nahrávka nebyla odstraněna",
+    "recordingNotEncryptedTitle": "Nahrávka není zašifrovaná",
+    "recordingNotEncrypted": "Importovanou nahrávku z dřívější verze se nepodařilo zašifrovat a zůstává běžným souborem. Ghostwriter to zkusí znovu při příštím spuštění.",
     "textDiscarded": "Text nebyl zadán, zkopírován ani uložen do Historie.",
-    "postProcessFailedTitle": "Vloženo bez Korektura",
-    "postProcessFailed": "Korektura nedoběhl včas nebo selhal, takže se přepis vložil tak, jak zazněl.",
-    "filePostProcessFailedTitle": "Přepsáno bez Korektura",
-    "filePostProcessFailed": "Korektura nedoběhl včas nebo selhal, takže se přepis uložil tak, jak zazněl.",
-    "cleanupFailedNothingTypedTitle": "Korektura selhal, nic nenapsáno",
-    "cleanupEngineFailedTitle": "Modul Korektura selhal",
-    "cleanupSkippedDownloadingTitle": "Korektura přeskočen, stahování",
+    "postProcessFailedTitle": "Diktát bez korektury",
+    "postProcessFailed": "Korektura se nestihla dokončit nebo selhala, takže diktát zůstal tak, jak zazněl.",
+    "filePostProcessFailedTitle": "Přepsáno bez korektury",
+    "filePostProcessFailed": "Korektura nedoběhla včas nebo selhala, takže se přepis uložil tak, jak zazněl.",
+    "cleanupFailedNothingTypedTitle": "Korektura selhala, nic nenapsáno",
+    "cleanupEngineFailedTitle": "Modul korektury selhal",
+    "cleanupSkippedDownloadingTitle": "Korektura přeskočena, stahování",
     "micTooQuietTitle": "Mikrofon je příliš tichý",
     "micClippingTitle": "Mikrofon zkresluje",
+    "microphoneNotSwitchedTitle": "Mikrofon nezměněn",
+    "microphoneNotSwitched": "Vybraný mikrofon se nepodařilo otevřít, proto se znovu používá předchozí.",
     "fileTranscriptionFailedTitle": "Přepis souboru selhal",
     "fileAudioNotKept": "Kopie zvuku tohoto souboru nebyla uchována. Je třeba znovu vybrat původní soubor.",
     "transcriptionFailedTitle": "Přepis selhal",
-    "cleanupSkippedPercent": "Korektura přeskočen: staženo {{percent}} %"
+    "cleanupSkippedPercent": "Korektura přeskočena: staženo {{percent}} %"
   },
   "notices": {
     "errorOne": "{{n}} chyba",
@@ -1748,8 +1808,12 @@
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} může blokovat 1 zkratku",
+    "blockedWithCulprit_few": "{{name}} může blokovat {{count}} zkratky",
+    "blockedWithCulprit_many": "{{name}} může blokovat {{count}} zkratky",
     "blockedWithCulprit_other": "{{name}} může blokovat {{count}} zkratek",
     "blockedNoCulprit_one": "macOS dočasně blokuje 1 zkratku",
+    "blockedNoCulprit_few": "macOS dočasně blokuje {{count}} zkratky",
+    "blockedNoCulprit_many": "macOS dočasně blokuje {{count}} zkratky",
     "blockedNoCulprit_other": "macOS dočasně blokuje {{count}} zkratek",
     "recorderBlockedWithCulprit": "{{name}} může blokovat změny zkratek",
     "recorderBlockedNoCulprit": "macOS dočasně blokuje změny zkratek",
@@ -1807,7 +1871,7 @@
   "hfLink": {
     "title": {
       "speech": "Přidat řečový model z Hugging Face",
-      "cleanup": "Přidat model Korektura z Hugging Face"
+      "cleanup": "Přidat model korektury z Hugging Face"
     },
     "description": "Vložte odkaz na model na Hugging Face. Ghostwriter ho zkontroluje, než se cokoli stáhne.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1861,6 +1925,7 @@
       "unsupported": "Ghostwriter tento soubor nespustí.",
       "too_big_for_memory": "Tento model je příliš velký pro paměť tohoto počítače.",
       "not_enough_disk": "Není dost volného místa na disku.",
+      "other_version_added": "Jiná verze tohoto souboru už je přidaná. Nejdřív ji smažte, pak přidejte tuto.",
       "save_failed": "Model se nepodařilo uložit. Zkuste to znovu."
     },
     "noScores": "Nehodnoceno: přidáno odkazem"

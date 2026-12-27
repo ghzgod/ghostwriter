@@ -25,6 +25,29 @@ const timeAgo = (at: number, now: number, language: string) => {
   return format.format(Math.round(hours / 24), "day");
 };
 
+/** Every label sits in one grid cell, so the button is as wide as the longest
+ * and never changes size. The grid is its own span: on the button it would
+ * fight inline-flex. */
+const SteadyLabel = ({
+  labels,
+  shown,
+}: {
+  labels: string[];
+  shown: number;
+}) => (
+  <span className="grid justify-items-center">
+    {labels.map((label, i) => (
+      <span
+        key={label}
+        aria-hidden={i !== shown}
+        className={`col-start-1 row-start-1 ${i === shown ? "" : "invisible"}`}
+      >
+        {label}
+      </span>
+    ))}
+  </span>
+);
+
 export const AboutSettings: React.FC = () => {
   const { t, i18n } = useTranslation();
   const [version, setVersion] = useState(knownAppVersion);
@@ -37,6 +60,8 @@ export const AboutSettings: React.FC = () => {
     newVersion,
     isInstalling,
     downloadProgress,
+    waitingToInstall,
+    installed,
     showUpToDate,
     lastCheckFailed,
     lastCheckedAt,
@@ -53,17 +78,19 @@ export const AboutSettings: React.FC = () => {
   // A check in progress and its result show on the button, so this line
   // changes only for news that stays: an offer, a failure, a download.
   const updateStatus = isInstalling
-    ? installStatusText(downloadProgress)
+    ? installStatusText(downloadProgress, waitingToInstall)
     : updateAvailable
       ? t("settings.about.softwareUpdate.available", {
           version: newVersion,
         })
-      : lastCheckFailed && !isChecking
-        ? t("settings.about.softwareUpdate.failed")
-        : settings?.update_checks_enabled &&
-            settings.update_checks_automatic !== false
-          ? t("settings.about.softwareUpdate.auto")
-          : t("settings.about.softwareUpdate.manual");
+      : settings?.update_checks_enabled === false
+        ? t("settings.about.softwareUpdate.off")
+        : lastCheckFailed && !isChecking
+          ? t("settings.about.softwareUpdate.failed")
+          : settings?.update_checks_enabled &&
+              settings.update_checks_automatic !== false
+            ? t("settings.about.softwareUpdate.auto")
+            : t("settings.about.softwareUpdate.manual");
   const checkLabels = [
     t("footer.checkForUpdates"),
     t("settings.about.softwareUpdate.checking"),
@@ -146,34 +173,31 @@ export const AboutSettings: React.FC = () => {
                   disabled={isInstalling}
                   onClick={() => useUpdateStore.getState().install()}
                 >
-                  {t("settings.about.softwareUpdate.install")}
+                  <SteadyLabel
+                    labels={[
+                      t("settings.about.softwareUpdate.install"),
+                      t("settings.about.softwareUpdate.restart"),
+                    ]}
+                    // Only the restart is left once it was tried and failed.
+                    shown={installed && !isInstalling ? 1 : 0}
+                  />
                 </Button>
               ) : (
                 <Button
                   variant="secondary"
                   size="sm"
                   data-check-updates
-                  disabled={isChecking || showUpToDate || isInstalling}
+                  disabled={
+                    isChecking ||
+                    showUpToDate ||
+                    isInstalling ||
+                    settings?.update_checks_enabled === false
+                  }
                   onClick={() =>
                     useUpdateStore.getState().check({ manual: true })
                   }
                 >
-                  {/* Every label sits in one grid cell, so the button is as
-                      wide as the longest and never changes size. The grid is
-                      its own span: on the button it would fight inline-flex. */}
-                  <span className="grid justify-items-center">
-                    {checkLabels.map((label, i) => (
-                      <span
-                        key={label}
-                        aria-hidden={i !== checkLabel}
-                        className={`col-start-1 row-start-1 ${
-                          i === checkLabel ? "" : "invisible"
-                        }`}
-                      >
-                        {label}
-                      </span>
-                    ))}
-                  </span>
+                  <SteadyLabel labels={checkLabels} shown={checkLabel} />
                 </Button>
               )}
             </SettingContainer>

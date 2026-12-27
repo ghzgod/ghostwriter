@@ -13,8 +13,9 @@ pub(crate) mod quotes;
 pub(crate) mod store;
 
 pub use learning::{
-    add_dictionary_alias, is_trivial_swap, learned_vocabulary, merge_vocabulary,
-    personal_spellings_line, strip_edge_punctuation, take_suggestion,
+    accept_suggestion, add_suggestion, block_swap, drop_answered_suggestions, is_trivial_swap,
+    learned_vocabulary, merge_vocabulary, personal_spellings_line, strip_edge_punctuation,
+    take_suggestion, unblock_new_rules,
 };
 
 use crate::audio_toolkit::{ChangeKind, WordChange, WordConfidence};
@@ -22,7 +23,7 @@ use crate::managers::audio::CurrentInput;
 use crate::managers::history::HistoryManager;
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 use crate::overlay_edit::{QuoteAdd, QuoteRemove, WordSwap};
-use crate::settings::{self, get_settings, write_settings, WordOrigin, WordPriority};
+use crate::settings::{self, get_settings, update_settings, WordOrigin, WordPriority};
 use decision::{DecisionInput, LearnedView, Question};
 use learning::{Context, Evidence, LearnStage};
 use log::{debug, warn};
@@ -194,8 +195,13 @@ pub fn dismiss_all(app: &AppHandle) {
 }
 
 /// The text the live preview showed, kept for comparison with the final text.
-pub fn note_preview(committed: &str, tentative: &str) {
+/// `current` says whether its dictation still runs. It is asked under the lock,
+/// so a late preview can't follow the next dictation's fresh start.
+pub fn note_preview(committed: &str, tentative: &str, current: impl FnOnce() -> bool) {
     let mut text = lock(&LAST_PREVIEW);
+    if !current() {
+        return;
+    }
     text.clear();
     text.push_str(committed.trim());
     if !tentative.trim().is_empty() {
@@ -543,6 +549,7 @@ pub async fn resolve(
             from: f.from.clone(),
             to: f.to.clone(),
             kind: ChangeKind::Learned,
+            at: None,
         })
         .collect();
     let Some(question) = prepared.question else {
@@ -873,14 +880,14 @@ fn promote_to_dictionary(
     if learning::stage_for(&pair.evidence, now) == LearnStage::Auto
         || chosen >= learning::DICTIONARY_AFTER_CONFIRMED
     {
-        let mut settings = get_settings(app);
-        let changed = if origin == WordOrigin::Edits {
-            learning::add_suggestion(&mut settings, heard, meant)
-        } else {
-            learning::add_dictionary_alias(&mut settings, heard, meant, origin)
-        };
+        let changed = update_settings(app, |settings| {
+            if origin == WordOrigin::Edits {
+                learning::add_suggestion(settings, heard, meant)
+            } else {
+                learning::add_dictionary_alias(settings, heard, meant, origin)
+            }
+        });
         if changed {
-            write_settings(app, settings);
             let _ = tauri::Emitter::emit(
                 app,
                 "settings-changed",
@@ -960,16 +967,18 @@ pub async fn replay_unsure_clip(app: AppHandle, id: u64) -> Option<u32> {
     }
 }
 
-/// Every learned pair, strongest stage first.
+/// Every learned pair, strongest stage first. A failed read is an error, so
+/// the page doesn't take it for nothing learned.
 #[tauri::command]
 #[specta::specta]
-pub fn get_learned_entries(app: AppHandle) -> Vec<LearnedEntry> {
-    let Some(conn) = connection(&app) else {
-        return Vec::new();
-    };
+pub fn get_learned_entries(app: AppHandle) -> Result<Vec<LearnedEntry>, String> {
+    let conn = connection(&app).ok_or_else(|| "Learning database unavailable".to_string())?;
     let now = now_secs();
     let mut entries: Vec<LearnedEntry> = store::all_pairs(&conn)
-        .unwrap_or_default()
+        .map_err(|e| {
+            warn!("Could not read the learned pairs: {e}");
+            e.to_string()
+        })?
         .into_iter()
         // Pairs an older version learned before it knew better.
         .filter(|p| !learning::is_trivial_swap(&p.heard, &p.meant))
@@ -1007,18 +1016,40 @@ pub fn get_learned_entries(app: AppHandle) -> Vec<LearnedEntry> {
         LearnStage::Ask => 2,
     };
     entries.sort_by_key(|e| (rank(e.stage), std::cmp::Reverse(e.confirmed)));
-    entries
+    Ok(entries)
 }
 
-/// Forgets a learned pair and everything it was learned from.
+/// Forgets a learned pair and everything it was learned from. A failure is
+/// reported so the page can try again.
 #[tauri::command]
 #[specta::specta]
-pub fn forget_learned(app: AppHandle, heard: String, meant: String) {
-    let Some(conn) = connection(&app) else { return };
-    if let Err(e) = store::forget(&conn, &heard, &meant) {
-        warn!("Could not forget a learned pair: {e}");
-    }
+pub fn forget_learned(app: AppHandle, heard: String, meant: String) -> Result<(), String> {
+    let conn = connection(&app).ok_or_else(|| "Learning database unavailable".to_string())?;
+    let forgotten = store::forget(&conn, &heard, &meant);
     refresh_vocabulary(&conn);
+    // A suggestion made from the same corrections would bring it back.
+    let waiting = |swap: &crate::settings::SuggestedSwap| {
+        learning::same_swap((&swap.heard, &swap.word), (&heard, &meant))
+    };
+    if forgotten.is_ok()
+        && crate::settings::get_settings(&app)
+            .suggested_swaps
+            .iter()
+            .any(waiting)
+    {
+        crate::settings::update_settings(&app, |settings| {
+            take_suggestion(settings, &heard, &meant)
+        });
+        let _ = tauri::Emitter::emit(
+            &app,
+            "settings-changed",
+            serde_json::json!({ "setting": "suggested_swaps" }),
+        );
+    }
+    forgotten.map(|_| ()).map_err(|e| {
+        warn!("Could not forget a learned pair: {e}");
+        e.to_string()
+    })
 }
 
 #[cfg(test)]

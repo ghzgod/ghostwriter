@@ -162,7 +162,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           aria-controls={shown ? listId : undefined}
           disabled={disabled}
           onClick={toggle}
-          className="grid size-6 cursor-pointer place-items-center rounded-[5px] text-text2 transition-colors duration-150 hover:bg-hover hover:text-text focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
+          className="grid size-6 cursor-pointer place-items-center rounded-[5px] text-text2 transition-colors duration-150 enabled:hover:bg-hover enabled:hover:text-text focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-40"
         >
           {icon}
         </button>
@@ -191,7 +191,7 @@ export const Dropdown: React.FC<DropdownProps> = ({
           // A name of its own replaces the text, so the value is read after it.
           aria-describedby={ariaLabel === undefined ? undefined : valueId}
         >
-          <span id={valueId} className="min-w-0 flex-1 truncate">
+          <span id={valueId} dir="auto" className="min-w-0 flex-1 truncate">
             {value}
           </span>
           {/* The pop-up button's paired chevrons, as on macOS. */}

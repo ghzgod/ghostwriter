@@ -62,6 +62,7 @@ interface Boot {
   rejectToken?: string;
   settings?: Record<string, unknown>;
   language?: string;
+  notices?: unknown[];
 }
 
 async function boot(page: Page, o: Boot = {}) {
@@ -76,6 +77,7 @@ async function boot(page: Page, o: Boot = {}) {
       overall_access: o.winMic ?? "allowed",
     },
     verify_hf_token: "tester",
+    get_active_notices: o.notices ?? [],
   };
   await installTauriMock(page, {
     platform: o.platform ?? "linux",
@@ -171,6 +173,27 @@ test.describe("onboarding characterization", () => {
     await expect(page.getByText("Pick at least one language")).toBeVisible();
     await expect(cont).toBeDisabled();
     expect(errors).toEqual([]);
+  });
+
+  test("welcome: a problem from before the window opened pops up", async ({
+    page,
+  }) => {
+    await boot(page, {
+      notices: [
+        {
+          code: "SettingsNotLoaded",
+          level: "error",
+          source: "settings",
+          detail: null,
+          at: 1772634720,
+        },
+      ],
+    });
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+    await expect(page.locator("[data-notices]")).toHaveCount(1);
+    await expect(page.locator("[data-notices]")).toBeVisible();
   });
 
   test("welcome: chinese picks reveal the script choice, continue saves languages", async ({
@@ -515,6 +538,10 @@ test.describe("onboarding characterization", () => {
     await expect
       .poll(async () => (await calls(page, "complete_onboarding")).length)
       .toBe(1);
+    // One command saves Open at Login and hidden start together.
+    const autostart = await calls(page, "change_autostart_setting");
+    expect(autostart).toHaveLength(1);
+    expect(autostart[0].args).toEqual({ enabled: true });
     const stored = await page.evaluate(
       (k) => localStorage.getItem(k),
       STORAGE_KEY,

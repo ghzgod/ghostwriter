@@ -7,13 +7,14 @@ use std::time::Instant;
 use log::{debug, info};
 use transcribe_cpp::{RunOptions, Transcript};
 
+use super::batch::retime_spans;
 use super::events::emit_stream_text;
 use super::outcome::chunk_confidences;
 use super::preview::{preview_text, OpenWindow};
 use super::setup::{echoes_vocabulary, RunSetup};
 use super::TranscriptionManager;
 use crate::audio_toolkit::chunking::{join_transcripts, Chunker, ContextDecoder, LiveCuts};
-use crate::audio_toolkit::pauses::{trim_edge_silence, MAX_PAUSE_MS};
+use crate::audio_toolkit::pauses::{trim_edge_silence, PauseCuts, MAX_PAUSE_MS};
 use crate::audio_toolkit::text::word_confidences;
 use crate::engine_supervisor::{CancelMark, EngineError, LoadedInfo};
 use crate::language_detection::Plan;
@@ -91,6 +92,8 @@ pub(super) struct ChunkedDecode<'a> {
     preview_window: OpenWindow,
     /// The first run that failed or was cancelled. Nothing is decoded after.
     failure: Option<EngineError>,
+    /// The dictation previews belong to; a stored clip shows none.
+    dictation: u64,
 }
 
 impl<'a> ChunkedDecode<'a> {
@@ -112,6 +115,7 @@ impl<'a> ChunkedDecode<'a> {
             preview_setup: None,
             preview_window: OpenWindow::default(),
             failure: None,
+            dictation: 0,
         }
     }
 
@@ -143,9 +147,13 @@ impl<'a> ChunkedDecode<'a> {
         vad: VadBackend,
         setup: ChunkSetup,
         mark: CancelMark,
+        dictation: u64,
     ) -> Self {
         let chunker = Chunker::live(Self::scorer_factory(tm, vad), LiveCuts::DEFAULT);
-        Self::assemble(tm, chunker, model_id, setup, mark)
+        Self {
+            dictation,
+            ..Self::assemble(tm, chunker, model_id, setup, mark)
+        }
     }
 
     /// Decodes a stored clip in order; every piece's transcript with the setup
@@ -232,8 +240,18 @@ impl<'a> ChunkedDecode<'a> {
             &open.text,
             &word_confidences(&open.words, &open.tokens),
         );
+        let heard = super::Heard {
+            model: self.model_id.clone(),
+            text: raw_open.to_string(),
+            confidences: confidences.clone(),
+        };
+        self.tm
+            .early_words
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .hear(heard, !self.done.is_empty());
         let tentative = preview_text(raw_open, &confidences, &settings, setup);
-        emit_stream_text(&self.tm.app_handle, &committed, &tentative);
+        emit_stream_text(&self.tm.app_handle, self.dictation, &committed, &tentative);
         // Word counts only, never the words.
         debug!(
             "Preview decoded in {:?} ({:.1}s open, {:.1}s decoded, {} + {} words)",
@@ -338,9 +356,13 @@ fn run_with_context(
         return Ok((plain, 0));
     }
     tm.mark_used();
-    let lead = tm.cap_pauses(tm.trim_join_silence(ctx.to_vec(), false));
+    let (lead, _) = tm.cap_pauses(tm.trim_join_silence(ctx.to_vec(), false));
     let ctx_ms = (lead.len() / 16) as i64;
-    let follow = tm.cap_pauses(tm.trim_join_silence(chunk, true));
+    let chunk_len = chunk.len();
+    let trimmed = tm.trim_join_silence(chunk, true);
+    // Only the start was trimmed, so this much of the chunk is ahead of it.
+    let dropped_ms = ((chunk_len - trimmed.len()) / 16) as i64;
+    let (follow, cuts) = tm.cap_pauses(trimmed);
     let joined = [lead, follow].concat();
 
     let options = run_options.clone();
@@ -353,7 +375,30 @@ fn run_with_context(
         transcript.text.clear();
         transcript.words.clear();
     }
+    retime_spans(&mut transcript, |t0, t1| {
+        chunk_span(t0, t1, ctx_ms, dropped_ms, &cuts)
+    });
     Ok((transcript, ctx_ms))
+}
+
+/// A time in a context decode, with the chunk's own part read as a time in the
+/// chunk as recorded. The context's part is dropped later, so it stays.
+fn chunk_time(ms: i64, ctx_ms: i64, dropped_ms: i64, cuts: &PauseCuts) -> i64 {
+    if ms < ctx_ms {
+        ms
+    } else {
+        ctx_ms + dropped_ms + cuts.original_ms(ms - ctx_ms)
+    }
+}
+
+/// A word's times in a context decode. The midpoint decides whose word it is,
+/// as in `stitch_context`, so a word that touches the join keeps its side.
+fn chunk_span(t0: i64, t1: i64, ctx_ms: i64, dropped_ms: i64, cuts: &PauseCuts) -> (i64, i64) {
+    if (t0 + t1) / 2 < ctx_ms {
+        return (t0, t1);
+    }
+    let own = |ms: i64| chunk_time(ms.max(ctx_ms), ctx_ms, dropped_ms, cuts);
+    (own(t0), own(t1))
 }
 
 impl TranscriptionManager {
@@ -373,5 +418,29 @@ impl TranscriptionManager {
             false => (usize::MAX, half),
         };
         trim_edge_silence(&pcm, &probs, frame, keep_start, keep_end)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::audio_toolkit::pauses::cap_pauses_mapped;
+
+    #[test]
+    fn times_after_a_join_point_into_the_recording() {
+        // The chunk as decoded: a word, a one second pause cut to 250 ms.
+        let mut probs = vec![0.9];
+        probs.extend([0.0; 100]);
+        probs.push(0.9);
+        let pcm = vec![0.5; probs.len() * 160];
+        let (_, cuts) = cap_pauses_mapped(&pcm, &probs, 160, 4000).unwrap();
+        // 3000 ms of context, and 500 ms of silence trimmed off the front.
+        assert_eq!(chunk_time(1000, 3000, 500, &cuts), 1000);
+        assert_eq!(chunk_time(3000, 3000, 500, &cuts), 3500);
+        assert_eq!(chunk_time(3260, 3000, 500, &cuts), 4510);
+        // A word that ends at the join stays the context's, one that starts
+        // just before it stays the chunk's.
+        assert_eq!(chunk_span(2800, 3000, 3000, 500, &cuts), (2800, 3000));
+        assert_eq!(chunk_span(2990, 3150, 3000, 500, &cuts).0, 3500);
     }
 }

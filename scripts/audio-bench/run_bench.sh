@@ -56,7 +56,7 @@ for m in "${manifests[@]}"; do args+=(--manifest "$m"); done
 
 hyps=()
 for model in "${models[@]}"; do
-  if [ -n "${GW_BENCH_MODEL:-}" ]; then
+  if [ "$smoke" = 1 ]; then
     path="$GW_BENCH_MODEL"
   else
     path="$(py -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$GW_BENCH_CACHE/models.json" "$model")"

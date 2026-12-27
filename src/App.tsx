@@ -170,16 +170,30 @@ function App() {
     initializeRTL(i18n.language);
   }, [i18n.language]);
 
+  // Without these nothing types and no shortcut works, so a failure is tried
+  // again when the window is next in front.
+  const startKeyboard = async (): Promise<void> => {
+    try {
+      const started = await Promise.all([
+        commands.initializeEnigo(),
+        commands.initializeShortcuts(),
+      ]);
+      const failed = started.find((result) => result.status === "error");
+      if (!failed) return;
+      console.warn("Failed to initialize:", failed);
+    } catch (e) {
+      console.warn("Failed to initialize:", e);
+    }
+    window.addEventListener("focus", () => void startKeyboard(), {
+      once: true,
+    });
+  };
+
   // Initialize Enigo, shortcuts, and refresh audio devices when main app loads
   useEffect(() => {
     if (onboardingStep === "done" && !hasCompletedPostOnboardingInit.current) {
       hasCompletedPostOnboardingInit.current = true;
-      Promise.all([
-        commands.initializeEnigo(),
-        commands.initializeShortcuts(),
-      ]).catch((e) => {
-        console.warn("Failed to initialize:", e);
-      });
+      void startKeyboard();
       refreshAudioDevices();
       refreshOutputDevices();
       void preloadMicrophone();

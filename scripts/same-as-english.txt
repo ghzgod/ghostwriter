@@ -89,6 +89,7 @@ settings.dictionary.icons.laptop de hu id nl pl pt sq
 settings.dictionary.icons.memo id
 settings.dictionary.learnedApps de it nl zh-TW
 settings.dictionary.marks.quoteHint ca cs da de es fr hu id it nl pl pt sq sv tr vi
+settings.dictionary.marks.saySymbolsHint nl
 settings.dictionary.marks.saidPlaceholder da de fr nl sv
 settings.dictionary.numbers.enabledHint hi ja ko ne
 settings.dictionary.numbers.moneyHint hi ja ko ne

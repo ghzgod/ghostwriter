@@ -130,6 +130,7 @@
       "hint": {
         "pickOne": "Choisissez au moins une langue",
         "weak_one": "{{languages}} : aucun modèle ne la comprend bien pour l'instant",
+        "weak_many": "{{languages}} : aucun modèle ne les comprend bien pour l'instant",
         "weak_other": "{{languages}} : aucun modèle ne les comprend bien pour l'instant"
       }
     },
@@ -298,6 +299,7 @@
     "addAnother": "Ajouter une autre",
     "remove": "Retirer {{language}}",
     "alreadyAdded_one": "{{languages}} est déjà ajoutée.",
+    "alreadyAdded_many": "{{languages}} sont déjà ajoutées.",
     "alreadyAdded_other": "{{languages}} sont déjà ajoutées.",
     "addLanguage": "Ajouter une langue"
   },
@@ -411,7 +413,7 @@
       "powerSaving": {
         "heading": "Énergie",
         "title": "Économie d'énergie",
-        "description": "Réduit le travail en arrière-plan pour que la dictée consomme moins de batterie, sans ralentir le collage. Sur batterie, l'aperçu en direct se met à jour moins souvent et le microphone n'est pas gardé ouvert entre les dictées. À 20 % de charge ou moins, ou avec {{saver}} activé, l'aperçu en direct s'arrête, la Relecture n'est pas préchauffée à l'avance et les dictées de moins de 15 mots l'ignorent. Économise toujours de l'énergie, même branché.",
+        "description": "Réduit le travail en arrière-plan pour que la dictée consomme moins de batterie. Sur batterie, l'aperçu en direct se met à jour moins souvent et le microphone n'est pas gardé ouvert entre les dictées. À 20 % de charge ou moins, ou avec {{saver}} activé, l'aperçu en direct se met à jour encore moins souvent, la relecture n'est pas préchauffée à l'avance et les dictées de moins de 15 mots l'ignorent. Économise toujours de l'énergie, même branché.",
         "options": {
           "auto": "Automatique",
           "always": "Toujours",
@@ -458,6 +460,7 @@
       "untestedNote": "Non testés avec Ghostwriter. Ils peuvent être plus lents ou faire plus d'erreurs.",
       "listNote": "Les scores sont sur 10, d'après des enregistrements de test dans la langue indiquée sous « Scores des Modèles ». Vert à partir de 8, orange de 4 à 7,9, rouge sous 4.",
       "untestedHidden_one": "{{count}} autre modèle n'est pas adapté à la dictée. Utilisez la recherche pour le trouver.",
+      "untestedHidden_many": "{{count}} autres modèles ne sont pas adaptés à la dictée. Utilisez la recherche pour en trouver un.",
       "untestedHidden_other": "{{count}} autres modèles ne sont pas adaptés à la dictée. Utilisez la recherche pour en trouver un.",
       "emptyYours": "Aucun modèle téléchargé pour l’instant.",
       "showMore": "Afficher {{count}} de plus",
@@ -616,7 +619,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "L'apparence de Ghost Bar pendant la dictée : « Aucune » la masque, « Minimal » affiche une barre compacte et « Live » affiche la transcription en temps réel (modèles compatibles avec le streaming uniquement, signalés par le badge Streaming dans le sélecteur de modèle). Sous Linux, « Aucune » est recommandé.",
+          "description": "L'apparence de Ghost Bar pendant la dictée : « Aucune » la masque, « Minimal » affiche une barre compacte et « Live » affiche la transcription en temps réel (nécessite un modèle compatible avec le streaming, ou n’importe quel modèle avec l’option « Découper les longs enregistrements » activée). Sous Linux, « Aucune » est recommandé.",
           "options": {
             "none": "Aucune",
             "minimal": "Minimal",
@@ -695,8 +698,10 @@
           "immediately": "Seulement pendant la dictée",
           "sec15": "Pendant 15 secondes (Debug)",
           "forMinutes_one": "Pendant {{count}} minute",
+          "forMinutes_many": "Pendant {{count}} minutes",
           "forMinutes_other": "Pendant {{count}} minutes",
           "forHours_one": "Pendant {{count}} heure",
+          "forHours_many": "Pendant {{count}} heures",
           "forHours_other": "Pendant {{count}} heures"
         }
       },
@@ -724,7 +729,7 @@
       },
       "fillerWordRemoval": {
         "title": "Supprimer les mots de remplissage",
-        "description": "Supprime euh, hum et les mots répétés, même quand Relecture est désactivé"
+        "description": "Supprime euh, hum et les mots répétés, même quand la relecture est désactivée"
       },
       "restartRemoval": {
         "title": "Supprimer les faux départs",
@@ -810,11 +815,11 @@
     "cleanup": {
       "engineTitle": "Moteur",
       "enable": {
-        "label": "Utiliser Relecture",
+        "label": "Utiliser la relecture",
         "description": "Supprime les mots parasites, applique les corrections comme « vendredi, non, lundi » et corrige la ponctuation et les nombres"
       },
       "runsOn": {
-        "label": "Moteur de Relecture",
+        "label": "Moteur de relecture",
         "description": "Où s’exécute la relecture : un modèle sur cet ordinateur, un serveur auto-hébergé ou un service en ligne",
         "built_in": "Cet ordinateur",
         "own_server": "Serveur auto-hébergé",
@@ -822,15 +827,15 @@
       },
       "power": {
         "label": "Source d’alimentation",
-        "description": "La Relecture est ignorée sur l'autre source d'alimentation, et la dictée est collée telle que prononcée",
+        "description": "La relecture est ignorée sur l'autre source d'alimentation, et la dictée est collée telle que prononcée",
         "any": "Toute alimentation",
         "plugged_in": "Branché uniquement",
         "battery": "Sur batterie uniquement"
       },
       "test": {
         "title": "Vérification",
-        "label": "Tester Relecture",
-        "description": "Lance Relecture sur le texte ci-dessous avec ces réglages",
+        "label": "Tester la relecture",
+        "description": "Lance la relecture sur le texte ci-dessous avec ces réglages",
         "run": "Tester",
         "running": "Test en cours",
         "passed": "Réussi",
@@ -841,16 +846,16 @@
         "reset": "Réinitialiser",
         "sample": "euh donc la réunion est vendredi non attends lundi à à trois heures",
         "reason": {
-          "noModel": "Aucun modèle Relecture n'est téléchargé",
+          "noModel": "Aucun modèle de relecture n'est téléchargé",
           "downloading": "Le modèle est encore en téléchargement, {{percent}} % terminé",
-          "engineFailed": "Le moteur Relecture n'a pas démarré",
+          "engineFailed": "Le moteur de relecture n'a pas démarré",
           "noText": "Le modèle n'a renvoyé aucun texte",
-          "timedOut": "Relecture a dépassé le temps imparti",
+          "timedOut": "La relecture a dépassé le temps imparti",
           "requestFailed": "Le serveur a renvoyé une erreur"
         }
       },
       "models": {
-        "title": "Modèles Relecture",
+        "title": "Modèles de relecture",
         "note": "La précision compare la sortie de chaque modèle à une retouche manuelle soignée, et la vitesse indique la rapidité avec laquelle il retouche une dictée type. Les scores sont sur 10. Le vert correspond à 8 ou plus, l'orange à 4 à 7,9, le rouge à moins de 4.",
         "downloadFailed": "Le téléchargement s'est arrêté. Vérifier la connexion et réessayer.",
         "partial": "{{size}}, {{percent}} % téléchargé",
@@ -861,14 +866,14 @@
         "title": "Service",
         "provider": "Service",
         "providerDescription": "Le service en ligne qui relit chaque dictée",
-        "sent": "Chaque dictée est envoyée à {{name}} pour la Relecture.",
-        "sentCustom": "Chaque dictée est envoyée à l'adresse ci-dessus pour la Relecture.",
+        "sent": "Chaque dictée est envoyée à {{name}} pour la relecture.",
+        "sentCustom": "Chaque dictée est envoyée à l'adresse ci-dessus pour la relecture.",
         "keyPlaceholder": "Clé API"
       },
       "server": {
         "title": "Serveur",
         "keyPlaceholder": "Facultatif",
-        "sent": "Chaque dictée est envoyée à ce serveur pour la Relecture.",
+        "sent": "Chaque dictée est envoyée à ce serveur pour la relecture.",
         "fallback": "S'il ne répond plus, un modèle intégré téléchargé prend le relais jusqu'à son retour. Ghostwriter le vérifie chaque minute."
       },
       "address": "Adresse",
@@ -896,7 +901,7 @@
         "name": "Nom",
         "nameDescription": "Le nom affiché dans Instructions enregistrées",
         "text": "Instructions",
-        "textPlaceholder": "Instructions sur la façon dont la Relecture modifie une dictée",
+        "textPlaceholder": "Instructions sur la façon dont le relecteur modifie une dictée",
         "tip": "${output} indique où va la dictée",
         "builtInPlaceholder": "Les instructions intégrées s'appliquent tant que d'autres n'ont pas été rédigées",
         "useBuiltIn": "Utiliser les intégrées",
@@ -908,6 +913,7 @@
         "waitUpTo": "Attendre jusqu’à",
         "waitUpToDescription": "Durée d’attente de la relecture avant l’application de la solution de repli",
         "seconds_one": "{{count}} seconde",
+        "seconds_many": "{{count}} secondes",
         "seconds_other": "{{count}} secondes",
         "dynamicWait": "Attente dynamique",
         "dynamicWaitDescription": "Autorise jusqu’au double d’Attendre jusqu’à quand le processeur est occupé",
@@ -917,8 +923,8 @@
         "type_nothing": "Ne rien saisir"
       },
       "download": {
-        "title": "Télécharger un modèle Relecture ?",
-        "body": "Relecture s'exécute sur cet ordinateur et a besoin d'un modèle. {{name}} pèse {{size}}."
+        "title": "Télécharger un modèle de relecture ?",
+        "body": "La relecture s'exécute sur cet ordinateur et a besoin d'un modèle. {{name}} pèse {{size}}."
       }
     },
     "history": {
@@ -934,6 +940,7 @@
       "unsave": "Marqué d'une étoile, donc conservé jusqu'à sa suppression. Un clic retire l'étoile.",
       "delete": "Supprimer l'entrée",
       "deleteError": "Échec de la suppression de l'entrée. Veuillez réessayer.",
+      "starError": "L'étoile n'a pas été modifiée.",
       "retranscribe": "Transcrire à nouveau",
       "cancelTranscription": "Annuler la transcription",
       "transcribing": "Transcription en cours…",
@@ -941,15 +948,20 @@
       "transcriptionFailedNoAudio": "La transcription a échoué et aucun enregistrement n'a été conservé.",
       "noAudioDetected": "Aucun son détecté",
       "nothingHeard": "Rien de reconnaissable n'a été entendu",
+      "textDeleted": "Tout le texte a été supprimé avant d'être saisi",
       "mediaFiles": "Audio et vidéo",
       "fileUnsupported": "Impossible de lire l'audio de {{name}}.",
       "fileNotAdded": "Impossible d'ajouter {{name}}.",
+      "fileTooLong": "{{name}} dure plus de 8 heures.",
       "transcribeFailed": "La transcription a échoué. Veuillez réessayer.",
+      "updateRestarting": "L'app va redémarrer pour une mise à jour",
       "waiting": "En attente de transcription",
       "transcribingPercent": "Transcription, {{percent}} %",
       "readingFile": "Lecture du fichier…",
       "showMore": "Afficher plus",
       "showLess": "Afficher moins",
+      "showOriginal": "Afficher l'original",
+      "showFinal": "Afficher le texte final",
       "dropTitle": "Déposez pour transcrire",
       "dropDescription": "Le fichier apparaîtra dans Transcrire des fichiers.",
       "play": "Lire",
@@ -965,20 +977,20 @@
         "entriesTitle_one": "Supprimer {{count}} dictée ?",
         "entriesTitle_many": "Supprimer {{count}} de dictées ?",
         "entriesTitle_other": "Supprimer {{count}} dictées ?",
-        "entriesBody": "Le texte et l'audio sont effacés définitivement. Les dictées marquées d'une étoile et les fichiers transcrits sont conservés.",
+        "entriesBody": "Le texte et l'audio sont effacés définitivement. Les dictées marquées d'une étoile et les transcriptions de fichiers sont conservées.",
         "entriesConfirm_one": "Supprimer {{count}} dictée",
         "entriesConfirm_many": "Supprimer {{count}} de dictées",
         "entriesConfirm_other": "Supprimer {{count}} dictées",
         "recordingsTitle_one": "Supprimer {{count}} enregistrement ?",
         "recordingsTitle_many": "Supprimer {{count}} d'enregistrements ?",
         "recordingsTitle_other": "Supprimer {{count}} enregistrements ?",
-        "recordingsBody": "L'audio est effacé définitivement. Les transcriptions restent dans Historique et les enregistrements marqués d'une étoile sont conservés.",
+        "recordingsBody": "L'audio est effacé définitivement. Les transcriptions et les enregistrements marqués d'une étoile sont conservés.",
         "recordingsConfirm_one": "Supprimer {{count}} enregistrement",
         "recordingsConfirm_many": "Supprimer {{count}} d'enregistrements",
         "recordingsConfirm_other": "Supprimer {{count}} enregistrements",
-        "recordingsToo_one": "L'audio de {{count}} dictée de plus est aussi effacé. Son texte est conservé.",
-        "recordingsToo_many": "L'audio de {{count}} de dictées de plus est aussi effacé. Leur texte est conservé.",
-        "recordingsToo_other": "L'audio de {{count}} dictées de plus est aussi effacé. Leur texte est conservé.",
+        "recordingsToo_one": "{{count}} enregistrement de plus est aussi effacé. Son texte est conservé.",
+        "recordingsToo_many": "{{count}} d'enregistrements de plus sont aussi effacés. Leur texte est conservé.",
+        "recordingsToo_other": "{{count}} enregistrements de plus sont aussi effacés. Leur texte est conservé.",
         "failed": "Réglage non modifié"
       },
       "deleteConfirm": {
@@ -1004,6 +1016,8 @@
       "footnote": "Les transcriptions sont conservées jusqu'à leur suppression.",
       "copyKept": "Une copie chiffrée de l'audio est conservée pour pouvoir transcrire à nouveau le fichier.",
       "copyNotKept": "Conserver les enregistrements est désactivé, donc aucune copie de l'audio n'est conservée. Pour transcrire à nouveau un fichier, il faut choisir l'original.",
+      "star": "Marquer d'une étoile pour garder l'audio quand Conserver les enregistrements est désactivé",
+      "noAudioCopy": "Aucune copie de l'audio à conserver",
       "deleteTitle": "Supprimer cette transcription ?",
       "deleteBody": "La transcription de « {{name}} » et toute copie de l'audio dans Ghostwriter sont effacées définitivement. Le fichier d'origine n'est pas modifié.",
       "loadFailed": "Impossible de charger les fichiers.",
@@ -1042,6 +1056,7 @@
         "resume": "Reprendre",
         "copied": "Copié",
         "lineCount_one": "{{count}} ligne",
+        "lineCount_many": "{{count}} lignes",
         "lineCount_other": "{{count}} lignes",
         "empty": "Aucune ligne de journal pour l’instant."
       },
@@ -1186,8 +1201,10 @@
         "title": "Dictées récentes",
         "description": "Ce que chaque étape a fait aux mots de chaque dictée, enregistré lorsque le mode débogage est activé. Chaque mot est conservé sous forme d'espace réservé comme W1, avec sa longueur et sa casse, et chaque entrée du Dictionnaire sous forme de code court. La copie n'ajoute le texte réel que pour les dictées activées dans la liste.",
         "count_one": "{{count}} dictée",
+        "count_many": "{{count}} dictées",
         "count_other": "{{count}} dictées",
         "withText_one": "{{count}} avec texte",
+        "withText_many": "{{count}} avec texte",
         "withText_other": "{{count}} avec texte",
         "copied": "Copié",
         "dictation": "Dictée",
@@ -1195,6 +1212,7 @@
         "includeText": "Inclure le texte pour {{at}}",
         "duration": "{{ms}} ms",
         "changes_one": "{{count}} modification",
+        "changes_many": "{{count}} modifications",
         "changes_other": "{{count}} modifications",
         "noChanges": "Aucune modification",
         "empty": "Aucune dictée enregistrée pour le moment. Les dictées faites lorsque le mode débogage est activé apparaissent ici."
@@ -1244,8 +1262,10 @@
         "checking": "Recherche…",
         "noUpdates": "Aucune mise à jour",
         "auto": "Les mises à jour sont recherchées automatiquement",
+        "off": "La recherche de mises à jour est désactivée",
         "manual": "La recherche automatique est désactivée",
         "install": "Mettre à jour et redémarrer",
+        "restart": "Redémarrer",
         "lastChecked": "Dernière vérification {{when}}"
       }
     },
@@ -1315,11 +1335,14 @@
       "notInFolder": "Hors dossier",
       "movedWordTo": "{{word}} déplacé vers {{folder}}",
       "movedCountTo_one": "{{count}} mot déplacé vers {{folder}}",
+      "movedCountTo_many": "{{count}} mots déplacés vers {{folder}}",
       "movedCountTo_other": "{{count}} mots déplacés vers {{folder}}",
       "movedWordOut": "{{word}} retiré de son dossier",
       "movedCountOut_one": "{{count}} mot retiré de son dossier",
+      "movedCountOut_many": "{{count}} mots retirés de leurs dossiers",
       "movedCountOut_other": "{{count}} mots retirés de leurs dossiers",
       "dragCount_one": "{{count}} mot",
+      "dragCount_many": "{{count}} mots",
       "dragCount_other": "{{count}} mots",
       "addToFolder": "Ajouter à un dossier",
       "addToFolderNamed": "Ajouter à {{name}}",
@@ -1328,10 +1351,12 @@
       "selectWord": "Sélectionner {{word}}",
       "selectAll": "Tout sélectionner",
       "selectedCount_one": "1 sélectionné",
+      "selectedCount_many": "{{count}} sélectionnés",
       "selectedCount_other": "{{count}} sélectionnés",
       "setReplace": "Définir le remplacement",
       "deleteSelected": "Supprimer",
       "deleteSelectedTitle_one": "Supprimer 1 mot ?",
+      "deleteSelectedTitle_many": "Supprimer {{count}} mots ?",
       "deleteSelectedTitle_other": "Supprimer {{count}} mots ?",
       "spellingHint": "Indication d’orthographe",
       "aliasOne": "Entendu « {{a}} »",
@@ -1351,8 +1376,10 @@
       "replaceByContextHint": "Quand la phrase contient un mot de contexte. Si aucun n'est indiqué, la relecture ou le doute décide",
       "replaceLabel": "Quand remplacer",
       "fixed_one": ", corrigé une fois",
+      "fixed_many": ", corrigé {{count}} fois",
       "fixed_other": ", corrigé {{count}} fois",
       "used_one": ", utilisé une fois",
+      "used_many": ", utilisé {{count}} fois",
       "used_other": ", utilisé {{count}} fois",
       "edit": "Modifier {{word}} ou ajouter ce qui est entendu",
       "delete": "Supprimer {{word}}",
@@ -1382,6 +1409,7 @@
       "clashHint": "Ghostwriter a appris un mot pour une expression qu'une autre entrée reconnaît déjà. Choisissez celui à garder.",
       "clashChoice": "{{current}} ou {{word}} ?",
       "keepWord": "Garder {{word}}",
+      "keepWords": "Garder",
       "useWord": "Utiliser {{word}}",
       "recent": "Corrections récentes",
       "thisWeek": "Cette semaine",
@@ -1397,6 +1425,8 @@
       "undo": "Annuler",
       "undoTitle": "Rétablit les mots d'origine et arrête ce remplacement",
       "recentNote": "Annuler rétablit les mots d'origine et empêche ce remplacement de se reproduire.",
+      "undoError": "Le remplacement est arrêté. Ses mots restent tels quels dans l'Historique.",
+      "undoFailed": "Impossible d'annuler le remplacement.",
       "numbers": {
         "title": "Nombres",
         "enabled": "Écrire les nombres en chiffres",
@@ -1498,6 +1528,8 @@
         "sayHint": "Dites « comma », « period », « question mark » ou « new line », ou placez « quote » et « unquote » autour de mots, et le signe est saisi. Après un mot comme « a » ou « the », cela reste un mot : « add a comma » est donc laissé tel quel.",
         "quote": "Citer ce que disent les gens",
         "quoteHint": "Met des guillemets autour des paroles rapportées, par exemple : and say, “Hey, can I have some money?”",
+        "saySymbols": "Dicter les symboles",
+        "saySymbolsHint": "Dites « slash », « dash », « underscore », « at sign » ou « hashtag », et le symbole est saisi : « function slash API » devient « function/API ». Quand le nom est un mot ordinaire, comme dans « slash the budget », il reste un mot.",
         "remove": "Retirer",
         "lineBreak": "Saut de ligne",
         "spacingBefore": "Colle au mot précédent",
@@ -1512,6 +1544,7 @@
         "spacingLabel": "Espacement",
         "edit": "Modifier…",
         "editTitle": "Modifier la ponctuation dictée",
+        "editSymbolTitle": "Modifier le symbole dicté",
         "save": "Enregistrer",
         "restore": "Rétablir {{said}}",
         "note": "Les signes intégrés sont en anglais. Les vôtres fonctionnent dans toutes les langues."
@@ -1560,6 +1593,7 @@
       "setPriority": "Définir la priorité",
       "conflictReplaced": "En conflit avec « {{other}} », qui le remplace déjà",
       "conflictIsWord": "Entre en conflit avec « {{other}} », qui est déjà un mot du Dictionnaire",
+      "conflictExists": "« {{other}} » a déjà une entrée",
       "conflictSame": "En conflit avec « {{other}} », le même mot aux espaces ou traits d’union près",
       "conflictLoop": "« {{a}} » est entendu « {{x}} » et « {{b}} » est entendu « {{y}} »",
       "mergeInto": "Fusionner dans « {{name}} »",
@@ -1612,8 +1646,10 @@
     "downloading": "Téléchargement… {{progress}}%",
     "installing": "Installation…",
     "updateFailed": "Échec de la mise à jour",
+    "restartFailed": "Échec du redémarrage",
     "preparing": "Préparation…",
     "checkForUpdates": "Rechercher des mises à jour",
+    "waitingToInstall": "S'installe à la fin de la transcription",
     "portableUpdateTitle": "Mise à jour manuelle requise",
     "portableUpdateMessage": "Les installations portables ne peuvent pas être mises à jour automatiquement. L'installateur pour ce système se télécharge avec le bouton ci-dessous, s'exécute et s'installe dans le même dossier. Le dossier Data/ (paramètres, modèles, enregistrements) reste en place.",
     "portableUpdateButton": "Télécharger l’installateur",
@@ -1649,7 +1685,7 @@
   },
   "errors": {
     "loadDirectory": "Erreur lors du chargement du répertoire : {{error}}",
-    "settingNotSaved": "Réglage non enregistré.",
+    "settingNotSaved": "Réglage non enregistré",
     "micPermissionDeniedTitle": "Accès au microphone refusé",
     "micPermissionDenied": {
       "generic": "L'accès au microphone a été refusé par le système d'exploitation. L'autorisation du microphone doit être accordée dans les paramètres système.",
@@ -1661,6 +1697,8 @@
     "noInputDevice": "Aucun périphérique d'entrée audio n'a été détecté. Veuillez connecter un microphone ou un casque et réessayer.",
     "microphoneSilentTitle": "Le microphone est muet",
     "microphoneSilent": "Le microphone n'a envoyé que du silence. Vérifier qu'il n'est pas coupé ou choisir un autre microphone dans les Paramètres.",
+    "recordingCutShortTitle": "Enregistrement interrompu",
+    "recordingCutShort": "Une partie du son n'a pas été enregistrée, des mots peuvent donc manquer dans le texte. La touche d'envoi n'a pas été actionnée.",
     "recordingFailedTitle": "Échec de l'enregistrement",
     "modelLoadFailed": "Ghostwriter n'a pas pu charger ce modèle. Réessayez ou choisissez-en un autre.",
     "modelLoadFailedTitle": "Échec du chargement du modèle",
@@ -1672,31 +1710,50 @@
     "pasteBlockedElevatedTitle": "Collage bloqué par une app admin",
     "pasteBlockedElevated": "L'application active s'exécute en tant qu'administrateur, donc Ghostwriter ne peut pas y coller. La dictée peut être copiée depuis l'Historique.",
     "pasteBlockedElevatedNotSaved": "L'application active s'exécute en tant qu'administrateur, elle n'accepte donc pas le texte collé.",
+    "earlierPasteUnconfirmedTitle": "Collage antérieur non confirmé",
+    "earlierPasteUnconfirmed": "Une app n'a pas confirmé l'avant-dernier collage, donc la touche d'envoi n'a pas été actionnée. Ce texte est à vérifier avant d'être collé à nouveau.",
+    "settingsNotLoadedTitle": "Réglages non chargés",
+    "settingsNotLoaded": "Les réglages n'ont pas pu être lus en entier, les valeurs par défaut remplacent donc ceux qui manquent. L'historique garde son contenu et n'enregistre rien de nouveau tant qu'aucune limite n'y est choisie.",
+    "recordingLimitLost": "La limite des enregistrements n'a pas pu être lue. Ceux qui existent restent, et aucun nouveau n'est gardé tant qu'aucune limite n'est choisie dans l'historique.",
+    "settingsNotKept": "Le fichier de réglages n'a pas pu être ouvert, les valeurs par défaut sont donc utilisées. Les changements ne durent que jusqu'à la fermeture de l'application, et l'historique n'enregistre rien de nouveau.",
+    "settingsNotSavedTitle": "Réglages non enregistrés",
+    "settingsNotSaved": "Les dernières modifications des réglages n'ont pas pu être écrites sur le disque. Elles seront perdues si Ghostwriter se ferme avant qu'un enregistrement réussisse.",
+    "historyNotSavedTitle": "Non enregistré dans Historique",
+    "historyNotSaved": "La dernière dictée ou son enregistrement audio n'a pas pu être enregistré dans Historique. Vérifiez l'espace libre sur le disque.",
     "pasteUnconfirmedTitle": "Collage non confirmé",
-    "pasteUnconfirmed": "Vérifiez le champ de texte avant de coller à nouveau. La touche d’envoi n’a pas été utilisée.",
+    "pasteUnconfirmed": "Vérifiez le champ de texte avant de coller à nouveau. Une app n'a pas confirmé un collage, la touche d'envoi n'a donc pas été actionnée pour ce texte.",
     "textNotSentTitle": "Texte saisi mais non envoyé",
     "textNotSent": "Le texte a été saisi, mais la touche d'envoi n'a pas été actionnée.",
+    "earlierTextNotSentTitle": "Texte antérieur non envoyé",
+    "earlierTextNotSent": "La touche d'envoi n'a pas été actionnée pour l'avant-dernier collage.",
     "clipboardCopyFailedTitle": "Échec de la copie",
     "clipboardCopyFailed": "Le texte n'a pas pu être copié dans le presse-papiers. Le texte déjà saisi n'a pas besoin d'être collé à nouveau.",
+    "clipboardNotRestoredTitle": "Presse-papiers non restauré",
+    "clipboardNotRestored": "Ce qui avait été copié avant la dictée n'a pas pu être remis.",
     "lastDictationUnavailableTitle": "Dernière dictée indisponible",
     "lastDictationUnavailable": "Rien n'a été collé ni copié. La dernière dictée n'a pas de texte enregistré, ou Conserver les dictées est désactivé.",
     "lastDictationPendingTitle": "Enregistrement en cours",
     "lastDictationPending": "Rien n'a été collé ni copié. L'enregistrement de la dernière dictée n'est pas terminé.",
     "textDiscardedTitle": "Texte non conservé",
+    "recordingNotRemovedTitle": "Enregistrement non supprimé",
+    "recordingNotEncryptedTitle": "Enregistrement non chiffré",
+    "recordingNotEncrypted": "Un enregistrement importé d'une version antérieure n'a pas pu être chiffré et reste un fichier non protégé. Ghostwriter réessaie au prochain démarrage.",
     "textDiscarded": "Le texte n'a été ni saisi, ni copié, ni enregistré dans Historique.",
-    "postProcessFailedTitle": "Collé sans Relecture",
-    "postProcessFailed": "Relecture n'a pas terminé à temps ou a échoué, la transcription a donc été collée telle quelle.",
-    "filePostProcessFailedTitle": "Transcrit sans Relecture",
-    "filePostProcessFailed": "Relecture n'a pas terminé à temps ou a échoué, la transcription a donc été enregistrée telle quelle.",
-    "cleanupFailedNothingTypedTitle": "Relecture a échoué, rien saisi",
-    "cleanupEngineFailedTitle": "Échec du moteur Relecture",
-    "cleanupSkippedDownloadingTitle": "Relecture ignoré, modèle en cours",
+    "postProcessFailedTitle": "Dictée sans relecture",
+    "postProcessFailed": "La relecture n'a pas fini à temps ou a échoué, la dictée a donc été laissée telle quelle.",
+    "filePostProcessFailedTitle": "Transcrit sans relecture",
+    "filePostProcessFailed": "La relecture n'a pas terminé à temps ou a échoué, la transcription a donc été enregistrée telle quelle.",
+    "cleanupFailedNothingTypedTitle": "La relecture a échoué, rien saisi",
+    "cleanupEngineFailedTitle": "Échec du moteur de relecture",
+    "cleanupSkippedDownloadingTitle": "Relecture ignorée, modèle en cours",
     "micTooQuietTitle": "Micro trop faible",
     "micClippingTitle": "Micro en saturation",
+    "microphoneNotSwitchedTitle": "Micro non changé",
+    "microphoneNotSwitched": "Le micro choisi n'a pas pu être ouvert, le précédent est donc de nouveau utilisé.",
     "fileTranscriptionFailedTitle": "Échec de la transcription du fichier",
     "fileAudioNotKept": "Aucune copie de l'audio de ce fichier n'a été conservée. Il faut choisir à nouveau le fichier d'origine.",
     "transcriptionFailedTitle": "Échec de la transcription",
-    "cleanupSkippedPercent": "Relecture ignoré : {{percent}} % reçu"
+    "cleanupSkippedPercent": "Relecture ignorée : {{percent}} % reçu"
   },
   "notices": {
     "errorOne": "{{n}} erreur",
@@ -1727,8 +1784,10 @@
   },
   "secureInput": {
     "blockedWithCulprit_one": "{{name}} bloque peut-être 1 raccourci",
+    "blockedWithCulprit_many": "{{name}} bloque peut-être {{count}} raccourcis",
     "blockedWithCulprit_other": "{{name}} bloque peut-être {{count}} raccourcis",
     "blockedNoCulprit_one": "macOS bloque temporairement 1 raccourci",
+    "blockedNoCulprit_many": "macOS bloque temporairement {{count}} raccourcis",
     "blockedNoCulprit_other": "macOS bloque temporairement {{count}} raccourcis",
     "recorderBlockedWithCulprit": "{{name}} bloque peut-être la modification des raccourcis",
     "recorderBlockedNoCulprit": "macOS bloque temporairement la modification des raccourcis",
@@ -1786,7 +1845,7 @@
   "hfLink": {
     "title": {
       "speech": "Ajouter un modèle vocal depuis Hugging Face",
-      "cleanup": "Ajouter un modèle Relecture depuis Hugging Face"
+      "cleanup": "Ajouter un modèle de relecture depuis Hugging Face"
     },
     "description": "Collez le lien d'un modèle sur Hugging Face. Ghostwriter le vérifie avant tout téléchargement.",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1840,6 +1899,7 @@
       "unsupported": "Ghostwriter ne peut pas exécuter ce fichier.",
       "too_big_for_memory": "Ce modèle est trop volumineux pour la mémoire de cet ordinateur.",
       "not_enough_disk": "Il n'y a pas assez d'espace disque libre.",
+      "other_version_added": "Une autre version de ce fichier est déjà ajoutée. Supprimez-la d'abord, puis ajoutez celle-ci.",
       "save_failed": "Impossible d'enregistrer le modèle. Réessayez."
     },
     "noScores": "Non noté : ajouté depuis un lien"

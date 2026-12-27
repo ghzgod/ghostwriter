@@ -7,6 +7,9 @@ export type Rgb = [number, number, number];
 
 /** WCAG's floor for normal-size text. */
 export const MIN_CONTRAST = 4.5;
+/** What small words on a tint aim for: the screen rounds the tint's layers, and
+ * that takes a little contrast away. */
+const SMALL_WORDS_CONTRAST = 4.65;
 /** Below this, darkening the fill enough for white would change its color. */
 const WHITE_FITS = 3;
 
@@ -32,10 +35,15 @@ const mix = (from: Rgb, to: Rgb, amount: number): Rgb =>
   from.map((c, i) => Math.round(c + (to[i] - c) * amount)) as Rgb;
 
 /** `color` moved toward `goal` only as far as it takes to read on `other`. */
-function moveUntilReadable(color: Rgb, goal: Rgb, other: Rgb): Rgb {
+function moveUntilReadable(
+  color: Rgb,
+  goal: Rgb,
+  other: Rgb,
+  least = MIN_CONTRAST,
+): Rgb {
   for (let step = 0; step < 100; step++) {
     const moved = mix(color, goal, step / 100);
-    if (contrast(moved, other) >= MIN_CONTRAST) return moved;
+    if (contrast(moved, other) >= least) return moved;
   }
   return goal;
 }
@@ -49,9 +57,16 @@ export function accentFill(accent: Rgb): { fill: Rgb; on: Rgb } {
   return { fill: moveUntilReadable(accent, BLACK, WHITE), on: WHITE };
 }
 
-/** The accent as small words on `background`, pulled toward the text color. */
-export function accentText(accent: Rgb, text: Rgb, background: Rgb): Rgb {
-  return moveUntilReadable(accent, text, background);
+/**
+ * The accent as small words, pulled toward the text color until they read on
+ * every one of `backgrounds`.
+ */
+export function accentText(accent: Rgb, text: Rgb, backgrounds: Rgb[]): Rgb {
+  return backgrounds.reduce(
+    (color, background) =>
+      moveUntilReadable(color, text, background, SMALL_WORDS_CONTRAST),
+    accent,
+  );
 }
 
 /** Reads a computed `rgb()`, `rgba()` or `color(srgb ...)` value. */

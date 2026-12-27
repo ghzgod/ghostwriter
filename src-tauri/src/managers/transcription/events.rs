@@ -75,6 +75,8 @@ impl ModelStateEvent {
 /// `committed` prefix only ever grows; the `tentative` tail can still change.
 #[derive(Type, Debug, Clone, Deserialize, Serialize, tauri_specta::Event)]
 pub struct StreamTextEvent {
+    /// The dictation the text belongs to.
+    pub session: u64,
     pub committed: String,
     pub tentative: String,
 }
@@ -111,13 +113,42 @@ pub struct StreamPhaseEvent {
 
 /// Puts both halves of the text on the overlay and reports the same text to
 /// the ask-when-unsure tracker.
-pub(super) fn emit_stream_text(handle: &AppHandle, settled: &str, provisional: &str) {
-    crate::unsure::note_preview(settled, provisional);
+///
+/// `session` is the dictation the words came from: a decode that ends after its
+/// dictation was cancelled has nothing to show in the next one.
+pub(super) fn emit_stream_text(handle: &AppHandle, session: u64, settled: &str, provisional: &str) {
+    let current = move || crate::utils::owns_session(session);
+    if !current() {
+        return;
+    }
+    crate::unsure::note_preview(settled, provisional, current);
     let frame = StreamTextEvent {
+        session,
         committed: settled.to_owned(),
         tentative: provisional.to_owned(),
     };
-    let _ = frame.emit(handle);
+    let app = handle.clone();
+    in_show_order(handle, move || {
+        if current() {
+            send_frame(&frame, |frame| {
+                let _ = frame.emit(&app);
+            });
+        }
+    });
+}
+
+/// Keeps `frame` for an overlay page that isn't listening yet, then sends it.
+pub(crate) fn send_frame(frame: &StreamTextEvent, emit: impl FnOnce(&StreamTextEvent)) {
+    crate::overlay::remember_sent(StreamTextEvent::NAME, frame);
+    emit(frame);
+}
+
+/// Runs `send` on the main thread, where overlay shows are sent from: an event
+/// from here never overtakes the show it belongs to, which would drop it.
+fn in_show_order(app: &AppHandle, send: impl FnOnce() + Send + 'static) {
+    if let Err(e) = app.run_on_main_thread(send) {
+        log::warn!("Could not reach the main thread for the overlay: {e}");
+    }
 }
 
 /// Puts the overlay into its spinner state for `kind` of work.
@@ -126,5 +157,9 @@ pub(super) fn emit_working_phase(app: &AppHandle, kind: StreamWorkKind) {
         kind: Some(kind),
         phase: StreamPhase::Working,
     };
-    let _ = event.emit(app);
+    let handle = app.clone();
+    in_show_order(app, move || {
+        crate::overlay::remember_sent(StreamPhaseEvent::NAME, &event);
+        let _ = event.emit(&handle);
+    });
 }

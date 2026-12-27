@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, mock, spyOn, test } from "bun:test";
 
-type Answer = { status: "ok" } | { status: "error"; error: string };
+type Answer =
+  | { status: "ok" }
+  | { status: "error"; error: "unreadable" | "too_long" | "not_added" };
 const ok: Answer = { status: "ok" };
 const bad: Answer = { status: "error", error: "unreadable" };
 
@@ -62,6 +64,18 @@ describe("transcribeFiles", () => {
     answers({ "/media/one.wav": bad });
     expect(await transcribeFiles(["/media/one.wav"])).toBe(0);
     expect(footer()).toEqual([`${UNSUPPORTED}:one.wav`]);
+  });
+
+  test("a readable file that isn't added says so, not unreadable", async () => {
+    answers({
+      "/media/one.wav": { status: "error", error: "not_added" },
+      "/media/two.wav": { status: "error", error: "too_long" },
+    });
+    expect(await transcribeFiles(["/media/one.wav", "/media/two.wav"])).toBe(0);
+    expect(footer().sort()).toEqual([
+      `${NOT_ADDED}:one.wav`,
+      "settings.history.fileTooLong:two.wav",
+    ]);
   });
 
   test("a mixed batch counts only what was added", async () => {

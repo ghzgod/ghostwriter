@@ -65,6 +65,7 @@
   "filler_word_removal_enabled": true,
   "hf_token": "",
   "history_retention": "month_1",
+  "history_retention_lost": false,
   "hold_threshold_ms": 300,
   "keyboard_implementation": "native_keys",
   "language_detection": "when_needed",
@@ -210,6 +211,7 @@
   "power_saving": "auto",
   "quote_direct_speech": true,
   "recording_retention": "last_5",
+  "recording_retention_lost": false,
   "reliable_paste": true,
   "restart_removal": "careful",
   "selected_channel": null,
@@ -347,6 +349,7 @@
     }
   ],
   "spoken_punctuation": true,
+  "spoken_symbols": true,
   "start_hidden": false,
   "suggested_swaps": [],
   "theme": "system",

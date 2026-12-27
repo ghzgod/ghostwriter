@@ -7,13 +7,13 @@
 // than being rebuilt from the bundler's file-naming convention: it stays correct
 // if asset names change.
 
-// No fallback page: when the manifest has no matching installer the resolver
-// returns this empty string and the caller shows no link.
-export const PORTABLE_RELEASES_URL = "";
+// Where to look when the manifest has no matching installer.
+export const PORTABLE_RELEASES_URL =
+  "https://github.com/ghzgod/ghostwriter/releases";
 
 /**
  * Pick the NSIS installer URL for the running target out of the update manifest.
- * Falls back to an empty string whenever there is no matching entry -
+ * Falls back to the releases page whenever there is no matching entry -
  * e.g. a portable install on a platform Ghostwriter ships no NSIS bundle for.
  *
  * @param rawJson `Update.rawJson`, the deserialized `latest.json` manifest

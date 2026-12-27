@@ -29,10 +29,30 @@ fn add(conn: &Connection, ts: i64, text: &str, audio: &StoredAudio) -> i64 {
 fn add_import(conn: &Connection, file_name: &str) -> i64 {
     let entry = HistoryEntry {
         timestamp: 1,
-        source_name: Some("talk.mp3".into()),
-        ..HistoryEntry::draft(file_name.into())
+        ..HistoryEntry::imported(file_name.into(), "talk.mp3".into())
     };
     entries::insert(conn, &entry, None).unwrap()
+}
+
+/// The first run of an import and Transcribe Again both read the entry back to
+/// tell whether to proofread.
+#[test]
+fn an_import_is_never_proofread_even_with_proofreading_on() {
+    let conn = db();
+    let id = add_import(&conn, "ghostwriter-file-1.wav");
+    let proofread = |id, on| {
+        let asked = entries::get(&conn, id).unwrap().post_process_requested;
+        crate::actions::proofreads_again(asked, on, "a talk of several words")
+    };
+    assert!(!proofread(id, true));
+
+    let dictated = HistoryEntry {
+        post_process_requested: true,
+        ..HistoryEntry::draft("ghostwriter-2.wav".into())
+    };
+    let dictated = entries::insert(&conn, &dictated, None).unwrap();
+    assert!(proofread(dictated, true));
+    assert!(!proofread(dictated, false));
 }
 
 fn plain_wav(path: &Path) -> Vec<u8> {
@@ -51,7 +71,10 @@ fn names(dir: &Path) -> Vec<String> {
 }
 
 fn frozen(dir: &Path, wav: &[u8]) -> StoredAudio {
-    recordings::store_named(dir, wav, || recordings::fresh_stem("ghostwriter", NOW)).unwrap()
+    recordings::store_named(dir, zeroize::Zeroizing::new(wav.to_vec()), || {
+        recordings::fresh_stem("ghostwriter", NOW)
+    })
+    .unwrap()
 }
 
 fn assert_plays_alone(conn: &Connection, dir: &Path, first: StoredAudio, second: StoredAudio) {
@@ -62,6 +85,25 @@ fn assert_plays_alone(conn: &Connection, dir: &Path, first: StoredAudio, second:
     let path = dir.join(&second.file_name);
     let wav = recordings::read_recording(&path, second.key.as_deref()).unwrap();
     assert_eq!(&wav[..], b"clip two");
+}
+
+#[test]
+fn a_recording_is_refused_once_either_limit_is_off() {
+    use HistoryRetention::{Last25, Off};
+    let audio = || StoredAudio {
+        file_name: "one.wav".to_string(),
+        key: Some("key".to_string()),
+    };
+    let (kept, refused) = super::kept_audio(audio(), Last25, Last25);
+    assert_eq!((kept.file_name.as_str(), refused), ("one.wav", None));
+    for (history, recording) in [(Off, Last25), (Last25, Off)] {
+        let (kept, refused) = super::kept_audio(audio(), history, recording);
+        assert_eq!((kept.file_name.as_str(), kept.key), ("", None));
+        assert_eq!(refused.as_deref(), Some("one.wav"));
+    }
+    // Nothing was written, so there is nothing to erase.
+    let (_, refused) = super::kept_audio(StoredAudio::none(), Off, Off);
+    assert_eq!(refused, None);
 }
 
 #[test]
@@ -194,9 +236,12 @@ fn a_failed_conversion_changes_nothing() {
              BEGIN SELECT RAISE(ABORT, 'refused'); END;",
     )
     .unwrap();
+    // Its file is gone, so there is nothing left to encrypt.
+    add_import(&conn, "ghostwriter-file-3.wav");
 
-    files::encrypt_plain_imports(&conn, dir.path()).unwrap();
+    let failed = files::encrypt_plain_imports(&conn, dir.path()).unwrap();
 
+    assert_eq!(failed, 2);
     assert_eq!(
         names(dir.path()),
         ["ghostwriter-file-1.wav", "ghostwriter-file-2.wav"]
@@ -222,7 +267,7 @@ fn library(dir: &Path) -> Connection {
         add(&conn, i * 10, "ordinary", &audio(format!("{i}.gwa")));
     }
     let starred = add(&conn, 1, "starred", &audio("starred.gwa".into()));
-    entries::flip_saved(&conn, starred).unwrap();
+    entries::set_saved(&conn, starred, true).unwrap();
     add(&conn, 2, "no audio", &StoredAudio::none());
     add_import(&conn, &audio("import.gwa".into()).file_name);
     conn
@@ -252,13 +297,15 @@ fn a_preview_counts_what_the_cleanup_removes() {
     use RetentionKind::{History, Recording};
     let cases = [
         (Recording, Last5, Forever, (0, 2)),
-        (Recording, Off, Forever, (0, 7)),
+        // Off is the one limit that takes a transcribed file's audio too.
+        (Recording, Off, Forever, (0, 8)),
         (Recording, Forever, Forever, (0, 0)),
         // The entry without audio counts toward the five kept entries.
         (History, Last5, Forever, (3, 0)),
         (History, Last5, Last5, (3, 0)),
         (History, Last25, Last5, (0, 2)),
         (History, Off, Forever, (0, 0)),
+        (History, Last5, Off, (3, 6)),
         (History, Day1, Forever, (8, 0)),
     ];
     for (kind, chosen, current, (entries, recordings)) in cases {
@@ -292,6 +339,43 @@ fn a_preview_counts_what_the_cleanup_removes() {
         assert_eq!(removed, entries);
         assert!(files_before - names(dir.path()).len() >= recordings as usize);
     }
+}
+
+#[test]
+fn recordings_off_leaves_only_starred_audio_and_every_entry() {
+    let dir = tempfile::tempdir().unwrap();
+    let conn = library(dir.path());
+    let starred_import = add_import(&conn, "starred_import.gwa");
+    fs::write(dir.path().join("starred_import.gwa"), b"x").unwrap();
+    entries::set_saved(&conn, starred_import, true).unwrap();
+    let clean = || {
+        let plan = retention::plan(&conn, None, HistoryRetention::Off, NOW).unwrap();
+        retention::apply(&conn, dir.path(), &plan, |_| {}).unwrap()
+    };
+    let rows = || -> i64 {
+        let all = "SELECT COUNT(*) FROM transcription_history";
+        conn.query_row(all, [], |row| row.get(0)).unwrap()
+    };
+    let before = rows();
+    clean();
+    assert_eq!(names(dir.path()), ["starred.gwa", "starred_import.gwa"]);
+    assert_eq!(rows(), before);
+
+    // A star taken off later gives the audio up at the next cleanup.
+    entries::set_saved(&conn, starred_import, false).unwrap();
+    assert_eq!(clean().removed_recordings, 1);
+    assert_eq!(names(dir.path()), ["starred.gwa"]);
+    assert_eq!(rows(), before);
+
+    // Clicked again once it's gone, the star is refused: it would keep nothing.
+    assert!(entries::set_saved(&conn, starred_import, true).is_err());
+    assert!(!entries::find(&conn, starred_import).unwrap().unwrap().saved);
+    // A dictation's star keeps its text too.
+    let dictation = add(&conn, 3, "no audio either", &StoredAudio::none());
+    entries::set_saved(&conn, dictation, true).unwrap();
+    // Asked twice, it stays.
+    entries::set_saved(&conn, dictation, true).unwrap();
+    assert!(entries::find(&conn, dictation).unwrap().unwrap().saved);
 }
 
 #[test]
@@ -355,7 +439,11 @@ fn search_applies_before_pagination_and_to_edited_text() {
     let conn = db();
     let none = StoredAudio::none();
     let edited = add(&conn, 1, "plain words", &none);
-    entries::overwrite_after_undo(&conn, edited, "plain words", Some("Caf\u{e9}"), &[]).unwrap();
+    conn.execute(
+        "UPDATE transcription_history SET post_processed_text = ?1 WHERE id = ?2",
+        rusqlite::params!["Caf\u{e9}", edited],
+    )
+    .unwrap();
     add(&conn, 2, "other", &none);
     add(&conn, 3, "other", &none);
     let page = entries::page(&conn, None, Some(1), false, Some("CAF\u{c9}")).unwrap();
@@ -373,4 +461,28 @@ fn the_latest_of_equal_timestamps_is_the_newest_row() {
     }
     let latest = entries::latest_completed(&conn).unwrap().unwrap();
     assert_eq!(latest.transcription_text, "three");
+}
+
+#[test]
+fn an_undo_is_refused_once_the_entry_no_longer_lists_the_change() {
+    let mut conn = db();
+    let id = add(&conn, 1, "the blue one", &StoredAudio::none());
+    let change = crate::audio_toolkit::WordChange {
+        from: "blew".into(),
+        to: "blue".into(),
+        kind: crate::audio_toolkit::ChangeKind::Alias,
+        at: Some(0),
+    };
+    conn.execute(
+        "UPDATE transcription_history SET word_changes = ?1 WHERE id = ?2",
+        rusqlite::params![super::words::encode(&[change]), id],
+    )
+    .unwrap();
+
+    assert!(entries::undo_change(&mut conn, id, "blew", "blue", Some(0)).unwrap());
+    let text = |conn: &Connection| entries::get(conn, id).unwrap().transcription_text;
+    assert_eq!(text(&conn), "the blew one");
+    // Asked twice, or after a retry replaced the text.
+    assert!(entries::undo_change(&mut conn, id, "blew", "blue", Some(0)).is_err());
+    assert_eq!(text(&conn), "the blew one");
 }

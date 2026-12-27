@@ -26,7 +26,10 @@ mod seam {
         scan::scan_models_dir(dir, map)
     }
     pub fn cache_scan(root: &Path, map: &mut HashMap<String, ModelInfo>) {
-        scan::scan_cache(root, map)
+        scan::scan_caches(&[root.to_path_buf()], map)
+    }
+    pub fn caches_scan(roots: &[PathBuf], map: &mut HashMap<String, ModelInfo>) {
+        scan::scan_caches(roots, map)
     }
     pub fn cached_files(roots: &[PathBuf], repo: &str, rev: &str, file: &str) -> Vec<PathBuf> {
         hf_cache::pointers(roots, repo, rev, file)
@@ -35,7 +38,7 @@ mod seam {
         hf_cache::find(roots, repo, rev, file)
     }
     pub fn purge(roots: &[PathBuf], repo: &str, rev: &str, file: &str) -> std::io::Result<bool> {
-        hf_cache::purge(roots, repo, rev, file)
+        hf_cache::purge(roots, &hf_cache::pointers(roots, repo, rev, file))
     }
     pub fn repo_dir_of(file: &Path) -> Option<PathBuf> {
         hf_cache::repo_dir_of(file)
@@ -890,6 +893,25 @@ fn catalog_files_in_the_models_dir_surface_as_catalog_entries() {
 }
 
 #[test]
+fn a_custom_model_called_like_a_catalog_file_is_listed_by_itself() {
+    let dir = TempDir::new().unwrap();
+    let model = synthetic_gguf("whisper", None, &["en"], None);
+    std::fs::write(dir.path().join(PARAKEET_Q8), model).unwrap();
+    let mut map = HashMap::new();
+    let listed = seeded_catalog_id(&mut map);
+    // The scan runs again on every rescan, and lists it once.
+    for _ in 0..2 {
+        seam::custom_scan(dir.path(), &mut map).unwrap();
+    }
+    let stem = PARAKEET_Q8.strip_suffix(".gguf").unwrap();
+    assert_ne!(stem, listed);
+    let custom = &map[stem];
+    assert_eq!(custom.filename, PARAKEET_Q8);
+    assert!(matches!(custom.source, ModelSource::Local));
+    assert!(map.contains_key(&listed));
+}
+
+#[test]
 fn cache_scan_surfaces_only_recognised_architectures() {
     let cache = TempDir::new().unwrap();
     let asr = cached(
@@ -1217,12 +1239,12 @@ fn same_name_with_a_different_sha_is_not_the_catalog_model() {
 
 #[cfg(unix)]
 #[test]
-fn without_a_known_sha_the_file_size_decides() {
+fn another_repos_file_needs_the_catalog_content_not_only_its_size() {
     let (_, size) = crate::catalog::recorded_file(PARAKEET_Q8).unwrap();
     assert!(crate::catalog::file_matching(PARAKEET_Q8, size, None).is_some());
     assert!(crate::catalog::file_matching(PARAKEET_Q8, size + 1, None).is_none());
     assert!(crate::catalog::file_matching("unlisted.gguf", size, None).is_none());
-    // A plain (non-blob) file of the right size is recognised by size alone.
+    // A plain (non-blob) file has no recorded hash, so its bytes are read.
     let cache = TempDir::new().unwrap();
     let path = cached(
         cache.path(),
@@ -1240,7 +1262,7 @@ fn without_a_known_sha_the_file_size_decides() {
     let mut map = HashMap::new();
     let id = seeded_catalog_id(&mut map);
     seam::cache_scan(cache.path(), &mut map);
-    assert!(map[&id].is_downloaded);
+    assert!(!map[&id].is_downloaded);
 }
 
 #[cfg(unix)]
@@ -1263,6 +1285,188 @@ fn deleting_removes_the_copy_held_under_another_owner() {
     assert!(!link.is_symlink());
     assert!(!repo_dir.exists(), "an emptied repo folder goes too");
     assert!(!layout.holds_complete(&map[&id]));
+}
+
+#[cfg(unix)]
+#[test]
+fn the_catalog_file_is_found_behind_another_revision_of_the_same_name() {
+    let (sha, _) = crate::catalog::recorded_file(PARAKEET_Q8).unwrap();
+    let cache = TempDir::new().unwrap();
+    let old = cached_blob(
+        cache.path(),
+        "someone-else/copy",
+        PARAKEET_Q8,
+        &"1".repeat(64),
+        1,
+    );
+    std::fs::write(
+        old.canonicalize().unwrap(),
+        synthetic_gguf("whisper", None, &["en"], None),
+    )
+    .unwrap();
+    let repo_dir = seam::repo_dir_of(&old).unwrap();
+    let blob = repo_dir.join("blobs").join(&sha);
+    touch(&blob, b"m");
+    let genuine = repo_dir.join("snapshots").join("def456").join(PARAKEET_Q8);
+    std::fs::create_dir_all(genuine.parent().unwrap()).unwrap();
+    std::os::unix::fs::symlink(&blob, &genuine).unwrap();
+
+    let id = seeded_catalog_id(&mut HashMap::new());
+    let mut map = HashMap::new();
+    seam::cache_scan(cache.path(), &mut map);
+    assert!(map.contains_key(&format!("someone-else/copy/{PARAKEET_Q8}")));
+    assert!(map.get(&id).is_some_and(|model| model.is_downloaded));
+
+    // The same with the two in separate caches, in either order.
+    let second = TempDir::new().unwrap();
+    let genuine = cached_blob(second.path(), "someone-else/copy", PARAKEET_Q8, &sha, 1);
+    assert!(genuine.exists());
+    let first = TempDir::new().unwrap();
+    let old = cached_blob(
+        first.path(),
+        "someone-else/copy",
+        PARAKEET_Q8,
+        &"1".repeat(64),
+        1,
+    );
+    std::fs::write(
+        old.canonicalize().unwrap(),
+        synthetic_gguf("whisper", None, &["en"], None),
+    )
+    .unwrap();
+    let roots = [first.path().to_path_buf(), second.path().to_path_buf()];
+    for roots in [roots.to_vec(), roots.iter().rev().cloned().collect()] {
+        let mut map = HashMap::new();
+        seam::caches_scan(&roots, &mut map);
+        assert!(map.contains_key(&format!("someone-else/copy/{PARAKEET_Q8}")));
+        assert!(map.get(&id).is_some_and(|model| model.is_downloaded));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_different_revision_in_the_cache_is_a_model_of_its_own() {
+    let (sha, _) = crate::catalog::recorded_file(PARAKEET_Q8).unwrap();
+    let mut map = HashMap::new();
+    let id = seeded_catalog_id(&mut map);
+    let catalogs = map[&id].clone();
+    let ModelSource::HuggingFace { repo_id, revision } = &catalogs.source else {
+        panic!("not HF sourced");
+    };
+    let fetched = crate::catalog::download_repository(repo_id).to_string();
+    let mut other = catalogs.clone();
+    other.id = format!("{fetched}/{PARAKEET_Q8}");
+    other.source = ModelSource::HuggingFace {
+        repo_id: fetched.clone(),
+        revision: revision.clone(),
+    };
+
+    for (deleted, kept) in [(&catalogs, &other), (&other, &catalogs)] {
+        let cache = TempDir::new().unwrap();
+        // The older revision's blob, then the catalog's under another snapshot.
+        let old = cached_blob(cache.path(), &fetched, PARAKEET_Q8, &"1".repeat(64), 1);
+        let repo_dir = seam::repo_dir_of(&old).unwrap();
+        let blob = repo_dir.join("blobs").join(&sha);
+        touch(&blob, b"m");
+        let new = repo_dir.join("snapshots").join("def456").join(PARAKEET_Q8);
+        std::fs::create_dir_all(new.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&blob, &new).unwrap();
+        let models = TempDir::new().unwrap();
+        let layout = layout::Layout::over(
+            models.path().to_path_buf(),
+            vec![cache.path().to_path_buf()],
+        );
+        let file_of = |info: &ModelInfo| match layout.resolve(info) {
+            layout::Resolved::Ready(path) => path,
+            _ => panic!("{} has no file", info.id),
+        };
+        assert_eq!(file_of(&catalogs), new);
+        assert_eq!(file_of(&other), old);
+        let survivor = file_of(kept);
+        assert!(layout.erase(deleted).unwrap());
+        assert!(survivor.is_file(), "{} lost its file", kept.id);
+        assert!(!if deleted.id == id { &new } else { &old }.exists());
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn one_different_copy_is_never_taken_for_the_catalogs() {
+    let (sha, _) = crate::catalog::recorded_file(PARAKEET_Q8).unwrap();
+    let mut map = HashMap::new();
+    let id = seeded_catalog_id(&mut map);
+    let catalogs = map[&id].clone();
+    let ModelSource::HuggingFace { repo_id, revision } = &catalogs.source else {
+        panic!("not HF sourced");
+    };
+    let fetched = crate::catalog::download_repository(repo_id).to_string();
+    // The repository it is downloaded from, and somebody else's.
+    for repo in [fetched.as_str(), "someone-else/both"] {
+        let mut other = catalogs.clone();
+        other.id = format!("{repo}/{PARAKEET_Q8}");
+        other.source = ModelSource::HuggingFace {
+            repo_id: repo.to_string(),
+            revision: revision.clone(),
+        };
+        let cache = TempDir::new().unwrap();
+        let models = TempDir::new().unwrap();
+        let layout = layout::Layout::over(
+            models.path().to_path_buf(),
+            vec![cache.path().to_path_buf()],
+        );
+        let old = cached_blob(cache.path(), repo, PARAKEET_Q8, &"1".repeat(64), 1);
+        // Only the different file is there.
+        assert!(!layout.holds_complete(&catalogs));
+        assert!(layout.holds_complete(&other));
+        layout.erase(&catalogs).unwrap();
+        assert!(old.is_file());
+
+        // Both are: deleting the different one, twice, leaves the catalog's.
+        let repo_dir = seam::repo_dir_of(&old).unwrap();
+        let blob = repo_dir.join("blobs").join(&sha);
+        touch(&blob, b"m");
+        let new = repo_dir.join("snapshots").join("def456").join(PARAKEET_Q8);
+        std::fs::create_dir_all(new.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(&blob, &new).unwrap();
+        assert!(layout.erase(&other).unwrap());
+        assert!(!old.exists());
+        assert!(!layout.holds_complete(&other), "it stays deleted");
+        assert!(!layout.erase(&other).unwrap());
+        assert!(new.is_file());
+        assert!(layout.holds_complete(&catalogs));
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn a_catalog_file_in_the_models_folder_beats_a_different_cached_one() {
+    let (_, size) = crate::catalog::recorded_file(PARAKEET_Q8).unwrap();
+    let mut map = HashMap::new();
+    let id = seeded_catalog_id(&mut map);
+    let ModelSource::HuggingFace { repo_id, .. } = &map[&id].source else {
+        panic!("not HF sourced");
+    };
+    let cache = TempDir::new().unwrap();
+    let models = TempDir::new().unwrap();
+    let layout = layout::Layout::over(
+        models.path().to_path_buf(),
+        vec![cache.path().to_path_buf()],
+    );
+    let old = cached_blob(cache.path(), repo_id, PARAKEET_Q8, &"1".repeat(64), 1);
+    let file = || match layout.resolve(&map[&id]) {
+        layout::Resolved::Ready(path) => path,
+        _ => panic!("no file"),
+    };
+    assert_eq!(file(), old, "nothing better is there");
+    let local = models.path().join(PARAKEET_Q8);
+    touch(&local, b"");
+    std::fs::File::options()
+        .write(true)
+        .open(&local)
+        .unwrap()
+        .set_len(size)
+        .unwrap();
+    assert_eq!(file(), local);
 }
 
 #[cfg(unix)]
@@ -1292,4 +1496,194 @@ fn deleting_keeps_other_files_the_foreign_repo_holds() {
     assert!(sibling.is_file(), "the other file survives");
     assert!(repo_dir.exists());
     assert!(!layout.holds_complete(&map[&id]));
+}
+
+// ---- ownership, attempts and held entries ------------------------------
+
+#[cfg(unix)]
+#[test]
+fn a_local_file_is_deleted_only_when_it_is_proven_to_be_the_model() {
+    let cache = TempDir::new().unwrap();
+    let mut map = HashMap::new();
+    let id = seeded_catalog_id(&mut map);
+    let (repo, revision) = match &map[&id].source {
+        ModelSource::HuggingFace { repo_id, revision } => (repo_id.clone(), revision.clone()),
+        other => panic!("not HF sourced: {other:?}"),
+    };
+    let filename = map[&id].filename.clone();
+    cached(cache.path(), &repo, &revision, &filename, true);
+    let models = TempDir::new().unwrap();
+    let layout = layout::Layout::over(
+        models.path().to_path_buf(),
+        vec![cache.path().to_path_buf()],
+    );
+    let local = models.path().join(&filename);
+
+    touch(&local, b"other");
+    layout.erase(&map[&id]).unwrap();
+    assert!(local.exists(), "a different file with the same name stays");
+    assert!(!layout.holds_complete(&map[&id]), "and is not the model");
+    assert!(matches!(
+        layout.resolve(&map[&id]),
+        layout::Resolved::Missing(_)
+    ));
+
+    cached(cache.path(), &repo, &revision, &filename, true);
+    touch(&local, b"model");
+    assert!(layout.erase(&map[&id]).unwrap());
+    assert!(!local.exists(), "an identical copy goes with the model");
+}
+
+#[test]
+fn a_finishing_old_attempt_leaves_the_newer_token() {
+    let registry = registry::Registry::holding(HashMap::new());
+    let tokens = CancelTable::default();
+    let (stopped, older) = claim_transfer(&registry, &tokens, "a/b/c.gguf").unwrap();
+    // Stop reaches one attempt, so a second one waits for it to be stopped.
+    assert!(claim_transfer(&registry, &tokens, "a/b/c.gguf").is_none());
+    assert!(!stopped.is_cancelled());
+    stopped.cancel();
+    let (token, newer) = claim_transfer(&registry, &tokens, "a/b/c.gguf").unwrap();
+    drop(older);
+    assert!(tokens.lock().unwrap().contains_key("a/b/c.gguf"));
+    assert!(!token.is_cancelled());
+    drop(newer);
+    assert!(tokens.lock().unwrap().is_empty());
+}
+
+#[test]
+fn the_cache_scan_looks_in_snapshot_subfolders() {
+    let cache = TempDir::new().unwrap();
+    let file = cached(
+        cache.path(),
+        "ghostwriter-app/whisper-test",
+        "abc123",
+        "quants/whisper-q8.gguf",
+        true,
+    );
+    std::fs::write(&file, synthetic_gguf("whisper", None, &["en"], None)).unwrap();
+    let mut map = HashMap::new();
+    seam::cache_scan(cache.path(), &mut map);
+    let found = &map["ghostwriter-app/whisper-test/quants/whisper-q8.gguf"];
+    assert_eq!(found.filename, "quants/whisper-q8.gguf");
+}
+
+#[test]
+fn a_link_to_another_version_of_a_listed_file_is_refused() {
+    let entry = |revision: &str| {
+        linked_entry(
+            "someone/added",
+            revision,
+            "model.gguf",
+            4,
+            None,
+            &CapabilityProbe::default(),
+        )
+    };
+    let revision_of = |registry: &registry::Registry| {
+        let listed = registry.get("someone/added/model.gguf").unwrap();
+        match listed.source {
+            ModelSource::HuggingFace { revision, .. } => revision,
+            _ => panic!("a linked model comes from Hugging Face"),
+        }
+    };
+    let cache = TempDir::new().unwrap();
+    let models = TempDir::new().unwrap();
+    let roots = vec![cache.path().to_path_buf()];
+    let layout = layout::Layout::over(models.path().to_path_buf(), roots);
+    let registry = registry::Registry::holding(HashMap::new());
+    let (a, b) = ("a".repeat(64), "b".repeat(64));
+    let add = |revision: &str, size: u64, sha: Option<&str>, in_flight: bool| {
+        admit(&registry, &layout, entry(revision), size, sha, in_flight)
+    };
+
+    assert_eq!(add("one", 4, Some(&a), false), Ok(()));
+    // Its download is running.
+    assert_eq!(add("one", 4, Some(&a), true), Ok(()));
+    assert_eq!(add("two", 4, Some(&b), true), Err(OtherVersion));
+    assert_eq!(revision_of(&registry), "one");
+    // It failed, so the newer link takes its place.
+    assert_eq!(add("two", 4, Some(&b), false), Ok(()));
+    assert_eq!(revision_of(&registry), "two");
+
+    let file = cached(cache.path(), "someone/added", "two", "model.gguf", true);
+    std::fs::write(&file, b"gguf").unwrap();
+    let digest = crate::utils::file_sha256(&file).unwrap();
+    assert_eq!(add("three", 4, Some(&digest), false), Ok(()));
+    assert_eq!(add("three", 4, Some(&b), false), Err(OtherVersion));
+    assert_eq!(add("three", 5, None, false), Err(OtherVersion));
+    assert_eq!(revision_of(&registry), "two");
+
+    // Put there by another app, and not listed yet.
+    registry.remove("someone/added/model.gguf");
+    assert_eq!(add("three", 4, Some(&b), false), Err(OtherVersion));
+    assert!(registry.get("someone/added/model.gguf").is_none());
+    assert_eq!(add("three", 4, Some(&digest), false), Ok(()));
+}
+
+#[cfg(unix)]
+#[test]
+fn deleting_a_linked_model_keeps_another_version_of_its_file() {
+    let entry = linked_entry(
+        "someone/added",
+        "main",
+        "model.gguf",
+        4,
+        None,
+        &CapabilityProbe::default(),
+    );
+    let cache = TempDir::new().unwrap();
+    let models = TempDir::new().unwrap();
+    let roots = vec![cache.path().to_path_buf()];
+    let layout = layout::Layout::over(models.path().to_path_buf(), roots);
+    let one = cached_blob(
+        cache.path(),
+        "someone/added",
+        "model.gguf",
+        &"1".repeat(64),
+        4,
+    );
+    let snapshots = one.parent().unwrap().parent().unwrap().to_path_buf();
+    let blobs = snapshots.parent().unwrap().join("blobs");
+    let link = |revision: &str, digest: &str| {
+        let pointer = snapshots.join(revision).join("model.gguf");
+        std::fs::create_dir_all(pointer.parent().unwrap()).unwrap();
+        std::os::unix::fs::symlink(blobs.join(digest), &pointer).unwrap();
+        pointer
+    };
+    touch(&blobs.join("2".repeat(64)), b"gguf");
+    let two = link("two", &"2".repeat(64));
+    // One revision more with the first file.
+    let same = link("three", &"1".repeat(64));
+
+    let layout::Resolved::Ready(used) = layout.resolve(&entry) else {
+        panic!("a version is there");
+    };
+    assert!(layout.erase(&entry).unwrap());
+    assert!(!used.exists());
+    assert_eq!(one.exists(), same.exists(), "both are one version");
+    assert_ne!(one.exists(), two.exists(), "one version is left");
+    assert!(layout.holds_complete(&entry));
+    assert!(layout.erase(&entry).unwrap());
+    assert!(!layout.holds_complete(&entry));
+}
+
+#[test]
+fn an_entry_waiting_for_its_first_download_survives_a_rescan() {
+    let mut map = HashMap::new();
+    let id = seeded_catalog_id(&mut map);
+    let mut added = map[&id].clone();
+    added.id = "someone/added/model.gguf".into();
+    added.filename = "model.gguf".into();
+    added.is_custom = true;
+    let registry = registry::Registry::holding(HashMap::new());
+    let dir = TempDir::new().unwrap();
+    let layout = layout::Layout::over(dir.path().to_path_buf(), Vec::new());
+    registry.hold(&added.id);
+    registry.add_if_absent(added.clone());
+    registry.refresh(&layout, &Default::default());
+    assert!(registry.get(&added.id).is_some());
+    registry.release(&added.id);
+    registry.refresh(&layout, &Default::default());
+    assert!(registry.get(&added.id).is_none());
 }

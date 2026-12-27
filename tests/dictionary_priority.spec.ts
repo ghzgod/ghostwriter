@@ -80,13 +80,22 @@ test.describe("Dictionary: priority", () => {
     ).toHaveText("Medium");
     await items.filter({ hasText: "Low" }).click();
 
-    const metaWrites = await writes(page, "update_dictionary_meta");
-    expect(metaWrites.at(-1)).toEqual({
-      meta: [
-        { word: "Zed", priority: "high", origin: null, added_at: null },
-        { word: "Kubernetes", priority: "low", origin: null, added_at: null },
-        { word: "Siobhan", priority: "low", origin: null, added_at: null },
-      ],
+    const metaWrites = await writes(page, "save_dictionary");
+    expect(metaWrites.at(-1)).toMatchObject({
+      edit: {
+        meta: {
+          after: [
+            { word: "Zed", priority: "high", origin: null, added_at: null },
+            {
+              word: "Kubernetes",
+              priority: "low",
+              origin: null,
+              added_at: null,
+            },
+            { word: "Siobhan", priority: "low", origin: null, added_at: null },
+          ],
+        },
+      },
     });
     await expect(glyph("Siobhan").locator("svg")).toHaveAttribute(
       "data-priority",
@@ -114,12 +123,10 @@ test.describe("Dictionary: priority", () => {
       .locator("div.fixed button")
       .filter({ hasText: "High Priority" })
       .click();
-    const folders = (await writes(page, "update_dictionary_folders")).at(
-      -1,
-    ) as {
-      folders: { name: string; priority?: string }[];
+    const { edit } = (await writes(page, "save_dictionary")).at(-1) as {
+      edit: { folders: { after: { name: string; priority?: string }[] } };
     };
-    expect(folders.folders[0]).toMatchObject({
+    expect(edit.folders.after[0]).toMatchObject({
       name: "Tech",
       priority: "high",
     });
@@ -270,6 +277,46 @@ test.describe("Dictionary: High means always", () => {
       page.getByRole("button", { name: "When Uncertain" }).first(),
     ).toBeVisible();
   });
+
+  for (const wordFirst of [false, true]) {
+    test(`a priority changed ${wordFirst ? "after" : "before"} the first context word leaves By Context`, async ({
+      page,
+    }) => {
+      await open(page, settings, everyday);
+      await page.getByRole("button", { name: /^Edit Seaglass/ }).click();
+      const context = page.locator("input[data-only-with]");
+      if (wordFirst) await context.fill("beach");
+      await page
+        .getByRole("button", { name: /^Priority of Seaglass:/ })
+        .click();
+      await page
+        .locator("div.fixed button")
+        .filter({ hasText: "Medium" })
+        .click();
+      if (!wordFirst) await context.fill("beach");
+      await expect(
+        page
+          .getByRole("group", { name: "When to Replace" })
+          .getByRole("button", { name: "By Context" }),
+      ).toBeVisible();
+      await page.getByRole("button", { name: "Save", exact: true }).click();
+      await expect
+        .poll(async () => (await writes(page, "save_dictionary")).at(-1))
+        .toMatchObject({
+          edit: {
+            aliases: {
+              after: expect.arrayContaining([
+                expect.objectContaining({
+                  word: "Seaglass",
+                  replace: "by_context",
+                  only_with: ["beach"],
+                }),
+              ]),
+            },
+          },
+        });
+    });
+  }
 });
 
 test.describe("Dictionary: conflicts", () => {
@@ -290,7 +337,7 @@ test.describe("Dictionary: conflicts", () => {
     const add = page.getByRole("button", { name: "Add", exact: true });
     await expect(add).toBeDisabled();
     await page.getByRole("textbox", { name: "Write As" }).press("Enter");
-    expect(await writes(page, "update_custom_words")).toEqual([]);
+    expect(await writes(page, "save_dictionary")).toEqual([]);
     // The word is already on Postgres, so a merge adds nothing: no button.
     await expect(alert.getByRole("button", { name: /Merge Into/ })).toHaveCount(
       0,
@@ -299,17 +346,20 @@ test.describe("Dictionary: conflicts", () => {
     // The merge button folds the entry into the existing one instead.
     await page.getByRole("textbox", { name: "Heard As" }).fill("pos grass");
     await alert.getByRole("button", { name: "Merge Into “Postgres”" }).click();
-    const aliases = (await writes(page, "update_word_aliases")).at(-1) as {
-      aliases: { word: string; heard: string[] }[];
+    const { edit } = (await writes(page, "save_dictionary")).at(-1) as {
+      edit: {
+        words?: unknown;
+        aliases: { after: { word: string; heard: string[] }[] };
+      };
     };
-    expect(aliases.aliases).toEqual([
+    expect(edit.aliases.after).toEqual([
       {
         word: "Postgres",
         heard: ["Post Grass", "pos grass"],
         replace: "always",
       },
     ]);
-    expect(await writes(page, "update_custom_words")).toEqual([]);
+    expect(edit.words).toBeUndefined();
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
 
@@ -361,11 +411,15 @@ test.describe("Dictionary: conflicts", () => {
     await expect(page.getByRole("tooltip")).toContainText("Conflicts with “");
 
     await notice.getByRole("button", { name: "Keep “Postgres”" }).click();
-    expect((await writes(page, "update_custom_words")).at(-1)).toEqual({
-      words: ["Postgres"],
-    });
-    expect((await writes(page, "update_word_aliases")).at(-1)).toEqual({
-      aliases: [{ word: "Postgres", heard: ["Post Grass"], replace: "always" }],
+    expect((await writes(page, "save_dictionary")).at(-1)).toMatchObject({
+      edit: {
+        words: { after: ["Postgres"] },
+        aliases: {
+          after: [
+            { word: "Postgres", heard: ["Post Grass"], replace: "always" },
+          ],
+        },
+      },
     });
     await expect(page.locator("[data-conflicts]")).toHaveCount(0);
     await expect(page.locator("[data-conflict]")).toHaveCount(0);
@@ -377,8 +431,8 @@ test.describe("Dictionary: conflicts", () => {
       .locator("[data-conflicts]")
       .getByRole("button", { name: "Keep “post grass”" })
       .click();
-    expect((await writes(page, "update_custom_words")).at(-1)).toEqual({
-      words: ["post grass"],
+    expect((await writes(page, "save_dictionary")).at(-1)).toMatchObject({
+      edit: { words: { after: ["post grass"] } },
     });
     await expect(page.locator("[data-conflicts]")).toHaveCount(0);
   });

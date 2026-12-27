@@ -16,6 +16,7 @@ mock.module("@/i18n", () => ({ default: { t: (key: string) => key } }));
 mock.module("@tauri-apps/api/event", () => ({ listen }));
 
 const { useSettingsStore } = await import("@/stores/settingsStore");
+const { changedKeys } = await import("@/components/ui/settingsReset");
 const { useNoticeStore } = await import("@/stores/noticeStore");
 
 const noticeTitles = () => useNoticeStore.getState().local.map((n) => n.title);
@@ -134,6 +135,34 @@ describe("updateSetting", () => {
     expect(state().isUpdatingKey("airpods_mode")).toBe(false);
   });
 
+  test("a microphone that couldn't be opened shows the one in use, without a second notice", async () => {
+    cmd("setSelectedMicrophone").mockImplementation(async () => ({
+      status: "ok",
+      data: false,
+    }));
+    cmd("getAppSettings").mockImplementation(async () => ({
+      status: "ok",
+      data: baseSettings({ selected_microphone: null }),
+    }));
+    useSettingsStore.setState({
+      settings: baseSettings({ selected_microphone: "Desk" }),
+    });
+    expect(await state().updateSetting("selected_microphone", "Webcam")).toBe(
+      false,
+    );
+    expect(noticeTitles()).toEqual([]);
+    expect(state().getSetting("selected_microphone")).toBe("Default");
+  });
+
+  test("Restore Defaults puts the closed-lid microphone back to the default", async () => {
+    useSettingsStore.setState({
+      settings: baseSettings({ clamshell_microphone: "Dock" }),
+      defaultSettings: baseSettings({ clamshell_microphone: null }),
+    });
+    await state().resetSetting("clamshell_microphone");
+    expect(cmd("setClamshellMicrophone").mock.calls).toEqual([["default"]]);
+  });
+
   test("updating one key leaves the others alone", async () => {
     await state().updateSetting("history_retention", "last_100");
     expect(state().getSetting("clipboard_handling")).toBe("dont_modify");
@@ -230,6 +259,28 @@ describe("loading helpers", () => {
     }));
     await state().loadDefaultSettings();
     expect(state().defaultSettings?.history_retention).toBe("day_1");
+  });
+
+  test("settings and defaults name the system's own devices the same", async () => {
+    const answer = async () => ({
+      status: "ok",
+      data: baseSettings({
+        selected_microphone: null,
+        clamshell_microphone: null,
+        selected_output_device: null,
+      }),
+    });
+    cmd("getAppSettings").mockImplementation(answer);
+    cmd("getDefaultSettings").mockImplementation(answer);
+    await state().refreshSettings();
+    await state().loadDefaultSettings();
+    expect(
+      changedKeys(state().settings, state().defaultSettings, [
+        "selected_microphone",
+        "clamshell_microphone",
+        "selected_output_device",
+      ]),
+    ).toEqual([]);
   });
 
   test("refreshAudioDevices puts Default first and drops duplicates", async () => {
@@ -441,5 +492,25 @@ describe("retention updates", () => {
     expect(await update()).toBe(false);
     expect(shown()).toBe("week_1");
     expect(noticeTitles()).toEqual(["errors.settingNotSaved"]);
+  });
+});
+
+describe("restoring Open at Login", () => {
+  test("goes through the one autostart command", async () => {
+    const { restoreKeys } = await import("@/components/ui/settingsReset");
+    useSettingsStore.setState({
+      settings: baseSettings({ autostart_enabled: true, start_hidden: true }),
+      defaultSettings: baseSettings({
+        autostart_enabled: false,
+        start_hidden: false,
+      }),
+    });
+    cmd("changeAutostartSetting").mockImplementation(async () => {
+      throw new Error("refused");
+    });
+    await restoreKeys(["autostart_enabled", "start_hidden"]);
+    expect(cmd("changeAutostartSetting")).toHaveBeenCalledTimes(1);
+    expect(cmd("changeStartHiddenSetting")).not.toHaveBeenCalled();
+    expect(state().getSetting("start_hidden")).toBe(true);
   });
 });

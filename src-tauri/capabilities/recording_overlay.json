@@ -3,5 +3,9 @@
   "identifier": "recording-overlay",
   "description": "The recording pill: receives its state and calls the app's own commands",
   "windows": ["recording_overlay"],
-  "permissions": ["core:default", "log:default"]
+  "permissions": [
+    "core:default",
+    "log:default",
+    "core:window:allow-start-dragging"
+  ]
 }

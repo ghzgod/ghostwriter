@@ -6,6 +6,7 @@ use std::time::{Duration, Instant};
 use super::postprocess::post_process_transcription_text;
 use super::setup::RunSetup;
 use crate::audio_toolkit::text::{align_confidences, build_match_key, WordConfidence};
+use crate::helpers::saver::Tier;
 use crate::settings::AppSettings;
 
 /// Least time between two previews.
@@ -17,6 +18,8 @@ const FAST_INTERVAL: Duration = Duration::from_millis(400);
 const FAST_DECODE: Duration = Duration::from_millis(200);
 /// The same when saving power, where each decode costs charge.
 const BATTERY_INTERVAL: Duration = Duration::from_millis(1500);
+/// And on a low battery or under the system's power saver.
+const LOW_INTERVAL: Duration = Duration::from_millis(2500);
 /// A preview may not start until this many times its predecessor's duration
 /// has passed since that one ended, so previews take at most a third of the
 /// decode time however slow the machine is. Factor 2 is enough because a
@@ -44,13 +47,14 @@ const MIN_OPEN_SECS: f64 = 0.5;
 
 /// Least time between two preview starts. `last_took_ms` is how long the
 /// previous preview took, or `None` when no preview has run yet.
-fn interval(saving: bool, last_took_ms: Option<u64>) -> Duration {
-    if saving {
-        BATTERY_INTERVAL
-    } else if last_took_ms.is_some_and(|took| took < FAST_DECODE.as_millis() as u64) {
-        FAST_INTERVAL
-    } else {
-        INTERVAL
+fn interval(tier: Tier, last_took_ms: Option<u64>) -> Duration {
+    match tier {
+        Tier::Low => LOW_INTERVAL,
+        Tier::Battery => BATTERY_INTERVAL,
+        Tier::Full if last_took_ms.is_some_and(|took| took < FAST_DECODE.as_millis() as u64) => {
+            FAST_INTERVAL
+        }
+        Tier::Full => INTERVAL,
     }
 }
 
@@ -74,7 +78,9 @@ pub(super) struct Tick {
     pub chunk_pending: bool,
     /// Audio since the last chunk boundary, in seconds.
     pub open_secs: f64,
-    pub saving: bool,
+    pub tier: Tier,
+    /// Stop was asked for: a preview now would delay the paste.
+    pub stopping: bool,
 }
 
 impl Tick {
@@ -86,11 +92,12 @@ impl Tick {
 
 /// Run a preview now, or skip this tick.
 pub(super) fn should_run(tick: Tick) -> bool {
-    tick.new_speech
+    !tick.stopping
+        && tick.new_speech
         && !tick.chunk_pending
         && tick.open_secs >= MIN_OPEN_SECS
         && tick.ms_since_last
-            >= interval(tick.saving, tick.ran_before().then_some(tick.last_took_ms)).as_millis()
+            >= interval(tick.tier, tick.ran_before().then_some(tick.last_took_ms)).as_millis()
                 as u64
         && tick.ms_since_end
             >= cooldown(Duration::from_millis(tick.last_took_ms)).as_millis() as u64
@@ -348,17 +355,17 @@ impl PreviewClock {
     /// How long until a preview is due, when only the interval and the
     /// cool-down hold it back. `None`: nothing to wait for; the next feed
     /// decides.
-    pub(super) fn wait(&self, saving: bool) -> Option<Duration> {
-        self.wait_at(Instant::now(), saving)
+    pub(super) fn wait(&self, tier: Tier) -> Option<Duration> {
+        self.wait_at(Instant::now(), tier)
     }
 
-    fn wait_at(&self, now: Instant, saving: bool) -> Option<Duration> {
+    fn wait_at(&self, now: Instant, tier: Tier) -> Option<Duration> {
         if !self.new_speech {
             return None;
         }
         let since = now.saturating_duration_since(self.last_run?);
         let took_ms = self.last_end.map(|_| self.last_took.as_millis() as u64);
-        let interval_left = interval(saving, took_ms).saturating_sub(since);
+        let interval_left = interval(tier, took_ms).saturating_sub(since);
         let cooldown_left = self.last_end.map_or(Duration::ZERO, |end| {
             cooldown(self.last_took).saturating_sub(now.saturating_duration_since(end))
         });
@@ -368,11 +375,11 @@ impl PreviewClock {
 
     /// The facts for this tick. Previews run on the one worker thread that
     /// decodes chunks, so a preview never overlaps another decode.
-    pub(super) fn tick(&mut self, open_secs: f64, saving: bool) -> Tick {
-        self.tick_at(Instant::now(), open_secs, saving)
+    pub(super) fn tick(&mut self, open_secs: f64, tier: Tier) -> Tick {
+        self.tick_at(Instant::now(), open_secs, tier)
     }
 
-    fn tick_at(&mut self, now: Instant, open_secs: f64, saving: bool) -> Tick {
+    fn tick_at(&mut self, now: Instant, open_secs: f64, tier: Tier) -> Tick {
         let ms = |at: Option<Instant>| {
             at.map_or(u64::MAX, |at| {
                 now.saturating_duration_since(at).as_millis() as u64
@@ -385,7 +392,8 @@ impl PreviewClock {
             new_speech: self.new_speech,
             chunk_pending: std::mem::take(&mut self.chunk_decoded),
             open_secs,
-            saving,
+            tier,
+            stopping: false,
         }
     }
 
@@ -430,7 +438,8 @@ mod tests {
             new_speech: true,
             chunk_pending: false,
             open_secs: 3.0,
-            saving: false,
+            tier: Tier::Full,
+            stopping: false,
         }
     }
 
@@ -463,7 +472,7 @@ mod tests {
     #[test]
     fn battery_stretches_the_interval() {
         let saving = Tick {
-            saving: true,
+            tier: Tier::Battery,
             ..due()
         };
         assert!(!should_run(Tick {
@@ -474,6 +483,47 @@ mod tests {
             ms_since_last: 1500,
             ..saving
         }));
+    }
+
+    #[test]
+    fn low_power_paces_previews_slower_than_battery() {
+        let low = Tick {
+            tier: Tier::Low,
+            last_took_ms: 50,
+            ms_since_end: 2499,
+            ms_since_last: 2499,
+            ..due()
+        };
+        assert!(!should_run(low));
+        assert!(should_run(Tick {
+            ms_since_last: 2500,
+            ..low
+        }));
+        // The first preview is not held back.
+        assert!(should_run(Tick {
+            tier: Tier::Low,
+            ms_since_last: u64::MAX,
+            ms_since_end: u64::MAX,
+            last_took_ms: 0,
+            ..due()
+        }));
+    }
+
+    #[test]
+    fn no_preview_starts_once_stop_is_asked_for() {
+        for tier in [Tier::Full, Tier::Battery, Tier::Low] {
+            let tick = Tick {
+                tier,
+                ms_since_last: u64::MAX,
+                ms_since_end: u64::MAX,
+                ..due()
+            };
+            assert!(should_run(tick));
+            assert!(!should_run(Tick {
+                stopping: true,
+                ..tick
+            }));
+        }
     }
 
     #[test]
@@ -507,21 +557,25 @@ mod tests {
     #[test]
     fn clock_waits_only_for_the_interval() {
         let mut clock = PreviewClock::new();
-        assert_eq!(clock.wait(false), None);
+        assert_eq!(clock.wait(Tier::Full), None);
         clock.note_feed(false);
-        assert_eq!(clock.wait(false), None, "no preview yet: next feed decides");
+        assert_eq!(
+            clock.wait(Tier::Full),
+            None,
+            "no preview yet: next feed decides"
+        );
         clock.ran(Instant::now());
-        assert_eq!(clock.wait(false), None, "no new speech since");
+        assert_eq!(clock.wait(Tier::Full), None, "no new speech since");
         clock.note_feed(false);
-        assert!(clock.wait(false).is_some_and(|d| d <= INTERVAL));
+        assert!(clock.wait(Tier::Full).is_some_and(|d| d <= INTERVAL));
     }
 
     #[test]
     fn chunk_decode_skips_one_tick() {
         let mut clock = PreviewClock::new();
         clock.note_feed(true);
-        assert!(clock.tick(3.0, false).chunk_pending);
-        assert!(!clock.tick(3.0, false).chunk_pending);
+        assert!(clock.tick(3.0, Tier::Full).chunk_pending);
+        assert!(!clock.tick(3.0, Tier::Full).chunk_pending);
     }
 
     #[test]
@@ -533,13 +587,13 @@ mod tests {
         clock.ran_at(t0, t0 + Duration::from_millis(400));
         clock.note_feed(false);
         let at = |ms: u64| t0 + Duration::from_millis(ms);
-        assert!(!should_run(clock.tick_at(at(1199), 3.0, false)));
-        assert!(should_run(clock.tick_at(at(1200), 3.0, false)));
+        assert!(!should_run(clock.tick_at(at(1199), 3.0, Tier::Full)));
+        assert!(should_run(clock.tick_at(at(1200), 3.0, Tier::Full)));
         assert_eq!(
-            clock.wait_at(at(1000), false),
+            clock.wait_at(at(1000), Tier::Full),
             Some(Duration::from_millis(200))
         );
-        assert_eq!(clock.wait_at(at(1200), false), None);
+        assert_eq!(clock.wait_at(at(1200), Tier::Full), None);
     }
 
     #[test]
@@ -551,10 +605,10 @@ mod tests {
         clock.ran_at(t0, t0 + Duration::from_millis(2700));
         clock.note_feed(false);
         let after = |ms: u64| t0 + Duration::from_millis(2700 + ms);
-        assert!(!should_run(clock.tick_at(after(1199), 3.0, false)));
-        assert!(should_run(clock.tick_at(after(1200), 3.0, false)));
+        assert!(!should_run(clock.tick_at(after(1199), 3.0, Tier::Full)));
+        assert!(should_run(clock.tick_at(after(1200), 3.0, Tier::Full)));
         assert_eq!(
-            clock.wait_at(after(200), false),
+            clock.wait_at(after(200), Tier::Full),
             Some(Duration::from_millis(1000))
         );
         assert_eq!(cooldown(Duration::from_secs(60)), COOLDOWN_CAP);
@@ -573,10 +627,10 @@ mod tests {
         let at = |ms: u64| t0 + Duration::from_millis(ms);
         // Interval 400 ms from the start, cool-down 300 ms from the end: the
         // later of the two is 450 ms, so never over a third of the time.
-        assert!(!should_run(clock.tick_at(at(449), 3.0, false)));
-        assert!(should_run(clock.tick_at(at(450), 3.0, false)));
+        assert!(!should_run(clock.tick_at(at(449), 3.0, Tier::Full)));
+        assert!(should_run(clock.tick_at(at(450), 3.0, Tier::Full)));
         assert_eq!(
-            clock.wait_at(at(200), false),
+            clock.wait_at(at(200), Tier::Full),
             Some(Duration::from_millis(250))
         );
     }
@@ -605,7 +659,7 @@ mod tests {
     #[test]
     fn battery_keeps_its_interval_after_a_quick_preview() {
         let saving = Tick {
-            saving: true,
+            tier: Tier::Battery,
             ms_since_last: 1499,
             ms_since_end: 1499,
             last_took_ms: 50,
@@ -662,7 +716,7 @@ mod tests {
 
     /// Speech never stops; ticks come every 10 ms while the worker is idle.
     /// `decode_ms(i)` is how long preview `i` takes.
-    fn simulate(decode_ms: impl Fn(usize) -> u64, wall_ms: u64, saving: bool) -> Sim {
+    fn simulate(decode_ms: impl Fn(usize) -> u64, wall_ms: u64, tier: Tier) -> Sim {
         let t0 = Instant::now();
         let at = |ms: u64| t0 + Duration::from_millis(ms);
         let mut clock = PreviewClock::new();
@@ -673,7 +727,7 @@ mod tests {
         let mut now = 0;
         while now < wall_ms {
             clock.note_feed(false);
-            if should_run(clock.tick_at(at(now), 3.0, saving)) {
+            if should_run(clock.tick_at(at(now), 3.0, tier)) {
                 let end = now + decode_ms(sim.starts.len());
                 clock.ran_at(at(now), at(end));
                 sim.starts.push(now);
@@ -690,7 +744,7 @@ mod tests {
 
     #[test]
     fn steady_150_ms_decodes_flow_and_stay_light() {
-        let sim = simulate(|_| 150, WALL_MS, false);
+        let sim = simulate(|_| 150, WALL_MS, Tier::Full);
         assert!(sim.max_idle_ms() < 1900, "idle {}", sim.max_idle_ms());
         assert!(sim.duty() <= 0.34, "duty {}", sim.duty());
         // Every 450 ms: previews are about twice as frequent as before.
@@ -699,7 +753,7 @@ mod tests {
 
     #[test]
     fn one_2_7_s_spike_in_steady_200_ms_decodes_recovers_at_once() {
-        let sim = simulate(|i| if i == 40 { 2700 } else { 200 }, WALL_MS, false);
+        let sim = simulate(|i| if i == 40 { 2700 } else { 200 }, WALL_MS, Tier::Full);
         assert!(sim.max_idle_ms() < 1900, "idle {}", sim.max_idle_ms());
         // The stall after the spike is the capped cool-down, not 5.4 s.
         assert!(sim.starts[41] - sim.ends[40] <= 1200 + 10);
@@ -708,7 +762,7 @@ mod tests {
 
     #[test]
     fn uniformly_slow_800_ms_decodes_never_stall_for_seconds() {
-        let sim = simulate(|_| 800, WALL_MS, false);
+        let sim = simulate(|_| 800, WALL_MS, Tier::Full);
         assert!(sim.max_idle_ms() < 1900, "idle {}", sim.max_idle_ms());
         // The cap trades the strict third for steadier flow: 800 / 2000.
         assert!(sim.duty() <= 0.41, "duty {}", sim.duty());
@@ -716,7 +770,7 @@ mod tests {
 
     #[test]
     fn battery_schedule_stays_light() {
-        let sim = simulate(|_| 150, WALL_MS, true);
+        let sim = simulate(|_| 150, WALL_MS, Tier::Battery);
         assert!(sim.starts.windows(2).all(|w| w[1] - w[0] >= 1500));
         assert!(sim.duty() <= 0.34, "duty {}", sim.duty());
     }

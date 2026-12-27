@@ -30,6 +30,7 @@ reqwest = { version = "0.12.2", optional = true, default-features = false, featu
 ] }
 serde = { version = "1", features = ["derive"], optional = true }
 serde_json = { version = "1", optional = true }
+sha2 = { version = "0.10", optional = true }
 thiserror = { version = "2", optional = true }
 tokio = { version = "1.29.1", optional = true, features = ["fs", "macros"] }
 tokio-util = { version = "0.7", optional = true, default-features = false }
@@ -63,6 +64,7 @@ tokio = [
   "dep:num_cpus",
   "dep:rand",
   "dep:reqwest",
+  "dep:sha2",
   "reqwest/charset",
   "reqwest/http2",
   "reqwest/macos-system-configuration",

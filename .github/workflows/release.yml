@@ -47,7 +47,7 @@ jobs:
 
   publish-tauri:
     permissions:
-      contents: write
+      contents: read
       actions: read
     needs: create-release
     strategy:
@@ -91,8 +91,31 @@ jobs:
       no-cache: true
     secrets: inherit
 
-  check-draft:
+  # Nothing reaches the draft until every platform has passed its checks.
+  attach:
+    name: Attach to draft
     needs: [create-release, publish-tauri]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: built
+          merge-multiple: true
+      - name: Attach the checked packages to the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ needs.create-release.outputs.release-id }}
+          VERSION: ${{ needs.create-release.outputs.version }}
+        run: bash scripts/ci/attach-release.sh built
+
+  check-draft:
+    needs: [create-release, attach]
     permissions:
       actions: read
       contents: write

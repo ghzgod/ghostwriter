@@ -96,13 +96,15 @@ pub(super) fn scan_models_dir(dir: &Path, models: &mut Models) -> Result<()> {
             (None, Some(stem)) => (stem.to_owned(), true),
             (None, None) => continue,
         };
-        if known_files.contains(&file) || detector_file == Some(file.as_str()) {
+        // Another model can be called like a catalog file. Its size says so, and
+        // the listing that has that name doesn't take it.
+        let cataloged = crate::catalog::file_in_catalog(&file, None);
+        let stranger = cataloged.is_some() && !hf_cache::is_catalog_file(&path, &file);
+        if (known_files.contains(&file) && !stranger) || detector_file == Some(file.as_str()) {
             continue;
         }
 
-        if let Some((desc, quant)) = crate::catalog::file_in_catalog(&file, None)
-            .filter(|_| hf_cache::is_catalog_file(&path, &file))
-        {
+        if let Some((desc, quant)) = cataloged.filter(|_| !stranger) {
             let listed = desc.to_model_info_for_file(quant, &present());
             if !models.contains_key(&listed.id) {
                 info!(
@@ -122,6 +124,10 @@ pub(super) fn scan_models_dir(dir: &Path, models: &mut Models) -> Result<()> {
         } else {
             CapabilityProbe::default()
         };
+        // What is left of a broken catalog file is no model of its own.
+        if stranger && probe.verdict != Compatibility::Compatible {
+            continue;
+        }
         let advertised = Advertised::from_probe(&probe);
         let name = display_name(&probe).unwrap_or_else(|| title_case(&id));
         let size_mb = megabytes(&path);
@@ -145,22 +151,11 @@ pub(super) fn scan_models_dir(dir: &Path, models: &mut Models) -> Result<()> {
     Ok(())
 }
 
-/// Scan every cache root.
-pub(super) fn scan_caches(roots: &[PathBuf], models: &mut Models) {
-    for root in roots {
-        scan_cache(root, models);
-    }
-}
-
-/// Scan one cache root (`<root>/models--*`) for GGUF snapshots that
+/// Scan every cache root (`<root>/models--*`) for GGUF snapshots that
 /// transcribe-cpp can run; other GGUFs sharing the cache are ignored.
-pub(super) fn scan_cache(root: &Path, models: &mut Models) {
-    if !root.is_dir() {
-        return;
-    }
-    let Ok(listing) = fs::read_dir(root) else {
-        return;
-    };
+pub(super) fn scan_caches(roots: &[PathBuf], models: &mut Models) {
+    // Read once: what one root adds must not hide another revision of it, which
+    // can be the catalog's own file, in the next.
     let represented: HashSet<(String, String)> = models
         .values()
         .filter_map(|m| match &m.source {
@@ -168,6 +163,19 @@ pub(super) fn scan_cache(root: &Path, models: &mut Models) {
             _ => None,
         })
         .collect();
+    for root in roots {
+        scan_cache(root, &represented, models);
+    }
+}
+
+/// Scan one cache root, leaving out the files that are `represented`.
+fn scan_cache(root: &Path, represented: &HashSet<(String, String)>, models: &mut Models) {
+    if !root.is_dir() {
+        return;
+    }
+    let Ok(listing) = fs::read_dir(root) else {
+        return;
+    };
 
     for folder in listing.flatten() {
         let folder = folder.file_name().to_string_lossy().into_owned();
@@ -179,19 +187,16 @@ pub(super) fn scan_cache(root: &Path, models: &mut Models) {
             let Some(revision) = snapshot.file_name().and_then(|n| n.to_str()) else {
                 continue;
             };
-            let Ok(files) = fs::read_dir(&snapshot) else {
-                continue;
-            };
-            for file in files.flatten() {
-                let name = file.file_name().to_string_lossy().into_owned();
-                if !name.ends_with(".gguf") || !file.path().is_file() {
-                    continue;
-                }
+            for name in snapshot_ggufs(&snapshot) {
                 if represented.contains(&(repo_id.clone(), name.clone())) {
                     continue;
                 }
                 let id = format!("{repo_id}/{name}");
-                if models.contains_key(&id) {
+                // Another revision can hold the catalog's own file under the
+                // name of one that is not.
+                if models.contains_key(&id)
+                    && !hf_cache::has_catalog_content(&snapshot.join(&name), &name)
+                {
                     continue;
                 }
                 if let Some(found) = cache_entry(&repo_id, revision, &snapshot, &name) {
@@ -208,6 +213,35 @@ pub(super) fn scan_cache(root: &Path, models: &mut Models) {
     }
 }
 
+/// `name` without `extension`, in any case ("Model.GGUF").
+pub(super) fn without_extension<'a>(name: &'a str, extension: &str) -> Option<&'a str> {
+    let (stem, end) = name.split_at_checked(name.len().checked_sub(extension.len())?)?;
+    end.eq_ignore_ascii_case(extension).then_some(stem)
+}
+
+/// Every GGUF in a snapshot as its repository-relative name, subfolders
+/// included. A linked directory is not entered; a linked file is how the cache
+/// stores a download.
+fn snapshot_ggufs(snapshot: &Path) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut pending = vec![(snapshot.to_path_buf(), String::new())];
+    while let Some((dir, prefix)) = pending.pop() {
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let name = format!("{prefix}{}", entry.file_name().to_string_lossy());
+            if entry.file_type().is_ok_and(|kind| kind.is_dir()) {
+                pending.push((entry.path(), format!("{name}/")));
+            } else if without_extension(&name, ".gguf").is_some() && entry.path().is_file() {
+                found.push(name);
+            }
+        }
+    }
+    found.sort();
+    found
+}
+
 /// The listing for one cached file: its catalog entry when the catalog knows
 /// the file (no probe needed), otherwise a probed entry if the engine
 /// recognises the architecture.
@@ -221,7 +255,7 @@ fn cache_entry(repo_id: &str, revision: &str, snapshot: &Path, name: &str) -> Op
         return Some(listed);
     }
     let path = snapshot.join(name);
-    if hf_cache::is_catalog_file(&path, name) {
+    if hf_cache::has_catalog_content(&path, name) {
         if let Some((desc, quant)) = crate::catalog::file_in_catalog(name, None) {
             info!(
                 "Recognised catalog file in HF cache under another repo: {} ({})",
@@ -238,7 +272,8 @@ fn cache_entry(repo_id: &str, revision: &str, snapshot: &Path, name: &str) -> Op
     info!("Discovered HF cache model: {} ({})", id, repo_id);
     let mut found = ModelInfo::unrated(
         id,
-        display_name(&probe).unwrap_or_else(|| name.trim_end_matches(".gguf").to_owned()),
+        display_name(&probe)
+            .unwrap_or_else(|| without_extension(name, ".gguf").unwrap_or(name).to_owned()),
         format!("From Hugging Face cache: {repo_id}"),
         name.to_owned(),
         ModelSource::HuggingFace {

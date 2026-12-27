@@ -2,6 +2,7 @@
 //! the application's sink.
 
 use std::{
+    collections::VecDeque,
     panic::{AssertUnwindSafe, catch_unwind},
     sync::{Arc, atomic::Ordering::*, mpsc},
     time::{Duration, Instant},
@@ -15,6 +16,15 @@ use crate::{AudioChunk, EndReason, ErrorKind, Sink, Stopped};
 
 const IDLE_WAIT: Duration = Duration::from_millis(10);
 const SLICE: Duration = Duration::from_millis(50);
+/// Audio may stay this much late before some counts as missing, plus a 5000th
+/// of the recording for clocks that run apart.
+const GAP_SLACK: Duration = Duration::from_millis(50);
+/// How far back the lateness at the end is read. Audio that was only held up
+/// catches up within it.
+const GAP_WINDOW: Duration = Duration::from_millis(150);
+/// How many seconds on each side of a moment show whether audio was lost there.
+/// Clocks that run apart move far less than [`GAP_SLACK`] in that time.
+const STEP_SECONDS: usize = 3;
 
 pub(crate) enum Order<S> {
     Begin(S, Instant),
@@ -36,6 +46,17 @@ pub(crate) struct Feed {
 struct Tally {
     began: Instant,
     first_chunk: Option<Duration>,
+    /// When the first audio came in, and how many frames it was.
+    first_in: Option<(Instant, u64)>,
+    /// How late audio was by the clock, in seconds since the first: the least
+    /// so far, for what came in lately, and the least in each second.
+    least_late: f64,
+    late: VecDeque<(Instant, f64)>,
+    seconds: Vec<(u64, f64)>,
+    /// How many overloads the platform had reported when audio last came in,
+    /// and when the first audio after the latest one did.
+    xruns: u64,
+    overloaded: Option<Instant>,
     lost: u64,
     episodes: u32,
     frames_in: u64,
@@ -50,6 +71,12 @@ impl Tally {
         Self {
             began: Instant::now(),
             first_chunk: None,
+            first_in: None,
+            least_late: 0.0,
+            late: VecDeque::new(),
+            seconds: Vec::new(),
+            xruns: 0,
+            overloaded: None,
             lost: 0,
             episodes: 0,
             frames_in: 0,
@@ -58,6 +85,83 @@ impl Tally {
             longest_quiet: 0,
             heard: false,
         }
+    }
+
+    fn arrived(&mut self, frames: u64, rate: u32, now: Instant, xruns: u64) {
+        self.frames_in += frames;
+        if xruns != self.xruns {
+            self.xruns = xruns;
+            self.overloaded = Some(now);
+        }
+        let (first, head) = *self.first_in.get_or_insert((now, frames));
+        let covered = (self.frames_in - head + self.lost) as f64 / f64::from(rate);
+        let late = now.duration_since(first).as_secs_f64() - covered;
+        self.least_late = self.least_late.min(late);
+        self.late.push_back((now, late));
+        while self
+            .late
+            .front()
+            .is_some_and(|(at, _)| now.duration_since(*at) > GAP_WINDOW)
+        {
+            self.late.pop_front();
+        }
+        let second = now.duration_since(first).as_secs();
+        match self.seconds.last_mut() {
+            Some((at, least)) if *at == second => *least = least.min(late),
+            _ => self.seconds.push((second, late)),
+        }
+    }
+
+    /// How much audio is missing by the clock, beyond what the ring dropped,
+    /// or `None` when what came in covers it. Audio that is held up is late
+    /// once and then catches up; audio that is lost leaves everything after it
+    /// late, so what counts is the least lateness.
+    fn missing(&self) -> Option<Duration> {
+        let (first, _) = self.first_in?;
+        let (last, _) = self.late.back()?;
+        // Right after an overload only what came in since shows a loss. What
+        // was in time before it would hide one that a stop follows at once.
+        let since = self.overloaded.filter(|at| *at >= self.late[0].0);
+        let now = self
+            .late
+            .iter()
+            .filter(|l| since.is_none_or(|at| l.0 >= at))
+            .map(|l| l.1)
+            .fold(f64::INFINITY, f64::min);
+        // Many small losses add up over the recording, where the device's own
+        // clock may run a little apart.
+        let whole = Duration::try_from_secs_f64(now - self.least_late).unwrap_or_default();
+        let slack = GAP_SLACK + last.duration_since(first) / 5000;
+        // One loss shows against the seconds around it, however long it all is.
+        let mut step = self.largest_step(now);
+        if since.is_some() {
+            let lately = self.seconds.len().saturating_sub(STEP_SECONDS);
+            step = step.max(now - Self::least(&self.seconds[lately..]));
+        }
+        let single = Duration::try_from_secs_f64(step).unwrap_or_default();
+        (whole > slack || single > GAP_SLACK).then_some(whole.max(single))
+    }
+
+    fn least(part: &[(u64, f64)]) -> f64 {
+        part.iter().map(|l| l.1).fold(f64::INFINITY, f64::min)
+    }
+
+    /// The most the lateness rose between the seconds before a moment and the
+    /// seconds after it. `now` is the lateness at the end.
+    fn largest_step(&self, now: f64) -> f64 {
+        (1..=self.seconds.len())
+            .map(|at| {
+                let before = Self::least(&self.seconds[at.saturating_sub(STEP_SECONDS)..at]);
+                let end = at + STEP_SECONDS;
+                let after = Self::least(&self.seconds[at..end.min(self.seconds.len())]);
+                let after = if end > self.seconds.len() {
+                    after.min(now)
+                } else {
+                    after
+                };
+                after - before
+            })
+            .fold(0.0, f64::max)
     }
 
     fn scan(&mut self, raw: &[f32], width: usize) {
@@ -270,11 +374,13 @@ impl<S: Sink> Courier<S> {
         if mode == Use::Toss {
             return;
         }
-        let width = self.width;
+        let (width, rate) = (self.width, self.in_hz);
         let Phase::Live(take) = &mut self.phase else {
             return;
         };
-        take.tally.frames_in += (raw.len() / width) as u64;
+        let xruns = self.ledger.xruns.load(Relaxed);
+        take.tally
+            .arrived((raw.len() / width) as u64, rate, Instant::now(), xruns);
         take.tally.scan(raw, width);
         self.with_take(|shaper, emit| shaper.push(raw, emit));
     }
@@ -383,16 +489,20 @@ impl<S: Sink> Courier<S> {
             ),
             Phase::Idle => return None,
         };
-        self.report(&take.tally);
+        let gap = self.report(&take.tally);
         announce(&take.tally, &reason);
         Some(Stopped {
             sink: take.sink,
             end_reason: reason,
             dropped_frames: take.tally.lost,
+            gap,
         })
     }
 
-    fn report(&self, t: &Tally) {
+    /// Logs what was odd about the take. Returns the audio the platform lost:
+    /// it reports overloads that cost nothing too, so one only counts when the
+    /// recording is also short.
+    fn report(&self, t: &Tally) -> Option<Duration> {
         let rate = self.in_hz as f64;
         let longest = t.longest_quiet.max(t.quiet_run);
         if t.frames_in > 0 && !t.heard {
@@ -407,11 +517,14 @@ impl<S: Sink> Courier<S> {
             );
         }
         let xruns = self.ledger.xruns.swap(0, Relaxed);
-        if xruns > 0 {
-            log::warn!(
-                "the platform reported {xruns} xruns during the recording; they are not part of dropped_frames"
-            );
+        if xruns == 0 {
+            return None;
         }
+        let gap = t.missing();
+        log::warn!(
+            "the platform reported {xruns} xruns during the recording (missing audio: {gap:?}); they are not part of dropped_frames"
+        );
+        gap
     }
 }
 
@@ -475,5 +588,85 @@ fn hand_over<S: Sink>(
             log::error!("the sink panicked; ending the recording: {msg}");
             *crash = Some(msg);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const RATE: u32 = 16_000;
+
+    /// What is missing when 10 ms pieces come in at `times` (ms), which are
+    /// the end of each piece as recorded plus any delay.
+    fn missing(times: impl Iterator<Item = u64>) -> Option<Duration> {
+        let start = Instant::now();
+        let mut tally = Tally::new();
+        for at in times {
+            tally.arrived(160, RATE, start + Duration::from_millis(at), 0);
+        }
+        tally.missing()
+    }
+
+    #[test]
+    fn a_loss_just_before_the_end_shows_after_an_overload() {
+        for length in [1_000, 900_000] {
+            for lost in [0, 100] {
+                let start = Instant::now();
+                let mut tally = Tally::new();
+                for at in (0..length).step_by(10) {
+                    tally.arrived(160, RATE, start + Duration::from_millis(at), 0);
+                }
+                for at in [length + lost, length + lost + 10] {
+                    tally.arrived(160, RATE, start + Duration::from_millis(at), 1);
+                }
+                let gap = tally.missing().unwrap_or_default().as_millis();
+                assert!(
+                    (lost.saturating_sub(1)..=lost + 1).contains(&(gap as u64)),
+                    "{length} {gap}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_fifth_of_a_second_that_never_came_is_missing() {
+        let whole = (0..300).map(|n| n * 10);
+        assert_eq!(missing(whole.clone()), None);
+        let gap = missing(whole.map(|at| if at < 1000 { at } else { at + 200 })).unwrap();
+        assert!((195..=205).contains(&gap.as_millis()), "{gap:?}");
+        // Also when the recording ends soon after it.
+        let short = (0..104).map(|n| n * 10);
+        let gap = missing(short.map(|at| if at < 1000 { at } else { at + 200 })).unwrap();
+        assert!((195..=205).contains(&gap.as_millis()), "{gap:?}");
+    }
+
+    #[test]
+    fn a_loss_shows_however_long_the_recording_is() {
+        // Fifteen minutes on a clock that runs a little apart either way.
+        for drift in [-1, 0, 1] {
+            for at_loss in [30_000, 450_000, 899_000] {
+                let times = (0..90_000_i64).map(|n| {
+                    let at = n * 10;
+                    let lost = if at < at_loss { 0 } else { 200 };
+                    (at + drift * at / 10_000 + lost) as u64
+                });
+                let gap = missing(times).unwrap_or_default();
+                assert!(gap.as_millis() >= 190, "{drift} {at_loss} {gap:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn audio_that_was_only_held_up_is_not_missing() {
+        // Nothing for 300 ms, then all of it at once.
+        let held = |at: u64| match at {
+            1000..1300 => 1300,
+            _ => at,
+        };
+        assert_eq!(missing((0..300).map(|n| held(n * 10))), None);
+        assert_eq!(missing((0..130).map(|n| held(n * 10))), None);
+        // A clock that runs a little apart.
+        assert_eq!(missing((0..60_000).map(|n| n * 10 + n / 1000)), None);
     }
 }

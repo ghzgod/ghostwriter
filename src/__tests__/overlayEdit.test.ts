@@ -1,7 +1,18 @@
 import { describe, expect, test } from "bun:test";
-import { tailAfter } from "@/overlay/overlayEdit";
+import {
+  joinPreview,
+  marksFor,
+  marksLeft,
+  newSpeech,
+  settleNumber,
+  withoutGuess,
+  offsetInText,
+} from "@/overlay/overlayEdit";
 
-describe("tailAfter", () => {
+const tailAfter = (base: string, text: string) => newSpeech(base, text).tail;
+const gapBefore = (base: string, text: string) => newSpeech(base, text).gap;
+
+describe("new speech after an edit", () => {
   test("nothing new after the same text", () => {
     expect(tailAfter("the quick brown", "The quick brown.")).toBe("");
   });
@@ -30,5 +41,511 @@ describe("tailAfter", () => {
 
   test("numbers written differently count as one revised word", () => {
     expect(tailAfter("one two", "12")).toBe("");
+  });
+
+  test("a script without spaces continues inside the sentence", () => {
+    expect(tailAfter("今天", "今天天气很好")).toBe("天气很好");
+    expect(gapBefore("今天", "今天天气很好")).toBe("");
+    expect(tailAfter("我用 Kestrel", "我用 Kestrel 写字")).toBe("写字");
+    expect(gapBefore("我用 Kestrel", "我用 Kestrel 写字")).toBe(" ");
+    expect(gapBefore("", "red green")).toBe(" ");
+  });
+
+  test("a word revised into another script takes no new speech with it", () => {
+    for (const [base, text, tail] of [
+      ["check 文件", "check file size", "size"],
+      ["check 文件大小", "check file size now", "now"],
+      ["check file", "check 文件大小", "大小"],
+      [
+        "check インターフェース",
+        "check interface design now please",
+        "design now please",
+      ],
+      ["check 文件", "check 文件 size", "size"],
+      ["one 二 three", "one two three four", "four"],
+    ])
+      expect(tailAfter(base, text)).toBe(tail);
+  });
+
+  test("an opening mark goes with the word it opens", () => {
+    expect(tailAfter("draft", "draft (日本語)")).toBe("(日本語)");
+    expect(gapBefore("draft", "draft (日本語)")).toBe(" ");
+    expect(tailAfter("draft", "draft「“日本」")).toBe("「“日本」");
+    expect(gapBefore("draft", "draft「“日本」")).toBe("");
+    expect(tailAfter("draft", 'draft "日本" now')).toBe('"日本" now');
+    expect(tailAfter("今天", '"今天"天气')).toBe("天气");
+    expect(tailAfter("draft", "draft(日本語)")).toBe("(日本語)");
+    expect(gapBefore("draft", "draft(日本語)")).toBe("");
+    expect(tailAfter("draft", "draft“日本”")).toBe("“日本”");
+    expect(tailAfter("draft", "draft) 日本")).toBe("日本");
+  });
+
+  test("a word now written as one takes no new speech with it", () => {
+    for (const [base, text, tail] of [
+      ["visit our web site", "visit our website opens", "opens"],
+      ["visit our website", "visit our web site opens", "opens"],
+      ["visit our web sight", "visit our website opens", "opens"],
+      [
+        "visit our web sight",
+        "visit our website. Opens at nine",
+        "Opens at nine",
+      ],
+      ["the red", "the automobile", ""],
+      ["we need twenty five", "we need 25 boxes", "boxes"],
+      ["we need one two apples", "We need 12 apples.", ""],
+    ])
+      expect(tailAfter(base, text)).toBe(tail);
+  });
+
+  test("a mark that came after the edit stands before the new speech", () => {
+    const marks = (base: string, edited: string, text: string) =>
+      marksFor(edited, newSpeech(base, text).marks);
+    expect(marks("yes", "sure", "yes, and then")).toBe(",");
+    expect(marks("yes,", "sure", "yes, and then")).toBe("");
+    expect(marks("yes", "sure,", "yes, and then")).toBe("");
+    expect(marks("yes.", "sure.", "yes, and then")).toBe("");
+    expect(marks("wait", "hold", "wait - what")).toBe(" -");
+    expect(marks('say "red', 'say "blue', 'say "red" now')).toBe('"');
+    expect(marks("say red", "say blue", 'say "red", now')).toBe(",");
+    expect(marks("ที่", "นี่", "ที่ บ้าน")).toBe("");
+  });
+
+  test("two long texts are compared quickly", () => {
+    const base = "so it goes on and on ".repeat(400);
+    const began = performance.now();
+    expect(tailAfter(base, `${base} the end`)).toBe("the end");
+    expect(performance.now() - began).toBeLessThan(3000);
+  });
+
+  test("a new paragraph after the edit stays one", () => {
+    expect(gapBefore("one two", "one two\n\nthree four")).toBe("\n\n");
+    expect(gapBefore("one two", "one two. \n three")).toBe("\n");
+    expect(gapBefore("one two", "one two three\n\nfour")).toBe(" ");
+    expect(gapBefore("", "\n\ntwo")).toBe(" ");
+  });
+
+  test("a point in the drawn words is the same point in the text", () => {
+    const text = "done\n\nnext part";
+    expect(offsetInText("done", text)).toBe(4);
+    expect(offsetInText("done ", text)).toBe(6);
+    expect(offsetInText("done nex", text)).toBe(9);
+    expect(offsetInText("done next part", text)).toBe(text.length);
+    expect(offsetInText("", text)).toBe(0);
+  });
+
+  test("the two parts of a preview meet as their script does", () => {
+    expect(joinPreview("red green", "blue")).toBe("red green blue");
+    expect(joinPreview("今天天气", "很好")).toBe("今天天气很好");
+    expect(joinPreview("我用", "Kestrel")).toBe("我用Kestrel");
+    expect(joinPreview("", " red ")).toBe("red");
+    expect(joinPreview("red", "")).toBe("red");
+  });
+});
+
+describe("a number that went on after the edit began", () => {
+  test("is taken whole when the edit left it alone", () => {
+    for (const [base, edited, text, head, tail] of [
+      [
+        "we paid 20",
+        "they paid 20",
+        "we paid $20 today",
+        "they paid $20",
+        "today",
+      ],
+      [
+        "we paid 20",
+        "they paid (20)",
+        "we paid \u20ac20.50 now",
+        "they paid (\u20ac20.50)",
+        "now",
+      ],
+      ["call at 3", "ring at 3", "call at 3:30 today", "ring at 3:30", "today"],
+      ["we paid 20", "we paid 30", "we paid $20 today", "we paid 30", "today"],
+      [
+        "we paid 20",
+        "we paid 20 each",
+        "we paid $20 today",
+        "we paid $20 each",
+        "today",
+      ],
+      ["we need milk", "we want milk", "we need milk 5", "we want milk", "5"],
+      [
+        "we need twenty",
+        "they need twenty",
+        "we need 25 boxes",
+        "they need 25",
+        "boxes",
+      ],
+      [
+        "we need one hundred",
+        "they need one hundred",
+        "we need 125 boxes",
+        "they need 125",
+        "boxes",
+      ],
+      ["twenty", "about twenty", "25 boxes", "about 25", "boxes"],
+      [
+        "we need twenty",
+        "we need thirty",
+        "we need 25 boxes",
+        "we need thirty",
+        "boxes",
+      ],
+      ["call at 3", "ring at 3", "call at 3pm today", "ring at 3pm", "today"],
+      [
+        "call at 3 PM",
+        "ring at 3 PM",
+        "call at 3:30 PM today",
+        "ring at 3:30 PM",
+        "today",
+      ],
+      [
+        "we need 12500",
+        "they need 12500",
+        "we need 12 500 boxes",
+        "they need 12 500",
+        "boxes",
+      ],
+      ["it is 5", "that is 5", "it is -5 degrees", "that is -5", "degrees"],
+      ["we need 5", "they need 5", "we need .5 cups", "they need .5", "cups"],
+      ["it is 5", "that is 5", "it is -.5 now", "that is -.5", "now"],
+      ["we need 5", "they need 5", "we need ,5 l", "they need ,5", "l"],
+      [
+        "we paid 500",
+        "they paid \u20ac 500",
+        "we paid $500 today",
+        "they paid \u20ac 500",
+        "today",
+      ],
+      [
+        "we paid 500",
+        "they paid \u20ac 500",
+        "we paid 500 \u20ac today",
+        "they paid \u20ac 500",
+        "today",
+      ],
+      [
+        "we paid \u20ac 5",
+        "they paid \u20ac 5",
+        "we paid -\u20ac5.50 today",
+        "they paid -\u20ac5.50",
+        "today",
+      ],
+      [
+        "we paid 500",
+        "they paid 500",
+        "we paid \u20ac 500 today",
+        "they paid \u20ac 500",
+        "today",
+      ],
+      [
+        "we paid 5",
+        "they paid \u20ac5",
+        "we paid 5.50 \u20ac today",
+        "they paid \u20ac5.50",
+        "today",
+      ],
+      [
+        "we paid \u20ac 5",
+        "we paid \u20ac5",
+        "we paid \u20ac 5.50 today",
+        "we paid \u20ac5.50",
+        "today",
+      ],
+      [
+        "we paid 5",
+        "they paid 5 \u20ac",
+        "we paid -\u20ac5.50 today",
+        "they paid -5.50 \u20ac",
+        "today",
+      ],
+      [
+        "it was 500 \u20ac 20",
+        "that was 500 \u20ac 20",
+        "it was 500 \u20ac 25 times",
+        "that was 500 \u20ac 25",
+        "times",
+      ],
+      [
+        "we paid 500",
+        "we paid 1 500",
+        "we paid $500 now",
+        "we paid 1 500",
+        "now",
+      ],
+      ["it is 20", "that is 20", "it is 20%, she", "that is 20%", "she"],
+      ["it is 20", "that is (20)", "it is 20 % now", "that is (20 %)", "now"],
+    ]) {
+      const { before, tail: spoken, marks } = newSpeech(base, text);
+      expect(settleNumber(edited, base, before, marks).head).toBe(head);
+      expect(spoken).toBe(tail);
+    }
+  });
+
+  test("a number is updated wherever the edit left it", () => {
+    for (const [base, edited, text, head, marks, drawn] of [
+      [
+        "paid 500",
+        "paid \u20ac500 each",
+        "paid 500 \u20ac now",
+        "paid \u20ac500 each",
+        "",
+        "",
+      ],
+      [
+        "paid 500",
+        "paid 500, each",
+        "paid 500 \u20ac now",
+        "paid 500 \u20ac, each",
+        "",
+        "",
+      ],
+      [
+        "paid 5",
+        "paid \u20ac5 each",
+        "paid 5.50 \u20ac now",
+        "paid \u20ac5.50 each",
+        "",
+        "",
+      ],
+      [
+        "paid 500",
+        "paid 500 for 2",
+        "paid 500 \u20ac now",
+        "paid 500 \u20ac for 2",
+        "",
+        "",
+      ],
+      ["paid \u20ac5", "paid 5", "paid 5.50 \u20ac now", "paid 5.50", "", ""],
+      [
+        "buy 5 at 5",
+        "buy 5 at 5 each",
+        "buy 5 at 5.50 now",
+        "buy 5 at 5.50 each",
+        "",
+        "",
+      ],
+      ["buy 5 at 5", "buy 5 each", "buy 5 at 5.50 now", "buy 5 each", "", ""],
+      [
+        "it is 20",
+        "it is 20 or so",
+        "it is 20%, she",
+        "it is 20% or so",
+        ",",
+        ",",
+      ],
+      // At the end of the edit it is drawn as typed, its sign after it.
+      ["it is 20", "it is 20", "it is 20% now", "it is 20%", "", "%"],
+      // A number the edit changed keeps a sign only right after it.
+      [
+        "paid 500",
+        "paid 600",
+        "paid 500 \u20ac now",
+        "paid 600",
+        " \u20ac",
+        " \u20ac",
+      ],
+      [
+        "paid 500",
+        "paid 20 each",
+        "paid 500 \u20ac now",
+        "paid 20 each",
+        "",
+        "",
+      ],
+      [
+        "paid 500",
+        "paid 600 for 2",
+        "paid 500 \u20ac now",
+        "paid 600 for 2",
+        "",
+        "",
+      ],
+      [
+        "paid 500",
+        "paid 500 000 in",
+        "paid $500 now",
+        "paid 500 000 in",
+        "",
+        "",
+      ],
+      ["yes", "yes sure", "yes, and", "yes sure", ",", ","],
+      // The same amount twice: only the later one can have gone on.
+      [
+        "paid 5 for tea and paid 5",
+        "paid 5 for tea and paid 9",
+        "paid 5 for tea and paid €5.50 today",
+        "paid 5 for tea and paid 9",
+        "",
+        "",
+      ],
+      [
+        "paid 5 for tea and paid 5",
+        "paid 6 for tea and paid 5",
+        "paid 5 for tea and paid €5.50 today",
+        "paid 6 for tea and paid €5.50",
+        "",
+        "",
+      ],
+      [
+        "paid 5 for tea and paid 5",
+        "paid 5",
+        "paid 5 for tea and paid €5.50 today",
+        "paid 5",
+        "",
+        "",
+      ],
+      [
+        "paid 5 for tea and paid 5",
+        "paid 5",
+        "paid 5 for tea and paid 5.50 € today",
+        "paid 5",
+        "",
+        "",
+      ],
+    ]) {
+      const speech = newSpeech(base, text);
+      expect(settleNumber(edited, base, speech.before, speech.marks)).toEqual({
+        head,
+        marks,
+        drawn,
+      });
+    }
+  });
+
+  test("a symbol said after the edit joins the word it was said with", () => {
+    for (const [base, edited, text, merged] of [
+      [
+        "This is a function",
+        "That is a function",
+        "This is a function/API call.",
+        "That is a function/API call.",
+      ],
+      ["name user", "call user", "name user_id here", "call user_id here"],
+      ["a well", "one well", "a well-known fact", "one well-known fact"],
+      // A full stop was only where the speech had stopped.
+      [
+        "This is a function.",
+        "That is a function",
+        "This is a function/API call.",
+        "That is a function/API call.",
+      ],
+      [
+        "This is a function.",
+        "That is a function.",
+        "This is a function/API call.",
+        "That is a function/API call.",
+      ],
+      [
+        "see example.",
+        "see sample",
+        "see example.com now",
+        "see sample.com now",
+      ],
+      [
+        "see example.",
+        "see sample.",
+        "see example.com now",
+        "see sample.com now",
+      ],
+      [
+        "see a well-",
+        "see one good-",
+        "see a well-known",
+        "see one good-known",
+      ],
+      // Two numbers of a sum, and one number.
+      [
+        "the answer is 5",
+        "the answer is 6",
+        "the answer is 5+2",
+        "the answer is 6+2",
+      ],
+      ["we need 5", "we need 5 today", "we need 5+2", "we need 5 today+2"],
+      ["it is 2", "it was 2", "it is 2.5 now", "it was 2.5 now"],
+      ["it is 5", "it is 6", "it is 5\u00d72", "it is 6\u00d72"],
+      ["it is 5", "it is 6", "it is 5\u00f72", "it is 6\u00f72"],
+      ["it is 5", "it is 6", "it is 5\u22122", "it is 6\u22122"],
+      ["this is page", "that is page", "this is page/5", "that is page/5"],
+      ["run", "please run", "run /compact now", "please run /compact now"],
+      // Seen joined and heard apart since: nothing new.
+      ["it is a well-known", "it was well-known", "it is a well known", ""],
+      // The operator of a sum is no part of the number before it.
+      ["we need 5", "we need 5 today", "we need 5 + 2", "we need 5 today + 2"],
+      ["we need 5", "we want 5", "we need $5 + 2", "we want $5 + 2"],
+    ]) {
+      const { before, marks, gap, tail, guess } = newSpeech(base, text);
+      const settled = settleNumber(
+        withoutGuess(edited, guess),
+        base,
+        before,
+        marks,
+      );
+      const after = marksFor(settled.head, settled.marks);
+      expect(`${settled.head}${after}${tail && gap + tail}`).toBe(
+        merged || edited,
+      );
+    }
+  });
+
+  // The same words as in overlay_edit.rs.
+  test("a symbol said after any word joins it", () => {
+    for (const word of ["function", "C++", "5", "$5", "20%", "it's", "(this)"])
+      for (const joint of ["/", "+", "_", "@", " + ", " = ", " - ", "\u00d7"])
+        for (const tail of ["API", "2", "$2", "20%"]) {
+          // "5/20" is one number, and keeps the full stop of the edit.
+          if (/\d$/.test(word) && /^\d/.test(tail) && joint === "/") continue;
+          // "C++" and one more plus is the same mark again.
+          if (word === "C++" && joint === "+") continue;
+          if (word === "(this)" && !joint.includes(" ")) continue;
+          for (const guess of ["", ".", "?", ","])
+            for (const end of ["", guess]) {
+              const base = `This is a ${word}${guess}`;
+              const speech = newSpeech(
+                base,
+                `This is a ${word}${joint}${tail} today`,
+              );
+              const { head, marks } = settleNumber(
+                withoutGuess(`That is a ${word}${end}`, speech.guess),
+                base,
+                speech.before,
+                speech.marks,
+              );
+              const drawn = `${head}${marksFor(head, marks)}${speech.gap}`;
+              expect(`${base} | ${end} | ${drawn}${speech.tail}`).toBe(
+                `${base} | ${end} | That is a ${word}${joint}${tail} today`,
+              );
+            }
+        }
+  });
+
+  test("a symbol the number brought is not written twice", () => {
+    for (const [head, marks, left] of [
+      ["that is 20%", "%,", ","],
+      ["that is 20%", "%", ""],
+      ["that is 20%.", "%", ""],
+      ["that is 30", "%,", "%,"],
+      ["they paid \u20ac 500", " \u20ac", ""],
+      ["they paid \u20ac 500", " \u20ac,", ","],
+      ["that is 20%", " %", ""],
+      ["sure", ",", ","],
+    ]) {
+      expect(marksLeft(head, marks)).toBe(left);
+      expect(marksFor(head, marks)).toBe(left);
+    }
+  });
+
+  test("no mark stands before the first word of an emptied edit", () => {
+    expect(marksFor("", ",")).toBe("");
+  });
+
+  test("said in up to eight words takes no word after it", () => {
+    for (const [said, digits] of [
+      ["one hundred and twenty five", "125"],
+      ["twelve thousand three hundred and forty five", "12345"],
+    ])
+      expect(
+        newSpeech(`we need ${said}`, `we need ${digits} boxes today`).tail,
+      ).toBe("boxes today");
   });
 });

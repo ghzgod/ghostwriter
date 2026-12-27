@@ -5,6 +5,7 @@ import {
   Download,
   FileAudio,
   RotateCcw,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
@@ -26,6 +27,9 @@ import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { IconButton } from "../../ui/IconButton";
 import { SettingsGroup, SettingsPage } from "../../ui/SettingsGroup";
 import { copyToClipboard } from "../history/clipboard";
+import { hasOriginal, OriginalToggle } from "../history/OriginalToggle";
+import { retryTranscription } from "../history/retryTranscription";
+import { finalText } from "../history/searchMatches";
 import {
   pickAndTranscribeFiles,
   useFileDragStore,
@@ -83,7 +87,7 @@ const FileReadRow: React.FC<{ read: FileRead }> = ({ read }) => {
   return (
     <div className="flex items-start gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold" title={read.name}>
+        <p dir="auto" className="truncate font-semibold" title={read.name}>
           {read.name}
         </p>
         <p className="mt-1 text-xs text-text2">
@@ -97,10 +101,16 @@ const FileReadRow: React.FC<{ read: FileRead }> = ({ read }) => {
 interface FileRowProps {
   entry: HistoryEntry;
   job?: ActiveJobStatus;
+  onToggleSaved: () => void;
   onDelete: (id: number) => Promise<void>;
 }
 
-const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
+const FileRow: React.FC<FileRowProps> = ({
+  entry,
+  job,
+  onToggleSaved,
+  onDelete,
+}) => {
   const { t, i18n } = useTranslation();
   const [copied, flashCopied] = useCopied();
   const [cancelling, setCancelling] = useState(false);
@@ -112,12 +122,16 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
     if (!active) setCancelling(false);
   }, [active]);
 
-  const text = entry.transcription_text.trim();
+  const [original, setOriginal] = useState(false);
+  const differs = hasOriginal(entry);
+  const showingOriginal = differs && original;
+  const shown = showingOriginal ? entry.transcription_text : finalText(entry);
+  const text = shown.trim();
   const hasText = text.length > 0;
   const name = entry.source_name ?? entry.title;
 
   const copy = async () => {
-    if (!(await copyToClipboard(entry.transcription_text))) {
+    if (!(await copyToClipboard(shown))) {
       notify({ title: t("settings.history.copyError") });
       return;
     }
@@ -134,7 +148,11 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
         ],
       });
       if (!path) return;
-      const result = await commands.exportHistoryText(entry.id, path);
+      const result = await commands.exportHistoryText(
+        entry.id,
+        path,
+        showingOriginal,
+      );
       if (result.status !== "ok") throw new Error(String(result.error));
     } catch (error) {
       console.error("Failed to export transcript:", error);
@@ -185,7 +203,7 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
   return (
     <div className="flex items-start gap-3 px-4 py-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-semibold" title={name}>
+        <p dir="auto" className="truncate font-semibold" title={name}>
           {name}
         </p>
         {active ? (
@@ -196,6 +214,7 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
         ) : hasText ? (
           <>
             <p
+              dir="auto"
               className="mt-0.5 cursor-text select-text break-words text-text"
               style={{
                 display: "-webkit-box",
@@ -204,8 +223,16 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
                 overflow: "hidden",
               }}
             >
-              {entry.transcription_text}
+              {shown}
             </p>
+            {differs && (
+              <div className="mt-1 flex">
+                <OriginalToggle
+                  showing={showingOriginal}
+                  onToggle={() => setOriginal(!original)}
+                />
+              </div>
+            )}
             <p className="mt-1 text-xs tabular-nums text-text2">
               {`${when}, ${duration}${t("settings.files.words", { count: words })}`}
             </p>
@@ -218,9 +245,7 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
             <Button
               variant="secondary"
               size="sm"
-              onClick={() =>
-                void commands.retryHistoryEntryTranscription(entry.id)
-              }
+              onClick={() => void retryTranscription(entry.id)}
             >
               {t("settings.files.retry")}
             </Button>
@@ -256,15 +281,30 @@ const FileRow: React.FC<FileRowProps> = ({ entry, job, onDelete }) => {
                   <Download size={16} />
                 </IconButton>
                 <IconButton
-                  onClick={() =>
-                    void commands.retryHistoryEntryTranscription(entry.id)
-                  }
+                  onClick={() => void retryTranscription(entry.id)}
                   title={t("settings.history.retranscribe")}
                 >
                   <RotateCcw size={16} />
                 </IconButton>
               </>
             )}
+            {/* The transcript stays either way: a star is for the audio.
+                Last before Delete, so it lines up with a row without text. */}
+            <IconButton
+              onClick={onToggleSaved}
+              disabled={!entry.saved && !entry.file_name}
+              active={entry.saved}
+              activeClass="text-star"
+              title={
+                entry.saved
+                  ? t("settings.history.unsave")
+                  : entry.file_name
+                    ? t("settings.files.star")
+                    : t("settings.files.noAudioCopy")
+              }
+            >
+              <Star size={16} fill={entry.saved ? "currentColor" : "none"} />
+            </IconButton>
             <IconButton
               className="ms-3"
               onClick={() => setAsking(true)}
@@ -297,18 +337,21 @@ export const FilesSettings: React.FC = () => {
   const dragging = useFileDragStore((state) => state.dragging);
   const { getSetting } = useSettings();
   const keepsAudio = getSetting("recording_retention") !== "off";
-  const { entries, setEntries, failed, sentinelRef, reload } = useHistoryFeed({
-    fetchPage: commands.getFileTranscriptions,
-    accepts: (entry) => !!entry.source_name,
-    reobserveOnGrowth: true,
-    cacheKey: "files",
-  });
+  const { entries, setEntries, failed, sentinelRef, reload, toggleSaved } =
+    useHistoryFeed({
+      fetchPage: commands.getFileTranscriptions,
+      accepts: (entry) => !!entry.source_name,
+      reobserveOnGrowth: true,
+      cacheKey: "files",
+    });
 
   const deleteEntry = async (id: number) => {
     setEntries((prev) => prev.filter((e) => e.id !== id));
     try {
       const result = await commands.deleteHistoryEntry(id);
       if (result.status !== "ok") throw new Error(String(result.error));
+      if (result.data === false)
+        notify({ title: t("errors.recordingNotRemovedTitle") });
     } catch (error) {
       console.error("Failed to delete entry:", error);
       reload();
@@ -376,6 +419,7 @@ export const FilesSettings: React.FC = () => {
                 key={entry.id}
                 entry={entry}
                 job={jobs[entry.id]}
+                onToggleSaved={() => void toggleSaved(entry.id)}
                 onDelete={deleteEntry}
               />
             ))}

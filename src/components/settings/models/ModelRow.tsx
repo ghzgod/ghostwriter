@@ -265,7 +265,9 @@ export const ModelRow: React.FC<ModelRowProps> = ({
         )}
       </span>
       <div className={`min-w-0 flex-1${dimmed}`}>
-        <div className="truncate leading-snug">{name}</div>
+        <div dir="auto" className="truncate leading-snug">
+          {name}
+        </div>
         <span
           className={`mt-0.5 block truncate text-xs tabular-nums ${subFail ? "text-neg" : "text-text2"}`}
         >
@@ -283,7 +285,7 @@ export const ModelRow: React.FC<ModelRowProps> = ({
             unratedTip(
               <span
                 data-testid="not-rated"
-                className={`flex ${SCORE_SPAN} flex-none items-center justify-center text-[11px] leading-[14px] text-muted${dimmed}`}
+                className={`flex ${SCORE_SPAN} flex-none items-center justify-center text-[11px] leading-[14px] text-text2${dimmed}`}
               >
                 {t("settings.models.notRated")}
               </span>,

@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   commands,
   events,
   type HistoryEntry,
   type HistoryUpdatePayload,
 } from "@/bindings";
+import { notify } from "@/stores/noticeStore";
 
 const PAGE_SIZE = 30;
 
@@ -67,7 +69,7 @@ export const applyUpdate = (
   return [...entries.slice(0, position), updated, ...entries.slice(position)];
 };
 
-const applyEvent = (
+export const applyEvent = (
   entries: HistoryEntry[],
   payload: HistoryUpdatePayload,
   accepts: Options["accepts"],
@@ -84,8 +86,11 @@ const applyEvent = (
       );
     case "deleted":
       return entries.filter((entry) => entry.id !== payload.id);
+    // Already shown optimistically; this keeps an older page from undoing it.
     case "toggled":
-      return entries; // The star is updated optimistically.
+      return entries.map((entry) =>
+        entry.id === payload.id ? { ...entry, saved: payload.saved } : entry,
+      );
   }
 };
 
@@ -110,6 +115,7 @@ export const useHistoryFeed = ({
   resetKey = "",
   cacheKey,
 }: Options) => {
+  const { t } = useTranslation();
   const cached = cacheKey && !resetKey ? cache.get(cacheKey) : undefined;
   const [entries, setEntries] = useState<HistoryEntry[]>(cached?.entries ?? []);
   const [loading, setLoading] = useState(!cached);
@@ -125,6 +131,9 @@ export const useHistoryFeed = ({
   const loadingRef = useRef(false);
   const moreRef = useRef(hasMore);
   const duringLoad = useRef<HistoryUpdatePayload[]>([]);
+  // Stars being saved: `stored` is what the last answer said, `wanted` what the
+  // clicks since ask for.
+  const stars = useRef(new Map<number, { stored: boolean; wanted: boolean }>());
   const fetchRef = useRef(fetchPage);
   const acceptsRef = useRef(accepts);
   // Counts first-page loads, so a slow answer for an old query is dropped.
@@ -159,6 +168,7 @@ export const useHistoryFeed = ({
     // The database snapshot can predate an edit or deletion we already
     // displayed. Reapply those events to this response in delivery order.
     const changes = duringLoad.current;
+    const saving = stars.current;
     duringLoad.current = [];
     if (page) {
       const { entries: newEntries, has_more } = page;
@@ -170,10 +180,14 @@ export const useHistoryFeed = ({
         const rows = isFirstPage
           ? newEntries
           : [...prev, ...newEntries.filter((e) => !known.has(e.id))];
-        return changes.reduce(
+        const shown = changes.reduce(
           (list, change) => applyEvent(list, change, accepts, has_more),
           rows,
         );
+        return shown.map((entry) => {
+          const star = saving.get(entry.id);
+          return star ? { ...entry, saved: star.wanted } : entry;
+        });
       });
       setHasMore(has_more);
     } else if (isFirstPage) {
@@ -188,6 +202,48 @@ export const useHistoryFeed = ({
   const reload = useCallback(() => {
     void loadPage();
   }, [loadPage]);
+
+  // Shown at once, and saved one click at a time.
+  const toggleSaved = useCallback(
+    async (id: number) => {
+      const show = (saved: boolean) =>
+        setEntries((prev) =>
+          prev.map((entry) => (entry.id === id ? { ...entry, saved } : entry)),
+        );
+      const saving = stars.current.get(id);
+      if (saving) {
+        saving.wanted = !saving.wanted;
+        show(saving.wanted);
+        return;
+      }
+      const shown = entriesRef.current.find((entry) => entry.id === id);
+      if (!shown) return;
+      const star = { stored: shown.saved, wanted: !shown.saved };
+      stars.current.set(id, star);
+      show(star.wanted);
+      while (star.wanted !== star.stored) {
+        const asked = star.wanted;
+        try {
+          const result = await commands.setHistoryEntrySaved(id, asked);
+          if (result.status !== "ok") throw result.error;
+          star.stored = asked;
+          // A page that is on its way can be older than this, and the event for
+          // it can be lost.
+          if (loadingRef.current)
+            duringLoad.current.push({ action: "toggled", id, saved: asked });
+        } catch (error) {
+          console.error("Failed to change the star of an entry:", error);
+          // Clicked back since: it already is what is asked for.
+          if (star.wanted !== asked) break;
+          star.wanted = star.stored;
+          notify({ title: t("settings.history.starError") });
+        }
+      }
+      stars.current.delete(id);
+      show(star.stored);
+    },
+    [t],
+  );
 
   // The first run is the initial load; a later change of `resetKey` swaps the
   // list in place, without flashing the loading line.
@@ -220,6 +276,8 @@ export const useHistoryFeed = ({
   useEffect(() => {
     const unlisten = events.historyUpdatePayload.listen(({ payload }) => {
       if (loadingRef.current) duringLoad.current.push(payload);
+      // An earlier click's; what the newest one asks for is already shown.
+      if (payload.action === "toggled" && stars.current.has(payload.id)) return;
       const accepts = acceptsRef.current;
       const more = moreRef.current;
       setEntries((prev) => applyEvent(prev, payload, accepts, more));
@@ -237,5 +295,6 @@ export const useHistoryFeed = ({
     hasMore,
     sentinelRef,
     reload,
+    toggleSaved,
   };
 };

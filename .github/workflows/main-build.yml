@@ -15,7 +15,7 @@ concurrency:
 jobs:
   build:
     permissions:
-      contents: write
+      contents: read
       actions: read
     strategy:
       fail-fast: false
@@ -47,4 +47,3 @@ jobs:
       target: ${{ matrix.target }}
       build-args: ${{ matrix.args }}
       upload-artifacts: true
-    secrets: inherit

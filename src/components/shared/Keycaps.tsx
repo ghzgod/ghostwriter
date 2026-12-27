@@ -67,6 +67,8 @@ export const Keycaps: React.FC<KeycapsProps> = ({
     <span
       className={`inline-flex items-center ${size === "field" ? "gap-[3px]" : "gap-[4px]"} align-middle ${className}`}
       role="img"
+      // Keys are pressed in one order in every language.
+      dir="ltr"
       aria-label={keycapLabel(binding, osType)}
     >
       {labels.map((label, i) => (

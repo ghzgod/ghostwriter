@@ -18,6 +18,17 @@ use log::{debug, warn};
 use serde_json::{Map, Value};
 use std::collections::hash_map::Entry;
 
+/// Settings that no store without a version stamp ever had.
+const VERSIONED_ONLY: [&str; 7] = [
+    "history_retention",
+    "recording_retention",
+    "cleanup_runs_on",
+    "cleanup_fallback",
+    "dictionary_meta",
+    "names_by_context",
+    "quote_direct_speech",
+];
+
 /// Parses a stored value, upgrades it and tops it up. The flag is true when
 /// the result differs from what is on disk and should be written back. The
 /// write-back is a plain serialization, so a key the struct no longer has
@@ -72,6 +83,7 @@ pub(super) fn salvage_fields(raw: &Value) -> AppSettings {
         _ => Map::new(),
     };
 
+    let mut lost: Vec<&str> = Vec::new();
     for (key, value) in stored {
         let displaced = candidate.insert(key.clone(), value.clone());
         let still_parses =
@@ -83,13 +95,23 @@ pub(super) fn salvage_fields(raw: &Value) -> AppSettings {
                 Some(original) => candidate.insert(key.clone(), original),
                 None => candidate.remove(key),
             };
+            lost.push(key);
         }
     }
 
-    serde_json::from_value(Value::Object(candidate)).unwrap_or_else(|problem| {
-        warn!("Failed to reassemble salvaged settings ({problem}); falling back to defaults");
-        AppSettings::fresh()
-    })
+    let mut settings = serde_json::from_value::<AppSettings>(Value::Object(candidate))
+        .unwrap_or_else(|problem| {
+            warn!("Failed to reassemble salvaged settings ({problem}); falling back to defaults");
+            lost.extend(["history_retention", "recording_retention"]);
+            AppSettings::fresh()
+        });
+    if lost.contains(&"history_retention") {
+        settings.lose_history_retention();
+    }
+    if lost.contains(&"recording_retention") {
+        settings.lose_recording_retention();
+    }
+    settings
 }
 
 /// Runs every one-time upgrade for a store that predates the current layout.
@@ -257,14 +279,22 @@ impl Upgrade<'_> {
         self.touched = true;
     }
 
+    /// The version the store was written by. A version that is not a number
+    /// tells nothing, and neither does a missing one beside settings that only
+    /// versioned stores have. Both count as the current one: an upgrade must
+    /// not run twice, and a missing limit is then a lost one.
+    fn stored_version(&self) -> u64 {
+        match self.raw.get("settings_schema_version") {
+            None if !VERSIONED_ONLY.iter().any(|key| self.raw.get(key).is_some()) => 0,
+            None => u64::from(SCHEMA_VERSION),
+            Some(version) => version.as_u64().unwrap_or(u64::from(SCHEMA_VERSION)),
+        }
+    }
+
     /// Numbered upgrades. Each runs for a store older than the version that
     /// introduced it, in order, and the store is then stamped current.
     fn schema_ladder(&mut self) {
-        let stored = self
-            .raw
-            .get("settings_schema_version")
-            .and_then(Value::as_u64)
-            .unwrap_or(0);
+        let stored = self.stored_version();
         let ladder: [UpgradeStep<'_>; 9] = [
             (1, Self::v1_positive_gpu_ordinal),
             (2, Self::v2_clear_gpu_device),
@@ -525,10 +555,25 @@ impl Upgrade<'_> {
     }
 
     /// While `recording_retention` is absent, recordings last as long as
-    /// their entry did before the setting existed.
+    /// their entry did before the setting existed. Every version of schema 9
+    /// writes it, and every one since schema 6 the history limit, so there an
+    /// absent one was lost. Older ones wrote the two keys before it: with none
+    /// of the three, the limit was lost as well.
     fn recordings_follow_history(&mut self) {
+        let stored = self.stored_version();
+        let older = ["history_limit", "recording_retention_period"];
+        if self.absent("history_retention")
+            && (stored >= 6 || older.iter().all(|key| self.absent(key)))
+        {
+            self.settings.lose_history_retention();
+            self.touched = true;
+        }
         if self.absent("recording_retention") {
-            self.settings.recording_retention = self.settings.history_retention;
+            if stored >= 9 || self.settings.history_retention_lost {
+                self.settings.lose_recording_retention();
+            } else {
+                self.settings.recording_retention = self.settings.history_retention;
+            }
             self.touched = true;
         }
     }

@@ -20,6 +20,10 @@ jobs:
   feed:
     if: inputs.release-id || github.event.release.tag_name != 'updater'
     runs-on: ubuntu-latest
+    # One release at a time writes the feed; a draft check only reads.
+    concurrency:
+      group: ${{ inputs.release-id && format('feed-draft-{0}', github.run_id) || 'update-feed' }}
+      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
 
@@ -57,6 +61,25 @@ jobs:
             id="$(asset_id "$1")" || return 1
             gh api -H 'Accept: application/octet-stream' "repos/$REPO/releases/assets/$id"
           }
+          # The draft names the run that attached its files. Publishing by hand
+          # must not get past a run that failed, and another successful build
+          # of the same commit says nothing about these files.
+          if [ "$DRAFT_CHECK" != true ]; then
+            commit="$(gh api "repos/$REPO/commits/$TAG" --jq .sha)"
+            run="$(jq -r '(.body // "") | [scan("<!-- build-run: ([0-9]+) -->")] | last | .[0] // empty' "$dir/release.json")"
+            if [ -z "$run" ]; then
+              echo "::error::$TAG does not name the build run that made it; the feed stays as it is"
+              exit 1
+            fi
+            gh api "repos/$REPO/actions/runs/$run" >"$dir/run.json"
+            if ! jq -e --arg commit "$commit" '
+              .conclusion == "success" and .head_sha == $commit and
+              (.path | split("@")[0]) == ".github/workflows/release.yml"
+            ' "$dir/run.json" >/dev/null; then
+              echo "::error::Build run $run is not a successful release build of $TAG ($commit); the feed stays as it is"
+              exit 1
+            fi
+          fi
           read_asset latest.json >"$dir/latest.json"
           jq -e --arg version "$version" '.version == $version' "$dir/latest.json" >/dev/null
 
@@ -85,6 +108,11 @@ jobs:
               echo "::error::Missing or inconsistent signed update for $platform in $TAG"
               exit 1
             fi
+            # The app refuses an update whose signature doesn't fit the file.
+            [ -f "$dir/$file" ] && return
+            read_asset "$file" >"$dir/$file"
+            printf '%s' "$(cat "$dir/signature")" >"$dir/$file.sig"
+            node scripts/ci/verify-update.mjs "$dir/$file"
           }
           check_update darwin-aarch64 Ghostwriter_universal.app.tar.gz
           check_update darwin-x86_64 Ghostwriter_universal.app.tar.gz
@@ -116,5 +144,18 @@ jobs:
             gh release create updater --repo "$REPO" --prerelease --latest=false \
               --title "Update feed" \
               --notes "Used by Ghostwriter's built-in updater. Download Ghostwriter from the newest version release instead."
+          fi
+          # A release published earlier can finish its checks later. "~" sorts a
+          # beta before its final version.
+          assets="$(gh release view updater --repo "$REPO" --json assets --jq '.assets[].name')"
+          if grep -qx latest.json <<< "$assets"; then
+            gh release download updater --repo "$REPO" --pattern latest.json \
+              --output "$dir/feed.json"
+            offered="$(jq -er .version "$dir/feed.json")"
+            newest="$(printf '%s\n' "$offered" "$version" | tr - '~' | sort -V | tail -n 1 | tr '~' -)"
+            if [ "$newest" != "$version" ]; then
+              echo "::notice::The feed already offers $offered, which is newer than $version; it stays as it is"
+              exit 0
+            fi
           fi
           gh release upload updater "$dir/latest.json" --repo "$REPO" --clobber

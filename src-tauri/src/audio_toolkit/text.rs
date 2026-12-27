@@ -26,6 +26,11 @@ fn common_english_words() -> &'static HashSet<&'static str> {
 /// Whether a lowercase, punctuation-free word is in the English list, either
 /// as is or after stripping one common suffix ("metrics" -> "metric").
 pub fn is_listed_english_word(word: &str) -> bool {
+    is_listed_plain_word(word) || is_listed_compound(word)
+}
+
+/// [`is_listed_english_word`] without compounds.
+fn is_listed_plain_word(word: &str) -> bool {
     let common = common_english_words();
     if common.contains(word) {
         return true;
@@ -56,21 +61,31 @@ pub fn is_listed_english_word(word: &str) -> bool {
             }
         }
     }
-    is_listed_compound(word)
+    false
 }
 
 /// A closed compound: a listed word followed by another English word, each
 /// part at least three letters ("backfill", "datasets"). Rejects "armetrics".
+/// Worked from the end so each suffix is judged once; a token longer than any
+/// real compound is not split.
 fn is_listed_compound(word: &str) -> bool {
+    const MAX_COMPOUND_LEN: usize = 64;
     let common = common_english_words();
-    let chars: Vec<(usize, char)> = word.char_indices().collect();
-    if chars.len() < 6 || !chars.iter().all(|(_, c)| c.is_alphabetic()) {
+    let mut at: Vec<usize> = word.char_indices().map(|(i, _)| i).collect();
+    let len = at.len();
+    if !(6..=MAX_COMPOUND_LEN).contains(&len) || !word.chars().all(char::is_alphabetic) {
         return false;
     }
-    (3..=chars.len() - 3).any(|i| {
-        let at = chars[i].0;
-        common.contains(&word[..at]) && is_listed_english_word(&word[at..])
-    })
+    at.push(word.len());
+    // `good[i]`: the letters from `i` on are a word or a compound.
+    let mut good = vec![false; len];
+    let splits = |i: usize, good: &[bool]| {
+        (i + 3..=len.saturating_sub(3)).any(|j| good[j] && common.contains(&word[at[i]..at[j]]))
+    };
+    for i in (3..=len - 3).rev() {
+        good[i] = is_listed_plain_word(&word[at[i]..]) || splits(i, &good);
+    }
+    splits(0, &good)
 }
 
 /// Whether a phrase is made only of everyday words ("any one", "write"), so
@@ -124,6 +139,30 @@ fn word_keys<'a>(words: impl Iterator<Item = &'a str>) -> String {
     words.map(build_match_key).collect::<Vec<_>>().join(" ")
 }
 
+/// The words of a "heard as" phrase as they are matched: a hyphen counts as a
+/// space, and case and other marks don't count.
+fn heard_keys(heard: &str) -> Vec<String> {
+    heard
+        .split(|c: char| c.is_whitespace() || c == '-')
+        .map(phrase_key)
+        .filter(|k| !k.is_empty())
+        .collect()
+}
+
+/// The marks a "heard as" phrase needs after it to match: "++" for "C++".
+fn heard_marks(heard: &str) -> &str {
+    term_marks(extract_punctuation(heard.trim_end()).1)
+}
+
+/// Whether two "heard as" phrases catch the same words.
+pub(crate) fn same_heard(a: &str, b: &str) -> bool {
+    let (left, right) = (heard_keys(a), heard_keys(b));
+    if left.is_empty() || right.is_empty() {
+        return a.trim().to_lowercase() == b.trim().to_lowercase();
+    }
+    left == right && heard_marks(a) == heard_marks(b)
+}
+
 /// Builds an n-gram string by cleaning and concatenating words
 ///
 /// Strips punctuation from each word, lowercases, and joins without spaces.
@@ -155,13 +194,127 @@ pub(crate) fn build_match_key(word: &str) -> String {
         .collect()
 }
 
+/// Whether the mark `c` at byte `at` of `word` is inside a number: "1,5",
+/// "10:30", "24/7".
+fn in_number(word: &str, at: usize, c: char) -> bool {
+    matches!(c, '.' | ',' | ':' | '/')
+        && word[..at].chars().next_back().is_some_and(char::is_numeric)
+        && word[at + c.len_utf8()..]
+            .chars()
+            .next()
+            .is_some_and(char::is_numeric)
+}
+
+/// [`build_match_key`] for a "heard as" phrase, which matches a number only as
+/// it is written: "1,5" is not "15".
+fn phrase_key(word: &str) -> String {
+    word.char_indices()
+        .filter(|&(at, c)| c.is_alphanumeric() || in_number(word, at, c))
+        .flat_map(|(_, c)| c.to_lowercase())
+        .collect()
+}
+
+/// The numbers of `words` as they are written, a space after each: "B12" has
+/// one, "B1 2" has two. Two texts with different numbers are never a near miss
+/// of each other.
+fn numbers_in<'a>(words: impl IntoIterator<Item = &'a str>) -> String {
+    let mut numbers = String::new();
+    for word in words {
+        let mut inside = false;
+        for (at, c) in word.char_indices() {
+            let digit = c.is_numeric() || in_number(word, at, c);
+            if digit {
+                numbers.push(c);
+            } else if inside {
+                numbers.push(' ');
+            }
+            inside = digit;
+        }
+        if inside {
+            numbers.push(' ');
+        }
+    }
+    numbers
+}
+
+/// Whether two texts that share a match key have the same numbers, going by
+/// what stands between their digits: a space can be a hyphen in one ("10 4",
+/// "10-4") and nothing in the other ("1 2 3", "123"), but "10-4" is not "104".
+fn same_numbers(a: &[&str], b: &[&str]) -> bool {
+    #[derive(Clone, Copy, PartialEq)]
+    enum Gap {
+        None,
+        Space,
+        Mark,
+    }
+    let digits = |words: &[&str]| {
+        let mut out: Vec<(Gap, char)> = Vec::new();
+        let mut gap = Gap::None;
+        for word in words {
+            for (at, c) in word.char_indices() {
+                if c.is_numeric() || in_number(word, at, c) {
+                    out.push((gap, c));
+                    gap = Gap::None;
+                } else {
+                    gap = Gap::Mark;
+                }
+            }
+            if gap == Gap::None {
+                gap = Gap::Space;
+            }
+        }
+        // What is ahead of the first one parts nothing.
+        if let Some(first) = out.first_mut() {
+            first.0 = Gap::None;
+        }
+        out
+    };
+    let (a, b) = (digits(a), digits(b));
+    a.len() == b.len()
+        && a.iter().zip(&b).all(|((gap, c), (other, d))| {
+            c == d
+                && !matches!(
+                    (gap, other),
+                    (Gap::None, Gap::Mark) | (Gap::Mark, Gap::None)
+                )
+        })
+}
+
+/// Whether `group`, more words than `term` has, only looks like it in pieces:
+/// ordinary little words that follow each other in any sentence ("is a" for
+/// "Isa"), or two words that make another ordinary one ("every one"). A term
+/// written with a capital or a digit inside ("GoPro") is made of such pieces.
+fn joins_ordinary_words(group: &[&str], key: &str, term: &str) -> bool {
+    if group.len() <= term.split_whitespace().count() {
+        return false;
+    }
+    let inside = term.chars().skip(1);
+    let mixed = term.chars().any(char::is_lowercase) && inside.clone().any(char::is_uppercase);
+    if mixed || inside.clone().any(char::is_numeric) {
+        return false;
+    }
+    let keys: Vec<String> = group.iter().map(|word| build_match_key(word)).collect();
+    // Letters said one by one: "u s b".
+    if keys.iter().all(|key| key.chars().count() == 1) {
+        return false;
+    }
+    let little = |key: &String| {
+        matches!(key.as_str(), "a" | "i" | "the" | "and" | "for")
+            || (key.chars().count() == 2 && is_common_key(key))
+    };
+    is_common_key(key) || keys.iter().any(little)
+}
+
 struct CustomWordMatchKey {
     word_index: usize,
     key: String,
+    /// The word's [`numbers_in`].
+    numbers: String,
 }
 
 fn build_custom_word_match_keys(word: &str, word_index: usize) -> Vec<CustomWordMatchKey> {
     let primary_key = build_match_key(word);
+    let numbers = numbers_in(word.split_whitespace());
     let mut keys = Vec::with_capacity(2);
 
     // The fallback matcher is intentionally limited to ASCII terms. Its
@@ -172,6 +325,7 @@ fn build_custom_word_match_keys(word: &str, word_index: usize) -> Vec<CustomWord
         keys.push(CustomWordMatchKey {
             word_index,
             key: primary_key.clone(),
+            numbers: numbers.clone(),
         });
     }
 
@@ -181,6 +335,7 @@ fn build_custom_word_match_keys(word: &str, word_index: usize) -> Vec<CustomWord
             keys.push(CustomWordMatchKey {
                 word_index,
                 key: expanded_key,
+                numbers,
             });
         }
     }
@@ -215,15 +370,16 @@ fn find_best_match<'a>(
     custom_word_match_keys: &[CustomWordMatchKey],
     threshold: f64,
 ) -> Option<(&'a String, f64)> {
-    find_best_match_key(candidate, custom_word_match_keys, threshold)
+    find_best_match_key(candidate, None, custom_word_match_keys, threshold)
         .map(|(at, score)| (&custom_words[custom_word_match_keys[at].word_index], score))
 }
 
 /// The scoring behind [`find_best_match`]: the position in
 /// `custom_word_match_keys` of the closest key, and its score. On a tie the
-/// earlier key wins.
+/// earlier key wins. A key must hold `numbers` when they are given.
 fn find_best_match_key(
     candidate: &str,
+    numbers: Option<&str>,
     custom_word_match_keys: &[CustomWordMatchKey],
     threshold: f64,
 ) -> Option<(usize, f64)> {
@@ -235,6 +391,9 @@ fn find_best_match_key(
     let mut best_score = f64::MAX;
 
     for (at, custom_word_key) in custom_word_match_keys.iter().enumerate() {
+        if numbers.is_some_and(|numbers| numbers != custom_word_key.numbers) {
+            continue;
+        }
         // Skip if lengths are too different (optimization + prevents over-matching)
         // Use percentage-based check: max 25% length difference (prevents n-grams from
         // matching significantly shorter custom words, e.g., "githubapi" vs "github")
@@ -290,14 +449,11 @@ pub fn close_dictionary_guesses(
 ) -> Vec<String> {
     let candidate = build_match_key(heard);
     let mut scored: Vec<(f64, &String)> = Vec::new();
-    for (index, word) in words.iter().enumerate() {
-        let keys = build_custom_word_match_keys(word, index);
-        if let Some((_, score)) = find_best_match(
-            &candidate,
-            std::slice::from_ref(word),
-            &keys_for_one(keys),
-            threshold,
-        ) {
+    for word in words {
+        let keys = build_custom_word_match_keys(word, 0);
+        if let Some((_, score)) =
+            find_best_match(&candidate, std::slice::from_ref(word), &keys, threshold)
+        {
             scored.push((score, word));
         }
     }
@@ -306,16 +462,6 @@ pub fn close_dictionary_guesses(
         .into_iter()
         .take(limit)
         .map(|(_, word)| word.clone())
-        .collect()
-}
-
-/// Match keys re-indexed for a one-word slice.
-fn keys_for_one(keys: Vec<CustomWordMatchKey>) -> Vec<CustomWordMatchKey> {
-    keys.into_iter()
-        .map(|k| CustomWordMatchKey {
-            word_index: 0,
-            key: k.key,
-        })
         .collect()
 }
 
@@ -357,6 +503,11 @@ pub struct WordChange {
     /// What it was rewritten to, without surrounding punctuation.
     pub to: String,
     pub kind: ChangeKind,
+    /// Which whole-word occurrence of `to` in the transcription this is,
+    /// counting from 0 and ignoring case. `None` when not known, as for
+    /// entries saved without it.
+    #[serde(skip_serializing_if = "Option::is_none", default)]
+    pub at: Option<u32>,
 }
 
 /// Whether `from` -> `to` is a swap the person undid. Case-insensitive.
@@ -382,16 +533,69 @@ fn crosses_punctuation(group: &[&str]) -> bool {
         .any(|word| !extract_punctuation(word).1.is_empty())
 }
 
+/// What of `group` a swap to `to` replaces, between the punctuation around it.
+/// Marks that belong to the term (".NET", "C++") are part of the match.
+fn matched_part<'a>(group: &[&'a str], to: &str) -> (&'a str, String, &'a str) {
+    let (mut prefix, _) = extract_punctuation(group[0]);
+    let (_, mut suffix) = extract_punctuation(group[group.len() - 1]);
+    let mut from = phrase_text(group);
+    let (lead, trail) = extract_punctuation(to);
+    if let Some(around) = prefix.strip_suffix(lead).filter(|_| !lead.is_empty()) {
+        prefix = around;
+        from.insert_str(0, lead);
+    }
+    if let Some(around) = suffix.strip_prefix(trail).filter(|_| !trail.is_empty()) {
+        suffix = around;
+        from.push_str(trail);
+    }
+    (prefix, from, suffix)
+}
+
+/// The term in `terms` that `group` spells, going by its match key. "C++" and
+/// "C#" share one: the term whose own marks are there comes first, and one that
+/// would leave another term's marks behind ("C++#") is none. "AB" and "A/B"
+/// share one too: the term written the same but for the case comes first. A
+/// term with another number is none (see [`same_numbers`]).
+fn term_for<'a>(group: &[&str], key: &str, terms: &[(&'a str, String)]) -> Option<&'a str> {
+    let fits = |term: &str, k: &str| {
+        k == key
+            && same_numbers(group, &term.split_whitespace().collect::<Vec<_>>())
+            && !joins_ordinary_words(group, key, term)
+    };
+    let written = |term: &str| {
+        let (_, from, suffix) = matched_part(group, term);
+        !suffix.starts_with(['+', '#']) && from.to_lowercase() == term.trim().to_lowercase()
+    };
+    let same = terms
+        .iter()
+        .find(|(term, k)| fits(term, k) && written(term));
+    if let Some((term, _)) = same {
+        return Some(term);
+    }
+    let mut found = None;
+    for (term, _) in terms.iter().filter(|(term, k)| fits(term, k)) {
+        let (_, from, suffix) = matched_part(group, term);
+        if suffix.starts_with(['+', '#']) {
+            continue;
+        }
+        let (lead, trail) = extract_punctuation(term);
+        if from.starts_with(lead) && from.ends_with(trail) {
+            return Some(term);
+        }
+        found = found.or(Some(*term));
+    }
+    found
+}
+
 /// Writes `to` in place of `group`, keeping the punctuation around the phrase,
 /// and the change record when the words actually differ.
 fn splice(group: &[&str], to: &str, kind: ChangeKind) -> (String, Option<WordChange>) {
-    let (prefix, _) = extract_punctuation(group[0]);
-    let (_, suffix) = extract_punctuation(group[group.len() - 1]);
-    let from = phrase_text(group);
+    let (prefix, from, suffix) = matched_part(group, to);
     let change = (from != to).then(|| WordChange {
         from,
         to: to.to_string(),
         kind,
+        at: None,
     });
     (format!("{prefix}{to}{suffix}"), change)
 }
@@ -417,6 +621,11 @@ fn phrase_text(words: &[&str]) -> String {
 /// rest, so a file name or an address keeps its extension. A word with no such
 /// punctuation, or spelled out letter by letter ("U.S."), is all first part.
 fn split_compound(word: &str) -> (&str, &str) {
+    split_word(word, false)
+}
+
+/// [`split_compound`], where `whole_numbers` keeps "1,5" in one piece.
+fn split_word(word: &str, whole_numbers: bool) -> (&str, &str) {
     if is_spelled_out(word) {
         return (word, "");
     }
@@ -426,12 +635,119 @@ fn split_compound(word: &str) -> (&str, &str) {
             seen_letter = true;
         } else if seen_letter
             && !matches!(c, '-' | '\'' | '\u{2019}')
+            && !(whole_numbers && in_number(word, index, c))
             && word[index..].chars().any(char::is_alphanumeric)
         {
             return (&word[..index], &word[index..]);
         }
     }
     (word, "")
+}
+
+/// The ending of `term`'s last word: ".js" for "Paperplane.js".
+fn ending(term: &str) -> &str {
+    term.split_whitespace()
+        .last()
+        .map_or("", |w| split_compound(w).1)
+}
+
+/// The words of `full` as far as the ending `term` shares with the last one's
+/// tail, and what follows it: "paperplane.js" and "/docs" of
+/// "paperplane.js/docs" for "Paperplane.js". Writing the term for a word with
+/// that ending must not add it again.
+fn with_own_ending<'a>(
+    full: &[&'a str],
+    tails: &[&str],
+    term: &str,
+) -> Option<(Vec<&'a str>, &'a str)> {
+    let own = ending(term);
+    let tail = tails.last()?;
+    let shared = tail.get(..own.len())?;
+    let rest = &tail[own.len()..];
+    if own.is_empty()
+        || shared.to_lowercase() != own.to_lowercase()
+        || rest.chars().next().is_some_and(char::is_alphanumeric)
+    {
+        return None;
+    }
+    let mut words = full.to_vec();
+    let last = words.last_mut()?;
+    let (kept, rest) = last.split_at(last.len() - rest.len());
+    *last = kept;
+    Some((words, rest))
+}
+
+/// Writes `to` for the phrase `full`, whose words are split into `words` and
+/// `tails`. The last word's tail stays, unless it is part of `to`.
+fn splice_compound(
+    full: &[&str],
+    words: &[&str],
+    tails: &[&str],
+    to: &str,
+    kind: ChangeKind,
+) -> (String, Option<WordChange>) {
+    if let Some((group, rest)) = with_own_ending(full, tails, to) {
+        let (spliced, change) = splice(&group, to, kind);
+        return (spliced + rest, change);
+    }
+    let tail = tails.last().copied().unwrap_or("");
+    let (spliced, change) = splice(words, to, kind);
+    (spliced + tail, change)
+}
+
+/// The start of `after`, what follows a phrase, that tells one term from
+/// another: "++" of "C++,".
+fn term_marks(after: &str) -> &str {
+    &after[..after.len() - after.trim_start_matches(['+', '#']).len()]
+}
+
+/// What the last of `words` ends in, or its tail when that is nothing.
+fn after_phrase<'a>(words: &[&'a str], tails: &[&'a str]) -> &'a str {
+    match words.last().map_or("", |word| extract_punctuation(word).1) {
+        "" => tails.last().copied().unwrap_or(""),
+        suffix => suffix,
+    }
+}
+
+/// Whether [`splice_compound`] would leave the marks of another term behind
+/// `to`: "C" is not the word in "C#".
+fn leaves_other_marks(full: &[&str], words: &[&str], tails: &[&str], to: &str) -> bool {
+    let rest = match with_own_ending(full, tails, to) {
+        Some((_, rest)) => rest,
+        None => match matched_part(words, to).2 {
+            "" => tails.last().copied().unwrap_or(""),
+            suffix => suffix,
+        },
+    };
+    rest.starts_with(['+', '#'])
+}
+
+/// Whether the person undid the swap [`splice_compound`] would make here: it
+/// is recorded with the last word's tail when `to` has it too.
+fn compound_blocked(
+    blocked: &[BlockedSwap],
+    full: &[&str],
+    words: &[&str],
+    tails: &[&str],
+    to: &str,
+) -> bool {
+    let undone = |group: &[&str]| is_blocked(blocked, &matched_part(group, to).1, to);
+    undone(words) || with_own_ending(full, tails, to).is_some_and(|(group, _)| undone(&group))
+}
+
+/// `term`, which has an ending of its own, for the words of `group`: as the
+/// dictionary has it when it has a capital ("README.md"), else in the case of
+/// what was heard, all of it.
+fn case_like(group: &[&str], term: &str) -> String {
+    if term.chars().any(char::is_uppercase) {
+        return term.to_string();
+    }
+    let letters: String = group
+        .iter()
+        .flat_map(|word| word.chars())
+        .filter(|c| c.is_alphabetic())
+        .collect();
+    preserve_case_pattern(&letters, term)
 }
 
 /// Whether `word` is letters spelled out one by one with hyphens or periods
@@ -470,9 +786,19 @@ pub(crate) fn word_spans(text: &str) -> Vec<(usize, usize)> {
 }
 
 /// One phrase to catch: its word keys, the word to write, whether it must be
-/// one hyphenated word, its rule, the words its sentence needs and whether the
-/// phrase is itself spelled out letter by letter.
-type AliasEntry<'a> = (Vec<String>, &'a str, bool, AliasReplace, &'a [String], bool);
+/// one hyphenated word, its rule, the words its sentence needs, whether the
+/// phrase is itself spelled out letter by letter, the marks it ends in and the
+/// phrase as it was typed.
+type AliasEntry<'a> = (
+    Vec<String>,
+    &'a str,
+    bool,
+    AliasReplace,
+    &'a [String],
+    bool,
+    &'a str,
+    &'a str,
+);
 
 /// Whether the sentence holding word `at` has one of `phrases` in it, as
 /// whole words ignoring case. A phrase in lowercase also counts in its plural
@@ -491,7 +817,7 @@ fn sentence_has(words: &[&str], keys: &[String], at: usize, phrases: &[String]) 
     phrases.iter().any(|phrase| {
         let want: Vec<String> = phrase
             .split_whitespace()
-            .map(build_match_key)
+            .map(phrase_key)
             .filter(|k| !k.is_empty())
             .collect();
         let Some((last, rest)) = want.split_last() else {
@@ -533,6 +859,18 @@ pub fn apply_word_aliases(
     blocked: &[BlockedSwap],
     unsure: Option<&[bool]>,
 ) -> (String, Vec<WordChange>) {
+    let (text, made) = apply_word_aliases_placed(text, aliases, blocked, unsure);
+    (text, made.into_iter().map(|(change, _)| change).collect())
+}
+
+/// [`apply_word_aliases`], with the byte of the new text each change's `to`
+/// starts at.
+pub fn apply_word_aliases_placed(
+    text: &str,
+    aliases: &[WordAlias],
+    blocked: &[BlockedSwap],
+    unsure: Option<&[bool]>,
+) -> (String, Vec<(WordChange, usize)>) {
     // (heard keys, word, hyphenated), longest phrase first. A hyphen in the
     // heard phrase counts as a space, and a phrase of several words also
     // matches one hyphenated word ("post grass" matches "post-grass"), but
@@ -545,18 +883,16 @@ pub fn apply_word_aliases(
         }
         for heard in &alias.heard {
             let mode = alias.replace_for(heard);
-            let keys: Vec<String> = heard
-                .split(|c: char| c.is_whitespace() || c == '-')
-                .map(build_match_key)
-                .filter(|k| !k.is_empty())
-                .collect();
+            let keys = heard_keys(heard);
             let only = alias.only_with.as_slice();
             let spelled = is_spelled_out(heard);
+            let marks = heard_marks(heard);
             if keys.len() > 1 {
-                entries.push((vec![keys.concat()], word, true, mode, only, spelled));
+                let joined = vec![keys.concat()];
+                entries.push((joined, word, true, mode, only, spelled, marks, &**heard));
             }
             if !keys.is_empty() {
-                entries.push((keys, word, false, mode, only, spelled));
+                entries.push((keys, word, false, mode, only, spelled, marks, &**heard));
             }
         }
     }
@@ -571,16 +907,39 @@ pub fn apply_word_aliases(
     let spans = word_spans(text);
     let full: Vec<&str> = spans.iter().map(|&(s, e)| &text[s..e]).collect();
     // A word is matched by its first part; the rest (".md") is written back.
-    let (words, tails): (Vec<&str>, Vec<&str>) = full.iter().map(|w| split_compound(w)).unzip();
-    let keys: Vec<String> = words.iter().map(|w| build_match_key(w)).collect();
+    let (words, tails): (Vec<&str>, Vec<&str>) = full.iter().map(|w| split_word(w, true)).unzip();
+    let keys: Vec<String> = words.iter().map(|w| phrase_key(w)).collect();
 
     let mut out = String::with_capacity(text.len());
     let mut changes = Vec::new();
     let mut copied = 0;
     let mut i = 0;
     while i < words.len() {
+        // A dictionary word of several words, or with an ending of its own,
+        // is there already: "paperplane" heard for "Project Paperplane.js" must
+        // not be found inside it. A phrase that takes in all of it is still
+        // rewritten.
+        let there = aliases
+            .iter()
+            .map(|alias| alias.word.trim())
+            .map(|word| (word, i + word.split_whitespace().count()))
+            .filter(|&(_, end)| end <= full.len() && end > i)
+            .filter(|&(_, end)| end - i > 1 || !tails[i].is_empty())
+            .filter_map(|(word, end)| {
+                let is_term = |group: &[&str]| {
+                    let (_, from, _) = matched_part(group, word);
+                    from.to_lowercase() == word.to_lowercase()
+                };
+                // With an ending that is not the term's: "Paper Plane.app".
+                let mut plain = full[i..end].to_vec();
+                plain[end - i - 1] = words[end - 1];
+                let own = is_term(&full[i..end]);
+                (own || (end - i > 1 && is_term(&plain))).then_some((end, own))
+            })
+            .max();
+
         let mut matched = None;
-        for (heard, word, hyphenated, mode, only_with, spelled) in &entries {
+        for (heard, word, hyphenated, mode, only_with, spelled, marks, phrase) in &entries {
             let n = heard.len();
             if i + n > words.len() || keys[i..i + n] != heard[..] {
                 continue;
@@ -605,6 +964,10 @@ pub fn apply_word_aliases(
             if !clean_inside {
                 continue;
             }
+            // A hyphen parts numbers as a space does: "10-4" is not "104".
+            if numbers_in(group.iter().copied()) != numbers_in([*phrase]) {
+                continue;
+            }
             // By context, a context word in the sentence stands in for doubt.
             let needs_doubt = match mode {
                 AliasReplace::Always => false,
@@ -622,14 +985,38 @@ pub fn apply_word_aliases(
             if !only_with.is_empty() && !sentence_has(&full, &keys, i, only_with) {
                 continue;
             }
-            let from = phrase_text(group);
-            if is_blocked(blocked, &from, word) {
+            let (whole, ends) = (&full[i..i + n], &tails[i..i + n]);
+            if compound_blocked(blocked, whole, group, ends, word) {
                 continue;
             }
-            matched = Some((n, *word));
+            // "C++" is heard only where the text has it, and goes with its
+            // marks. "C" is not heard in it.
+            let left = leaves_other_marks(whole, group, ends, word);
+            if marks.is_empty() {
+                if left {
+                    continue;
+                }
+            } else {
+                let from = phrase_text(group);
+                if term_marks(after_phrase(group, ends)) != *marks
+                    || (left && is_blocked(blocked, &format!("{from}{marks}"), word))
+                {
+                    continue;
+                }
+            }
+            matched = Some((n, *word, if left { *marks } else { "" }));
             break;
         }
-        let Some((n, word)) = matched else {
+        if let Some((end, own)) = there {
+            let whole = matched.is_some_and(|(n, ..)| {
+                i + n > end || (i + n == end && !(own && !tails[end - 1].is_empty()))
+            });
+            if !whole {
+                i = end;
+                continue;
+            }
+        }
+        let Some((n, word, marks)) = matched else {
             i += 1;
             continue;
         };
@@ -641,11 +1028,33 @@ pub fn apply_word_aliases(
                 word,
             )
         };
-        let (spliced, change) = splice(&words[i..i + n], &written, ChangeKind::Alias);
-        changes.extend(change);
+        let range = i..i + n;
+        let (mut spliced, mut change) = splice_compound(
+            &full[range.clone()],
+            &words[range.clone()],
+            &tails[range],
+            &written,
+            ChangeKind::Alias,
+        );
+        if let Some(at) = spliced.find(&written).filter(|_| !marks.is_empty()) {
+            let end = at + written.len();
+            if spliced[end..].starts_with(marks) {
+                spliced.replace_range(end..end + marks.len(), "");
+                let from = change.map_or_else(|| written.clone(), |change| change.from);
+                change = Some(WordChange {
+                    from: from + marks,
+                    to: written.clone(),
+                    kind: ChangeKind::Alias,
+                    at: None,
+                });
+            }
+        }
         out.push_str(&text[copied..spans[i].0]);
+        changes.extend(change.map(|change| {
+            let start = out.len() + spliced.find(&change.to).unwrap_or(0);
+            (change, start)
+        }));
         out.push_str(&spliced);
-        out.push_str(tails[i + n - 1]);
         copied = spans[i + n - 1].1;
         i += n;
     }
@@ -736,6 +1145,11 @@ pub fn apply_close_matches(
         let at = targets.len();
         targets.push(word);
         for phrase in &alias.heard {
+            // One that needs its marks ("Notepad++") is only ever written in
+            // full; without them it is another word.
+            if !heard_marks(phrase).is_empty() {
+                continue;
+            }
             for key in build_custom_word_match_keys(phrase, at) {
                 if key.key.chars().count() >= MIN_HEARD_KEY_LEN && key.key != own_key {
                     custom_word_match_keys.push(key);
@@ -747,9 +1161,18 @@ pub fn apply_close_matches(
         return (text.to_string(), Vec::new());
     }
 
+    let terms: Vec<(&str, String)> = custom_words
+        .iter()
+        .map(|w| (w.as_str(), build_match_key(w)))
+        .collect();
+    let longest = custom_words
+        .iter()
+        .map(|w| w.split_whitespace().count())
+        .max()
+        .unwrap_or(0);
     let full: Vec<&str> = text.split_whitespace().collect();
     // A word is matched by its first part; the rest (".md") is written back.
-    let (words, tails): (Vec<&str>, Vec<&str>) = full.iter().map(|w| split_compound(w)).unzip();
+    let (words, tails): (Vec<&str>, Vec<&str>) = full.iter().map(|w| split_word(w, true)).unzip();
     // Spelled-out letters ("K-E-S-T-R-A-L") are never a near miss.
     let is_eligible = |index: usize| {
         eligible.is_none_or(|e| e.get(index).copied().unwrap_or(false))
@@ -760,6 +1183,35 @@ pub fn apply_close_matches(
     let mut i = 0;
 
     while i < words.len() {
+        // A term that holds its own ending ("notes.js") is there already; its
+        // first part alone would only look like a near miss.
+        let there = (i + 1..=words.len().min(i + longest))
+            .rev()
+            .find_map(|end| {
+                let group = &full[i..end];
+                let whole =
+                    tails[i..end].iter().any(|t| !t.is_empty()) && !crosses_punctuation(group);
+                let term = whole.then(|| term_for(group, &build_ngram(group), &terms));
+                Some((end, term.flatten()?))
+            });
+        if let Some((end, term)) = there {
+            let group = &full[i..end];
+            let written = case_like(group, term);
+            let (_, from, _) = matched_part(group, term);
+            if from.to_lowercase() == term.to_lowercase()
+                && (i..end).all(is_eligible)
+                && !is_blocked(blocked, &from, term)
+            {
+                let (spliced, change) = splice(group, &written, ChangeKind::Spelling);
+                changes.extend(change);
+                result.push(spliced);
+            } else {
+                result.extend(group.iter().map(|w| w.to_string()));
+            }
+            i = end;
+            continue;
+        }
+
         // (words in the phrase, match key position, score)
         let mut best_match: Option<(usize, usize, f64)> = None;
 
@@ -784,9 +1236,10 @@ pub fn apply_close_matches(
                 continue;
             }
             let ngram = build_ngram(ngram_words);
+            let numbers = numbers_in(ngram_words.iter().copied());
 
             if let Some((at, score)) =
-                find_best_match_key(&ngram, &custom_word_match_keys, threshold)
+                find_best_match_key(&ngram, Some(&numbers), &custom_word_match_keys, threshold)
             {
                 let key = &custom_word_match_keys[at];
                 if n > 1 {
@@ -813,8 +1266,18 @@ pub fn apply_close_matches(
         if let Some((n, at, _)) = best_match {
             let ngram_words = &words[i..i + n];
             let key = &custom_word_match_keys[at];
-            let replacement = targets[key.word_index];
             let from_heard = key.word_index >= custom_words.len();
+            // "C++" and "C#" share a key, so the marks that are there choose.
+            let chosen = if !from_heard && key.key == build_match_key(targets[key.word_index]) {
+                term_for(ngram_words, &key.key, &terms)
+            } else {
+                Some(targets[key.word_index])
+            };
+            let Some(replacement) = chosen else {
+                result.push(full[i].to_string());
+                i += 1;
+                continue;
+            };
 
             // Ordinary words ("grease", "stand", "cloud") are not misheard
             // terms. Refuse to swap them unless they already spell the term.
@@ -839,12 +1302,18 @@ pub fn apply_close_matches(
             // A word that already holds the term's letters ("PostgreSQLServer")
             // is the term and more; a heard phrase would drop the rest.
             let holds_term = from_heard && ngram.contains(&build_match_key(replacement));
-            let from = phrase_text(ngram_words);
+            let range = i..i + n;
+            let (whole, ends) = (&full[range.clone()], &tails[range]);
+            let undone = compound_blocked(blocked, whole, ngram_words, ends, replacement);
+            // So would a term with marks of its own ("C++" in "C++/CLI").
+            let marked = from_heard || replacement.ends_with(['+', '#']);
+            let other_term = marked && leaves_other_marks(whole, ngram_words, ends, replacement);
             if (!already_term && all_common)
                 || is_heard_phrase
                 || everyday_heard
                 || holds_term
-                || is_blocked(blocked, &from, replacement)
+                || undone
+                || other_term
             {
                 result.push(full[i].to_string());
                 i += 1;
@@ -852,15 +1321,25 @@ pub fn apply_close_matches(
             }
 
             // Preserve case from first word.
-            let corrected = preserve_case_pattern(ngram_words[0], replacement);
+            let corrected = if ending(replacement).is_empty() {
+                preserve_case_pattern(ngram_words[0], replacement)
+            } else {
+                case_like(ngram_words, replacement)
+            };
             let kind = if already_term {
                 ChangeKind::Spelling
             } else {
                 ChangeKind::CloseMatch
             };
-            let (spliced, change) = splice(ngram_words, &corrected, kind);
+            let (spliced, change) = splice_compound(
+                &full[i..i + n],
+                ngram_words,
+                &tails[i..i + n],
+                &corrected,
+                kind,
+            );
             changes.extend(change);
-            result.push(spliced + tails[i + n - 1]);
+            result.push(spliced);
             i += n;
         } else {
             result.push(full[i].to_string());
@@ -1066,7 +1545,7 @@ pub fn apply_names_by_context(
             .iter()
             .position(|k| k.key == core)
             .map(|at| (at, 0.0))
-            .or_else(|| find_best_match_key(&core, &name_keys, threshold));
+            .or_else(|| find_best_match_key(&core, None, &name_keys, threshold));
         let Some((at, _)) = found else {
             continue;
         };
@@ -1086,7 +1565,11 @@ pub fn apply_names_by_context(
         };
         let (spliced, change) =
             splice(&words[i..i + 1], &format!("{name}{tail}"), ChangeKind::Name);
-        if change.is_none() {
+        // Undoing "Gollege's" stores the pair with its ending.
+        if change
+            .as_ref()
+            .is_none_or(|c| is_blocked(blocked, &c.from, &c.to))
+        {
             continue;
         }
         changes.extend(change);
@@ -1130,12 +1613,6 @@ pub fn apply_term_spelling(
     if terms.is_empty() {
         return (text.to_string(), Vec::new());
     }
-    let max_n = terms
-        .iter()
-        .map(|(w, _)| w.split_whitespace().count())
-        .max()
-        .unwrap_or(1)
-        .clamp(1, 4);
 
     let words: Vec<&str> = text.split_whitespace().collect();
     let mut result: Vec<String> = Vec::with_capacity(words.len());
@@ -1144,7 +1621,7 @@ pub fn apply_term_spelling(
 
     while i < words.len() {
         let mut matched = false;
-        for n in (1..=max_n).rev() {
+        for n in (1..=LONGEST_TERM).rev() {
             if i + n > words.len() {
                 continue;
             }
@@ -1157,7 +1634,7 @@ pub fn apply_term_spelling(
             if key.is_empty() {
                 continue;
             }
-            let Some((term, _)) = terms.iter().find(|(_, k)| *k == key) else {
+            let Some(term) = term_for(ngram_words, &key, &terms) else {
                 continue;
             };
             if n == 1 && is_common_key(&key) {
@@ -1169,7 +1646,7 @@ pub fn apply_term_spelling(
                     continue;
                 }
             }
-            let from = phrase_text(ngram_words);
+            let (_, from, _) = matched_part(ngram_words, term);
             if is_blocked(blocked, &from, term) {
                 continue;
             }
@@ -1191,6 +1668,9 @@ pub fn apply_term_spelling(
     }
     (result.join(" "), changes)
 }
+
+/// The most words tried as one term.
+const LONGEST_TERM: usize = 4;
 
 /// Everyday CamelCase brand names whose parts are both common words, so the
 /// merge splitter leaves them alone. Sorted, for binary search.
@@ -1320,6 +1800,7 @@ pub fn split_merged_words(
                 from: core.to_string(),
                 to: split.clone(),
                 kind: ChangeKind::Split,
+                at: None,
             });
             format!("{prefix}{split}{suffix}")
         })
@@ -2869,6 +3350,100 @@ mod tests {
     }
 
     #[test]
+    fn a_number_heard_is_matched_as_it_is_written() {
+        let rewrite = |heard: &str, text: &str| {
+            let aliases = [alias("Quillon", &[heard])];
+            apply_word_aliases(text, &aliases, &[], None).0
+        };
+        assert_eq!(rewrite("1,5", "take 15 now"), "take 15 now");
+        assert_eq!(rewrite("1,5", "take 1,5, now"), "take Quillon, now");
+        assert_eq!(rewrite("mark 3.5", "a mark 3.5.md"), "a Quillon.md");
+        assert_eq!(rewrite("10:30", "at 1030 or 10:30."), "at 1030 or Quillon.");
+        // A whole number is not the start of a longer one.
+        assert_eq!(rewrite("mark 3", "a mark 3.5"), "a mark 3.5");
+        assert_eq!(rewrite("mark 3", "a mark 3.md"), "a Quillon.md");
+        assert_eq!(rewrite("24/7", "247 or 24/7."), "247 or Quillon.");
+        assert_eq!(rewrite("10-4", "104 or 10-4."), "104 or Quillon.");
+        assert_eq!(rewrite("104", "10-4 or 104."), "10-4 or Quillon.");
+        assert_eq!(rewrite("10-4", "say 10 4 now"), "say Quillon now");
+        assert_eq!(rewrite("10 4", "say 10-4 now"), "say Quillon now");
+        assert_eq!(rewrite("b12", "take B-12 now"), "take Quillon now");
+    }
+
+    #[test]
+    fn a_dictionary_word_never_changes_a_number_to_its_own() {
+        let spell = |word: &str, text: &str| apply_term_spelling(text, &[word.to_string()], &[]).0;
+        for text in ["use version 3.5 now", "at version 3:5 now"] {
+            assert_eq!(spell("Version 35", text), text);
+        }
+        assert_eq!(spell("Version 3.5", "use version 35"), "use version 35");
+        assert_eq!(spell("Version 3.5", "use version 3.5."), "use Version 3.5.");
+        for text in ["in room 10-4", "in room 1-04"] {
+            assert_eq!(spell("Room 104", text), text);
+        }
+        assert_eq!(spell("Room 10-4", "in room 104"), "in room 104");
+        assert_eq!(spell("Room 10-4", "in room 10 4"), "in Room 10-4");
+        assert_eq!(spell("Room 1 2 3", "in room 123"), "in Room 1 2 3");
+        assert_eq!(spell("Room 123", "in room 1 2 3"), "in Room 123");
+        assert_eq!(spell("H 264", "an h264 file"), "an H 264 file");
+        assert_eq!(spell("H264", "an h 264 file"), "an H264 file");
+        assert_eq!(spell("H264", "an h-264 file"), "an H264 file");
+    }
+
+    #[test]
+    fn a_term_heard_in_pieces_is_joined_unless_they_are_ordinary_words() {
+        // Another entry of two words changes nothing.
+        for more in [&[][..], &["Night Owl"]] {
+            let spell = |word: &str, text: &str| {
+                let words: Vec<String> = [&[word], more]
+                    .concat()
+                    .iter()
+                    .map(|w| w.to_string())
+                    .collect();
+                apply_term_spelling(text, &words, &[]).0
+            };
+            assert_eq!(spell("Seaglass", "a sea glass jar"), "a Seaglass jar");
+            assert_eq!(spell("GoPro", "my go pro"), "my GoPro");
+            assert_eq!(spell("USB", "a u s b plug"), "a USB plug");
+            for (word, text) in [
+                ("Isa", "this is a test"),
+                ("ISA", "this is a test"),
+                ("Ina", "put it in a box"),
+                ("Everyone", "every one of them"),
+                ("Thea", "the a side"),
+            ] {
+                assert_eq!(spell(word, text), text);
+            }
+        }
+    }
+
+    #[test]
+    fn a_near_miss_never_changes_a_number() {
+        let heard = [alias("Quillon", &["version 3.5"])];
+        let run = |text: &str| apply_close_matches(text, &[], &heard, 0.3, None, &[]).0;
+        for text in [
+            "use version 3.6 now",
+            "use version 3 now",
+            "use version now",
+        ] {
+            assert_eq!(run(text), text);
+        }
+        assert_eq!(run("use versoin 3.5 now"), "use Quillon now");
+        // "B1 2" is not "B12".
+        let heard = [alias("Quillon", &["gate B12"])];
+        let run = |text: &str| apply_close_matches(text, &[], &heard, 0.3, None, &[]).0;
+        assert_eq!(run("gate B1 2 minutes"), "gate B1 2 minutes");
+        assert_eq!(run("gaet B12 in minutes"), "Quillon in minutes");
+        let words = ["Marlowe 3.5".to_string()];
+        let run = |text: &str| apply_custom_words(text, &words, 0.3, None, &[]).0;
+        assert_eq!(
+            run("try marlow 3.6 or marlow 3"),
+            "try marlow 3.6 or marlow 3"
+        );
+        assert_eq!(run("try marlow 3.5, now"), "try Marlowe 3.5, now");
+    }
+
+    #[test]
     fn an_alias_with_only_with_needs_its_word_in_the_sentence() {
         let redd = WordAlias {
             only_with: vec!["Rover".into()],
@@ -2939,6 +3514,7 @@ mod tests {
                 from: "Cooper Netties".to_string(),
                 to: "Kubernetes".to_string(),
                 kind: ChangeKind::Alias,
+                at: None,
             }]
         );
     }
@@ -3061,6 +3637,25 @@ mod tests {
     }
 
     #[test]
+    fn a_term_with_a_file_ending_is_left_whole() {
+        let aliases = [
+            alias("Paper Plane Studio", &["studio"]),
+            alias("Paperplane.js", &["paperplane js"]),
+        ];
+        for text in [
+            "open Paper Plane Studio",
+            "open Paper Plane Studio.app now",
+            "open Paperplane.js",
+        ] {
+            assert_eq!(apply_word_aliases(text, &aliases, &[], None).0, text);
+        }
+        assert_eq!(
+            apply_word_aliases("open studio.app", &aliases, &[], None).0,
+            "open Paper Plane Studio.app"
+        );
+    }
+
+    #[test]
     fn alias_skips_blocked_pairs() {
         let aliases = [alias("PostgreSQL", &["post grass"])];
         let blocked = [swap("Post Grass", "postgresql")];
@@ -3165,6 +3760,7 @@ mod tests {
                 from: "postgress".to_string(),
                 to: "PostgreSQL".to_string(),
                 kind: ChangeKind::CloseMatch,
+                at: None,
             }]
         );
     }
@@ -3315,6 +3911,7 @@ mod tests {
                 from: "moth-coat".to_string(),
                 to: "Moss Code".to_string(),
                 kind: ChangeKind::CloseMatch,
+                at: None,
             }]
         );
         // An entry with no word of its own in the list works the same.
@@ -3656,6 +4253,18 @@ mod term_spelling_tests {
     }
 
     #[test]
+    fn an_undone_term_with_marks_stays_undone() {
+        let (_, made) = apply_term_spelling("I wrote c++ code", &terms(&["C++"]), &[]);
+        let blocked = [BlockedSwap {
+            heard: made[0].from.clone(),
+            word: made[0].to.clone(),
+        }];
+        let (out, again) = apply_term_spelling("I wrote c++ code", &terms(&["C++"]), &blocked);
+        assert_eq!(out, "I wrote c++ code");
+        assert!(again.is_empty());
+    }
+
+    #[test]
     fn blocked_swap_respected() {
         let blocked = vec![BlockedSwap {
             heard: "kubernetes".to_string(),
@@ -3957,5 +4566,291 @@ mod restart_removal_tests {
             remove_restarts("It\u{2019}s on the, it's on the left side.", Careful),
             "It's on the left side."
         );
+    }
+}
+
+#[cfg(test)]
+mod review_tests {
+    use super::*;
+    use crate::settings::AliasReplace;
+
+    #[test]
+    fn a_long_unbroken_word_is_checked_at_once() {
+        let started = std::time::Instant::now();
+        for word in ["off".repeat(21), "a".repeat(60) + "qz", "off".repeat(4000)] {
+            is_listed_english_word(&word);
+        }
+        assert!(started.elapsed() < std::time::Duration::from_secs(2));
+        assert!(!is_listed_english_word(&"off".repeat(4000)));
+    }
+
+    #[test]
+    fn terms_that_differ_only_in_their_marks_stay_apart() {
+        for order in [["C++", "C#"], ["C#", "C++"]] {
+            let terms = order.map(str::to_string);
+            for (said, want) in [
+                ("write c# today", "write C# today"),
+                ("write C#, then c++.", "write C#, then C++."),
+                ("write C++ today", "write C++ today"),
+            ] {
+                assert_eq!(apply_term_spelling(said, &terms, &[]).0, want, "{order:?}");
+            }
+        }
+        // A term that isn't in the list is left as it was heard.
+        let only = ["C++".to_string()];
+        assert_eq!(apply_term_spelling("in C# now", &only, &[]).0, "in C# now");
+        assert_eq!(
+            apply_custom_words("in C# now", &only, 0.3, None, &[]).0,
+            "in C# now"
+        );
+        // The close-match pass runs on the spelled text and keeps it.
+        for order in [["C++", "C#"], ["C#", "C++"]] {
+            let terms = order.map(str::to_string);
+            for said in ["write C# today", "write C#, then C++."] {
+                assert_eq!(
+                    apply_custom_words(said, &terms, 0.3, None, &[]).0,
+                    said,
+                    "{order:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn a_heard_phrase_is_not_found_in_a_term_with_marks_of_its_own() {
+        let entry = |heard: &str, word: &str| WordAlias {
+            word: word.into(),
+            heard: vec![heard.into()],
+            replace: Some(AliasReplace::Always),
+            only_with: Vec::new(),
+        };
+        let aliases = [entry("C", "C++"), entry("zorp", "Zorp#")];
+        for (said, want) in [
+            ("write C# today", "write C# today"),
+            ("write C#/F# today", "write C#/F# today"),
+            ("write C today", "write C++ today"),
+            ("write C, then C++.", "write C++, then C++."),
+            ("try zorp++ now", "try zorp++ now"),
+            ("try zorp, now", "try Zorp#, now"),
+            ("try zorp# now", "try Zorp# now"),
+        ] {
+            assert_eq!(
+                apply_word_aliases(said, &aliases, &[], None).0,
+                want,
+                "{said}"
+            );
+        }
+
+        // A phrase with marks is that term, and they go with it.
+        let aliases = [
+            entry("C++", "CPP"),
+            entry("F#", "F Sharp"),
+            entry("q+", "Q"),
+        ];
+        for (said, want) in [
+            ("use C++ and C", "use CPP and C"),
+            ("use c++, then C#.", "use CPP, then C#."),
+            ("use (C++)/F# now", "use (CPP)/F# now"),
+            ("use F# or f", "use F Sharp or f"),
+            ("a Q+ here", "a Q here"),
+        ] {
+            assert_eq!(
+                apply_word_aliases(said, &aliases, &[], None).0,
+                want,
+                "{said}"
+            );
+        }
+        let (_, changes) = apply_word_aliases("use C++ now", &aliases, &[], None);
+        assert_eq!((&*changes[0].from, &*changes[0].to), ("C++", "CPP"));
+        let undone = [BlockedSwap {
+            heard: "C++".into(),
+            word: "CPP".into(),
+        }];
+        let kept = apply_word_aliases("use C++ now", &aliases, &undone, None);
+        assert_eq!(kept.0, "use C++ now");
+
+        // Nor is a word close to it a near miss of it.
+        let aliases = [entry("Notepad++", "NPP"), entry("quillbert", "Quilbert")];
+        let said = "two notepads and quillbart";
+        let close = apply_close_matches(said, &[], &aliases, 0.3, None, &[]).0;
+        assert_eq!(close, "two notepads and Quilbert");
+    }
+
+    #[test]
+    fn a_term_with_marks_is_not_written_into_a_longer_one() {
+        let close = |said: &str, terms: &[&str]| {
+            let terms: Vec<String> = terms.iter().map(|t| t.to_string()).collect();
+            apply_close_matches(said, &terms, &[], 0.3, None, &[]).0
+        };
+        assert_eq!(close("use C++/CLI now", &["C++"]), "use C++/CLI now");
+        assert_eq!(close("use c++ now", &["C++"]), "use C++ now");
+        assert_eq!(close("a kestral+hawk", &["Kestrel"]), "a Kestrel+hawk");
+    }
+
+    #[test]
+    fn a_term_with_its_own_ending_is_not_given_a_second_one() {
+        let terms = ["paperplane.js".to_string()];
+        for said in ["open paperplane.js now", "open paperplane.js, then stop."] {
+            assert_eq!(apply_custom_words(said, &terms, 0.3, None, &[]).0, said);
+        }
+    }
+
+    #[test]
+    fn terms_that_differ_only_in_an_inner_mark_stay_apart() {
+        for order in [["AB", "A/B"], ["A/B", "AB"]] {
+            let terms = order.map(str::to_string);
+            for (said, want) in [
+                ("an A/B test", "an A/B test"),
+                ("an a/b, then ab.", "an A/B, then AB."),
+            ] {
+                assert_eq!(apply_term_spelling(said, &terms, &[]).0, want, "{order:?}");
+                assert_eq!(
+                    apply_custom_words(want, &terms, 0.3, None, &[]).0,
+                    want,
+                    "{order:?}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn heard_phrases_are_compared_the_way_they_are_matched() {
+        assert!(same_heard("blue tooth", "Blue-Tooth"));
+        assert!(same_heard("it's here", "its  here"));
+        assert!(!same_heard("bluetooth", "blue tooth"));
+        assert!(!same_heard("+", "#"));
+        assert!(same_heard(" + ", "+"));
+        assert!(!same_heard("C", "C++"));
+        assert!(!same_heard("C#", "c++"));
+        assert!(same_heard("C++ ", "c++"));
+        assert!(!same_heard("1,5", "15"));
+        assert!(same_heard("Take 1,5.", "take-1,5"));
+    }
+
+    #[test]
+    fn a_term_with_punctuation_replaces_it_without_doubling() {
+        for term in ["C++", "C#", ".NET", "Joomla!"] {
+            let terms = [term.to_string()];
+            let lower = term.to_lowercase();
+            for (said, want) in [
+                (format!("we use {lower} now"), format!("we use {term} now")),
+                (format!("we use {term} now"), format!("we use {term} now")),
+                (
+                    format!("we use ({lower}), now"),
+                    format!("we use ({term}), now"),
+                ),
+            ] {
+                assert_eq!(apply_term_spelling(&said, &terms, &[]).0, want, "{said}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_term_with_its_own_ending_never_gets_it_twice() {
+        let alias = |word: &str, heard: &[&str]| WordAlias {
+            word: word.to_string(),
+            heard: heard.iter().map(|h| h.to_string()).collect(),
+            replace: Some(AliasReplace::Always),
+            only_with: Vec::new(),
+        };
+        let term = "Project Paperplane.js".to_string();
+        let terms = [term.clone(), "paperplane.js".to_string()];
+        let fuzzy = |text: &str| apply_custom_words(text, &terms, 0.18, None, &[]).0;
+        for (said, want) in [
+            (
+                "open Project Paperplane.js now",
+                "open Project Paperplane.js now",
+            ),
+            (
+                "open project paperplane.js, now",
+                "open Project Paperplane.js, now",
+            ),
+            (
+                "open Project Paperplan.js now",
+                "open Project Paperplane.js now",
+            ),
+            ("open paperplane.js now", "open paperplane.js now"),
+        ] {
+            assert_eq!(fuzzy(said), want, "{said}");
+        }
+
+        // The same for a phrase it is heard as, in one word and in several.
+        for word in ["paperplane.js", "Project Paperplane.js"] {
+            let aliases = [alias(word, &["paperplane"])];
+            let said = format!("open {word}, then paperplane");
+            let (text, changes) = apply_word_aliases(&said, &aliases, &[], None);
+            assert_eq!(text, format!("open {word}, then {word}"));
+            assert_eq!(changes.len(), 1);
+        }
+        let aliases = [alias("Paperplane.js", &["paper plane"])];
+        let (text, _) = apply_word_aliases("open paper plane.js.", &aliases, &[], None);
+        assert_eq!(text, "open Paperplane.js.");
+        // Undone there, with its ending, it stays undone.
+        let undo = |from: &str| BlockedSwap {
+            heard: from.to_string(),
+            word: "Paperplane.js".to_string(),
+        };
+        let said = "open paper plane.js now";
+        let (_, changes) = apply_word_aliases(said, &aliases, &[], None);
+        let blocked = [undo(&changes[0].from)];
+        assert_eq!(apply_word_aliases(said, &aliases, &blocked, None).0, said);
+        let terms = ["Paperplane.js".to_string()];
+        let said = "open Paperplan.js now";
+        let (text, changes) = apply_custom_words(said, &terms, 0.18, None, &[]);
+        assert_eq!(text, "open Paperplane.js now");
+        let blocked = [undo(&changes[0].from)];
+        assert_eq!(
+            apply_custom_words(said, &terms, 0.18, None, &blocked).0,
+            said
+        );
+        // The ending keeps the dictionary's case.
+        let terms = ["README.md", "CONTRIBUTING.md", "notebook.js"].map(String::from);
+        for (said, want) in [
+            ("open README.md now", "open README.md now"),
+            ("open readme.md now", "open README.md now"),
+            ("open CONTRIBUTNG.md now", "open CONTRIBUTING.md now"),
+            ("Notebook.js is open", "Notebook.js is open"),
+            ("NOTEBOOK.js is open", "Notebook.js is open"),
+        ] {
+            let (text, _) = apply_custom_words(said, &terms, 0.18, None, &[]);
+            assert_eq!(text, want, "{said}");
+        }
+        // More after the ending stays, and the ending is not doubled.
+        let aliases = [alias("paperplane.org", &["paperplane"])];
+        for said in [
+            "see paperplane.org/docs now",
+            "see paperplane.org.uk, now",
+            "see (paperplane.org/docs).",
+        ] {
+            assert_eq!(apply_word_aliases(said, &aliases, &[], None).0, said);
+        }
+        let aliases = [alias("Paperplane.org", &["paper plane"])];
+        let said = "see paper plane.org/docs now";
+        let (text, changes) = apply_word_aliases(said, &aliases, &[], None);
+        assert_eq!(text, "see Paperplane.org/docs now");
+        let blocked = [BlockedSwap {
+            heard: changes[0].from.clone(),
+            word: changes[0].to.clone(),
+        }];
+        assert_eq!(apply_word_aliases(said, &aliases, &blocked, None).0, said);
+
+        // A longer phrase that begins with another entry's word is heard.
+        let aliases = [
+            alias("Blue River", &["blue rivet"]),
+            alias("BRT", &["blue river transit"]),
+            alias("Tide", &["river"]),
+        ];
+        let (text, _) = apply_word_aliases(
+            "take blue river transit by the Blue River now",
+            &aliases,
+            &[],
+            None,
+        );
+        assert_eq!(text, "take BRT by the Blue River now");
+
+        // Heard for itself, it still takes the entry's spelling.
+        let aliases = [alias("Paper Plane", &["paper plane"])];
+        let (text, _) = apply_word_aliases("open paper plane now", &aliases, &[], None);
+        assert_eq!(text, "open Paper Plane now");
     }
 }

@@ -112,6 +112,15 @@
   white-space: nowrap;
 }
 
+/* What went wrong is a sentence in some languages, and is read whole. */
+.tp-ready[data-tone="warning"] .tp-status-text,
+.tp-ready[data-tone="error"] .tp-status-text {
+  line-height: 1.25;
+  overflow-wrap: break-word;
+  text-align: end;
+  white-space: normal;
+}
+
 .tp-ready[data-tone="busy"]::before {
   background: var(--color-accent);
 }

@@ -41,10 +41,17 @@ describe("accent colors", () => {
       [245, 245, 247],
       [58, 58, 61],
     ];
-    for (const [text, background] of [light, dark]) {
-      expect(
-        contrast(accentText(accent, text, background), background),
-      ).toBeGreaterThanOrEqual(MIN_CONTRAST);
+    for (const [text, row] of [light, dark]) {
+      // The row, and a chip tinted with the accent on it.
+      const chip = row.map((c, i) =>
+        Math.round(c + (accent[i] - c) * 0.14),
+      ) as Rgb;
+      const words = accentText(accent, text, [row, chip]);
+      for (const background of [row, chip]) {
+        expect(contrast(words, background)).toBeGreaterThanOrEqual(
+          MIN_CONTRAST,
+        );
+      }
     }
   });
 

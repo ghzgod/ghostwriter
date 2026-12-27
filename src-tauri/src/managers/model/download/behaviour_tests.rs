@@ -526,6 +526,45 @@ async fn partials_at_or_beyond_the_expected_size_never_touch_the_network() {
 }
 
 #[tokio::test]
+async fn stopped_during_the_check_the_file_is_kept_but_not_used() {
+    let (_dir, partial, token, log) = tools();
+    std::fs::write(&partial, b"whole").unwrap();
+    let hash = digest(b"whole");
+    let stop = |ev: HttpDownloadEvent<'_>| {
+        if matches!(ev, HttpDownloadEvent::VerificationStarted) {
+            token.cancel();
+        }
+    };
+    let out = ModelManager::download_http_resumable_with_events(
+        "pin/model",
+        "http://127.0.0.1:1/x",
+        &partial,
+        Some(5),
+        Some(&hash),
+        &token,
+        None,
+        &stop,
+    )
+    .await
+    .unwrap();
+    assert!(matches!(out, HttpDownloadOutcome::Cancelled));
+
+    // The next try only checks it.
+    let again = CancellationToken::new();
+    let out = go(
+        "http://127.0.0.1:1/x",
+        &partial,
+        Some(5),
+        Some(&hash),
+        &again,
+        &log,
+    )
+    .await
+    .unwrap();
+    assert!(matches!(out, HttpDownloadOutcome::Completed));
+}
+
+#[tokio::test]
 async fn a_zero_size_catalog_entry_with_an_empty_partial_still_fetches() {
     let (url, _head) = one_shot(reply("200 OK", &["Content-Length: 0"], b"")).await;
     let (_dir, partial, token, log) = tools();

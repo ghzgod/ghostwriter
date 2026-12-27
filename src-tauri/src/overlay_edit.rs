@@ -1,71 +1,1074 @@
-//! Merges the user's edit of the live preview text with the final decode.
+//! Merges the user's edit of the live preview text with the final text.
 //!
 //! While recording, the user can click the preview and type. The edit was made
 //! against `base`, the preview text at the moment of the click. When the
-//! recording ends the final decode (`final_text`) covers the whole recording,
-//! so the part of it that lies beyond what `base` covered is the speech the
-//! user never saw (or saw only as a later preview). The result keeps the
-//! user's edited text and appends that tail.
+//! recording ends the final decode covers the whole recording, so the part of
+//! it that lies beyond what `base` covered is the speech the user never saw (or
+//! saw only as a later preview). The result keeps the user's edited text and
+//! appends that tail.
+//!
+//! The text rules (dictionary, numbers, spoken punctuation) can write several
+//! words as one, so the cut is made in the words as the model gave them
+//! ([`cut`]) and each side goes through the same rules by itself
+//! ([`EditSplit`]). What the final text has for the second side is the tail.
 
+use crate::audio_toolkit::chunking::is_unspaced;
 use crate::audio_toolkit::{build_match_key, word_spans};
+use regex::Regex;
+use std::collections::VecDeque;
+use std::sync::LazyLock;
+
+/// The most [`longest_word`] allows.
+const LONGEST_RUN: usize = 12;
 
 /// A word of the text: its comparison key and where it starts in the original.
 struct Word {
     key: String,
     start: usize,
+    /// How many characters of a script written without spaces stand in a row up
+    /// to and with this one, as many as one word can have; 0 for a spaced word.
+    run: usize,
+    /// How many of them a spaced word can turn into. More could be speech that
+    /// came after it, and losing that is worse than repeating a character.
+    taken: usize,
 }
 
-/// Lowercase alphanumerics of each whitespace word. Words with no alphanumerics
-/// (a lone dash) carry no speech and are skipped.
+/// The longest run of such characters that can be one word: a katakana word is
+/// long, a Chinese one is not.
+fn longest_word(c: char) -> usize {
+    match c {
+        '\u{30A0}'..='\u{30FF}' | '\u{FF66}'..='\u{FF9F}' => 12,
+        '\u{0E00}'..='\u{0EFF}' | '\u{1000}'..='\u{109F}' | '\u{1780}'..='\u{17FF}' => 6,
+        _ => 3,
+    }
+}
+
+/// The words of `text`. A character of a script written without spaces is one
+/// by itself.
+fn units(text: &str) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    for (from, to) in word_spans(text) {
+        let mut start = from;
+        for (at, c) in text[from..to].char_indices().map(|(i, c)| (from + i, c)) {
+            if is_unspaced(c) {
+                if at > start {
+                    // "draft(" before a character: the mark opens that one.
+                    let marks = text[start..at]
+                        .char_indices()
+                        .rev()
+                        .take_while(|(_, c)| opens(c.encode_utf8(&mut [0; 4]), false))
+                        .last()
+                        .map_or(at, |(i, _)| start + i);
+                    if marks > start {
+                        out.push((start, marks));
+                    }
+                    if marks < at {
+                        out.push((marks, at));
+                    }
+                }
+                start = at + c.len_utf8();
+                out.push((at, start));
+            }
+        }
+        if start < to {
+            out.push((start, to));
+        }
+    }
+    out
+}
+
+/// Whether `mark` opens what comes after it. A straight quote does where
+/// nothing stands before it.
+fn opens(mark: &str, first: bool) -> bool {
+    mark.chars().all(|c| {
+        matches!(
+            c,
+            '(' | '['
+                | '{'
+                | '\u{AB}'
+                | '\u{BF}'
+                | '\u{A1}'
+                | '\u{2018}'
+                | '\u{201C}'
+                | '\u{201E}'
+                | '\u{3008}'
+                | '\u{300A}'
+                | '\u{300C}'
+                | '\u{300E}'
+                | '\u{3010}'
+                | '\u{3014}'
+                | '\u{3016}'
+                | '\u{3018}'
+                | '\u{301D}'
+                | '\u{FF08}'
+                | '\u{FF3B}'
+                | '\u{FF5B}'
+                | '\u{FF62}'
+        ) || (first && matches!(c, '"' | '\''))
+    })
+}
+
+/// `from..to` of `text` as its words, each with the symbol that joins it to the
+/// next ("function/API"). A number stays whole ("2.5", "3:30"), but not a sum
+/// ("5+2").
+fn split_joined(text: &str, (from, to): (usize, usize)) -> Vec<(usize, usize)> {
+    let mut out = Vec::new();
+    let mut start = from;
+    // The letter or digit before the symbols that are open, and an amount's sign
+    // after either ("20%+$5").
+    let mut before: Option<char> = None;
+    let mut in_joint = false;
+    let mut sign_at: Option<usize> = None;
+    // Every symbol that is open can stand inside a number.
+    let mut in_number = true;
+    for (at, c) in text[from..to].char_indices().map(|(i, c)| (from + i, c)) {
+        if c.is_alphanumeric() {
+            if let (true, Some(b)) = (in_joint, before) {
+                if !(in_number && b.is_numeric() && c.is_numeric()) {
+                    let next = sign_at.unwrap_or(at);
+                    out.push((start, next));
+                    start = next;
+                }
+            }
+            before = Some(c);
+            in_joint = false;
+            sign_at = None;
+            in_number = true;
+        } else if joins_words(c) && !(in_joint && sign_at.is_some()) {
+            in_joint = before.is_some();
+            sign_at = None;
+            in_number &= matches!(c, '.' | ':' | '/' | '-');
+        } else if is_sign(c) && before.is_some() && sign_at.is_none() {
+            sign_at = Some(at);
+            in_number = false;
+        } else if is_mark(c) {
+            // An apostrophe or a bracket: no symbol said between two words.
+            before = None;
+            in_joint = false;
+            sign_at = None;
+        }
+    }
+    out.push((start, to));
+    out
+}
+
+/// A symbol that can be said between two words to join them.
+fn joins_words(c: char) -> bool {
+    matches!(
+        c,
+        '/' | '\\'
+            | '_'
+            | '-'
+            | '.'
+            | '@'
+            | '+'
+            | '='
+            | '&'
+            | '#'
+            | '*'
+            | '|'
+            | '~'
+            | ':'
+            | '<'
+            | '>'
+            | '\u{D7}'
+            | '\u{F7}'
+            | '\u{2212}'
+    )
+}
+
+/// The words of `text` for a cut in it, which can fall between two that a
+/// symbol joins: the second of them can be new speech.
+fn cut_words(text: &str) -> Vec<Word> {
+    let parts = units(text).into_iter();
+    words_of(text, parts.flat_map(|unit| split_joined(text, unit)))
+}
+
 fn words(text: &str) -> Vec<Word> {
-    word_spans(text)
-        .into_iter()
-        .filter_map(|(from, to)| {
-            let key = build_match_key(&text[from..to]);
-            (!key.is_empty()).then_some(Word { key, start: from })
+    words_of(text, units(text))
+}
+
+/// Lowercase alphanumerics of each word. Words with no alphanumerics (a lone
+/// dash) carry no speech and are skipped; marks that open a word go with it.
+fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<Word> {
+    let mut out: Vec<Word> = Vec::new();
+    // Where the word before ends, and how long one like it can be.
+    let mut last = (0, 0);
+    // Opening marks right before this word: where they start and end.
+    let mut open: Option<(usize, usize)> = None;
+    for (from, to) in parts {
+        let key = build_match_key(&text[from..to]);
+        let joined = open.take().filter(|&(_, end)| end == from);
+        if key.is_empty() {
+            let first = joined.is_some()
+                || text[..from]
+                    .chars()
+                    .next_back()
+                    .is_none_or(char::is_whitespace);
+            if opens(&text[from..to], first) {
+                open = Some((joined.map_or(from, |(start, _)| start), to));
+            }
+            continue;
+        }
+        let longest = text[from..to]
+            .chars()
+            .next()
+            .filter(|&c| is_unspaced(c))
+            .map_or(0, longest_word);
+        let before = match out.last() {
+            Some(word) if last == (from, longest) => word.run,
+            _ => 0,
+        };
+        let run = (before + 1).min(longest);
+        out.push(Word {
+            key,
+            start: joined.map_or(from, |(start, _)| start),
+            run,
+            taken: run.min(longest * 2 / 3),
+        });
+        last = (to, longest);
+    }
+    out
+}
+
+/// The word-level edit distance between all of `old` and the first `j` words of
+/// `new`, for every `j`. A word of a script written without spaces is several of
+/// `words`: put down as one spaced word, or the other way around, it is one
+/// revised word. So is a number in digits for the words it was said in, and
+/// "web site" for "website" is none.
+fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
+    let m = news.len();
+    // `rows[k][j]` is the distance between old[..i - k] and new[..j]; only the
+    // rows a run of characters can reach back to are kept.
+    let mut rows: VecDeque<Vec<usize>> = VecDeque::from([(0..=m).collect()]);
+    for (i, old) in olds.iter().enumerate() {
+        let mut row = vec![i + 1; m + 1];
+        for j in 1..=m {
+            let new = &news[j - 1];
+            let cost = usize::from(old.key != new.key);
+            let mut least = (rows[0][j - 1] + cost)
+                .min(rows[0][j] + 1)
+                .min(row[j - 1] + 1);
+            if new.run == 0 {
+                for k in 2..=old.run {
+                    least = least.min(rows[k - 1][j - 1] + 1);
+                }
+            } else if old.run == 0 {
+                for k in 2..=new.taken {
+                    least = least.min(rows[0][j - k] + 1);
+                }
+            }
+            if new.run == 0 && old.run == 0 {
+                let said_in = new.most_said_in();
+                for k in 2..=MOST_JOINED.max(said_in).min(i + 1) {
+                    let said = &olds[i + 1 - k..=i];
+                    if k <= MOST_JOINED && spells(said, &new.key) {
+                        least = least.min(rows[k - 1][j - 1]);
+                    } else if k <= said_in && said.iter().all(Word::has_no_digit) {
+                        least = least.min(rows[k - 1][j - 1] + 1);
+                    }
+                }
+                for k in 2..=MOST_JOINED.min(j) {
+                    if spells(&news[j - k..j], &old.key) {
+                        least = least.min(rows[0][j - k]);
+                    }
+                }
+            }
+            row[j] = least;
+        }
+        rows.push_front(row);
+        rows.truncate(LONGEST_RUN);
+    }
+    rows.pop_front().unwrap_or_default()
+}
+
+/// The most words one word is written as ("web site").
+const MOST_JOINED: usize = 3;
+
+impl Word {
+    /// The most words a number in digits is said in, 0 for another word: "25"
+    /// is "twenty five", "125" is "one hundred and twenty five".
+    fn most_said_in(&self) -> usize {
+        if !self.key.chars().all(char::is_numeric) {
+            return 0;
+        }
+        let digits = self.key.chars().count();
+        if digits > 2 {
+            (2 * digits - 1).min(LONGEST_RUN - 1)
+        } else {
+            digits
+        }
+    }
+
+    fn has_no_digit(&self) -> bool {
+        self.run == 0 && !self.key.chars().any(char::is_numeric)
+    }
+}
+
+/// Whether `parts` written as one word are `whole`.
+fn spells(parts: &[Word], whole: &str) -> bool {
+    let rest = parts.iter().try_fold(whole, |rest, part| {
+        rest.strip_prefix(part.key.as_str())
+            .filter(|_| part.run == 0)
+    });
+    rest == Some("")
+}
+
+/// The most words [`likeness`] compares.
+const LAST_WORDS: usize = 8;
+
+/// How many characters apart the last `changed` words of `old` are from the end
+/// of `new`, when more of them are the same than not. It settles which of two
+/// cuts as many words away it is: "web sight" became "website", not "website
+/// opens". A number in digits is like any other in its place: "5" went on as
+/// "5.50".
+fn likeness(old: &[Word], new: &[Word], changed: usize) -> Option<usize> {
+    if let (1, Some(was), Some(is)) = (changed, old.last(), new.last()) {
+        if was.key.starts_with(char::is_numeric) && is.key.starts_with(char::is_numeric) {
+            return Some(usize::from(!is.key.starts_with(&was.key)));
+        }
+    }
+    let last = &old[old.len() - changed.min(LAST_WORDS).min(old.len())..];
+    let last: Vec<char> = last.iter().flat_map(|word| word.key.chars()).collect();
+    let mut end: Vec<char> = new
+        .iter()
+        .rev()
+        .flat_map(|word| word.key.chars().rev())
+        .take(2 * last.len())
+        .collect();
+    end.reverse();
+    let mut row = vec![0; end.len() + 1];
+    for a in &last {
+        let mut corner = row[0];
+        row[0] += 1;
+        for (j, b) in end.iter().enumerate() {
+            let least = (corner + usize::from(a != b))
+                .min(row[j + 1] + 1)
+                .min(row[j] + 1);
+            corner = std::mem::replace(&mut row[j + 1], least);
+        }
+    }
+    row.last().copied().filter(|apart| 2 * apart < last.len())
+}
+
+/// Where word `j` starts in `text`, its end when there are fewer.
+fn start_at(words: &[Word], j: usize, text: &str) -> usize {
+    words.get(j).map_or(text.len(), |word| word.start)
+}
+
+/// Whether `c` is a mark or a symbol, and not part of a letter as the vowel
+/// signs of some scripts are.
+fn is_mark(c: char) -> bool {
+    static MARK: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"^[\p{P}\p{S}]").ok());
+    if c.is_alphanumeric() || c.is_whitespace() {
+        return false;
+    }
+    c.is_ascii()
+        || MARK
+            .as_ref()
+            .is_some_and(|mark| mark.is_match(c.encode_utf8(&mut [0; 4])))
+}
+
+/// The marks `text` ends in.
+fn ending(text: &str) -> &str {
+    let text = text.trim_end();
+    let marks = text
+        .char_indices()
+        .rev()
+        .take_while(|(_, c)| is_mark(*c))
+        .last()
+        .map_or(text.len(), |(at, _)| at);
+    &text[marks..]
+}
+
+/// What stands after the last word of `text`, a dash after a space included.
+fn after_words(text: &str) -> &str {
+    let text = text.trim_end();
+    let marks = text
+        .char_indices()
+        .rev()
+        .take_while(|(_, c)| is_mark(*c) || c.is_whitespace())
+        .last()
+        .map_or(text.len(), |(at, _)| at);
+    &text[marks..]
+}
+
+fn is_currency(c: char) -> bool {
+    matches!(
+        c,
+        '$' | '\u{A2}' | '\u{A3}' | '\u{A5}' | '\u{20A0}'..='\u{20CF}'
+    )
+}
+
+/// Whether `c` says something by itself, as "$" and "%" do.
+fn is_symbol(c: char) -> bool {
+    is_currency(c)
+        || matches!(
+            c,
+            '%' | '\u{2030}' | '\u{B0}' | '+' | '#' | '@' | '&' | '=' | '/' | '*' | '_'
+        )
+}
+
+/// Whether both have the same words and the same symbols.
+fn says_the_same(a: &str, b: &str) -> bool {
+    let symbols = |text: &str| text.chars().filter(|&c| is_symbol(c)).collect::<String>();
+    build_match_key(a) == build_match_key(b) && symbols(a) == symbols(b)
+}
+
+/// How many words around the likeliest cut are tried as the preview shows them:
+/// more than a dictionary entry adds or takes away.
+const REACH: usize = 12;
+
+/// Byte offset in `heard`, the words as the model gave them, where the speech
+/// beyond `base` begins. The preview is those words too, or, with a model that
+/// can't stream, what `shown` makes of them. The cut is where either comes
+/// closest to `base`, ending in the same marks ("yes comma" is shown as "yes,").
+/// Words that differ were revised since, so the last of several is taken. A
+/// number said in words here and in digits there is found by `counted`, which
+/// writes both in digits.
+pub fn cut(
+    base: &str,
+    heard: &str,
+    shown: impl Fn(&str) -> String,
+    counted: impl Fn(&str) -> String,
+) -> usize {
+    let new = cut_words(heard);
+    let until = |j: usize| &heard[..start_at(&new, j, heard)];
+    let rank = |distance: usize, marks: bool, like: Option<usize>, j: usize| {
+        let later = if distance == 0 { j } else { new.len() - j };
+        (distance, like.unwrap_or(usize::MAX), marks, later, j)
+    };
+    let old = cut_words(base);
+    let row = distances(&old, &new);
+    let least = row.iter().min().copied().unwrap_or_default();
+    let plain = row
+        .iter()
+        .enumerate()
+        .filter(|(_, &distance)| distance == least)
+        .map(|(j, &distance)| {
+            let marks = ending(until(j)) != ending(base);
+            rank(distance, marks, likeness(&old, &new[..j], distance), j)
+        })
+        .min()
+        .unwrap_or_default();
+    if (plain.0, plain.2) == (0, false) {
+        return start_at(&new, plain.4, heard);
+    }
+    let near = |middle: usize| middle.saturating_sub(REACH)..=(middle + REACH).min(new.len());
+    let closest = |base: &str, write: &dyn Fn(&str) -> String| {
+        let old = cut_words(base);
+        near(plain.4)
+            .map(|j| {
+                let text = write(until(j));
+                let new = cut_words(&text);
+                let distance = distances(&old, &new).last().copied();
+                let distance = distance.unwrap_or(old.len());
+                let marks = ending(&text) != ending(base);
+                rank(distance, marks, likeness(&old, &new, distance), j)
+            })
+            .min()
+    };
+    let mut best = closest(base, &shown).map_or(plain, |other| other.min(plain));
+    if best.0 > 0 {
+        let numbers = closest(&counted(base), &counted);
+        best = numbers.filter(|other| other.0 < best.0).unwrap_or(best);
+    }
+    start_at(&new, best.4, heard)
+}
+
+/// The final transcription cut where the text the user edited ended, as the
+/// text rules write it.
+pub struct EditSplit {
+    /// All of it.
+    pub whole: String,
+    /// What the edited text covered, by itself.
+    pub before: String,
+    /// The marks the edited text ended in before the edit, written the same way.
+    pub seen: String,
+    /// The number the edited text ended in before the edit and what it is now,
+    /// from [`number_went_on`].
+    pub number: Option<(String, String)>,
+    /// The speech after it, by itself.
+    pub after: String,
+    /// What stands between the two.
+    pub gap: String,
+}
+
+impl EditSplit {
+    /// `text` cut by [`cut`] as it is, with no rules to apply.
+    pub fn plain(base: &str, text: &str) -> Self {
+        let at = cut(base, text, str::to_string, str::to_string);
+        Self {
+            whole: text.to_string(),
+            before: text[..at].to_string(),
+            seen: marks_after(base),
+            number: number_went_on(base, &text[..at], &text[..at], str::to_string),
+            after: text[at..].to_string(),
+            gap: gap_after(&text[..at]),
+        }
+    }
+}
+
+/// The marks `written` ends in, for [`EditSplit::seen`].
+pub fn marks_after(written: &str) -> String {
+    after_words(written).to_string()
+}
+
+/// Where the currency sign with a space after it starts that the amount at `at`
+/// has before it ("\u{20AC} 500"), its minus included, or `at`.
+fn sign_before(text: &str, at: usize) -> usize {
+    let amount = text[at..].trim_start_matches(|c: char| is_minus(c) || matches!(c, '.' | ','));
+    let before = &text[..at];
+    let sign = before.trim_end_matches(|c: char| c.is_whitespace() && c != '\n');
+    if sign.len() == at || !amount.starts_with(char::is_numeric) {
+        return at;
+    }
+    let Some(rest) = sign.strip_suffix(is_currency) else {
+        return at;
+    };
+    let rest = rest.strip_suffix(is_minus).unwrap_or(rest);
+    // "US$ 500", and "500 \u{20AC} 20 times", where it is the first one's.
+    if rest.ends_with(|c: char| c.is_alphabetic() || is_currency(c))
+        || rest.trim_end().ends_with(char::is_numeric)
+    {
+        return at;
+    }
+    rest.len()
+}
+
+/// The last `count` words of `text`, with a symbol on either side ("$20",
+/// "20%", "\u{20AC} 20") and the minus or the leading point of a number (".5",
+/// ",5"), but without the other marks around them.
+fn last_words(text: &str, count: usize) -> Option<&str> {
+    let all = words(text);
+    let first = all.get(all.len().checked_sub(count)?)?;
+    let other = |c: char| is_mark(c) && !is_symbol(c);
+    let from = &text[first.start..];
+    let bare = from.trim_start_matches(other);
+    let marks = &from[..from.len() - bare.len()];
+    let point = usize::from(
+        ['.', ',']
+            .iter()
+            .any(|&point| marks.ends_with(point) && marks.matches(point).count() == 1)
+            && bare.starts_with(|c: char| c.is_ascii_digit()),
+    );
+    let minus = marks[..marks.len() - point]
+        .chars()
+        .next_back()
+        .filter(|&c| is_minus(c) && marks.matches(is_minus).count() == 1)
+        .filter(|_| bare.starts_with(|c: char| c.is_numeric() || is_symbol(c)))
+        .map_or(0, char::len_utf8);
+    let at = sign_before(text, first.start + marks.len() - point - minus);
+    let mut said = text[at..].trim_end_matches(|c: char| other(c) || c.is_whitespace());
+    // "5 +" is a number with the start of what it is added to.
+    loop {
+        let rest = said.trim_end_matches(|c: char| is_mark(c) && !is_sign(c));
+        if rest.len() == said.len() || !rest.ends_with(char::is_whitespace) {
+            return Some(said);
+        }
+        said = rest.trim_end();
+    }
+}
+
+fn is_minus(c: char) -> bool {
+    matches!(c, '-' | '\u{2212}')
+}
+
+/// How many words the number `text` ends in is written as: two for "3:30 PM"
+/// and for "12 500", 0 when it ends in no number.
+fn number_words(text: &str) -> usize {
+    let all = words(text);
+    let is_number = |word: &Word| word.key.starts_with(char::is_numeric);
+    let digits = |text: &str| text.chars().take_while(char::is_ascii_digit).count();
+    match all.as_slice() {
+        [.., time, half] if is_number(time) && matches!(&*half.key, "am" | "pm") => 2,
+        [.., last] if is_number(last) => {
+            let mut count = 1;
+            let mut at = last.start;
+            // Three digits after a space can be the thousands' next group.
+            while digits(&text[at..]) == 3 && count < all.len() {
+                let before = &all[all.len() - 1 - count];
+                let mut group = text[before.start..at].chars();
+                let spaced = group.next_back().is_some_and(char::is_whitespace);
+                let group = group.as_str().trim_start_matches(is_mark);
+                if !spaced || digits(group) != group.len() || !(1..=3).contains(&group.len()) {
+                    break;
+                }
+                count += 1;
+                at = before.start;
+            }
+            count
+        }
+        _ => 0,
+    }
+}
+
+/// The number `text` ends in, what was written on to it included ("3pm",
+/// "3:30 PM", "21st").
+fn last_number(text: &str) -> Option<&str> {
+    match number_words(text) {
+        0 => None,
+        count => last_words(text, count),
+    }
+}
+
+/// A number as compared: its letters and digits, and the marks that tell "2.5"
+/// and "3:30" from "25" and "330". Those between thousands ("2,500") don't
+/// count.
+fn figure(number: &str) -> String {
+    let chars: Vec<char> = number.chars().collect();
+    let digits_at = |at: usize| chars[at..].iter().take_while(|c| c.is_numeric()).count();
+    let mut out = String::new();
+    for (i, &c) in chars.iter().enumerate() {
+        if c.is_alphanumeric() {
+            out.extend(c.to_lowercase());
+        } else if matches!(c, '.' | ',')
+            && digits_at(i + 1) > 0
+            && (i == 0 || !chars[i - 1].is_numeric())
+        {
+            out.extend(['0', c]);
+        } else if is_mark(c) && i > 0 && chars[i - 1].is_numeric() {
+            let after = digits_at(i + 1);
+            if after > 0 && !(after == 3 && matches!(c, ',' | '\'' | '\u{2019}')) {
+                out.push(c);
+            }
+        }
+    }
+    out
+}
+
+/// The words `base` ends in that `before`, the same speech, has in digits: as
+/// few as the word before them allows.
+fn said_as<'a>(base: &'a str, before: &str) -> Option<&'a str> {
+    let (old, new) = (words(base), words(before));
+    let key_before_last = |list: &[Word], count: usize| {
+        let at = list.len().checked_sub(count + 1);
+        at.map(|at| list[at].key.clone())
+    };
+    let wanted = key_before_last(&new, number_words(before));
+    (1..=old.len().min(LONGEST_RUN - 1))
+        .take_while(|&count| old[old.len() - count].has_no_digit())
+        .find(|&count| key_before_last(&old, count) == wanted)
+        .and_then(|count| last_words(base, count))
+}
+
+/// The number `base` ends in and what the same speech in the final decode has
+/// instead: `heard` as the model gave it, `written` as the text rules write it.
+/// A number can go on after the edit began: "20" is "$20" once "dollars" was
+/// said, and "25" once "five" was. One in words is told by `counted`, which
+/// writes them in digits, and stays when it is the same number.
+pub fn number_went_on(
+    base: &str,
+    heard: &str,
+    written: &str,
+    counted: impl Fn(&str) -> String,
+) -> Option<(String, String)> {
+    let now = match last_number(written) {
+        Some(now) => now.to_string(),
+        None => last_number(&counted(heard))?.to_string(),
+    };
+    if let Some(then) = last_number(base) {
+        return (then != now).then(|| (then.to_string(), now));
+    }
+    last_number(heard)?;
+    let then = said_as(base, heard)?;
+    let count = counted(then);
+    // "20kg" is more than "twenty", as "$20" is.
+    let more = |c: char| (is_symbol(c) || is_minus(c)) && !count.contains(c);
+    let another = figure(&now) != figure(&count) || now.chars().any(more);
+    (count.contains(char::is_numeric) && another).then(|| (then.to_string(), now))
+}
+
+/// Whether `c` belongs to the number beside it: "$20", "20%", "20\u{B0}".
+fn is_sign(c: char) -> bool {
+    is_currency(c) || matches!(c, '%' | '\u{2030}' | '\u{B0}')
+}
+
+/// The number in "$500", "-$500", "500 \u{20AC}" or "20%".
+fn without_sign(number: &str) -> String {
+    let bare = number.trim_start_matches(is_minus);
+    let minus = &number[..number.len() - bare.len()];
+    let bare = bare.trim_matches(|c: char| is_sign(c) || c.is_whitespace());
+    format!("{minus}{bare}")
+}
+
+/// `said` with its number as `now` has it, for one whose sign the edit added,
+/// moved or took away: that stays as the edit has it.
+fn with_own_sign(said: &str, now: &str) -> String {
+    let around = |c: char| is_sign(c) || is_minus(c) || c.is_whitespace();
+    let bare = said.trim_start_matches(around);
+    let sign = said[..said.len() - bare.len()].replace(is_minus, "");
+    let after = &bare[bare.trim_end_matches(around).len()..];
+    let now = without_sign(now);
+    let amount = now.trim_start_matches(is_minus);
+    let minus = &now[..now.len() - amount.len()];
+    format!("{minus}{sign}{amount}{after}")
+}
+
+/// A number in a text: how many words are ahead of it and the last of them.
+struct Place<'a> {
+    index: usize,
+    word_before: Option<String>,
+    said: &'a str,
+}
+
+/// Every place `text` has the number `then`, whatever its sign. "500" is in neither "1 500" nor "500 000", and "3" isn't in
+/// "3 PM". One in words is found only at the end, since it can go on
+/// ("twenty five").
+fn places_of<'a>(text: &'a str, then: &str) -> Vec<Place<'a>> {
+    let (all, wanted) = (words(text), words(then));
+    let count = wanted.len();
+    let up_to = |k: usize| &text[..all.get(k).map_or(text.len(), |word| word.start)];
+    let first = if then.contains(char::is_numeric) {
+        count
+    } else {
+        all.len().max(count)
+    };
+    (first..=all.len())
+        .filter(|&k| {
+            let said = &all[k - count..k];
+            said.iter().zip(&wanted).all(|(a, b)| a.key == b.key)
+        })
+        .filter(|&k| number_words(up_to(k)) <= count)
+        .filter(|&k| k == all.len() || number_words(up_to(k + 1)) <= count)
+        .filter_map(|k| {
+            let said = last_words(up_to(k), count)?;
+            let word_before = (k - count).checked_sub(1).map(|at| all[at].key.clone());
+            (said == then || without_sign(said) == without_sign(then)).then_some(Place {
+                index: k - count,
+                word_before,
+                said,
+            })
         })
         .collect()
 }
 
-/// Byte offset in `final_text` where the speech beyond `base` begins: the start
-/// of word `j`, where `j` minimises the word-level edit distance between all of
-/// `base`'s words and the first `j` words of `final_text` (the larger `j` on a
-/// tie). `final_text.len()` when the final text has nothing beyond `base`.
-fn tail_start(base: &str, final_text: &str) -> usize {
-    let base_words = words(base);
-    let final_words = words(final_text);
-    let (n, m) = (base_words.len(), final_words.len());
-
-    // `row[j]` is the distance between base[..i] and final[..j].
-    let mut row: Vec<usize> = (0..=m).collect();
-    for i in 1..=n {
-        let mut diagonal = row[0];
-        row[0] = i;
-        for j in 1..=m {
-            let up = row[j];
-            let cost = usize::from(base_words[i - 1].key != final_words[j - 1].key);
-            row[j] = (diagonal + cost).min(up + 1).min(row[j - 1] + 1);
-            diagonal = up;
-        }
+/// Where `edited` still has `then`, the number it began at the end of. That is
+/// the last one after the same word as in `before`, the same speech, when there
+/// is one more of those than were said earlier; else the one that stands where
+/// the number stood; else the last one, when there is one more of them.
+fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str> {
+    let places = places_of(edited, then);
+    let all = words(before);
+    let number_at = all.len() - number_words(before);
+    let word_before = number_at.checked_sub(1).map(|at| &all[at].key);
+    let earlier = all.get(number_at).map_or(before, |n| &before[..n.start]);
+    let earlier = places_of(earlier, then);
+    let after_same = |place: &&Place| place.word_before.as_ref() == word_before;
+    if places.iter().filter(after_same).count() > earlier.iter().filter(after_same).count() {
+        return places.iter().rfind(after_same).map(|place| place.said);
     }
-
-    let best = row.iter().copied().min().unwrap_or(0);
-    let j = row.iter().rposition(|&d| d == best).unwrap_or(0);
-    final_words
-        .get(j)
-        .map_or(final_text.len(), |word| word.start)
+    let stood = certain_place(&all, number_at, &words(edited));
+    let there = places.iter().find(|place| Some(place.index) == stood);
+    let more = places.len() > earlier.len() || !then.contains(char::is_numeric);
+    there
+        .or_else(|| places.last().filter(|_| more))
+        .map(|place| place.said)
 }
 
-/// The user's edited text followed by whatever of `final_text` comes after the
-/// part `base` covered. See the module docs.
-pub fn merge_edit(base: &str, edited: &str, final_text: &str) -> String {
-    let tail = final_text[tail_start(base, final_text)..].trim();
-    let head = edited.trim_end();
-    match (head.is_empty(), tail.is_empty()) {
-        (_, true) => head.to_string(),
-        (true, false) => tail.to_string(),
-        (false, false) => format!("{head} {tail}"),
+/// `edited` with the number it began at the end of as it is now, wherever the
+/// edit left it, and `marks` without the sign that is that number's ("20%",
+/// "500 \u{20AC}"). For a number the edit changed, the sign stays in `marks`
+/// when the edit still ends in it, and goes with it otherwise.
+fn settle_number(
+    edited: &str,
+    split: &EditSplit,
+    number: Option<(&str, &str)>,
+    marks: &str,
+) -> (String, String) {
+    let unsigned = marks
+        .trim_start()
+        .strip_prefix(is_sign)
+        .filter(|_| number_words(&split.before) > 0)
+        .unwrap_or(marks);
+    let kept = number.and_then(|(then, now)| {
+        let said = kept_number(edited, then, &split.before)?;
+        Some((said, then, now))
+    });
+    if let Some((said, then, now)) = kept {
+        let (start, end) = edited.split_at(said.as_ptr() as usize - edited.as_ptr() as usize);
+        let now = if said != then {
+            with_own_sign(said, now)
+        } else if start.trim_end().ends_with(is_currency) {
+            without_sign(now)
+        } else {
+            now.to_string()
+        };
+        let head = format!("{start}{now}{}", &end[said.len()..]);
+        return (head, unsigned.to_string());
     }
+    // The rest only settles whose sign it is, and compares every word.
+    if unsigned == marks {
+        return (edited.to_string(), marks.to_string());
+    }
+    let numbers = |text: &str| {
+        let is_number = |word: &&Word| word.key.starts_with(char::is_numeric);
+        words(text).iter().filter(is_number).count()
+    };
+    // Deleted with all that followed it, it leaves its sign to no other number.
+    let (before, now) = (words(&split.before), words(edited));
+    let number_at = before.len() - number_words(&split.before);
+    let deleted = certain_place(&before, number_at, &now) == Some(now.len());
+    let ends_in_it =
+        !deleted && number_words(edited) > 0 && numbers(edited) <= numbers(&split.before);
+    let marks = if ends_in_it { marks } else { unsigned };
+    (edited.to_string(), marks.to_string())
+}
+
+/// The space or new paragraph `before` ends in, "" in a script written without
+/// spaces.
+pub fn gap_after(before: &str) -> String {
+    let space = &before[before.trim_end().len()..];
+    let breaks = space.matches('\n').count();
+    if before.trim().is_empty() {
+        " ".to_string()
+    } else if breaks > 0 {
+        "\n".repeat(breaks)
+    } else {
+        " ".repeat(usize::from(!space.is_empty()))
+    }
+}
+
+/// Changed words between all of `old` and the first `j` words of `new`, for
+/// every `j`.
+fn edits<'a>(
+    old: impl Iterator<Item = &'a Word>,
+    new: impl Iterator<Item = &'a Word>,
+) -> Vec<usize> {
+    let new: Vec<&Word> = new.collect();
+    let mut row: Vec<usize> = (0..=new.len()).collect();
+    for word in old {
+        let mut corner = row[0];
+        row[0] += 1;
+        for j in 1..row.len() {
+            let least = (corner + usize::from(word.key != new[j - 1].key))
+                .min(row[j] + 1)
+                .min(row[j - 1] + 1);
+            corner = std::mem::replace(&mut row[j], least);
+        }
+    }
+    row
+}
+
+/// Where in `new`, an edit of `old`, what follows the first `k` words of `old`
+/// begins; `None` when two places are as likely.
+fn certain_place(old: &[Word], k: usize, new: &[Word]) -> Option<usize> {
+    let first = edits(old[..k].iter(), new.iter());
+    let last = edits(old[k..].iter().rev(), new.iter().rev());
+    let cost = |j: usize| first[j] + last[new.len() - j];
+    let least = (0..=new.len()).map(cost).min()?;
+    let mut places = (0..=new.len()).filter(|&j| cost(j) == least);
+    places.next().filter(|_| places.next().is_none())
+}
+
+/// How many words of `new` stand for the first `k` of `old`, both being the same
+/// text: where the two parts of `old` together come closest. The fewest of
+/// several, since a word repeated is better than one lost.
+fn same_place(old: &[Word], k: usize, new: &[Word]) -> usize {
+    let same = old.len() == new.len() && old.iter().zip(new).all(|(a, b)| a.key == b.key);
+    if same {
+        return k;
+    }
+    let first = edits(old[..k].iter(), new.iter());
+    let last = edits(old[k..].iter().rev(), new.iter().rev());
+    (0..=new.len())
+        .min_by_key(|&j| (first[j] + last[new.len() - j], j))
+        .unwrap_or(0)
+}
+
+/// The speech of `final_text` after the edited text: the marks that weren't
+/// there yet when the edit began ("yes" became "yes, and"), the space or new
+/// paragraph before the words, and them.
+fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
+    let (whole, before, after) = (
+        cut_words(&split.whole),
+        cut_words(&split.before),
+        cut_words(&split.after),
+    );
+    let at = |k: usize| start_at(&whole, k, &split.whole);
+    let starts = |k: &usize| {
+        let start = &split.whole[..at(*k)];
+        // A symbol said after the edit joins what comes next to it ("a
+        // function" and "/API"). A sign belongs to the number before it.
+        let since = after_words(start);
+        let joined = !since.contains(is_sign) && *k < whole.len();
+        says_the_same(start, &split.before)
+            || (joined
+                && says_the_same(
+                    &start[..start.trim_end().len() - since.len()],
+                    &split.before,
+                ))
+    };
+    let ends = |k: &usize| says_the_same(&split.whole[at(*k)..], &split.after);
+    let found = Some(before.len())
+        .filter(|&k| k <= whole.len())
+        .filter(starts)
+        .or_else(|| whole.len().checked_sub(after.len()).filter(ends));
+    let Some(k) = found else {
+        // A rule wrote words of both sides as one, so there is no such place.
+        let text = split.after.trim();
+        let marks: String = text
+            .chars()
+            .take_while(|&c| is_mark(c) && !is_symbol(c) && !opens(&c.to_string(), true))
+            .collect();
+        let rest = text[marks.len()..].trim_start().to_string();
+        return NewSpeech {
+            marks,
+            gap: split.gap.clone(),
+            tail: rest,
+            ..NewSpeech::default()
+        };
+    };
+    let marks = after_words(&split.whole[..at(k)]);
+    let since = |seen: &str| marks.strip_prefix(seen).unwrap_or_default();
+    if k == whole.len() {
+        // With nothing said after it, only a mark that was, or a symbol that
+        // stands for a word that was ("20%").
+        let said = since(after_words(&split.before));
+        let marks = if said.is_empty() {
+            since(&split.seen).trim_end_matches(|c| !is_symbol(c))
+        } else {
+            said
+        };
+        return NewSpeech {
+            marks: marks.to_string(),
+            ..NewSpeech::default()
+        };
+    }
+    let new = cut_words(final_text);
+    let start = start_at(&new, same_place(&whole, k, &new), final_text);
+    let gap = gap_after(&final_text[..start]);
+    // What joins the two with no space, after an amount's sign or not.
+    let bare = marks.trim_end_matches(joins_words);
+    let joins = gap.is_empty()
+        && !split.whole[..at(k)].ends_with(char::is_whitespace)
+        && (bare.is_empty() || (bare.chars().count() == 1 && bare.contains(is_sign)));
+    let joint = if joins { &marks[bare.len()..] } else { "" };
+    let seen = split.seen.as_str();
+    let mut said = since(seen);
+    let mut guess = "";
+    if !marks.starts_with(seen) {
+        let own = seen.trim_end_matches(['.', ',', '!', '?', ';', ':', '\u{2026}']);
+        let rest = marks.strip_prefix(own).unwrap_or_default();
+        let symbol = rest.trim_start();
+        if own.len() < seen.len() && !symbol.is_empty() && symbol.chars().all(joins_words) {
+            (said, guess) = (rest, &seen[own.len()..]);
+        }
+    }
+    // One that was there already, for an edit that ends without it.
+    if said.is_empty() && joint.chars().count() == 1 {
+        said = joint;
+        if !marks.starts_with(seen) {
+            guess = seen;
+        }
+    }
+    NewSpeech {
+        marks: said.to_string(),
+        gap,
+        tail: final_text[start..].trim().to_string(),
+        joint: joint.to_string(),
+        guess: guess.to_string(),
+    }
+}
+
+/// See [`new_speech`].
+#[derive(Default)]
+struct NewSpeech {
+    marks: String,
+    gap: String,
+    tail: String,
+    /// The symbol that joins `tail` to the word before it: "function/API".
+    joint: String,
+    /// What the preview ended in where a symbol is now: "a function." is
+    /// "a function/API", and "5." is "5 + 2".
+    guess: String,
+}
+
+/// Whether `text` ends in `marks` already. The symbol of a longer run of it is
+/// another one: "C++" does not end in the plus of "C++ + 5".
+fn ends_in(text: &str, marks: &str) -> bool {
+    text.strip_suffix(marks).is_some_and(|rest| {
+        !marks.contains(is_symbol) || !marks.chars().next().is_some_and(|c| rest.ends_with(c))
+    })
+}
+
+/// Those of `marks` that `head` lacks. One that closes a pair needs one that
+/// `head` opened.
+fn marks_for(head: &str, marks: &str) -> String {
+    // The number the edit ends in may have brought its symbol: "20%", or "20%."
+    // before a mark of the edit.
+    let number = head.trim_end_matches(|c| is_mark(c) && !is_symbol(c));
+    let brought = (1..=marks.len())
+        .rev()
+        .filter_map(|end| marks.get(..end))
+        .filter(|start| start.contains(is_symbol))
+        .find(|start| {
+            let start = start.trim_start();
+            ends_in(head, start) || ends_in(number, start)
+        });
+    let marks = &marks[brought.map_or(0, str::len)..];
+    // An amount that has its currency takes no second one: "\u{20AC} 500" for
+    // "500 \u{20AC}".
+    let marks = match marks.trim_start().strip_prefix(is_currency) {
+        Some(rest) if last_number(head).is_some_and(|n| n.contains(is_currency)) => rest,
+        _ => marks,
+    };
+    if ends_in(head, marks) {
+        return String::new();
+    }
+    let count = |mark: char| head.matches(mark).count();
+    marks
+        .chars()
+        .filter(|&mark| match mark {
+            '"' => count('"') % 2 == 1,
+            '\'' | '\u{2019}' => false,
+            _ => opener(mark).is_none_or(|open| count(open) > count(mark)),
+        })
+        .collect()
+}
+
+/// The mark that opens the pair `mark` closes.
+fn opener(mark: char) -> Option<char> {
+    Some(match mark {
+        ')' => '(',
+        ']' => '[',
+        '}' => '{',
+        '\u{BB}' => '\u{AB}',
+        '\u{201D}' => '\u{201C}',
+        '\u{300B}' => '\u{300A}',
+        '\u{300D}' => '\u{300C}',
+        '\u{300F}' => '\u{300E}',
+        '\u{3011}' => '\u{3010}',
+        '\u{FF09}' => '\u{FF08}',
+        _ => return None,
+    })
+}
+
+/// The user's edited text followed by what `final_text` has for the speech after
+/// the part it covered. `final_text` is `split.whole`, which Proofreading may
+/// have rewritten. See the module docs.
+pub fn merge_edit(edited: &str, split: &EditSplit, final_text: &str) -> String {
+    let mut edited = edited.trim_end();
+    let NewSpeech {
+        marks,
+        gap,
+        tail,
+        joint,
+        guess,
+    } = new_speech(split, final_text);
+    edited = edited.strip_suffix(guess.as_str()).unwrap_or(edited);
+    if edited.is_empty() {
+        return tail;
+    }
+    // The symbol after a number that is joined to what follows isn't its own.
+    let number = split.number.as_ref().and_then(|(then, now)| {
+        let now = now.strip_suffix(joint.as_str()).unwrap_or(now);
+        (then != now).then_some((then.as_str(), now))
+    });
+    let (head, marks) = settle_number(edited, split, number, &marks);
+    let marks = marks_for(&head, &marks);
+    let gap = if tail.is_empty() { "" } else { &gap };
+    format!("{head}{marks}{gap}{tail}")
 }
 
 /// A small fix the user typed over words the pill showed: `heard` is what the
@@ -105,6 +1108,39 @@ fn join_run(words: &[&str]) -> String {
     crate::unsure::strip_edge_punctuation(&words.join(" ")).to_string()
 }
 
+/// The most cells a word comparison may take; a larger edit is not learned from.
+const MAX_COMPARE_CELLS: usize = 4_000_000;
+
+fn too_large(n: usize, m: usize) -> bool {
+    n.saturating_mul(m) > MAX_COMPARE_CELLS
+}
+
+/// How many words are equal at the start, and at the end of what is left.
+fn equal_ends(n: usize, m: usize, same: impl Fn(usize, usize) -> bool) -> (usize, usize) {
+    let shorter = n.min(m);
+    let start = (0..shorter).take_while(|&i| same(i, i)).count();
+    let end = (0..shorter - start)
+        .take_while(|&k| same(n - 1 - k, m - 1 - k))
+        .count();
+    (start, end)
+}
+
+/// `table[i][j]`: common words of `old[i..]` and `new[j..]`.
+fn lcs_table(old: &[String], new: &[String]) -> Vec<Vec<usize>> {
+    let (n, m) = (old.len(), new.len());
+    let mut lcs = vec![vec![0usize; m + 1]; n + 1];
+    for i in (0..n).rev() {
+        for j in (0..m).rev() {
+            lcs[i][j] = if old[i] == new[j] {
+                lcs[i + 1][j + 1] + 1
+            } else {
+                lcs[i + 1][j].max(lcs[i][j + 1])
+            };
+        }
+    }
+    lcs
+}
+
 /// The word fixes the user typed: `edited` against `base`, both the pill's
 /// own text. Only what the person typed counts; nothing the app changed
 /// afterwards (the final decode, text rules) is ever compared here.
@@ -125,26 +1161,29 @@ pub fn word_swaps(base: &str, edited: &str) -> Vec<WordSwap> {
     let old_keys: Vec<String> = old.iter().map(|w| swap_key(w)).collect();
     let new_keys: Vec<String> = new.iter().map(|w| swap_key(w)).collect();
 
-    // lcs[i][j]: common words of old[i..] and new[j..].
-    let mut lcs = vec![vec![0usize; m + 1]; n + 1];
-    for i in (0..n).rev() {
-        for j in (0..m).rev() {
-            lcs[i][j] = if old_keys[i] == new_keys[j] {
-                lcs[i + 1][j + 1] + 1
-            } else {
-                lcs[i + 1][j].max(lcs[i][j + 1])
-            };
-        }
+    // The equal start and end stay as they are; only the middle is aligned.
+    let (start, end) = equal_ends(n, m, |i, j| {
+        crate::unsure::strip_edge_punctuation(old[i])
+            == crate::unsure::strip_edge_punctuation(new[j])
+    });
+    let (mid_n, mid_m) = (n - start - end, m - start - end);
+    if too_large(mid_n, mid_m) {
+        return Vec::new();
     }
+    let lcs = lcs_table(
+        &old_keys[start..start + mid_n],
+        &new_keys[start..start + mid_m],
+    );
     // Words kept as they were: matched and also written the same way.
-    let mut kept: Vec<(usize, usize)> = Vec::new();
+    let mut kept: Vec<(usize, usize)> = (0..start).map(|i| (i, i)).collect();
     let (mut i, mut j) = (0, 0);
-    while i < n && j < m {
-        if old_keys[i] == new_keys[j] {
-            if crate::unsure::strip_edge_punctuation(old[i])
-                == crate::unsure::strip_edge_punctuation(new[j])
+    while i < mid_n && j < mid_m {
+        let (a, b) = (start + i, start + j);
+        if old_keys[a] == new_keys[b] {
+            if crate::unsure::strip_edge_punctuation(old[a])
+                == crate::unsure::strip_edge_punctuation(new[b])
             {
-                kept.push((i, j));
+                kept.push((a, b));
             }
             i += 1;
             j += 1;
@@ -154,6 +1193,7 @@ pub fn word_swaps(base: &str, edited: &str) -> Vec<WordSwap> {
             j += 1;
         }
     }
+    kept.extend((0..end).rev().map(|k| (n - 1 - k, m - 1 - k)));
     if kept.len() * 2 < n {
         return Vec::new();
     }
@@ -279,23 +1319,31 @@ fn gained_quotes(from: &str, to: &str) -> Vec<QuoteCue> {
     if n == 0 || m == 0 {
         return Vec::new();
     }
-    // lcs[i][j]: common words of old[i..] and new[j..].
-    let mut lcs = vec![vec![0usize; m + 1]; n + 1];
-    for i in (0..n).rev() {
-        for j in (0..m).rev() {
-            lcs[i][j] = if old[i].key == new[j].key {
-                lcs[i + 1][j + 1] + 1
-            } else {
-                lcs[i + 1][j].max(lcs[i][j + 1])
-            };
-        }
+    // The equal start and end pair up by position; only the middle is aligned.
+    let (start, end) = equal_ends(n, m, |i, j| {
+        old[i].key == new[j].key && old[i].lead == new[j].lead && old[i].trail == new[j].trail
+    });
+    let (mid_n, mid_m) = (n - start - end, m - start - end);
+    if too_large(mid_n, mid_m) {
+        return Vec::new();
     }
+    let keys = |tokens: &[QuoteToken]| tokens.iter().map(|t| t.key.clone()).collect::<Vec<_>>();
+    let lcs = lcs_table(
+        &keys(&old[start..start + mid_n]),
+        &keys(&new[start..start + mid_m]),
+    );
     // For each word of `to`, the word of `from` it lines up with.
     let mut partner: Vec<Option<usize>> = vec![None; m];
+    for (j, slot) in partner.iter_mut().enumerate().take(start) {
+        *slot = Some(j);
+    }
+    for k in 0..end {
+        partner[m - 1 - k] = Some(n - 1 - k);
+    }
     let (mut i, mut j) = (0, 0);
-    while i < n && j < m {
-        if old[i].key == new[j].key {
-            partner[j] = Some(i);
+    while i < mid_n && j < mid_m {
+        if old[start + i].key == new[start + j].key {
+            partner[start + j] = Some(start + i);
             i += 1;
             j += 1;
         } else if lcs[i + 1][j] >= lcs[i][j + 1] {
@@ -363,6 +1411,10 @@ pub fn removed_quotes(base: &str, edited: &str) -> Vec<QuoteRemove> {
 mod tests {
     use super::*;
 
+    fn merge_edit(base: &str, edited: &str, final_text: &str) -> String {
+        super::merge_edit(edited, &EditSplit::plain(base, final_text), final_text)
+    }
+
     fn swap(heard: &str, meant: &str, first: usize, end: usize) -> WordSwap {
         WordSwap {
             heard: heard.into(),
@@ -370,6 +1422,24 @@ mod tests {
             first_word: first,
             end_word: end,
         }
+    }
+
+    #[test]
+    fn a_long_transcript_is_compared_only_where_it_changed() {
+        // 20,000 words a side would be a 400 million cell table.
+        let base = "so it goes on ".repeat(5000);
+        let edited = format!("{base}teh end");
+        let base = format!("{base}the end");
+        assert_eq!(
+            word_swaps(&base, &edited),
+            vec![swap("the", "teh", 20_000, 20_001)]
+        );
+        let quoted = base.replace("the end", "the \"end\"");
+        assert_eq!(added_quotes(&base, &quoted).len(), 1);
+        // Changed throughout: too large to compare, so nothing is learned.
+        let other = "a b c d e ".repeat(4000);
+        assert!(word_swaps(&base, &other).is_empty());
+        assert!(added_quotes(&base, &other).is_empty());
     }
 
     #[test]
@@ -480,12 +1550,548 @@ mod tests {
     #[test]
     fn numbers_written_differently_in_the_final_are_not_duplicated() {
         assert_eq!(merge_edit("one two", "one two", "12"), "one two");
-        // "one two" against "12 apples" is as close at two words as at none, so
-        // the longer match wins and the final text adds nothing.
+        // Written without spaces, each character is compared by itself.
+        for (base, edited, spoken, merged) in [
+            ("今天", "明天", "今天天气很好", "明天天气很好"),
+            ("今天天气", "明天天气", "今天天气很好。", "明天天气很好。"),
+            (
+                "我用 Kestrel",
+                "我用 Merlin",
+                "我用 Kestrel 写字",
+                "我用 Merlin 写字",
+            ),
+            ("今天", "明天", "今天", "明天"),
+            ("draft", "final", "draft (日本語)", "final (日本語)"),
+            (
+                "draft",
+                "final",
+                "draft「\u{201C}日本」",
+                "final「\u{201C}日本」",
+            ),
+            ("draft", "final", "draft \"日本\" now", "final \"日本\" now"),
+            ("今天", "明天", "\"今天\"天气", "明天天气"),
+            ("draft", "final", "draft(日本語)", "final(日本語)"),
+            (
+                "draft",
+                "final",
+                "draft\u{201C}日本\u{201D}",
+                "final\u{201C}日本\u{201D}",
+            ),
+        ] {
+            assert_eq!(merge_edit(base, edited, spoken), merged);
+        }
+        // Digits stand for the words the number was said in, no more.
         assert_eq!(
-            merge_edit("we need one two", "we need one two", "We need 12 apples"),
-            "we need one two"
+            merge_edit("we need one two", "we want one two", "We need 12 apples"),
+            "we want one two apples"
         );
+    }
+
+    #[test]
+    fn a_word_now_written_as_one_takes_no_new_speech_with_it() {
+        for (base, edited, spoken, merged) in [
+            (
+                "visit our web site",
+                "see our web site",
+                "visit our website opens",
+                "see our web site opens",
+            ),
+            (
+                "visit our website",
+                "see our website",
+                "visit our web site opens",
+                "see our website opens",
+            ),
+            (
+                "visit our web sight",
+                "see our web sight",
+                "visit our website opens",
+                "see our web sight opens",
+            ),
+            // The mark after it doesn't hide the place.
+            (
+                "visit our web sight",
+                "see our web sight",
+                "visit our website. Opens at nine",
+                "see our web sight. Opens at nine",
+            ),
+            // Nothing alike: the word was revised.
+            ("the red", "a red", "the automobile", "a red"),
+        ] {
+            assert_eq!(merge_edit(base, edited, spoken), merged, "{spoken}");
+        }
+    }
+
+    #[test]
+    fn a_number_that_went_on_after_the_edit_is_whole() {
+        for (base, edited, spoken, merged) in [
+            (
+                "we paid 20",
+                "they paid 20",
+                "we paid $20 today",
+                "they paid $20 today",
+            ),
+            (
+                "we paid 20",
+                "they paid (20)",
+                "we paid \u{20AC}20.50 today",
+                "they paid (\u{20AC}20.50) today",
+            ),
+            (
+                "it is 20",
+                "that is 20",
+                "it is 20% today",
+                "that is 20% today",
+            ),
+            ("it is 20", "that is 20", "it is 20%", "that is 20%"),
+            ("it is 20", "that is 20", "it is 20 %", "that is 20 %"),
+            ("it is 20.", "that is 20.", "it is 20%.", "that is 20%."),
+            ("it is 20", "that is 30", "it is 20%.", "that is 30%"),
+            ("it is 20", "that is 20.", "it is 20%", "that is 20%."),
+            ("it is 20", "that is (20)", "it is 20%.", "that is (20%)"),
+            (
+                "call at 3",
+                "ring at 3",
+                "call at 3:30 PM",
+                "ring at 3:30 PM",
+            ),
+            (
+                "it is 20",
+                "that is 20",
+                "it is 20%, she said",
+                "that is 20%, she said",
+            ),
+            ("it is 20%", "that is 20", "it is 20%", "that is 20"),
+            ("it is done", "that is done", "it is done.", "that is done"),
+            ("we need 20", "they need 20", "we need 25", "they need 25"),
+            ("on the 20", "by the 20", "on the 21st", "by the 21st"),
+            (
+                "we need 20",
+                "they need 20",
+                "we need 25, she said",
+                "they need 25, she said",
+            ),
+            ("call at 3", "ring at 3", "call at 3pm", "ring at 3pm"),
+            (
+                "call at 3",
+                "ring at 3",
+                "call at 3:30 today",
+                "ring at 3:30 today",
+            ),
+            (
+                "we paid 500",
+                "they paid 500",
+                "we paid \u{20AC} 500 today",
+                "they paid \u{20AC} 500 today",
+            ),
+            (
+                "we paid 500",
+                "they paid 500",
+                "we paid 500 \u{20AC} today",
+                "they paid 500 \u{20AC} today",
+            ),
+            // A currency the edit gave it stays, and stays the only one.
+            (
+                "we paid 500",
+                "they paid \u{20AC} 500",
+                "we paid 500 \u{20AC} today",
+                "they paid \u{20AC} 500 today",
+            ),
+            (
+                "we paid 5",
+                "they paid \u{20AC}5",
+                "we paid 5.50 \u{20AC}, she said",
+                "they paid \u{20AC}5.50, she said",
+            ),
+            (
+                "we paid 5",
+                "they paid 5 \u{20AC}",
+                "we paid -\u{20AC}5.50 today",
+                "they paid -5.50 \u{20AC} today",
+            ),
+            ("it is 20", "that is 20%", "it is 20 %.", "that is 20%"),
+            // The edit moved the sign, or wrote more after the amount.
+            (
+                "we paid \u{20AC} 5",
+                "we paid \u{20AC}5",
+                "we paid \u{20AC} 5.50 today",
+                "we paid \u{20AC}5.50 today",
+            ),
+            (
+                "we paid 500",
+                "we paid \u{20AC}500 each",
+                "we paid 500 \u{20AC} today",
+                "we paid \u{20AC}500 each today",
+            ),
+            (
+                "we paid 500",
+                "we paid 500, each",
+                "we paid 500 \u{20AC} today",
+                "we paid 500 \u{20AC}, each today",
+            ),
+            (
+                "it is 20",
+                "it is 20 or so",
+                "it is 20% today",
+                "it is 20% or so today",
+            ),
+            (
+                "we paid 20",
+                "we paid 20 each",
+                "we paid $20 today",
+                "we paid $20 each today",
+            ),
+            (
+                "we paid 5",
+                "we paid \u{20AC}5 each",
+                "we paid 5.50 \u{20AC} today",
+                "we paid \u{20AC}5.50 each today",
+            ),
+            // The same amount twice: the one the edit changed stays changed,
+            // and the earlier one is not the one that went on.
+            (
+                "we paid 5 for tea and paid 5",
+                "we paid 5 for tea and paid 9",
+                "we paid 5 for tea and paid 5.50 \u{20AC} today",
+                "we paid 5 for tea and paid 9 \u{20AC} today",
+            ),
+            (
+                "we paid 5 for tea and paid 5",
+                "we paid 6 for tea and paid 5",
+                "we paid 5 for tea and paid 5.50 \u{20AC} today",
+                "we paid 6 for tea and paid 5.50 \u{20AC} today",
+            ),
+            (
+                "we paid 5 for tea and paid 5",
+                "we paid 5",
+                "we paid 5 for tea and paid 5.50 \u{20AC} today",
+                "we paid 5 today",
+            ),
+            (
+                "we paid 500",
+                "we paid 500 for 2",
+                "we paid 500 \u{20AC} today",
+                "we paid 500 \u{20AC} for 2 today",
+            ),
+            (
+                "we paid 2",
+                "we paid 2 for 2",
+                "we paid 2 \u{20AC} today",
+                "we paid 2 \u{20AC} for 2 today",
+            ),
+            (
+                "buy 5 at 5",
+                "buy 5 at 5 each",
+                "buy 5 at 5.50 today",
+                "buy 5 at 5.50 each today",
+            ),
+            (
+                "it is 20",
+                "it is 20% or so",
+                "it is 20.5% today",
+                "it is 20.5% or so today",
+            ),
+            // The edit took the sign away.
+            (
+                "we paid \u{20AC}5",
+                "we paid 5",
+                "we paid 5.50 \u{20AC} today",
+                "we paid 5.50 today",
+            ),
+            (
+                "it was 500 \u{20AC} 20",
+                "that was 500 \u{20AC} 20",
+                "it was 500 \u{20AC} 25 times",
+                "that was 500 \u{20AC} 25 times",
+            ),
+            // Changed by the edit, it stays.
+            (
+                "we paid 20",
+                "we paid 30",
+                "we paid $20 today",
+                "we paid 30 today",
+            ),
+            (
+                "we paid 500",
+                "we paid 600 for 2",
+                "we paid 500 \u{20AC} today",
+                "we paid 600 for 2 today",
+            ),
+            (
+                "we paid 500",
+                "we paid 600",
+                "we paid 500 \u{20AC} today",
+                "we paid 600 \u{20AC} today",
+            ),
+            (
+                "we paid 500",
+                "we paid him",
+                "we paid 500 \u{20AC} today",
+                "we paid him today",
+            ),
+            (
+                "buy 5 at 5",
+                "buy 5 each",
+                "buy 5 at 5.50 today",
+                "buy 5 each today",
+            ),
+            (
+                "we paid 500",
+                "we paid 500 000 then",
+                "we paid $500 today",
+                "we paid 500 000 then today",
+            ),
+            (
+                "call at 3",
+                "call at 3 PM sharp",
+                "call at 3:30 today",
+                "call at 3 PM sharp today",
+            ),
+            (
+                "we need one hundred and twenty five",
+                "they need one hundred and twenty five",
+                "we need 125 boxes today",
+                "they need one hundred and twenty five boxes today",
+            ),
+        ] {
+            assert_eq!(merge_edit(base, edited, spoken), merged, "{spoken}");
+        }
+    }
+
+    #[test]
+    fn a_mark_that_came_after_the_edit_is_kept() {
+        for (base, edited, spoken, merged) in [
+            ("yes", "sure", "yes, and then", "sure, and then"),
+            ("yes,", "sure", "yes, and then", "sure and then"),
+            ("yes", "sure,", "yes, and then", "sure, and then"),
+            ("yes.", "sure.", "yes, and then", "sure. and then"),
+            ("wait", "hold", "wait - what", "hold - what"),
+            (
+                "say \"red",
+                "say \"blue",
+                "say \"red\" now",
+                "say \"blue\" now",
+            ),
+            ("say red", "say blue", "say \"red\", now", "say blue, now"),
+            // A vowel sign is part of the word.
+            ("ที่", "นี่", "ที่ บ้าน", "นี่ บ้าน"),
+        ] {
+            assert_eq!(merge_edit(base, edited, spoken), merged, "{base}");
+        }
+    }
+
+    #[test]
+    fn a_word_revised_into_another_script_takes_no_new_speech_with_it() {
+        for (base, spoken, merged) in [
+            ("check 文件", "check file size", "check 文件 size"),
+            (
+                "check 文件大小",
+                "check file size now",
+                "check 文件大小 now",
+            ),
+            ("check file", "check 文件大小", "check file大小"),
+            (
+                "check インターフェース",
+                "check interface design now please",
+                "check インターフェース design now please",
+            ),
+            ("check 文件", "check 文件 size", "check 文件 size"),
+            ("one 二 three", "one two three four", "one 二 three four"),
+        ] {
+            assert_eq!(merge_edit(base, base, spoken), merged, "{base}");
+        }
+    }
+
+    #[test]
+    fn a_joining_symbol_takes_the_place_of_a_guessed_full_stop() {
+        for (base, edited, text, merged) in [
+            (
+                "This is a function.",
+                "That is a function",
+                "This is a function/API call.",
+                "That is a function/API call.",
+            ),
+            (
+                "This is a function.",
+                "That is a function.",
+                "This is a function/API call.",
+                "That is a function/API call.",
+            ),
+            (
+                "see example.",
+                "see sample",
+                "see example.com now",
+                "see sample.com now",
+            ),
+            (
+                "see example.",
+                "see sample.",
+                "see example.com now",
+                "see sample.com now",
+            ),
+            (
+                "see a well-",
+                "see one good-",
+                "see a well-known",
+                "see one good-known",
+            ),
+            // Two numbers of a sum, and one number.
+            (
+                "the answer is 5",
+                "the answer is 6",
+                "the answer is 5+2",
+                "the answer is 6+2",
+            ),
+            (
+                "we need 5",
+                "we need 5 today",
+                "we need 5+2",
+                "we need 5 today+2",
+            ),
+            ("it is 2", "it was 2", "it is 2.5 now", "it was 2.5 now"),
+            ("it is 5", "it is 6", "it is 5\u{D7}2", "it is 6\u{D7}2"),
+            ("it is 5", "it is 6", "it is 5\u{F7}2", "it is 6\u{F7}2"),
+            ("it is 5", "it is 6", "it is 5\u{2212}2", "it is 6\u{2212}2"),
+        ] {
+            assert_eq!(merge_edit(base, edited, text), merged, "{text}");
+        }
+    }
+
+    /// The same words as in overlayEdit.test.ts.
+    #[test]
+    fn a_symbol_said_after_any_word_joins_it() {
+        for word in ["function", "C++", "5", "$5", "20%", "it's", "(this)"] {
+            for joint in ["/", "+", "_", "@", " + ", " = ", " - ", "\u{D7}"] {
+                for tail in ["API", "2", "$2", "20%"] {
+                    // "5/20" is one number, and keeps the full stop of the edit.
+                    let digits =
+                        word.ends_with(char::is_numeric) && tail.starts_with(char::is_numeric);
+                    if (digits && joint == "/") || (word == "(this)" && !joint.contains(' ')) {
+                        continue;
+                    }
+                    for guess in ["", ".", "?", ","] {
+                        let base = format!("This is a {word}{guess}");
+                        let text = format!("This is a {word}{joint}{tail} today");
+                        let merged = format!("That is a {word}{joint}{tail} today");
+                        for end in ["", guess] {
+                            let edited = format!("That is a {word}{end}");
+                            let got = merge_edit(&base, &edited, &text);
+                            assert_eq!(got, merged, "{base} | {edited}");
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_rule_that_joins_both_sides_loses_neither() {
+        let split = |whole: &str, before: &str, after: &str| EditSplit {
+            whole: whole.into(),
+            before: before.into(),
+            seen: marks_after(before),
+            number: None,
+            after: after.into(),
+            gap: " ".into(),
+        };
+        for (whole, before, after, merged) in [
+            // "project status update" is written "report".
+            (
+                "review report tomorrow",
+                "review project status",
+                "update tomorrow",
+                "X update tomorrow",
+            ),
+            ("25%", "20", "5%", "X 5%"),
+            // The symbol was said after the edit.
+            ("it costs $20", "it costs 20", "dollars", "X dollars"),
+            ("20% more", "20", "percent more", "X percent more"),
+            ("this & that", "this", "& that", "X & that"),
+            // The rule was all on one side.
+            ("review report now", "review report", "now", "X now"),
+            ("20 % mehr", "20 %", "mehr", "X mehr"),
+            ("yes, tomorrow", "yes,", "tomorrow", "X tomorrow"),
+            // The mark was said after the edit.
+            ("yes, tomorrow", "yes", ", tomorrow", "X, tomorrow"),
+            ("yes.", "yes", "", "X."),
+            ("we need milk", "we need", "we need milk", "X milk"),
+            // A symbol was said between the two.
+            (
+                "a function/API call",
+                "a function",
+                "slash API call",
+                "X/API call",
+            ),
+            (
+                "run /compact now",
+                "run",
+                "slash compact now",
+                "X /compact now",
+            ),
+        ] {
+            let split = split(whole, before, after);
+            assert_eq!(super::merge_edit("X", &split, whole), merged, "{whole}");
+        }
+    }
+
+    #[test]
+    fn proofread_text_is_cut_from_both_ends() {
+        let split = EditSplit::plain("i think we", "i think we should go home");
+        for (proofread, merged) in [
+            ("I think we should go home.", "X should go home."),
+            ("We should go home.", "X should go home."),
+            (
+                "I think we really should go home.",
+                "X really should go home.",
+            ),
+            ("I think that we should go home.", "X should go home."),
+            ("I think we should head home.", "X should head home."),
+        ] {
+            assert_eq!(super::merge_edit("X", &split, proofread), merged);
+        }
+        // Nothing was said after it, whatever Proofreading adds.
+        let split = EditSplit::plain("send it", "send it");
+        assert_eq!(super::merge_edit("X", &split, "Send it over."), "X");
+    }
+
+    #[test]
+    fn the_cut_is_found_in_the_words_as_heard() {
+        let shown = |text: &str| {
+            text.replace("project status update", "report")
+                .replace(" comma", ",")
+                .replace("um ", "")
+        };
+        for (base, heard, after) in [
+            // The words themselves, from a model that streams.
+            (
+                "review project status",
+                "review project status update now",
+                "update now",
+            ),
+            ("yes comma", "yes comma tomorrow", "tomorrow"),
+            ("yes", "yes comma tomorrow", "comma tomorrow"),
+            // What the rules make of them, from one that doesn't.
+            ("review report", "review project status update now", "now"),
+            ("yes,", "yes comma tomorrow", "tomorrow"),
+            ("the quick", "um the quick fox", "fox"),
+            // One word heard differently since.
+            ("review reports", "review report now", "now"),
+        ] {
+            let at = cut(base, heard, shown, shown);
+            assert_eq!(&heard[at..], after, "{base}");
+        }
+    }
+
+    #[test]
+    fn a_new_paragraph_after_the_edit_stays_one() {
+        for (spoken, merged) in [
+            ("one two\n\nthree four", "one 2\n\nthree four"),
+            ("one two.\nthree", "one 2.\nthree"),
+            ("one two three\n\nfour", "one 2 three\n\nfour"),
+        ] {
+            assert_eq!(merge_edit("one two", "one 2", spoken), merged);
+        }
+        assert_eq!(merge_edit("", "one", "\n\ntwo"), "one two");
     }
 
     #[test]
@@ -509,7 +2115,7 @@ mod tests {
     fn the_tail_keeps_its_casing_and_punctuation() {
         assert_eq!(
             merge_edit("alpha beta", "alpha beta", "Alpha, beta. Gamma, Delta!"),
-            "alpha beta Gamma, Delta!"
+            "alpha beta. Gamma, Delta!"
         );
     }
 

@@ -65,20 +65,27 @@ export const Dialog: React.FC<DialogProps> = ({
   const descriptionId = useId();
   const contentRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (!open) return;
-
+  // Read while rendering: a field with autoFocus takes the focus before any
+  // effect runs, and closing would then hand it back to that field.
+  const wasOpen = useRef(false);
+  if (open && !wasOpen.current)
     previousFocusRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
         : null;
+  wasOpen.current = open;
+
+  useEffect(() => {
+    if (!open) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
 
     const focusDialog = () => {
       const fallback = contentRef.current;
+      // A field in it already has the focus.
+      if (!initialFocusRef && fallback?.contains(document.activeElement))
+        return;
       const target = initialFocusRef?.current ?? fallback;
       target?.focus();
     };

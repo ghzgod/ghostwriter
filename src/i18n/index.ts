@@ -103,18 +103,15 @@ i18n.use(initReactI18next).init({
 export const syncLanguageFromSettings = async () => {
   try {
     const result = await commands.getAppSettings();
-    if (result.status === "ok" && result.data.app_language) {
-      const supported = getSupportedLanguage(result.data.app_language);
-      if (supported && supported !== i18n.language) {
-        await i18n.changeLanguage(supported);
-      }
-    } else {
-      // Fall back to system locale detection if no saved preference
-      const systemLocale = await locale();
-      const supported = getSupportedLanguage(systemLocale);
-      if (supported && supported !== i18n.language) {
-        await i18n.changeLanguage(supported);
-      }
+    // With no saved preference the system's language counts. One the app
+    // doesn't have reads in English, as in the main window.
+    const wanted =
+      result.status === "ok" && result.data.app_language
+        ? result.data.app_language
+        : await locale();
+    const supported = getSupportedLanguage(wanted) ?? "en";
+    if (supported !== i18n.language) {
+      await i18n.changeLanguage(supported);
     }
   } catch (e) {
     console.warn("Failed to sync language from settings:", e);

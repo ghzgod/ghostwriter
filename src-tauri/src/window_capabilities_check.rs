@@ -187,3 +187,16 @@ fn every_panel_is_built_hidden() {
         "these panels are shown before they are panels; add .visible(false) in .with_window: {shown:?}"
     );
 }
+
+/// These pages have a drag region (`data-tauri-drag-region`), which moves the
+/// window through a command `core:default` does not include.
+#[test]
+fn windows_that_can_be_dragged_may_start_a_drag() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    for window in ["main", "recording_overlay", "unsure_question"] {
+        assert!(
+            permissions_of(root, window).contains("core:window:allow-start-dragging"),
+            "{window} has a drag region but may not start a drag"
+        );
+    }
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { useTranslation } from "react-i18next";
+import i18n from "@/i18n";
 import { notify } from "@/stores/noticeStore";
 import { commands } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
@@ -21,6 +22,21 @@ interface NativeKeysEvent {
   is_key_down: boolean;
   hotkey_string: string;
 }
+
+/** Says why a shortcut could not be set or reset. */
+export const notifyBindingError = (error: unknown) => {
+  // The backend names the shortcut that already has these keys.
+  const inUse = String(error).match(/in-use:(\w+)/)?.[1];
+  notify({
+    title: inUse
+      ? i18n.t("settings.general.shortcut.errors.inUse", {
+          name: i18n.t(`settings.general.shortcut.bindings.${inUse}.name`),
+        })
+      : i18n.t("settings.general.shortcut.errors.set", {
+          error: String(error),
+        }),
+  });
+};
 
 /**
  * Records a new binding via native-keys events, or this window's key events
@@ -90,21 +106,11 @@ export const useShortcutCapture = (
         if (!inert) await updateBinding(bindingId, binding);
       } catch (error) {
         console.error("Failed to change binding:", error);
-        // The backend names the shortcut that already has these keys.
-        const inUse = String(error).match(/in-use:(\w+)/)?.[1];
-        notify({
-          title: inUse
-            ? t("settings.general.shortcut.errors.inUse", {
-                name: t(`settings.general.shortcut.bindings.${inUse}.name`),
-              })
-            : t("settings.general.shortcut.errors.set", {
-                error: String(error),
-              }),
-        });
+        notifyBindingError(error);
       }
       await finish();
     },
-    [bindingId, finish, inert, t, updateBinding],
+    [bindingId, finish, inert, updateBinding],
   );
 
   /**

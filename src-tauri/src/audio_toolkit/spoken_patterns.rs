@@ -902,7 +902,10 @@ mod tests {
             }],
         );
         assert_eq!(
-            apply_spoken_patterns("please call my old friend back soon", &[p.clone()]),
+            apply_spoken_patterns(
+                "please call my old friend back soon",
+                std::slice::from_ref(&p)
+            ),
             "please Call: my old friend soon"
         );
         assert_eq!(

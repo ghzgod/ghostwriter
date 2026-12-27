@@ -13,7 +13,7 @@ use super::control::JobControl;
 use super::queue::Running;
 use super::types::NO_STORED_AUDIO;
 use super::{import, TranscriptionJobManager, TranscriptionJobStatus};
-use crate::actions::process_transcription_output;
+use crate::actions::{complete_unless_cancelled, process_transcription_output};
 use crate::managers::history::HistoryManager;
 use crate::managers::transcription::{panic_payload_message, Transcription, TranscriptionManager};
 use crate::notices::{self, Notice, NoticeCode, NoticeSource};
@@ -21,7 +21,7 @@ use crate::notices::{self, Notice, NoticeCode, NoticeSource};
 /// How a job that did not fail ended.
 enum JobEnd {
     Finished {
-        cleanup_notice: Option<NoticeCode>,
+        cleanup_notice: Option<Notice>,
     },
     /// A cancelled job changes no notices.
     Cancelled,
@@ -49,6 +49,7 @@ impl TranscriptionJobManager {
         jobs.running = Some(Running {
             entry_id,
             cancelled: cancelled.clone(),
+            committing: false,
         });
         (entry_id, cancelled)
     }
@@ -114,8 +115,8 @@ impl TranscriptionJobManager {
             Ok(JobEnd::Finished { cleanup_notice }) => {
                 // Clear first, so the warning about this job survives it.
                 notices::clear(&self.app, NoticeSource::File);
-                if let Some(code) = cleanup_notice {
-                    notices::raise(&self.app, Notice::new(code, NoticeSource::File));
+                if let Some(notice) = cleanup_notice {
+                    notices::raise(&self.app, notice);
                 }
                 TranscriptionJobStatus::Finished
             }
@@ -130,7 +131,7 @@ impl TranscriptionJobManager {
             .ok_or_else(|| anyhow!("History entry {} not found", entry_id))?;
         // Decrypted in memory; no temporary file.
         let source = self.sources().get(&entry.id).cloned();
-        let samples = import::job_samples(&entry.file_name, source.as_deref(), || {
+        let samples = import::job_samples(&entry.file_name, source.as_ref(), || {
             history.recording_samples(entry.id)
         })?;
         if samples.is_empty() {
@@ -138,11 +139,13 @@ impl TranscriptionJobManager {
         }
 
         let control = JobControl::new(self, entry.id, cancelled);
-        let done = transcriber.transcribe_in_chunks(samples, &control)?;
+        let done =
+            transcriber.transcribe_in_chunks(samples, entry.post_process_requested, &control)?;
         let Some(Transcription {
             text,
             language,
             word_changes,
+            ..
         }) = done
         else {
             return Ok(JobEnd::Cancelled);
@@ -155,24 +158,34 @@ impl TranscriptionJobManager {
             return Ok(JobEnd::Cancelled);
         }
 
-        let processed = tauri::async_runtime::block_on(process_transcription_output(
-            &self.app,
-            &text,
-            entry.post_process_requested,
+        // Post-processing can take a while; a cancel ends it, and nothing more
+        // is sent.
+        let processed = tauri::async_runtime::block_on(complete_unless_cancelled(
+            process_transcription_output(&self.app, &text, entry.post_process_requested),
+            stopped,
         ));
-        // Post-processing can take a while; a cancel during it still wins.
-        if stopped() {
+        let Some(processed) = processed.filter(|_| !stopped()) else {
+            return Ok(JobEnd::Cancelled);
+        };
+        let cleanup_notice = crate::actions::file_cleanup_notice(&processed);
+        if !self.lock().begin_commit() {
             return Ok(JobEnd::Cancelled);
         }
-        let cleanup_notice = crate::actions::cleanup_notice_code(&processed, true);
-        history.update_transcription(
+        let saved = history.update_transcription(
             entry.id,
             text,
             processed.post_processed_text,
             processed.post_process_prompt,
             language,
             word_changes,
-        )?;
+        );
+        if let Err(e) = saved {
+            // Deleted while the save was under way: nothing to report.
+            if tauri::async_runtime::block_on(history.get_entry_by_id(entry_id))?.is_none() {
+                return Ok(JobEnd::Cancelled);
+            }
+            return Err(e);
+        }
         Ok(JobEnd::Finished { cleanup_notice })
     }
 }

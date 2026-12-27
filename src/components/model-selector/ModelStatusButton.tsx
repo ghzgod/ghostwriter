@@ -63,7 +63,7 @@ const ModelStatusButton: React.FC<ModelStatusButtonProps> = ({
     >
       <StatusDot status={status} />
       {/* One line, so the sidebar's bottom band is the footer's height. */}
-      <span className="min-w-0 flex-1 truncate text-start" title={displayText}>
+      <span dir="auto" className="min-w-0 flex-1 truncate" title={displayText}>
         {displayText}
       </span>
       <svg

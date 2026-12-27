@@ -179,6 +179,10 @@ jobs:
         working-directory: src-tauri
         run: cargo test --locked --lib -p ghostwriter-keys
 
+      - name: Recorder crate tests
+        working-directory: src-tauri
+        run: cargo test --locked --lib -p ghostwriter-recorder
+
       # The release binary, built with the path remaps, must not contain the
       # runner's home path, user name or checkout path. The build runs outside
       # bash, as in build.yml: Git Bash rewrites path-like values (CL=/EHsc,

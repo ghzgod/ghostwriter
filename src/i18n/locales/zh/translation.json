@@ -411,7 +411,7 @@
       "powerSaving": {
         "heading": "电源",
         "title": "省电",
-        "description": "减少后台工作，让听写耗电更少，同时不减慢粘贴。使用电池时，实时预览更新频率降低，听写之间不会保持麦克风开启。电量在 20% 及以下，或 {{saver}} 开启时，实时预览会停止，校对不会提前预热，不足 15 个词的听写会跳过校对。即使接通电源也始终省电。",
+        "description": "减少后台工作，让听写耗电更少。使用电池时，实时预览更新频率降低，听写之间不会保持麦克风开启。电量在 20% 及以下，或 {{saver}} 开启时，实时预览的更新频率会进一步降低，校对不会提前预热，不足 15 个词的听写会跳过校对。即使接通电源也始终省电。",
         "options": {
           "auto": "自动",
           "always": "始终",
@@ -615,7 +615,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "听写时 Ghost Bar 的样子：“无”会隐藏它，“精简”显示精简条，“实时”实时显示转写文字（仅支持流式的模型，在模型选择器中带有流式标记）。在 Linux 上建议选“无”。",
+          "description": "听写时 Ghost Bar 的样子：“无”会隐藏它，“精简”显示精简条，“实时”实时显示转写文字（需要支持流式的模型，或在开启“拆分长录音”时使用任何模型）。在 Linux 上建议选“无”。",
           "options": {
             "none": "无",
             "minimal": "精简",
@@ -723,7 +723,7 @@
       },
       "fillerWordRemoval": {
         "title": "移除语气词",
-        "description": "即使 校对 已关闭，也会去掉嗯、呃和重复的词"
+        "description": "即使校对已关闭，也会去掉嗯、呃和重复的词"
       },
       "restartRemoval": {
         "title": "删除重说",
@@ -809,7 +809,7 @@
     "cleanup": {
       "engineTitle": "引擎",
       "enable": {
-        "label": "使用 校对",
+        "label": "使用校对",
         "description": "去掉口头语，应用“周五，不，周一”这类更正，并修正标点和数字"
       },
       "runsOn": {
@@ -828,8 +828,8 @@
       },
       "test": {
         "title": "验证",
-        "label": "测试 校对",
-        "description": "用这些设置对下方文字运行 校对",
+        "label": "测试校对",
+        "description": "用这些设置对下方文字运行校对",
         "run": "测试",
         "running": "正在测试",
         "passed": "通过",
@@ -840,16 +840,16 @@
         "reset": "重置",
         "sample": "呃 那个会议是星期五 不对 等一下 星期一 三点 三点",
         "reason": {
-          "noModel": "尚未下载 校对 模型",
+          "noModel": "尚未下载校对模型",
           "downloading": "模型仍在下载，已完成 {{percent}}%",
-          "engineFailed": "校对 引擎未能启动",
+          "engineFailed": "校对引擎未能启动",
           "noText": "模型没有返回文本",
-          "timedOut": "校对 已超时",
+          "timedOut": "校对已超时",
           "requestFailed": "服务器返回了错误"
         }
       },
       "models": {
-        "title": "校对 模型",
+        "title": "校对模型",
         "note": "准确度将每个模型的输出与细致的人工编辑对比，速度则是编辑一段典型听写的快慢。分数满分为 10。绿色为 8 分及以上，橙色为 4 到 7.9，红色低于 4。",
         "downloadFailed": "下载已中止。请检查网络连接后重试。",
         "partial": "{{size}}，已下载 {{percent}}%",
@@ -916,8 +916,8 @@
         "type_nothing": "什么都不输入"
       },
       "download": {
-        "title": "下载 校对 模型？",
-        "body": "校对 在这台电脑上运行，需要一个模型。{{name}} 大小为 {{size}}。"
+        "title": "下载校对模型？",
+        "body": "校对在这台电脑上运行，需要一个模型。{{name}} 大小为 {{size}}。"
       }
     },
     "history": {
@@ -933,6 +933,7 @@
       "unsave": "已加星标，因此会保留到被删除为止。点击可取消星标。",
       "delete": "删除条目",
       "deleteError": "删除条目失败，请重试。",
+      "starError": "星标未更改。",
       "retranscribe": "重新转录",
       "cancelTranscription": "取消转录",
       "transcribing": "转录中…",
@@ -940,15 +941,20 @@
       "transcriptionFailedNoAudio": "转写失败,且没有保留录音。",
       "noAudioDetected": "未检测到音频",
       "nothingHeard": "没有听到可识别的内容",
+      "textDeleted": "所有文本在输入前已被删除",
       "mediaFiles": "音频和视频",
       "fileUnsupported": "无法读取 {{name}} 中的音频。",
       "fileNotAdded": "无法添加 {{name}}。",
+      "fileTooLong": "{{name}} 超过 8 小时。",
       "transcribeFailed": "转录失败，请重试。",
+      "updateRestarting": "应用即将重启以完成更新",
       "waiting": "等待转录",
       "transcribingPercent": "正在转录，{{percent}}%",
       "readingFile": "正在读取文件…",
       "showMore": "显示更多",
       "showLess": "收起",
+      "showOriginal": "显示原文",
+      "showFinal": "显示最终文本",
       "dropTitle": "拖放到此处进行转录",
       "dropDescription": "将显示在“转写文件”中。",
       "play": "播放",
@@ -963,16 +969,16 @@
         "selectionChanged": "要删除的项目已更改。请先检查历史记录再确认。",
         "entriesTitle_one": "要删除 {{count}} 条听写吗？",
         "entriesTitle_other": "要删除 {{count}} 条听写吗？",
-        "entriesBody": "文本和音频将被永久抹除。加星标的听写和已转录的文件会保留。",
+        "entriesBody": "文本和音频将被永久抹除。加星标的听写和文件的转录文本会保留。",
         "entriesConfirm_one": "删除 {{count}} 条听写",
         "entriesConfirm_other": "删除 {{count}} 条听写",
         "recordingsTitle_one": "要删除 {{count}} 段录音吗？",
         "recordingsTitle_other": "要删除 {{count}} 段录音吗？",
-        "recordingsBody": "音频将被永久抹除。转录文本保留在历史记录中，加星标的录音也会保留。",
+        "recordingsBody": "音频将被永久抹除。转录文本和加星标的录音会保留。",
         "recordingsConfirm_one": "删除 {{count}} 段录音",
         "recordingsConfirm_other": "删除 {{count}} 段录音",
-        "recordingsToo_one": "另有 {{count}} 条听写的音频也将被抹除，其文本会保留。",
-        "recordingsToo_other": "另有 {{count}} 条听写的音频也将被抹除，其文本会保留。",
+        "recordingsToo_one": "另有 {{count}} 条录音也将被抹除，其文本会保留。",
+        "recordingsToo_other": "另有 {{count}} 条录音也将被抹除，其文本会保留。",
         "failed": "设置未更改"
       },
       "deleteConfirm": {
@@ -998,6 +1004,8 @@
       "footnote": "转录文本会保留到被删除为止。",
       "copyKept": "会保留一份加密的音频副本，以便重新转录文件。",
       "copyNotKept": "“保留录音”已关闭，因此不保留音频副本。如需重新转录文件，请选择原始文件。",
+      "star": "加星标可在“保留录音”关闭时保留音频",
+      "noAudioCopy": "没有可保留的音频副本",
       "deleteTitle": "要删除此转录文本吗？",
       "deleteBody": "“{{name}}”的转录文本以及 Ghostwriter 中的任何音频副本将被永久抹除。原始文件不受影响。",
       "loadFailed": "无法加载文件。",
@@ -1237,8 +1245,10 @@
         "checking": "检查中…",
         "noUpdates": "无更新",
         "auto": "自动检查更新",
+        "off": "检查更新已关闭",
         "manual": "自动检查已关闭",
         "install": "更新并重启",
+        "restart": "重启",
         "lastChecked": "上次检查：{{when}}"
       }
     },
@@ -1375,6 +1385,7 @@
       "clashHint": "Ghostwriter 为另一个条目已匹配的短语学到了一个词。请选择要保留的一个。",
       "clashChoice": "{{current}} 还是 {{word}}？",
       "keepWord": "保留 {{word}}",
+      "keepWords": "保留",
       "useWord": "使用 {{word}}",
       "recent": "最近的修正",
       "thisWeek": "本周",
@@ -1390,6 +1401,8 @@
       "undo": "撤销",
       "undoTitle": "恢复原来的词并停止此替换",
       "recentNote": "撤销会恢复原来的词，并使该替换不再发生。",
+      "undoError": "已停止该替换。替换后的词会原样保留在历史记录中。",
+      "undoFailed": "无法撤销该替换。",
       "numbers": {
         "title": "数字",
         "enabled": "将数字写成阿拉伯数字",
@@ -1491,6 +1504,8 @@
         "sayHint": "说出“comma”“period”“question mark”或“new line”，或在词语前后说“quote”和“unquote”，对应的符号就会被输入。在“a”或“the”这样的词之后，它仍是普通词语，所以“add a comma”会保持原样。",
         "quote": "为他人的话加引号",
         "quoteHint": "为重复转述的话加上引号，例如：and say, “Hey, can I have some money?”",
+        "saySymbols": "说出符号",
+        "saySymbolsHint": "说“slash”、“dash”、“underscore”、“at sign”或“hashtag”，就会输入对应的符号：“function slash API”会变成“function/API”。当它是普通单词时，例如“slash the budget”，则保留为单词。",
         "remove": "移除",
         "lineBreak": "换行",
         "spacingBefore": "贴紧前一个词",
@@ -1505,6 +1520,7 @@
         "spacingLabel": "间距",
         "edit": "编辑…",
         "editTitle": "编辑语音标点",
+        "editSymbolTitle": "编辑口述符号",
         "save": "保存",
         "restore": "恢复{{said}}",
         "note": "内置标点仅限英语。你自己添加的适用于任何语言。"
@@ -1553,6 +1569,7 @@
       "setPriority": "设置优先级",
       "conflictReplaced": "与“{{other}}”冲突，它已在替换这个词",
       "conflictIsWord": "与“{{other}}”冲突，它已是词典中的词",
+      "conflictExists": "“{{other}}”已有条目",
       "conflictSame": "与“{{other}}”冲突，两者只有空格或连字符不同",
       "conflictLoop": "“{{a}}”听成“{{x}}”，而“{{b}}”听成“{{y}}”",
       "mergeInto": "合并到“{{name}}”",
@@ -1605,8 +1622,10 @@
     "downloading": "下载中… {{progress}}%",
     "installing": "安装中…",
     "updateFailed": "更新失败",
+    "restartFailed": "重启失败",
     "preparing": "准备中…",
     "checkForUpdates": "检查更新",
+    "waitingToInstall": "转录完成后安装",
     "portableUpdateTitle": "需要手动更新",
     "portableUpdateMessage": "便携版安装无法自动更新。请在下方下载适用于此系统的安装程序，运行并安装到同一文件夹。Data/ 文件夹（设置、模型、录音）会保留在原处。",
     "portableUpdateButton": "下载安装程序",
@@ -1642,7 +1661,7 @@
   },
   "errors": {
     "loadDirectory": "加载目录时出错: {{error}}",
-    "settingNotSaved": "设置未保存。",
+    "settingNotSaved": "设置未保存",
     "micPermissionDeniedTitle": "麦克风访问被拒绝",
     "micPermissionDenied": {
       "generic": "操作系统拒绝了麦克风访问。请在系统设置中授予麦克风权限。",
@@ -1654,6 +1673,8 @@
     "noInputDevice": "未检测到音频输入设备。请连接麦克风或耳机后重试。",
     "microphoneSilentTitle": "麦克风没有声音",
     "microphoneSilent": "麦克风只发送了静音。请检查它是否被静音，或在设置中选择其他麦克风。",
+    "recordingCutShortTitle": "录音中断",
+    "recordingCutShort": "部分声音没有录下，因此文本中可能缺少一些字词。未按下发送键。",
     "recordingFailedTitle": "录音启动失败",
     "modelLoadFailed": "Ghostwriter 无法加载此模型。请重试或选择其他模型。",
     "modelLoadFailedTitle": "加载模型失败",
@@ -1665,31 +1686,50 @@
     "pasteBlockedElevatedTitle": "无法粘贴到管理员应用",
     "pasteBlockedElevated": "当前应用正以管理员身份运行，因此 Ghostwriter 无法向其粘贴。可从历史记录中复制听写内容。",
     "pasteBlockedElevatedNotSaved": "当前应用正以管理员身份运行，因此不接受粘贴的文本。",
+    "earlierPasteUnconfirmedTitle": "先前的粘贴未确认",
+    "earlierPasteUnconfirmed": "有应用未确认倒数第二次粘贴，因此未为其按下发送键。再次粘贴前需要检查该文本。",
+    "settingsNotLoadedTitle": "设置未加载",
+    "settingsNotLoaded": "无法完整读取设置，因此缺少的项目使用默认值。历史记录会保留现有内容，在其中选择上限之前不会保存任何新内容。",
+    "recordingLimitLost": "无法读取录音的上限。现有录音会保留，在历史记录中选择上限之前不会保留新的录音。",
+    "settingsNotKept": "无法打开设置文件，因此使用默认值。更改仅在应用关闭前有效，历史记录不会保存任何新内容。",
+    "settingsNotSavedTitle": "设置未保存",
+    "settingsNotSaved": "无法将最新的设置更改写入磁盘。如果在保存成功前关闭 Ghostwriter，这些更改将丢失。",
+    "historyNotSavedTitle": "未保存到历史记录",
+    "historyNotSaved": "最新的听写或其录音无法保存到历史记录。请检查磁盘的可用空间。",
     "pasteUnconfirmedTitle": "未确认粘贴",
-    "pasteUnconfirmed": "再次粘贴前请检查文本框。应用未按下发送键。",
+    "pasteUnconfirmed": "再次粘贴前请检查文本框。有应用未确认粘贴，因此没有为该文本按下发送键。",
     "textNotSentTitle": "文本已输入但未发送",
     "textNotSent": "文本已输入，但未按下发送键。",
+    "earlierTextNotSentTitle": "先前的文本未发送",
+    "earlierTextNotSent": "倒数第二次粘贴时未按下发送键。",
     "clipboardCopyFailedTitle": "复制到剪贴板失败",
     "clipboardCopyFailed": "无法将文本复制到剪贴板。已输入的文本无需再次粘贴。",
+    "clipboardNotRestoredTitle": "剪贴板未恢复",
+    "clipboardNotRestored": "无法放回听写前复制的内容。",
     "lastDictationUnavailableTitle": "最新听写不可用",
     "lastDictationUnavailable": "未粘贴或复制任何内容。最新的听写没有已保存的文本，或“保留听写记录”已关闭。",
     "lastDictationPendingTitle": "听写仍在保存",
     "lastDictationPending": "未粘贴或复制任何内容。最新的听写尚未保存完毕。",
     "textDiscardedTitle": "文本未保留",
+    "recordingNotRemovedTitle": "录音未删除",
+    "recordingNotEncryptedTitle": "录音未加密",
+    "recordingNotEncrypted": "从早期版本导入的一段录音无法加密，目前仍是普通文件。Ghostwriter 会在下次启动时重试。",
     "textDiscarded": "文本未被输入、复制，也未保存到历史记录。",
-    "postProcessFailedTitle": "未经 校对 粘贴",
-    "postProcessFailed": "校对 未及时完成或失败，因此转录文本已按原样粘贴。",
-    "filePostProcessFailedTitle": "未经 校对 转录",
-    "filePostProcessFailed": "校对 未及时完成或失败，因此转录文本已按原样保存。",
-    "cleanupFailedNothingTypedTitle": "校对 失败，未输入任何内容",
-    "cleanupEngineFailedTitle": "校对 引擎失败",
-    "cleanupSkippedDownloadingTitle": "已跳过 校对，模型下载中",
+    "postProcessFailedTitle": "听写未经校对",
+    "postProcessFailed": "校对未及时完成或失败，因此听写内容保持原样。",
+    "filePostProcessFailedTitle": "未经校对转录",
+    "filePostProcessFailed": "校对未及时完成或失败，因此转录文本已按原样保存。",
+    "cleanupFailedNothingTypedTitle": "校对失败，未输入任何内容",
+    "cleanupEngineFailedTitle": "校对引擎失败",
+    "cleanupSkippedDownloadingTitle": "已跳过校对，模型下载中",
     "micTooQuietTitle": "麦克风音量过低",
     "micClippingTitle": "麦克风声音失真",
+    "microphoneNotSwitchedTitle": "麦克风未切换",
+    "microphoneNotSwitched": "无法打开所选麦克风，因此重新使用之前的麦克风。",
     "fileTranscriptionFailedTitle": "文件转录失败",
     "fileAudioNotKept": "未保留此文件的音频副本。请重新选择原始文件。",
     "transcriptionFailedTitle": "转录失败",
-    "cleanupSkippedPercent": "已跳过 校对：已下载 {{percent}}%"
+    "cleanupSkippedPercent": "已跳过校对：已下载 {{percent}}%"
   },
   "notices": {
     "errorOne": "{{n}} 个错误",
@@ -1715,7 +1755,7 @@
     "transcribing": "正在转录…",
     "cancelling": "正在取消…",
     "listening": "正在聆听",
-    "processing": "校对 进行中…",
+    "processing": "校对进行中…",
     "loadingModel": "正在加载模型…"
   },
   "secureInput": {
@@ -1779,7 +1819,7 @@
   "hfLink": {
     "title": {
       "speech": "从 Hugging Face 添加语音模型",
-      "cleanup": "从 Hugging Face 添加 校对 模型"
+      "cleanup": "从 Hugging Face 添加校对模型"
     },
     "description": "粘贴 Hugging Face 上模型的链接。下载前，Ghostwriter 会先检查。",
     "placeholder": "https://huggingface.co/owner/model",
@@ -1833,6 +1873,7 @@
       "unsupported": "Ghostwriter 无法运行此文件。",
       "too_big_for_memory": "此模型对这台电脑的内存来说太大。",
       "not_enough_disk": "磁盘可用空间不足。",
+      "other_version_added": "已添加此文件的另一个版本。请先删除该版本，再添加这个版本。",
       "save_failed": "无法保存模型。请重试。"
     },
     "noScores": "未评分：通过链接添加"

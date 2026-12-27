@@ -11,7 +11,7 @@
     "language": "שפה",
     "autoLanguage": "אוטומטי",
     "otherLanguages": "שפות אחרות",
-    "updateTo": "עדכון לגרסה \u2066{{version}}\u2069",
+    "updateTo": "עדכון לגרסה ⁦{{version}}⁩",
     "downloadingUpdate": "מוריד עדכון…"
   },
   "splash": {
@@ -130,6 +130,7 @@
       "hint": {
         "pickOne": "בחר לפחות שפה אחת",
         "weak_one": "{{languages}}: עדיין אין מודל ששומע אותה היטב",
+        "weak_two": "{{languages}}: עדיין אין מודל ששומע אותן היטב",
         "weak_other": "{{languages}}: עדיין אין מודל ששומע אותן היטב"
       }
     },
@@ -298,6 +299,7 @@
     "addAnother": "הוסף עוד",
     "remove": "הסר את {{language}}",
     "alreadyAdded_one": "{{languages}} כבר נוספה.",
+    "alreadyAdded_two": "{{languages}} כבר נוספו.",
     "alreadyAdded_other": "{{languages}} כבר נוספו.",
     "addLanguage": "הוספת שפה"
   },
@@ -411,7 +413,7 @@
       "powerSaving": {
         "heading": "צריכת חשמל",
         "title": "חיסכון באנרגיה",
-        "description": "מבצע פחות עבודת רקע כדי שהכתבה תצרוך פחות סוללה, בלי להאט את ההדבקה. בסוללה, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה יותר והמיקרופון לא נשאר פתוח בין הכתבות. בטעינה של 20% ומטה, או כש-{{saver}} פועל, התצוגה המקדימה החיה נעצרת, הגהה לא מתחממת מראש, והכתבות של פחות מ-15 מילים מדלגות על הגהה. תמיד חוסך חשמל גם כשהמחשב מחובר לחשמל.",
+        "description": "מבצע פחות עבודת רקע כדי שהכתבה תצרוך פחות סוללה. בסוללה, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה יותר והמיקרופון לא נשאר פתוח בין הכתבות. בטעינה של 20% ומטה, או כש-{{saver}} פועל, התצוגה המקדימה החיה מתעדכנת בתדירות נמוכה עוד יותר, ההגהה לא מתחממת מראש, והכתבות של פחות מ-15 מילים מדלגות על ההגהה. תמיד חוסך חשמל גם כשהמחשב מחובר לחשמל.",
         "options": {
           "auto": "אוטומטי",
           "always": "תמיד",
@@ -458,6 +460,7 @@
       "untestedNote": "לא נבדקו עם Ghostwriter. ייתכן שהם איטיים יותר או שיעשו יותר טעויות.",
       "listNote": "הציונים הם מתוך 10, מהקלטות בדיקה בשפה שמתחת ל״ציוני מודלים״. ירוק הוא 8 ומעלה, כתום 4 עד 7.9, אדום מתחת ל-4.",
       "untestedHidden_one": "עוד מודל {{count}} לא מותאם להכתבה. חפש כדי למצוא אותו.",
+      "untestedHidden_two": "עוד שני מודלים לא מותאמים להכתבה. חפש כדי למצוא אותם.",
       "untestedHidden_other": "עוד {{count}} מודלים לא מותאמים להכתבה. חפש כדי למצוא אותם.",
       "emptyYours": "עדיין לא הורדו מודלים.",
       "showMore": "הצג עוד {{count}}",
@@ -616,7 +619,7 @@
       "overlay": {
         "style": {
           "title": "Ghost Bar",
-          "description": "איך Ghost Bar נראה בזמן הכתבה: ללא מסתיר אותו, מינימלי מציג סרגל קטן, בזמן אמת מציג תמלול בזמן אמת (רק מודלים התומכים בסטרימינג, המסומנים בתג סטרימינג בבורר המודלים). ב-Linux מומלץ ללא.",
+          "description": "איך Ghost Bar נראה בזמן הכתבה: ללא מסתיר אותו, מינימלי מציג סרגל קטן, בזמן אמת מציג תמלול בזמן אמת (נדרש מודל התומך בסטרימינג, או כל מודל כאשר „פיצול הקלטות ארוכות“ מופעל). ב-Linux מומלץ ללא.",
           "options": {
             "none": "ללא",
             "minimal": "מינימלי",
@@ -695,8 +698,10 @@
           "immediately": "רק בזמן הכתבה",
           "sec15": "למשך 15 שניות (Debug)",
           "forMinutes_one": "למשך דקה",
+          "forMinutes_two": "למשך שתי דקות",
           "forMinutes_other": "למשך {{count}} דקות",
           "forHours_one": "למשך שעה",
+          "forHours_two": "למשך שעתיים",
           "forHours_other": "למשך {{count}} שעות"
         }
       },
@@ -724,7 +729,7 @@
       },
       "fillerWordRemoval": {
         "title": "הסרת מילות מילוי",
-        "description": "מסיר אממ, אה וחזרות על מילים, גם כש-הגהה כבוי"
+        "description": "מסיר אממ, אה וחזרות על מילים, גם כשההגהה כבויה"
       },
       "restartRemoval": {
         "title": "הסרת התחלות חוזרות",
@@ -810,7 +815,7 @@
     "cleanup": {
       "engineTitle": "מנוע",
       "enable": {
-        "label": "שימוש ב-הגהה",
+        "label": "שימוש בהגהה",
         "description": "מסיר מילות מילוי, מיישם תיקונים כמו ״שישי, לא, שני״ ומתקן פיסוק ומספרים"
       },
       "runsOn": {
@@ -822,7 +827,7 @@
       },
       "power": {
         "label": "מקור חשמל",
-        "description": "הגהה מדולגת במקור החשמל השני, וההכתבה מודבקת כפי שנאמרה",
+        "description": "ההגהה מדולגת במקור החשמל השני, וההכתבה מודבקת כפי שנאמרה",
         "any": "כל מקור חשמל",
         "plugged_in": "רק כשמחובר לחשמל",
         "battery": "רק על סוללה"
@@ -830,7 +835,7 @@
       "test": {
         "title": "אימות",
         "label": "בדיקת הגהה",
-        "description": "מריץ את הגהה על הטקסט שלמטה עם ההגדרות האלה",
+        "description": "מריץ את ההגהה על הטקסט שלמטה עם ההגדרות האלה",
         "run": "בדיקה",
         "running": "בודק",
         "passed": "עבר",
@@ -843,9 +848,9 @@
         "reason": {
           "noModel": "לא הורד מודל של הגהה",
           "downloading": "המודל עדיין בהורדה, {{percent}}% הושלמו",
-          "engineFailed": "המנוע של הגהה לא הופעל",
+          "engineFailed": "המנוע של ההגהה לא הופעל",
           "noText": "המודל לא החזיר טקסט",
-          "timedOut": "הזמן של הגהה נגמר",
+          "timedOut": "הזמן של ההגהה נגמר",
           "requestFailed": "השרת החזיר שגיאה"
         }
       },
@@ -896,7 +901,7 @@
         "name": "שם",
         "nameDescription": "השם המופיע ברשימת הוראות שמורות",
         "text": "הוראות",
-        "textPlaceholder": "הוראות לאופן שבו המגיה עורך הכתבה",
+        "textPlaceholder": "הוראות לאופן שבו המגיה עורך את ההכתבה",
         "tip": "${output} מסמן היכן ההכתבה ממוקמת",
         "builtInPlaceholder": "ההוראות המובנות חלות עד שנכתבות הוראות מותאמות",
         "useBuiltIn": "השתמש במובנות",
@@ -908,6 +913,7 @@
         "waitUpTo": "המתנה של עד",
         "waitUpToDescription": "כמה זמן הכתבה ממתינה להגהה לפני שהחלופה נכנסת לפעולה",
         "seconds_one": "שנייה {{count}}",
+        "seconds_two": "שתי שניות",
         "seconds_other": "{{count}} שניות",
         "dynamicWait": "המתנה דינמית",
         "dynamicWaitDescription": "מאפשר עד פי שניים מ״המתנה של עד״ כשהמעבד עמוס",
@@ -918,7 +924,7 @@
       },
       "download": {
         "title": "להוריד מודל של הגהה?",
-        "body": "הגהה פועל במחשב הזה וצריך מודל. {{name}} הוא בגודל {{size}}."
+        "body": "ההגהה פועלת במחשב הזה וצריכה מודל. {{name}} הוא בגודל {{size}}."
       }
     },
     "history": {
@@ -934,6 +940,7 @@
       "unsave": "מסומן בכוכב, ולכן נשמר עד למחיקה. לחיצה מסירה את הכוכב.",
       "delete": "מחק רשומה",
       "deleteError": "מחיקת הרשומה נכשלה. נסה שוב.",
+      "starError": "הכוכב לא שונה.",
       "retranscribe": "תמלל מחדש",
       "cancelTranscription": "ביטול התמלול",
       "transcribing": "מתמלל…",
@@ -941,15 +948,20 @@
       "transcriptionFailedNoAudio": "התמלול נכשל ולא נשמרה הקלטה.",
       "noAudioDetected": "לא זוהה שמע",
       "nothingHeard": "לא נשמע דבר שניתן לזהות",
+      "textDeleted": "כל הטקסט נמחק לפני שהוקלד",
       "mediaFiles": "שמע ווידאו",
       "fileUnsupported": "לא ניתן לקרוא שמע מ-{{name}}.",
-      "fileNotAdded": "לא ניתן היה להוסיף את \u2068{{name}}\u2069.",
+      "fileNotAdded": "לא ניתן היה להוסיף את ⁨{{name}}⁩.",
+      "fileTooLong": "⁨{{name}}⁩ ארוך מ-8 שעות.",
       "transcribeFailed": "התמלול נכשל. נסו שוב.",
+      "updateRestarting": "היישום עומד להיפתח מחדש לצורך עדכון",
       "waiting": "ממתין לתמלול",
       "transcribingPercent": "מתמלל, {{percent}}%",
       "readingFile": "קורא קובץ…",
       "showMore": "הצג עוד",
       "showLess": "הצג פחות",
+      "showOriginal": "הצג מקור",
+      "showFinal": "הצג טקסט סופי",
       "dropTitle": "שחררו כדי לתמלל",
       "dropDescription": "יופיע ב״תמלול קבצים״.",
       "play": "נגן",
@@ -965,20 +977,20 @@
         "entriesTitle_one": "למחוק הכתבה {{count}}?",
         "entriesTitle_two": "למחוק שתי הכתבות?",
         "entriesTitle_other": "למחוק {{count}} הכתבות?",
-        "entriesBody": "הטקסט והאודיו נמחקים לצמיתות. הכתבות המסומנות בכוכב וקבצים שתומללו נשמרים.",
+        "entriesBody": "הטקסט והאודיו נמחקים לצמיתות. הכתבות המסומנות בכוכב ותמלולי קבצים נשמרים.",
         "entriesConfirm_one": "מחק הכתבה {{count}}",
         "entriesConfirm_two": "מחק שתי הכתבות",
         "entriesConfirm_other": "מחק {{count}} הכתבות",
         "recordingsTitle_one": "למחוק הקלטה {{count}}?",
         "recordingsTitle_two": "למחוק שתי הקלטות?",
         "recordingsTitle_other": "למחוק {{count}} הקלטות?",
-        "recordingsBody": "האודיו נמחק לצמיתות. התמלולים נשארים בהיסטוריה, וההקלטות המסומנות בכוכב נשמרות.",
+        "recordingsBody": "האודיו נמחק לצמיתות. התמלולים נשארים, וההקלטות המסומנות בכוכב נשמרות.",
         "recordingsConfirm_one": "מחק הקלטה {{count}}",
         "recordingsConfirm_two": "מחק שתי הקלטות",
         "recordingsConfirm_other": "מחק {{count}} הקלטות",
-        "recordingsToo_one": "גם האודיו של הכתבה נוספת אחת נמחק. הטקסט שלה נשאר.",
-        "recordingsToo_two": "גם האודיו של שתי הכתבות נוספות נמחק. הטקסט שלהן נשאר.",
-        "recordingsToo_other": "גם האודיו של {{count}} הכתבות נוספות נמחק. הטקסט שלהן נשאר.",
+        "recordingsToo_one": "גם הקלטה נוספת אחת נמחקת. הטקסט שלה נשאר.",
+        "recordingsToo_two": "גם שתי הקלטות נוספות נמחקות. הטקסט שלהן נשאר.",
+        "recordingsToo_other": "גם {{count}} הקלטות נוספות נמחקות. הטקסט שלהן נשאר.",
         "failed": "ההגדרה לא שונתה"
       },
       "deleteConfirm": {
@@ -1004,8 +1016,10 @@
       "footnote": "התמלולים נשמרים עד למחיקה.",
       "copyKept": "נשמר עותק מוצפן של האודיו, כדי שאפשר יהיה לתמלל את הקובץ מחדש.",
       "copyNotKept": "„שמירת הקלטות” כבויה, ולכן לא נשמר עותק של האודיו. כדי לתמלל קובץ מחדש, יש לבחור את המקור.",
+      "star": "כוכב לשמירת האודיו כאשר „שמירת הקלטות” כבויה",
+      "noAudioCopy": "אין עותק של האודיו לשמירה",
       "deleteTitle": "למחוק את התמלול הזה?",
-      "deleteBody": "התמלול של „\u2068{{name}}\u2069” וכל עותק אודיו ב-Ghostwriter נמחקים לצמיתות. הקובץ המקורי נשאר ללא שינוי.",
+      "deleteBody": "התמלול של „⁨{{name}}⁩” וכל עותק אודיו ב-Ghostwriter נמחקים לצמיתות. הקובץ המקורי נשאר ללא שינוי.",
       "loadFailed": "לא ניתן היה לטעון את הקבצים.",
       "percent": "{{percent}}%",
       "percentUnderMinute": "{{percent}}%, נותרה פחות מדקה",
@@ -1042,6 +1056,7 @@
         "resume": "המשך",
         "copied": "הועתק",
         "lineCount_one": "שורה {{count}}",
+        "lineCount_two": "שתי שורות",
         "lineCount_other": "{{count}} שורות",
         "empty": "עדיין אין שורות יומן."
       },
@@ -1186,8 +1201,10 @@
         "title": "הכתבות אחרונות",
         "description": "מה עשה כל שלב במילים של כל הכתבה, כפי שנרשם כשמצב ניפוי שגיאות פעיל. כל מילה נשמרת כמציין מיקום כמו W1 עם אורכה ואותיותיה, וכל רשומת מילון כקוד קצר. ההעתקה מוסיפה את הטקסט האמיתי רק להכתבות שהופעלו ברשימה.",
         "count_one": "הכתבה אחת",
+        "count_two": "שתי הכתבות",
         "count_other": "{{count}} הכתבות",
         "withText_one": "{{count}} עם טקסט",
+        "withText_two": "{{count}} עם טקסט",
         "withText_other": "{{count}} עם טקסט",
         "copied": "הועתק",
         "dictation": "הכתבה",
@@ -1195,6 +1212,7 @@
         "includeText": "כלול טקסט עבור {{at}}",
         "duration": "{{ms}} מ״ש",
         "changes_one": "שינוי אחד",
+        "changes_two": "שני שינויים",
         "changes_other": "{{count}} שינויים",
         "noChanges": "אין שינויים",
         "empty": "עדיין לא נרשמו הכתבות. הכתבות שנעשו כשמצב ניפוי שגיאות פעיל מופיעות כאן."
@@ -1239,13 +1257,15 @@
       "softwareUpdate": {
         "title": "עדכון תוכנה",
         "description": "בודק אם קיימת גרסה חדשה יותר של Ghostwriter ומתקין אותה",
-        "available": "גרסה \u2066{{version}}\u2069 זמינה",
+        "available": "גרסה ⁦{{version}}⁩ זמינה",
         "failed": "לא ניתן להתחבר לשרת העדכונים",
         "checking": "בודק…",
         "noUpdates": "אין עדכונים",
         "auto": "עדכונים נבדקים אוטומטית",
+        "off": "הבדיקה לעדכונים כבויה",
         "manual": "הבדיקה האוטומטית כבויה",
         "install": "עדכון והפעלה מחדש",
+        "restart": "הפעלה מחדש",
         "lastChecked": "נבדק לאחרונה {{when}}"
       }
     },
@@ -1389,6 +1409,7 @@
       "clashHint": "Ghostwriter למד מילה לביטוי שערך אחר כבר תופס. בחר איזו מהן לשמור.",
       "clashChoice": "{{current}} או {{word}}?",
       "keepWord": "שמור את {{word}}",
+      "keepWords": "שמור",
       "useWord": "השתמש ב-{{word}}",
       "recent": "תיקונים אחרונים",
       "thisWeek": "השבוע",
@@ -1404,6 +1425,8 @@
       "undo": "ביטול פעולה",
       "undoTitle": "משחזר את המילים המקוריות ומפסיק את ההחלפה הזו",
       "recentNote": "ביטול הפעולה משחזר את המילים המקוריות ומונע את הישנות ההחלפה.",
+      "undoError": "ההחלפה הופסקה. המילים שלה נשארות בהיסטוריה כמו שהן.",
+      "undoFailed": "לא ניתן היה לבטל את ההחלפה.",
       "numbers": {
         "title": "מספרים",
         "enabled": "כתיבת מספרים כספרות",
@@ -1505,6 +1528,8 @@
         "sayHint": "אמרו “comma”, “period”, “question mark” או “new line”, או שימו “quote” ו-“unquote” סביב מילים, והסימן יוקלד. אחרי מילה כמו “a” או “the” זו נשארת מילה, ולכן “add a comma” נשאר כפי שהוא.",
         "quote": "ציטוט דברי אחרים",
         "quoteHint": "שם מרכאות סביב דיבור מצוטט, כמו: and say, “Hey, can I have some money?”",
+        "saySymbols": "אמירת סמלים",
+        "saySymbolsHint": "אמירת “slash”, “dash”, “underscore”, “at sign” או “hashtag” מקלידה את הסמל: “function slash API” הופך ל-“function/API”. כשהשם הוא מילה רגילה, כמו ב-“slash the budget”, הוא נשאר מילה.",
         "remove": "הסרה",
         "lineBreak": "ירידת שורה",
         "spacingBefore": "נצמד למילה שלפניו",
@@ -1519,6 +1544,7 @@
         "spacingLabel": "מרווח",
         "edit": "עריכה…",
         "editTitle": "עריכת פיסוק מדובר",
+        "editSymbolTitle": "עריכת סמל מדובר",
         "save": "שמירה",
         "restore": "שחזור {{said}}",
         "note": "הסימנים המובנים הם באנגלית. הסימנים שלכם עובדים בכל שפה."
@@ -1567,6 +1593,7 @@
       "setPriority": "הגדרת עדיפות",
       "conflictReplaced": "מתנגשת עם “{{other}}”, שכבר מחליפה את זה",
       "conflictIsWord": "מתנגשת עם “{{other}}”, שכבר קיימת כמילה במילון",
+      "conflictExists": "ל-“{{other}}” כבר יש ערך",
       "conflictSame": "מתנגשת עם “{{other}}”, שהיא אותה מילה פרט לרווחים או מקפים",
       "conflictLoop": "“{{a}}” נשמעת כ־“{{x}}”, ו־“{{b}}” נשמעת כ־“{{y}}”",
       "mergeInto": "מיזוג לתוך “{{name}}”",
@@ -1619,8 +1646,10 @@
     "downloading": "מוריד… {{progress}}%",
     "installing": "מתקין…",
     "updateFailed": "העדכון נכשל",
+    "restartFailed": "ההפעלה מחדש נכשלה",
     "preparing": "מכין…",
     "checkForUpdates": "בדוק עדכונים",
+    "waitingToInstall": "יותקן כשהתמלול יסתיים",
     "portableUpdateTitle": "נדרש עדכון ידני",
     "portableUpdateMessage": "התקנות ניידות אינן ניתנות לעדכון אוטומטי. יש להוריד את תוכנית ההתקנה למערכת זו למטה, להריץ אותה ולהתקין לאותה תיקייה. התיקייה Data/ (הגדרות, מודלים, הקלטות) נשמרת במקומה.",
     "portableUpdateButton": "הורדת המתקין",
@@ -1656,7 +1685,7 @@
   },
   "errors": {
     "loadDirectory": "שגיאה בטעינת תיקייה: {{error}}",
-    "settingNotSaved": "ההגדרה לא נשמרה.",
+    "settingNotSaved": "ההגדרה לא נשמרה",
     "micPermissionDeniedTitle": "הגישה למיקרופון נדחתה",
     "micPermissionDenied": {
       "generic": "הגישה למיקרופון נדחתה על ידי מערכת ההפעלה. יש להעניק הרשאת מיקרופון בהגדרות המערכת.",
@@ -1668,6 +1697,8 @@
     "noInputDevice": "לא זוהה התקן קלט שמע. חבר מיקרופון או אוזנייה ונסה שוב.",
     "microphoneSilentTitle": "המיקרופון שקט",
     "microphoneSilent": "המיקרופון שלח רק שקט. יש לוודא שהוא לא מושתק, או לבחור מיקרופון אחר בהגדרות.",
+    "recordingCutShortTitle": "ההקלטה נקטעה",
+    "recordingCutShort": "חלק מהקול לא הוקלט, ולכן ייתכן שחסרות מילים בטקסט. מקש השליחה לא נלחץ.",
     "recordingFailedTitle": "הפעלת ההקלטה נכשלה",
     "modelLoadFailed": "Ghostwriter לא הצליח לטעון את המודל הזה. נסו שוב או בחרו מודל אחר.",
     "modelLoadFailedTitle": "טעינת המודל נכשלה",
@@ -1679,31 +1710,50 @@
     "pasteBlockedElevatedTitle": "לא ניתן להדביק ביישומי מנהל",
     "pasteBlockedElevated": "האפליקציה הפעילה פועלת כמנהל מערכת, ולכן Ghostwriter לא יכול להדביק לתוכה. ניתן להעתיק את ההכתבה מההיסטוריה.",
     "pasteBlockedElevatedNotSaved": "האפליקציה הפעילה פועלת כמנהל מערכת, ולכן היא לא מקבלת טקסט מודבק.",
+    "earlierPasteUnconfirmedTitle": "הדבקה קודמת לא אושרה",
+    "earlierPasteUnconfirmed": "יישום לא אישר את ההדבקה שלפני האחרונה, ולכן מקש השליחה לא נלחץ עבורה. כדאי לבדוק את הטקסט לפני הדבקה חוזרת.",
+    "settingsNotLoadedTitle": "ההגדרות לא נטענו",
+    "settingsNotLoaded": "לא ניתן היה לקרוא את ההגדרות במלואן, ולכן נעשה שימוש בערכי ברירת המחדל עבור החסרות. ההיסטוריה שומרת על הקיים ולא שומרת דבר חדש עד לבחירת מגבלה בה.",
+    "recordingLimitLost": "לא ניתן היה לקרוא את המגבלה להקלטות. ההקלטות הקיימות נשארות, והקלטות חדשות לא נשמרות עד לבחירת מגבלה בהיסטוריה.",
+    "settingsNotKept": "לא ניתן היה לפתוח את קובץ ההגדרות, ולכן נעשה שימוש בערכי ברירת המחדל. שינויים נשמרים רק עד לסגירת האפליקציה, וההיסטוריה לא שומרת דבר חדש.",
+    "settingsNotSavedTitle": "ההגדרות לא נשמרו",
+    "settingsNotSaved": "לא ניתן היה לכתוב לדיסק את השינויים האחרונים בהגדרות. הם יאבדו אם Ghostwriter ייסגר לפני שהשמירה תצליח.",
+    "historyNotSavedTitle": "לא נשמר בהיסטוריה",
+    "historyNotSaved": "לא ניתן היה לשמור בהיסטוריה את ההכתבה האחרונה או את ההקלטה שלה. יש לבדוק את המקום הפנוי בדיסק.",
     "pasteUnconfirmedTitle": "ההדבקה לא אושרה",
-    "pasteUnconfirmed": "יש לבדוק את שדה הטקסט לפני הדבקה נוספת. מקש השליחה לא נלחץ.",
+    "pasteUnconfirmed": "יש לבדוק את שדה הטקסט לפני הדבקה נוספת. יישום לא אישר הדבקה, ולכן מקש השליחה לא נלחץ עבורה.",
     "textNotSentTitle": "הטקסט הוזן ולא נשלח",
     "textNotSent": "הטקסט הוזן, אבל מקש השליחה לא נלחץ.",
+    "earlierTextNotSentTitle": "טקסט קודם לא נשלח",
+    "earlierTextNotSent": "מקש השליחה לא נלחץ עבור ההדבקה שלפני האחרונה.",
     "clipboardCopyFailedTitle": "ההעתקה ללוח נכשלה",
     "clipboardCopyFailed": "לא ניתן היה להעתיק את הטקסט ללוח. אין צורך להדביק שוב טקסט שכבר הוזן.",
+    "clipboardNotRestoredTitle": "הלוח לא שוחזר",
+    "clipboardNotRestored": "לא ניתן היה להחזיר את מה שהועתק לפני ההכתבה.",
     "lastDictationUnavailableTitle": "ההכתבה האחרונה לא זמינה",
     "lastDictationUnavailable": "שום דבר לא הודבק או הועתק. להכתבה האחרונה אין טקסט שמור, או ש„שמירת הכתבות” כבויה.",
     "lastDictationPendingTitle": "ההכתבה עדיין נשמרת",
     "lastDictationPending": "שום דבר לא הודבק או הועתק. שמירת ההכתבה האחרונה עוד לא הסתיימה.",
     "textDiscardedTitle": "הטקסט לא נשמר",
+    "recordingNotRemovedTitle": "ההקלטה לא הוסרה",
+    "recordingNotEncryptedTitle": "ההקלטה לא הוצפנה",
+    "recordingNotEncrypted": "לא ניתן היה להצפין הקלטה מיובאת מגרסה קודמת, והיא עדיין קובץ רגיל. Ghostwriter מנסה שוב בהפעלה הבאה.",
     "textDiscarded": "הטקסט לא הוזן, לא הועתק ולא נשמר בהיסטוריה.",
-    "postProcessFailedTitle": "הודבק בלי הגהה",
-    "postProcessFailed": "הגהה לא סיים בזמן או נכשל, ולכן התמלול הודבק כפי שנשמע.",
+    "postProcessFailedTitle": "ההכתבה לא עברה הגהה",
+    "postProcessFailed": "ההגהה לא הסתיימה בזמן או נכשלה, ולכן ההכתבה נשארה כפי שנשמעה.",
     "filePostProcessFailedTitle": "תומלל בלי הגהה",
-    "filePostProcessFailed": "הגהה לא סיים בזמן או נכשל, ולכן התמלול נשמר כפי שנשמע.",
-    "cleanupFailedNothingTypedTitle": "הגהה נכשל, לא הוקלד דבר",
-    "cleanupEngineFailedTitle": "המנוע של הגהה נכשל",
-    "cleanupSkippedDownloadingTitle": "הגהה דולג, המודל בהורדה",
+    "filePostProcessFailed": "ההגהה לא הסתיימה בזמן או נכשלה, ולכן התמלול נשמר כפי שנשמע.",
+    "cleanupFailedNothingTypedTitle": "ההגהה נכשלה, לא הוקלד דבר",
+    "cleanupEngineFailedTitle": "המנוע של ההגהה נכשל",
+    "cleanupSkippedDownloadingTitle": "הגהה דולגה, המודל בהורדה",
     "micTooQuietTitle": "המיקרופון שקט מדי",
     "micClippingTitle": "המיקרופון מעוות את הקול",
+    "microphoneNotSwitchedTitle": "המיקרופון לא הוחלף",
+    "microphoneNotSwitched": "לא ניתן היה לפתוח את המיקרופון שנבחר, ולכן המיקרופון הקודם שוב בשימוש.",
     "fileTranscriptionFailedTitle": "תמלול הקובץ נכשל",
     "fileAudioNotKept": "לא נשמר עותק אודיו של הקובץ הזה. יש לבחור שוב את הקובץ המקורי.",
     "transcriptionFailedTitle": "התמלול נכשל",
-    "cleanupSkippedPercent": "הגהה דולג: {{percent}}% הורדו"
+    "cleanupSkippedPercent": "הגהה דולגה: {{percent}}% הורדו"
   },
   "notices": {
     "errorOne": "{{n}} שגיאה",
@@ -1729,13 +1779,15 @@
     "transcribing": "מתמלל…",
     "cancelling": "מבטל…",
     "listening": "מקשיב",
-    "processing": "הגהה פועל…",
+    "processing": "הגהה פועלת…",
     "loadingModel": "טוען מודל…"
   },
   "secureInput": {
     "blockedWithCulprit_one": "ייתכן ש-{{name}} חוסם קיצור דרך אחד",
+    "blockedWithCulprit_two": "ייתכן ש-{{name}} חוסם שני קיצורי דרך",
     "blockedWithCulprit_other": "ייתכן ש-{{name}} חוסם {{count}} קיצורי דרך",
     "blockedNoCulprit_one": "macOS חוסם זמנית קיצור דרך אחד",
+    "blockedNoCulprit_two": "macOS חוסם זמנית שני קיצורי דרך",
     "blockedNoCulprit_other": "macOS חוסם זמנית {{count}} קיצורי דרך",
     "recorderBlockedWithCulprit": "ייתכן ש-{{name}} חוסם שינויים בקיצורי דרך",
     "recorderBlockedNoCulprit": "macOS חוסם זמנית שינויים בקיצורי דרך",
@@ -1847,6 +1899,7 @@
       "unsupported": "Ghostwriter לא יכול להפעיל את הקובץ הזה.",
       "too_big_for_memory": "המודל הזה גדול מדי לזיכרון של המחשב הזה.",
       "not_enough_disk": "אין מספיק מקום פנוי בדיסק.",
+      "other_version_added": "גרסה אחרת של הקובץ הזה כבר נוספה. מחקו אותה קודם, ואז הוסיפו את זו.",
       "save_failed": "לא ניתן היה לשמור את המודל. נסו שוב."
     },
     "noScores": "ללא ציון: נוסף דרך קישור"

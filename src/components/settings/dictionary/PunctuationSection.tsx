@@ -19,7 +19,9 @@ import { Input } from "../../ui/Input";
 import { SettingContainer } from "../../ui/SettingContainer";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { Switch } from "../../ui/Switch";
+import { editPlace } from "./editPlace";
 import { noteClass } from "./sectionStyles";
+import { useCloseWhenSaved } from "./useCloseWhenSaved";
 
 // How a spoken mark sits against its neighbours: the translation key for
 // each, in the dialog's order.
@@ -43,16 +45,16 @@ const isLineBreak = (typed: string) => /^\n+$/.test(typed);
 
 const AddMarkDialog: React.FC<{
   open: boolean;
-  mode?: "add" | "edit";
+  title: string;
   initial?: MarkDraft;
   fixedSpacing?: boolean;
   /** Phrases already taken, other than the one being edited. */
   taken: string[];
-  onSave: (mark: MarkDraft) => void;
+  onSave: (mark: MarkDraft) => Promise<boolean>;
   onClose: () => void;
 }> = ({
   open,
-  mode = "add",
+  title,
   initial,
   fixedSpacing = false,
   taken,
@@ -78,7 +80,7 @@ const AddMarkDialog: React.FC<{
 
   const canSave =
     said.trim() !== "" &&
-    typed.trim() !== "" &&
+    (lockedTyped || typed.trim() !== "") &&
     !taken.some((phrase) => markKey(phrase) === markKey(said));
   const spacingOptions: DropdownOption[] = Object.entries(
     MARK_SPACING_KEYS,
@@ -93,14 +95,16 @@ const AddMarkDialog: React.FC<{
     setSpacing("before");
     onClose();
   };
+  const closeWhenSaved = useCloseWhenSaved([said, typed, spacing], close);
   const add = () => {
     if (!canSave) return;
-    onSave({
-      said: said.trim(),
-      typed: lockedTyped ? (initial?.typed ?? typed) : typed.trim(),
-      spacing,
-    });
-    close();
+    void closeWhenSaved(() =>
+      onSave({
+        said: said.trim(),
+        typed: lockedTyped ? (initial?.typed ?? typed) : typed.trim(),
+        spacing,
+      }),
+    );
   };
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== "Enter" || isComposingKeyEvent(e.nativeEvent)) return;
@@ -111,11 +115,7 @@ const AddMarkDialog: React.FC<{
   return (
     <Dialog
       open={open}
-      title={t(
-        mode === "edit"
-          ? "settings.dictionary.marks.editTitle"
-          : "settings.dictionary.marks.dialogTitle",
-      )}
+      title={title}
       closeLabel={t("common.close")}
       onOpenChange={(next) => !next && close()}
       footer={
@@ -125,7 +125,7 @@ const AddMarkDialog: React.FC<{
           </Button>
           <Button variant="primary" disabled={!canSave} onClick={add}>
             {t(
-              mode === "edit"
+              initial
                 ? "settings.dictionary.marks.save"
                 : "settings.dictionary.add",
             )}
@@ -184,7 +184,7 @@ const AddMarkDialog: React.FC<{
 /** What the dialog is open for. */
 type Target =
   | { kind: "add" }
-  | { kind: "custom"; index: number }
+  | { kind: "custom"; index: number; key: string }
   | { kind: "builtin"; id: string };
 
 const isDefaultEdit = (edit: BuiltinMarkEdit, mark: BuiltinMark) =>
@@ -192,13 +192,14 @@ const isDefaultEdit = (edit: BuiltinMarkEdit, mark: BuiltinMark) =>
   edit.said.trim().toLowerCase() === mark.id &&
   edit.typed === mark.typed;
 
-/** Spoken marks: the built-in ones, quoting, and the user's own. */
+/** Spoken marks: the built-in ones, quoting, the user's own, and symbols. */
 export const PunctuationSection: React.FC = () => {
   const { t } = useTranslation();
   const { getSetting, updateSetting } = useSettings();
   const [target, setTarget] = useState<Target | null>(null);
   const [builtins, setBuiltins] = useState<BuiltinMark[]>([]);
   const spokenPunctuation = getSetting("spoken_punctuation") ?? true;
+  const spokenSymbols = getSetting("spoken_symbols") ?? true;
   const quoteDirectSpeech = getSetting("quote_direct_speech") ?? true;
   const customMarks = getSetting("custom_marks") ?? [];
   const edits = getSetting("builtin_mark_edits") ?? [];
@@ -217,15 +218,16 @@ export const PunctuationSection: React.FC = () => {
 
   const editOf = (mark: BuiltinMark): BuiltinMarkEdit => ({
     enabled: true,
-    ...mark,
+    id: mark.id,
     said: mark.id,
+    typed: mark.typed,
     ...edits.find((edit) => edit.id === mark.id),
   });
   const isEdited = (mark: BuiltinMark) =>
     edits.some((edit) => edit.id === mark.id && !isDefaultEdit(edit, mark));
   const writeEdit = (mark: BuiltinMark, next: BuiltinMarkEdit | null) => {
     const rest = edits.filter((edit) => edit.id !== mark.id);
-    void updateSetting(
+    return updateSetting(
       "builtin_mark_edits",
       next && !isDefaultEdit(next, mark) ? [...rest, next] : rest,
     );
@@ -237,7 +239,13 @@ export const PunctuationSection: React.FC = () => {
       ? builtins.find((mark) => mark.id === target.id)
       : undefined;
   const editedCustom =
-    target?.kind === "custom" ? customMarks[target.index] : undefined;
+    target?.kind === "custom"
+      ? customMarks[
+          editPlace(customMarks, target.index, target.key, (mark) =>
+            markKey(mark.said),
+          )
+        ]
+      : undefined;
   const initial: MarkDraft | undefined = editedBuiltin
     ? {
         said: editOf(editedBuiltin).said,
@@ -251,7 +259,8 @@ export const PunctuationSection: React.FC = () => {
           spacing: editedCustom.spacing ?? "before",
         }
       : undefined;
-  // Phrases in use, other than the mark being edited.
+  // Phrases in use, other than the mark being edited. An added mark keeps its
+  // own phrase even where a built-in one has it too.
   const taken = [
     ...customMarks
       .filter((mark) => mark !== editedCustom)
@@ -259,32 +268,111 @@ export const PunctuationSection: React.FC = () => {
     ...builtins
       .filter((mark) => mark !== editedBuiltin && editOf(mark).enabled)
       .map((mark) => editOf(mark).said),
-  ];
+  ].filter(
+    (phrase) => !editedCustom || markKey(phrase) !== markKey(editedCustom.said),
+  );
   const save = (draft: MarkDraft) => {
     if (editedBuiltin) {
-      writeEdit(editedBuiltin, {
+      return writeEdit(editedBuiltin, {
         ...editOf(editedBuiltin),
         said: draft.said,
         typed: draft.typed,
       });
-    } else if (target?.kind === "custom") {
-      void updateSetting(
+    } else if (target?.kind === "custom" && editedCustom) {
+      const editing = target;
+      return updateSetting(
         "custom_marks",
         customMarks.map((mark) =>
           mark === editedCustom
             ? { said: draft.said, typed: draft.typed, spacing: draft.spacing }
             : mark,
         ),
-      );
+      ).then((saved) => {
+        if (saved)
+          setTarget((now) =>
+            now === editing ? { ...editing, key: markKey(draft.said) } : now,
+          );
+        return saved;
+      });
     } else {
-      void updateSetting("custom_marks", [
+      // A new mark, or one just added that is gone again: its write failed.
+      const adding = target;
+      const index = customMarks.length;
+      return updateSetting("custom_marks", [
         ...customMarks,
         { said: draft.said, typed: draft.typed, spacing: draft.spacing },
-      ]);
+      ]).then((saved) => {
+        // Typed on while it saved: the next Save updates this mark.
+        if (saved)
+          setTarget((now) =>
+            now === adding
+              ? { kind: "custom", index, key: markKey(draft.said) }
+              : now,
+          );
+        return saved;
+      });
     }
   };
   const typedText = (typed: string) =>
     isLineBreak(typed) ? t("settings.dictionary.marks.lineBreak") : typed;
+
+  const builtinRow = (mark: BuiltinMark) => {
+    const edit = editOf(mark);
+    const on = mark.symbol ? spokenSymbols : spokenPunctuation;
+    return (
+      <div
+        key={mark.id}
+        data-testid="builtin-mark"
+        data-row-size="1"
+        className="row-1 flex items-center gap-2 px-4"
+      >
+        <div
+          className={`flex min-w-0 flex-1 items-center gap-1.5${on ? "" : " opacity-50"}`}
+        >
+          <span dir="auto" className="w-36 shrink-0 truncate text-text2">
+            {edit.said}
+          </span>
+          <ArrowRight
+            className="size-4 shrink-0 text-muted rtl:rotate-180"
+            aria-hidden="true"
+          />
+          <span dir="auto" className="truncate">
+            {typedText(edit.typed)}
+          </span>
+        </div>
+        <Button
+          variant="secondary"
+          className="min-w-16"
+          disabled={!on}
+          onClick={() => setTarget({ kind: "builtin", id: mark.id })}
+        >
+          {t("settings.dictionary.marks.edit")}
+        </Button>
+        {isEdited(mark) ? (
+          <ResetButton
+            className="shrink-0"
+            onClick={() => writeEdit(mark, null)}
+            disabled={!on}
+            ariaLabel={t("settings.dictionary.marks.restore", {
+              said: mark.id,
+            })}
+            title={t("settings.dictionary.marks.restore", {
+              said: mark.id,
+            })}
+          />
+        ) : (
+          // Its place is kept, so the buttons line up from row to row.
+          <span className="size-6 shrink-0" aria-hidden="true" />
+        )}
+        <Switch
+          checked={edit.enabled}
+          disabled={!on}
+          ariaLabel={edit.said}
+          onChange={(checked) => writeEdit(mark, { ...edit, enabled: checked })}
+        />
+      </div>
+    );
+  };
 
   return (
     <>
@@ -304,58 +392,7 @@ export const PunctuationSection: React.FC = () => {
             }
           />
         </SettingContainer>
-        {builtins.map((mark) => {
-          const edit = editOf(mark);
-          return (
-            <div
-              key={mark.id}
-              data-testid="builtin-mark"
-              data-row-size="1"
-              className="row-1 flex items-center gap-2 px-4"
-            >
-              <div
-                className={`flex min-w-0 flex-1 items-center gap-1.5${spokenPunctuation ? "" : " opacity-50"}`}
-              >
-                <span className="w-36 shrink-0 truncate text-text2">
-                  {edit.said}
-                </span>
-                <ArrowRight
-                  className="size-4 shrink-0 text-muted"
-                  aria-hidden="true"
-                />
-                <span className="truncate">{typedText(edit.typed)}</span>
-              </div>
-              <Button
-                variant="secondary"
-                className="min-w-16"
-                disabled={!spokenPunctuation}
-                onClick={() => setTarget({ kind: "builtin", id: mark.id })}
-              >
-                {t("settings.dictionary.marks.edit")}
-              </Button>
-              {isEdited(mark) && (
-                <ResetButton
-                  onClick={() => writeEdit(mark, null)}
-                  disabled={!spokenPunctuation}
-                  ariaLabel={t("settings.dictionary.marks.restore", {
-                    said: mark.id,
-                  })}
-                  title={t("settings.dictionary.marks.restore", {
-                    said: mark.id,
-                  })}
-                />
-              )}
-              <Switch
-                checked={edit.enabled}
-                disabled={!spokenPunctuation}
-                ariaLabel={edit.said}
-                onChange={(checked) =>
-                  writeEdit(mark, { ...edit, enabled: checked })
-                }
-              />
-            </div>
-          );
-        })}
+        {builtins.filter((mark) => !mark.symbol).map(builtinRow)}
         <SettingContainer
           title={t("settings.dictionary.marks.quote")}
           description={t("settings.dictionary.marks.quoteHint")}
@@ -379,12 +416,16 @@ export const PunctuationSection: React.FC = () => {
           >
             <div className="min-w-0 flex-1">
               <div className="flex min-w-0 items-center gap-1.5">
-                <span className="truncate text-text2">{mark.said}</span>
+                <span dir="auto" className="truncate text-text2">
+                  {mark.said}
+                </span>
                 <ArrowRight
-                  className="size-4 shrink-0 text-muted"
+                  className="size-4 shrink-0 text-muted rtl:rotate-180"
                   aria-hidden="true"
                 />
-                <span className="truncate">{typedText(mark.typed)}</span>
+                <span dir="auto" className="truncate">
+                  {typedText(mark.typed)}
+                </span>
               </div>
               <div className="mt-0.5 truncate text-xs text-text2">
                 {t(
@@ -395,7 +436,9 @@ export const PunctuationSection: React.FC = () => {
             <Button
               variant="secondary"
               className="min-w-16"
-              onClick={() => setTarget({ kind: "custom", index })}
+              onClick={() =>
+                setTarget({ kind: "custom", index, key: markKey(mark.said) })
+              }
             >
               {t("settings.dictionary.marks.edit")}
             </Button>
@@ -422,10 +465,34 @@ export const PunctuationSection: React.FC = () => {
           </Button>
         </div>
       </SettingsGroup>
+      <SettingsGroup title={t("settings.dictionary.patterns.spokenSymbols")}>
+        <SettingContainer
+          title={t("settings.dictionary.marks.saySymbols")}
+          description={t("settings.dictionary.marks.saySymbolsHint")}
+          grouped
+          settingKeys={["spoken_symbols"]}
+          control="free"
+        >
+          <Switch
+            checked={spokenSymbols}
+            ariaLabel={t("settings.dictionary.marks.saySymbols")}
+            onChange={(checked) =>
+              void updateSetting("spoken_symbols", checked)
+            }
+          />
+        </SettingContainer>
+        {builtins.filter((mark) => mark.symbol).map(builtinRow)}
+      </SettingsGroup>
       <p className={noteClass}>{t("settings.dictionary.marks.note")}</p>
       <AddMarkDialog
         open={target !== null}
-        mode={target === null || target.kind === "add" ? "add" : "edit"}
+        title={t(
+          editedBuiltin?.symbol
+            ? "settings.dictionary.marks.editSymbolTitle"
+            : editedBuiltin || editedCustom
+              ? "settings.dictionary.marks.editTitle"
+              : "settings.dictionary.marks.dialogTitle",
+        )}
         initial={initial}
         fixedSpacing={building}
         taken={taken}

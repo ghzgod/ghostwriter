@@ -20,7 +20,7 @@
 
 use serde::Serialize;
 use specta::Type;
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Manager};
 
 #[derive(Debug, Clone, Serialize, Type)]
 pub struct SecureInputStatus {
@@ -97,7 +97,13 @@ pub fn unregister_cancel_fallback(app: &AppHandle) {
 /// Synchronize Carbon fallback registrations with current settings and
 /// lifecycle state while preserving unchanged registrations.
 pub fn reconcile_fallback(app: &AppHandle) {
-    imp::reconcile_fallback(app)
+    // Always on the main thread, at once when already there. The shortcut
+    // plugin waits for that thread, so a pass running elsewhere could end up
+    // waiting for a main thread that waits for the pass.
+    let handle = app.clone();
+    if let Err(e) = app.run_on_main_thread(move || imp::reconcile_fallback(&handle)) {
+        log::warn!("Could not update the Secure Input fallback: {e}");
+    }
 }
 
 /// Managed state + monitor startup. On non-macOS platforms the state exists
@@ -127,6 +133,7 @@ mod imp {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::Mutex;
     use std::time::{Duration, Instant};
+    use tauri::Emitter;
 
     /// How often the monitor thread polls.
     const POLL_INTERVAL: Duration = Duration::from_secs(1);
@@ -330,7 +337,7 @@ mod imp {
                     }
 
                     if state.sustained.swap(false, Ordering::SeqCst) {
-                        reconcile_fallback(&app);
+                        super::reconcile_fallback(&app);
                     } else if was_enabled || was_blocked {
                         refresh_tray(&app);
                         emit_status(&app);
@@ -352,7 +359,7 @@ mod imp {
                             SUSTAIN_THRESHOLD.as_secs()
                         );
                         state.sustained.store(true, Ordering::SeqCst);
-                        reconcile_fallback(&app);
+                        super::reconcile_fallback(&app);
                     }
                 }
             }
@@ -587,8 +594,9 @@ mod imp {
 
     fn schedule_reconcile(app: &AppHandle) {
         let app = app.clone();
+        // Not at once: the caller may hold a lock the pass needs.
         tauri::async_runtime::spawn(async move {
-            reconcile_fallback(&app);
+            super::reconcile_fallback(&app);
         });
     }
 

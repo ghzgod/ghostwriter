@@ -462,12 +462,11 @@ async fn chat_request(
         && matches!(status.as_u16(), 400 | 422)
         && !request_body.reasoning.is_empty()
     {
-        let error_text = response.text().await.unwrap_or_else(|e| {
-            report_reqwest_error("Failed to read reasoning rejection response", &e)
-        });
+        // The reply is not logged: it can quote the request, which holds the
+        // dictation.
         info!(
-            "Endpoint rejected request with reasoning disabled (status {}): {}. Retrying without the reasoning field",
-            status, error_text
+            "Endpoint rejected request with reasoning disabled (status {}). Retrying without the reasoning field",
+            status
         );
 
         request_body.reasoning = ReasoningParams::default();
@@ -522,6 +521,19 @@ async fn chat_request(
     }
 
     Ok(choice.message.content)
+}
+
+/// `error` as it may be logged: without the server's reply to a failed
+/// request, which can quote the dictation that was sent.
+pub(crate) fn without_server_reply(error: &str) -> &str {
+    const FAILED: &str = "API request failed with status ";
+    error
+        .find(FAILED)
+        .and_then(|at| {
+            let status = at + FAILED.len();
+            error[status..].find(": ").map(|end| &error[..status + end])
+        })
+        .unwrap_or(error)
 }
 
 /// POST a JSON body to `{base_url}{path}` and return the JSON reply. Used for
@@ -786,13 +798,45 @@ pub async fn fetch_provider_models(
     .await
 }
 
+/// Whether changing a server's address from `old` to `new` leaves the server a
+/// saved key was entered for (its scheme, host and port). A key typed before
+/// there was any address belongs to the first one.
+pub fn is_another_server(old: &str, new: &str) -> bool {
+    let (old, new) = (old.trim(), new.trim());
+    if old.is_empty() || old == new {
+        return false;
+    }
+    match (reqwest::Url::parse(old), reqwest::Url::parse(new)) {
+        (Ok(old), Ok(new)) => old.origin() != new.origin(),
+        _ => true,
+    }
+}
+
 /// Fetch available models from an OpenAI-compatible API
 /// Returns a list of model IDs
 pub async fn fetch_models(base_url: &str, api_key: &str) -> Result<Vec<String>, String> {
     fetch_models_with(create_client(base_url, api_key)?, base_url).await
 }
 
+/// Whether the server at `base_url` gives a list of its models: `false` for one
+/// that answers without having one.
+pub async fn lists_models(base_url: &str, api_key: &str) -> Result<bool, String> {
+    let client = create_client(base_url, api_key)?;
+    let response = request_models(&client, base_url).await?;
+    if matches!(response.status().as_u16(), 404 | 405 | 501) {
+        return Ok(false);
+    }
+    read_models(response).await.map(|_| true)
+}
+
 async fn fetch_models_with(client: ServerClient, base_url: &str) -> Result<Vec<String>, String> {
+    read_models(request_models(&client, base_url).await?).await
+}
+
+async fn request_models(
+    client: &ServerClient,
+    base_url: &str,
+) -> Result<reqwest::Response, String> {
     let base_url = base_url.trim_end_matches('/');
     let url = format!("{}/models", base_url);
 
@@ -804,14 +848,17 @@ async fn fetch_models_with(client: ServerClient, base_url: &str) -> Result<Vec<S
         .send()
         .await
         .map_err(|e| report_reqwest_error("Failed to fetch models", &e))?;
-
-    let status = response.status();
     debug!(
         "Model list response received with status {} over {:?} from {}",
-        status,
+        response.status(),
         response.version(),
         sanitized_url(response.url())
     );
+    Ok(response)
+}
+
+async fn read_models(response: reqwest::Response) -> Result<Vec<String>, String> {
+    let status = response.status();
     if !status.is_success() {
         let error_text = response
             .text()
@@ -910,6 +957,27 @@ mod tests {
         });
 
         format!("http://{address}")
+    }
+
+    #[test]
+    fn a_key_stays_only_with_the_server_it_was_entered_for() {
+        let moved = is_another_server;
+        assert!(!moved("", "http://localhost:8080/v1"));
+        assert!(!moved(
+            "http://localhost:8080/v1",
+            "http://localhost:8080/api/v1/"
+        ));
+        assert!(moved(
+            "http://localhost:8080/v1",
+            "http://localhost:9090/v1"
+        ));
+        assert!(moved("http://api.example.com", "https://api.example.com"));
+        assert!(moved(
+            "https://api.example.com",
+            "https://other.example.com"
+        ));
+        // Emptied first, then filled in: the key is gone at the first step.
+        assert!(moved("https://api.example.com", ""));
     }
 
     #[test]
@@ -1278,5 +1346,15 @@ mod tests {
         )
         .await;
         assert_eq!(result, Ok(Some("{\"transcription\":\"Hi\"}".to_string())));
+    }
+
+    #[test]
+    fn a_logged_error_drops_the_server_reply() {
+        let error = "API request failed with status 400 Bad Request: invented echoed words";
+        assert_eq!(
+            without_server_reply(error),
+            "API request failed with status 400 Bad Request"
+        );
+        assert_eq!(without_server_reply("timed out"), "timed out");
     }
 }

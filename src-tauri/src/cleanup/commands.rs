@@ -2,7 +2,7 @@
 
 use super::{run_cleanup, CleanupManager, CleanupModelInfo};
 use crate::settings::{
-    clamp_cleanup_time_limit, get_settings, write_settings, CleanupFallback, CleanupPower,
+    clamp_cleanup_time_limit, get_settings, update_settings, CleanupFallback, CleanupPower,
     CleanupRunsOn, ServerApiKey,
 };
 use serde::{Deserialize, Serialize};
@@ -181,6 +181,9 @@ pub async fn test_cleanup(
     )
     .await
     .ok();
+    if run.is_none() {
+        super::ran_out_of_time(&settings, Some(manager.inner()));
+    }
     Ok(test_outcome(
         settings.cleanup_runs_on,
         run,
@@ -212,9 +215,7 @@ pub fn change_cleanup_runs_on_setting(
     app: AppHandle,
     runs_on: CleanupRunsOn,
 ) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_runs_on = runs_on;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.cleanup_runs_on = runs_on);
     reconcile(&app);
     Ok(())
 }
@@ -222,9 +223,14 @@ pub fn change_cleanup_runs_on_setting(
 #[tauri::command]
 #[specta::specta]
 pub fn change_cleanup_server_url_setting(app: AppHandle, url: String) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_server_url = url.trim().to_string();
-    write_settings(&app, settings);
+    let url = url.trim().to_string();
+    update_settings(&app, |settings| {
+        // The key belongs to the server it was entered for; a new one never sees it.
+        if crate::llm_client::is_another_server(&settings.cleanup_server_url, &url) {
+            settings.cleanup_server_api_key = ServerApiKey::default();
+        }
+        settings.cleanup_server_url = url;
+    });
     Ok(())
 }
 
@@ -234,18 +240,18 @@ pub fn change_cleanup_server_api_key_setting(
     app: AppHandle,
     api_key: String,
 ) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_server_api_key = ServerApiKey::new(api_key.trim().to_string());
-    write_settings(&app, settings);
+    update_settings(&app, |settings| {
+        settings.cleanup_server_api_key = ServerApiKey::new(api_key.trim().to_string())
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_cleanup_server_model_setting(app: AppHandle, model: String) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_server_model = model.trim().to_string();
-    write_settings(&app, settings);
+    update_settings(&app, |settings| {
+        settings.cleanup_server_model = model.trim().to_string()
+    });
     Ok(())
 }
 
@@ -253,27 +259,25 @@ pub fn change_cleanup_server_model_setting(app: AppHandle, model: String) -> Res
 #[tauri::command]
 #[specta::specta]
 pub fn change_cleanup_prompt_setting(app: AppHandle, prompt: Option<String>) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_prompt = prompt.filter(|p| !p.trim().is_empty());
-    write_settings(&app, settings);
+    update_settings(&app, |settings| {
+        settings.cleanup_prompt = prompt.filter(|p| !p.trim().is_empty())
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_cleanup_time_limit_setting(app: AppHandle, seconds: u32) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_time_limit_secs = clamp_cleanup_time_limit(seconds);
-    write_settings(&app, settings);
+    update_settings(&app, |settings| {
+        settings.cleanup_time_limit_secs = clamp_cleanup_time_limit(seconds)
+    });
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_cleanup_dynamic_wait_setting(app: AppHandle, enabled: bool) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_dynamic_wait = enabled;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.cleanup_dynamic_wait = enabled);
     Ok(())
 }
 
@@ -283,18 +287,14 @@ pub fn change_cleanup_fallback_setting(
     app: AppHandle,
     fallback: CleanupFallback,
 ) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_fallback = fallback;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.cleanup_fallback = fallback);
     Ok(())
 }
 
 #[tauri::command]
 #[specta::specta]
 pub fn change_cleanup_power_setting(app: AppHandle, power: CleanupPower) -> Result<(), String> {
-    let mut settings = get_settings(&app);
-    settings.cleanup_power = power;
-    write_settings(&app, settings);
+    update_settings(&app, |settings| settings.cleanup_power = power);
     Ok(())
 }
 

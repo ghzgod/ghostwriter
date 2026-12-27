@@ -11,6 +11,8 @@ import {
   type PacerClock,
   type PacerHost,
   wordsOf,
+  firstWordDue,
+  firstWordWait,
 } from "../overlay/wordPacer";
 
 /** A clock that only moves when told to, with 16 ms frames. */
@@ -55,6 +57,10 @@ class Log implements PacerHost {
   append(word: string) {
     this.words.push(word);
     this.appendedAt.push(this.clock.t);
+  }
+  joined: number | null = null;
+  join(index: number | null) {
+    this.joined = index;
   }
   swap(index: number, word: string) {
     this.words[index] = word;
@@ -385,5 +391,31 @@ describe("WordPacer", () => {
     const fresh = new Log(clock);
     pacer.attach(fresh);
     expect(fresh.words).toEqual(nums(4));
+  });
+});
+
+test("the first word's fade end survives a later word's revision", () => {
+  // The head is at the end of the text, just past the first word.
+  const easing = firstWordWait(["morning", "a"], 9, 9, false);
+  const due = firstWordDue(0, 1000, easing);
+  expect(due).toBe(1000 + easing!);
+  // A longer second word carries the head past the first word at once.
+  const revised = firstWordWait(["morning", "everyone"], 16, 16, false);
+  expect(revised).toBe(0);
+  expect(firstWordDue(due, 1010, revised)).toBe(due);
+  expect(firstWordDue(due, 1010, easing)).toBe(due);
+});
+
+describe("two parts that meet without a space", () => {
+  test("the host hears where, and hears again when it is attached", () => {
+    const { host, pacer, clock } = setup();
+    pacer.update(["今日は", "12"], 1, true);
+    expect(host.joined).toBe(1);
+    pacer.update(["今日は12", "red"], 1);
+    expect(host.joined).toBeNull();
+    pacer.update(["今日は", "12"], 1, true);
+    const next = new Log(clock);
+    pacer.attach(next);
+    expect(next.joined).toBe(1);
   });
 });

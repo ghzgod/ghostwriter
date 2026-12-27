@@ -304,7 +304,8 @@ export const ModelsSettings: React.FC = () => {
               }
               placeholder={t("modelTable.search")}
               aria-label={t("modelTable.search")}
-              className="w-full ps-7"
+              besideIcon
+              className="w-full"
             />
           </div>
           <button

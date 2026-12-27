@@ -55,19 +55,84 @@ const STAGE_RANK: Record<LearnStage, number> = { Ask: 0, Suggest: 1, Auto: 2 };
 
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
-/** Trims, drops characters that break matching, and folds runs of spaces. */
+/** Trims, drops characters that break matching, and folds runs of spaces. An
+ * apostrophe inside a word ("can't") is part of its spelling. */
 export const normalizeWord = (word: string) =>
   word
-    .replace(/[<>"']/g, "")
+    .replace(/[<>"]|(?<![\p{L}\p{N}])'|'(?![\p{L}\p{N}])/gu, "")
     .replace(/\s+/g, " ")
     .trim();
 
-/** "a, b" into ["a", "b"]: trimmed, no blanks, no repeats ignoring case. */
-export const splitHeard = (text: string): string[] => {
+const tidy = (phrase: string) => phrase.replace(/\s+/g, " ").trim();
+
+// The comma of a number ("1,000") parts nothing.
+const COMMA = /(?<!\p{Nd}),|,(?!\p{Nd})/u;
+const atCommas = (text: string) => text.split(COMMA).map(tidy);
+
+/** How many of `pieces` each phrase of `known` still in its place takes up, by
+ * the piece it starts at: "ready, set, ready, set" is "ready", "set" and
+ * "ready, set" when that is what the field was filled with. */
+const stillThere = (pieces: string[], known: string[]): Map<number, number> => {
+  const phrases = known.map(atCommas);
+  const at = (n: number, from: number) =>
+    phrases[n].every((part, i) => same(part, pieces[from + i] ?? ""));
+  // covered[from][n]: the most pieces from there on that the phrases from the
+  // nth on, in their order, take up.
+  const covered = Array.from({ length: pieces.length + 1 }, () =>
+    new Array<number>(known.length + 1).fill(0),
+  );
+  const taken = (from: number, n: number) =>
+    from + phrases[n].length <= pieces.length && at(n, from)
+      ? phrases[n].length + covered[from + phrases[n].length][n + 1]
+      : 0;
+  for (let from = pieces.length - 1; from >= 0; from--)
+    for (let n = known.length - 1; n >= 0; n--)
+      covered[from][n] = Math.max(
+        covered[from][n + 1],
+        covered[from + 1][n],
+        taken(from, n),
+      );
+  const out = new Map<number, number>();
+  for (let from = 0, n = 0; from < pieces.length && n < known.length; ) {
+    if (taken(from, n) > 0 && taken(from, n) === covered[from][n]) {
+      out.set(from, phrases[n].length);
+      from += phrases[n].length;
+      n += 1;
+    } else if (covered[from][n + 1] === covered[from][n]) {
+      n += 1;
+    } else {
+      from += 1;
+    }
+  }
+  return out;
+};
+
+/** "a, b" into ["a", "b"]: trimmed, no blanks, no repeats ignoring case. The
+ * comma of a number parts nothing, nor does one inside a phrase of `known`, the
+ * ones the field was filled with. */
+export const splitHeard = (text: string, known: string[] = []): string[] => {
+  if (known.length > 0 && text === known.join(", ")) return [...known];
+  const written = text.split(COMMA);
+  const pieces = written.map(tidy);
+  const kept = stillThere(pieces, known);
+  const whole = known.map(atCommas).filter((parts) => parts.length > 1);
+  const starts = (parts: string[], from: number, end: number) =>
+    from + parts.length <= end &&
+    parts.every((part, i) => same(part, pieces[from + i]));
   const out: string[] = [];
-  for (const piece of text.split(",")) {
-    const heard = piece.replace(/\s+/g, " ").trim();
+  for (let from = 0; from < pieces.length; ) {
+    let length = kept.get(from);
+    if (length === undefined) {
+      let end = from + 1;
+      while (end < pieces.length && !kept.has(end)) end++;
+      // Moved or typed again: the longest phrase that is here.
+      length = whole
+        .filter((parts) => starts(parts, from, end))
+        .reduce((most, parts) => Math.max(most, parts.length), 1);
+    }
+    const heard = tidy(written.slice(from, from + length).join(","));
     if (heard && !out.some((h) => same(h, heard))) out.push(heard);
+    from += length;
   }
   return out;
 };
@@ -107,7 +172,7 @@ export const buildEntries = (
     // A pair for its own word, or for a phrase another entry catches, is
     // not a row: the second is asked about instead (learnedClashes).
     if (same(item.heard, item.meant)) continue;
-    if (catcherOf(lists, item.heard, item.meant) !== null) continue;
+    if (catchersOf(lists, item.heard, item.meant).length > 0) continue;
     let entry = find(item.meant);
     if (!entry) {
       entry = blankEntry(item.meant, [], null);
@@ -152,26 +217,110 @@ export const buildEntries = (
   );
 };
 
+const isDigit = (c: string | undefined) => c !== undefined && /\p{N}/u.test(c);
+
+const heardKey = (heard: string) =>
+  heard
+    .split(/[\s-]+/)
+    .map((w) =>
+      // Letter by letter, as the backend does: a whole word would lowercase a
+      // final Greek sigma differently. A mark inside a number counts: "1,5" is
+      // not "15", and "24/7" is not "247".
+      [...w]
+        .filter(
+          (c, i, all) =>
+            /[\p{Alphabetic}\p{N}]/u.test(c) ||
+            (/[.,:/]/.test(c) && isDigit(all[i - 1]) && isDigit(all[i + 1])),
+        )
+        .map((c) => c.toLowerCase())
+        .join(""),
+    )
+    .filter(Boolean)
+    .join(" ");
+
+/** The marks a "heard as" phrase needs after it to match: "++" for "C++". */
+const heardMarks = (heard: string) =>
+  /[\p{L}\p{N}]([+#]+)[^\p{L}\p{N}]*$/u.exec(heard)?.[1] ?? "";
+
+/** Whether two "heard as" phrases catch the same words: a hyphen counts as a
+ * space, and case and marks other than those of "C++" and "C#" don't count
+ * (mirrors `same_heard` in src-tauri/src/audio_toolkit/text.rs). */
+export const sameHeard = (a: string, b: string) => {
+  const [left, right] = [heardKey(a), heardKey(b)];
+  return left && right
+    ? left === right && heardMarks(a) === heardMarks(b)
+    : same(a.trim(), b.trim());
+};
+
+/** The learned pairs of the entries that lose `heard` to `word`: left in place,
+ * each would ask the same question again. A third word learned for the phrase
+ * was not asked about, so it stays. */
+export const outvoted = (
+  lists: DictionaryLists,
+  learned: LearnedEntry[],
+  heard: string,
+  word: string,
+): LearnedPair[] => {
+  const losing = lists.word_aliases.filter((a) => catches(a, heard, word));
+  return learned
+    .filter(
+      (l) =>
+        sameHeard(l.heard, heard) && losing.some((a) => same(a.word, l.meant)),
+    )
+    .map(({ heard, meant }) => ({ heard, meant }));
+};
+
+/** Whether an entry other than `word` rewrites `heard`. */
+const catches = (
+  alias: DictionaryLists["word_aliases"][number],
+  heard: string,
+  word: string,
+) =>
+  !same(alias.word, word) &&
+  (alias.heard ?? []).some((h) => sameHeard(h, heard));
+
 /**
- * The entry other than `word` that already rewrites `heard`, or null. A
- * learned or suggested word for that phrase would fight it, so the person
- * is asked which to keep.
+ * The entries other than `word` that already rewrite `heard`. A learned or
+ * suggested word for that phrase would fight them, so the person is asked
+ * which to keep.
  */
-export const catcherOf = (
+export const catchersOf = (
   lists: DictionaryLists,
   heard: string,
   word: string,
-): string | null =>
-  lists.word_aliases.find(
-    (a) => !same(a.word, word) && (a.heard ?? []).some((h) => same(h, heard)),
-  )?.word ?? null;
+): string[] =>
+  lists.word_aliases
+    .filter((a) => catches(a, heard, word))
+    .map((a) => a.word)
+    .filter((w, i, all) => all.findIndex((x) => same(x, w)) === i);
+
+/** The learned pairs of the entry `from` that are still a question once
+ * `next` is saved, as questions for `word`, which takes its place. */
+export const questionsFor = (
+  next: DictionaryLists,
+  learned: LearnedEntry[],
+  from: string,
+  word: string,
+): { heard: string; word: string }[] =>
+  learned
+    .filter(
+      (item) =>
+        same(item.meant, from) &&
+        catchersOf(next, item.heard, word).length > 0 &&
+        !next.word_aliases.some(
+          (a) =>
+            same(a.word, word) &&
+            (a.heard ?? []).some((h) => sameHeard(h, item.heard)),
+        ),
+    )
+    .map(({ heard }) => ({ heard, word }));
 
 /** A learned word for a phrase another entry already rewrites. */
 export interface SwapClash {
   heard: string;
   word: string;
-  /** The entry that rewrites the phrase now. */
-  current: string;
+  /** The entries that rewrite the phrase now. */
+  current: string[];
 }
 
 /** The learned pairs whose phrase another entry already rewrites. */
@@ -181,11 +330,46 @@ export const learnedClashes = (
 ): SwapClash[] =>
   learned.flatMap((item) => {
     if (same(item.heard, item.meant)) return [];
-    const current = catcherOf(lists, item.heard, item.meant);
-    return current === null
+    const current = catchersOf(lists, item.heard, item.meant);
+    return current.length === 0
       ? []
       : [{ heard: item.heard, word: item.meant, current }];
   });
+
+/** One row of what was learned, written as it is stored. */
+type LearnedPair = { heard: string; meant: string };
+
+/** A phrase that is asked about, and where the other word came from: the pairs
+ * it was learned as, and whether it waits as a suggestion. */
+export type OpenClash = SwapClash & {
+  learned: LearnedPair[];
+  suggested: boolean;
+};
+
+/** Every question to ask, once each: the same swap can be both learned and
+ * waiting as a suggestion. */
+export const openClashes = (
+  lists: DictionaryLists,
+  suggestions: { heard: string; word: string }[],
+  learned: LearnedEntry[],
+): OpenClash[] => {
+  const suggested = suggestions.flatMap(({ heard, word }) => {
+    const current = catchersOf(lists, heard, word);
+    return current.length === 0
+      ? []
+      : [{ heard, word, current, learned: [], suggested: true }];
+  });
+  const all: OpenClash[] = [...suggested];
+  for (const clash of learnedClashes(lists, learned)) {
+    const twin = all.find(
+      (c) => sameHeard(c.heard, clash.heard) && samePhrase(c.word, clash.word),
+    );
+    const pair = { heard: clash.heard, meant: clash.word };
+    if (twin) twin.learned.push(pair);
+    else all.push({ ...clash, learned: [pair], suggested: false });
+  }
+  return all;
+};
 
 const blankEntry = (
   word: string,
@@ -351,20 +535,34 @@ export const editWord = (
 
 /**
  * Sets the replace mode on the alias of every named word that has heard
- * phrases. Words without phrases (and unknown words) are left as they are.
+ * phrases. The learned phrases in `shown` join the alias first, so the mode
+ * goes for every phrase the row shows. Words without phrases (and unknown
+ * words) are left as they are.
  */
 export const setReplaceFor = (
   lists: DictionaryLists,
   words: string[],
   replace: AliasReplace,
-): DictionaryLists => ({
-  custom_words: lists.custom_words,
-  word_aliases: lists.word_aliases.map((a) =>
-    words.some((w) => same(w, a.word)) && (a.heard ?? []).length > 0
-      ? { ...a, replace }
-      : a,
-  ),
-});
+  shown: DictionaryEntry[] = [],
+): DictionaryLists => {
+  const named = (word: string) => words.some((w) => same(w, word));
+  const next = shown
+    .filter((e) => named(e.word) && e.heard.length > 0)
+    .reduce((all, e) => {
+      // A phrase another word already takes stays a question for the page to
+      // ask: two saved rules for it would leave one of them dead.
+      const free = e.heard.filter(
+        (h) => catchersOf(all, h, e.word).length === 0,
+      );
+      return free.length > 0 ? addWord(all, e.word, free) : all;
+    }, lists);
+  return {
+    custom_words: next.custom_words,
+    word_aliases: next.word_aliases.map((a) =>
+      named(a.word) && (a.heard ?? []).length > 0 ? { ...a, replace } : a,
+    ),
+  };
+};
 
 /** Removes every named word from both lists. */
 export const removeWords = (
@@ -660,8 +858,9 @@ export const conflictsOf = (conflicts: Conflict[], word: string) =>
 export interface ProposedConflict {
   /** `replaced`: the other entry already hears this word as something else's
    * phrase. `isWord`: one of this entry's phrases is the other's word.
-   * `same`: the words differ only in case, spaces or hyphens. */
-  kind: "replaced" | "isWord" | "same";
+   * `same`: the words differ only in case, spaces or hyphens.
+   * `exists`: an entry was renamed to a word that has its own entry. */
+  kind: "replaced" | "isWord" | "same" | "exists";
   /** The existing entry it clashes with. */
   other: string;
 }
@@ -695,26 +894,33 @@ export const proposedConflict = (
   return null;
 };
 
+/** The phrases of an entry that are replaced only when the speech model doubted
+ * them, because nobody chose a rule: the everyday ones, unless the entry is
+ * High. Mirrors the backend's `effective_dictionary` and `replace_for`. */
+export const unsurePhrases = (
+  entry: Pick<DictionaryEntry, "replace" | "priority" | "heard">,
+  everyday: Set<string>,
+): string[] =>
+  entry.replace === null && entry.priority !== "high"
+    ? entry.heard.filter((h) => everyday.has(h.toLowerCase()))
+    : [];
+
 /**
- * Folds an entry into `target`: the words and phrases it carried become
- * phrases of `target`, except any that is itself an entry's word.
- */
-/**
- * The rule in force for an entry: the one it chose, else Always for a High
- * entry (its own priority or its folder's), else When Unsure when every phrase
- * is an everyday phrase. Mirrors the backend's `effective_dictionary`.
+ * The rule in force for an entry: the one it chose, else When Unsure when that
+ * goes for every phrase (see `unsurePhrases`), else Always.
  */
 export const replaceMode = (
   entry: Pick<DictionaryEntry, "replace" | "priority" | "heard">,
   everyday: Set<string>,
 ): AliasReplace =>
   entry.replace ??
-  (entry.priority !== "high" &&
-  entry.heard.length > 0 &&
-  entry.heard.every((h) => everyday.has(h.toLowerCase()))
+  (entry.heard.length > 0 &&
+  unsurePhrases(entry, everyday).length === entry.heard.length
     ? "when_unsure"
     : "always");
 
+/** The words and phrases an entry carries into `target`: they become phrases of
+ * it, except any that is itself an entry's word. */
 const carriedPhrases = (
   lists: DictionaryLists,
   target: string,
@@ -727,11 +933,114 @@ const carriedPhrases = (
   return [word, ...heard].filter(
     (h, i, all) =>
       h.trim() !== "" &&
+      !samePhrase(h, target) &&
       !words.some((w) => samePhrase(w, h)) &&
       !already.some((a) => samePhrase(a, h)) &&
       all.findIndex((x) => samePhrase(x, h)) === i,
   );
 };
+
+/** The first clash an edit of `from` into `word` would make. A new word that is
+ * already there just gains the phrases, but a rename to it would lose one of
+ * the two entries, so it clashes. Listed words that are only learned count. */
+export const editConflict = (
+  lists: DictionaryLists,
+  from: string,
+  word: string,
+  heard: string[],
+  learned: LearnedEntry[] = [],
+): ProposedConflict | null => {
+  const others = removeWord(lists, from);
+  const twin =
+    buildEntries(others).find((e) => samePhrase(e.word, word)) ??
+    buildEntries(lists, learned).find(
+      (e) => !same(e.word, from) && samePhrase(e.word, word),
+    );
+  return twin
+    ? { kind: "exists", other: twin.word }
+    : proposedConflict(others, word, heard);
+};
+
+/** The fields of the entry editor. */
+export interface EntryFields {
+  word: string;
+  heard: string[];
+  replace: AliasReplace;
+  onlyWith: string[];
+}
+
+/** What to save for an editor opened on `opened` and now holding `typed`: only
+ * what the user changed, applied to the entry as it is `now`. The mode is the
+ * one shown, which follows the entry until it is chosen. */
+export const rebaseEdit = (
+  opened: EntryFields,
+  now: EntryFields,
+  typed: EntryFields,
+): EntryFields => {
+  const list = (from: string[], current: string[], to: string[]) => {
+    const has = (all: string[], word: string) => all.some((x) => same(x, word));
+    return [
+      ...to.filter((w) => !has(from, w) || has(current, w)),
+      ...current.filter((w) => !has(from, w) && !has(to, w)),
+    ];
+  };
+  return {
+    word: typed.word === opened.word ? now.word : typed.word,
+    heard: list(opened.heard, now.heard, typed.heard),
+    replace: typed.replace,
+    onlyWith: list(opened.onlyWith, now.onlyWith, typed.onlyWith),
+  };
+};
+
+/** The mode to save with `next`: none for an `entry` that has none, whose
+ * context words and shown mode (`shown`) are the same as before, with no mode
+ * `picked` in the menu. Other phrases don't choose one: each has its own rule. */
+export const modeToSave = (
+  entry: Pick<DictionaryEntry, "replace" | "onlyWith"> | undefined,
+  shown: AliasReplace | undefined,
+  next: EntryFields,
+  picked: boolean,
+): AliasReplace | null => {
+  const equal = (a: string[], b: string[]) =>
+    a.length === b.length && a.every((w) => b.some((x) => same(x, w)));
+  const untouched =
+    !picked &&
+    entry?.replace === null &&
+    next.replace === shown &&
+    equal(next.onlyWith, entry.onlyWith ?? []);
+  return untouched ? null : next.replace;
+};
+
+/** The phrases learned for `entry` since its row was drawn: a rename or a merge
+ * takes them along. */
+export const learnedSince = (
+  lists: DictionaryLists,
+  entry: DictionaryEntry | undefined,
+  learned: LearnedEntry[],
+): string[] =>
+  entry
+    ? (buildEntries(lists, learned)
+        .find((e) => same(e.word, entry.word))
+        ?.heard.filter((h) => !entry.heard.some((x) => same(x, h))) ?? [])
+    : [];
+
+/** The learned pairs that would bring back what an edit of `entry` took away:
+ * all of them after a rename, else those whose phrase was removed. */
+export const staleLearnedPairs = (
+  entry: DictionaryEntry,
+  learned: LearnedEntry[],
+  word: string,
+  heard: string[],
+): { heard: string; meant: string }[] =>
+  learned
+    .filter(
+      (item) =>
+        same(item.meant, entry.word) &&
+        (!same(entry.word, word) ||
+          (entry.heard.some((h) => same(h, item.heard)) &&
+            !heard.some((h) => same(h, item.heard)))),
+    )
+    .map(({ heard, meant }) => ({ heard, meant }));
 
 /** Whether merging would add anything to the target's heard list. */
 export const mergeAdds = (
@@ -753,17 +1062,20 @@ export const mergeInto = (
 
 /**
  * Settles one conflict by keeping one entry. The other is removed and what it
- * carried becomes phrases of the one kept. `keep` names the entry kept:
- * "first" is `pair.first`, "second" the other.
+ * carried, learned phrases too, becomes phrases of the one kept. `keep` names
+ * the entry kept: "first" is `pair.first`, "second" the other.
  */
 export const resolveConflict = (
   lists: DictionaryLists,
   pair: ConflictPair,
   keep: "first" | "second",
+  learned: LearnedEntry[] = [],
 ): DictionaryLists => {
   const kept = keep === "first" ? pair.first : pair.second;
   const gone = keep === "first" ? pair.second : pair.first;
-  const goneEntry = buildEntries(lists).find((e) => samePhrase(e.word, gone));
+  const goneEntry = buildEntries(lists, learned).find((e) =>
+    samePhrase(e.word, gone),
+  );
   const without = removeWord(lists, gone);
   return mergeInto(without, kept, gone, goneEntry?.heard ?? []);
 };
