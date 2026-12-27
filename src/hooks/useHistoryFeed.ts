@@ -6,7 +6,7 @@ import {
   type HistoryEntry,
   type HistoryUpdatePayload,
 } from "@/bindings";
-import { notify } from "@/stores/noticeStore";
+import { setStar, toggleStar, watchStars, withStars } from "@/lib/stars";
 
 const PAGE_SIZE = 30;
 
@@ -37,6 +37,12 @@ interface Options {
 }
 
 const cache = new Map<string, Page>();
+
+// The page that shows a star can be closed before the star is saved.
+watchStars((id, saved) => {
+  for (const [key, page] of cache)
+    cache.set(key, { ...page, entries: setStar(page.entries, id, saved) });
+});
 
 /** One page, or null when it couldn't be read. */
 export const readPage = async (
@@ -88,9 +94,7 @@ export const applyEvent = (
       return entries.filter((entry) => entry.id !== payload.id);
     // Already shown optimistically; this keeps an older page from undoing it.
     case "toggled":
-      return entries.map((entry) =>
-        entry.id === payload.id ? { ...entry, saved: payload.saved } : entry,
-      );
+      return setStar(entries, payload.id, payload.saved);
   }
 };
 
@@ -131,9 +135,6 @@ export const useHistoryFeed = ({
   const loadingRef = useRef(false);
   const moreRef = useRef(hasMore);
   const duringLoad = useRef<HistoryUpdatePayload[]>([]);
-  // Stars being saved: `stored` is what the last answer said, `wanted` what the
-  // clicks since ask for.
-  const stars = useRef(new Map<number, { stored: boolean; wanted: boolean }>());
   const fetchRef = useRef(fetchPage);
   const acceptsRef = useRef(accepts);
   // Counts first-page loads, so a slow answer for an old query is dropped.
@@ -168,7 +169,6 @@ export const useHistoryFeed = ({
     // The database snapshot can predate an edit or deletion we already
     // displayed. Reapply those events to this response in delivery order.
     const changes = duringLoad.current;
-    const saving = stars.current;
     duringLoad.current = [];
     if (page) {
       const { entries: newEntries, has_more } = page;
@@ -180,14 +180,12 @@ export const useHistoryFeed = ({
         const rows = isFirstPage
           ? newEntries
           : [...prev, ...newEntries.filter((e) => !known.has(e.id))];
-        const shown = changes.reduce(
-          (list, change) => applyEvent(list, change, accepts, has_more),
-          rows,
+        return withStars(
+          changes.reduce(
+            (list, change) => applyEvent(list, change, accepts, has_more),
+            rows,
+          ),
         );
-        return shown.map((entry) => {
-          const star = saving.get(entry.id);
-          return star ? { ...entry, saved: star.wanted } : entry;
-        });
       });
       setHasMore(has_more);
     } else if (isFirstPage) {
@@ -203,46 +201,23 @@ export const useHistoryFeed = ({
     void loadPage();
   }, [loadPage]);
 
-  // Shown at once, and saved one click at a time.
   const toggleSaved = useCallback(
-    async (id: number) => {
-      const show = (saved: boolean) =>
-        setEntries((prev) =>
-          prev.map((entry) => (entry.id === id ? { ...entry, saved } : entry)),
-        );
-      const saving = stars.current.get(id);
-      if (saving) {
-        saving.wanted = !saving.wanted;
-        show(saving.wanted);
-        return;
-      }
+    (id: number) => {
       const shown = entriesRef.current.find((entry) => entry.id === id);
-      if (!shown) return;
-      const star = { stored: shown.saved, wanted: !shown.saved };
-      stars.current.set(id, star);
-      show(star.wanted);
-      while (star.wanted !== star.stored) {
-        const asked = star.wanted;
-        try {
-          const result = await commands.setHistoryEntrySaved(id, asked);
-          if (result.status !== "ok") throw result.error;
-          star.stored = asked;
-          // A page that is on its way can be older than this, and the event for
-          // it can be lost.
-          if (loadingRef.current)
-            duringLoad.current.push({ action: "toggled", id, saved: asked });
-        } catch (error) {
-          console.error("Failed to change the star of an entry:", error);
-          // Clicked back since: it already is what is asked for.
-          if (star.wanted !== asked) break;
-          star.wanted = star.stored;
-          notify({ title: t("settings.history.starError") });
-        }
-      }
-      stars.current.delete(id);
-      show(star.stored);
+      if (shown) void toggleStar(id, shown.saved, t);
     },
     [t],
+  );
+
+  useEffect(
+    () =>
+      watchStars((id, saved) => {
+        // A page that is on its way can be older than this.
+        if (loadingRef.current)
+          duringLoad.current.push({ action: "toggled", id, saved });
+        setEntries((prev) => setStar(prev, id, saved));
+      }),
+    [],
   );
 
   // The first run is the initial load; a later change of `resetKey` swaps the
@@ -276,11 +251,10 @@ export const useHistoryFeed = ({
   useEffect(() => {
     const unlisten = events.historyUpdatePayload.listen(({ payload }) => {
       if (loadingRef.current) duringLoad.current.push(payload);
-      // An earlier click's; what the newest one asks for is already shown.
-      if (payload.action === "toggled" && stars.current.has(payload.id)) return;
       const accepts = acceptsRef.current;
       const more = moreRef.current;
-      setEntries((prev) => applyEvent(prev, payload, accepts, more));
+      // An earlier click's star can come with it.
+      setEntries((prev) => withStars(applyEvent(prev, payload, accepts, more)));
     });
     return () => {
       unlisten.then((fn) => fn());

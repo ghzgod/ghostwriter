@@ -12,6 +12,20 @@ import {
 const tailAfter = (base: string, text: string) => newSpeech(base, text).tail;
 const gapBefore = (base: string, text: string) => newSpeech(base, text).gap;
 
+/** What the Ghost Bar shows for `edited`, begun from `base`, once the preview
+ * reads `text`. */
+const mergedEdit = (base: string, edited: string, text: string) => {
+  const { before, marks, gap, tail, guess } = newSpeech(base, text);
+  const settled = settleNumber(
+    withoutGuess(edited, guess),
+    base,
+    before,
+    marks,
+  );
+  const after = marksFor(settled.head, settled.marks);
+  return `${settled.head}${after}${tail && gap + tail}`;
+};
+
 describe("new speech after an edit", () => {
   test("nothing new after the same text", () => {
     expect(tailAfter("the quick brown", "The quick brown.")).toBe("");
@@ -375,7 +389,7 @@ describe("a number that went on after the edit began", () => {
         "paid 5 for tea and paid 5",
         "paid 5 for tea and paid 9",
         "paid 5 for tea and paid €5.50 today",
-        "paid 5 for tea and paid 9",
+        "paid 5 for tea and paid 9.50",
         "",
         "",
       ],
@@ -474,16 +488,58 @@ describe("a number that went on after the edit began", () => {
       ["we need 5", "we need 5 today", "we need 5 + 2", "we need 5 today + 2"],
       ["we need 5", "we want 5", "we need $5 + 2", "we want $5 + 2"],
     ]) {
-      const { before, marks, gap, tail, guess } = newSpeech(base, text);
-      const settled = settleNumber(
-        withoutGuess(edited, guess),
-        base,
-        before,
-        marks,
+      expect(mergedEdit(base, edited, text)).toBe(merged || edited);
+    }
+  });
+
+  // The same edits as in overlay_edit.rs.
+  test("a mark of the edit and the rest of a number are kept", () => {
+    for (const [base, edited, text, merged] of [
+      // Another guess at the end of a sentence is no symbol.
+      ["Ready?", "Go!", "Ready. Next step.", "Go! Next step."],
+      ["Ready?", "Go", "Ready. Next step.", "Go Next step."],
+      ["Ready.", "Go!", "Ready: next step.", "Go! next step."],
+      // What was said on to a number the edit changed.
+      ["Pay 5", "Pay 6", "Pay 5/2 today", "Pay 6/2 today"],
+      ["Pay 5", "Pay 6", "Pay 5/2", "Pay 6/2"],
+      ["Pay 5", "Pay 6", "Pay $5.50 today", "Pay 6.50 today"],
+      ["Pay 5", "Pay $6", "Pay 5.50 today", "Pay $6.50 today"],
+      ["Pay 5.", "Pay 6!", "Pay 5.50 today", "Pay 6.50! today"],
+      ["it is 20", "it is 21", "it is 20.5% now", "it is 21.5% now"],
+      ["call at 4", "call at 5", "call at 4:30 PM", "call at 5:30 PM"],
+      // One the edit wrote out, took away or put another word after.
+      ["Pay 5", "Pay 6.5", "Pay 5/2 today", "Pay 6.5 today"],
+      ["Pay 5", "Pay them", "Pay 5/2 today", "Pay them today"],
+      ["Pay 5", "Pay 6 people", "Pay 5/2 today", "Pay 6 people today"],
+      ["Pay 5", "Pay 6", "Pay 55 today", "Pay 6 today"],
+      // A symbol after a mark that closes a pair, or before one that opens it.
+      ["Use (red)", "Try (blue)", "Use (red)/green", "Try (blue)/green"],
+      [
+        "Use (red).",
+        "Try blue",
+        "Use (red)/(green) now",
+        "Try blue/(green) now",
+      ],
+      ['Use "red"', 'Try "blue"', 'Use "red"/"green"', 'Try "blue"/"green"'],
+      ["Use (5)", "Try (6)", "Use (5)/2 now", "Try (6)/2 now"],
+    ])
+      expect(`${text} | ${mergedEdit(base, edited, text)}`).toBe(
+        `${text} | ${merged}`,
       );
-      const after = marksFor(settled.head, settled.marks);
-      expect(`${settled.head}${after}${tail && gap + tail}`).toBe(
-        merged || edited,
+  });
+
+  test("the text an edit began from ends in its full stop once", () => {
+    for (const base of ["see example.", "see example"]) {
+      const speech = newSpeech(base, "see example.com now");
+      const from = withoutGuess(base, speech.guess);
+      const { head, marks } = settleNumber(
+        from,
+        base,
+        speech.before,
+        speech.marks,
+      );
+      expect(`${head}${marksLeft(head, marks)}${speech.tail}`).toBe(
+        "see example.com now",
       );
     }
   });
@@ -495,24 +551,15 @@ describe("a number that went on after the edit began", () => {
         for (const tail of ["API", "2", "$2", "20%"]) {
           // "5/20" is one number, and keeps the full stop of the edit.
           if (/\d$/.test(word) && /^\d/.test(tail) && joint === "/") continue;
-          // "C++" and one more plus is the same mark again.
-          if (word === "C++" && joint === "+") continue;
-          if (word === "(this)" && !joint.includes(" ")) continue;
           for (const guess of ["", ".", "?", ","])
             for (const end of ["", guess]) {
               const base = `This is a ${word}${guess}`;
-              const speech = newSpeech(
+              const got = mergedEdit(
                 base,
+                `That is a ${word}${end}`,
                 `This is a ${word}${joint}${tail} today`,
               );
-              const { head, marks } = settleNumber(
-                withoutGuess(`That is a ${word}${end}`, speech.guess),
-                base,
-                speech.before,
-                speech.marks,
-              );
-              const drawn = `${head}${marksFor(head, marks)}${speech.gap}`;
-              expect(`${base} | ${end} | ${drawn}${speech.tail}`).toBe(
+              expect(`${base} | ${end} | ${got}`).toBe(
                 `${base} | ${end} | That is a ${word}${joint}${tail} today`,
               );
             }

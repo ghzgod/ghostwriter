@@ -27,7 +27,8 @@ const GAP_WINDOW: Duration = Duration::from_millis(150);
 const STEP_SECONDS: usize = 3;
 
 pub(crate) enum Order<S> {
-    Begin(S, Instant),
+    /// The sink, when it was sent, and how many frames came before it.
+    Begin(S, Instant, u64),
     End(mpsc::Sender<Stopped<S>>),
     Quit,
 }
@@ -204,6 +205,8 @@ struct Courier<S> {
     pause_wait: Duration,
     up_since: Instant,
     heard_first: bool,
+    /// Every frame taken out of the ring so far.
+    taken: u64,
     phase: Phase<S>,
 }
 
@@ -227,6 +230,7 @@ pub(crate) fn run<S: Sink>(feed: Feed, ledger: &Arc<Ledger>, orders: mpsc::Recei
         pause_wait,
         up_since: Instant::now(),
         heard_first: false,
+        taken: 0,
         phase: Phase::Idle,
     };
     loop {
@@ -237,7 +241,10 @@ pub(crate) fn run<S: Sink>(feed: Feed, ledger: &Arc<Ledger>, orders: mpsc::Recei
         };
         while let Some(order) = next {
             match order {
-                Order::Begin(sink, sent) => c.begin(sink, sent, ring.slots() > 0),
+                Order::Begin(sink, sent, from) => {
+                    c.skip_to(&mut ring, from);
+                    c.begin(sink, sent, ring.slots() > 0);
+                }
                 Order::End(reply) => {
                     if let Some(done) = c.conclude(&mut ring) {
                         let _ = reply.send(done);
@@ -307,10 +314,19 @@ impl<S: Sink> Courier<S> {
             sink,
             tally: Tally::new(),
         };
-        self.phase = match self.ledger.failure() {
-            Some(err) => Phase::Over(take, EndReason::RecorderFailed(err)),
-            None => Phase::Live(take),
-        };
+        // The device may have failed since: the loop ends the recording then,
+        // after taking what was heard up to the failure.
+        self.phase = Phase::Live(take);
+    }
+
+    /// Throws away what is in the ring from before frame `from`.
+    fn skip_to(&mut self, ring: &mut Consumer<f32>, from: u64) {
+        while self.taken < from {
+            let left = (from - self.taken) as usize * self.width;
+            if self.drain(ring, Use::Toss, left) == 0 {
+                break;
+            }
+        }
     }
 
     /// Moves a live recording to the ended state; a first reason sticks.
@@ -360,6 +376,7 @@ impl<S: Sink> Courier<S> {
             }
         }
         block.commit_all();
+        self.taken += (usable / self.width) as u64;
         usable
     }
 

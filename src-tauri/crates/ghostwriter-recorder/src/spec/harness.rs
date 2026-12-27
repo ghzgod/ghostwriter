@@ -62,16 +62,8 @@ pub fn until(what: &str, mut ready: impl FnMut() -> bool) {
     }
 }
 
-/// Starts a recording and lets the delivery thread take it up.
 pub fn begin<S: Sink>(rec: &Recorder<S>, sink: S) {
     rec.start(sink).map_err(|e| e.error).expect("start");
-    thread::sleep(Duration::from_millis(40));
-}
-
-/// Lets queued idle audio be drained before the next start, on a slow machine
-/// too.
-pub fn settle() {
-    thread::sleep(Duration::from_millis(300));
 }
 
 /// Stops while delivering `last` as the block the callback is on when the

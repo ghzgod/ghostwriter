@@ -398,16 +398,33 @@ fn is_joined(core: &str) -> bool {
 }
 
 /// Takes out the double quotes Ghost Edit added that have lost their other half
-/// to the rules above. A text the speaker left half a pair in stays as it is.
+/// to the rules above. A half the speaker's own text has ("a 12\" pipe") stays.
 pub fn drop_half_quotes(raw: &str, cleaned: &str) -> String {
-    let halves = half_quotes(cleaned);
-    if halves.is_empty() || !half_quotes(raw).is_empty() {
-        return cleaned.to_string();
-    }
+    let mut own: Vec<_> = half_quotes(raw).iter().map(|&at| beside(raw, at)).collect();
+    let mut halves = half_quotes(cleaned);
+    halves.retain(|&at| {
+        let here = beside(cleaned, at);
+        let found = own.iter().position(|half| *half == here);
+        found.map(|half| own.swap_remove(half)).is_none()
+    });
     let kept = cleaned
         .char_indices()
         .filter(|(at, _)| !halves.contains(at));
     kept.map(|(_, c)| c).collect()
+}
+
+/// The word the quote at `at` stands against, and whether it is before it.
+fn beside(text: &str, at: usize) -> (String, bool) {
+    let word = |c: &char| !c.is_whitespace();
+    let key = |part: String| {
+        let letters = part.chars().filter(|c| c.is_alphanumeric());
+        letters.flat_map(char::to_lowercase).collect::<String>()
+    };
+    let before = key(text[..at].chars().rev().take_while(word).collect());
+    if before.is_empty() {
+        return (key(text[at..].chars().take_while(word).collect()), true);
+    }
+    (before.chars().rev().collect(), false)
 }
 
 /// Where the double quotes of `text` are that open or close nothing.
@@ -840,6 +857,11 @@ mod tests {
                 "Keep \"name\" and the user_id field.",
                 "Keep \"name\" and the \"user ID field\".",
                 "Keep \"name\" and the user_id field.",
+            ),
+            (
+                "The 12\" pipe and the user_id field.",
+                "The 12\" pipe and the \"user ID field\".",
+                "The 12\" pipe and the user_id field.",
             ),
             ("say \"red now", "Say \"red now.", "Say \"red now."),
         ] {

@@ -369,11 +369,16 @@ const skipPath = (path: string) =>
 
 /** What a path itself gives away. Names in it are parted by marks a sentence
  * doesn't have, so it is read as written and with those as spaces. Each is read
- * without its extensions too, which hide an address or a number before them. */
+ * without its extensions too, which hide an address or a number before them, and
+ * from each number on. */
 const scanPath = (path: string) => {
   const names = [path];
   for (let name = path; /[^/]\.[^./]*$/.test(name); )
     names.push((name = name.replace(/\.[^./]*$/, "")));
+  // A number before an address ("backup.2.<address>") is no part of it here.
+  for (const name of [...names])
+    for (const { index } of name.matchAll(/(?<=\.)\d/g))
+      names.push(name.slice(index));
   return [
     ...new Set(
       names

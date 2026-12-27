@@ -4,7 +4,7 @@
 
 use std::{
     panic::{AssertUnwindSafe, catch_unwind},
-    sync::{Arc, Condvar, Mutex, mpsc},
+    sync::{Arc, Condvar, Mutex, atomic::Ordering, mpsc},
     thread::{self, JoinHandle, ThreadId},
     time::{Duration, Instant},
 };
@@ -349,8 +349,10 @@ where
             let error = self.ledger.fail(access_denied(&self.ledger));
             return refuse(error, sink);
         }
-        if let Err(mpsc::SendError(Order::Begin(sink, _))) =
-            self.orders.send(Order::Begin(sink, Instant::now()))
+        // What the callback had written by now was said before the recording.
+        let from = self.ledger.flags.kept_frames.load(Ordering::Acquire);
+        if let Err(mpsc::SendError(Order::Begin(sink, ..))) =
+            self.orders.send(Order::Begin(sink, Instant::now(), from))
         {
             let error = self.ledger.fail(self.gone());
             return refuse(error, sink);

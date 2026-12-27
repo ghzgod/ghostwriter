@@ -59,13 +59,13 @@ function* units(text: string): Generator<{ unit: string; index: number }> {
 }
 
 // Where a spoken symbol joins two words ("function/API", "20%+$5"), the letter
-// before it and an amount's sign included (mirrors `split_joined` in
-// overlay_edit.rs).
+// before it, an amount's sign and the marks that close or open a pair included
+// (mirrors `JOINT` in overlay_edit.rs).
 const JOINS = "[/\\\\_\\-.@+=&#*|~:<>\\u00d7\\u00f7\\u2212]+";
 const UNIT_SIGN = "[$\\u00a2\\u00a3\\u00a5\\u20a0-\\u20cf%\\u2030\\u00b0]?";
-const BEFORE_JOINT = `[\\p{L}\\p{N}\\p{M}]${UNIT_SIGN}`;
+const BEFORE_JOINT = `[\\p{L}\\p{N}\\p{M}]${UNIT_SIGN}[)\\]}"\\u201d\\u00bb]*`;
 const JOINT = new RegExp(
-  `${BEFORE_JOINT}${JOINS}(?=${UNIT_SIGN}[\\p{L}\\p{N}])`,
+  `${BEFORE_JOINT}${JOINS}(?=[(\\[{"\\u201c\\u00ab]*${UNIT_SIGN}[\\p{L}\\p{N}])`,
   "gu",
 );
 const JOINT_END = new RegExp(`${BEFORE_JOINT}(${JOINS})$`, "u");
@@ -305,9 +305,11 @@ const endsIn = (text: string, marks: string): boolean =>
   text.endsWith(marks) &&
   !(HAS_SYMBOL.test(marks) && text.endsWith([...marks][0] + marks));
 
-/** `marks` without the start of them that `head` ends in: the number it ends
- * in may have brought its symbol ("20%", or "20%." before a mark of the edit). */
+/** `marks` without those that `head` ends in already: all of them, or the start
+ * of them, since the number it ends in may have brought its symbol ("20%", or
+ * "20%." before a mark of the edit). */
 export function marksLeft(head: string, marks: string): string {
+  if (endsIn(head, marks)) return "";
   const number = head.replace(PLAIN_END, "");
   for (let end = marks.length; end > 0; end--) {
     const start = marks.slice(0, end);
@@ -523,12 +525,29 @@ const keptNumber = (
   return there ?? (more ? places[0] : undefined);
 };
 
+// The rest of a number that was said on: "5" became "5/2", "5.50" or "5:30 PM".
+const GOES_ON = /^[.,:/-]\p{N}/u;
+const WHOLE_NUMBER = /^[^\p{N}.,]*\p{N}[\p{N}\s]*$/u;
+
+/** `edited` with what `now` has after `then`, the same number, written on to the
+ * whole number that the edit has in its place: "6/2" for a 5 that became "5/2"
+ * (mirrors `went_on` in overlay_edit.rs). */
+const wentOn = (edited: string, then: string, now: string): string => {
+  const [old, amount] = [withoutSign(then), withoutSign(now)];
+  const rest = amount.startsWith(old) ? amount.slice(old.length) : "";
+  const own = lastWords(edited, numberWords(edited));
+  if (!own || !GOES_ON.test(rest) || !WHOLE_NUMBER.test(own.said))
+    return edited;
+  const end = own.at + own.said.length;
+  return edited.slice(0, end) + rest + edited.slice(end);
+};
+
 /** `edited` with the number the edit began at the end of as `before`, the same
  * speech in the newest preview, has it, wherever the edit left it: "20" is
  * "$20" once "dollars" was said, and "twenty" is "25" once "five" was. `marks`
  * lose the sign that is that number's ("20%", "500 €"). For a number the edit
- * changed, the sign stays in `marks` when the edit still ends in it, and goes
- * with it otherwise. `drawn` are the marks to show after the text as typed
+ * changed, what was said on to it and the sign in `marks` stay when the edit
+ * still ends in it, and go with it otherwise. `drawn` are the marks to show after the text as typed
  * (mirrors `settle_number` in overlay_edit.rs). */
 export function settleNumber(
   edited: string,
@@ -558,8 +577,11 @@ export function settleNumber(
       drawn: asTyped ? marks : unsigned,
     };
   }
-  // The rest only settles whose sign it is, and compares every word.
-  if (unsigned === marks) return { head: edited, marks, drawn: marks };
+  const longer = now && then ? wentOn(edited, then, now) : edited;
+  // The rest only settles whose sign and whose rest it is, and compares every
+  // word.
+  if (unsigned === marks && longer === edited)
+    return { head: edited, marks, drawn: marks };
   const numbers = (text: string) =>
     words(text).filter(({ key }) => /^\p{N}/u.test(key)).length;
   // Deleted with all that followed it, it leaves its sign to no other number.
@@ -569,7 +591,11 @@ export function settleNumber(
   const endsInIt =
     !deleted && numberWords(edited) > 0 && numbers(edited) <= numbers(before);
   const following = endsInIt ? marks : unsigned;
-  return { head: edited, marks: following, drawn: following };
+  return {
+    head: endsInIt ? longer : edited,
+    marks: following,
+    drawn: following,
+  };
 }
 
 /** The new speech in `text` after the part `base` covered, trimmed, that part
@@ -596,7 +622,9 @@ export function newSpeech(
     const guessed = GUESSED_END.exec(seen)?.[0] ?? "";
     const own = seen.slice(0, seen.length - guessed.length);
     const rest = marks.startsWith(own) ? marks.slice(own.length) : "";
-    if (guessed !== "" && ONLY_JOINS.test(rest))
+    // A full stop or colon before a space is another guess, no symbol.
+    const guessedAgain = joint === "" && /^\s*[.:]+$/u.test(rest);
+    if (guessed !== "" && ONLY_JOINS.test(rest) && !guessedAgain)
       [said, guess] = [rest, guessed];
   }
   // One that was there already, for an edit that ends without it.

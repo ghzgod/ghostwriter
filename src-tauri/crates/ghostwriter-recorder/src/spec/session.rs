@@ -11,7 +11,6 @@ fn exactly_the_audio_from_start_to_boundary_is_delivered() {
     let m = mic(16_000, 1);
     let rec = open_as::<Keeper>(&m, passthrough(160));
     feed(&m, &ramp(0, 500));
-    settle();
     begin(&rec, Keeper::default());
     let body = ramp(1000, 1234);
     let tail = ramp(5000, 77);
@@ -36,7 +35,6 @@ fn back_to_back_recordings_do_not_lose_or_leak() {
     let rec = open_as::<Keeper>(&m, passthrough(480));
     for round in 0..4 {
         feed(&m, &ramp(9000 + round, 300));
-        settle();
         begin(&rec, Keeper::default());
         let body = ramp(round * 10, 200 + round * 7);
         feed(&m, &body);

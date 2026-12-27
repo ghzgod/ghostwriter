@@ -18,6 +18,8 @@ pub(crate) struct Flags {
     pub pause_wanted: AtomicBool,
     pub pause_seen: AtomicBool,
     pub lost_frames: AtomicU64,
+    /// Every frame put in the ring so far.
+    pub kept_frames: AtomicU64,
     pub callbacks: AtomicU64,
 }
 

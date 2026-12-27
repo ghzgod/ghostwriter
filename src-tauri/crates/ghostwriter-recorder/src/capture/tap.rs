@@ -82,6 +82,7 @@ impl Tap {
                 Routing::Only(i) => slot.fill_from_iter(rows.map(|row| row[i].to_f32())),
             };
             debug_assert_eq!(wrote, take * width);
+            flags.kept_frames.fetch_add(take as u64, Release);
         }
         if frames > take {
             flags.lost_frames.fetch_add((frames - take) as u64, Relaxed);

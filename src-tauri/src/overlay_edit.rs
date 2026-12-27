@@ -108,44 +108,44 @@ fn opens(mark: &str, first: bool) -> bool {
     })
 }
 
+/// Where a spoken symbol joins two words ("function/API", "20%+$5"): the letter
+/// before it, an amount's sign and the marks that close a pair, and the symbol.
+static JOINT: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(
+        "[\\p{L}\\p{N}\\p{M}][$\u{A2}\u{A3}\u{A5}\u{20A0}-\u{20CF}%\u{2030}\u{B0}]?\
+         [)\\]}\"\u{201D}\u{BB}]*[/\\\\_\\-.@+=&#*|~:<>\u{D7}\u{F7}\u{2212}]+",
+    )
+    .ok()
+});
+/// What comes right after one.
+static AFTER_JOINT: LazyLock<Option<Regex>> = LazyLock::new(|| {
+    Regex::new(
+        "^[(\\[{\"\u{201C}\u{AB}]*[$\u{A2}\u{A3}\u{A5}\u{20A0}-\u{20CF}%\u{2030}\u{B0}]?\
+         [\\p{L}\\p{N}]",
+    )
+    .ok()
+});
+
 /// `from..to` of `text` as its words, each with the symbol that joins it to the
 /// next ("function/API"). A number stays whole ("2.5", "3:30"), but not a sum
 /// ("5+2").
 fn split_joined(text: &str, (from, to): (usize, usize)) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
     let mut start = from;
-    // The letter or digit before the symbols that are open, and an amount's sign
-    // after either ("20%+$5").
-    let mut before: Option<char> = None;
-    let mut in_joint = false;
-    let mut sign_at: Option<usize> = None;
-    // Every symbol that is open can stand inside a number.
-    let mut in_number = true;
-    for (at, c) in text[from..to].char_indices().map(|(i, c)| (from + i, c)) {
-        if c.is_alphanumeric() {
-            if let (true, Some(b)) = (in_joint, before) {
-                if !(in_number && b.is_numeric() && c.is_numeric()) {
-                    let next = sign_at.unwrap_or(at);
-                    out.push((start, next));
-                    start = next;
-                }
+    if let (Some(joint), Some(after)) = (JOINT.as_ref(), AFTER_JOINT.as_ref()) {
+        for found in joint.find_iter(&text[from..to]) {
+            let (said, end) = (found.as_str(), from + found.end());
+            let rest = &text[end..to];
+            let in_number = said.starts_with(char::is_numeric)
+                && said
+                    .chars()
+                    .skip(1)
+                    .all(|c| matches!(c, '.' | ':' | '/' | '-'))
+                && rest.starts_with(char::is_numeric);
+            if !in_number && after.is_match(rest) {
+                out.push((start, end));
+                start = end;
             }
-            before = Some(c);
-            in_joint = false;
-            sign_at = None;
-            in_number = true;
-        } else if joins_words(c) && !(in_joint && sign_at.is_some()) {
-            in_joint = before.is_some();
-            sign_at = None;
-            in_number &= matches!(c, '.' | ':' | '/' | '-');
-        } else if is_sign(c) && before.is_some() && sign_at.is_none() {
-            sign_at = Some(at);
-            in_number = false;
-        } else if is_mark(c) {
-            // An apostrophe or a bracket: no symbol said between two words.
-            before = None;
-            in_joint = false;
-            sign_at = None;
         }
     }
     out.push((start, to));
@@ -766,10 +766,27 @@ fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str>
         .map(|place| place.said)
 }
 
+/// `edited` with what `now` has after `then`, the same number, written on to the
+/// whole number that the edit has in its place: "6/2" for a 5 that became "5/2".
+fn went_on(edited: &str, then: &str, now: &str) -> Option<String> {
+    let amount = without_sign(now);
+    let rest = amount.strip_prefix(without_sign(then).as_str())?;
+    let goes_on = rest
+        .strip_prefix(['.', ',', ':', '/', '-'])
+        .is_some_and(|rest| rest.starts_with(char::is_numeric));
+    let own = last_number(edited)?;
+    let digits = own.trim_start_matches(|c: char| !c.is_numeric() && !matches!(c, '.' | ','));
+    let whole = digits.starts_with(char::is_numeric)
+        && digits.chars().all(|c| c.is_numeric() || c.is_whitespace());
+    let end = own.as_ptr() as usize - edited.as_ptr() as usize + own.len();
+    (goes_on && whole).then(|| format!("{}{rest}{}", &edited[..end], &edited[end..]))
+}
+
 /// `edited` with the number it began at the end of as it is now, wherever the
 /// edit left it, and `marks` without the sign that is that number's ("20%",
-/// "500 \u{20AC}"). For a number the edit changed, the sign stays in `marks`
-/// when the edit still ends in it, and goes with it otherwise.
+/// "500 \u{20AC}"). For a number the edit changed, what was said on to it and
+/// the sign in `marks` stay when the edit still ends in it, and go with it
+/// otherwise.
 fn settle_number(
     edited: &str,
     split: &EditSplit,
@@ -797,8 +814,10 @@ fn settle_number(
         let head = format!("{start}{now}{}", &end[said.len()..]);
         return (head, unsigned.to_string());
     }
-    // The rest only settles whose sign it is, and compares every word.
-    if unsigned == marks {
+    let longer = number.and_then(|(then, now)| went_on(edited, then, now));
+    // The rest only settles whose sign and whose rest it is, and compares every
+    // word.
+    if unsigned == marks && longer.is_none() {
         return (edited.to_string(), marks.to_string());
     }
     let numbers = |text: &str| {
@@ -811,8 +830,14 @@ fn settle_number(
     let deleted = certain_place(&before, number_at, &now) == Some(now.len());
     let ends_in_it =
         !deleted && number_words(edited) > 0 && numbers(edited) <= numbers(&split.before);
-    let marks = if ends_in_it { marks } else { unsigned };
-    (edited.to_string(), marks.to_string())
+    if ends_in_it {
+        (
+            longer.unwrap_or_else(|| edited.to_string()),
+            marks.to_string(),
+        )
+    } else {
+        (edited.to_string(), unsigned.to_string())
+    }
 }
 
 /// The space or new paragraph `before` ends in, "" in a script written without
@@ -938,11 +963,16 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
     let new = cut_words(final_text);
     let start = start_at(&new, same_place(&whole, k, &new), final_text);
     let gap = gap_after(&final_text[..start]);
-    // What joins the two with no space, after an amount's sign or not.
+    // What joins the two with no space, after an amount's sign, the marks that
+    // close a pair, or neither.
     let bare = marks.trim_end_matches(joins_words);
     let joins = gap.is_empty()
         && !split.whole[..at(k)].ends_with(char::is_whitespace)
-        && (bare.is_empty() || (bare.chars().count() == 1 && bare.contains(is_sign)));
+        && bare
+            .strip_prefix(is_sign)
+            .unwrap_or(bare)
+            .chars()
+            .all(|c| matches!(c, ')' | ']' | '}' | '"' | '\u{201D}' | '\u{BB}'));
     let joint = if joins { &marks[bare.len()..] } else { "" };
     let seen = split.seen.as_str();
     let mut said = since(seen);
@@ -951,7 +981,9 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
         let own = seen.trim_end_matches(['.', ',', '!', '?', ';', ':', '\u{2026}']);
         let rest = marks.strip_prefix(own).unwrap_or_default();
         let symbol = rest.trim_start();
-        if own.len() < seen.len() && !symbol.is_empty() && symbol.chars().all(joins_words) {
+        // A full stop or colon before a space is another guess, no symbol.
+        let guessed_again = joint.is_empty() && symbol.chars().all(|c| matches!(c, '.' | ':'));
+        if own.len() < seen.len() && !guessed_again && symbol.chars().all(joins_words) {
             (said, guess) = (rest, &seen[own.len()..]);
         }
     }
@@ -1753,7 +1785,7 @@ mod tests {
                 "we paid 5 for tea and paid 5",
                 "we paid 5 for tea and paid 9",
                 "we paid 5 for tea and paid 5.50 \u{20AC} today",
-                "we paid 5 for tea and paid 9 \u{20AC} today",
+                "we paid 5 for tea and paid 9.50 \u{20AC} today",
             ),
             (
                 "we paid 5 for tea and paid 5",
@@ -1957,6 +1989,63 @@ mod tests {
         }
     }
 
+    /// The same edits as in overlayEdit.test.ts.
+    #[test]
+    fn a_mark_of_the_edit_and_the_rest_of_a_number_are_kept() {
+        for (base, edited, text, merged) in [
+            // Another guess at the end of a sentence is no symbol.
+            ("Ready?", "Go!", "Ready. Next step.", "Go! Next step."),
+            ("Ready?", "Go", "Ready. Next step.", "Go Next step."),
+            ("Ready.", "Go!", "Ready: next step.", "Go! next step."),
+            // What was said on to a number the edit changed.
+            ("Pay 5", "Pay 6", "Pay 5/2 today", "Pay 6/2 today"),
+            ("Pay 5", "Pay 6", "Pay 5/2", "Pay 6/2"),
+            ("Pay 5", "Pay 6", "Pay $5.50 today", "Pay 6.50 today"),
+            ("Pay 5", "Pay $6", "Pay 5.50 today", "Pay $6.50 today"),
+            ("Pay 5.", "Pay 6!", "Pay 5.50 today", "Pay 6.50! today"),
+            ("it is 20", "it is 21", "it is 20.5% now", "it is 21.5% now"),
+            (
+                "call at 4",
+                "call at 5",
+                "call at 4:30 PM",
+                "call at 5:30 PM",
+            ),
+            // One the edit wrote out, took away or put another word after.
+            ("Pay 5", "Pay 6.5", "Pay 5/2 today", "Pay 6.5 today"),
+            ("Pay 5", "Pay them", "Pay 5/2 today", "Pay them today"),
+            (
+                "Pay 5",
+                "Pay 6 people",
+                "Pay 5/2 today",
+                "Pay 6 people today",
+            ),
+            ("Pay 5", "Pay 6", "Pay 55 today", "Pay 6 today"),
+            // A symbol after a mark that closes a pair, or before one that
+            // opens it.
+            (
+                "Use (red)",
+                "Try (blue)",
+                "Use (red)/green",
+                "Try (blue)/green",
+            ),
+            (
+                "Use (red).",
+                "Try blue",
+                "Use (red)/(green) now",
+                "Try blue/(green) now",
+            ),
+            (
+                "Use \"red\"",
+                "Try \"blue\"",
+                "Use \"red\"/\"green\"",
+                "Try \"blue\"/\"green\"",
+            ),
+            ("Use (5)", "Try (6)", "Use (5)/2 now", "Try (6)/2 now"),
+        ] {
+            assert_eq!(merge_edit(base, edited, text), merged, "{text}");
+        }
+    }
+
     /// The same words as in overlayEdit.test.ts.
     #[test]
     fn a_symbol_said_after_any_word_joins_it() {
@@ -1966,7 +2055,7 @@ mod tests {
                     // "5/20" is one number, and keeps the full stop of the edit.
                     let digits =
                         word.ends_with(char::is_numeric) && tail.starts_with(char::is_numeric);
-                    if (digits && joint == "/") || (word == "(this)" && !joint.contains(' ')) {
+                    if digits && joint == "/" {
                         continue;
                     }
                     for guess in ["", ".", "?", ","] {

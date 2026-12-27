@@ -201,34 +201,76 @@ fn callbacks_that_stop_mid_recording_mean_stalled() {
     assert_eq!(done.sink.real(), ramp(0, 500));
 }
 
+/// A stream of a block a millisecond that knows the longest time between two
+/// of its blocks, whatever happened in that time.
+struct Steady<'a> {
+    mic: &'a crate::backend::fake::FakeBackend,
+    last: Instant,
+    longest: Duration,
+}
+
+impl Steady<'_> {
+    fn stream_while(&mut self, mut go: impl FnMut() -> bool) {
+        while go() {
+            self.mic.push(&[0.2f32; 32]);
+            self.longest = self.longest.max(self.last.elapsed());
+            self.last = Instant::now();
+            nap(1);
+        }
+    }
+
+    fn stream_for(&mut self, ms: u64) {
+        let until = Instant::now() + Duration::from_millis(ms);
+        self.stream_while(|| Instant::now() < until);
+    }
+}
+
 #[test]
 fn healthy_streams_survive_tight_stall_bounds() {
-    let m = mic(16_000, 1);
-    let mut t = bounds();
-    // The rounds together take several times the bounds, and no pause in one
-    // comes near them, on a slow machine either.
-    t.stall = Duration::from_millis(500);
-    t.no_audio = Duration::from_millis(500);
-    let (rec, seen) = open_watched::<Keeper>(&m, passthrough(160), t);
-    let limit = Instant::now() + Duration::from_millis(2500);
-    let mut rounds = 0;
-    while Instant::now() < limit {
-        begin(&rec, Keeper::default());
-        feed(&m, &[0.1f32; 32]);
-        thread::scope(|s| {
-            let job = s.spawn(|| rec.stop());
-            while !job.is_finished() {
-                m.push(&[0.2f32; 32]);
-                nap(1);
+    let bound = Duration::from_millis(100);
+    let attempt = || {
+        let m = mic(16_000, 1);
+        let mut t = bounds();
+        t.stall = bound;
+        t.no_audio = bound;
+        let (rec, seen) = open_watched::<Keeper>(&m, passthrough(160), t);
+        let mut steady = Steady {
+            mic: &m,
+            last: Instant::now(),
+            longest: Duration::ZERO,
+        };
+        let mut wrong = None;
+        for _ in 0..4 {
+            steady.stream_for(40);
+            if let Err(refused) = rec.start(Keeper::default()) {
+                wrong = Some(format!("{:?}", refused.error));
+                break;
             }
-            assert!(job.join().unwrap().unwrap().is_complete());
-        });
-        feed(&m, &[0.0f32; 16]);
-        nap(80);
-        rounds += 1;
+            steady.stream_for(40);
+            thread::scope(|s| {
+                let job = s.spawn(|| rec.stop());
+                steady.stream_while(|| !job.is_finished());
+                match job.join().unwrap() {
+                    Ok(done) if done.is_complete() => {}
+                    Ok(done) => wrong = Some(format!("{:?}, {:?}", done.end_reason, done.gap)),
+                    Err(e) => wrong = Some(format!("{e:?}")),
+                }
+            });
+        }
+        let wrong = wrong.or(seen.try_recv().ok().map(|e| format!("{e:?}")));
+        (wrong, steady.longest.max(steady.last.elapsed()))
+    };
+    // A machine that kept this test waiting that long, or the thread that watches
+    // the stream, gave no healthy stream, so such an attempt says nothing.
+    for _ in 0..50 {
+        let (wrong, longest) = attempt();
+        let Some(wrong) = wrong else { return };
+        assert!(
+            longest >= bound / 2 || wrong.contains("the process was suspended"),
+            "a stream with a block every {longest:?} at most ended with {wrong}"
+        );
     }
-    assert!(rounds >= 2);
-    assert!(seen.try_recv().is_err());
+    panic!("no attempt had a healthy stream");
 }
 
 #[test]
@@ -279,7 +321,7 @@ fn a_failed_stream_still_writing_cannot_hold_up_stop() {
     let m = mic(16_000, 1);
     let mut t = bounds();
     t.stop = Duration::from_secs(10);
-    let rec = try_open::<Plodder>(&m, passthrough(160), None, t).unwrap();
+    let rec = try_open::<Plodder>(&m, passthrough(1_600), None, t).unwrap();
     let hold = m.hang_teardown();
     begin(&rec, Plodder);
     let pushing = AtomicBool::new(true);
@@ -328,7 +370,6 @@ fn a_sink_panic_ends_only_that_recording() {
     assert!(!done.is_complete());
 
     // The first one ended before its last block, which is still queued.
-    settle();
     begin(&rec, PanicsAt(usize::MAX, Keeper::default()));
     feed(&m, &ramp(0, 200));
     let done = end_with(&rec, &m, &[0.5f32]).unwrap();

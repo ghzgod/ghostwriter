@@ -419,7 +419,7 @@ export const FilesSettings: React.FC = () => {
                 key={entry.id}
                 entry={entry}
                 job={jobs[entry.id]}
-                onToggleSaved={() => void toggleSaved(entry.id)}
+                onToggleSaved={() => toggleSaved(entry.id)}
                 onDelete={deleteEntry}
               />
             ))}

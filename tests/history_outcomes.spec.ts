@@ -386,7 +386,21 @@ for (const [when, saved] of [
     await expect(star).toHaveCount(0);
   });
 
-test("a star clicked off and on again is never taken off by the second click", async ({
+test("a star clicked off and right back on is never taken off", async ({
+  page,
+}) => {
+  const { star, starred, asked } = await openStarred(page, true);
+  await starred.click();
+  await star.click();
+  await expect(starred).toBeVisible();
+  // Long enough for one that stays off to be saved.
+  await page.waitForTimeout(1500);
+  expect(await asked()).toEqual([]);
+  await starred.click();
+  await expect.poll(asked).toEqual([false]);
+});
+
+test("a star put back while it is being taken off ends up on", async ({
   page,
 }) => {
   const { star, starred, refused, asked, answer } = await openStarred(
@@ -394,8 +408,8 @@ test("a star clicked off and on again is never taken off by the second click", a
     true,
   );
   await starred.click();
+  await expect.poll(asked).toEqual([false]);
   await star.click();
-  await expect(starred).toBeVisible();
   await answer(0, "refuse");
   await page.waitForTimeout(200);
   await expect(starred).toBeVisible();
@@ -405,6 +419,7 @@ test("a star clicked off and on again is never taken off by the second click", a
 
   // When the first goes through, the second puts the star back.
   await starred.click();
+  await expect.poll(asked).toEqual([false, false]);
   await star.click();
   await answer(1, "ok");
   // Its event comes while the second is on its way.
@@ -418,4 +433,33 @@ test("a star clicked off and on again is never taken off by the second click", a
   await page.waitForTimeout(200);
   await expect(starred).toBeVisible();
   expect(await asked()).toEqual([false, false, true]);
+});
+
+test("a star being saved stays on through an edit and a page change", async ({
+  page,
+}) => {
+  const { star, starred, refused, answer } = await openStarred(page, false);
+  await star.click();
+  // The edit was read before the star was stored.
+  await emitTauriEvent(page, "history-update-payload", {
+    action: "updated",
+    entry: row(1, {
+      source_name: "quillon.mp3",
+      file_name: "quillon.gwa",
+      transcription_text: "zorp flim",
+      saved: false,
+    }),
+  });
+  await expect(page.getByText("zorp flim")).toBeVisible();
+  await expect(starred).toBeVisible();
+  // The list that is read again has no star yet either.
+  await page.locator('p[title="About"]').click();
+  await expect(starred).toHaveCount(0);
+  await page.locator('p[title="Transcribe Files"]').click();
+  await page.waitForTimeout(200);
+  await expect(starred).toBeVisible();
+  await expect(star).toHaveCount(0);
+  await answer(0, "refuse");
+  await expect(star).toBeVisible();
+  await expect(refused).toBeVisible();
 });

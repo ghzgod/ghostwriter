@@ -141,40 +141,70 @@ describe("a push with no trusted base", () => {
 
   const picture = new Uint8Array([137, 80, 0, 1]);
 
-  // A picture's contents aren't read, but its name is.
-  test.each([
-    `host_${address}_front.png`,
-    `host.${address}.front.png`,
-    `host2.${address}.png`,
-    `log.20200102.${address}.txt`,
-    `${address}.png`,
-  ])("reads file name %#, and never prints what it gives away", (name) => {
+  // What each name gives away, and the name around it. A picture's contents
+  // aren't read, but its name is.
+  const secrets = {
+    "a private IP address": address,
+    "email address": ["zorblatt", "quillmont.org"].join("@"),
+    "phone number": ["212", "867", "4410"].join("-"),
+  };
+  const names = (
+    [
+      ["host_", "_front.png", "a private IP address"],
+      ["host.", ".front.png", "a private IP address"],
+      ["host2.", ".png", "a private IP address"],
+      ["host.2.", ".png", "a private IP address"],
+      ["host.999.", ".png", "a private IP address"],
+      ["backup.001.", ".txt", "a private IP address"],
+      ["log.20200102.", ".txt", "a private IP address"],
+      ["", ".png", "a private IP address"],
+      ["", ".png", "email address"],
+      ["", ".test.ts", "email address"],
+      ["", ".png", "phone number"],
+      ["", ".test.ts", "phone number"],
+    ] as const
+  ).map(([before, after, kind]) => ({ before, after, kind }));
+
+  test.each(names)(
+    "reads file name $before…$after for $kind, and never prints it",
+    ({ before, after, kind }) => {
+      const { dir, git, check } = repo();
+      const name = `${before}${secrets[kind]}${after}`;
+      writeFileSync(join(dir, name), picture);
+      git("add", name);
+      git("commit", "-q", "-m", "Add a file");
+      const result = check();
+      expect(result.code).toBe(1);
+      expect(result.out).toContain(`(hidden)  ${kind}`);
+      expect(result.out).not.toContain(secrets[kind]);
+    },
+  );
+
+  test.each(names)(
+    "reads file name $before…$after for $kind after a later commit removed it",
+    ({ before, after, kind }) => {
+      const { dir, git, check } = repo();
+      const name = `${before}${secrets[kind]}${after}`;
+      writeFileSync(join(dir, name), picture);
+      git("add", name);
+      git("commit", "-q", "-m", "Add a file");
+      git("rm", "-q", name);
+      git("commit", "-q", "-m", "Drop it");
+      const result = check();
+      expect(result.code).toBe(1);
+      expect(result.out).toContain(`(hidden)  ${kind}`);
+    },
+  );
+
+  test("passes the same names with nothing to give away in them", () => {
     const { dir, git, check } = repo();
-    writeFileSync(join(dir, name), picture);
-    git("add", name);
-    git("commit", "-q", "-m", "Add a picture");
+    for (const { before, after } of names)
+      writeFileSync(join(dir, `${before}front${after}`), picture);
+    git("add", ".");
+    git("commit", "-q", "-m", "Add files");
     const result = check();
-    expect(result.code).toBe(1);
-    expect(result.out).toContain("(hidden)  a private IP address");
-    expect(result.out).not.toContain(address);
-  });
-
-  test("reads the name of a file that a later commit removed", () => {
-    const { dir, git, check } = repo();
-    const name = `${address}.png`;
-    writeFileSync(join(dir, name), picture);
-    git("add", name);
-    git("commit", "-q", "-m", "Add a picture");
-    git("rm", "-q", name);
-    git("commit", "-q", "-m", "Drop it");
-    expect(check().code).toBe(1);
-  });
-
-  test("passes a push that gives nothing away", () => {
-    const { commit, check } = repo();
-    commit("notes.txt", "nothing\n");
-    commit("host.front.png", "nothing\n");
-    expect(check().code).toBe(0);
+    expect(result.out).not.toContain("(hidden)");
+    expect(result.code).toBe(0);
   });
 
   test("hides the whole path when what it gives away spans its parts", () => {
@@ -191,28 +221,6 @@ describe("a push with no trusted base", () => {
     expect(result.out).not.toContain("zorblatt");
     expect(result.out).not.toContain(address);
   });
-
-  test.each(
-    [
-      [["zorblatt", "quillmont.org"].join("@"), "email address"],
-      [["212", "867", "4410"].join("-"), "phone number"],
-    ].flatMap(([given, kind]) =>
-      [".png", ".test.ts"].map((ending) => [given, kind, ending]),
-    ),
-  )(
-    "reads what file name %# hides before its extension",
-    (given, kind, ending) => {
-      const { dir, git, check } = repo();
-      const name = `${given}${ending}`;
-      writeFileSync(join(dir, name), "");
-      git("add", name);
-      git("commit", "-q", "-m", "Add a file");
-      const result = check();
-      expect(result.code).toBe(1);
-      expect(result.out).toContain(`(hidden)  ${kind}`);
-      expect(result.out).not.toContain(given);
-    },
-  );
 
   test("trusts what origin/main already holds", () => {
     const { git, commit, check } = repo();
