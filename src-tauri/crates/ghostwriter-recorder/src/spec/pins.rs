@@ -24,7 +24,7 @@ fn stream(rate: usize, ch: usize, n: usize) -> Vec<f32> {
     v
 }
 
-fn digest(in_hz: u32, dev_ch: u16, cfg: RecorderConfig) -> (usize, u64) {
+fn converted(in_hz: u32, dev_ch: u16, cfg: RecorderConfig) -> Keeper {
     let m = mic(in_hz, dev_ch);
     let rec: Recorder<Keeper> = open(&m, cfg);
     begin(&rec, Keeper::default());
@@ -37,7 +37,11 @@ fn digest(in_hz: u32, dev_ch: u16, cfg: RecorderConfig) -> (usize, u64) {
     let tail = stream(in_hz as usize, dev_ch as usize, 5);
     let done = end_with(&rec, &m, &tail).unwrap();
     assert!(done.is_complete());
-    let k = done.sink;
+    done.sink
+}
+
+/// The frames, and a hash of every bit of `k`.
+fn digest(k: &Keeper) -> (usize, u64) {
     let mut h = 0xcbf29ce484222325u64;
     for (s, v) in &k.chunks {
         fnv(&mut h, *v as u32);
@@ -48,6 +52,12 @@ fn digest(in_hz: u32, dev_ch: u16, cfg: RecorderConfig) -> (usize, u64) {
     (k.frames(), h)
 }
 
+/// `n` samples of `k`, evenly spread over it.
+fn spread(k: &Keeper, n: usize) -> Vec<f32> {
+    let all: Vec<f32> = k.chunks.iter().flat_map(|(s, _)| s).copied().collect();
+    (1..=n).map(|i| all[i * all.len() / (n + 1)]).collect()
+}
+
 fn cfg(rate: Option<u32>, channels: Channels, fpc: usize) -> RecorderConfig {
     RecorderConfig {
         sample_rate: rate,
@@ -56,6 +66,16 @@ fn cfg(rate: Option<u32>, channels: Channels, fpc: usize) -> RecorderConfig {
         ..Default::default()
     }
 }
+
+/// What `spread` finds in each case below.
+#[rustfmt::skip]
+const SAMPLES: [[f32; 24]; 5] = [
+    [0.29812, 0.36361, -0.19517, -0.30544, 0.22896, 0.33479, -0.18433, -0.31708, 0.25969, 0.38900, -0.15653, -0.33052, 0.24631, 0.35956, -0.14315, -0.34153, 0.21833, 0.38497, -0.11499, -0.35074, 0.20461, 0.37944, -0.14174, 0.00000],
+    [0.06787, 0.43597, 0.32501, -0.33245, 0.11726, -0.34966, -0.07654, -0.22708, 0.09512, 0.41594, -0.08182, -0.36109, -0.30536, 0.43924, 0.00533, 0.43475, 0.08136, 0.27463, -0.00843, -0.39258, 0.15561, 0.40910, 0.35614, 0.00000],
+    [0.00000, 0.05841, 0.42921, 0.08505, -0.34766, -0.14725, 0.39556, 0.21491, -0.26821, -0.28683, 0.28676, 0.34773, -0.13678, -0.35599, 0.14948, 0.41740, 0.04429, -0.37921, -0.00026, 0.40419, 0.20725, -0.33209, -0.17970, 0.33821],
+    [-0.08767, 0.03704, 0.32538, -0.38991, 0.28438, 0.05888, -0.11213, 0.02000, 0.14302, 0.07480, -0.26592, 0.42921, -0.19293, -0.02071, 0.13640, 0.04000, -0.03819, -0.01662, 0.31597, -0.34781, 0.23106, 0.05251, -0.08046, 0.06000],
+    [0.00000, 0.00001, -0.10802, 0.45877, -0.11725, -0.29453, 0.33619, 0.20456, -0.36169, 0.09948, 0.39128, -0.27152, -0.17829, 0.37843, -0.01013, -0.37743, 0.27257, 0.25364, -0.31921, 0.01000, 0.42672, -0.17994, -0.25589, 0.34433],
+];
 
 #[test]
 fn conversion_output_is_pinned() {
@@ -97,8 +117,19 @@ fn conversion_output_is_pinned() {
         ),
     ];
     for (i, (rate, ch, c, frames, hash)) in cases.into_iter().enumerate() {
-        let got = digest(rate, ch, c);
-        assert_eq!(got, (frames, hash), "case {i}");
+        let got = converted(rate, ch, c);
+        assert_eq!(got.frames(), frames, "case {i}");
+        for (n, (x, want)) in spread(&got, 24).iter().zip(SAMPLES[i]).enumerate() {
+            assert!(
+                (x - want).abs() < 2e-5,
+                "case {i}, sample {n}: {x}, not {want}"
+            );
+        }
+        // The last bits of a sine and of a filter differ between processors, so
+        // every bit is compared only where the hashes were made.
+        if cfg!(all(target_os = "macos", target_arch = "aarch64")) {
+            assert_eq!(digest(&got), (frames, hash), "case {i}");
+        }
     }
 }
 

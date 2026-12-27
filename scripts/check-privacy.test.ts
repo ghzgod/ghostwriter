@@ -139,6 +139,8 @@ describe("a push with no trusted base", () => {
     expect(result.out).toContain("notes.txt:1");
   });
 
+  const picture = new Uint8Array([137, 80, 0, 1]);
+
   // A picture's contents aren't read, but its name is.
   test.each([
     `host_${address}_front.png`,
@@ -147,19 +149,31 @@ describe("a push with no trusted base", () => {
     `log.20200102.${address}.txt`,
     `${address}.png`,
   ])("reads file name %#, and never prints what it gives away", (name) => {
-    const { dir, git, commit, check } = repo();
-    commit("notes.txt", "nothing\n");
-    writeFileSync(join(dir, name), new Uint8Array([137, 80, 0, 1]));
+    const { dir, git, check } = repo();
+    writeFileSync(join(dir, name), picture);
     git("add", name);
     git("commit", "-q", "-m", "Add a picture");
     const result = check();
     expect(result.code).toBe(1);
     expect(result.out).toContain("(hidden)  a private IP address");
     expect(result.out).not.toContain(address);
+  });
+
+  test("reads the name of a file that a later commit removed", () => {
+    const { dir, git, check } = repo();
+    const name = `${address}.png`;
+    writeFileSync(join(dir, name), picture);
+    git("add", name);
+    git("commit", "-q", "-m", "Add a picture");
     git("rm", "-q", name);
     git("commit", "-q", "-m", "Drop it");
     expect(check().code).toBe(1);
-    git("reset", "-q", "--hard", "HEAD~2");
+  });
+
+  test("passes a push that gives nothing away", () => {
+    const { commit, check } = repo();
+    commit("notes.txt", "nothing\n");
+    commit("host.front.png", "nothing\n");
     expect(check().code).toBe(0);
   });
 
@@ -178,26 +192,27 @@ describe("a push with no trusted base", () => {
     expect(result.out).not.toContain(address);
   });
 
-  test("reads what a file name hides before its extension", () => {
-    const { dir, git, commit, check } = repo();
-    commit("notes.txt", "nothing\n");
-    for (const [given, kind] of [
+  test.each(
+    [
       [["zorblatt", "quillmont.org"].join("@"), "email address"],
       [["212", "867", "4410"].join("-"), "phone number"],
-    ])
-      for (const ending of [".png", ".test.ts"]) {
-        const name = `${given}${ending}`;
-        writeFileSync(join(dir, name), "");
-        git("add", name);
-        git("commit", "-q", "-m", "Add a file");
-        const result = check();
-        expect(result.code).toBe(1);
-        expect(result.out).toContain(`(hidden)  ${kind}`);
-        expect(result.out).not.toContain(given);
-        git("reset", "-q", "--hard", "HEAD~1");
-      }
-    expect(check().code).toBe(0);
-  });
+    ].flatMap(([given, kind]) =>
+      [".png", ".test.ts"].map((ending) => [given, kind, ending]),
+    ),
+  )(
+    "reads what file name %# hides before its extension",
+    (given, kind, ending) => {
+      const { dir, git, check } = repo();
+      const name = `${given}${ending}`;
+      writeFileSync(join(dir, name), "");
+      git("add", name);
+      git("commit", "-q", "-m", "Add a file");
+      const result = check();
+      expect(result.code).toBe(1);
+      expect(result.out).toContain(`(hidden)  ${kind}`);
+      expect(result.out).not.toContain(given);
+    },
+  );
 
   test("trusts what origin/main already holds", () => {
     const { git, commit, check } = repo();

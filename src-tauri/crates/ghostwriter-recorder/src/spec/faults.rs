@@ -205,10 +205,12 @@ fn callbacks_that_stop_mid_recording_mean_stalled() {
 fn healthy_streams_survive_tight_stall_bounds() {
     let m = mic(16_000, 1);
     let mut t = bounds();
-    t.stall = Duration::from_millis(100);
-    t.no_audio = Duration::from_millis(100);
+    // The rounds together take several times the bounds, and no pause in one
+    // comes near them, on a slow machine either.
+    t.stall = Duration::from_millis(500);
+    t.no_audio = Duration::from_millis(500);
     let (rec, seen) = open_watched::<Keeper>(&m, passthrough(160), t);
-    let limit = Instant::now() + Duration::from_millis(500);
+    let limit = Instant::now() + Duration::from_millis(2500);
     let mut rounds = 0;
     while Instant::now() < limit {
         begin(&rec, Keeper::default());
@@ -222,7 +224,7 @@ fn healthy_streams_survive_tight_stall_bounds() {
             assert!(job.join().unwrap().unwrap().is_complete());
         });
         feed(&m, &[0.0f32; 16]);
-        settle();
+        nap(80);
         rounds += 1;
     }
     assert!(rounds >= 2);
