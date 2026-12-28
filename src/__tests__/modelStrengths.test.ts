@@ -63,6 +63,8 @@ describe("what a model is good for", () => {
     };
     expect(line(["en", "ja", "ka"])).toBe("Often wrong in Georgian");
     expect(line(["am"])).toBe("Best so far, but often wrong");
+    // One it can't hear at all is said first.
+    expect(line(["ga", "fr"])).toBe("Can't transcribe Irish");
     expect(line(["en", "ka", "hy", "ta", "ml", "km", "my", "lo"])).toBe(
       "Best so far, but often wrong",
     );

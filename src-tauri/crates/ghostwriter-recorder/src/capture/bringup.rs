@@ -156,6 +156,7 @@ pub(super) fn open_stream(
     let on_error = move |err: BackendError| {
         if !err.kind.stream_survives() {
             watcher.tell_device(DeviceMsg::Platform(err));
+        // One reported while the stream starts, before any audio, lost none of it.
         } else if err.kind == BackendErrorKind::Xrun && watcher.flags.callbacks.load(Relaxed) > 0 {
             watcher.xruns.fetch_add(1, Relaxed);
         }

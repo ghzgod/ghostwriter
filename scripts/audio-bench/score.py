@@ -7,7 +7,9 @@ For every model and set it computes
     of clips that match exactly.
 
 It exits non-zero when a number is worse than the baseline by more than the
-set's tolerance, or when a baselined set is missing (unless --partial).
+set's tolerance, when a clip failed, when nothing could be compared, or when a
+baselined set is missing (unless --partial). A clip scored twice for one model
+and profile is refused, and so is a new baseline from results with failed clips.
 
   python score.py --hyps out/*.json --baseline baseline.json --out score.json
   python score.py --hyps out/*.json --baseline baseline.json --update-baseline
@@ -63,10 +65,16 @@ def score_set(rows: list[dict]) -> dict:
 
 def load_scores(paths: list[Path]) -> dict:
     grouped: dict[str, dict[str, list[dict]]] = {}
+    seen: set[tuple[str, ...]] = set()
     for path in paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         model = data["model_id"]
         for row in data["results"]:
+            # Twice the same clip would make up for one that is missing.
+            clip = (model, str(data.get("profile", "")), row["set"], row["id"])
+            if clip in seen:
+                raise SystemExit(f"{' / '.join(clip)} is in the results twice ({path})")
+            seen.add(clip)
             grouped.setdefault(model, {}).setdefault(row["set"], []).append(row)
     return {
         model: {name: score_set(rows) for name, rows in sorted(sets.items())}
@@ -90,9 +98,8 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
         for name, now in sets.items():
             before = base_models.get(model, {}).get(name)
             # A clip that failed to transcribe is a fault, whatever its score.
-            known = (before or {}).get("errors", 0)
-            if now["errors"] > known:
-                problems.append(f"{model} / {name}: {now['errors']} of {now['n']} clips failed (baseline {known})")
+            if now["errors"]:
+                problems.append(f"{model} / {name}: {now['errors']} of {now['n']} clips failed")
             if before is None:
                 missing = f"{model} / {name} has no baseline yet"
                 if partial:
@@ -119,8 +126,8 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
             for name in sets:
                 if name not in scores[model]:
                     problems.append(f"{model} / {name}: in the baseline but not scored")
-        if compared == 0:
-            problems.append("nothing was compared with the baseline")
+    if compared == 0:
+        problems.append("nothing was compared with the baseline")
     return problems
 
 
@@ -151,6 +158,10 @@ def main() -> int:
 
     baseline = json.loads(args.baseline.read_text(encoding="utf-8")) if args.baseline.exists() else {}
     if args.update_baseline:
+        failed = [f"{m} / {name}" for m, sets in scores.items() for name, now in sets.items() if now["errors"]]
+        if failed or not scores:
+            print("\nbaseline not updated: " + (f"clips failed in {', '.join(failed)}" if failed else "no results"))
+            return 1
         baseline.setdefault("tolerance", {"default": {"wer": 0.02, "cer": 0.015, "raw_wer": 0.03, "raw_cer": 0.02}, "sets": {}})
         models = baseline.setdefault("models", {})
         for model, sets in scores.items():

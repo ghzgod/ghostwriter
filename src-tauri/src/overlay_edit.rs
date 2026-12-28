@@ -108,14 +108,21 @@ fn opens(mark: &str, first: bool) -> bool {
     })
 }
 
+/// Currency signs, as a regex class has them (mirrors `is_currency`).
+const CURRENCIES: &str = "$\u{A2}-\u{A5}\u{58F}\u{60B}\u{9F2}\u{9F3}\u{E3F}\u{17DB}\u{20A0}-\u{20CF}\u{FDFC}\u{FE69}\u{FF04}\u{FFE0}\u{FFE1}\u{FFE5}\u{FFE6}";
+/// The percent, per mille and degree signs of every script.
+const UNITS: &str = "%\u{2030}\u{B0}\u{609}\u{60A}\u{66A}\u{2103}\u{2109}\u{FE6A}\u{FF05}";
+
 /// Where a spoken symbol joins two words ("function/API", "20%+$5"): the letter
 /// before it, an amount's sign and the marks that close a pair, and the symbol.
 static JOINT: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(
-        "[\\p{L}\\p{N}\\p{M}][$\u{A2}\u{A3}\u{A5}\u{20A0}-\u{20CF}%\u{2030}\u{B0}]?\
-         [)\\]}\"'\u{2018}\u{2019}\u{201C}\u{201D}\u{AB}\u{BB}\u{FF09}\u{300D}\u{300F}]*[/\\\\_\\-.@+=&#*|~:<>\u{D7}\u{F7}\u{2212}]+",
-    )
-    .ok()
+    let pattern = [
+        "[\\p{L}\\p{N}\\p{M}][",
+        CURRENCIES,
+        UNITS,
+        "]?[)\\]}\"'\u{2018}\u{2019}\u{201C}\u{201D}\u{AB}\u{BB}\u{FF09}\u{300D}\u{300F}]*[/\\\\_\\-.@+=&#*|~:<>\u{D7}\u{F7}\u{2212}]+",
+    ];
+    Regex::new(&pattern.concat()).ok()
 });
 /// Whether `c` is one of those that close a pair, whichever way around a language
 /// has its quotes.
@@ -139,11 +146,13 @@ fn closes(c: char) -> bool {
 }
 /// What comes right after one.
 static AFTER_JOINT: LazyLock<Option<Regex>> = LazyLock::new(|| {
-    Regex::new(
-        "^[(\\[{\"'\u{2018}\u{2019}\u{201A}\u{201C}\u{201D}\u{201E}\u{AB}\u{BB}\u{BF}\u{A1}\u{FF08}\u{300C}\u{300E}]*[$\u{A2}\u{A3}\u{A5}\u{20A0}-\u{20CF}%\u{2030}\u{B0}]?\
-         [\\p{L}\\p{N}]",
-    )
-    .ok()
+    let pattern = [
+        "^[(\\[{\"'\u{2018}\u{2019}\u{201A}\u{201C}\u{201D}\u{201E}\u{AB}\u{BB}\u{BF}\u{A1}\u{FF08}\u{300C}\u{300E}]*[",
+        CURRENCIES,
+        UNITS,
+        "]?[\\p{L}\\p{N}]",
+    ];
+    Regex::new(&pattern.concat()).ok()
 });
 
 /// `from..to` of `text` as its words, each with the symbol that joins it to the
@@ -416,17 +425,27 @@ fn after_words(text: &str) -> &str {
 fn is_currency(c: char) -> bool {
     matches!(
         c,
-        '$' | '\u{A2}' | '\u{A3}' | '\u{A5}' | '\u{20A0}'..='\u{20CF}'
+        '$' | '\u{A2}'..='\u{A5}'
+            | '\u{58F}'
+            | '\u{60B}'
+            | '\u{9F2}'
+            | '\u{9F3}'
+            | '\u{E3F}'
+            | '\u{17DB}'
+            | '\u{20A0}'..='\u{20CF}'
+            | '\u{FDFC}'
+            | '\u{FE69}'
+            | '\u{FF04}'
+            | '\u{FFE0}'
+            | '\u{FFE1}'
+            | '\u{FFE5}'
+            | '\u{FFE6}'
     )
 }
 
 /// Whether `c` says something by itself, as "$" and "%" do.
 fn is_symbol(c: char) -> bool {
-    is_currency(c)
-        || matches!(
-            c,
-            '%' | '\u{2030}' | '\u{B0}' | '+' | '#' | '@' | '&' | '=' | '/' | '*' | '_'
-        )
+    is_sign(c) || matches!(c, '+' | '#' | '@' | '&' | '=' | '/' | '*' | '_')
 }
 
 /// Whether both have the same words and the same symbols.
@@ -701,7 +720,7 @@ pub fn number_went_on(
 
 /// Whether `c` belongs to the number beside it: "$20", "20%", "20\u{B0}".
 fn is_sign(c: char) -> bool {
-    is_currency(c) || matches!(c, '%' | '\u{2030}' | '\u{B0}')
+    is_currency(c) || UNITS.contains(c)
 }
 
 /// The number in "$500", "-$500", "500 \u{20AC}" or "20%".
@@ -801,7 +820,21 @@ fn went_on(edited: &str, then: &str, now: &str) -> Option<String> {
     let whole = digits.starts_with(char::is_numeric)
         && digits.chars().all(|c| c.is_numeric() || c.is_whitespace());
     let end = own.as_ptr() as usize - edited.as_ptr() as usize + own.len();
-    (goes_on && whole).then(|| format!("{}{rest}{}", &edited[..end], &edited[end..]))
+    if !goes_on || !whole {
+        return None;
+    }
+    // One sign is enough: "21\u{B0}" becomes "21.5\u{B0}C" with "20.5\u{B0}C", and
+    // "21\u{20AC}" "21.5\u{20AC}".
+    let (mut rest, mut after) = (rest, &edited[end..]);
+    let sign = after.trim_start().chars().next().filter(|&c| is_sign(c));
+    if let (Some(sign), Some(at)) = (sign, rest.find(is_sign)) {
+        if rest[at..].starts_with(sign) {
+            after = after.trim_start().strip_prefix(sign).unwrap_or(after);
+        } else {
+            rest = rest[..at].trim_end();
+        }
+    }
+    Some(format!("{}{rest}{after}", &edited[..end]))
 }
 
 /// `edited` with the number it began at the end of as it is now, wherever the
@@ -2139,6 +2172,48 @@ mod tests {
                 "it is 21.5% now",
             ),
             // The sign the edit wrote is the only one.
+            (
+                "In 2024, 24",
+                "In 2024, 25%",
+                "In 2024, 24.5% voted",
+                "In 2024, 25.5% voted",
+            ),
+            (
+                "it is 20",
+                "it is 21\u{B0}",
+                "it is 20.5\u{B0}C now",
+                "it is 21.5\u{B0}C now",
+            ),
+            (
+                "it is 20\u{B0}",
+                "it is 21\u{B0}",
+                "it is 20.5\u{B0}C now",
+                "it is 21.5\u{B0}C now",
+            ),
+            (
+                "it is 20",
+                "it is 21\u{20AC}",
+                "it is 20.5\u{66A} now",
+                "it is 21.5\u{20AC} now",
+            ),
+            (
+                "it is 20",
+                "it is 21\u{20AC}",
+                "it is 20.5\u{FF05} now",
+                "it is 21.5\u{20AC} now",
+            ),
+            (
+                "it is 20",
+                "it is 21\u{66A}",
+                "it is 20.5\u{66A} now",
+                "it is 21.5\u{66A} now",
+            ),
+            (
+                "it is 20",
+                "it is 21\u{20AC}",
+                "it is 20.5%",
+                "it is 21.5\u{20AC}",
+            ),
             (
                 "it is 20",
                 "it is 21€",

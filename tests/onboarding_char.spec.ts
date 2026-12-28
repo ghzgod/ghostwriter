@@ -553,6 +553,10 @@ test.describe("onboarding characterization", () => {
       "aria-checked",
       "true",
     );
+    // Selecting another one without downloading it chooses none.
+    const second = page.locator("[data-card]").nth(1);
+    await second.click();
+    await expect(second).toHaveAttribute("aria-checked", "true");
     await page.getByRole("button", { name: "Back" }).click();
     await expect(
       heading(page, "Speak instead of typing, in any app"),

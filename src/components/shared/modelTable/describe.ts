@@ -66,13 +66,21 @@ export const aboutModel = (
   const s = strengthsOf(model, grading.langs);
   const picked = grading.roleOf(model);
   // Named like on its card in setup, up to two: more are cut off in a row.
+  const missing = picked ? grading.missing(model) : [];
+  if (missing.length && missing.length <= 2)
+    return t(key("lacks"), { languages: languageList(missing, ui) });
   const weak = picked ? grading.weak(model) : [];
   const named = weak.length <= 2 && !weak.every(isWeakLanguage);
   // The best there is for a language no model hears well is no good model.
-  if (picked === "pick" && !named && grading.langs.some(isWeakLanguage))
+  if (
+    picked === "pick" &&
+    !missing.length &&
+    !named &&
+    grading.langs.some(isWeakLanguage)
+  )
     return t(key("weakBest"));
   // Another model hears it well, but none does best with all of them.
-  if (weak.length)
+  if (weak.length && (weak.length <= 2 || !missing.length))
     return t(key("weakIn"), { languages: languageList(weak, ui) });
   const role = withRole ? picked : null;
   const what = role

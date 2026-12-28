@@ -62,7 +62,13 @@ function* units(text: string): Generator<{ unit: string; index: number }> {
 // before it, an amount's sign and the marks that close or open a pair included
 // (mirrors `JOINT` in overlay_edit.rs).
 const JOINS = "[/\\\\_\\-.@+=&#*|~:<>\\u00d7\\u00f7\\u2212]+";
-const UNIT_SIGN = "[$\\u00a2\\u00a3\\u00a5\\u20a0-\\u20cf%\\u2030\\u00b0]?";
+// Currency signs, then the percent, per mille and degree signs, as every script
+// writes them (mirrors `CURRENCIES` and `UNITS` in overlay_edit.rs).
+const CURRENCIES =
+  "$\\u00a2-\\u00a5\\u058f\\u060b\\u09f2\\u09f3\\u0e3f\\u17db\\u20a0-\\u20cf\\ufdfc\\ufe69\\uff04\\uffe0\\uffe1\\uffe5\\uffe6";
+const UNIT_SIGNS =
+  "%\\u2030\\u00b0\\u0609\\u060a\\u066a\\u2103\\u2109\\ufe6a\\uff05";
+const UNIT_SIGN = `[${CURRENCIES}${UNIT_SIGNS}]?`;
 // The marks of a pair, whichever way around a language has its quotes.
 const CLOSERS =
   "[)\\]}\"'\\u2018\\u2019\\u201c\\u201d\\u00ab\\u00bb\\uff09\\u300d\\u300f]*";
@@ -174,6 +180,10 @@ const LAST_WORDS = 8;
  * which of two cuts as many words away it is: "web sight" became "website", not
  * "website opens". */
 const likeness = (old: Word[], next: Word[], changed: number): number => {
+  const [was, is] = [old[old.length - 1]?.key, next[next.length - 1]?.key];
+  // A number in digits is like any other in its place: "5" went on as "5.50".
+  if (changed === 1 && /^\p{N}/u.test(was ?? "") && /^\p{N}/u.test(is ?? ""))
+    return is.startsWith(was) ? 0 : 1;
   const chars = (list: Word[]) => [...list.map(({ key }) => key).join("")];
   const count = Math.min(changed, LAST_WORDS);
   if (count === 0) return Infinity;
@@ -279,10 +289,10 @@ const PAIRS: Record<string, string> = {
 
 // A mark that says something by itself, as "$" and "%" do, and one that doesn't
 // (mirrors `is_symbol` in overlay_edit.rs).
-const SYMBOL = "[$\\u00a2\\u00a3\\u00a5%\\u2030\\u00b0+#@&=/*_\\u20a0-\\u20cf]";
-const CURRENCY = "[$\\u00a2\\u00a3\\u00a5\\u20a0-\\u20cf]";
+const SYMBOL = `[${CURRENCIES}${UNIT_SIGNS}+#@&=/*_]`;
+const CURRENCY = `[${CURRENCIES}]`;
 // One that belongs to the number beside it.
-const SIGN = `(?:${CURRENCY}|[%‰°])`;
+const SIGN = `[${CURRENCIES}${UNIT_SIGNS}]`;
 const CLOSES_NUMBER = new RegExp(`^\\s*${SIGN}`, "u");
 const HAS_SIGN = new RegExp(SIGN, "u");
 const ENDS_IN_CURRENCY = new RegExp(`${CURRENCY}\\s*$`, "u");
@@ -558,7 +568,15 @@ const wentOn = (edited: string, then: string, now: string): string => {
   const number = own?.said.replace(SIGN_LAST, "") ?? "";
   if (!own || !GOES_ON.test(rest) || !WHOLE_NUMBER.test(number)) return edited;
   const end = own.at + number.length;
-  return edited.slice(0, end) + rest + edited.slice(end);
+  let [said, after] = [rest, edited.slice(end)];
+  // One sign is enough: "21°" becomes "21.5°C" with "20.5°C", and "21€" "21.5€".
+  const sign = CLOSES_NUMBER.exec(after)?.[0] ?? "";
+  const at = rest.search(HAS_SIGN);
+  if (sign !== "" && at >= 0) {
+    if (rest.startsWith(sign.trim(), at)) after = after.slice(sign.length);
+    else said = rest.slice(0, at).trimEnd();
+  }
+  return edited.slice(0, end) + said + after;
 };
 
 /** `edited` with the number the edit began at the end of as `before`, the same
@@ -663,6 +681,9 @@ export function newSpeech(
     guess,
   };
 }
+
+/** Whether `marks` have a sign that belongs to a number: "%", " €". */
+export const hasSign = (marks: string): boolean => HAS_SIGN.test(marks);
 
 /** `edited` without the mark of `newSpeech` that a joining symbol replaced. */
 export function withoutGuess(edited: string, guess: string): string {

@@ -34,6 +34,7 @@ import {
   placeCaret,
   focusInPlace,
   showCaret,
+  hasSign,
   joinPreview,
   marksFor,
   marksLeft,
@@ -761,7 +762,9 @@ const RecordingOverlay: React.FC = () => {
   // typed over "20" is "21.5" once "20.5" was said. What was typed is kept, since
   // more can be said on to the number.
   const showsSettled =
-    editTail !== "" && !editFocused && settledEdit.head !== editText.trimEnd();
+    editBase !== null &&
+    !editFocused &&
+    settledEdit.head !== editText.trimEnd();
   const shownEdit = showsSettled ? settledEdit.head : editText;
   const editGap = gapAfter(
     shownEdit,
@@ -770,6 +773,10 @@ const RecordingOverlay: React.FC = () => {
   const endsInSpace = /\s$/u.test(shownEdit);
   // An edit that ends in a space needs no second one.
   const drawnGap = editGap === " " && endsInSpace ? "" : editGap;
+
+  // The sign of the number the edit ends in shows with no word after it too.
+  const endSign =
+    editTail === "" && hasSign(drawnGap) ? drawnGap.trimEnd() : "";
 
   // A space the edit ends in goes once a mark or a new paragraph follows it, as
   // in the final text. So does the full stop that a symbol replaced ("a
@@ -801,17 +808,26 @@ const RecordingOverlay: React.FC = () => {
     if (hasParagraphs) setMultiline(true);
   }, [hasParagraphs]);
 
-  // New speech after an edit ends it: the caret goes back to the end of the
-  // line, as while dictating. A click on the text edits again.
+  // New speech after an edit ends it, the rest of a number too: the caret goes
+  // back to the end of the line, as while dictating. A click on the text edits
+  // again.
+  const lastSpeechRef = useRef({ base: editBase, before: editBefore });
   useEffect(() => {
-    const grew = editTail !== "" && editTail !== lastTailRef.current;
+    const last = lastSpeechRef.current;
+    const saidOn =
+      editBase === last.base &&
+      editBefore !== last.before &&
+      settledEdit.head !== editText.trimEnd();
+    const grew =
+      saidOn || (editTail !== "" && editTail !== lastTailRef.current);
     lastTailRef.current = editTail;
+    lastSpeechRef.current = { base: editBase, before: editBefore };
     const el = editRef.current;
     if (grew && el && document.activeElement === el) {
       el.blur();
       window.getSelection()?.removeAllRanges();
     }
-  }, [editTail]);
+  }, [editTail, editBase, editBefore]);
 
   // An arrow key pressed while the Ghost Bar is up moves a caret in its text:
   // the backend sends it (the app being dictated into never sees it), and once
@@ -1026,8 +1042,18 @@ const RecordingOverlay: React.FC = () => {
     const focusEdit = () => {
       setEditFocused(true);
       if (!showsSettled) return;
-      const base = settled((editBase ?? "").trimEnd()).head;
+      const { head, marks } = settled((editBase ?? "").trimEnd());
       const edited = shownEdit;
+      // A sign that is drawn after the edit stays new to it, so it is kept:
+      // "21.5" before "%".
+      const after = marksLeft(edited, settledEdit.marks);
+      const sign = after.endsWith(marks)
+        ? after.slice(0, after.length - marks.length).trim()
+        : "";
+      const base =
+        sign !== "" && head.endsWith(sign)
+          ? head.slice(0, -sign.length).trimEnd()
+          : head;
       editFillRef.current = null;
       setEditText(edited);
       editSessionRef.current
@@ -1196,9 +1222,9 @@ const RecordingOverlay: React.FC = () => {
                           }
                         }}
                       />
-                      {editTail && (
+                      {(editTail || endSign) && (
                         <span ref={tailRef} className="stail">
-                          {drawnGap}
+                          {endSign || drawnGap}
                           {editTail}
                         </span>
                       )}

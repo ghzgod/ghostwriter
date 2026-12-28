@@ -79,9 +79,10 @@ const footerStatus = (s: Scene) => (
   <DownloadStatus models={s.models} model={s.picked} />
 );
 
-/** A model is chosen, or the one downloaded hears all the languages. */
+/** The model downloaded was chosen for these languages, or hears them all. One
+ * that is only selected in the list isn't chosen yet. */
 const hasModel = (s: Scene): boolean =>
-  s.flow.modelId !== null ||
+  (s.flow.modelId !== null && s.flow.modelId === s.flow.downloadId) ||
   (!!s.picked && !s.models.grading.missing(s.picked).length);
 
 /** One builder per step: the screen and what its buttons do. */

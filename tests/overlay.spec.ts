@@ -982,6 +982,55 @@ test.describe("recording overlay state machine", () => {
         .toEqual({ session: 7, base: "it is 20.55%", edited: "it is 21.55%!" });
     });
 
+    test("a sign that was said after an edited number stays through a click", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      const speak = (committed: string) =>
+        emitTauriEvent(page, "stream-text-event", { committed, tentative: "" });
+      await speak("it is 20");
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("it is 21");
+      const paragraph = page.locator(".stext-cap p");
+      // Drawn as it will be pasted with nothing after it too.
+      await speak("it is 20.5%");
+      await expect(paragraph).toHaveText("it is 21.5%");
+      await speak("it is 20.5% now");
+      await expect(paragraph).toHaveText("it is 21.5% now");
+
+      const box = (await edit.boundingBox())!;
+      await page.mouse.click(box.x + box.width - 1, box.y + box.height / 2);
+      await expect(edit).toBeFocused();
+      await expect(paragraph).toHaveText("it is 21.5% now");
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({ session: 7, base: "it is 20.5", edited: "it is 21.5" });
+      await speak("it is 20.5% now and then");
+      await expect(paragraph).toHaveText("it is 21.5% now and then");
+    });
+
+    test("an edited number at the end is drawn as it will be pasted", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      const speak = (committed: string) =>
+        emitTauriEvent(page, "stream-text-event", { committed, tentative: "" });
+      await speak("it is 20");
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      await expect(page.locator(".sedit")).toBeFocused();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("it is 21\u20ac");
+      await speak("it is 20.5%");
+      await expect(page.locator(".stext-cap p")).toHaveText("it is 21.5\u20ac");
+    });
+
     test("an arrow key from the backend opens an edit with the caret one step in", async ({
       page,
     }) => {

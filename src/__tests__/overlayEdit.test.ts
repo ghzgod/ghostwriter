@@ -547,6 +547,43 @@ describe("a number that went on after the edit began", () => {
       ["Use (5)", "Try (6)", "Use (5)/2 now", "Try (6)/2 now"],
       ["it is 20", "it is 21%", "it is 20.5% now", "it is 21.5% now"],
       // The sign the edit wrote is the only one.
+      [
+        "In 2024, 24",
+        "In 2024, 25%",
+        "In 2024, 24.5% voted",
+        "In 2024, 25.5% voted",
+      ],
+      [
+        "it is 20",
+        "it is 21\u00b0",
+        "it is 20.5\u00b0C now",
+        "it is 21.5\u00b0C now",
+      ],
+      [
+        "it is 20\u00b0",
+        "it is 21\u00b0",
+        "it is 20.5\u00b0C now",
+        "it is 21.5\u00b0C now",
+      ],
+      [
+        "it is 20",
+        "it is 21\u20ac",
+        "it is 20.5\u066a now",
+        "it is 21.5\u20ac now",
+      ],
+      [
+        "it is 20",
+        "it is 21\u20ac",
+        "it is 20.5\uff05 now",
+        "it is 21.5\u20ac now",
+      ],
+      [
+        "it is 20",
+        "it is 21\u066a",
+        "it is 20.5\u066a now",
+        "it is 21.5\u066a now",
+      ],
+      ["it is 20", "it is 21\u20ac", "it is 20.5%", "it is 21.5\u20ac"],
       ["it is 20", "it is 21€", "it is 20.5% now", "it is 21.5€ now"],
       ["it is 20", "it is 21€", "it is 20% now", "it is 21€ now"],
       ["it is 20", "it is $21", "it is 20% now", "it is $21 now"],

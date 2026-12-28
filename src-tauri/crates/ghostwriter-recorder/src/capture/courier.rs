@@ -350,9 +350,12 @@ impl<S: Sink> Courier<S> {
         }
     }
 
-    /// Moves a live recording to the ended state; a first reason sticks.
+    /// Moves a live recording to the ended state, with what was lost until now;
+    /// a first reason sticks.
     fn close_with(&mut self, reason: EndReason) {
         if let Phase::Live(_) = self.phase {
+            let lost = self.take_loss();
+            self.count_loss(lost);
             if let Phase::Live(take) = std::mem::replace(&mut self.phase, Phase::Idle) {
                 self.phase = Phase::Over(take, reason);
             }
@@ -644,19 +647,10 @@ mod tests {
         }
     }
 
-    #[test]
-    fn audio_that_comes_right_after_a_start_is_not_idle_audio() {
-        let (tx, _rx) = mpsc::channel();
-        let ledger = Arc::new(Ledger::new(tx));
-        let (mut mic, mut ring) = rtrb::RingBuffer::new(1_000);
-        let mut say = |x: f32, counted: bool| {
-            (0..100).for_each(|_| mic.push(x).unwrap());
-            if counted {
-                ledger.flags.kept_frames.fetch_add(100, Release);
-            }
-        };
-        let mut c = Courier::<Heard> {
-            ledger: Arc::clone(&ledger),
+    /// One for a microphone at [`RATE`] that isn't recording.
+    fn courier<S: Sink>(ledger: &Arc<Ledger>) -> Courier<S> {
+        Courier {
+            ledger: Arc::clone(ledger),
             feed_shaper: Shaper::new(16_000, 16_000, 10, 1).unwrap(),
             width: 1,
             in_hz: RATE,
@@ -668,7 +662,21 @@ mod tests {
             taken: 0,
             lost_seen: 0,
             phase: Phase::Idle,
+        }
+    }
+
+    #[test]
+    fn audio_that_comes_right_after_a_start_is_not_idle_audio() {
+        let (tx, _rx) = mpsc::channel();
+        let ledger = Arc::new(Ledger::new(tx));
+        let (mut mic, mut ring) = rtrb::RingBuffer::new(1_000);
+        let mut say = |x: f32, counted: bool| {
+            (0..100).for_each(|_| mic.push(x).unwrap());
+            if counted {
+                ledger.flags.kept_frames.fetch_add(100, Release);
+            }
         };
+        let mut c = courier::<Heard>(&ledger);
         say(0.1, true);
         c.toss_idle(&mut ring);
         assert_eq!(ring.slots(), 0);
@@ -699,6 +707,31 @@ mod tests {
         assert_eq!(take.sink.0, vec![0.3; 100]);
         assert_eq!(take.tally.lost, 5);
         assert!(take.tally.overloaded.is_none());
+        assert_eq!(c.take_loss(), 0);
+    }
+
+    struct Breaks;
+    impl Sink for Breaks {
+        fn process_chunk(&mut self, _: AudioChunk<'_>) {
+            panic!("a full disk")
+        }
+    }
+
+    #[test]
+    fn what_was_lost_before_the_sink_broke_is_counted() {
+        let (tx, _rx) = mpsc::channel();
+        let ledger = Arc::new(Ledger::new(tx));
+        let (mut mic, mut ring) = rtrb::RingBuffer::new(1_000);
+        let mut c = courier::<Breaks>(&ledger);
+        let from = ledger.mark_start();
+        c.begin(Breaks, Instant::now(), from, true);
+        (0..800).for_each(|_| mic.push(0.1).unwrap());
+        ledger.flags.lost_frames.fetch_add(9, SeqCst);
+        c.drain(&mut ring, Use::Keep, usize::MAX);
+        let Phase::Over(take, EndReason::SinkPanicked(_)) = &c.phase else {
+            panic!("the recording goes on")
+        };
+        assert_eq!((take.tally.lost, take.tally.episodes), (9, 1));
         assert_eq!(c.take_loss(), 0);
     }
 
