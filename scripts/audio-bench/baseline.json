@@ -1,49 +1,401 @@
 {
   "models": {
-    "parakeet-tdt-0.6b-v2": {
-      "fleurs_en": {
-        "cer": 0.0,
+    "moonshine-base": {
+      "disfluency_clean": {
+        "cer": 0.1178,
         "errors": 0,
-        "n": 1,
-        "raw_cer": 0.0177,
-        "raw_exact": 0.0,
-        "raw_wer": 0.1176,
-        "wer": 0.0
+        "n": 15,
+        "wer": 0.1469
+      },
+      "disfluency_verbatim": {
+        "cer": 0.0404,
+        "errors": 0,
+        "n": 15,
+        "wer": 0.0676
+      },
+      "edacc": {
+        "cer": 0.0829,
+        "errors": 0,
+        "n": 2,
+        "wer": 0.1594
+      },
+      "fleurs_en": {
+        "cer": 0.061,
+        "errors": 0,
+        "n": 30,
+        "raw_cer": 0.0742,
+        "raw_exact": 0.2333,
+        "raw_wer": 0.1541,
+        "wer": 0.113
       },
       "librispeech_clean": {
-        "cer": 0.0,
+        "cer": 0.014,
         "errors": 0,
-        "n": 1,
-        "wer": 0.0
+        "n": 20,
+        "wer": 0.0409
       },
       "librispeech_other": {
-        "cer": 0.0,
+        "cer": 0.0468,
         "errors": 0,
-        "n": 1,
-        "wer": 0.0
+        "n": 20,
+        "wer": 0.0964
+      },
+      "noise_snr10": {
+        "cer": 0.0947,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0831,
+        "raw_exact": 0.5,
+        "raw_wer": 0.1875,
+        "wer": 0.2018
+      },
+      "noise_snr20": {
+        "cer": 0.0681,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0888,
+        "raw_exact": 0.5,
+        "raw_wer": 0.2031,
+        "wer": 0.1667
+      },
+      "noise_snr5": {
+        "cer": 0.093,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0888,
+        "raw_exact": 0.5,
+        "raw_wer": 0.2031,
+        "wer": 0.193
+      },
+      "reverb_rir": {
+        "cer": 0.2681,
+        "errors": 0,
+        "n": 5,
+        "raw_cer": 0.4062,
+        "raw_exact": 0.0,
+        "raw_wer": 0.4286,
+        "wer": 0.2614
+      },
+      "synthetic_cli": {
+        "cer": 0.0972,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.1391,
+        "raw_exact": 0.25,
+        "raw_wer": 0.3404,
+        "wer": 0.16
+      },
+      "synthetic_jargon": {
+        "cer": 0.0466,
+        "errors": 0,
+        "n": 10,
+        "raw_cer": 0.0631,
+        "raw_exact": 0.4,
+        "raw_wer": 0.1803,
+        "wer": 0.1613
       },
       "synthetic_marks": {
-        "cer": 0.2941,
+        "cer": 0.0719,
         "errors": 0,
-        "n": 1,
-        "raw_cer": 0.2632,
-        "raw_exact": 0.0,
-        "raw_wer": 0.5,
-        "wer": 0.25
+        "n": 10,
+        "raw_cer": 0.0924,
+        "raw_exact": 0.4,
+        "raw_wer": 0.2034,
+        "wer": 0.0847
       },
       "synthetic_numbers": {
-        "cer": 0.0,
+        "cer": 0.0152,
         "errors": 0,
-        "n": 1,
-        "raw_cer": 0.0,
-        "raw_exact": 1.0,
-        "raw_wer": 0.0,
-        "wer": 0.0
+        "n": 6,
+        "raw_cer": 0.02,
+        "raw_exact": 0.8333,
+        "raw_wer": 0.0625,
+        "wer": 0.0244
+      },
+      "synthetic_written_forms": {
+        "cer": 0.0152,
+        "errors": 0,
+        "n": 6,
+        "raw_cer": 0.0245,
+        "raw_exact": 0.3333,
+        "raw_wer": 0.2381,
+        "wer": 0.1
+      },
+      "voice_code": {
+        "cer": 0.0491,
+        "errors": 0,
+        "n": 15,
+        "raw_cer": 0.0636,
+        "raw_exact": 0.0,
+        "raw_wer": 0.1571,
+        "wer": 0.0885
+      }
+    },
+    "parakeet-tdt-0.6b-v2": {
+      "disfluency_clean": {
+        "cer": 0.1036,
+        "errors": 0,
+        "n": 15,
+        "wer": 0.1187
+      },
+      "disfluency_verbatim": {
+        "cer": 0.0153,
+        "errors": 0,
+        "n": 15,
+        "wer": 0.0282
+      },
+      "edacc": {
+        "cer": 0.0497,
+        "errors": 0,
+        "n": 2,
+        "wer": 0.1014
+      },
+      "fleurs_en": {
+        "cer": 0.0127,
+        "errors": 0,
+        "n": 30,
+        "raw_cer": 0.0239,
+        "raw_exact": 0.2,
+        "raw_wer": 0.0915,
+        "wer": 0.0377
+      },
+      "librispeech_clean": {
+        "cer": 0.0018,
+        "errors": 0,
+        "n": 20,
+        "wer": 0.012
+      },
+      "librispeech_other": {
+        "cer": 0.0223,
+        "errors": 0,
+        "n": 20,
+        "wer": 0.0361
+      },
+      "noise_snr10": {
+        "cer": 0.015,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0143,
+        "raw_exact": 0.25,
+        "raw_wer": 0.0625,
+        "wer": 0.0614
+      },
+      "noise_snr20": {
+        "cer": 0.0133,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0201,
+        "raw_exact": 0.25,
+        "raw_wer": 0.0781,
+        "wer": 0.0439
+      },
+      "noise_snr5": {
+        "cer": 0.0382,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0516,
+        "raw_exact": 0.25,
+        "raw_wer": 0.1406,
+        "wer": 0.0965
+      },
+      "reverb_rir": {
+        "cer": 0.0234,
+        "errors": 0,
+        "n": 5,
+        "raw_cer": 0.0406,
+        "raw_exact": 0.3333,
+        "raw_wer": 0.0714,
+        "wer": 0.0227
+      },
+      "synthetic_cli": {
+        "cer": 0.081,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.1165,
+        "raw_exact": 0.25,
+        "raw_wer": 0.3404,
+        "wer": 0.12
+      },
+      "synthetic_jargon": {
+        "cer": 0.0285,
+        "errors": 0,
+        "n": 10,
+        "raw_cer": 0.0455,
+        "raw_exact": 0.6,
+        "raw_wer": 0.1475,
+        "wer": 0.0968
+      },
+      "synthetic_marks": {
+        "cer": 0.024,
+        "errors": 0,
+        "n": 10,
+        "raw_cer": 0.0446,
+        "raw_exact": 0.5,
+        "raw_wer": 0.1356,
+        "wer": 0.0339
+      },
+      "synthetic_numbers": {
+        "cer": 0.0152,
+        "errors": 0,
+        "n": 6,
+        "raw_cer": 0.02,
+        "raw_exact": 0.8333,
+        "raw_wer": 0.0625,
+        "wer": 0.0244
+      },
+      "synthetic_written_forms": {
+        "cer": 0.0303,
+        "errors": 0,
+        "n": 6,
+        "raw_cer": 0.0392,
+        "raw_exact": 0.6667,
+        "raw_wer": 0.2857,
+        "wer": 0.05
+      },
+      "voice_code": {
+        "cer": 0.0316,
+        "errors": 0,
+        "n": 15,
+        "raw_cer": 0.0409,
+        "raw_exact": 0.0,
+        "raw_wer": 0.1173,
+        "wer": 0.0642
+      }
+    },
+    "whisper-small.en": {
+      "disfluency_clean": {
+        "cer": 0.0935,
+        "errors": 0,
+        "n": 15,
+        "wer": 0.1094
+      },
+      "disfluency_verbatim": {
+        "cer": 0.0275,
+        "errors": 0,
+        "n": 15,
+        "wer": 0.0451
+      },
+      "edacc": {
+        "cer": 0.0691,
+        "errors": 0,
+        "n": 2,
+        "wer": 0.1014
+      },
+      "fleurs_en": {
+        "cer": 0.0154,
+        "errors": 0,
+        "n": 30,
+        "raw_cer": 0.0274,
+        "raw_exact": 0.3667,
+        "raw_wer": 0.0835,
+        "wer": 0.0424
+      },
+      "librispeech_clean": {
+        "cer": 0.0045,
+        "errors": 0,
+        "n": 20,
+        "wer": 0.0192
+      },
+      "librispeech_other": {
+        "cer": 0.0491,
+        "errors": 0,
+        "n": 20,
+        "wer": 0.0813
+      },
+      "noise_snr10": {
+        "cer": 0.0449,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0172,
+        "raw_exact": 0.5,
+        "raw_wer": 0.0625,
+        "wer": 0.0965
+      },
+      "noise_snr20": {
+        "cer": 0.0498,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0487,
+        "raw_exact": 0.25,
+        "raw_wer": 0.0938,
+        "wer": 0.0877
+      },
+      "noise_snr5": {
+        "cer": 0.0598,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.0516,
+        "raw_exact": 0.25,
+        "raw_wer": 0.1094,
+        "wer": 0.114
+      },
+      "reverb_rir": {
+        "cer": 0.0319,
+        "errors": 0,
+        "n": 5,
+        "raw_cer": 0.0437,
+        "raw_exact": 0.0,
+        "raw_wer": 0.125,
+        "wer": 0.1023
+      },
+      "synthetic_cli": {
+        "cer": 0.0567,
+        "errors": 0,
+        "n": 8,
+        "raw_cer": 0.109,
+        "raw_exact": 0.25,
+        "raw_wer": 0.3617,
+        "wer": 0.06
+      },
+      "synthetic_jargon": {
+        "cer": 0.0155,
+        "errors": 0,
+        "n": 10,
+        "raw_cer": 0.0303,
+        "raw_exact": 0.7,
+        "raw_wer": 0.0984,
+        "wer": 0.0968
+      },
+      "synthetic_marks": {
+        "cer": 0.1541,
+        "errors": 0,
+        "n": 10,
+        "raw_cer": 0.1656,
+        "raw_exact": 0.4,
+        "raw_wer": 0.2373,
+        "wer": 0.1356
+      },
+      "synthetic_numbers": {
+        "cer": 0.0152,
+        "errors": 0,
+        "n": 6,
+        "raw_cer": 0.02,
+        "raw_exact": 0.8333,
+        "raw_wer": 0.0625,
+        "wer": 0.0244
+      },
+      "synthetic_written_forms": {
+        "cer": 0.0354,
+        "errors": 0,
+        "n": 6,
+        "raw_cer": 0.0441,
+        "raw_exact": 0.5,
+        "raw_wer": 0.3333,
+        "wer": 0.075
+      },
+      "voice_code": {
+        "cer": 0.0341,
+        "errors": 0,
+        "n": 15,
+        "raw_cer": 0.0463,
+        "raw_exact": 0.0,
+        "raw_wer": 0.139,
+        "wer": 0.0564
       }
     }
   },
-  "note": "Provisional: smoke numbers from 5 committed clips (n=1 per set), parakeet only. Replace with the first full CI run: see README.md",
-  "provisional": true,
+  "note": "First full run: 186 clips per model, x64 Linux without a GPU",
+  "provisional": false,
   "tolerance": {
     "default": {
       "cer": 0.015,

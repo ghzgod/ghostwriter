@@ -89,9 +89,19 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
     for model, sets in scores.items():
         for name, now in sets.items():
             before = base_models.get(model, {}).get(name)
+            # A clip that failed to transcribe is a fault, whatever its score.
+            known = (before or {}).get("errors", 0)
+            if now["errors"] > known:
+                problems.append(f"{model} / {name}: {now['errors']} of {now['n']} clips failed (baseline {known})")
             if before is None:
-                print(f"note: {model} / {name} has no baseline yet")
+                missing = f"{model} / {name} has no baseline yet"
+                if partial:
+                    print(f"note: {missing}")
+                else:
+                    problems.append(missing)
                 continue
+            if not partial and now["n"] < before.get("n", 0):
+                problems.append(f"{model} / {name}: {now['n']} clips, the baseline has {before['n']}")
             for metric in METRICS:
                 if metric in now and metric in before:
                     compared += 1

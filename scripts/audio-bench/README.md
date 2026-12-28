@@ -44,9 +44,8 @@ Pass the real path of the model file, not a cache symlink.
 
 ## Refresh the baseline
 
-`baseline.json` is provisional: it holds smoke numbers from five clips. To
-replace it, take a full CI run (manual dispatch) and, from its artifact or a
-local full run:
+`baseline.json` holds a full run. To replace it, run the whole benchmark and score
+its output:
 
     uv run --no-project --with-requirements scripts/audio-bench/requirements.txt \
       python scripts/audio-bench/score.py --hyps bench-out/*__*.json --update-baseline
