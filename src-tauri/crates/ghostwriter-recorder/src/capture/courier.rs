@@ -244,6 +244,7 @@ pub(crate) fn run<S: Sink>(feed: Feed, ledger: &Arc<Ledger>, orders: mpsc::Recei
                 Order::Begin(sink, sent, from) => {
                     c.skip_to(&mut ring, from);
                     c.begin(sink, sent, ring.slots() > 0);
+                    c.ledger.flags.starting.store(false, SeqCst);
                 }
                 Order::End(reply) => {
                     if let Some(done) = c.conclude(&mut ring) {
@@ -269,8 +270,11 @@ pub(crate) fn run<S: Sink>(feed: Feed, ledger: &Arc<Ledger>, orders: mpsc::Recei
             c.flush_shaper();
             c.close_with(EndReason::RecorderFailed(err));
         }
-        let mode = if c.is_live() { Use::Keep } else { Use::Toss };
-        c.drain(&mut ring, mode, usize::MAX);
+        if c.is_live() {
+            c.drain(&mut ring, Use::Keep, usize::MAX);
+        } else {
+            c.toss_idle(&mut ring);
+        }
         let lost = c.take_loss();
         if c.is_live() {
             c.count_loss(lost);
@@ -317,6 +321,18 @@ impl<S: Sink> Courier<S> {
         // The device may have failed since: the loop ends the recording then,
         // after taking what was heard up to the failure.
         self.phase = Phase::Live(take);
+    }
+
+    /// Throws away audio that no recording is to have. A start can come at any
+    /// moment, so only what was counted before a look showed none is thrown away:
+    /// what a start counts after that is never less.
+    fn toss_idle(&mut self, ring: &mut Consumer<f32>) {
+        let flags = &self.ledger.flags;
+        let counted = flags.kept_frames.load(SeqCst);
+        if !flags.starting.load(SeqCst) {
+            let left = counted.saturating_sub(self.taken) as usize * self.width;
+            self.drain(ring, Use::Toss, left);
+        }
     }
 
     /// Throws away what is in the ring from before frame `from`.
@@ -613,6 +629,60 @@ mod tests {
     use super::*;
 
     const RATE: u32 = 16_000;
+
+    struct Heard(Vec<f32>);
+    impl Sink for Heard {
+        fn process_chunk(&mut self, c: AudioChunk<'_>) {
+            self.0.extend_from_slice(&c.samples[..c.valid_frames]);
+        }
+    }
+
+    #[test]
+    fn audio_that_comes_right_after_a_start_is_not_idle_audio() {
+        let (tx, _rx) = mpsc::channel();
+        let ledger = Arc::new(Ledger::new(tx));
+        let (mut mic, mut ring) = rtrb::RingBuffer::new(1_000);
+        let mut say = |x: f32, counted: bool| {
+            (0..100).for_each(|_| mic.push(x).unwrap());
+            if counted {
+                ledger.flags.kept_frames.fetch_add(100, Release);
+            }
+        };
+        let mut c = Courier::<Heard> {
+            ledger: Arc::clone(&ledger),
+            feed_shaper: Shaper::new(16_000, 16_000, 10, 1).unwrap(),
+            width: 1,
+            in_hz: RATE,
+            out_hz: RATE,
+            slice_samples: 800,
+            pause_wait: Duration::from_secs(1),
+            up_since: Instant::now(),
+            heard_first: false,
+            taken: 0,
+            phase: Phase::Idle,
+        };
+        say(0.1, true);
+        c.toss_idle(&mut ring);
+        assert_eq!(ring.slots(), 0);
+        // A block that isn't counted yet can belong to a start of right now.
+        say(0.2, false);
+        c.toss_idle(&mut ring);
+        assert_eq!(ring.slots(), 100);
+        ledger.flags.kept_frames.fetch_add(100, Release);
+
+        // The thread found no order just before this start, then looks again.
+        ledger.flags.starting.store(true, SeqCst);
+        let from = ledger.flags.kept_frames.load(SeqCst);
+        say(0.3, true);
+        c.toss_idle(&mut ring);
+        c.skip_to(&mut ring, from);
+        c.begin(Heard(Vec::new()), Instant::now(), true);
+        c.drain_rest(&mut ring);
+        let Phase::Live(take) = &c.phase else {
+            panic!("the recording ended")
+        };
+        assert_eq!(take.sink.0, vec![0.3; 100]);
+    }
 
     /// What is missing when 10 ms pieces come in at `times` (ms), which are
     /// the end of each piece as recorded plus any delay.

@@ -63,9 +63,14 @@ function* units(text: string): Generator<{ unit: string; index: number }> {
 // (mirrors `JOINT` in overlay_edit.rs).
 const JOINS = "[/\\\\_\\-.@+=&#*|~:<>\\u00d7\\u00f7\\u2212]+";
 const UNIT_SIGN = "[$\\u00a2\\u00a3\\u00a5\\u20a0-\\u20cf%\\u2030\\u00b0]?";
-const BEFORE_JOINT = `[\\p{L}\\p{N}\\p{M}]${UNIT_SIGN}[)\\]}"\\u201d\\u00bb]*`;
+// The marks of a pair, whichever way around a language has its quotes.
+const CLOSERS =
+  "[)\\]}\"'\\u2018\\u2019\\u201c\\u201d\\u00ab\\u00bb\\uff09\\u300d\\u300f]*";
+const OPENERS =
+  "[(\\[{\"'\\u2018\\u2019\\u201a\\u201c\\u201d\\u201e\\u00ab\\u00bb\\u00bf\\u00a1\\uff08\\u300c\\u300e]*";
+const BEFORE_JOINT = `[\\p{L}\\p{N}\\p{M}]${UNIT_SIGN}${CLOSERS}`;
 const JOINT = new RegExp(
-  `${BEFORE_JOINT}${JOINS}(?=[(\\[{"\\u201c\\u00ab]*${UNIT_SIGN}[\\p{L}\\p{N}])`,
+  `${BEFORE_JOINT}${JOINS}(?=${OPENERS}${UNIT_SIGN}[\\p{L}\\p{N}])`,
   "gu",
 );
 const JOINT_END = new RegExp(`${BEFORE_JOINT}(${JOINS})$`, "u");
@@ -536,9 +541,10 @@ const wentOn = (edited: string, then: string, now: string): string => {
   const [old, amount] = [withoutSign(then), withoutSign(now)];
   const rest = amount.startsWith(old) ? amount.slice(old.length) : "";
   const own = lastWords(edited, numberWords(edited));
-  if (!own || !GOES_ON.test(rest) || !WHOLE_NUMBER.test(own.said))
-    return edited;
-  const end = own.at + own.said.length;
+  // A sign after it stays there: "21%" becomes "21.5%".
+  const number = own?.said.replace(SIGN_LAST, "") ?? "";
+  if (!own || !GOES_ON.test(rest) || !WHOLE_NUMBER.test(number)) return edited;
+  const end = own.at + number.length;
   return edited.slice(0, end) + rest + edited.slice(end);
 };
 
@@ -618,19 +624,22 @@ export function newSpeech(
   const joint = tail === "" ? "" : (JOINT_END.exec(before)?.[1] ?? "");
   let guess = "";
   let said = marks.startsWith(seen) ? marks.slice(seen.length) : "";
-  if (tail !== "" && !marks.startsWith(seen)) {
-    const guessed = GUESSED_END.exec(seen)?.[0] ?? "";
+  const guessed = tail === "" ? "" : (GUESSED_END.exec(seen)?.[0] ?? "");
+  // A full stop or colon before a space is another guess, no symbol.
+  const isGuess = (rest: string) =>
+    joint === "" && /^\s*[.:\u2026]+$/u.test(rest);
+  if (guessed !== "" && isGuess(said)) said = "";
+  if (guessed !== "" && !marks.startsWith(seen)) {
     const own = seen.slice(0, seen.length - guessed.length);
     const rest = marks.startsWith(own) ? marks.slice(own.length) : "";
-    // A full stop or colon before a space is another guess, no symbol.
-    const guessedAgain = joint === "" && /^\s*[.:]+$/u.test(rest);
-    if (guessed !== "" && ONLY_JOINS.test(rest) && !guessedAgain)
-      [said, guess] = [rest, guessed];
+    // Or the sign of the number there: "20." became "20%".
+    const replaces = ONLY_JOINS.test(rest) || CLOSES_NUMBER.test(rest);
+    if (replaces && !isGuess(rest)) [said, guess] = [rest, guessed];
   }
   // One that was there already, for an edit that ends without it.
   if (said === "" && joint.length === 1) {
     said = joint;
-    if (!marks.startsWith(seen)) guess = seen;
+    if (!marks.startsWith(seen)) guess = guessed;
   }
   return {
     before: before.slice(0, before.length - joint.length),

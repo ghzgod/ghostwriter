@@ -522,6 +522,17 @@ describe("a number that went on after the edit began", () => {
       ],
       ['Use "red"', 'Try "blue"', 'Use "red"/"green"', 'Try "blue"/"green"'],
       ["Use (5)", "Try (6)", "Use (5)/2 now", "Try (6)/2 now"],
+      ["it is 20", "it is 21%", "it is 20.5% now", "it is 21.5% now"],
+      ["it is 20.", "it is 21", "it is 20.5% now", "it is 21.5% now"],
+      ["it is 20.", "it is 21.", "it is 20.5% now", "it is 21.5% now"],
+      ["it is 20", "it is 21 €", "it is 20.50 € now", "it is 21.50 € now"],
+      ["Use red", "Try blue", "Use red/‘green’ now", "Try blue/‘green’ now"],
+      ["Use red", "Try blue", "Use red/'green' now", "Try blue/'green' now"],
+      ["Use 'red'", "Try 'blue'", "Use 'red'/'green'", "Try 'blue'/'green'"],
+      ["Use (red)", "Try (blue)", "Use red/(green)", "Try (blue)/(green)"],
+      ["Use (5)", "Try (5)", "Use (5)/2", "Try (5)/2"],
+      ["Ready.", "Go!", "Ready... Next step.", "Go! Next step."],
+      ["Ready.", "Go!", "Ready… Next step.", "Go! Next step."],
     ])
       expect(`${text} | ${mergedEdit(base, edited, text)}`).toBe(
         `${text} | ${merged}`,
@@ -546,12 +557,21 @@ describe("a number that went on after the edit began", () => {
 
   // The same words as in overlay_edit.rs.
   test("a symbol said after any word joins it", () => {
-    for (const word of ["function", "C++", "5", "$5", "20%", "it's", "(this)"])
+    for (const word of [
+      "function",
+      "C++",
+      "5",
+      "$5",
+      "20%",
+      "it's",
+      "(this)",
+      "'this'",
+    ])
       for (const joint of ["/", "+", "_", "@", " + ", " = ", " - ", "\u00d7"])
         for (const tail of ["API", "2", "$2", "20%"]) {
           // "5/20" is one number, and keeps the full stop of the edit.
           if (/\d$/.test(word) && /^\d/.test(tail) && joint === "/") continue;
-          for (const guess of ["", ".", "?", ","])
+          for (const guess of ["", ".", "?", ",", "..."])
             for (const end of ["", guess]) {
               const base = `This is a ${word}${guess}`;
               const got = mergedEdit(

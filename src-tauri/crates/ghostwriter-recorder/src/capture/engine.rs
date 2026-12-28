@@ -350,7 +350,10 @@ where
             return refuse(error, sink);
         }
         // What the callback had written by now was said before the recording.
-        let from = self.ledger.flags.kept_frames.load(Ordering::Acquire);
+        // The consumer looks at the two in the other order (`toss_idle`).
+        let flags = &self.ledger.flags;
+        flags.starting.store(true, Ordering::SeqCst);
+        let from = flags.kept_frames.load(Ordering::SeqCst);
         if let Err(mpsc::SendError(Order::Begin(sink, ..))) =
             self.orders.send(Order::Begin(sink, Instant::now(), from))
         {

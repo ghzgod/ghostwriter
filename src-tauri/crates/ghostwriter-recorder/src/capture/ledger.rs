@@ -20,6 +20,9 @@ pub(crate) struct Flags {
     pub lost_frames: AtomicU64,
     /// Every frame put in the ring so far.
     pub kept_frames: AtomicU64,
+    /// A recording is being started: from here on no audio is thrown away
+    /// before the consumer knows where it begins.
+    pub starting: AtomicBool,
     pub callbacks: AtomicU64,
 }
 

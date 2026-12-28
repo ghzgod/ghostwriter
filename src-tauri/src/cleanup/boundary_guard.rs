@@ -415,16 +415,29 @@ pub fn drop_half_quotes(raw: &str, cleaned: &str) -> String {
 
 /// The word the quote at `at` stands against, and whether it is before it.
 fn beside(text: &str, at: usize) -> (String, bool) {
-    let word = |c: &char| !c.is_whitespace();
-    let key = |part: String| {
-        let letters = part.chars().filter(|c| c.is_alphanumeric());
-        letters.flat_map(char::to_lowercase).collect::<String>()
-    };
-    let before = key(text[..at].chars().rev().take_while(word).collect());
+    let start = text[..at].rfind(char::is_whitespace).map_or(0, |i| {
+        i + text[i..].chars().next().map_or(0, char::len_utf8)
+    });
+    let end = text[at..].find(char::is_whitespace);
+    let before = same_measure(&text[start..at]);
     if before.is_empty() {
-        return (key(text[at..].chars().take_while(word).collect()), true);
+        let after = &text[at..end.map_or(text.len(), |i| at + i)];
+        return (same_measure(after), true);
     }
-    (before.chars().rev().collect(), false)
+    (before, false)
+}
+
+/// The letters and digits of `word`, with a number as its value: Ghost Edit
+/// writes the speaker's ".5" as "0.5".
+fn same_measure(word: &str) -> String {
+    let word = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '.');
+    if word.contains(|c: char| c.is_ascii_digit()) {
+        if let Ok(value) = word.replace(',', ".").parse::<f64>() {
+            return value.to_string();
+        }
+    }
+    let letters = word.chars().filter(|c| c.is_alphanumeric());
+    letters.flat_map(char::to_lowercase).collect()
 }
 
 /// Where the double quotes of `text` are that open or close nothing.
@@ -862,6 +875,11 @@ mod tests {
                 "The 12\" pipe and the user_id field.",
                 "The 12\" pipe and the \"user ID field\".",
                 "The 12\" pipe and the user_id field.",
+            ),
+            (
+                "a .5\" bit and the user_id field",
+                "A 0.5\" bit and the \"user ID field\".",
+                "A 0.5\" bit and the user_id field.",
             ),
             ("say \"red now", "Say \"red now.", "Say \"red now."),
         ] {
