@@ -416,6 +416,24 @@ describe("a number that went on after the edit began", () => {
     }
   });
 
+  // A click goes on from the text drawn, with `base` as where it began.
+  test("a click in an edited number changes nothing that is said later", () => {
+    const heard = ["20", "20.5", "-20.5", "$20.5", "20.5%", "20 kg", "20.5k"];
+    const typed = ["21", "-21", "$21", "21%", "21.5", "21 kg", "30k", "thirty"];
+    const later = ["20.5 now", "20.55 now", "-20.55 now", "$20.55%, then"];
+    for (const edited of typed)
+      for (const said of heard)
+        for (const text of later) {
+          const clicked = joinEdit(edited, "20", newSpeech("20", said));
+          expect(mergedEdit(clicked.base, clicked.head, said)).toBe(
+            mergedEdit("20", edited, said),
+          );
+          expect(mergedEdit(clicked.base, clicked.head, text)).toBe(
+            mergedEdit("20", edited, text),
+          );
+        }
+  });
+
   test("a symbol said after the edit joins the word it was said with", () => {
     for (const [base, edited, text, merged] of [
       [

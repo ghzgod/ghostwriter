@@ -992,8 +992,7 @@ const RecordingOverlay: React.FC = () => {
       // What the person saw: the text the edit began from plus the new words.
       // Not the preview as it reads now, which may since have revised words
       // inside the edit; that revision is the model's, not a fix to learn.
-      const begun = joinEdit(editBase ?? "", editBase ?? "", speech);
-      const base = `${begun.head}${begun.gap}${editTail}`.trim();
+      const base = `${joined.base}${joined.baseGap}${editTail}`.trim();
       editCaretRef.current =
         fromEnd === "all" ? "all" : merged.length - fromEnd;
       editFillRef.current = merged;
@@ -1009,7 +1008,7 @@ const RecordingOverlay: React.FC = () => {
     const focusEdit = () => {
       setEditFocused(true);
       if (!showsJoined) return;
-      const base = joinEdit(editBase ?? "", editBase ?? "", speech).head;
+      const { base } = joined;
       editFillRef.current = null;
       setEditText(shownEdit);
       editSessionRef.current

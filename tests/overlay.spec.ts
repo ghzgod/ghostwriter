@@ -977,9 +977,10 @@ test.describe("recording overlay state machine", () => {
       await page.keyboard.press("End");
       await page.keyboard.type("!");
       await expect(paragraph).toHaveText("it is 21.55%! now");
+      // The percent sign was typed, so it isn't in what the edit began from.
       await expect
         .poll(async () => (await editCalls(page)).at(-1)?.args)
-        .toEqual({ session: 7, base: "it is 20.55%", edited: "it is 21.55%!" });
+        .toEqual({ session: 7, base: "it is 20.55", edited: "it is 21.55%!" });
     });
 
     test("a sign that was said after an edited number stays through a click", async ({
@@ -1054,6 +1055,8 @@ test.describe("recording overlay state machine", () => {
       ["20", "21", "20%/year", "21%/year", "20.5%/year", "21.5%/year"],
       ["20", "21", "20% off", "21% off", "20 percent off", "21 percent off"],
       ["20", "21\u20ac", "20%", "21\u20ac", "20.5% now", "21.5\u20ac now"],
+      ["20", "-21", "-20.5", "-21.5", "20.55 now", "-21.55 now"],
+      ["20", "21%", "20.5%", "21.5%", "20.55 now", "21.55% now"],
     ])
       test(`a clicked number goes on as it is said ("${heard}" to "${more}")`, async ({
         page,
