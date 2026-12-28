@@ -299,6 +299,8 @@
     "descriptor": {
       "goodFor": "Dobrý pro: {{languages}}",
       "only": "Pouze {{language}}",
+      "lacks": "Neumí přepisovat: {{languages}}",
+      "weakBest": "Zatím nejlepší, ale často chybuje",
       "fastWithoutGpu": "Rychlý bez GPU",
       "slowWithoutGpu": "Pomalý bez GPU",
       "nonCommercial": "Pouze pro nekomerční použití",

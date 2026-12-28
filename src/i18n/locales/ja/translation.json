@@ -289,7 +289,7 @@
     "allLabel": "音声モデル一覧",
     "noMatch": "「{{query}}」に一致するものはありません。言語名や、Whisper・Parakeet などのファミリー名で試してください",
     "noFilterMatch": "この条件に一致するモデルはありません",
-    "missingLanguage": "言語が見つからない場合",
+    "missingLanguage": "未対応の言語あり",
     "allLanguages": "すべて",
     "downloadingLine": "{{total}} のうち {{percent}}% をダウンロード中",
     "customLine": "モデルフォルダーから追加されました",
@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "{{languages}}に強い",
       "only": "{{language}}専用",
+      "lacks": "{{languages}}を文字起こしできません",
+      "weakBest": "現時点で最良ですが、誤りが多め",
       "fastWithoutGpu": "GPUなしでも高速",
       "slowWithoutGpu": "GPUなしでは低速",
       "nonCommercial": "非商用利用のみ",

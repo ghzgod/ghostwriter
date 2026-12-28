@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import type { ModelInfo } from "@/bindings";
 import { useModelStore } from "@/stores/modelStore";
 import {
-  CURATED_ASR,
+  ALL_ASR,
   groupModels,
   picksFor,
   type CatalogModel,
@@ -31,8 +31,8 @@ export const useModelCatalog = (languages: string[]) => {
 
   const infoFor = (model: CatalogModel) => infoByRepo.get(model.repository);
 
-  const offered = useMemo(
-    () => CURATED_ASR.filter((m) => infoByRepo.has(m.repository)),
+  const known = useMemo(
+    () => ALL_ASR.filter((m) => infoByRepo.has(m.repository)),
     [infoByRepo],
   );
 
@@ -44,8 +44,14 @@ export const useModelCatalog = (languages: string[]) => {
   );
 
   const picks = useMemo(
-    () => picksFor(langs, (m) => infoByRepo.has(m.repository)),
-    [langs, infoByRepo],
+    () => picksFor(langs, (m) => infoByRepo.has(m.repository), tier),
+    [langs, infoByRepo, tier],
+  );
+
+  // Curated, and the pick for a language that no curated model hears well.
+  const offered = useMemo(
+    () => known.filter((m) => m.curated || picks.some((p) => p.model === m)),
+    [known, picks],
   );
 
   const groups = useMemo(
@@ -58,9 +64,22 @@ export const useModelCatalog = (languages: string[]) => {
     [langs, tier, picks],
   );
 
-  /** A catalog model for a ModelInfo id (the backend's), if it's offered. */
+  /** A catalog model for a ModelInfo id (the backend's), if there is one. */
   const catalogFor = (infoId: string): CatalogModel | undefined =>
-    offered.find((m) => infoByRepo.get(m.repository)?.id === infoId);
+    known.find((m) => infoByRepo.get(m.repository)?.id === infoId);
 
-  return { tier, offered, picks, groups, grading, infoFor, catalogFor };
+  /** The model with a catalog id, offered for these languages or not. */
+  const modelFor = (id: string | null): CatalogModel | undefined =>
+    known.find((m) => m.id === id);
+
+  return {
+    tier,
+    offered,
+    picks,
+    groups,
+    grading,
+    infoFor,
+    catalogFor,
+    modelFor,
+  };
 };

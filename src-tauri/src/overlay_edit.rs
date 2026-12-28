@@ -971,6 +971,17 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
     if k == whole.len() {
         // With nothing said after it, only a mark that was, or a symbol that
         // stands for a word that was ("20%").
+        let own = split.seen.trim_end_matches(is_guessed);
+        let guess = &split.seen[own.len()..];
+        let sign = marks.strip_prefix(own).unwrap_or_default();
+        // Or in place of the full stop there: "20." became "20.5%.".
+        if !guess.is_empty() && sign.trim_start().starts_with(is_sign) {
+            return NewSpeech {
+                marks: sign.to_string(),
+                guess: guess.to_string(),
+                ..NewSpeech::default()
+            };
+        }
         let said = since(after_words(&split.before));
         let marks = if said.is_empty() {
             since(&split.seen).trim_end_matches(|c| !is_symbol(c))
@@ -997,7 +1008,7 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
             .all(closes);
     let joint = if joins { &marks[bare.len()..] } else { "" };
     let seen = split.seen.as_str();
-    let own = seen.trim_end_matches(['.', ',', '!', '?', ';', ':', '\u{2026}']);
+    let own = seen.trim_end_matches(is_guessed);
     let guessed = &seen[own.len()..];
     // A full stop or colon before a space is another guess, no symbol.
     let is_guess = |rest: &str| {
@@ -1032,6 +1043,11 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
         joint: joint.to_string(),
         guess: guess.to_string(),
     }
+}
+
+/// A mark the preview can end in only because the speech stopped there.
+fn is_guessed(c: char) -> bool {
+    matches!(c, '.' | ',' | '!' | '?' | ';' | ':' | '\u{2026}')
 }
 
 /// See [`new_speech`].
@@ -1084,10 +1100,29 @@ fn marks_for(head: &str, marks: &str) -> String {
         .chars()
         .filter(|&mark| match mark {
             '"' => count('"') % 2 == 1,
-            '\'' | '\u{2019}' => false,
+            '\'' | '\u{2019}' => has_open_single(head, mark),
             _ => opener(mark).is_none_or(|open| count(open) > count(mark)),
         })
         .collect()
+}
+
+/// Whether `head` has a single quote that `mark` would close. One between two
+/// letters is an apostrophe.
+fn has_open_single(head: &str, mark: char) -> bool {
+    let mut open = 0;
+    let mut before = None;
+    let mut chars = head.chars().peekable();
+    while let Some(c) = chars.next() {
+        let starts = before.is_none_or(|b: char| b.is_whitespace() || opens(&b.to_string(), true));
+        let word_next = chars.peek().is_some_and(|n| n.is_alphanumeric());
+        if c == '\u{2018}' && mark == '\u{2019}' || c == '\'' && mark == c && starts {
+            open += 1;
+        } else if c == mark && !word_next && open > 0 {
+            open -= 1;
+        }
+        before = Some(c);
+    }
+    open > 0
 }
 
 /// The mark that opens the pair `mark` closes.
@@ -1713,6 +1748,28 @@ mod tests {
             ("it is 20", "that is 20", "it is 20 %", "that is 20 %"),
             ("it is 20.", "that is 20.", "it is 20%.", "that is 20%."),
             ("it is 20", "that is 30", "it is 20%.", "that is 30%"),
+            ("rate 20.", "rate 21.", "rate 20.5%.", "rate 21.5%."),
+            ("rate 20.", "the rate 20.", "rate 20%.", "the rate 20%."),
+            ("rate 20.", "rate 21.", "rate 20.", "rate 21."),
+            ("rate 20.", "rate 21.", "rate 20!", "rate 21."),
+            (
+                "use \u{2018}red",
+                "try \u{2018}blue",
+                "use \u{2018}red\u{2019}/\u{2018}green\u{2019}",
+                "try \u{2018}blue\u{2019}/\u{2018}green\u{2019}",
+            ),
+            (
+                "use 'red",
+                "try 'blue",
+                "use 'red' or not",
+                "try 'blue' or not",
+            ),
+            (
+                "use 'red",
+                "try blue, it's",
+                "use 'red' or not",
+                "try blue, it's or not",
+            ),
             ("it is 20", "that is 20.", "it is 20%", "that is 20%."),
             ("it is 20", "that is (20)", "it is 20%.", "that is (20%)"),
             (

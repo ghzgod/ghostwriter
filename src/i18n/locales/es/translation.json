@@ -298,6 +298,8 @@
     "descriptor": {
       "goodFor": "Bueno para {{languages}}",
       "only": "Solo {{language}}",
+      "lacks": "No puede transcribir {{languages}}",
+      "weakBest": "El mejor por ahora, pero falla a menudo",
       "fastWithoutGpu": "Rápido sin GPU",
       "slowWithoutGpu": "Lento sin GPU",
       "nonCommercial": "Solo para uso no comercial",

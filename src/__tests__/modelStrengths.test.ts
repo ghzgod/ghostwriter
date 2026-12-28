@@ -8,7 +8,12 @@ import {
   modelFacts,
 } from "@/components/shared/modelTable/describe";
 import { picksFor } from "@/lib/models/catalog";
-import { catalog, type CatalogModel } from "@/lib/models/core";
+import { LANGUAGES } from "@/lib/constants/languages";
+import {
+  catalog,
+  modelMatchesLanguage,
+  type CatalogModel,
+} from "@/lib/models/core";
 import { makeGrading } from "@/lib/models/grading";
 import { strengthsOf } from "@/lib/models/strengths";
 
@@ -93,8 +98,9 @@ describe("the measurements line", () => {
       modelFacts(entry(byId("parakeet-tdt-0.6b-v2")), grading(["de"]), t, "en"),
     ).toBe("1.1 s / 30 s · 640 MB");
   });
-  test("more errors than words spoken still reads as 100%", () => {
-    expect(errorText(101.5, "en")).toBe("100%");
+  test("more errors than words spoken read as more than 100%", () => {
+    expect(errorText(146.29, "en")).toBe(">100%");
+    expect(errorText(100, "en")).toBe("100%");
     expect(errorText(4.13, "en")).toBe("4.1%");
   });
   test("the tooltip has every part of the line", () => {
@@ -135,5 +141,47 @@ describe("the picks", () => {
   });
   test("a language with one pick keeps it", () => {
     expect(picks(["ru"]).map((p) => p.role)).toEqual(["pick"]);
+  });
+  test("where the curated models hear it badly, all are considered", () => {
+    for (const langs of [["ky"], ["ka"], ["hy"], ["en", "ky"]])
+      expect(picks(langs)[0].model.id).toBe("gigaam-multilingual-v2-e2e-rnnt");
+  });
+
+  // Every language, and every pair of the 40 that most models hear.
+  const codes = LANGUAGES.map((l) => l.code);
+  const top = codes.slice(0, 40);
+  const sets = [
+    ...codes.map((l) => [l]),
+    ...top.flatMap((a, i) => top.slice(i + 1).map((b) => [a, b])),
+    ...codes.map((l) => ["ky", l]).filter(([a, b]) => a !== b),
+    ["fr", "ga"],
+    ["ja", "ky", "ga"],
+  ];
+  test("every choice of languages has a recommended model", () => {
+    for (const langs of sets) {
+      const [first] = picks(langs);
+      expect([langs, first?.role]).toEqual([langs, "pick"]);
+      expect(langs.some((l) => modelMatchesLanguage(first.model, l))).toBe(
+        true,
+      );
+    }
+  });
+  test("faster is faster, and more accurate makes fewer errors", () => {
+    for (const tier of ["accelerated", "cpu"] as const)
+      for (const langs of sets) {
+        const found = picksFor(langs, () => true, tier);
+        // Judged on the languages it hears, when none hears them all.
+        const heard = langs.filter((l) =>
+          modelMatchesLanguage(found[0].model, l),
+        );
+        const g = makeGrading(heard, tier, found);
+        for (const { model, role } of found.slice(1)) {
+          const [than, waits] = [g.error(found[0].model), g.wait(model)];
+          const what = `${langs} ${tier} ${role} ${model.id}`;
+          const slower = waits! > g.wait(found[0].model)!;
+          expect(`${what} ${slower}`).toBe(`${what} ${role === "accurate"}`);
+          if (role === "accurate") expect(g.error(model)!).toBeLessThan(than!);
+        }
+      }
   });
 });

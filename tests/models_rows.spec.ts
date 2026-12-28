@@ -1,9 +1,11 @@
+import { readFileSync } from "fs";
 import { test, expect, type Page } from "./test";
 import {
   IN_USE_ID,
   READY_ID,
   REMOTE_ID,
   UNRATED_ID,
+  everySpeechModel,
   installModelApp,
 } from "./modelFixtures";
 import { tauriCalls } from "./tauriMock";
@@ -93,7 +95,7 @@ test.describe("model rows on the Models page", () => {
   }) => {
     await openModels(page);
     const inUse = row(page, IN_USE_ID());
-    await expect(inUse).toContainText("Small and fast");
+    await expect(inUse).toContainText("Best for English (US)");
     await expect(inUse.locator("[data-facts]")).toHaveText(
       /^\d+\.\d% errors · \d+(\.\d)? s \/ 30 s · 640 MB$/,
     );
@@ -111,6 +113,53 @@ test.describe("model rows on the Models page", () => {
           .map((el) => el.textContent),
       );
     expect(cut).toEqual([]);
+  });
+
+  test("a language the curated models hear badly gets the best of all", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1100, height: 900 });
+    await installModelApp(page, {
+      commands: { get_available_models: everySpeechModel() },
+      settings: { spoken_languages: ["ka"] },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Models").click();
+    const best = page.locator("[data-row]", { hasText: "Best for Georgian" });
+    await expect(best).toHaveCount(1);
+    await expect(best).toContainText("GigaAM Multilingual v2");
+    await expect(best.locator("[data-facts]")).toContainText("6.5% errors");
+  });
+
+  test("the best model for a language none hears well says so", async ({
+    page,
+  }) => {
+    for (const app_language of ["en", "bg", "fr", "id", "pl", "ru", "uk"]) {
+      await page.setViewportSize({ width: 840, height: 640 });
+      await installModelApp(page, {
+        commands: { get_available_models: everySpeechModel() },
+        settings: { spoken_languages: ["am"], app_language },
+      });
+      await page.goto("/");
+      const text = (
+        JSON.parse(
+          readFileSync(
+            `src/i18n/locales/${app_language}/translation.json`,
+            "utf8",
+          ),
+        ) as { modelTable: { descriptor: { weakBest: string } } }
+      ).modelTable.descriptor.weakBest;
+      await page.locator("p[title]").first().waitFor();
+      for (const item of await page.locator("p[title]").all()) {
+        if (await page.locator("[data-row]").count()) break;
+        await item.click();
+      }
+      const line = page.locator("[data-row] span[title]", { hasText: text });
+      await expect(line).toHaveCount(1);
+      expect(
+        await line.evaluate((el) => el.scrollWidth - el.clientWidth),
+      ).toBeLessThanOrEqual(0);
+    }
   });
 
   test("the ellipsis menu holds Use, Show in Finder and Delete", async ({

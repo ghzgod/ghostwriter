@@ -296,6 +296,29 @@ describe("a number that went on after the edit began", () => {
     }
   });
 
+  test("a sign or a closing quote stays when the speech ends there", () => {
+    for (const [base, edited, text, merged] of [
+      ["rate 20.", "rate 21.", "rate 20.5%.", "rate 21.5%."],
+      ["rate 20.", "the rate 20.", "rate 20%.", "the rate 20%."],
+      ["rate 20.", "rate 21.", "rate 20.", "rate 21."],
+      ["rate 20.", "rate 21.", "rate 20!", "rate 21."],
+      [
+        "use \u2018red",
+        "try \u2018blue",
+        "use \u2018red\u2019/\u2018green\u2019",
+        "try \u2018blue\u2019/\u2018green\u2019",
+      ],
+      ["use 'red", "try 'blue", "use 'red' or not", "try 'blue' or not"],
+      [
+        "use 'red",
+        "try blue, it's",
+        "use 'red' or not",
+        "try blue, it's or not",
+      ],
+    ])
+      expect(mergedEdit(base, edited, text)).toBe(merged);
+  });
+
   test("a number is updated wherever the edit left it", () => {
     for (const [base, edited, text, head, marks, drawn] of [
       [

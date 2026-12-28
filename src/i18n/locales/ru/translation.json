@@ -299,6 +299,8 @@
     "descriptor": {
       "goodFor": "Силён: {{languages}}",
       "only": "Только {{language}}",
+      "lacks": "Не может расшифровать: {{languages}}",
+      "weakBest": "Пока лучшая, но часто ошибается",
       "fastWithoutGpu": "Быстр без GPU",
       "slowWithoutGpu": "Лучше с GPU",
       "nonCommercial": "Только некоммерчески",

@@ -138,7 +138,6 @@ export const Model: FC<ModelProps> = ({
   const { recommended, selectedId, extraId, downloadId } = useSelection(models);
 
   const { picks, groups, offered, grading } = models;
-  const byId = useMemo(() => new Map(offered.map((m) => [m.id, m])), [offered]);
   const findRow = (id: string): ModelRow | undefined =>
     [...groups.picks, ...groups.others, ...groups.partial].find(
       (r) => r.model.id === id,
@@ -180,9 +179,9 @@ export const Model: FC<ModelProps> = ({
   }, [tableOpen]);
 
   if (!recommended || !selectedId) return null;
-  const selected = byId.get(selectedId) ?? recommended.model;
+  const selected = models.modelFor(selectedId) ?? recommended.model;
 
-  const loading = downloadId ? byId.get(downloadId) : undefined;
+  const loading = models.modelFor(downloadId);
   const loadingState = models.downloadState(loading);
   const loadingSizeMb = loading && models.infoFor(loading)?.size_mb;
   const lineActive = (id: string) =>
@@ -252,16 +251,21 @@ export const Model: FC<ModelProps> = ({
           return info ? [{ ...toTableModel(info, t), id: row.model.id }] : [];
         })
         .filter(matches);
+    // A pick can miss a language when no model hears all of them.
+    const hearsAll = (row: ModelRow) => !row.missing.length;
     const sections: TableSection[] = [
       {
         key: "fits",
         label: t("onboarding.model.model"),
-        rows: [...visible(groups.picks), ...visible(groups.others)],
+        rows: visible([...groups.picks.filter(hearsAll), ...groups.others]),
       },
       {
         key: "partial",
         label: t("modelTable.missingLanguage"),
-        rows: visible(groups.partial),
+        rows: visible([
+          ...groups.picks.filter((row) => !hearsAll(row)),
+          ...groups.partial,
+        ]),
       },
     ].filter((section) => section.rows.length > 0);
 

@@ -301,6 +301,8 @@
     "descriptor": {
       "goodFor": "جيد لـ: {{languages}}",
       "only": "{{language}} فقط",
+      "lacks": "لا يستطيع تفريغ {{languages}}",
+      "weakBest": "الأفضل حتى الآن، لكنه يخطئ كثيرًا",
       "fastWithoutGpu": "سريع دون GPU",
       "slowWithoutGpu": "بطيء دون GPU",
       "nonCommercial": "للاستخدام غير التجاري فقط",

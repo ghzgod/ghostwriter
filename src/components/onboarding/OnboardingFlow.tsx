@@ -151,7 +151,7 @@ const useAdoptExistingModel = (preview: boolean, models: Models) => {
     if (preview || models.offered.length === 0) return;
     const flow = useOnboardingStore.getState();
     if (flow.downloadId) {
-      const known = models.offered.find((m) => m.id === flow.downloadId);
+      const known = models.modelFor(flow.downloadId);
       if (known && models.downloadState(known).state === "none")
         flow.set({ downloadFailed: true });
       return;
@@ -237,7 +237,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const models = useOnboardingModels(flow.languages);
 
   useAdoptExistingModel(preview, models);
-  const picked = models.offered.find((m) => m.id === flow.downloadId);
+  const picked = models.modelFor(flow.downloadId);
   useActivateDownloaded(preview, picked && models.infoFor(picked));
   useHoldOrToggleActivation(preview);
   usePreviewLifecycle(preview, previewStep);

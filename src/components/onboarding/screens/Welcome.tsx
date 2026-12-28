@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useSettings } from "@/hooks/useSettings";
 import { getSupportedLanguage } from "@/i18n";
 import { languageList } from "@/lib/constants/languages";
-import { CURATED_ASR, isWeakLanguage } from "@/lib/models/catalog";
+import { ALL_ASR, isWeakLanguage } from "@/lib/models/catalog";
 import { modelMatchesLanguage } from "@/lib/models/core";
 import { CHINESE_SCRIPTS, isChinese } from "@/lib/utils/languageSuggestions";
 import { Mascot } from "../../shared/Mascot";
@@ -114,7 +114,7 @@ export const Welcome: FC<WelcomeProps> = ({ progress, onContinue }) => {
     languages,
     onChange: (next) => {
       // A model chosen for other languages stops counting once they change.
-      const chosen = CURATED_ASR.find((m) => m.id === modelId);
+      const chosen = ALL_ASR.find((m) => m.id === modelId);
       const stillSuits =
         !chosen || next.every((code) => modelMatchesLanguage(chosen, code));
       set(

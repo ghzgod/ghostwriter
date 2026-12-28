@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "Добър за: {{languages}}",
       "only": "Само {{language}}",
+      "lacks": "Не може да транскрибира {{languages}}",
+      "weakBest": "Най-добър засега, но често греши",
       "fastWithoutGpu": "Бърз без GPU",
       "slowWithoutGpu": "Иска GPU",
       "nonCommercial": "Само с нетърговска цел",

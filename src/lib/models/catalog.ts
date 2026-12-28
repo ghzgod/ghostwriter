@@ -14,8 +14,8 @@ export type { CatalogModel, MachineTier };
 
 const M = catalog.methodology;
 
-/** Curated speech models. */
-export const CURATED_ASR: CatalogModel[] = catalog.curatedModels.filter(
+/** Every speech model, curated or not. */
+export const ALL_ASR: CatalogModel[] = catalog.models.filter(
   (m) => m.role === "asr",
 );
 
@@ -40,9 +40,9 @@ const waitFor = (model: CatalogModel, tier: MachineTier): number | undefined =>
 export const geoMean = (xs: number[]) =>
   Math.exp(xs.reduce((a, x) => a + Math.log(x), 0) / xs.length);
 
-/** No curated model hears this language well (under 20% errors). */
+/** No model hears this language well (under 20% errors). */
 export const isWeakLanguage = (language: string): boolean => {
-  const errors = CURATED_ASR.filter((m) => modelMatchesLanguage(m, language))
+  const errors = ALL_ASR.filter((m) => modelMatchesLanguage(m, language))
     .map((m) => errorFor(m, language))
     .filter((e): e is number => e != null);
   return !errors.length || Math.min(...errors) >= M.maxLanguageErrorPercent;
@@ -74,35 +74,75 @@ const NEARLY_AS_ACCURATE = 1.5;
 const meanError = (model: CatalogModel, languages: string[]): number =>
   geoMean(languages.map((l) => errorFor(model, l) ?? NaN));
 
+type Recommended = ReturnType<typeof catalog.recommendModels>;
+
+/** How good a recommendation is: under 20% errors, under 30%, worse, none. */
+const standing = (found: Recommended): number =>
+  ["eligible", "experimental"].indexOf(found[0]?.status ?? "") + 1 ||
+  (found.length ? 3 : 4);
+
 /**
- * The package's picks for these languages, one per model, limited to `offered`.
+ * The package's picks from the curated models, or from all of them where the
+ * curated ones hear these languages badly or not at all. When no model hears
+ * every language, the one that the fewest models hear is left out.
+ */
+const recommendFor = (
+  languages: string[],
+  models: CatalogModel[],
+): Recommended => {
+  const curated = catalog.recommendModels(
+    models.filter((m) => m.curated),
+    languages,
+  );
+  if (standing(curated) === 1) return curated;
+  const all = catalog.recommendModels(models, languages);
+  const found = standing(all) < standing(curated) ? all : curated;
+  if (found.length || languages.length < 2) return found;
+  const hearing = (l: string) =>
+    models.filter((m) => modelMatchesLanguage(m, l)).length;
+  const rarest = languages.reduce((a, b) => (hearing(b) < hearing(a) ? b : a));
+  return recommendFor(
+    languages.filter((l) => l !== rarest),
+    models,
+  );
+};
+
+/**
+ * The picks for these languages, one per model, limited to `offered`.
  * The package puts accuracy first; here the faster model is the recommended
  * one when it is nearly as accurate, for computers without a strong GPU, and
- * the package's own pick is then the more accurate one.
+ * a more accurate one comes second. The package judges speed without a GPU,
+ * so what is no faster on this `tier` is not offered as faster.
  */
 export const picksFor = (
   languages: string[],
   offered: (model: CatalogModel) => boolean,
+  tier: MachineTier = "accelerated",
 ): ModelPick[] => {
-  const picks = catalog
-    .recommend(languages)
-    .filter((r) => offered(r.model))
+  const picks = recommendFor(languages, ALL_ASR.filter(offered))
     .map((r) => {
       const role = PACKAGE_ROLES.find(([p]) => r.roles.includes(p))?.[1];
       return role ? { model: r.model, role } : null;
     })
     .filter((p): p is ModelPick => p !== null)
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-  const best = picks.find((p) => p.role === "pick");
-  const faster = picks.find((p) => p.role === "faster");
+  const of = (role: PickRole) => picks.find((p) => p.role === role)?.model;
+  const best = of("pick");
+  const faster = of("faster");
   if (!best || !faster) return picks;
-  const added =
-    meanError(faster.model, languages) - meanError(best.model, languages);
+  const wait = (m: CatalogModel) => waitFor(m, tier) ?? NaN;
+  if (wait(faster) >= wait(best))
+    return picks.filter((p) => p.role !== "faster");
+  const heard = languages.filter((l) => modelMatchesLanguage(best, l));
+  const added = meanError(faster, heard) - meanError(best, heard);
   // Unmeasured (NaN) compares as false, and nothing changes.
   if (!(added <= NEARLY_AS_ACCURATE)) return picks;
+  const accurate = [best, of("accurate")].find(
+    (m) => m && meanError(m, heard) < meanError(faster, heard),
+  );
   return [
-    { model: faster.model, role: "pick" },
-    { model: best.model, role: "accurate" },
+    { model: faster, role: "pick" },
+    ...(accurate ? [{ model: accurate, role: "accurate" as const }] : []),
   ];
 };
 

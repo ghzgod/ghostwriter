@@ -328,6 +328,19 @@ export function marksLeft(head: string, marks: string): string {
     : marks;
 }
 
+/** Whether `head` has a single quote that `mark` would close. One between two
+ * letters is an apostrophe (mirrors `has_open_single` in overlay_edit.rs). */
+const hasOpenSingle = (head: string, mark: string): boolean => {
+  const quotes =
+    mark === "'"
+      ? /(?<=^|[\s([{\u00ab\u201c\u201e"])(')|'(?![\p{L}\p{N}])/gu
+      : /(\u2018)|\u2019(?![\p{L}\p{N}])/gu;
+  let open = 0;
+  for (const [, opener] of head.matchAll(quotes))
+    open = opener ? open + 1 : Math.max(0, open - 1);
+  return open > 0;
+};
+
 /** Those of `said` that the text of the edit lacks. One that closes a pair
  * needs one that the edit opened (mirrors `marks_for` in overlay_edit.rs). */
 export function marksFor(edited: string, said: string): string {
@@ -339,7 +352,7 @@ export function marksFor(edited: string, said: string): string {
   return [...marks]
     .filter((mark) => {
       if (mark === '"') return count(mark) % 2 === 1;
-      if (mark === "'" || mark === "\u2019") return false;
+      if (mark === "'" || mark === "\u2019") return hasOpenSingle(head, mark);
       const opener = PAIRS[mark];
       return opener === undefined || count(opener) > count(mark);
     })
@@ -624,16 +637,17 @@ export function newSpeech(
   const joint = tail === "" ? "" : (JOINT_END.exec(before)?.[1] ?? "");
   let guess = "";
   let said = marks.startsWith(seen) ? marks.slice(seen.length) : "";
-  const guessed = tail === "" ? "" : (GUESSED_END.exec(seen)?.[0] ?? "");
+  const guessed = GUESSED_END.exec(seen)?.[0] ?? "";
   // A full stop or colon before a space is another guess, no symbol.
   const isGuess = (rest: string) =>
     joint === "" && /^\s*[.:\u2026]+$/u.test(rest);
-  if (guessed !== "" && isGuess(said)) said = "";
+  if (tail !== "" && guessed !== "" && isGuess(said)) said = "";
   if (guessed !== "" && !marks.startsWith(seen)) {
     const own = seen.slice(0, seen.length - guessed.length);
     const rest = marks.startsWith(own) ? marks.slice(own.length) : "";
     // Or the sign of the number there: "20." became "20%".
-    const replaces = ONLY_JOINS.test(rest) || CLOSES_NUMBER.test(rest);
+    const replaces =
+      (tail !== "" && ONLY_JOINS.test(rest)) || CLOSES_NUMBER.test(rest);
     if (replaces && !isGuess(rest)) [said, guess] = [rest, guessed];
   }
   // One that was there already, for an edit that ends without it.

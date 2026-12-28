@@ -299,6 +299,8 @@
     "descriptor": {
       "goodFor": "Dobrze zna {{languages}}",
       "only": "Tylko {{language}}",
+      "lacks": "Nie potrafi transkrybować: {{languages}}",
+      "weakBest": "Najlepszy jak dotąd, ale często się myli",
       "fastWithoutGpu": "Szybki bez GPU",
       "slowWithoutGpu": "Wolny bez GPU",
       "nonCommercial": "Tylko niekomercyjnie",

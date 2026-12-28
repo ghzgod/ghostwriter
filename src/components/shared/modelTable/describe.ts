@@ -1,6 +1,11 @@
 import type { TFunction } from "i18next";
-import { languageList, languageName } from "@/lib/constants/languages";
+import {
+  languageList,
+  languageName,
+  languagesOf,
+} from "@/lib/constants/languages";
 import { catalog } from "@/lib/models/core";
+import { isWeakLanguage } from "@/lib/models/catalog";
 import type { Grading } from "@/lib/models/grading";
 import { strengthsOf } from "@/lib/models/strengths";
 import { formatModelSize } from "@/lib/utils/format";
@@ -8,16 +13,18 @@ import type { TableModel } from "./context";
 
 /**
  * Errors in percent, as the reader's language writes it ("5.5%", "5,5 %"),
- * whole from 10 up. Invented words can push the count past the words spoken,
- * so it stops at 100.
+ * whole from 10 up. Invented words can push the count past the words spoken:
+ * that reads as more than 100%.
  */
 export const errorText = (percent: number, ui: string): string => {
   const digits = percent < 10 ? 1 : 0;
-  return (Math.min(percent, 100) / 100).toLocaleString(ui, {
+  const over = percent > 100 ? ">" : "";
+  const text = (Math.min(percent, 100) / 100).toLocaleString(ui, {
     style: "percent",
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   });
+  return over + text;
 };
 
 /** Seconds with one decimal, whole from 10 up. */
@@ -34,6 +41,10 @@ const startCase = (text: string, ui: string): string =>
   text.charAt(0).toLocaleUpperCase(ui) + text.slice(1);
 
 const key = (k: string) => `modelTable.descriptor.${k}`;
+
+/** "28 languages"; two spellings of one ("pt-BR", "pt-PT") count once. */
+const languageCount = (codes: string[], t: TFunction): string =>
+  t("settings.models.descriptor.languages", { n: languagesOf(codes).length });
 
 type Described = Pick<TableModel, "kind" | "model" | "languages">;
 
@@ -54,9 +65,17 @@ export const aboutModel = (
   if (!model) return "";
   const s = strengthsOf(model, grading.langs);
   const role = withRole ? grading.roleOf(model) : null;
+  // The best there is for a language no model hears well is no good model.
+  if (role === "pick" && grading.langs.some(isWeakLanguage))
+    return t(key("weakBest"));
   const what = role
     ? t(`settings.models.descriptor.${role}`, {
-        language: languageName(grading.langs[0] ?? "en", ui),
+        // The first one it hears, when no model hears them all.
+        language: languageName(
+          grading.langs.find((l) => !grading.missing(model).includes(l)) ??
+            "en",
+          ui,
+        ),
       })
     : s.purpose
       ? t(key(s.purpose))
@@ -81,11 +100,7 @@ export const aboutModel = (
       ? t(key("both"), { first: t(key("nonCommercial")), second: what })
       : t(key("nonCommercial"));
   if (what && how) return t(key("both"), { first: what, second: how });
-  return (
-    what ||
-    how ||
-    t("settings.models.descriptor.languages", { n: entry.languages.length })
-  );
+  return what || how || languageCount(entry.languages, t);
 };
 
 /** Its measurements in one line: errors, wait, languages and size. */
@@ -108,9 +123,7 @@ export const modelFacts = (
           clip: catalog.methodology.dictationSeconds,
         })
       : "",
-    entry.languages.length > 1
-      ? t("settings.models.descriptor.languages", { n: entry.languages.length })
-      : "",
+    entry.languages.length > 1 ? languageCount(entry.languages, t) : "",
     entry.sizeMb > 0 ? formatModelSize(entry.sizeMb) : "",
   ]
     .filter(Boolean)
@@ -137,9 +150,7 @@ export const factsHint = (
           clip: catalog.methodology.dictationSeconds,
         })
       : "",
-    entry.languages.length > 1
-      ? t("settings.models.descriptor.languages", { n: entry.languages.length })
-      : "",
+    entry.languages.length > 1 ? languageCount(entry.languages, t) : "",
     entry.sizeMb > 0 ? formatModelSize(entry.sizeMb) : "",
   ]
     .filter(Boolean)

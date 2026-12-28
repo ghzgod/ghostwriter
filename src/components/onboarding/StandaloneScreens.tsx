@@ -75,7 +75,7 @@ export const ReplaceModel: React.FC<ReplaceModelProps> = ({
   useSeedFromSettings();
   const flow = useOnboardingStore();
   const models = useOnboardingModels(flow.languages);
-  const target = models.offered.find((m) => m.id === flow.downloadId);
+  const target = models.modelFor(flow.downloadId);
   const rearm = useAdoptWhenReady(
     target && models.infoFor(target),
     models.downloadState(target).state === "ready",

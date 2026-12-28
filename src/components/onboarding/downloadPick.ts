@@ -13,13 +13,11 @@ export const downloadPick = (
   id: string,
   previousId: string | null,
 ): boolean => {
-  const find = (wanted: string | null) =>
-    models.offered.find((m) => m.id === wanted);
-  const chosen = find(id);
+  const chosen = models.modelFor(id);
   const chosenInfo = chosen && models.infoFor(chosen);
   if (!chosen || !chosenInfo) return false;
 
-  const before = find(previousId);
+  const before = models.modelFor(previousId);
   const beforeInfo = before && models.infoFor(before);
   const supersedes = beforeInfo && beforeInfo.id !== chosenInfo.id;
   if (supersedes && models.downloadState(before).state === "downloading")

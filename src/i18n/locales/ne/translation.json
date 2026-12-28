@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "{{languages}} का लागि राम्रो",
       "only": "{{language}} मात्र",
+      "lacks": "{{languages}} ट्रान्सक्राइब गर्न सक्दैन",
+      "weakBest": "अहिलेसम्म उत्तम, तर धेरै गल्ती गर्छ",
       "fastWithoutGpu": "GPU बिना पनि छिटो",
       "slowWithoutGpu": "GPU बिना ढिलो",
       "nonCommercial": "गैर-व्यावसायिक प्रयोगका लागि मात्र",

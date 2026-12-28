@@ -289,7 +289,7 @@
     "allLabel": "स्पीच मॉडल",
     "noMatch": "“{{query}}” से कुछ मेल नहीं खाता. कोई भाषा आज़माएं, या Whisper या Parakeet जैसा कोई परिवार",
     "noFilterMatch": "इन फ़िल्टर से कोई मॉडल मेल नहीं खाता",
-    "missingLanguage": "कोई भाषा नहीं मिली?",
+    "missingLanguage": "एक भाषा की कमी",
     "allLanguages": "सभी",
     "downloadingLine": "{{total}} में से {{percent}}% डाउनलोड हुआ",
     "customLine": "मॉडल फ़ोल्डर से जोड़ा गया",
@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "{{languages}} के लिए अच्छा",
       "only": "केवल {{language}}",
+      "lacks": "{{languages}} को ट्रांसक्राइब नहीं कर सकता",
+      "weakBest": "अब तक सबसे अच्छा, पर अक्सर गलत",
       "fastWithoutGpu": "GPU के बिना भी तेज़",
       "slowWithoutGpu": "GPU के बिना धीमा",
       "nonCommercial": "केवल गैर-व्यावसायिक उपयोग",

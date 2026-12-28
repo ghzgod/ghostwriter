@@ -26,7 +26,7 @@ const catalogModels = (): CatalogEntry[] =>
     JSON.parse(readFileSync("src-tauri/src/catalog/catalog.json", "utf8")) as {
       models: CatalogEntry[];
     }
-  ).models.filter((m) => m.role === "asr" && m.curated);
+  ).models.filter((m) => m.role === "asr");
 
 const modelInfos = (downloaded: string[] = []) =>
   catalogModels().map((m) => ({
@@ -519,6 +519,28 @@ test.describe("onboarding characterization", () => {
       timeout: 15000,
     });
     expect(errors).toEqual([]);
+  });
+
+  test("model: every choice of languages has a model to download", async ({
+    page,
+  }) => {
+    const only = "gigaam-multilingual-v2-e2e-rnnt";
+    for (const [languages, first, line] of [
+      [["ky"], only, null],
+      [["en", "ky"], only, null],
+      [["ja", "ky"], null, "Can't transcribe Kyrgyz"],
+      [["ga", "fr"], null, "Can't transcribe Irish"],
+      [["am"], null, "No model recognizes Amharic well yet."],
+    ] as const) {
+      await boot(page, { step: "model", saved: { languages } });
+      const cards = page.locator("[data-card]");
+      await expect(cards.first()).toHaveAttribute("aria-checked", "true");
+      if (first)
+        await expect(cards.first()).toHaveAttribute("data-card", first);
+      if (line) await expect(cards.first()).toContainText(line);
+      await expect(page.getByRole("button", { name: "Back" })).toBeVisible();
+      await shoot(page, `langs_${languages.join("_")}`);
+    }
   });
 
   test("all set: panel, finish saves autostart and completes onboarding", async ({

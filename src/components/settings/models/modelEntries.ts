@@ -27,7 +27,7 @@ export type Facts = Grading & {
 export interface Lists {
   /** On disk: the one in use first, then best fit; custom and old last. */
   yours: Entry[];
-  /** Curated, not on disk, hearing all your languages: the picks first. */
+  /** Curated or a pick, not on disk, hearing all your languages: picks first. */
   fits: Entry[];
   /** Curated, not on disk, missing one of your languages. */
   partial: Entry[];
@@ -96,12 +96,15 @@ export const useModelEntries = (gradeLang?: string) => {
           byFit(a, b),
       );
     const rest = entries.filter((e) => !onDisk(e));
-    const curated = rest.filter((e) => e.kind === "curated").sort(byFit);
+    // With the pick for a language that no curated model hears well.
+    const offered = (e: Entry) =>
+      e.kind === "curated" || facts.roleOf(e.model) !== null;
+    const curated = rest.filter(offered).sort(byFit);
     return {
       yours,
       fits: curated.filter((e) => !facts.missing(e.model).length),
       partial: curated.filter((e) => facts.missing(e.model).length > 0),
-      untested: rest.filter((e) => e.kind !== "curated").sort(byFit),
+      untested: rest.filter((e) => !offered(e)).sort(byFit),
     };
   }, [entries, infos, current, facts]);
 

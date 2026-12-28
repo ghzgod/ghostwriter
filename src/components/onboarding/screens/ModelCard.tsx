@@ -1,6 +1,12 @@
 import { Fragment, type FC, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { CatalogModel, ModelRow, PickRole } from "@/lib/models/catalog";
+import { languageList } from "@/lib/constants/languages";
+import {
+  isWeakLanguage,
+  type CatalogModel,
+  type ModelRow,
+  type PickRole,
+} from "@/lib/models/catalog";
 import { Score } from "../../shared/Score";
 import { ProgressLine } from "../../shared/ProgressLine";
 import { Tag } from "../../shared/Tag";
@@ -164,6 +170,24 @@ export const ModelCard: FC<CardProps> = ({
   const unsupported = row.missing.length > 0;
   const faded = unsupported ? "opacity-60" : "";
 
+  const weak = grading.langs.filter(isWeakLanguage);
+  let line = t(`onboarding.model.shorts.${ROLE_WORD[role]}`);
+  if (unsupported)
+    line = t("modelTable.descriptor.lacks", {
+      languages: languageList(row.missing, i18n.language),
+    });
+  else if (role === "pick" && weak.length)
+    line = t("settings.general.preferredLanguages.weak", {
+      languages: languageList(weak, i18n.language),
+    });
+  else if (role === "extra")
+    line = aboutModel(
+      { kind: "curated", model, languages: [...model.languages] },
+      grading,
+      t,
+      i18n.language,
+    );
+
   const onKey = (e: KeyboardEvent) => {
     if (e.target !== e.currentTarget) return;
     if (e.key !== "Enter" && e.key !== " ") return;
@@ -204,16 +228,10 @@ export const ModelCard: FC<CardProps> = ({
       </span>
       <span
         {...vtName(id, "d")}
-        className={`mt-[2px] line-clamp-2 text-[12px] leading-[16px] text-text2 ${faded}`}
+        title={line}
+        className="mt-[2px] line-clamp-2 text-[12px] leading-[16px] text-text2"
       >
-        {role === "extra"
-          ? aboutModel(
-              { kind: "curated", model, languages: [...model.languages] },
-              grading,
-              t,
-              i18n.language,
-            )
-          : t(`onboarding.model.shorts.${ROLE_WORD[role]}`)}
+        {line}
       </span>
       <span
         {...vtName(id, "g")}

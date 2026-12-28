@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "Լավ՝ {{languages}}",
       "only": "Միայն {{language}}",
+      "lacks": "Չի կարող արտագրել՝ {{languages}}",
+      "weakBest": "Առայժմ լավագույնը, բայց հաճախ սխալվում է",
       "fastWithoutGpu": "Արագ է առանց GPU-ի",
       "slowWithoutGpu": "Ցանկալի է GPU",
       "nonCommercial": "Միայն ոչ առևտրային",

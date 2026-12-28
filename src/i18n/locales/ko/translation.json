@@ -289,7 +289,7 @@
     "allLabel": "음성 모델 목록",
     "noMatch": "「{{query}}」와(과) 일치하는 항목이 없습니다. 언어나 Whisper, Parakeet 같은 계열을 검색해 보세요",
     "noFilterMatch": "이 필터와 일치하는 모델이 없습니다",
-    "missingLanguage": "빠진 언어가 있나요?",
+    "missingLanguage": "지원하지 않는 언어 있음",
     "allLanguages": "전체",
     "downloadingLine": "{{total}} 중 {{percent}}% 다운로드 중",
     "customLine": "모델 폴더에서 추가됨",
@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "{{languages}}에 적합",
       "only": "{{language}} 전용",
+      "lacks": "{{languages}}을(를) 받아쓸 수 없음",
+      "weakBest": "현재 가장 낫지만 자주 틀림",
       "fastWithoutGpu": "GPU 없이도 빠름",
       "slowWithoutGpu": "GPU 없이는 느림",
       "nonCommercial": "비상업적 용도 전용",

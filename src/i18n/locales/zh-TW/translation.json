@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "擅長{{languages}}",
       "only": "僅限{{language}}",
+      "lacks": "無法轉寫{{languages}}",
+      "weakBest": "目前最好，但經常出錯",
       "fastWithoutGpu": "沒有 GPU 也很快",
       "slowWithoutGpu": "沒有 GPU 時較慢",
       "nonCommercial": "僅限非商業用途",

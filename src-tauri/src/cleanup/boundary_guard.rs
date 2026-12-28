@@ -428,9 +428,11 @@ fn beside(text: &str, at: usize) -> (String, bool) {
 }
 
 /// The letters and digits of `word`, with a number as its value: Ghost Edit
-/// writes the speaker's ".5" as "0.5".
+/// writes the speaker's ".5" as "0.5", and ",5" as "0,5".
 fn same_measure(word: &str) -> String {
-    let word = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '.');
+    let word = word
+        .trim_end_matches(|c: char| !c.is_alphanumeric())
+        .trim_start_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '.' | ','));
     if word.contains(|c: char| c.is_ascii_digit()) {
         if let Ok(value) = word.replace(',', ".").parse::<f64>() {
             return value.to_string();
@@ -880,6 +882,11 @@ mod tests {
                 "a .5\" bit and the user_id field",
                 "A 0.5\" bit and the \"user ID field\".",
                 "A 0.5\" bit and the user_id field.",
+            ),
+            (
+                "a ,5\" bit and the user_id field",
+                "A 0,5\" bit and the \"user ID field\".",
+                "A 0,5\" bit and the user_id field.",
             ),
             ("say \"red now", "Say \"red now.", "Say \"red now."),
         ] {

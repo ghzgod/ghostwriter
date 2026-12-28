@@ -26,7 +26,7 @@ def main() -> None:
     for model_id, quant in MODELS:
         entry = catalog[model_id]
         file = entry["files"][quant]
-        path = hf_fetch("model", entry["repository"], entry["revision"], file["filename"], file["sha256"])
+        path = hf_fetch("model", entry["downloadRepository"], entry["revision"], file["filename"], file["sha256"])
         paths[model_id] = str(path.resolve())
         print(f"{model_id} {quant} ok")
     (cache / "models.json").write_text(json.dumps(paths, indent=2) + "\n", encoding="utf-8")

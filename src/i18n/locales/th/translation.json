@@ -297,6 +297,8 @@
     "descriptor": {
       "goodFor": "เหมาะกับ{{languages}}",
       "only": "เฉพาะ{{language}}",
+      "lacks": "ถอดเสียง{{languages}}ไม่ได้",
+      "weakBest": "ดีที่สุดตอนนี้ แต่ผิดบ่อย",
       "fastWithoutGpu": "เร็วแม้ไม่มี GPU",
       "slowWithoutGpu": "ช้าหากไม่มี GPU",
       "nonCommercial": "สำหรับการใช้งานที่ไม่ใช่เชิงพาณิชย์เท่านั้น",
