@@ -53,6 +53,20 @@ describe("what a model is good for", () => {
       );
     }
   });
+  test("a recommended model says which languages it often gets wrong", () => {
+    const line = (langs: string[]) => {
+      const picks = picksFor(langs, () => true);
+      const best = picks.find((p) => p.role === "pick");
+      if (!best) throw new Error("no pick");
+      const own = makeGrading(langs, "accelerated", picks);
+      return aboutModel(entry(best.model), own, t, "en");
+    };
+    expect(line(["en", "ja", "ka"])).toBe("Often wrong in Georgian");
+    expect(line(["am"])).toBe("Best so far, but often wrong");
+    expect(line(["en", "ka", "hy", "ta", "ml", "km", "my", "lo"])).toBe(
+      "Best so far, but often wrong",
+    );
+  });
   test("the languages asked for come first, then the best measured", () => {
     const model = byId("parakeet-tdt-0.6b-v3");
     expect(strengthsOf(model, ["en-US"]).goodFor).toEqual(["en", "it"]);

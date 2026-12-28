@@ -10,22 +10,11 @@ import { averageError, type Grading } from "@/lib/models/grading";
 import { letterFor, speedLevelFor, speedScore } from "@/lib/models/score";
 
 /**
- * One score column per language up to 3, and past 3 a single overall score:
- * a compact score is 68px wide, and a fourth column crowds out the name.
+ * The score, speed and size columns: the same grid in heads and rows. One
+ * score covers all your languages, each one's own is in its tooltip: a second
+ * column would cut names and descriptions.
  */
-const MAX_COLUMNS = 3;
-
-export const scoreMode = (langs: string[]) =>
-  langs.length > MAX_COLUMNS ? "overall" : "each";
-
-/** The score, speed and size columns: the same grid in heads and rows. */
-export const columnsClass = (langs: string[]) =>
-  scoreMode(langs) === "overall"
-    ? "grid-cols-[68px_68px_52px] gap-x-[6px]"
-    : "grid-cols-[repeat(var(--n),68px)_68px_52px] gap-x-[6px]";
-
-export const columnsStyle = (langs: string[]) =>
-  ({ "--n": langs.length }) as React.CSSProperties;
+const COLUMNS = "grid items-center grid-cols-[68px_68px_52px] gap-x-[6px]";
 
 /** A row's grid: mark, name, columns, and the delete/stop slot if any. */
 export const rowGrid = (actions: boolean) =>
@@ -37,32 +26,20 @@ export const CODE_CLASS =
 /** A part's view-transition name (onboarding's moves), or nothing. */
 export type VtName = (part?: string) => Record<string, string> | undefined;
 
-/** The column heads (EN ES … SPEED SIZE), right-aligned over their cells. */
+/** The column heads (EN or ALL, SPEED, SIZE), right-aligned over their cells. */
 export const Codes: React.FC<{ langs: string[] }> = ({ langs }) => {
   const { t, i18n } = useTranslation();
+  const one = langs.length === 1 ? langs[0] : null;
   return (
-    <span
-      style={columnsStyle(langs)}
-      className={`grid items-center ${columnsClass(langs)}`}
-    >
-      {scoreMode(langs) === "each" ? (
-        langs.map((l) => (
-          <span
-            key={l}
-            title={languageName(l, i18n.language)}
-            className={`${CODE_CLASS} text-end`}
-          >
-            {l}
-          </span>
-        ))
-      ) : (
-        <span
-          className={`${CODE_CLASS} text-end`}
-          title={t("modelTable.accuracy")}
-        >
-          {t("modelTable.allLanguages")}
-        </span>
-      )}
+    <span className={COLUMNS}>
+      <span
+        className={`${CODE_CLASS} text-end`}
+        title={
+          one ? languageName(one, i18n.language) : t("modelTable.accuracy")
+        }
+      >
+        {one ?? t("modelTable.allLanguages")}
+      </span>
       <span className={`${CODE_CLASS} text-end`}>{t("modelTable.speed")}</span>
       <span className={`${CODE_CLASS} text-end`}>{t("modelTable.size")}</span>
     </span>
@@ -85,7 +62,7 @@ export const GradeTip: React.FC<{
     new Intl.ListFormat(ui, { type: "conjunction" }).format(codes.map(nameOf));
   const num = (x: number) =>
     x.toLocaleString(ui, {
-      minimumFractionDigits: 0,
+      minimumFractionDigits: 1,
       maximumFractionDigits: 1,
     });
   const one = langs.length === 1;
@@ -204,34 +181,16 @@ export const Values: React.FC<{
   const { langs } = grading;
   const missing = grading.missing(model);
   return (
-    <span
-      {...vt?.("g")}
-      style={columnsStyle(langs)}
-      className={`grid items-center ${columnsClass(langs)}`}
-    >
-      {scoreMode(langs) === "each" ? (
-        langs.map((l) => (
-          <GradeTip key={l} grading={grading} model={model} langs={[l]}>
-            <span className="inline-grid justify-end">
-              <Score
-                compact
-                score={grading.accuracy(model, l)}
-                unsupported={missing.includes(l)}
-              />
-            </span>
-          </GradeTip>
-        ))
-      ) : (
-        <GradeTip grading={grading} model={model} langs={langs}>
-          <span className="inline-grid justify-end">
-            <Score
-              compact
-              score={grading.overallAccuracy(model)}
-              unsupported={missing.length > 0}
-            />
-          </span>
-        </GradeTip>
-      )}
+    <span {...vt?.("g")} className={COLUMNS}>
+      <GradeTip grading={grading} model={model} langs={langs}>
+        <span className="inline-grid justify-end">
+          <Score
+            compact
+            score={grading.overallAccuracy(model)}
+            unsupported={missing.length > 0}
+          />
+        </span>
+      </GradeTip>
       <SpeedTip grading={grading} model={model} streaming={streaming}>
         <span className="inline-grid justify-end">
           <Score compact score={grading.speed(model)} />

@@ -596,6 +596,41 @@ test.describe("onboarding characterization", () => {
     }
   });
 
+  test("model: labels and list rows show whole, also in longer languages", async ({
+    page,
+  }) => {
+    for (const ui of ["en", "de", "ru", "sv"]) {
+      await boot(page, {
+        step: "model",
+        saved: { languages: ["en", "ja", "ka"] },
+        settings: { app_language: ui },
+      });
+      await page.locator("[data-card]").first().waitFor();
+      const spare = await page
+        .locator("[data-onboarding] button")
+        .last()
+        .evaluate((button) => {
+          const label = document.createRange();
+          label.selectNodeContents(button);
+          return button.clientWidth - label.getBoundingClientRect().width;
+        });
+      expect(spare, `${ui}: room in the footer button`).toBeGreaterThan(0);
+
+      await page.locator("[data-model-root] button").last().click();
+      const rows = page.locator("[data-row]");
+      await rows.first().waitFor();
+      if (ui === "en")
+        await expect(rows.first()).toContainText("Often wrong in Georgian");
+      const cut = await rows.locator("*").evaluateAll((all) =>
+        all
+          .filter((el) => getComputedStyle(el).textOverflow === "ellipsis")
+          .filter((el) => el.scrollWidth > el.clientWidth)
+          .map((el) => el.textContent),
+      );
+      expect(cut, `${ui}: cut text`).toEqual([]);
+    }
+  });
+
   test("all set: panel, finish saves autostart and completes onboarding", async ({
     page,
   }) => {

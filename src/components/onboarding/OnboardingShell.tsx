@@ -35,7 +35,7 @@ const BackButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
     <button
       type="button"
       onClick={onClick}
-      className="-ms-[12px] cursor-pointer rounded-lg border border-transparent px-[12px] py-[7.5px] text-body font-medium text-ink-2 transition-colors hover:bg-wash hover:text-text focus:outline-hidden focus-visible:ring-1 focus-visible:ring-logo-primary"
+      className="-ms-[12px] flex-none cursor-pointer whitespace-nowrap rounded-lg border border-transparent px-[12px] py-[7.5px] text-body font-medium text-ink-2 transition-colors hover:bg-wash hover:text-text focus:outline-hidden focus-visible:ring-1 focus-visible:ring-logo-primary"
     >
       {t("onboarding.shell.back")}
     </button>
@@ -102,7 +102,8 @@ export const OnboardingShell: React.FC<ShellProps> = ({
           <div className={`ms-auto min-w-0 text-small ${TONE[hintTone]}`}>
             {hint}
           </div>
-          {primary}
+          {/* A long hint wraps; the button never gets narrower than its label. */}
+          {primary && <div className="flex-none">{primary}</div>}
         </div>
       </div>
     </div>
