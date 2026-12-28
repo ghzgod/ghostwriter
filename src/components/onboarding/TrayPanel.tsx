@@ -64,9 +64,11 @@ const LinkRow: FC<LinkRowProps> = ({
     aria-label={spoken}
     onClick={onOpen}
   >
-    <span className="tp-label">{label}</span>
-    <span className="tp-value" title={valueTitle}>
-      {value}
+    <span className="tp-pair">
+      <span className="tp-label">{label}</span>
+      <span className="tp-value" title={valueTitle}>
+        {value}
+      </span>
     </span>
     <ChevronMark />
   </button>

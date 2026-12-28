@@ -561,6 +561,61 @@ test.describe("onboarding characterization", () => {
     await expect(
       heading(page, "Speak instead of typing, in any app"),
     ).toBeVisible();
+
+    // Neither does selecting the downloaded one again.
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: /^Show All/ }).click();
+    const first = catalogModels().find((m) => m.id === FIRST_MODEL)!;
+    await page.getByRole("searchbox").fill(first.name);
+    await page.locator("[data-row]").first().click();
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(page.locator(`[data-card="${FIRST_MODEL}"]`)).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+  });
+
+  test("model: a replacement that stopped downloading ends no setup", async ({
+    page,
+  }) => {
+    const japanese = { languages: ["ja"], returnTo: "done" };
+    await boot(page, { step: "model", saved: japanese });
+    const id = await page
+      .locator("[data-card]")
+      .first()
+      .getAttribute("data-card");
+    const stopped = {
+      ...japanese,
+      modelId: id,
+      chosenId: id,
+      downloadId: id,
+    };
+    await boot(page, {
+      step: "model",
+      downloaded: [FIRST_MODEL],
+      saved: stopped,
+    });
+    await page.locator("[data-card]").nth(1).click();
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+
+    await boot(page, {
+      step: "done",
+      downloaded: [FIRST_MODEL],
+      saved: { ...stopped, returnTo: null },
+    });
+    await expect(heading(page, "Setup complete")).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Done", exact: true }),
+    ).toHaveCount(0);
+    await page.getByRole("button", { name: "Retry download" }).click();
+    expect((await calls(page, "download_model")).length).toBe(1);
   });
 
   test("model: Show All lists every model, the untested ones last", async ({

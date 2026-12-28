@@ -28,7 +28,10 @@ interface Progress {
   languages: string[];
   script: ChineseScriptChoice;
   downloadId: string | null;
+  /** The model highlighted in the list. */
   modelId: string | null;
+  /** The model confirmed for `languages` with Download or Continue. */
+  chosenId: string | null;
   extraModelId: string | null;
 }
 
@@ -55,6 +58,7 @@ const VALIDATORS: { [K in keyof Progress]: (v: unknown) => boolean } = {
     Array.isArray(v) && v.every((entry) => typeof entry === "string"),
   script: (v) => suggestions.CHINESE_SCRIPTS.some((c) => c.id === v),
   modelId: isIdOrNull,
+  chosenId: isIdOrNull,
   extraModelId: isIdOrNull,
   downloadId: isIdOrNull,
   welcomeBack: isBoolean,
@@ -80,6 +84,7 @@ const defaults = (): Progress => ({
   script: suggestions.suggestedScript(),
   extraModelId: null,
   modelId: null,
+  chosenId: null,
   downloadId: null,
 });
 

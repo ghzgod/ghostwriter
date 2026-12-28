@@ -135,16 +135,11 @@ export const DownloadStatus: React.FC<StatusProps> = ({ models, model }) => {
     <div className="flex min-w-0 items-center gap-[10px] text-start">
       {icon}
       <div className="min-w-0 leading-[1.35]">
-        <div
-          role="status"
-          className={`truncate text-small font-medium ${tone}`}
-        >
+        <div role="status" className={`text-small font-medium ${tone}`}>
           {title}
         </div>
         {detail !== null && (
-          <div className="truncate text-label tabular-nums text-ink-3">
-            {detail}
-          </div>
+          <div className="text-label tabular-nums text-ink-3">{detail}</div>
         )}
       </div>
     </div>

@@ -78,13 +78,12 @@ test.describe("menu bar popover", () => {
     await expect(page.locator(".tp-value").first()).toContainText("English");
     const model = page.locator(".tp-value").nth(1);
     await expect(model).toHaveText(MODEL_NAME);
-    // Too long for the row: clipped with an ellipsis, full name in the tooltip.
-    const clipped = await model.evaluate(
+    // Too long for the row: it takes the line below its label, in full.
+    const cut = await model.evaluate(
       (el) =>
-        getComputedStyle(el).textOverflow === "ellipsis" &&
-        el.scrollWidth > el.clientWidth,
+        el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight,
     );
-    expect(clipped).toBe(true);
+    expect(cut).toBe(false);
     await expect(model).toHaveAttribute("title", MODEL_NAME);
     await expect(page.locator(".tp-keybox")).toBeVisible();
     await expect(page.getByRole("checkbox")).not.toBeChecked();

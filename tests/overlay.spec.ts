@@ -1009,10 +1009,116 @@ test.describe("recording overlay state machine", () => {
       await expect(paragraph).toHaveText("it is 21.5% now");
       await expect
         .poll(async () => (await editCalls(page)).at(-1)?.args)
-        .toEqual({ session: 7, base: "it is 20.5", edited: "it is 21.5" });
+        .toEqual({ session: 7, base: "it is 20.5%", edited: "it is 21.5%" });
       await speak("it is 20.5% now and then");
       await expect(paragraph).toHaveText("it is 21.5% now and then");
     });
+
+    // The edit of a number that a later word finishes, up to the click on it.
+    const editNumber = async (page: Page, heard: string, typed: string) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      const speak = (committed: string) =>
+        emitTauriEvent(page, "stream-text-event", { committed, tentative: "" });
+      await speak(heard);
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type(typed);
+      const click = async () => {
+        const box = (await edit.boundingBox())!;
+        await page.mouse.click(box.x + box.width - 1, box.y + box.height / 2);
+        await expect(edit).toBeFocused();
+      };
+      return { speak, click, paragraph: page.locator(".stext-cap p") };
+    };
+
+    test("a click leaves an edited number unfinished", async ({ page }) => {
+      const { speak, click, paragraph } = await editNumber(page, "20", "21");
+      await speak("20.5%");
+      await expect(paragraph).toHaveText("21.5%");
+      await click();
+      await expect(paragraph).toHaveText("21.5%");
+      await speak("20.55% now");
+      await expect(paragraph).toHaveText("21.55% now");
+    });
+
+    test("a sign takes the place of the full stop an edited number had", async ({
+      page,
+    }) => {
+      const { speak, click, paragraph } = await editNumber(page, "20.", "21.");
+      await speak("20.5%.");
+      await expect(paragraph).toHaveText("21.5%.");
+      await click();
+      await expect(paragraph).toHaveText("21.5%.");
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({ session: 7, base: "20.5%.", edited: "21.5%." });
+    });
+
+    test("a sign keeps its place when the edit it follows is clicked at once", async ({
+      page,
+    }) => {
+      const { speak, click, paragraph } = await editNumber(page, "20.", "21.");
+      await speak("20.5% now");
+      await expect(paragraph).toHaveText("21.5% now");
+      await click();
+      await expect(paragraph).toHaveText("21.5% now");
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({ session: 7, base: "20.5%", edited: "21.5%" });
+    });
+
+    for (const text of ["20%", "20% now"])
+      test(`Select All takes in the sign drawn after an edit ("${text}")`, async ({
+        page,
+      }) => {
+        const { speak, click, paragraph } = await editNumber(page, "20", "21");
+        await speak(text);
+        await expect(paragraph).toHaveText(text.replace("20", "21"));
+        await click();
+        await page.keyboard.press("ControlOrMeta+a");
+        await page.keyboard.type("42");
+        await expect(paragraph).toHaveText("42");
+      });
+
+    for (const [text, sign, at] of [
+      ["20.5% now", "%", 4],
+      ["20.5\u00b0C, then", "\u00b0", 4],
+      ["20.5\u00b0C", "C", 5],
+      ["20.5%", "%", 4],
+    ] as const)
+      test(`a click on the sign after an edit puts the caret there ("${text}", ${sign})`, async ({
+        page,
+      }) => {
+        const { speak, paragraph } = await editNumber(page, "20", "21");
+        await speak(text);
+        const shown = text.replace("20", "21");
+        await expect(paragraph).toHaveText(shown);
+        await page.waitForTimeout(400); // the width animation settles
+        const box = await page.locator(".stail").evaluate((el, sign) => {
+          const letters = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          while (letters.nextNode()) {
+            const node = letters.currentNode as Text;
+            const i = node.data.indexOf(sign);
+            if (i < 0) continue;
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const { left, top, width, height } = range.getBoundingClientRect();
+            return { x: left + width * 0.25, y: top + height / 2 };
+          }
+          throw new Error(`no ${sign}`);
+        }, sign);
+        await page.mouse.click(box.x, box.y);
+        await expect(page.locator(".sedit")).toBeFocused();
+        await page.keyboard.type("1");
+        await expect(paragraph).toHaveText(
+          `${shown.slice(0, at)}1${shown.slice(at)}`,
+        );
+      });
 
     test("an edited number at the end is drawn as it will be pasted", async ({
       page,

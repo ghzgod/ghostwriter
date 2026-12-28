@@ -140,6 +140,12 @@ def print_table(scores: dict) -> None:
             print(f"  {name:26} {row['n']:>3} {cells[0]:>7} {cells[1]:>7} {cells[2]:>8} {cells[3]:>8} {cells[4]:>6}")
 
 
+def same_file(one: Path, other: Path) -> bool:
+    if one.exists() and other.exists():
+        return one.samefile(other)
+    return one.resolve() == other.resolve()
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--hyps", nargs="+", type=Path, required=True)
@@ -150,6 +156,9 @@ def main() -> int:
     parser.add_argument("--note", default="", help="free text stored with the baseline")
     parser.add_argument("--partial", action="store_true", help="do not fail on baselined sets that were not run")
     args = parser.parse_args()
+    # Written before the comparison, so it would be compared with itself.
+    if args.out and any(same_file(args.out, path) for path in [args.baseline, *args.hyps]):
+        parser.error("--out needs a file of its own, not the baseline or a hypotheses file")
 
     scores = load_scores(args.hyps)
     print_table(scores)

@@ -164,6 +164,26 @@ button.tp-row:focus-visible {
   outline-offset: -2px;
 }
 
+/* A value too long to stand beside its label goes on the line below it. */
+.tp-pair {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: baseline;
+  /* On one line the value ends the row; below its label it starts under it. */
+  justify-content: space-between;
+  column-gap: 10px;
+  min-width: 0;
+}
+.tp-pair > .tp-value {
+  flex: 0 1 auto;
+  text-align: start;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
 .tp-label {
   color: var(--color-ink-2);
   flex: none;

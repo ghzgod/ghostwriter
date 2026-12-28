@@ -80,10 +80,13 @@ const footerStatus = (s: Scene) => (
 );
 
 /** The model downloaded was chosen for these languages, or hears them all. One
- * that is only selected in the list isn't chosen yet. */
+ * that is only selected in the list isn't chosen yet, and a download that
+ * stopped is no model. */
 const hasModel = (s: Scene): boolean =>
-  (s.flow.modelId !== null && s.flow.modelId === s.flow.downloadId) ||
-  (!!s.picked && !s.models.grading.missing(s.picked).length);
+  !s.failed &&
+  !!s.picked &&
+  (s.flow.chosenId === s.picked.id ||
+    !s.models.grading.missing(s.picked).length);
 
 /** One builder per step: the screen and what its buttons do. */
 const SCREENS: Record<OnboardingStep, (s: Scene) => ReactNode> = {
@@ -146,7 +149,9 @@ const tryIt = (s: Scene) => (
     finished={s.step === "done"}
     model={s.picked ?? s.models.catalogFor(s.selectedModelId ?? "")}
     ready={s.ready}
+    downloadFailed={s.failed}
     download={footerStatus(s)}
+    onRetry={() => s.picked && s.startModel(s.picked.id)}
     onChangeModel={() => s.jump("model")}
     onEdit={(to) => s.flow.set({ step: to, returnTo: "done" })}
     onBack={() => moveScreens("out", s.backward)}
@@ -288,7 +293,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   const startModel = (id: string) => {
     if (!preview) downloadPick(models, id, flow.downloadId);
-    flow.set({ modelId: id, downloadId: id });
+    flow.set({ modelId: id, chosenId: id, downloadId: id });
   };
 
   const saveLanguages = () => {

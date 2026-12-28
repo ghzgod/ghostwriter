@@ -8,6 +8,7 @@ import {
   withoutGuess,
   offsetInText,
 } from "@/overlay/overlayEdit";
+import editedNumbers from "../../src-tauri/fixtures/edited_numbers.json";
 
 const tailAfter = (base: string, text: string) => newSpeech(base, text).tail;
 const gapBefore = (base: string, text: string) => newSpeech(base, text).gap;
@@ -27,6 +28,16 @@ const mergedEdit = (base: string, edited: string, text: string) => {
 };
 
 describe("new speech after an edit", () => {
+  // Every sign an edited number can have with every one that can be said, read by
+  // overlay_edit.rs too: the bar shows what is pasted.
+  test("an edited number keeps one sign and what was said on to it", () => {
+    const wrong = editedNumbers.filter(
+      ([base, edited, text, merged]) =>
+        mergedEdit(base, edited, text) !== merged,
+    );
+    expect(wrong).toEqual([]);
+  });
+
   test("nothing new after the same text", () => {
     expect(tailAfter("the quick brown", "The quick brown.")).toBe("");
   });

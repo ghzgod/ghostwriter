@@ -106,7 +106,8 @@ interface WelcomeProps {
 export const Welcome: FC<WelcomeProps> = ({ progress, onContinue }) => {
   const { t, i18n } = useTranslation();
   const { updateSetting } = useSettings();
-  const { languages, script, modelId, preview, set } = useOnboardingStore();
+  const { languages, script, modelId, chosenId, preview, set } =
+    useOnboardingStore();
   const [waves] = useState(() => !mascotHasWaved);
   const uiLanguage = i18n.language;
 
@@ -114,12 +115,17 @@ export const Welcome: FC<WelcomeProps> = ({ progress, onContinue }) => {
     languages,
     onChange: (next) => {
       // A model chosen for other languages stops counting once they change.
-      const chosen = ALL_ASR.find((m) => m.id === modelId);
-      const stillSuits =
-        !chosen || next.every((code) => modelMatchesLanguage(chosen, code));
-      set(
-        stillSuits ? { languages: next } : { languages: next, modelId: null },
-      );
+      const ifItSuits = (id: string | null) => {
+        const model = ALL_ASR.find((m) => m.id === id);
+        const suits =
+          !model || next.every((code) => modelMatchesLanguage(model, code));
+        return suits ? id : null;
+      };
+      set({
+        languages: next,
+        modelId: ifItSuits(modelId),
+        chosenId: ifItSuits(chosenId),
+      });
     },
   });
 

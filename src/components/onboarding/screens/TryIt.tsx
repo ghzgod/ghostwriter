@@ -24,6 +24,8 @@ interface Exits {
   onDone: () => void;
   onArrive: () => void;
   onUnfinish: () => void;
+  /** Start a stopped download again. */
+  onRetry: () => void;
   /** A take was too slow: go pick a faster model. */
   onChangeModel: () => void;
   /** Edit from All set's panel, then return here. */
@@ -38,6 +40,7 @@ interface TryItProps extends Exits {
   progress: { index: number; count: number };
   /** The model is on disk. */
   ready: boolean;
+  downloadFailed: boolean;
   /** Download status, shown in All set's panel while in progress. */
   download: ReactNode;
 }
@@ -116,9 +119,21 @@ export const TryIt: FC<TryItProps> = (props) => {
   const { lessons } = engine;
   const finish = lessons.hold || lessons.tap ? "five" : "skip";
   let primary: ReactNode = null;
-  if (after)
+  // A model changed from here may still be on its way, as on the demo screen.
+  if (after && props.downloadFailed)
     primary = (
-      <Button variant="primary" size="lg" onClick={props.onDone}>
+      <Button variant="primary" size="lg" onClick={props.onRetry}>
+        {t("onboarding.download.retryDownload")}
+      </Button>
+    );
+  else if (after)
+    primary = (
+      <Button
+        variant="primary"
+        size="lg"
+        disabled={!ready}
+        onClick={props.onDone}
+      >
         {t("onboarding.done.finish")}
       </Button>
     );

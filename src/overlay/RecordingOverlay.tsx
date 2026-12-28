@@ -780,9 +780,10 @@ const RecordingOverlay: React.FC = () => {
 
   // A space the edit ends in goes once a mark or a new paragraph follows it, as
   // in the final text. So does the full stop that a symbol replaced ("a
-  // function." is "a function/API" now). Not while the caret is there.
+  // function." is "a function/API" now, and "20." is "20%."). Not while the
+  // caret is there.
   const strayEnd =
-    editTail !== "" &&
+    (editTail !== "" || endSign !== "") &&
     ((endsInSpace && (drawnGap !== "" || editText.trim() === "")) ||
       withoutGuess(editText, editGuess) !== editText) &&
     !editFocused;
@@ -817,7 +818,7 @@ const RecordingOverlay: React.FC = () => {
     const saidOn =
       editBase === last.base &&
       editBefore !== last.before &&
-      settledEdit.head !== editText.trimEnd();
+      (settledEdit.head !== editText.trimEnd() || endSign !== "");
     const grew =
       saidOn || (editTail !== "" && editTail !== lastTailRef.current);
     lastTailRef.current = editTail;
@@ -1013,6 +1014,17 @@ const RecordingOverlay: React.FC = () => {
       return shown.textContent ?? "";
     };
 
+    // Where in the edit the point clicked is, if the edit is drawn there.
+    const editSpotAt = (el: HTMLElement, x: number, y: number) => {
+      const inside = [...el.getClientRects()].some(
+        (r) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom,
+      );
+      const hit = inside ? document.caretRangeFromPoint?.(x, y) : null;
+      return hit && hit.startContainer === el.firstChild
+        ? hit.startOffset
+        : null;
+    };
+
     // The words said since the edit began join it, so they can be changed
     // too. The caret lands `fromEnd` characters before the end, or "all"
     // selects the whole joined line.
@@ -1038,22 +1050,23 @@ const RecordingOverlay: React.FC = () => {
     };
 
     // The caret came into an edit that shows a settled number: the edit goes on
-    // from the text as it is drawn.
+    // from the text as it is drawn. The sign drawn after it joins it, where it
+    // stands, so the click still lands on the letter it was made on.
     const focusEdit = () => {
       setEditFocused(true);
-      if (!showsSettled) return;
-      const { head, marks } = settled((editBase ?? "").trimEnd());
-      const edited = shownEdit;
-      // A sign that is drawn after the edit stays new to it, so it is kept:
-      // "21.5" before "%".
-      const after = marksLeft(edited, settledEdit.marks);
-      const sign = after.endsWith(marks)
-        ? after.slice(0, after.length - marks.length).trim()
-        : "";
-      const base =
-        sign !== "" && head.endsWith(sign)
-          ? head.slice(0, -sign.length).trimEnd()
-          : head;
+      const el = editRef.current;
+      const signed = hasSign(drawnGap);
+      if (!el || (!showsSettled && !signed)) return;
+      const from = withoutGuess((editBase ?? "").trimEnd(), editGuess);
+      const { head, marks } = settled(from);
+      const joined = signed ? drawnGap.trimEnd() : "";
+      const edited = shownEdit + joined;
+      const base = signed ? head + marksLeft(head, marks) : head;
+      if (joined !== "") {
+        el.append(joined);
+        // One piece of text, as the caret counts it.
+        el.normalize();
+      }
       editFillRef.current = null;
       setEditText(edited);
       editSessionRef.current
@@ -1063,20 +1076,28 @@ const RecordingOverlay: React.FC = () => {
     };
 
     // A click while an edit is open. In the edited text the browser places the
-    // caret. On the words said since, they join the edit. Anywhere else, the
+    // caret. On the words said since, they join the edit. On the sign of its
+    // number, the caret goes to the letter clicked. Anywhere else, the
     // caret goes back to the end of the edit.
     const continueEdit = (e: React.MouseEvent<HTMLParagraphElement>) => {
       const el = editRef.current;
       if (!el || editBase === null || el.contains(e.target as Node)) return;
       const tail = tailRef.current;
-      if (editTail && tail?.contains(e.target as Node)) {
+      let fromEnd = 0;
+      if (tail?.contains(e.target as Node)) {
         const drawn = tail.textContent ?? "";
         const shown = shownBefore(tail, e.clientX, e.clientY) ?? drawn;
-        absorbTail(drawn.length - shown.length);
-        return;
+        fromEnd = drawn.length - shown.length;
+        if (editTail) {
+          absorbTail(fromEnd);
+          return;
+        }
       }
+      // The sign drawn after the edit may have joined it when the button went
+      // down. If not, it does now, which moves the text: so it is measured first.
+      const spot = editSpotAt(el, e.clientX, e.clientY);
       focusInPlace(el);
-      placeCaret(el, el.textContent?.length ?? 0);
+      placeCaret(el, spot ?? (el.textContent?.length ?? 0) - fromEnd);
       if (capRef.current) showCaret(capRef.current);
     };
 
@@ -1113,7 +1134,7 @@ const RecordingOverlay: React.FC = () => {
     const selectAllEdit = () => {
       const el = editRef.current;
       if (!el) return;
-      if (editTail) absorbTail("all");
+      if (editTail || endSign) absorbTail("all");
       else placeCaret(el, "all");
     };
 
