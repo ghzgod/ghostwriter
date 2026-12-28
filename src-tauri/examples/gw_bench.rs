@@ -121,6 +121,8 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
         clips.truncate(limit);
     }
 
+    // Linux and Windows load the compute code from files beside the library.
+    transcribe_cpp::init_backends_default()?;
     let model = Model::load(&args.model)?;
     let caps = model.capabilities()?;
     let vocabulary = if model.supports(Feature::Vocabulary) {
