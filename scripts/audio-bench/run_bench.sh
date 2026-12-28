@@ -19,6 +19,9 @@ audio="$repo/src-tauri/tests/audio"
 smoke=0
 if [ "${1:-}" = "--smoke" ]; then smoke=1; shift; fi
 mkdir -p "$GW_BENCH_CACHE" "$out"
+# The runner starts from src-tauri, so every path it gets is a full one.
+GW_BENCH_CACHE="$(cd "$GW_BENCH_CACHE" && pwd)"
+out="$(cd "$out" && pwd)"
 py() { uv run --no-project --with-requirements "$here/requirements.txt" python "$@"; }
 
 manifests=("$audio/real.jsonl" "$audio/synthetic.jsonl")
@@ -40,6 +43,7 @@ PY
   profiles=(default)
   # The smoke run never downloads a model: point it at one that is already on disk.
   [ -n "${GW_BENCH_MODEL:-}" ] || { echo "smoke needs GW_BENCH_MODEL=/path/to/model.gguf" >&2; exit 2; }
+  GW_BENCH_MODEL="$(cd "$(dirname "$GW_BENCH_MODEL")" && pwd)/$(basename "$GW_BENCH_MODEL")"
 else
   py "$here/fetch_models.py"
   py "$here/fetch_remote.py"
@@ -49,8 +53,8 @@ else
   profiles=(default verbatim jargon)
 fi
 
-( cd "$repo/src-tauri" && cargo build --release --locked --example gw_bench )
-bench="${CARGO_TARGET_DIR:-$repo/src-tauri/target}/release/examples/gw_bench"
+# Through cargo, which points the program at the speech library built beside it.
+bench() { ( cd "$repo/src-tauri" && cargo run --release --locked --example gw_bench -- "$@" ); }
 args=()
 for m in "${manifests[@]}"; do args+=(--manifest "$m"); done
 
@@ -63,7 +67,7 @@ for model in "${models[@]}"; do
   fi
   for profile in "${profiles[@]}"; do
     file="$out/${model}__${profile}.json"
-    "$bench" --model "$path" --model-id "$model" "${args[@]}" \
+    bench --model "$path" --model-id "$model" "${args[@]}" \
       --profile "$here/profiles/$profile.json" --out "$file"
     hyps+=("$file")
   done

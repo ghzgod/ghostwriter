@@ -237,8 +237,8 @@ export const ModelRow: React.FC<ModelRowProps> = ({
   const dimmed = dim ? " opacity-70" : "";
   // How far the text runs on: past the gap where "Not Rated" alone fills the
   // accuracy column, on into the free space beside a centered number, and not at
-  // all before the buttons that confirm a delete. Linux rounds each letter to a
-  // whole pixel, so its lines need the room.
+  // all before the buttons that confirm a delete. Linux needs the room: its
+  // scrollbar narrows the row and its system font is wider.
   const reach = asking
     ? ""
     : unrated || unsupported || accuracy != null

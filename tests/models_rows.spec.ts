@@ -113,9 +113,10 @@ test.describe("model rows on the Models page", () => {
           .map((el) => el.textContent),
       );
     expect(cut).toEqual([]);
-    // The room the longest line needs on Linux, clear of the score beside it.
+    // The room Linux's wider font needs next to its 15px scrollbar, clear of
+    // the score beside it.
     const text = (await several.locator("[data-facts]").boundingBox())!;
-    expect(text.width).toBeGreaterThanOrEqual(296);
+    expect(text.width).toBeGreaterThanOrEqual(281);
     const digits = await several
       .locator('[data-score="accuracy"]')
       .evaluate((el) => {
