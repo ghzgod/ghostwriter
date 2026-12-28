@@ -158,12 +158,12 @@
       "lines": {
         "recommended": "Najlepsza równowaga między szybkością a dokładnością dla wybranych języków",
         "faster": "Szybszy, ale z kilkoma błędami więcej",
-        "accurate": "Najmniej błędów, ale wolniejszy"
+        "accurate": "Mniej błędów, ale wolniejszy"
       },
       "shorts": {
         "recommended": "Najlepsza równowaga",
         "faster": "Szybszy, trochę więcej błędów",
-        "accurate": "Najmniej błędów, ale wolniejszy"
+        "accurate": "Mniej błędów, ale wolniejszy"
       },
       "model": "Model",
       "showAll": "Pokaż wszystkie modele ({{count}})",
@@ -525,7 +525,7 @@
       "descriptor": {
         "pick": "Najlepszy dla języka {{language}}",
         "faster": "Mały i szybki",
-        "accurate": "Najdokładniejszy",
+        "accurate": "Dokładniejszy",
         "languages": "{{n}} języków"
       },
       "huggingFace": "Hugging Face",

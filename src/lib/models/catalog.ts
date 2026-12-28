@@ -67,12 +67,24 @@ const PACKAGE_ROLES = [
   ["accurate", "accurate"],
 ] as const;
 
-/** The package's picks for these languages, one per model, limited to `offered`. */
+/** Points of error a faster model may add and still count as nearly as accurate. */
+const NEARLY_AS_ACCURATE = 1.5;
+
+/** The average error over these languages; NaN when one is unmeasured. */
+const meanError = (model: CatalogModel, languages: string[]): number =>
+  geoMean(languages.map((l) => errorFor(model, l) ?? NaN));
+
+/**
+ * The package's picks for these languages, one per model, limited to `offered`.
+ * The package puts accuracy first; here the faster model is the recommended
+ * one when it is nearly as accurate, for computers without a strong GPU, and
+ * the package's own pick is then the more accurate one.
+ */
 export const picksFor = (
   languages: string[],
   offered: (model: CatalogModel) => boolean,
-): ModelPick[] =>
-  catalog
+): ModelPick[] => {
+  const picks = catalog
     .recommend(languages)
     .filter((r) => offered(r.model))
     .map((r) => {
@@ -81,6 +93,18 @@ export const picksFor = (
     })
     .filter((p): p is ModelPick => p !== null)
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
+  const best = picks.find((p) => p.role === "pick");
+  const faster = picks.find((p) => p.role === "faster");
+  if (!best || !faster) return picks;
+  const added =
+    meanError(faster.model, languages) - meanError(best.model, languages);
+  // Unmeasured (NaN) compares as false, and nothing changes.
+  if (!(added <= NEARLY_AS_ACCURATE)) return picks;
+  return [
+    { model: faster.model, role: "pick" },
+    { model: best.model, role: "accurate" },
+  ];
+};
 
 /** Usable models for these languages, ordered by the package's overall cost on this tier. */
 const rankFor = (

@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "Seçilen diller için hız ve doğruluğun en iyi dengesi",
         "faster": "Daha çabuk, birkaç hata daha fazla",
-        "accurate": "En az hata, ama daha yavaş"
+        "accurate": "Daha az hata, ama daha yavaş"
       },
       "shorts": {
         "recommended": "En iyi denge",
         "faster": "Çabuk, biraz daha fazla hata",
-        "accurate": "En az hata, ama yavaş"
+        "accurate": "Daha az hata, ama yavaş"
       },
       "model": "Model",
       "showAll": "{{count}} modelin tümünü göster",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "{{language}} için en iyisi",
         "faster": "Küçük ve hızlı",
-        "accurate": "En doğru",
+        "accurate": "Daha doğru",
         "languages": "{{n}} dil"
       },
       "huggingFace": "Hugging Face",

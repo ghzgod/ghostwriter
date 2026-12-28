@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "The best balance of speed and accuracy for the selected languages",
         "faster": "Quicker, with a few more mistakes",
-        "accurate": "Fewest mistakes, but slower"
+        "accurate": "Fewer mistakes, but slower"
       },
       "shorts": {
         "recommended": "Best balance",
         "faster": "Quicker, a few more mistakes",
-        "accurate": "Fewest mistakes, but slower"
+        "accurate": "Fewer mistakes, but slower"
       },
       "model": "Model",
       "showAll": "Show All {{count}} Models",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "Best for {{language}}",
         "faster": "Small and fast",
-        "accurate": "Most accurate",
+        "accurate": "More accurate",
         "languages": "{{n}} languages"
       },
       "huggingFace": "Model Downloads",

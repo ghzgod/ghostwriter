@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "De beste balans tussen snelheid en nauwkeurigheid voor de geselecteerde talen",
         "faster": "Sneller, met iets meer fouten",
-        "accurate": "Minste fouten, maar langzamer"
+        "accurate": "Minder fouten, maar langzamer"
       },
       "shorts": {
         "recommended": "Beste balans",
         "faster": "Sneller, iets meer fouten",
-        "accurate": "Minste fouten, maar langzamer"
+        "accurate": "Minder fouten, maar langzamer"
       },
       "model": "Model",
       "showAll": "Alle {{count}} modellen tonen",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "Beste voor {{language}}",
         "faster": "Klein en snel",
-        "accurate": "Meest nauwkeurig",
+        "accurate": "Nauwkeuriger",
         "languages": "{{n}} talen"
       },
       "huggingFace": "Hugging Face",

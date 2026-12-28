@@ -275,7 +275,9 @@ export const ModelRow: React.FC<ModelRowProps> = ({
           />
         )}
       </span>
-      <div className={`min-w-0 flex-1${dimmed}`}>
+      {/* Into the gap before the scores, which are centered: room for the wider
+          system fonts on Linux. */}
+      <div className={`-me-2 min-w-0 flex-1${dimmed}`}>
         <div className="flex items-center gap-1">
           <span
             dir="auto"

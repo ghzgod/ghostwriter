@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "所选语言下速度与准确度的最佳平衡",
         "faster": "更快，但错误稍多",
-        "accurate": "错误最少，但更慢"
+        "accurate": "错误更少，但更慢"
       },
       "shorts": {
         "recommended": "最佳平衡",
         "faster": "更快，错误稍多",
-        "accurate": "错误最少，但更慢"
+        "accurate": "错误更少，但更慢"
       },
       "model": "模型",
       "showAll": "显示全部 {{count}} 个模型",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "最适合{{language}}",
         "faster": "小巧快速",
-        "accurate": "最准确",
+        "accurate": "更准确",
         "languages": "{{n}} 种语言"
       },
       "huggingFace": "Hugging Face",

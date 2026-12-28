@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "Bästa balansen mellan hastighet och noggrannhet för de valda språken",
         "faster": "Snabbare, med några fler fel",
-        "accurate": "Minst fel, men långsammare"
+        "accurate": "Färre fel, men långsammare"
       },
       "shorts": {
         "recommended": "Bästa balans",
         "faster": "Snabbare, några fler fel",
-        "accurate": "Minst fel, men långsammare"
+        "accurate": "Färre fel, men långsammare"
       },
       "model": "Modell",
       "showAll": "Visa alla {{count}} modeller",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "Bäst för {{language}}",
         "faster": "Liten och snabb",
-        "accurate": "Mest exakt",
+        "accurate": "Mer noggrann",
         "languages": "{{n}} språk"
       },
       "huggingFace": "Hugging Face",

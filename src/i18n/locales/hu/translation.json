@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "A sebesség és a pontosság legjobb egyensúlya a kiválasztott nyelvekhez",
         "faster": "Gyorsabb, kicsit több hibával",
-        "accurate": "A legkevesebb hiba, de lassabb"
+        "accurate": "Kevesebb hiba, de lassabb"
       },
       "shorts": {
         "recommended": "Legjobb egyensúly",
         "faster": "Gyorsabb, kicsit több hiba",
-        "accurate": "Legkevesebb hiba, de lassabb"
+        "accurate": "Kevesebb hiba, de lassabb"
       },
       "model": "Modell",
       "showAll": "Az összes modell megjelenítése ({{count}})",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "A legjobb ehhez: {{language}}",
         "faster": "Kicsi és gyors",
-        "accurate": "Legpontosabb",
+        "accurate": "Pontosabb",
         "languages": "{{n}} nyelv"
       },
       "huggingFace": "Hugging Face",

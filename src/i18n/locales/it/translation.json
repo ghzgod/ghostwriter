@@ -521,7 +521,7 @@
       "descriptor": {
         "pick": "Il migliore per {{language}}",
         "faster": "Piccolo e veloce",
-        "accurate": "Il più preciso",
+        "accurate": "Più accurato",
         "languages": "{{n}} lingue"
       },
       "huggingFace": "Hugging Face",

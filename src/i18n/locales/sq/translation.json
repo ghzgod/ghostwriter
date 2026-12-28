@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "Më i miri për {{language}}",
         "faster": "I vogël dhe i shpejtë",
-        "accurate": "Më i sakti",
+        "accurate": "Më i saktë",
         "languages": "{{n}} gjuhë"
       },
       "huggingFace": "Shkarkimet e modeleve",

@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "Keseimbangan terbaik antara kecepatan dan akurasi untuk bahasa yang dipilih",
         "faster": "Lebih cepat, dengan sedikit lebih banyak kesalahan",
-        "accurate": "Paling sedikit kesalahan, tetapi lebih lambat"
+        "accurate": "Lebih sedikit kesalahan, tetapi lebih lambat"
       },
       "shorts": {
         "recommended": "Keseimbangan terbaik",
         "faster": "Lebih cepat, sedikit lebih banyak salah",
-        "accurate": "Paling sedikit salah, tetapi lebih lambat"
+        "accurate": "Lebih sedikit salah, tetapi lebih lambat"
       },
       "model": "Model",
       "showAll": "Tampilkan semua {{count}} model",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "Terbaik untuk {{language}}",
         "faster": "Kecil dan cepat",
-        "accurate": "Paling akurat",
+        "accurate": "Lebih akurat",
         "languages": "{{n}} bahasa"
       },
       "huggingFace": "Hugging Face",

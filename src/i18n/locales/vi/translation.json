@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "Sự cân bằng tốt nhất giữa tốc độ và độ chính xác cho các ngôn ngữ đã chọn",
         "faster": "Nhanh hơn, nhưng sai nhiều hơn một chút",
-        "accurate": "Ít lỗi nhất, nhưng chậm hơn"
+        "accurate": "Ít lỗi hơn, nhưng chậm hơn"
       },
       "shorts": {
         "recommended": "Cân bằng nhất",
         "faster": "Nhanh hơn, sai nhiều hơn chút",
-        "accurate": "Ít lỗi nhất, nhưng chậm hơn"
+        "accurate": "Ít lỗi hơn, nhưng chậm hơn"
       },
       "model": "Mô hình",
       "showAll": "Hiển thị cả {{count}} mô hình",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "Tốt nhất cho {{language}}",
         "faster": "Nhỏ và nhanh",
-        "accurate": "Chính xác nhất",
+        "accurate": "Chính xác hơn",
         "languages": "{{n}} ngôn ngữ"
       },
       "huggingFace": "Hugging Face",

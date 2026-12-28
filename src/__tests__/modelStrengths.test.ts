@@ -7,6 +7,7 @@ import {
   factsHint,
   modelFacts,
 } from "@/components/shared/modelTable/describe";
+import { picksFor } from "@/lib/models/catalog";
 import { catalog, type CatalogModel } from "@/lib/models/core";
 import { makeGrading } from "@/lib/models/grading";
 import { strengthsOf } from "@/lib/models/strengths";
@@ -109,5 +110,30 @@ describe("the measurements line", () => {
       "25 languages",
       "640 MB",
     ]);
+  });
+});
+
+describe("the picks", () => {
+  const picks = (langs: string[]) =>
+    picksFor(langs, () => true).map(({ model, role }) => ({ model, role }));
+  test("the faster model comes first when it is nearly as accurate", () => {
+    for (const langs of [["en"], ["de"], ["es"], ["en", "de"]]) {
+      const [first, second] = picks(langs);
+      expect([first.role, second.role]).toEqual(["pick", "accurate"]);
+      const g = grading(langs);
+      expect(g.wait(first.model)!).toBeLessThan(g.wait(second.model)!);
+      const added = g.error(first.model)! - g.error(second.model)!;
+      expect(added).toBeGreaterThan(0);
+      expect(added).toBeLessThanOrEqual(1.5);
+    }
+  });
+  test("a clearly less accurate one stays second", () => {
+    const [first, second] = picks(["pl"]);
+    expect([first.role, second.role]).toEqual(["pick", "faster"]);
+    const g = grading(["pl"]);
+    expect(g.error(second.model)! - g.error(first.model)!).toBeGreaterThan(1.5);
+  });
+  test("a language with one pick keeps it", () => {
+    expect(picks(["ru"]).map((p) => p.role)).toEqual(["pick"]);
   });
 });

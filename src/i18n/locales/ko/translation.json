@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "선택한 언어에 대해 속도와 정확도의 균형이 가장 좋습니다",
         "faster": "더 빠르지만 오류가 조금 더 많습니다",
-        "accurate": "오류가 가장 적지만 더 느립니다"
+        "accurate": "오류가 더 적지만 더 느립니다"
       },
       "shorts": {
         "recommended": "최적의 균형",
         "faster": "더 빠름, 오류 약간 많음",
-        "accurate": "오류 최소, 더 느림"
+        "accurate": "오류 적음, 더 느림"
       },
       "model": "모델",
       "showAll": "모델 {{count}}개 모두 보기",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "{{language}}에 최적",
         "faster": "작고 빠름",
-        "accurate": "가장 정확함",
+        "accurate": "더 정확함",
         "languages": "{{n}}개 언어"
       },
       "huggingFace": "Hugging Face",

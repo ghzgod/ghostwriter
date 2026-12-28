@@ -158,12 +158,12 @@
       "lines": {
         "recommended": "Nejlepší poměr rychlosti a přesnosti pro vybrané jazyky",
         "faster": "Rychlejší, s několika chybami navíc",
-        "accurate": "Nejméně chyb, ale pomalejší"
+        "accurate": "Méně chyb, ale pomalejší"
       },
       "shorts": {
         "recommended": "Nejlepší poměr",
         "faster": "Rychlejší, o něco více chyb",
-        "accurate": "Nejméně chyb, ale pomalejší"
+        "accurate": "Méně chyb, ale pomalejší"
       },
       "model": "Model",
       "showAll": "Zobrazit všech {{count}} modelů",
@@ -525,7 +525,7 @@
       "descriptor": {
         "pick": "Nejlepší pro jazyk {{language}}",
         "faster": "Malý a rychlý",
-        "accurate": "Nejpřesnější",
+        "accurate": "Přesnější",
         "languages": "{{n}} jazyků"
       },
       "huggingFace": "Hugging Face",

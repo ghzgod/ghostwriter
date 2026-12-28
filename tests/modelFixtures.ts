@@ -11,14 +11,18 @@ interface CatalogEntry {
   repository: string;
   revision: string;
   languages: string[];
+  quant: string;
+  files: Record<string, { size: number }>;
+  capabilities: { streaming: boolean; translate: boolean };
 }
 
-const catalogModels = (): CatalogEntry[] =>
+const speechCatalog = (): CatalogEntry[] =>
   (
     JSON.parse(readFileSync("src-tauri/src/catalog/catalog.json", "utf8")) as {
       models: CatalogEntry[];
     }
-  ).models.filter((m) => m.role === "asr" && m.curated);
+  ).models.filter((m) => m.role === "asr");
+const catalogModels = () => speechCatalog().filter((m) => m.curated);
 
 /** Named, so a new model at the top of the catalog changes nothing here. */
 const USED = [
@@ -76,6 +80,17 @@ export const speechModels = () => {
       is_custom: true,
     },
   ];
+};
+
+/** Every speech model with its real size and abilities, three on disk. */
+export const everySpeechModel = () => {
+  const disk = [USED[0], "whisper-large-v3-turbo", "parakeet-tdt-0.6b-v3"];
+  return speechCatalog().map((m) => ({
+    ...info(m, disk.includes(m.id)),
+    size_mb: m.files[m.quant].size / 1024 / 1024,
+    supports_translation: m.capabilities.translate,
+    supports_streaming: m.capabilities.streaming,
+  }));
 };
 
 const cleanup = (

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "./test";
-import { installModelApp } from "./modelFixtures";
+import { everySpeechModel, installModelApp } from "./modelFixtures";
 import { installTauriMock, waitForListener } from "./tauriMock";
 import { readFileSync } from "node:fs";
 
@@ -339,7 +339,10 @@ test("overlay_live", async ({ page }) => {
 
 test("models", async ({ page }) => {
   await page.setViewportSize(WINDOW);
-  await installModelApp(page, { settings: { debug_mode: false } });
+  await installModelApp(page, {
+    commands: { get_available_models: everySpeechModel() },
+    settings: { debug_mode: false },
+  });
   await page.goto("/");
   await sidebarItem(page, "Models").click();
   await expect(page.locator("[data-row]").first()).toBeVisible();

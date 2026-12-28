@@ -160,12 +160,12 @@
       "lines": {
         "recommended": "أفضل توازن بين السرعة والدقة للغات المختارة",
         "faster": "أسرع، مع أخطاء أكثر قليلًا",
-        "accurate": "أقل عدد من الأخطاء، لكنه أبطأ"
+        "accurate": "أخطاء أقل، لكنه أبطأ"
       },
       "shorts": {
         "recommended": "أفضل توازن",
         "faster": "أسرع، وأخطاء أكثر قليلًا",
-        "accurate": "أقل أخطاء، لكنه أبطأ"
+        "accurate": "أخطاء أقل، لكنه أبطأ"
       },
       "model": "النموذج",
       "showAll": "عرض كل النماذج ({{count}})",
@@ -533,7 +533,7 @@
       "descriptor": {
         "pick": "الأفضل لـ: {{language}}",
         "faster": "صغير وسريع",
-        "accurate": "الأدق",
+        "accurate": "أكثر دقة",
         "languages": "{{n}} لغة"
       },
       "huggingFace": "Hugging Face",

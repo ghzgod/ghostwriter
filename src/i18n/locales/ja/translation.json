@@ -156,12 +156,12 @@
       "lines": {
         "recommended": "選択した言語に対して、速度と精度のバランスが最も優れています",
         "faster": "より速いが、間違いはやや増える",
-        "accurate": "間違いが最も少ないが、遅い"
+        "accurate": "間違いは少ないが、遅い"
       },
       "shorts": {
         "recommended": "最適なバランス",
         "faster": "速い、間違いはやや増える",
-        "accurate": "間違いが最少、ただし遅い"
+        "accurate": "間違いは少なめ、ただし遅い"
       },
       "model": "モデル",
       "showAll": "全 {{count}} 個のモデルを表示",
@@ -517,7 +517,7 @@
       "descriptor": {
         "pick": "{{language}}に最適",
         "faster": "小さくて高速",
-        "accurate": "最も高精度",
+        "accurate": "より高精度",
         "languages": "{{n}}言語"
       },
       "huggingFace": "Hugging Face",
