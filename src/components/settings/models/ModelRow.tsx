@@ -25,8 +25,14 @@ const iconBtn =
 export interface ModelRowProps {
   id: string;
   name: string;
-  /** Size and description line. */
-  sub: React.ReactNode;
+  /** What the model does besides its job, as icons after the name. */
+  badges?: React.ReactNode;
+  /** The line under the name. */
+  sub: string;
+  /** A third line with the model's measurements; the row is taller with one. */
+  facts?: string;
+  /** What the measurements mean, on hover. */
+  factsHint?: string;
   /** The sub-line is an error. */
   subFail?: boolean;
   /** What the sub-line says while a delete waits for its answer. */
@@ -64,15 +70,18 @@ export interface ModelRowProps {
 }
 
 /**
- * One model, on the Models page and in Ghost Edit: a mark column, name and
- * size, accuracy and speed, then the action. The model in use carries a check
+ * One model, on the Models page and in Ghost Edit: a mark column, the name with
+ * what it's good for and its measurements under it, accuracy and speed, then the action. The model in use carries a check
  * in the mark column and nothing else; Use shows on hover and keyboard focus;
  * the menu holds Use, the file manager and Delete.
  */
 export const ModelRow: React.FC<ModelRowProps> = ({
   id,
   name,
+  badges,
   sub,
+  facts,
+  factsHint,
   subFail = false,
   askText,
   place,
@@ -223,6 +232,8 @@ export const ModelRow: React.FC<ModelRowProps> = ({
     );
   }
 
+  // A question or an error takes the measurements' line too, to be read whole.
+  const tells = facts !== undefined && (asking || subFail);
   const dimmed = dim ? " opacity-70" : "";
   const accuracyCell = (
     <span
@@ -245,8 +256,8 @@ export const ModelRow: React.FC<ModelRowProps> = ({
     <div
       data-row={id}
       data-place={place}
-      data-row-size="2"
-      className={`group/mrow row-2 flex items-center gap-2 px-4${
+      data-row-size={facts === undefined ? "2" : "3"}
+      className={`group/mrow ${facts === undefined ? "row-2" : "row-3"} flex items-center gap-2 px-4${
         disabled ? " opacity-50" : ""
       }`}
       {...(disabled ? { inert: "" } : {})}
@@ -265,14 +276,31 @@ export const ModelRow: React.FC<ModelRowProps> = ({
         )}
       </span>
       <div className={`min-w-0 flex-1${dimmed}`}>
-        <div dir="auto" className="truncate leading-snug">
-          {name}
+        <div className="flex items-center gap-1">
+          <span
+            dir="auto"
+            title={name}
+            className="min-w-0 truncate leading-snug"
+          >
+            {name}
+          </span>
+          {badges}
         </div>
         <span
-          className={`mt-0.5 block truncate text-xs tabular-nums ${subFail ? "text-neg" : "text-text2"}`}
+          title={asking ? askText : sub}
+          className={`mt-0.5 text-xs tabular-nums ${tells ? "line-clamp-2" : "block truncate"} ${subFail ? "text-neg" : "text-text2"}`}
         >
           {asking ? askText : sub}
         </span>
+        {facts !== undefined && !tells && (
+          <span
+            data-facts=""
+            title={factsHint}
+            className="mt-0.5 block truncate text-xs tabular-nums text-text2"
+          >
+            {facts}
+          </span>
+        )}
       </div>
       {/* Confirming a delete takes the score columns too, so nothing overlaps. */}
       {asking ? (

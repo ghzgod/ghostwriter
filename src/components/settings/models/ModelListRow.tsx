@@ -1,7 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { GradeTip, SpeedTip } from "@/components/shared/modelTable/columns";
-import { languageName } from "@/lib/constants/languages";
+import { CapabilityIcons } from "@/components/shared/modelTable/CapabilityIcons";
+import {
+  aboutModel,
+  factsHint,
+  modelFacts,
+} from "@/components/shared/modelTable/describe";
 import { formatModelSize } from "@/lib/utils/format";
 import { useModelStore } from "@/stores/modelStore";
 import { useModelsLocked } from "@/stores/transcriptionJobsStore";
@@ -14,15 +19,6 @@ import {
   usePlace,
   type Entry,
 } from "./modelEntries";
-
-/** The longest description that fits the sub-line at the narrowest window. */
-const MAX_DESCRIPTION = 34;
-
-/** The catalog description's first clause; none when even that is too long. */
-const shortDescription = (text: string): string => {
-  const first = text.split(/[.;:]|\s[-\u2013]\s/)[0].trim();
-  return first.length <= MAX_DESCRIPTION ? first : "";
-};
 
 /** One row of the Models page: the shared model row, fed from the model list. */
 export const ModelListRow: React.FC<{ entry: Entry; grading: Grading }> = ({
@@ -54,31 +50,7 @@ export const ModelListRow: React.FC<{ entry: Entry; grading: Grading }> = ({
   const size = formatModelSize(entry.sizeMb);
   const unsupported = grading.missing(entry.model).length > 0;
 
-  // First match wins: its pick role, live preview, then how many languages.
-  const role = grading.roleOf(entry.model);
-  const descriptor = role
-    ? t(`settings.models.descriptor.${role}`, {
-        language: languageName(grading.langs[0] ?? "en", i18n.language),
-      })
-    : entry.streaming
-      ? t("settings.models.descriptor.live")
-      : entry.languages.length > 1
-        ? t("settings.models.descriptor.languages", {
-            n: entry.languages.length,
-          })
-        : "";
-  const detail =
-    entry.kind === "custom"
-      ? t("modelTable.customLine")
-      : entry.kind === "legacy"
-        ? t("modelTable.legacyLine")
-        : descriptor || shortDescription(entry.description);
-  // A sentence that already ends in a full stop takes the size after a space.
-  const base = [detail, entry.sizeMb > 0 ? size : ""]
-    .filter(Boolean)
-    .join(/[.!?。！？]$/.test(detail) ? " " : ", ");
-
-  let sub: string = base;
+  let sub = aboutModel(entry, grading, t, i18n.language, { role: true });
   let subFail = false;
   if ((locked && on) || (told && inert)) {
     sub = t("modelSelector.lockedWhileTranscribing");
@@ -107,7 +79,10 @@ export const ModelListRow: React.FC<{ entry: Entry; grading: Grading }> = ({
     <ModelRow
       id={entry.id}
       name={entry.name}
+      badges={<CapabilityIcons entry={entry} className="text-text2" />}
       sub={sub}
+      facts={modelFacts(entry, grading, t, i18n.language)}
+      factsHint={factsHint(entry, grading, t, i18n.language)}
       subFail={subFail}
       askText={t(
         on ? "settings.models.deleteAskActive" : "settings.models.deleteAsk",

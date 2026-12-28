@@ -272,7 +272,9 @@
         "4": "文字立即出现"
       },
       "speedPreview": "{{meaning}}，说话时带实时预览",
-      "untimed": "速度尚未测量"
+      "untimed": "速度尚未测量",
+      "errors": "测试录音中的错误率为 {{percent}}",
+      "wait": "{{clip}} 秒语音约需 {{seconds}} 秒"
     },
     "roles": {
       "recommended": "推荐",
@@ -291,7 +293,20 @@
     "allLanguages": "全部",
     "downloadingLine": "正在下载 {{percent}}%（共 {{total}}）",
     "customLine": "从模型文件夹中添加",
-    "legacyLine": "较早的下载"
+    "legacyLine": "较早的下载",
+    "descriptor": {
+      "goodFor": "擅长{{languages}}",
+      "only": "仅限{{language}}",
+      "fastWithoutGpu": "没有 GPU 也很快",
+      "slowWithoutGpu": "没有 GPU 时较慢",
+      "nonCommercial": "仅限非商业用途",
+      "medical": "适合医疗笔记，日常口语较弱",
+      "meetings": "适合多人同时说话",
+      "taiwan": "适合夹杂英语的台湾国语",
+      "both": "{{first}}。{{second}}",
+      "errors": "错误率 {{percent}}",
+      "wait": "{{seconds}} 秒 / {{clip}} 秒"
+    }
   },
   "languagePicker": {
     "search": "搜索语言",
@@ -503,7 +518,6 @@
         "pick": "最适合{{language}}",
         "faster": "小巧快速",
         "accurate": "最准确",
-        "live": "说话时实时显示文字",
         "languages": "{{n}} 种语言"
       },
       "huggingFace": "Hugging Face",

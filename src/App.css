@@ -327,9 +327,9 @@ body {
   padding-inline: 24px;
   padding-inline-end: calc(24px + var(--scrollbar-w, 0px));
 }
-/* Every settings row uses one of these sizes (data-row-size 1, 2 or free) and
+/* Every settings row uses one of these sizes (data-row-size 1, 2, 3 or free) and
    tests/row_sizes.spec.ts enforces it in CI. row-1 is one line of text, row-2
-   a title plus one subtitle line. Rows truncate instead of wrapping. */
+   a title plus one subtitle line, row-3 a title plus two. Rows truncate instead of wrapping. */
 @layer components {
   .row-1 {
     height: 44px;
@@ -338,6 +338,10 @@ body {
   .row-2 {
     height: 52px;
     min-height: 52px;
+  }
+  .row-3 {
+    height: 68px;
+    min-height: 68px;
   }
 }
 /* A name cut short keeps its beginning whatever way the page reads (dir="auto"

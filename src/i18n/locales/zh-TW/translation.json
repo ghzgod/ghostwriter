@@ -272,7 +272,9 @@
         "4": "文字立即出現"
       },
       "speedPreview": "{{meaning}}，說話時帶即時預覽",
-      "untimed": "速度尚未測量"
+      "untimed": "速度尚未測量",
+      "errors": "測試錄音中的錯誤率為 {{percent}}",
+      "wait": "{{clip}} 秒語音約需 {{seconds}} 秒"
     },
     "roles": {
       "recommended": "推薦",
@@ -291,7 +293,20 @@
     "allLanguages": "全部",
     "downloadingLine": "已下載 {{percent}}%（共 {{total}}）",
     "customLine": "從模型資料夾中新增",
-    "legacyLine": "較早的下載"
+    "legacyLine": "較早的下載",
+    "descriptor": {
+      "goodFor": "擅長{{languages}}",
+      "only": "僅限{{language}}",
+      "fastWithoutGpu": "沒有 GPU 也很快",
+      "slowWithoutGpu": "沒有 GPU 時較慢",
+      "nonCommercial": "僅限非商業用途",
+      "medical": "適合醫療筆記，日常口語較弱",
+      "meetings": "適合多人同時說話",
+      "taiwan": "適合夾雜英語的台灣國語",
+      "both": "{{first}}。{{second}}",
+      "errors": "錯誤率 {{percent}}",
+      "wait": "{{seconds}} 秒 / {{clip}} 秒"
+    }
   },
   "languagePicker": {
     "search": "搜尋語言",
@@ -503,7 +518,6 @@
         "pick": "最適合{{language}}",
         "faster": "小巧快速",
         "accurate": "最準確",
-        "live": "說話時即時顯示文字",
         "languages": "{{n}} 種語言"
       },
       "huggingFace": "Hugging Face",

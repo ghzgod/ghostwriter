@@ -272,7 +272,9 @@
         "4": "Sözcükler anında görünür"
       },
       "speedPreview": "{{meaning}}, konuşma sırasında canlı önizlemeyle",
-      "untimed": "Hız henüz ölçülmedi"
+      "untimed": "Hız henüz ölçülmedi",
+      "errors": "Test kayıtlarında {{percent}} hata",
+      "wait": "{{clip}} sn konuşma için yaklaşık {{seconds}} sn"
     },
     "roles": {
       "recommended": "Önerilen",
@@ -291,7 +293,20 @@
     "allLanguages": "Tümü",
     "downloadingLine": "{{total}} içinden %{{percent}} indiriliyor",
     "customLine": "Modeller klasöründen eklendi",
-    "legacyLine": "Eski bir indirme"
+    "legacyLine": "Eski bir indirme",
+    "descriptor": {
+      "goodFor": "{{languages}} için iyi",
+      "only": "Yalnızca {{language}}",
+      "fastWithoutGpu": "GPU olmadan da hızlı",
+      "slowWithoutGpu": "GPU olmadan yavaş",
+      "nonCommercial": "Yalnızca ticari olmayan kullanım",
+      "medical": "Tıbbi notlar için, günlük konuşmada zayıf",
+      "meetings": "Aynı anda konuşan birkaç kişi için",
+      "taiwan": "İngilizce karışık Tayvan Mandarincesi için",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} hata",
+      "wait": "{{seconds}} sn / {{clip}} sn"
+    }
   },
   "languagePicker": {
     "search": "Dil ara",
@@ -485,7 +500,7 @@
       "downloadAction": "İndir",
       "downloadFailed": "İndirme durdu. Bağlantı kontrol edilip yeniden denenir.",
       "retry": "Yeniden dene",
-      "notRated": "Derecelendirilmedi",
+      "notRated": "Puan yok",
       "deleteAction": "Sil",
       "moreActions": "{{name}} için diğer eylemler",
       "scoresTitle": "Model Puanları",
@@ -503,7 +518,6 @@
         "pick": "{{language}} için en iyisi",
         "faster": "Küçük ve hızlı",
         "accurate": "En doğru",
-        "live": "Konuşma sırasında canlı sözcükler",
         "languages": "{{n}} dil"
       },
       "huggingFace": "Hugging Face",

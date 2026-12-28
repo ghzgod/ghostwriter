@@ -272,7 +272,9 @@
         "4": "Kata muncul seketika"
       },
       "speedPreview": "{{meaning}}, dengan pratinjau langsung saat berbicara",
-      "untimed": "Kecepatan belum diukur"
+      "untimed": "Kecepatan belum diukur",
+      "errors": "{{percent}} kesalahan dalam rekaman uji",
+      "wait": "Sekitar {{seconds}} dtk untuk {{clip}} dtk ucapan"
     },
     "roles": {
       "recommended": "Direkomendasikan",
@@ -291,7 +293,20 @@
     "allLanguages": "Semua",
     "downloadingLine": "Mengunduh {{percent}}% dari {{total}}",
     "customLine": "Ditambahkan dari folder model",
-    "legacyLine": "Unduhan lama"
+    "legacyLine": "Unduhan lama",
+    "descriptor": {
+      "goodFor": "Bagus untuk {{languages}}",
+      "only": "Hanya {{language}}",
+      "fastWithoutGpu": "Cepat tanpa GPU",
+      "slowWithoutGpu": "Perlu GPU",
+      "nonCommercial": "Hanya nonkomersial",
+      "medical": "Untuk catatan medis, selain itu lemah",
+      "meetings": "Untuk beberapa orang yang berbicara bersamaan",
+      "taiwan": "Untuk Mandarin Taiwan bercampur bahasa Inggris",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} kesalahan",
+      "wait": "{{seconds}} / {{clip}} dtk"
+    }
   },
   "languagePicker": {
     "search": "Cari bahasa",
@@ -503,7 +518,6 @@
         "pick": "Terbaik untuk {{language}}",
         "faster": "Kecil dan cepat",
         "accurate": "Paling akurat",
-        "live": "Kata langsung saat berbicara",
         "languages": "{{n}} bahasa"
       },
       "huggingFace": "Hugging Face",

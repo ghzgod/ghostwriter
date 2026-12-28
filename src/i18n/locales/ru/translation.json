@@ -274,7 +274,9 @@
         "4": "Слова появляются сразу"
       },
       "speedPreview": "{{meaning}}, с предпросмотром в реальном времени во время речи",
-      "untimed": "Скорость ещё не измерена"
+      "untimed": "Скорость ещё не измерена",
+      "errors": "{{percent}} ошибок в тестовых записях",
+      "wait": "Около {{seconds}} с на {{clip}} с речи"
     },
     "roles": {
       "recommended": "Рекомендуемая",
@@ -293,7 +295,20 @@
     "allLanguages": "Все",
     "downloadingLine": "Загрузка {{percent}} % из {{total}}",
     "customLine": "Добавлена из папки моделей",
-    "legacyLine": "Более старая загрузка"
+    "legacyLine": "Более старая загрузка",
+    "descriptor": {
+      "goodFor": "Силён: {{languages}}",
+      "only": "Только {{language}}",
+      "fastWithoutGpu": "Быстр без GPU",
+      "slowWithoutGpu": "Лучше с GPU",
+      "nonCommercial": "Только некоммерчески",
+      "medical": "Для медицинских записей, в остальном слаб",
+      "meetings": "Для нескольких людей, говорящих одновременно",
+      "taiwan": "Для тайваньского мандарина с английским",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} ошибок",
+      "wait": "{{seconds}} с / {{clip}} с"
+    }
   },
   "languagePicker": {
     "search": "Поиск языков",
@@ -511,7 +526,6 @@
         "pick": "Лучший для языка {{language}}",
         "faster": "Маленький и быстрый",
         "accurate": "Самый точный",
-        "live": "Слова в реальном времени во время речи",
         "languages": "{{n}} языков"
       },
       "huggingFace": "Hugging Face",

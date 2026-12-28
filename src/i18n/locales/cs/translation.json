@@ -274,7 +274,9 @@
         "4": "Slova se objeví okamžitě"
       },
       "speedPreview": "{{meaning}}, s živým náhledem během mluvení",
-      "untimed": "Rychlost zatím nebyla změřena"
+      "untimed": "Rychlost zatím nebyla změřena",
+      "errors": "{{percent}} chyb v testovacích nahrávkách",
+      "wait": "Asi {{seconds}} s na {{clip}} s řeči"
     },
     "roles": {
       "recommended": "Doporučeno",
@@ -293,7 +295,20 @@
     "allLanguages": "Vše",
     "downloadingLine": "Stahuje se {{percent}} % z {{total}}",
     "customLine": "Přidáno ze složky s modely",
-    "legacyLine": "Starší stažení"
+    "legacyLine": "Starší stažení",
+    "descriptor": {
+      "goodFor": "Dobrý pro: {{languages}}",
+      "only": "Pouze {{language}}",
+      "fastWithoutGpu": "Rychlý bez GPU",
+      "slowWithoutGpu": "Pomalý bez GPU",
+      "nonCommercial": "Pouze pro nekomerční použití",
+      "medical": "Pro lékařské záznamy, slabý v běžné řeči",
+      "meetings": "Pro více lidí mluvících najednou",
+      "taiwan": "Pro tchajwanskou mandarínštinu s angličtinou",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} chyb",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Hledat jazyky",
@@ -511,7 +526,6 @@
         "pick": "Nejlepší pro jazyk {{language}}",
         "faster": "Malý a rychlý",
         "accurate": "Nejpřesnější",
-        "live": "Slova živě během mluvení",
         "languages": "{{n}} jazyků"
       },
       "huggingFace": "Hugging Face",

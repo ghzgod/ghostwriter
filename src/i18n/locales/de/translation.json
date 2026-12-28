@@ -272,7 +272,9 @@
         "4": "Wörter erscheinen sofort"
       },
       "speedPreview": "{{meaning}}, mit Live-Vorschau während des Sprechens",
-      "untimed": "Die Geschwindigkeit wurde noch nicht gemessen"
+      "untimed": "Die Geschwindigkeit wurde noch nicht gemessen",
+      "errors": "{{percent}} Fehler in den Testaufnahmen",
+      "wait": "Etwa {{seconds}} s für {{clip}} s Sprache"
     },
     "roles": {
       "recommended": "Empfohlen",
@@ -291,7 +293,20 @@
     "allLanguages": "Alle",
     "downloadingLine": "Lädt herunter: {{percent}} % von {{total}}",
     "customLine": "Aus dem Modellordner hinzugefügt",
-    "legacyLine": "Ein älterer Download"
+    "legacyLine": "Ein älterer Download",
+    "descriptor": {
+      "goodFor": "Gut für {{languages}}",
+      "only": "Nur {{language}}",
+      "fastWithoutGpu": "Schnell ohne GPU",
+      "slowWithoutGpu": "Besser mit GPU",
+      "nonCommercial": "Nur nicht kommerziell",
+      "medical": "Für medizinische Notizen, sonst schwach",
+      "meetings": "Für mehrere Personen, die gleichzeitig sprechen",
+      "taiwan": "Für taiwanisches Mandarin mit Englisch gemischt",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} Fehler",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Sprachen suchen",
@@ -503,7 +518,6 @@
         "pick": "Am besten für {{language}}",
         "faster": "Klein und schnell",
         "accurate": "Am genauesten",
-        "live": "Live-Wörter beim Sprechen",
         "languages": "{{n}} Sprachen"
       },
       "huggingFace": "Hugging Face",

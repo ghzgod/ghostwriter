@@ -272,7 +272,9 @@
         "4": "Բառերը հայտնվում են անմիջապես"
       },
       "speedPreview": "{{meaning}}, խոսելու ընթացքում կենդանի նախադիտմամբ",
-      "untimed": "Արագությունը դեռ չի չափվել"
+      "untimed": "Արագությունը դեռ չի չափվել",
+      "errors": "{{percent}} սխալ թեստային ձայնագրություններում",
+      "wait": "Մոտ {{seconds}} վ՝ {{clip}} վ խոսքի համար"
     },
     "roles": {
       "recommended": "Առաջարկվող",
@@ -291,7 +293,20 @@
     "allLanguages": "Բոլորը",
     "downloadingLine": "Ներբեռնվում է {{percent}}%՝ {{total}}-ից",
     "customLine": "Ավելացվել է մոդելների պանակից",
-    "legacyLine": "Ավելի հին ներբեռնում"
+    "legacyLine": "Ավելի հին ներբեռնում",
+    "descriptor": {
+      "goodFor": "Լավ՝ {{languages}}",
+      "only": "Միայն {{language}}",
+      "fastWithoutGpu": "Արագ է առանց GPU-ի",
+      "slowWithoutGpu": "Ցանկալի է GPU",
+      "nonCommercial": "Միայն ոչ առևտրային",
+      "medical": "Բժշկական գրառումների համար, այլապես թույլ",
+      "meetings": "Միաժամանակ խոսող մի քանի հոգու համար",
+      "taiwan": "Թայվանական մանդարին՝ անգլերենով խառը",
+      "both": "{{first}}։ {{second}}",
+      "errors": "{{percent}} սխալ",
+      "wait": "{{seconds}} վ / {{clip}} վ"
+    }
   },
   "languagePicker": {
     "search": "Որոնել լեզուներ",
@@ -485,7 +500,7 @@
       "downloadAction": "Ներբեռնել",
       "downloadFailed": "Ներբեռնումը կանգ առավ։ Պետք է ստուգել կապը և կրկին փորձել։",
       "retry": "Կրկնել",
-      "notRated": "Գնահատված չէ",
+      "notRated": "Միավոր չկա",
       "deleteAction": "Ջնջել",
       "moreActions": "Այլ գործողություններ՝ {{name}}",
       "scoresTitle": "Մոդելների միավորներ",
@@ -503,7 +518,6 @@
         "pick": "Լավագույնը {{language}} լեզվի համար",
         "faster": "Փոքր և արագ",
         "accurate": "Ամենաճշգրիտը",
-        "live": "Կենդանի բառեր խոսելիս",
         "languages": "{{n}} լեզու"
       },
       "huggingFace": "Hugging Face",

@@ -1,14 +1,14 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Tooltip } from "@/components/ui/Tooltip";
 import { ProgressRing } from "@/components/shared/ProgressRing";
 import { Tag } from "@/components/shared/Tag";
 import { formatModelSize } from "@/lib/utils/format";
 import { useSettingsStore } from "@/stores/settingsStore";
 import type { PickRole } from "@/lib/models/catalog";
-import { CAPABILITIES, CAPABILITY_KEYS, type Capability } from "./capabilities";
+import { CapabilityIcons } from "./CapabilityIcons";
 import { Values, rowGrid, type VtName } from "./columns";
 import { useModelTable, type TableModel } from "./context";
+import { aboutModel } from "./describe";
 
 export const ROLE_KEYS: Record<PickRole, string> = {
   pick: "recommended",
@@ -64,33 +64,11 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
   onDisk = false,
   vt,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { grading, actions, highlighted } = useModelTable();
   const debug = useSettingsStore((s) => s.settings?.debug_mode ?? false);
   const role = grading.roleOf(entry.model);
   const dim = grading.missing(entry.model).length > 0 && !tail && !onDisk;
-  const capabilities = CAPABILITY_KEYS.filter(
-    (c) => entry[CAPABILITIES[c].flag],
-  );
-
-  const capability = (key: Capability) => {
-    const { Icon } = CAPABILITIES[key];
-    return (
-      <Tooltip
-        key={key}
-        title={t(`modelTable.tags.${key}`)}
-        text={t(`modelTable.tags.${key}Title`)}
-      >
-        <span className="grid size-[18px] place-items-center hover:text-text">
-          <Icon
-            role="img"
-            aria-label={t(`modelTable.tags.${key}`)}
-            className="size-4"
-          />
-        </span>
-      </Tooltip>
-    );
-  };
 
   const shownMark = download ? (
     <span
@@ -118,12 +96,8 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
           })}
         </span>
       )
-    ) : entry.kind === "custom" ? (
-      t("modelTable.customLine")
-    ) : entry.kind === "legacy" ? (
-      t("modelTable.legacyLine")
     ) : (
-      entry.description
+      aboutModel(entry, grading, t, i18n.language)
     ));
 
   return (
@@ -177,11 +151,7 @@ export const ModelTableRow: React.FC<ModelTableRowProps> = ({
           {entry.kind === "legacy" && (
             <Tag>{t("onboarding.migration.oldFormat")}</Tag>
           )}
-          {capabilities.length > 0 && (
-            <span className="inline-flex shrink-0 items-center text-ink-3">
-              {capabilities.map(capability)}
-            </span>
-          )}
+          <CapabilityIcons entry={entry} className="text-ink-3" />
           {debug && entry.quant && (
             <span className="shrink-0 text-tag font-semibold text-ink-3">
               {entry.quant}

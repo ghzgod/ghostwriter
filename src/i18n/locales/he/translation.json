@@ -273,7 +273,9 @@
         "4": "המילים מופיעות מיד"
       },
       "speedPreview": "{{meaning}}, עם תצוגה מקדימה חיה בזמן הדיבור",
-      "untimed": "המהירות טרם נמדדה"
+      "untimed": "המהירות טרם נמדדה",
+      "errors": "{{percent}} שגיאות בהקלטות הבדיקה",
+      "wait": "כ-{{seconds}} שנ׳ עבור {{clip}} שנ׳ של דיבור"
     },
     "roles": {
       "recommended": "מומלץ",
@@ -292,7 +294,20 @@
     "allLanguages": "הכול",
     "downloadingLine": "מוריד {{percent}}% מתוך {{total}}",
     "customLine": "נוסף מתיקיית המודלים",
-    "legacyLine": "הורדה ישנה יותר"
+    "legacyLine": "הורדה ישנה יותר",
+    "descriptor": {
+      "goodFor": "טוב עבור {{languages}}",
+      "only": "{{language}} בלבד",
+      "fastWithoutGpu": "מהיר ללא GPU",
+      "slowWithoutGpu": "איטי ללא GPU",
+      "nonCommercial": "לשימוש לא מסחרי בלבד",
+      "medical": "לרישומים רפואיים, חלש בדיבור יומיומי",
+      "meetings": "לכמה אנשים שמדברים בבת אחת",
+      "taiwan": "למנדרינית טאיוואנית משולבת באנגלית",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} שגיאות",
+      "wait": "{{seconds}} שנ׳ / {{clip}} שנ׳"
+    }
   },
   "languagePicker": {
     "search": "חיפוש שפות",
@@ -507,7 +522,6 @@
         "pick": "הכי טוב עבור {{language}}",
         "faster": "קטן ומהיר",
         "accurate": "המדויק ביותר",
-        "live": "מילים חיות בזמן הדיבור",
         "languages": "{{n}} שפות"
       },
       "huggingFace": "Hugging Face",

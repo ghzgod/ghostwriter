@@ -273,7 +273,9 @@
         "4": "Les paraules apareixen a l'instant"
       },
       "speedPreview": "{{meaning}}, amb previsualització en directe durant la parla",
-      "untimed": "La velocitat encara no s'ha mesurat"
+      "untimed": "La velocitat encara no s'ha mesurat",
+      "errors": "{{percent}} d'errors en els enregistraments de prova",
+      "wait": "Uns {{seconds}} s per a {{clip}} s de parla"
     },
     "roles": {
       "recommended": "Recomanat",
@@ -292,7 +294,20 @@
     "allLanguages": "Totes",
     "downloadingLine": "S'està baixant el {{percent}} % de {{total}}",
     "customLine": "Afegit des de la carpeta de models",
-    "legacyLine": "Una baixada antiga"
+    "legacyLine": "Una baixada antiga",
+    "descriptor": {
+      "goodFor": "Bo per a {{languages}}",
+      "only": "Només {{language}}",
+      "fastWithoutGpu": "Ràpid sense GPU",
+      "slowWithoutGpu": "Lent sense GPU",
+      "nonCommercial": "Només per a ús no comercial",
+      "medical": "Per a notes mèdiques, fluix en la parla quotidiana",
+      "meetings": "Per a diverses persones parlant alhora",
+      "taiwan": "Per a mandarí de Taiwan barrejat amb anglès",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} d'errors",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Cerca llengües",
@@ -507,7 +522,6 @@
         "pick": "El millor per a {{language}}",
         "faster": "Petit i ràpid",
         "accurate": "El més precís",
-        "live": "Paraules en directe durant la parla",
         "languages": "{{n}} idiomes"
       },
       "huggingFace": "Hugging Face",

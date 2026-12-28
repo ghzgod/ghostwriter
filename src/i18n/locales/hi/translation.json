@@ -272,7 +272,9 @@
         "4": "शब्द तुरंत दिखते हैं"
       },
       "speedPreview": "{{meaning}}, बोलते समय लाइव प्रीव्यू के साथ",
-      "untimed": "गति अभी मापी नहीं गई है"
+      "untimed": "गति अभी मापी नहीं गई है",
+      "errors": "टेस्ट रिकॉर्डिंग में {{percent}} गलतियाँ",
+      "wait": "{{clip}} से. की बोली के लिए लगभग {{seconds}} से."
     },
     "roles": {
       "recommended": "सुझाया गया",
@@ -291,7 +293,20 @@
     "allLanguages": "सभी",
     "downloadingLine": "{{total}} में से {{percent}}% डाउनलोड हुआ",
     "customLine": "मॉडल फ़ोल्डर से जोड़ा गया",
-    "legacyLine": "पुराना डाउनलोड"
+    "legacyLine": "पुराना डाउनलोड",
+    "descriptor": {
+      "goodFor": "{{languages}} के लिए अच्छा",
+      "only": "केवल {{language}}",
+      "fastWithoutGpu": "GPU के बिना भी तेज़",
+      "slowWithoutGpu": "GPU के बिना धीमा",
+      "nonCommercial": "केवल गैर-व्यावसायिक उपयोग",
+      "medical": "मेडिकल नोट्स के लिए, रोज़मर्रा की बोली में कमज़ोर",
+      "meetings": "एक साथ बोलते कई लोगों के लिए",
+      "taiwan": "अंग्रेज़ी मिली ताइवानी मंदारिन के लिए",
+      "both": "{{first}}। {{second}}",
+      "errors": "{{percent}} गलतियाँ",
+      "wait": "{{seconds}} से. / {{clip}} से."
+    }
   },
   "languagePicker": {
     "search": "भाषाएं खोजें",
@@ -503,7 +518,6 @@
         "pick": "{{language}} के लिए सबसे अच्छा",
         "faster": "छोटा और तेज़",
         "accurate": "सबसे सटीक",
-        "live": "बोलते समय लाइव शब्द",
         "languages": "{{n}} भाषाएँ"
       },
       "huggingFace": "Hugging Face",

@@ -6,6 +6,7 @@ import { ProgressLine } from "../../shared/ProgressLine";
 import { Tag } from "../../shared/Tag";
 import { Tooltip } from "../../ui/Tooltip";
 import { GradeTip, SpeedTip } from "../../shared/modelTable/columns";
+import { aboutModel } from "../../shared/modelTable/describe";
 import {
   CAPABILITIES,
   CAPABILITY_KEYS,
@@ -157,7 +158,7 @@ export const ModelCard: FC<CardProps> = ({
   downloading,
   onPick,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { model } = row;
   const id = model.id;
   const unsupported = row.missing.length > 0;
@@ -206,7 +207,12 @@ export const ModelCard: FC<CardProps> = ({
         className={`mt-[2px] line-clamp-2 text-[12px] leading-[16px] text-text2 ${faded}`}
       >
         {role === "extra"
-          ? model.description
+          ? aboutModel(
+              { kind: "curated", model, languages: [...model.languages] },
+              grading,
+              t,
+              i18n.language,
+            )
           : t(`onboarding.model.shorts.${ROLE_WORD[role]}`)}
       </span>
       <span

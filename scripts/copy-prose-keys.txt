@@ -74,6 +74,7 @@ modelTable.legacyLine
 modelTable.noFilterMatch
 modelTable.noMatch
 modelTable.rubric.accuracyTitle
+modelTable.rubric.errors
 modelTable.rubric.gradeTitle
 modelTable.rubric.meaning.A
 modelTable.rubric.meaning.B
@@ -91,6 +92,7 @@ modelTable.rubric.speedTitle
 modelTable.rubric.unrated
 modelTable.rubric.unsupported
 modelTable.rubric.untimed
+modelTable.rubric.wait
 modelTable.search
 modelTable.tags.previewTitle
 modelTable.tags.translateTitle

@@ -272,7 +272,9 @@
         "4": "단어가 즉시 나타납니다"
       },
       "speedPreview": "{{meaning}}, 말하는 동안 실시간 미리보기 제공",
-      "untimed": "속도는 아직 측정되지 않았습니다"
+      "untimed": "속도는 아직 측정되지 않았습니다",
+      "errors": "테스트 녹음에서 오류 {{percent}}",
+      "wait": "{{clip}}초 분량의 말에 약 {{seconds}}초"
     },
     "roles": {
       "recommended": "추천",
@@ -291,7 +293,20 @@
     "allLanguages": "전체",
     "downloadingLine": "{{total}} 중 {{percent}}% 다운로드 중",
     "customLine": "모델 폴더에서 추가됨",
-    "legacyLine": "이전 다운로드입니다"
+    "legacyLine": "이전 다운로드입니다",
+    "descriptor": {
+      "goodFor": "{{languages}}에 적합",
+      "only": "{{language}} 전용",
+      "fastWithoutGpu": "GPU 없이도 빠름",
+      "slowWithoutGpu": "GPU 없이는 느림",
+      "nonCommercial": "비상업적 용도 전용",
+      "medical": "의료 기록용, 일상 대화에는 약함",
+      "meetings": "여러 사람이 동시에 말할 때 적합",
+      "taiwan": "영어가 섞인 대만 중국어에 적합",
+      "both": "{{first}}. {{second}}",
+      "errors": "오류 {{percent}}",
+      "wait": "{{seconds}} 초 / {{clip}} 초"
+    }
   },
   "languagePicker": {
     "search": "언어 검색",
@@ -503,7 +518,6 @@
         "pick": "{{language}}에 최적",
         "faster": "작고 빠름",
         "accurate": "가장 정확함",
-        "live": "말하는 동안 실시간 단어",
         "languages": "{{n}}개 언어"
       },
       "huggingFace": "Hugging Face",

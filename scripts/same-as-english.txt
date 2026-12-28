@@ -9,6 +9,7 @@ hfToken.title da de hu nl sv
 modelSelector.downloadSpeed
 modelSelector.status.error ca es
 modelSelector.streaming da de fr id nl
+modelTable.descriptor.wait ca cs da de es fr it nl pl pt sq sv
 notices.errorMany ca
 notices.errorOne ca es
 onboarding.demo.apps.messages fr

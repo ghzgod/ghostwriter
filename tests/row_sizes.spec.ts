@@ -2,9 +2,9 @@ import { test, expect, type Page } from "./test";
 import { installModelApp } from "./modelFixtures";
 
 /**
- * Settings rows come in fixed sizes (see .row-1 and .row-2 in App.css):
+ * Settings rows come in fixed sizes (see .row-1 to .row-3 in App.css):
  * - every row in a settings card says which one it is (data-row-size);
- * - a row-1 is exactly 44px and a row-2 exactly 52px, on every page, and no
+ * - a row-1 is exactly 44px, a row-2 52px and a row-3 68px, on every page, and no
  *   text spills out of its row;
  * - a card's rows put their titles at one x, and on the Models page every
  *   title does (model names, All N Models, Language, the token row...).
@@ -84,7 +84,9 @@ function measureRows(isModels: boolean): Report {
         problems.push(`row-1 is ${box.height}px, not 44: ${label}`);
       else if (size === "2" && Math.abs(box.height - 52) > 0.01)
         problems.push(`row-2 is ${box.height}px, not 52: ${label}`);
-      else if (!["1", "2", "free"].includes(size ?? ""))
+      else if (size === "3" && Math.abs(box.height - 68) > 0.01)
+        problems.push(`row-3 is ${box.height}px, not 68: ${label}`);
+      else if (!["1", "2", "3", "free"].includes(size ?? ""))
         problems.push(`bad data-row-size "${size}": ${label}`);
       for (const node of textNodes(row)) {
         const parent = node.parentElement;

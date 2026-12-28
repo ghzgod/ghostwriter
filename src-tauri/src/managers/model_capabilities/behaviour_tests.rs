@@ -178,7 +178,7 @@ fn every_known_architecture_is_compatible_and_others_are_not() {
             "{arch}"
         );
     }
-    assert_eq!(KNOWN_ARCHES.len(), 22);
+    assert_eq!(KNOWN_ARCHES.len(), 24);
     assert!(!KNOWN_ARCHES.contains(&"llama"));
 }
 

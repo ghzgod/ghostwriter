@@ -272,7 +272,9 @@
         "4": "Words appear right away"
       },
       "speedPreview": "{{meaning}}, with a live preview during speech",
-      "untimed": "Speed hasn't been measured yet"
+      "untimed": "Speed hasn't been measured yet",
+      "errors": "{{percent}} errors in the test recordings",
+      "wait": "About {{seconds}} s for {{clip}} s of speech"
     },
     "roles": {
       "recommended": "Recommended",
@@ -291,7 +293,20 @@
     "allLanguages": "All",
     "downloadingLine": "Downloading {{percent}}% of {{total}}",
     "customLine": "Added from the models folder",
-    "legacyLine": "An older download"
+    "legacyLine": "An older download",
+    "descriptor": {
+      "goodFor": "Good for {{languages}}",
+      "only": "{{language}} only",
+      "fastWithoutGpu": "Fast without a GPU",
+      "slowWithoutGpu": "Slow without a GPU",
+      "nonCommercial": "Non-commercial only",
+      "medical": "For medical notes, weak on everyday speech",
+      "meetings": "For several people talking at once",
+      "taiwan": "For Taiwan Mandarin mixed with English",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} errors",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Search languages",
@@ -501,9 +516,8 @@
       "back": "Back",
       "descriptor": {
         "pick": "Best for {{language}}",
-        "faster": "Tiny and fast",
+        "faster": "Small and fast",
         "accurate": "Most accurate",
-        "live": "Live words during speech",
         "languages": "{{n}} languages"
       },
       "huggingFace": "Model Downloads",

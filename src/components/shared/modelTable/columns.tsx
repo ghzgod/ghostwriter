@@ -1,11 +1,12 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import type { CatalogModel } from "@/lib/models/core";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { Score } from "@/components/shared/Score";
 import { languageName } from "@/lib/constants/languages";
 import { formatModelSize } from "@/lib/utils/format";
-import type { Grading } from "@/lib/models/grading";
+import { catalog, type CatalogModel } from "@/lib/models/core";
+import { errorText, secondsText } from "./describe";
+import { averageError, type Grading } from "@/lib/models/grading";
 import { letterFor, speedLevelFor, speedScore } from "@/lib/models/score";
 
 /**
@@ -100,6 +101,12 @@ export const GradeTip: React.FC<{
   else if (miss.length) text = t(key("unsupported"), { language: list(miss) });
   else if (score == null) text = t(key("unrated"), { language: list(langs) });
   else text = t(key(`meaning.${letterFor(score)}`));
+  const error = shown == null || !model ? null : averageError(model, langs);
+  const errors = one && error != null && (
+    <span className="mt-[6px] block">
+      {t(key("errors"), { percent: errorText(error, ui) })}
+    </span>
+  );
   // Per-language breakdown as text, scores lined up in a column.
   const breakdown = !one && (
     <span className="mt-[6px] grid grid-cols-[1fr_auto]">
@@ -130,6 +137,7 @@ export const GradeTip: React.FC<{
       text={
         <>
           {text}
+          {errors}
           {breakdown}
         </>
       }
@@ -148,7 +156,7 @@ export const SpeedTip: React.FC<{
   className?: string;
   children: React.ReactElement;
 }> = ({ grading, model, streaming, className, children }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const key = (k: string) => `modelTable.rubric.${k}`;
   const wait = grading.wait(model);
   const level = speedLevelFor(wait == null ? 0 : speedScore(wait));
@@ -161,13 +169,23 @@ export const SpeedTip: React.FC<{
           : t(key("speedTitle"), { speed: t(key(`speedName.${level}`)) })
       }
       text={
-        wait == null
-          ? t(key("untimed"))
-          : streaming
-            ? t(key("speedPreview"), {
-                meaning: t(key(`speedMeaning.${level}`)),
-              })
-            : t(key(`speedMeaning.${level}`))
+        wait == null ? (
+          t(key("untimed"))
+        ) : (
+          <>
+            {streaming
+              ? t(key("speedPreview"), {
+                  meaning: t(key(`speedMeaning.${level}`)),
+                })
+              : t(key(`speedMeaning.${level}`))}
+            <span className="mt-[6px] block">
+              {t(key("wait"), {
+                seconds: secondsText(wait, i18n.language),
+                clip: catalog.methodology.dictationSeconds,
+              })}
+            </span>
+          </>
+        )
       }
     >
       {children}

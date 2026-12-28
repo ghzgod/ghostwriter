@@ -272,7 +272,9 @@
         "4": "शब्दहरू तुरुन्तै देखिन्छन्"
       },
       "speedPreview": "{{meaning}}, बोल्दै गर्दा लाइभ पूर्वावलोकनसहित",
-      "untimed": "गति अझै नापिएको छैन"
+      "untimed": "गति अझै नापिएको छैन",
+      "errors": "परीक्षण रेकर्डिङमा {{percent}} गल्ती",
+      "wait": "{{clip}} से. को बोलीका लागि करिब {{seconds}} से."
     },
     "roles": {
       "recommended": "सिफारिस गरिएको",
@@ -291,7 +293,20 @@
     "allLanguages": "सबै",
     "downloadingLine": "{{total}} को {{percent}}% डाउनलोड गरिँदैछ",
     "customLine": "मोडेल फोल्डरबाट थपिएको",
-    "legacyLine": "पुरानो डाउनलोड"
+    "legacyLine": "पुरानो डाउनलोड",
+    "descriptor": {
+      "goodFor": "{{languages}} का लागि राम्रो",
+      "only": "{{language}} मात्र",
+      "fastWithoutGpu": "GPU बिना पनि छिटो",
+      "slowWithoutGpu": "GPU बिना ढिलो",
+      "nonCommercial": "गैर-व्यावसायिक प्रयोगका लागि मात्र",
+      "medical": "चिकित्सा टिपोटका लागि, दैनिक बोलीमा कमजोर",
+      "meetings": "एकैचोटि बोल्ने धेरै जनाका लागि",
+      "taiwan": "अंग्रेजी मिसिएको ताइवानी मन्दारिनका लागि",
+      "both": "{{first}}। {{second}}",
+      "errors": "{{percent}} गल्ती",
+      "wait": "{{seconds}} से. / {{clip}} से."
+    }
   },
   "languagePicker": {
     "search": "भाषाहरू खोज्नुहोस्",
@@ -503,7 +518,6 @@
         "pick": "{{language}} का लागि उत्तम",
         "faster": "सानो र छिटो",
         "accurate": "सबैभन्दा सही",
-        "live": "बोल्दै गर्दा लाइभ शब्दहरू",
         "languages": "{{n}} भाषा"
       },
       "huggingFace": "Hugging Face",

@@ -88,6 +88,31 @@ test.describe("model rows on the Models page", () => {
       .toBe(true);
   });
 
+  test("each model says what it is good for and how it measured", async ({
+    page,
+  }) => {
+    await openModels(page);
+    const inUse = row(page, IN_USE_ID());
+    await expect(inUse).toContainText("Small and fast");
+    await expect(inUse.locator("[data-facts]")).toHaveText(
+      /^\d+\.\d% errors · \d+(\.\d)? s \/ 30 s · 640 MB$/,
+    );
+    // A model of several languages counts them, and names its best ones.
+    const several = row(page, READY_ID());
+    await expect(several).toContainText("Good for English and Italian");
+    await expect(several.locator("[data-facts]")).toContainText("languages");
+    // Nothing is cut short in the narrowest window, in English.
+    await page.setViewportSize({ width: 840, height: 640 });
+    const cut = await page
+      .locator("[data-place] span[title]")
+      .evaluateAll((els) =>
+        els
+          .filter((el) => el.scrollWidth > el.clientWidth)
+          .map((el) => el.textContent),
+      );
+    expect(cut).toEqual([]);
+  });
+
   test("the ellipsis menu holds Use, Show in Finder and Delete", async ({
     page,
   }) => {
@@ -314,7 +339,8 @@ test.describe("review fixes", () => {
   }) => {
     await openModels(page);
     const sub = row(page, UNRATED_ID);
-    await expect(sub).toContainText("Added from the models folder, 640 MB");
+    await expect(sub).toContainText("Added from the models folder");
+    await expect(sub.locator("[data-facts]")).toHaveText("640 MB");
     await expect(sub).not.toContainText("Not scored");
     await expect(sub).not.toContainText(".,");
   });

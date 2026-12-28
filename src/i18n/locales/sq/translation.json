@@ -272,7 +272,9 @@
         "4": "Fjalët shfaqen menjëherë"
       },
       "speedPreview": "{{meaning}}, me pamje paraprake të drejtpërdrejtë gjatë të folurit",
-      "untimed": "Shpejtësia nuk është matur ende"
+      "untimed": "Shpejtësia nuk është matur ende",
+      "errors": "{{percent}} gabime në regjistrimet provë",
+      "wait": "Rreth {{seconds}} s për {{clip}} s të folur"
     },
     "roles": {
       "recommended": "I rekomanduar",
@@ -291,7 +293,20 @@
     "allLanguages": "Të gjitha",
     "downloadingLine": "Po shkarkohet {{percent}}% nga {{total}}",
     "customLine": "Shtuar nga dosja e modeleve",
-    "legacyLine": "Një shkarkim më i vjetër"
+    "legacyLine": "Një shkarkim më i vjetër",
+    "descriptor": {
+      "goodFor": "I mirë për {{languages}}",
+      "only": "Vetëm {{language}}",
+      "fastWithoutGpu": "I shpejtë pa GPU",
+      "slowWithoutGpu": "I ngadaltë pa GPU",
+      "nonCommercial": "Vetëm për përdorim jokomercial",
+      "medical": "Për shënime mjekësore, ndryshe i dobët",
+      "meetings": "Për disa njerëz që flasin njëkohësisht",
+      "taiwan": "Për mandarinishten e Tajvanit të përzier me anglisht",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} gabime",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Kërko gjuhë",
@@ -503,7 +518,6 @@
         "pick": "Më i miri për {{language}}",
         "faster": "I vogël dhe i shpejtë",
         "accurate": "Më i sakti",
-        "live": "Fjalë të drejtpërdrejta gjatë të folurit",
         "languages": "{{n}} gjuhë"
       },
       "huggingFace": "Shkarkimet e modeleve",

@@ -276,7 +276,9 @@
         "4": "تظهر الكلمات فورًا"
       },
       "speedPreview": "{{meaning}}، مع معاينة مباشرة أثناء الكلام",
-      "untimed": "لم تُقَس السرعة بعد"
+      "untimed": "لم تُقَس السرعة بعد",
+      "errors": "{{percent}} أخطاء في تسجيلات الاختبار",
+      "wait": "نحو {{seconds}} ث لكل {{clip}} ث من الكلام"
     },
     "roles": {
       "recommended": "موصى به",
@@ -295,7 +297,20 @@
     "allLanguages": "الكل",
     "downloadingLine": "جارٍ تنزيل {{percent}}% من {{total}}",
     "customLine": "أُضيف من مجلد النماذج",
-    "legacyLine": "تنزيل أقدم"
+    "legacyLine": "تنزيل أقدم",
+    "descriptor": {
+      "goodFor": "جيد لـ: {{languages}}",
+      "only": "{{language}} فقط",
+      "fastWithoutGpu": "سريع دون GPU",
+      "slowWithoutGpu": "بطيء دون GPU",
+      "nonCommercial": "للاستخدام غير التجاري فقط",
+      "medical": "للملاحظات الطبية، وضعيف في الكلام اليومي",
+      "meetings": "لعدة أشخاص يتحدثون في الوقت نفسه",
+      "taiwan": "لماندرين تايوان الممزوجة بالإنجليزية",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} أخطاء",
+      "wait": "{{seconds}} ث / {{clip}} ث"
+    }
   },
   "languagePicker": {
     "search": "البحث عن اللغات",
@@ -516,10 +531,9 @@
       "allCaption": "تنزيل أي نموذج أو إزالته",
       "back": "رجوع",
       "descriptor": {
-        "pick": "الأفضل لـ{{language}}",
+        "pick": "الأفضل لـ: {{language}}",
         "faster": "صغير وسريع",
         "accurate": "الأدق",
-        "live": "كلمات مباشرة أثناء الكلام",
         "languages": "{{n}} لغة"
       },
       "huggingFace": "Hugging Face",

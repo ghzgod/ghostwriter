@@ -272,7 +272,9 @@
         "4": "A szavak azonnal megjelennek"
       },
       "speedPreview": "{{meaning}}, élő előnézettel beszéd közben",
-      "untimed": "A sebességet még nem mérték"
+      "untimed": "A sebességet még nem mérték",
+      "errors": "{{percent}} hiba a tesztfelvételeken",
+      "wait": "Körülbelül {{seconds}} mp {{clip}} mp beszédhez"
     },
     "roles": {
       "recommended": "Ajánlott",
@@ -291,7 +293,20 @@
     "allLanguages": "Mind",
     "downloadingLine": "{{percent}}% letöltve ({{total}})",
     "customLine": "A modellmappából hozzáadva",
-    "legacyLine": "Régebbi letöltés"
+    "legacyLine": "Régebbi letöltés",
+    "descriptor": {
+      "goodFor": "Jó ezekhez: {{languages}}",
+      "only": "Csak {{language}}",
+      "fastWithoutGpu": "GPU nélkül is gyors",
+      "slowWithoutGpu": "GPU nélkül lassú",
+      "nonCommercial": "Csak nem kereskedelmi célra",
+      "medical": "Orvosi jegyzetekhez, hétköznapi beszédben gyenge",
+      "meetings": "Több, egyszerre beszélő emberhez",
+      "taiwan": "Angollal kevert tajvani mandarinhoz",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} hiba",
+      "wait": "{{seconds}} mp / {{clip}} mp"
+    }
   },
   "languagePicker": {
     "search": "Nyelvek keresése",
@@ -503,7 +518,6 @@
         "pick": "A legjobb ehhez: {{language}}",
         "faster": "Kicsi és gyors",
         "accurate": "Legpontosabb",
-        "live": "Élő szavak beszéd közben",
         "languages": "{{n}} nyelv"
       },
       "huggingFace": "Hugging Face",

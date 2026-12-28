@@ -272,7 +272,9 @@
         "4": "Các từ xuất hiện ngay lập tức"
       },
       "speedPreview": "{{meaning}}, kèm bản xem trước trực tiếp khi đang nói",
-      "untimed": "Tốc độ chưa được đo"
+      "untimed": "Tốc độ chưa được đo",
+      "errors": "{{percent}} lỗi trong bản ghi thử",
+      "wait": "Khoảng {{seconds}} giây cho {{clip}} giây lời nói"
     },
     "roles": {
       "recommended": "Được đề xuất",
@@ -291,7 +293,20 @@
     "allLanguages": "Tất cả",
     "downloadingLine": "Đang tải xuống {{percent}}% của {{total}}",
     "customLine": "Được thêm từ thư mục mô hình",
-    "legacyLine": "Một bản tải xuống cũ"
+    "legacyLine": "Một bản tải xuống cũ",
+    "descriptor": {
+      "goodFor": "Giỏi {{languages}}",
+      "only": "Chỉ {{language}}",
+      "fastWithoutGpu": "Khỏi cần GPU",
+      "slowWithoutGpu": "Nên có GPU",
+      "nonCommercial": "Chỉ dùng phi thương mại",
+      "medical": "Cho ghi chú y tế, yếu với lời nói hằng ngày",
+      "meetings": "Cho nhiều người nói cùng lúc",
+      "taiwan": "Cho tiếng Quan Thoại Đài Loan xen tiếng Anh",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} lỗi",
+      "wait": "{{seconds}} giây / {{clip}} giây"
+    }
   },
   "languagePicker": {
     "search": "Tìm kiếm ngôn ngữ",
@@ -503,7 +518,6 @@
         "pick": "Tốt nhất cho {{language}}",
         "faster": "Nhỏ và nhanh",
         "accurate": "Chính xác nhất",
-        "live": "Từ hiện trực tiếp khi đang nói",
         "languages": "{{n}} ngôn ngữ"
       },
       "huggingFace": "Hugging Face",

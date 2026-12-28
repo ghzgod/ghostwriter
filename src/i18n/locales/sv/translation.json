@@ -272,7 +272,9 @@
         "4": "Orden visas direkt"
       },
       "speedPreview": "{{meaning}}, med liveförhandsvisning medan tal pågår",
-      "untimed": "Hastigheten har inte mätts ännu"
+      "untimed": "Hastigheten har inte mätts ännu",
+      "errors": "{{percent}} fel i testinspelningarna",
+      "wait": "Ungefär {{seconds}} s för {{clip}} s tal"
     },
     "roles": {
       "recommended": "Rekommenderad",
@@ -291,7 +293,20 @@
     "allLanguages": "Alla",
     "downloadingLine": "Laddar ner {{percent}} % av {{total}}",
     "customLine": "Tillagd från modellmappen",
-    "legacyLine": "En äldre nedladdning"
+    "legacyLine": "En äldre nedladdning",
+    "descriptor": {
+      "goodFor": "Bra för {{languages}}",
+      "only": "Endast {{language}}",
+      "fastWithoutGpu": "Snabb utan GPU",
+      "slowWithoutGpu": "Långsam utan GPU",
+      "nonCommercial": "Endast för icke-kommersiellt bruk",
+      "medical": "För medicinska anteckningar, svag på vardagligt tal",
+      "meetings": "För flera personer som talar samtidigt",
+      "taiwan": "För taiwanesisk mandarin blandad med engelska",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} fel",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Sök språk",
@@ -503,7 +518,6 @@
         "pick": "Bäst för {{language}}",
         "faster": "Liten och snabb",
         "accurate": "Mest exakt",
-        "live": "Liveord medan tal pågår",
         "languages": "{{n}} språk"
       },
       "huggingFace": "Hugging Face",

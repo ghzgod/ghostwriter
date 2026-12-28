@@ -272,7 +272,9 @@
         "4": "Woorden verschijnen meteen"
       },
       "speedPreview": "{{meaning}}, met een livevoorbeeld tijdens het praten",
-      "untimed": "De snelheid is nog niet gemeten"
+      "untimed": "De snelheid is nog niet gemeten",
+      "errors": "{{percent}} fouten in de testopnames",
+      "wait": "Ongeveer {{seconds}} s voor {{clip}} s spraak"
     },
     "roles": {
       "recommended": "Aanbevolen",
@@ -291,7 +293,20 @@
     "allLanguages": "Alle",
     "downloadingLine": "{{percent}}% van {{total}} gedownload",
     "customLine": "Toegevoegd vanuit de modellenmap",
-    "legacyLine": "Een oudere download"
+    "legacyLine": "Een oudere download",
+    "descriptor": {
+      "goodFor": "Goed voor {{languages}}",
+      "only": "Alleen {{language}}",
+      "fastWithoutGpu": "Snel zonder GPU",
+      "slowWithoutGpu": "Traag zonder GPU",
+      "nonCommercial": "Alleen niet-commercieel",
+      "medical": "Voor medische notities, zwak bij alledaagse spraak",
+      "meetings": "Voor meerdere mensen die tegelijk praten",
+      "taiwan": "Voor Taiwanees Mandarijn gemengd met Engels",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} fouten",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Talen zoeken",
@@ -485,7 +500,7 @@
       "downloadAction": "Downloaden",
       "downloadFailed": "Download gestopt. De verbinding controleren en opnieuw proberen.",
       "retry": "Opnieuw proberen",
-      "notRated": "Niet beoordeeld",
+      "notRated": "Geen score",
       "deleteAction": "Verwijder",
       "moreActions": "Meer acties voor {{name}}",
       "scoresTitle": "Modelscores",
@@ -503,7 +518,6 @@
         "pick": "Beste voor {{language}}",
         "faster": "Klein en snel",
         "accurate": "Meest nauwkeurig",
-        "live": "Live woorden tijdens het praten",
         "languages": "{{n}} talen"
       },
       "huggingFace": "Hugging Face",

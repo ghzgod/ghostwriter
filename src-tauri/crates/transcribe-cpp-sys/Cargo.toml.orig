@@ -11,9 +11,11 @@
 
 [package]
 name = "transcribe-cpp-sys"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2021"
-rust-version = "1.74"
+# 1.82: the generated FFI uses `unsafe extern` blocks (1.82) and `offset_of!`
+# (1.77). 1.74 was declared through 0.5.0 but never built.
+rust-version = "1.82"
 description = "Native FFI bindings for transcribe.cpp, a C/C++ speech-to-text library built on ggml"
 license = "MIT"
 readme = "bindings/rust/sys/README.md"
@@ -23,7 +25,7 @@ links = "transcribe"
 build = "bindings/rust/sys/build.rs"
 
 # Allowlist (not a denylist): the crate tarball contains exactly these paths.
-# git-ignored trees (models/, build*/, target/, dumps are NOT ignored — see
+# git-ignored trees (models/, build*/, target/, dumps are NOT ignored, see
 # below) are pruned by cargo's git file listing too, but the whitelist is the
 # load-bearing guarantee. dumps/ and reports/ are git-TRACKED, so only an
 # allowlist keeps them out. The `cargo package` audit gate (rust-ci.yml)
@@ -57,7 +59,7 @@ path = "bindings/rust/sys/src/lib.rs"
 [features]
 # Metal is the default backend on Apple targets; on every other target the
 # `metal` feature is a no-op (build.rs only forwards -DTRANSCRIBE_METAL=ON when
-# the host is Apple — non-Apple uses the CMake default, which is CPU). A pure
+# the host is Apple, non-Apple uses the CMake default, which is CPU). A pure
 # CPU build on macOS is `default-features = false`.
 default = ["metal"]
 metal = []
@@ -81,10 +83,16 @@ serde_json = "1"
 
 # The sys crate's manifest is THIS file (repo root) so the tarball can carry
 # the whole C++ tree; its Rust sources are the only non-package subtree under
-# bindings/rust/ (build.rs + src/ at bindings/rust/sys/). The two sibling
-# packages — the safe wrapper and the dev xtask — are workspace members. The
-# sys sources must NOT live inside a member's directory, or cargo would refuse
-# to package them with the root crate (a member owns its whole subtree).
+# bindings/rust/ (build.rs + src/ at bindings/rust/sys/). The three sibling
+# packages, the safe wrapper, its pure-Rust plain-data types crate
+# (transcribe-cpp-types, no native dependency) and the dev xtask, are
+# workspace members. The sys sources must NOT live inside a member's
+# directory, or cargo would refuse to package them with the root crate (a
+# member owns its whole subtree).
 [workspace]
 resolver = "2"
-members = ["bindings/rust/transcribe-cpp", "bindings/rust/xtask"]
+members = [
+    "bindings/rust/transcribe-cpp",
+    "bindings/rust/transcribe-cpp-types",
+    "bindings/rust/xtask",
+]

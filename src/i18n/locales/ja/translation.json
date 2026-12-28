@@ -272,7 +272,9 @@
         "4": "言葉がすぐに表示されます"
       },
       "speedPreview": "{{meaning}}。話している間はライブプレビューが表示されます",
-      "untimed": "速度はまだ測定されていません"
+      "untimed": "速度はまだ測定されていません",
+      "errors": "テスト録音での誤りは{{percent}}",
+      "wait": "{{clip}}秒の音声に約{{seconds}}秒"
     },
     "roles": {
       "recommended": "おすすめ",
@@ -291,7 +293,20 @@
     "allLanguages": "すべて",
     "downloadingLine": "{{total}} のうち {{percent}}% をダウンロード中",
     "customLine": "モデルフォルダーから追加されました",
-    "legacyLine": "以前のダウンロードです"
+    "legacyLine": "以前のダウンロードです",
+    "descriptor": {
+      "goodFor": "{{languages}}に強い",
+      "only": "{{language}}専用",
+      "fastWithoutGpu": "GPUなしでも高速",
+      "slowWithoutGpu": "GPUなしでは低速",
+      "nonCommercial": "非商用利用のみ",
+      "medical": "医療メモ向け、日常会話は苦手",
+      "meetings": "複数人が同時に話す場面向け",
+      "taiwan": "英語まじりの台湾華語向け",
+      "both": "{{first}}。{{second}}",
+      "errors": "誤り{{percent}}",
+      "wait": "{{seconds}} 秒 / {{clip}} 秒"
+    }
   },
   "languagePicker": {
     "search": "言語を検索",
@@ -503,7 +518,6 @@
         "pick": "{{language}}に最適",
         "faster": "小さくて高速",
         "accurate": "最も高精度",
-        "live": "話している間の言葉をライブ表示",
         "languages": "{{n}}言語"
       },
       "huggingFace": "Hugging Face",

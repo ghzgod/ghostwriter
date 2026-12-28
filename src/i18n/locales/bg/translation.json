@@ -272,7 +272,9 @@
         "4": "Думите се появяват веднага"
       },
       "speedPreview": "{{meaning}}, с преглед на живо по време на говорене",
-      "untimed": "Скоростта още не е измерена"
+      "untimed": "Скоростта още не е измерена",
+      "errors": "{{percent}} грешки в тестовите записи",
+      "wait": "Около {{seconds}} с за {{clip}} с реч"
     },
     "roles": {
       "recommended": "Препоръчан",
@@ -291,7 +293,20 @@
     "allLanguages": "Всички",
     "downloadingLine": "Изтегляне {{percent}}% от {{total}}",
     "customLine": "Добавен от папката с модели",
-    "legacyLine": "По-старо изтегляне"
+    "legacyLine": "По-старо изтегляне",
+    "descriptor": {
+      "goodFor": "Добър за: {{languages}}",
+      "only": "Само {{language}}",
+      "fastWithoutGpu": "Бърз без GPU",
+      "slowWithoutGpu": "Иска GPU",
+      "nonCommercial": "Само с нетърговска цел",
+      "medical": "За медицински бележки, иначе слаб",
+      "meetings": "За няколко души, говорещи едновременно",
+      "taiwan": "За тайвански мандарин, смесен с английски",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} грешки",
+      "wait": "{{seconds}} с / {{clip}} с"
+    }
   },
   "languagePicker": {
     "search": "Търсене на езици",
@@ -503,7 +518,6 @@
         "pick": "Най-добър за {{language}}",
         "faster": "Малък и бърз",
         "accurate": "Най-точен",
-        "live": "Думи на живо по време на говорене",
         "languages": "{{n}} езика"
       },
       "huggingFace": "Hugging Face",

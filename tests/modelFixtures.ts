@@ -20,6 +20,18 @@ const catalogModels = (): CatalogEntry[] =>
     }
   ).models.filter((m) => m.role === "asr" && m.curated);
 
+/** Named, so a new model at the top of the catalog changes nothing here. */
+const USED = [
+  "parakeet-unified-en-0.6b",
+  "nemotron-3.5-asr-streaming-0.6b",
+  "canary-180m-flash",
+] as const;
+const used = (i: number) => {
+  const model = catalogModels().find((m) => m.id === USED[i]);
+  if (!model) throw new Error(`${USED[i]} is not in the catalog`);
+  return model;
+};
+
 const info = (m: CatalogEntry, downloaded: boolean) => ({
   id: `info-${m.id}`,
   name: m.name,
@@ -42,14 +54,14 @@ const info = (m: CatalogEntry, downloaded: boolean) => ({
 });
 
 /** The model the fixture marks in use. */
-export const IN_USE_ID = () => `info-${catalogModels()[0].id}`;
-export const READY_ID = () => `info-${catalogModels()[1].id}`;
-export const REMOTE_ID = () => `info-${catalogModels()[2].id}`;
+export const IN_USE_ID = () => `info-${USED[0]}`;
+export const READY_ID = () => `info-${USED[1]}`;
+export const REMOTE_ID = () => `info-${USED[2]}`;
 export const UNRATED_ID = "custom-unrated";
 
 /** One model in use, one downloaded, one not downloaded, one with no rating. */
 export const speechModels = () => {
-  const [a, b, c] = catalogModels();
+  const [a, b, c] = [used(0), used(1), used(2)];
   return [
     info(a, true),
     info(b, true),

@@ -272,7 +272,9 @@
         "4": "คำปรากฏทันที"
       },
       "speedPreview": "{{meaning}} พร้อมตัวอย่างแบบสดระหว่างที่พูด",
-      "untimed": "ยังไม่ได้วัดความเร็ว"
+      "untimed": "ยังไม่ได้วัดความเร็ว",
+      "errors": "ผิดพลาด {{percent}} ในเสียงทดสอบ",
+      "wait": "ราว {{seconds}} วิ ต่อคำพูด {{clip}} วิ"
     },
     "roles": {
       "recommended": "แนะนำ",
@@ -291,7 +293,20 @@
     "allLanguages": "ทั้งหมด",
     "downloadingLine": "กำลังดาวน์โหลด {{percent}}% จาก {{total}}",
     "customLine": "เพิ่มจากโฟลเดอร์โมเดล",
-    "legacyLine": "ดาวน์โหลดรุ่นเก่า"
+    "legacyLine": "ดาวน์โหลดรุ่นเก่า",
+    "descriptor": {
+      "goodFor": "เหมาะกับ{{languages}}",
+      "only": "เฉพาะ{{language}}",
+      "fastWithoutGpu": "เร็วแม้ไม่มี GPU",
+      "slowWithoutGpu": "ช้าหากไม่มี GPU",
+      "nonCommercial": "สำหรับการใช้งานที่ไม่ใช่เชิงพาณิชย์เท่านั้น",
+      "medical": "สำหรับบันทึกทางการแพทย์ ไม่ถนัดคำพูดทั่วไป",
+      "meetings": "สำหรับหลายคนที่พูดพร้อมกัน",
+      "taiwan": "สำหรับภาษาจีนกลางไต้หวันปนอังกฤษ",
+      "both": "{{first}} {{second}}",
+      "errors": "ผิดพลาด {{percent}}",
+      "wait": "{{seconds}} วิ / {{clip}} วิ"
+    }
   },
   "languagePicker": {
     "search": "ค้นหาภาษา",
@@ -503,7 +518,6 @@
         "pick": "ดีที่สุดสำหรับ{{language}}",
         "faster": "เล็กและเร็ว",
         "accurate": "แม่นยำที่สุด",
-        "live": "แสดงคำสดระหว่างที่พูด",
         "languages": "{{n}} ภาษา"
       },
       "huggingFace": "Hugging Face",

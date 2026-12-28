@@ -274,7 +274,9 @@
         "4": "Слова з’являються одразу"
       },
       "speedPreview": "{{meaning}}, із попереднім переглядом наживо під час мовлення",
-      "untimed": "Швидкість ще не виміряно"
+      "untimed": "Швидкість ще не виміряно",
+      "errors": "{{percent}} помилок у тестових записах",
+      "wait": "Близько {{seconds}} с на {{clip}} с мовлення"
     },
     "roles": {
       "recommended": "Рекомендована",
@@ -293,7 +295,20 @@
     "allLanguages": "Усі",
     "downloadingLine": "Завантаження {{percent}}% з {{total}}",
     "customLine": "Додано з папки моделей",
-    "legacyLine": "Старіше завантаження"
+    "legacyLine": "Старіше завантаження",
+    "descriptor": {
+      "goodFor": "Добре: {{languages}}",
+      "only": "Лише {{language}}",
+      "fastWithoutGpu": "Швидкий без GPU",
+      "slowWithoutGpu": "Краще з GPU",
+      "nonCommercial": "Лише некомерційно",
+      "medical": "Для медичних нотаток, загалом слабкий",
+      "meetings": "Для кількох людей, що говорять одночасно",
+      "taiwan": "Для тайванської мандаринської з англійською",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} помилок",
+      "wait": "{{seconds}} с / {{clip}} с"
+    }
   },
   "languagePicker": {
     "search": "Пошук мов",
@@ -511,7 +526,6 @@
         "pick": "Найкращий для мови {{language}}",
         "faster": "Малий і швидкий",
         "accurate": "Найточніший",
-        "live": "Слова наживо під час мовлення",
         "languages": "{{n}} мов"
       },
       "huggingFace": "Hugging Face",

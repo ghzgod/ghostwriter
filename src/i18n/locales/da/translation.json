@@ -272,7 +272,9 @@
         "4": "Ordene dukker op med det samme"
       },
       "speedPreview": "{{meaning}}, med live-forhåndsvisning under tale",
-      "untimed": "Hastigheden er ikke målt endnu"
+      "untimed": "Hastigheden er ikke målt endnu",
+      "errors": "{{percent}} fejl i testoptagelserne",
+      "wait": "Cirka {{seconds}} s til {{clip}} s tale"
     },
     "roles": {
       "recommended": "Anbefalet",
@@ -291,7 +293,20 @@
     "allLanguages": "Alle",
     "downloadingLine": "Downloader {{percent}} % af {{total}}",
     "customLine": "Tilføjet fra modelmappen",
-    "legacyLine": "En ældre download"
+    "legacyLine": "En ældre download",
+    "descriptor": {
+      "goodFor": "God til {{languages}}",
+      "only": "Kun {{language}}",
+      "fastWithoutGpu": "Hurtig uden GPU",
+      "slowWithoutGpu": "Langsom uden GPU",
+      "nonCommercial": "Kun til ikke-kommerciel brug",
+      "medical": "Til lægenotater, svag til hverdagstale",
+      "meetings": "Til flere, der taler på én gang",
+      "taiwan": "Til taiwansk mandarin blandet med engelsk",
+      "both": "{{first}}. {{second}}",
+      "errors": "{{percent}} fejl",
+      "wait": "{{seconds}} s / {{clip}} s"
+    }
   },
   "languagePicker": {
     "search": "Søg efter sprog",
@@ -503,7 +518,6 @@
         "pick": "Bedst til {{language}}",
         "faster": "Lille og hurtig",
         "accurate": "Mest nøjagtig",
-        "live": "Ord live under tale",
         "languages": "{{n}} sprog"
       },
       "huggingFace": "Hugging Face",

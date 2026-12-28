@@ -1,13 +1,13 @@
 /**
- * Keeps settings rows to the two fixed sizes in src/App.css (.row-1 is 44px,
- * .row-2 is 52px). Reads every .tsx under src/components and fails when:
+ * Keeps settings rows to the fixed sizes in src/App.css (.row-1 is 44px, .row-2
+ * is 52px, .row-3 is 68px). Reads every .tsx under src/components and fails when:
  *
  * - a class list holds min-h-11 or min-h-[44px] (a row that grows with its
  *   content), unless its element is marked data-row-size="free" or it is the
  *   free branch in SettingContainer;
- * - an element has row-1 or row-2 but no data-row-size, or one that names the
+ * - an element has row-1, row-2 or row-3 but no data-row-size, or one that names the
  *   other size;
- * - an element with row-1 or row-2 also sets a vertical padding (py-, pt-,
+ * - an element with one of them also sets a vertical padding (py-, pt-,
  *   pb-) or a height (h-, min-h-) that would fight the fixed height.
  *
  * tests/row_sizes.spec.ts measures the rendered rows; this one is quick and
@@ -66,7 +66,7 @@ const lineOf = (src: string, index: number) =>
 
 const problems: string[] = [];
 const MIN_H = /min-h-11|min-h-\[44px\]/g;
-const ROW = /(?<![\w-])row-([12])(?![\w-])/g;
+const ROW = /(?<![\w-])row-([123])(?![\w-])/g;
 
 for (const file of files(ROOT)) {
   const src = readFileSync(file, "utf8");
@@ -84,7 +84,7 @@ for (const file of files(ROOT)) {
     if (file.endsWith("SettingContainer.tsx") && line.includes('"free"'))
       continue;
     problems.push(
-      `${file}:${lineOf(src, m.index)}: min-h-11 lets a row grow; use row-1 or row-2 (or data-row-size="free")`,
+      `${file}:${lineOf(src, m.index)}: min-h-11 lets a row grow; use row-1, row-2 or row-3 (or data-row-size="free")`,
     );
   }
 

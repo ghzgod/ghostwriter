@@ -19,8 +19,11 @@ export interface Grading {
   accuracy: (m: CatalogModel | undefined, language: string) => number | null;
   /** Accuracy out of 10 over all your languages; null when any is unmeasured. */
   overallAccuracy: (m: CatalogModel | undefined) => number | null;
+  /** Average error in percent over your languages; null when any is unmeasured. */
+  error: (m: CatalogModel | undefined) => number | null;
   /** Speed out of 10 on this tier; null when untimed. */
   speed: (m: CatalogModel | undefined) => number | null;
+  /** Seconds after a 30-second dictation on this tier. */
   wait: (m: CatalogModel | undefined) => number | undefined;
   /** Your languages it doesn't hear. */
   missing: (m: CatalogModel | undefined) => string[];
@@ -46,6 +49,7 @@ export const makeGrading = (
       const error = m ? averageError(m, langs) : null;
       return error == null ? null : accuracyScore(error);
     },
+    error: (m) => (m ? averageError(m, langs) : null),
     speed: (m) => {
       const wait = m ? catalog.modelWaitSeconds(m, tier) : undefined;
       return wait == null ? null : speedScore(wait);
