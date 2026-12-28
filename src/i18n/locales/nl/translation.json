@@ -299,6 +299,7 @@
       "only": "Alleen {{language}}",
       "lacks": "Kan {{languages}} niet transcriberen",
       "weakBest": "Beste tot nu toe, maar vaak fout",
+      "weakIn": "{{languages}}: vaak fout",
       "fastWithoutGpu": "Snel zonder GPU",
       "slowWithoutGpu": "Traag zonder GPU",
       "nonCommercial": "Alleen niet-commercieel",

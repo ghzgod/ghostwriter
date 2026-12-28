@@ -4,7 +4,7 @@ import {
   type CatalogModel,
   type MachineTier,
 } from "@/lib/models/core";
-import { errorFor, geoMean, type PickRole } from "./catalog";
+import { errorFor, geoMean, isWeakIn, type PickRole } from "./catalog";
 import { accuracyScore, speedScore } from "./score";
 
 /**
@@ -27,6 +27,8 @@ export interface Grading {
   wait: (m: CatalogModel | undefined) => number | undefined;
   /** Your languages it doesn't hear. */
   missing: (m: CatalogModel | undefined) => string[];
+  /** Your languages it hears but often gets wrong. */
+  weak: (m: CatalogModel | undefined) => string[];
 }
 
 export const makeGrading = (
@@ -56,6 +58,7 @@ export const makeGrading = (
     },
     wait: (m) => (m ? catalog.modelWaitSeconds(m, tier) : undefined),
     missing,
+    weak: (m) => (m ? langs.filter((l) => isWeakIn(m, l)) : []),
   };
 };
 

@@ -521,6 +521,58 @@ test.describe("onboarding characterization", () => {
     expect(errors).toEqual([]);
   });
 
+  test("model: a download for other languages is not the choice anymore", async ({
+    page,
+  }) => {
+    // Downloaded for Kyrgyz, then the language became Japanese.
+    const kyrgyz = "gigaam-multilingual-v2-e2e-rnnt";
+    await boot(page, {
+      step: "model",
+      downloaded: [kyrgyz],
+      saved: { languages: ["ja"], downloadId: kyrgyz },
+    });
+    const cards = page.locator("[data-card]");
+    await expect(cards.first()).toHaveAttribute("aria-checked", "true");
+    await expect(page.locator(`[data-card="${kyrgyz}"]`)).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: /^Download \d/ }),
+    ).toBeVisible();
+  });
+
+  test("model: new languages at the end lead to a model that hears them", async ({
+    page,
+  }) => {
+    await boot(page, {
+      step: "welcome",
+      downloaded: [FIRST_MODEL],
+      // FIRST_MODEL hears English only, so the choice was cleared.
+      saved: { languages: ["ja"], downloadId: FIRST_MODEL, returnTo: "done" },
+    });
+    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await expect(page.locator("[data-card]").first()).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(
+      heading(page, "Speak instead of typing, in any app"),
+    ).toBeVisible();
+  });
+
+  test("model: Show All lists every model, the untested ones last", async ({
+    page,
+  }) => {
+    await boot(page, { step: "model" });
+    await page
+      .getByRole("button", {
+        name: `Show All ${catalogModels().length} Models`,
+      })
+      .click();
+    await expect(page.getByText("Untested", { exact: true })).toBeVisible();
+    await page.getByRole("searchbox").fill("whisper base");
+    await expect(page.getByText("Whisper Base", { exact: true })).toBeVisible();
+  });
+
   test("model: every choice of languages has a model to download", async ({
     page,
   }) => {
@@ -531,6 +583,7 @@ test.describe("onboarding characterization", () => {
       [["ja", "ky"], null, "Can't transcribe Kyrgyz"],
       [["ga", "fr"], null, "Can't transcribe Irish"],
       [["am"], null, "No model recognizes Amharic well yet."],
+      [["en", "ja", "ka"], null, "Often wrong in Georgian"],
     ] as const) {
       await boot(page, { step: "model", saved: { languages } });
       const cards = page.locator("[data-card]");

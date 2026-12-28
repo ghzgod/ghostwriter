@@ -299,6 +299,7 @@
       "only": "Yalnızca {{language}}",
       "lacks": "Yazıya dökemiyor: {{languages}}",
       "weakBest": "Şimdilik en iyisi, ama sık yanılıyor",
+      "weakIn": "{{languages}}: sık yanılıyor",
       "fastWithoutGpu": "GPU olmadan da hızlı",
       "slowWithoutGpu": "GPU olmadan yavaş",
       "nonCommercial": "Yalnızca ticari olmayan kullanım",

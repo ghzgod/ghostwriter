@@ -68,6 +68,10 @@ export const aboutModel = (
   // The best there is for a language no model hears well is no good model.
   if (role === "pick" && grading.langs.some(isWeakLanguage))
     return t(key("weakBest"));
+  // Another model hears it well, but none does best with all of them.
+  const weak = role ? grading.weak(model) : [];
+  if (weak.length)
+    return t(key("weakIn"), { languages: languageList(weak, ui) });
   const what = role
     ? t(`settings.models.descriptor.${role}`, {
         // The first one it hears, when no model hears them all.

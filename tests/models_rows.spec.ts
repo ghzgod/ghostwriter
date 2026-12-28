@@ -113,10 +113,16 @@ test.describe("model rows on the Models page", () => {
           .map((el) => el.textContent),
       );
     expect(cut).toEqual([]);
-    // The room Linux's wider font needs next to its 15px scrollbar, clear of
-    // the score beside it.
+    // The room Linux's wider font needs, clear of the score beside it. A
+    // scrollbar that takes up space narrows the row by its own width.
     const text = (await several.locator("[data-facts]").boundingBox())!;
-    expect(text.width).toBeGreaterThanOrEqual(281);
+    const scrollbar = await several.evaluate((el) => {
+      let at = el.parentElement;
+      while (at && !/auto|scroll/.test(getComputedStyle(at).overflowY))
+        at = at.parentElement;
+      return at ? at.offsetWidth - at.clientWidth : 0;
+    });
+    expect(text.width).toBeGreaterThanOrEqual(296 - scrollbar);
     const digits = await several
       .locator('[data-score="accuracy"]')
       .evaluate((el) => {

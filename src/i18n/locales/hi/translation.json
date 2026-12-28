@@ -299,6 +299,7 @@
       "only": "केवल {{language}}",
       "lacks": "{{languages}} को ट्रांसक्राइब नहीं कर सकता",
       "weakBest": "अब तक सबसे अच्छा, पर अक्सर गलत",
+      "weakIn": "{{languages}}: अक्सर गलत",
       "fastWithoutGpu": "GPU के बिना भी तेज़",
       "slowWithoutGpu": "GPU के बिना धीमा",
       "nonCommercial": "केवल गैर-व्यावसायिक उपयोग",

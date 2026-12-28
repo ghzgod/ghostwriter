@@ -48,6 +48,11 @@ export const isWeakLanguage = (language: string): boolean => {
   return !errors.length || Math.min(...errors) >= M.maxLanguageErrorPercent;
 };
 
+/** This model hears the language, but gets 20% of its words wrong or more. */
+export const isWeakIn = (model: CatalogModel, language: string): boolean =>
+  modelMatchesLanguage(model, language) &&
+  (errorFor(model, language) ?? NaN) >= M.maxLanguageErrorPercent;
+
 /* ---------------- the picks ---------------- */
 
 /** Recommended, Faster, More accurate: always in this order. */

@@ -321,7 +321,7 @@ fn a_failed_stream_still_writing_cannot_hold_up_stop() {
     let m = mic(16_000, 1);
     let mut t = bounds();
     t.stop = Duration::from_secs(10);
-    let rec = try_open::<Plodder>(&m, passthrough(1_600), None, t).unwrap();
+    let rec = try_open::<Plodder>(&m, passthrough(160), None, t).unwrap();
     let hold = m.hang_teardown();
     begin(&rec, Plodder);
     let pushing = AtomicBool::new(true);

@@ -301,6 +301,7 @@
       "only": "Pouze {{language}}",
       "lacks": "Neumí přepisovat: {{languages}}",
       "weakBest": "Zatím nejlepší, ale často chybuje",
+      "weakIn": "{{languages}}: často chybuje",
       "fastWithoutGpu": "Rychlý bez GPU",
       "slowWithoutGpu": "Pomalý bez GPU",
       "nonCommercial": "Pouze pro nekomerční použití",

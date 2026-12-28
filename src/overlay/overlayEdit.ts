@@ -284,8 +284,7 @@ const CURRENCY = "[$\\u00a2\\u00a3\\u00a5\\u20a0-\\u20cf]";
 // One that belongs to the number beside it.
 const SIGN = `(?:${CURRENCY}|[%‰°])`;
 const CLOSES_NUMBER = new RegExp(`^\\s*${SIGN}`, "u");
-const HAS_CURRENCY = new RegExp(CURRENCY, "u");
-const STARTS_WITH_CURRENCY = new RegExp(`^\\s*${CURRENCY}`, "u");
+const HAS_SIGN = new RegExp(SIGN, "u");
 const ENDS_IN_CURRENCY = new RegExp(`${CURRENCY}\\s*$`, "u");
 const SIGN_BEFORE = new RegExp(`[-−]?${CURRENCY}[^\\S\\n]+$`, "u");
 const NOT_ITS_SIGN = new RegExp(`(?:\\p{L}|${CURRENCY}|\\p{N}\\s*)$`, "u");
@@ -322,9 +321,10 @@ export function marksLeft(head: string, marks: string): string {
     const sign = start.trimStart();
     if (endsIn(head, sign) || endsIn(number, sign)) return marks.slice(end);
   }
-  // An amount that has its currency takes no second one: "€ 500" for "500 €".
-  return HAS_CURRENCY.test(lastNumber(head) ?? "")
-    ? marks.replace(STARTS_WITH_CURRENCY, "")
+  // An amount that has a sign takes no second one: "€ 500" for "500 €", and
+  // "21€" where "20%" was heard.
+  return HAS_SIGN.test(lastNumber(head) ?? "")
+    ? marks.replace(CLOSES_NUMBER, "")
     : marks;
 }
 

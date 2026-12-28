@@ -300,6 +300,7 @@
       "only": "Apenas {{language}}",
       "lacks": "Não consegue transcrever {{languages}}",
       "weakBest": "O melhor até agora, mas erra muito",
+      "weakIn": "{{languages}}: erra muito",
       "fastWithoutGpu": "Rápido sem GPU",
       "slowWithoutGpu": "Lento sem GPU",
       "nonCommercial": "Apenas para uso não comercial",

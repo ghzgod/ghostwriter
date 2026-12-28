@@ -1086,10 +1086,10 @@ fn marks_for(head: &str, marks: &str) -> String {
             ends_in(head, start) || ends_in(number, start)
         });
     let marks = &marks[brought.map_or(0, str::len)..];
-    // An amount that has its currency takes no second one: "\u{20AC} 500" for
-    // "500 \u{20AC}".
-    let marks = match marks.trim_start().strip_prefix(is_currency) {
-        Some(rest) if last_number(head).is_some_and(|n| n.contains(is_currency)) => rest,
+    // An amount that has a sign takes no second one: "\u{20AC} 500" for
+    // "500 \u{20AC}", and "21\u{20AC}" where "20%" was heard.
+    let marks = match marks.trim_start().strip_prefix(is_sign) {
+        Some(rest) if last_number(head).is_some_and(|n| n.contains(is_sign)) => rest,
         _ => marks,
     };
     if ends_in(head, marks) {
@@ -2137,6 +2137,21 @@ mod tests {
                 "it is 21%",
                 "it is 20.5% now",
                 "it is 21.5% now",
+            ),
+            // The sign the edit wrote is the only one.
+            (
+                "it is 20",
+                "it is 21€",
+                "it is 20.5% now",
+                "it is 21.5€ now",
+            ),
+            ("it is 20", "it is 21€", "it is 20% now", "it is 21€ now"),
+            ("it is 20", "it is $21", "it is 20% now", "it is $21 now"),
+            (
+                "it is 20",
+                "it is 21%",
+                "it is 20.50 € now",
+                "it is 21.50% now",
             ),
             (
                 "it is 20.",

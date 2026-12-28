@@ -945,6 +945,43 @@ test.describe("recording overlay state machine", () => {
       await expect(page.locator(".sedit")).toHaveCount(0);
     });
 
+    test("a number that was said on reads in the bar as it will be pasted", async ({
+      page,
+    }) => {
+      await macOverlay(page);
+      await emitTauriEvent(page, "show-overlay", "streaming");
+      await emitTauriEvent(page, "stream-text-event", {
+        committed: "it is 20",
+        tentative: "",
+      });
+      await page.waitForTimeout(400);
+      await page.locator(".stext-cap p").click();
+      const edit = page.locator(".sedit");
+      await expect(edit).toBeFocused();
+      await page.keyboard.press("ControlOrMeta+a");
+      await page.keyboard.type("it is 21%");
+      const paragraph = page.locator(".stext-cap p");
+      const speak = (committed: string) =>
+        emitTauriEvent(page, "stream-text-event", { committed, tentative: "" });
+      await speak("it is 20.5% now");
+      await expect(paragraph).toHaveText("it is 21.5% now");
+      // More of the number is still written on to what was typed.
+      await speak("it is 20.55% now");
+      await expect(paragraph).toHaveText("it is 21.55% now");
+
+      // A click in it goes on from what is drawn, and nothing jumps.
+      const box = (await edit.boundingBox())!;
+      await page.mouse.click(box.x + box.width - 1, box.y + box.height / 2);
+      await expect(edit).toBeFocused();
+      await expect(paragraph).toHaveText("it is 21.55% now");
+      await page.keyboard.press("End");
+      await page.keyboard.type("!");
+      await expect(paragraph).toHaveText("it is 21.55%! now");
+      await expect
+        .poll(async () => (await editCalls(page)).at(-1)?.args)
+        .toEqual({ session: 7, base: "it is 20.55%", edited: "it is 21.55%!" });
+    });
+
     test("an arrow key from the backend opens an edit with the caret one step in", async ({
       page,
     }) => {

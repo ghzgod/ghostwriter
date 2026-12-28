@@ -300,6 +300,7 @@
       "only": "Només {{language}}",
       "lacks": "No pot transcriure {{languages}}",
       "weakBest": "El millor fins ara, però s'equivoca sovint",
+      "weakIn": "{{languages}}: s'equivoca sovint",
       "fastWithoutGpu": "Ràpid sense GPU",
       "slowWithoutGpu": "Lent sense GPU",
       "nonCommercial": "Només per a ús no comercial",

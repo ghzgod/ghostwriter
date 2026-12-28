@@ -214,7 +214,8 @@ const RecordingOverlay: React.FC = () => {
   const editSessionRef = useRef<Promise<number>>();
   // What the editable span is filled with when an edit starts or grows: the
   // base on a first click, the user's text plus the newer words on a later one.
-  const editFillRef = useRef("");
+  // Null when it stands there already and the browser places the caret.
+  const editFillRef = useRef<string | null>("");
   const tailRef = useRef<HTMLSpanElement>(null);
   // An arrow key that opened or grew the edit: applied once the caret is placed.
   const pendingArrowRef = useRef<string | null>(null);
@@ -645,7 +646,9 @@ const RecordingOverlay: React.FC = () => {
   useLayoutEffect(() => {
     const el = editRef.current;
     if (editBase === null || !el) return;
-    el.textContent = editFillRef.current;
+    const fill = editFillRef.current;
+    if (fill === null) return;
+    el.textContent = fill;
     focusInPlace(el);
     placeCaret(el, editCaretRef.current);
     const arrow = pendingArrowRef.current;
@@ -750,12 +753,21 @@ const RecordingOverlay: React.FC = () => {
   const settled = (edited: string) =>
     settleNumber(edited, (editBase ?? "").trimEnd(), editBefore, editMarks);
   // Not again for every microphone level: only when a text changed.
-  const drawnMarks = useMemo(
-    () => settled(editText.trimEnd()).drawn,
+  const settledEdit = useMemo(
+    () => settled(editText.trimEnd()),
     [editText, editBase, editBefore, editMarks],
   );
-  const editGap = gapAfter(editText, drawnMarks);
-  const endsInSpace = /\s$/u.test(editText);
+  // While the caret is elsewhere the edit reads as the final text will: "21"
+  // typed over "20" is "21.5" once "20.5" was said. What was typed is kept, since
+  // more can be said on to the number.
+  const showsSettled =
+    editTail !== "" && !editFocused && settledEdit.head !== editText.trimEnd();
+  const shownEdit = showsSettled ? settledEdit.head : editText;
+  const editGap = gapAfter(
+    shownEdit,
+    showsSettled ? settledEdit.marks : settledEdit.drawn,
+  );
+  const endsInSpace = /\s$/u.test(shownEdit);
   // An edit that ends in a space needs no second one.
   const drawnGap = editGap === " " && endsInSpace ? "" : editGap;
 
@@ -770,10 +782,17 @@ const RecordingOverlay: React.FC = () => {
   useLayoutEffect(() => {
     const el = editRef.current;
     if (!strayEnd || !el) return;
-    const kept = withoutGuess((el.textContent ?? "").trimEnd(), editGuess);
+    const kept = withoutGuess(editText.trimEnd(), editGuess);
     el.textContent = kept;
     setEditText(kept);
   }, [strayEnd]);
+  useLayoutEffect(() => {
+    const el = editRef.current;
+    if (!el || editBase === null || el.textContent === shownEdit) return;
+    // The browser may keep text as typed that reads the same: only a settled
+    // number, or its end, is drawn over.
+    if (!editFocused) el.textContent = shownEdit;
+  }, [shownEdit, editFocused]);
 
   // A new paragraph takes the wrapped panel; on one line there is no room.
   const hasParagraphs =
@@ -981,9 +1000,9 @@ const RecordingOverlay: React.FC = () => {
     // The words said since the edit began join it, so they can be changed
     // too. The caret lands `fromEnd` characters before the end, or "all"
     // selects the whole joined line.
-    const absorbTail = (el: HTMLSpanElement, fromEnd: CaretSpot) => {
+    const absorbTail = (fromEnd: CaretSpot) => {
       const from = withoutGuess((editBase ?? "").trimEnd(), editGuess);
-      const typed = withoutGuess((el.textContent ?? "").trimEnd(), editGuess);
+      const typed = withoutGuess(editText.trimEnd(), editGuess);
       const { head: edited, marks } = settled(typed);
       const merged = `${edited}${gapAfter(edited, marks)}${editTail}`;
       // What the person saw: the text the edit began from plus the new words.
@@ -1002,6 +1021,21 @@ const RecordingOverlay: React.FC = () => {
       setEditBase(base);
     };
 
+    // The caret came into an edit that shows a settled number: the edit goes on
+    // from the text as it is drawn.
+    const focusEdit = () => {
+      setEditFocused(true);
+      if (!showsSettled) return;
+      const base = settled((editBase ?? "").trimEnd()).head;
+      const edited = shownEdit;
+      editFillRef.current = null;
+      setEditText(edited);
+      editSessionRef.current
+        ?.then((id) => commands.setOverlayEdit(id, base, edited))
+        .catch(() => {});
+      setEditBase(base);
+    };
+
     // A click while an edit is open. In the edited text the browser places the
     // caret. On the words said since, they join the edit. Anywhere else, the
     // caret goes back to the end of the edit.
@@ -1012,7 +1046,7 @@ const RecordingOverlay: React.FC = () => {
       if (editTail && tail?.contains(e.target as Node)) {
         const drawn = tail.textContent ?? "";
         const shown = shownBefore(tail, e.clientX, e.clientY) ?? drawn;
-        absorbTail(el, drawn.length - shown.length);
+        absorbTail(drawn.length - shown.length);
         return;
       }
       focusInPlace(el);
@@ -1038,7 +1072,7 @@ const RecordingOverlay: React.FC = () => {
       }
       if (editTail) {
         pendingArrowRef.current = key;
-        absorbTail(el, 0);
+        absorbTail(0);
         return;
       }
       if (document.activeElement !== el) {
@@ -1053,7 +1087,7 @@ const RecordingOverlay: React.FC = () => {
     const selectAllEdit = () => {
       const el = editRef.current;
       if (!el) return;
-      if (editTail) absorbTail(el, "all");
+      if (editTail) absorbTail("all");
       else placeCaret(el, "all");
     };
 
@@ -1150,7 +1184,7 @@ const RecordingOverlay: React.FC = () => {
                         suppressContentEditableWarning
                         spellCheck={false}
                         onInput={sendEdit}
-                        onFocus={() => setEditFocused(true)}
+                        onFocus={focusEdit}
                         onBlur={() => setEditFocused(false)}
                         onKeyDown={(e) => {
                           // One paragraph: Enter would paste a line break.

@@ -299,6 +299,7 @@
       "only": "{{language}}専用",
       "lacks": "{{languages}}を文字起こしできません",
       "weakBest": "現時点で最良ですが、誤りが多め",
+      "weakIn": "{{languages}}: 誤りが多め",
       "fastWithoutGpu": "GPUなしでも高速",
       "slowWithoutGpu": "GPUなしでは低速",
       "nonCommercial": "非商用利用のみ",

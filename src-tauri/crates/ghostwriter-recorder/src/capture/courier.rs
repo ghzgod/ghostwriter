@@ -10,7 +10,7 @@ use std::{
 
 use rtrb::Consumer;
 
-use super::ledger::{Ledger, panic_text};
+use super::ledger::{Ledger, Mark, panic_text};
 use super::shaper::Shaper;
 use crate::{AudioChunk, EndReason, ErrorKind, Sink, Stopped};
 
@@ -27,8 +27,8 @@ const GAP_WINDOW: Duration = Duration::from_millis(150);
 const STEP_SECONDS: usize = 3;
 
 pub(crate) enum Order<S> {
-    /// The sink, when it was sent, and how many frames came before it.
-    Begin(S, Instant, u64),
+    /// The sink, when it was sent, and where the recording begins.
+    Begin(S, Instant, Mark),
     End(mpsc::Sender<Stopped<S>>),
     Quit,
 }
@@ -54,8 +54,10 @@ struct Tally {
     least_late: f64,
     late: VecDeque<(Instant, f64)>,
     seconds: Vec<(u64, f64)>,
-    /// How many overloads the platform had reported when audio last came in,
-    /// and when the first audio after the latest one did.
+    /// How many overloads the platform had reported before the recording.
+    xruns_before: u64,
+    /// How many it had when audio last came in, and when the first audio after
+    /// the latest one did.
     xruns: u64,
     overloaded: Option<Instant>,
     lost: u64,
@@ -68,7 +70,7 @@ struct Tally {
 }
 
 impl Tally {
-    fn new() -> Self {
+    fn new(xruns_before: u64) -> Self {
         Self {
             began: Instant::now(),
             first_chunk: None,
@@ -76,7 +78,8 @@ impl Tally {
             least_late: 0.0,
             late: VecDeque::new(),
             seconds: Vec::new(),
-            xruns: 0,
+            xruns_before,
+            xruns: xruns_before,
             overloaded: None,
             lost: 0,
             episodes: 0,
@@ -207,6 +210,8 @@ struct Courier<S> {
     heard_first: bool,
     /// Every frame taken out of the ring so far.
     taken: u64,
+    /// The dropped frames seen so far.
+    lost_seen: u64,
     phase: Phase<S>,
 }
 
@@ -231,6 +236,7 @@ pub(crate) fn run<S: Sink>(feed: Feed, ledger: &Arc<Ledger>, orders: mpsc::Recei
         up_since: Instant::now(),
         heard_first: false,
         taken: 0,
+        lost_seen: 0,
         phase: Phase::Idle,
     };
     loop {
@@ -242,8 +248,8 @@ pub(crate) fn run<S: Sink>(feed: Feed, ledger: &Arc<Ledger>, orders: mpsc::Recei
         while let Some(order) = next {
             match order {
                 Order::Begin(sink, sent, from) => {
-                    c.skip_to(&mut ring, from);
-                    c.begin(sink, sent, ring.slots() > 0);
+                    c.skip_to(&mut ring, from.kept);
+                    c.begin(sink, sent, from, ring.slots() > 0);
                     c.ledger.flags.starting.store(false, SeqCst);
                 }
                 Order::End(reply) => {
@@ -305,18 +311,17 @@ impl<S: Sink> Courier<S> {
         matches!(self.phase, Phase::Live(_))
     }
 
-    fn begin(&mut self, sink: S, sent: Instant, queued: bool) {
+    fn begin(&mut self, sink: S, sent: Instant, from: Mark, queued: bool) {
         log::debug!(
             "start applied {:?} after it was sent; the recording begins with {} audio",
             sent.elapsed(),
             if queued { "the queued" } else { "the next" }
         );
-        self.ledger.flags.lost_frames.store(0, Release);
-        self.ledger.xruns.store(0, Relaxed);
+        self.lost_seen = from.lost;
         self.feed_shaper.reset();
         let take = Take {
             sink,
-            tally: Tally::new(),
+            tally: Tally::new(from.xruns),
         };
         // The device may have failed since: the loop ends the recording then,
         // after taking what was heard up to the failure.
@@ -355,8 +360,9 @@ impl<S: Sink> Courier<S> {
     }
 
     /// Frames the callback dropped since the last call.
-    fn take_loss(&self) -> u64 {
-        self.ledger.flags.lost_frames.swap(0, AcqRel)
+    fn take_loss(&mut self) -> u64 {
+        let total = self.ledger.flags.lost_frames.load(Acquire);
+        total.saturating_sub(std::mem::replace(&mut self.lost_seen, total))
     }
 
     fn count_loss(&mut self, frames: u64) {
@@ -462,7 +468,8 @@ impl<S: Sink> Courier<S> {
             }
             left -= n;
         }
-        self.count_loss(self.take_loss());
+        let lost = self.take_loss();
+        self.count_loss(lost);
     }
 
     /// Pause handshake: let one boundary block through, draining until the
@@ -503,7 +510,7 @@ impl<S: Sink> Courier<S> {
             return None;
         }
         if self.is_live() {
-            let lost = self.ledger.flags.lost_frames.swap(0, AcqRel);
+            let lost = self.take_loss();
             self.count_loss(lost);
             let confirmed = self.pause_callback(ring);
             self.drain_rest(ring);
@@ -549,7 +556,7 @@ impl<S: Sink> Courier<S> {
                 longest as f64 / rate
             );
         }
-        let xruns = self.ledger.xruns.swap(0, Relaxed);
+        let xruns = self.ledger.xruns.load(Relaxed) - t.xruns_before;
         if xruns == 0 {
             return None;
         }
@@ -659,6 +666,7 @@ mod tests {
             up_since: Instant::now(),
             heard_first: false,
             taken: 0,
+            lost_seen: 0,
             phase: Phase::Idle,
         };
         say(0.1, true);
@@ -671,24 +679,34 @@ mod tests {
         ledger.flags.kept_frames.fetch_add(100, Release);
 
         // The thread found no order just before this start, then looks again.
-        ledger.flags.starting.store(true, SeqCst);
-        let from = ledger.flags.kept_frames.load(SeqCst);
+        // What was lost and overloaded before it is not this recording's.
+        ledger.flags.lost_frames.fetch_add(7, SeqCst);
+        ledger.xruns.fetch_add(1, SeqCst);
+        let from = ledger.mark_start();
         say(0.3, true);
         c.toss_idle(&mut ring);
-        c.skip_to(&mut ring, from);
-        c.begin(Heard(Vec::new()), Instant::now(), true);
+        // Lost before the thread hears of the start, and seen while idle.
+        ledger.flags.lost_frames.fetch_add(5, SeqCst);
+        assert_eq!(c.take_loss(), 12);
+        c.skip_to(&mut ring, from.kept);
+        c.begin(Heard(Vec::new()), Instant::now(), from, true);
+        let lost = c.take_loss();
+        c.count_loss(lost);
         c.drain_rest(&mut ring);
         let Phase::Live(take) = &c.phase else {
             panic!("the recording ended")
         };
         assert_eq!(take.sink.0, vec![0.3; 100]);
+        assert_eq!(take.tally.lost, 5);
+        assert!(take.tally.overloaded.is_none());
+        assert_eq!(c.take_loss(), 0);
     }
 
     /// What is missing when 10 ms pieces come in at `times` (ms), which are
     /// the end of each piece as recorded plus any delay.
     fn missing(times: impl Iterator<Item = u64>) -> Option<Duration> {
         let start = Instant::now();
-        let mut tally = Tally::new();
+        let mut tally = Tally::new(0);
         for at in times {
             tally.arrived(160, RATE, start + Duration::from_millis(at), 0);
         }
@@ -700,7 +718,7 @@ mod tests {
         for length in [1_000, 900_000] {
             for lost in [0, 100] {
                 let start = Instant::now();
-                let mut tally = Tally::new();
+                let mut tally = Tally::new(0);
                 for at in (0..length).step_by(10) {
                     tally.arrived(160, RATE, start + Duration::from_millis(at), 0);
                 }

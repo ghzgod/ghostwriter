@@ -299,6 +299,7 @@
       "only": "Vetëm {{language}}",
       "lacks": "Nuk mund të transkriptojë {{languages}}",
       "weakBest": "Më i miri deri tani, por gabon shpesh",
+      "weakIn": "{{languages}}: gabon shpesh",
       "fastWithoutGpu": "I shpejtë pa GPU",
       "slowWithoutGpu": "I ngadaltë pa GPU",
       "nonCommercial": "Vetëm për përdorim jokomercial",

@@ -301,6 +301,7 @@
       "only": "Только {{language}}",
       "lacks": "Не может расшифровать: {{languages}}",
       "weakBest": "Пока лучшая, но часто ошибается",
+      "weakIn": "{{languages}}: часто ошибается",
       "fastWithoutGpu": "Быстр без GPU",
       "slowWithoutGpu": "Лучше с GPU",
       "nonCommercial": "Только некоммерчески",

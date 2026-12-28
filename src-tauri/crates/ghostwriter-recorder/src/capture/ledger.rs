@@ -3,7 +3,7 @@
 use std::any::Any;
 use std::sync::{
     Mutex, OnceLock,
-    atomic::{AtomicBool, AtomicU64},
+    atomic::{AtomicBool, AtomicU64, Ordering::SeqCst},
     mpsc::Sender,
 };
 use std::time::Instant;
@@ -17,6 +17,7 @@ use crate::{Error, ErrorKind, InputDevice};
 pub(crate) struct Flags {
     pub pause_wanted: AtomicBool,
     pub pause_seen: AtomicBool,
+    /// Every frame that found no room in the ring so far.
     pub lost_frames: AtomicU64,
     /// Every frame put in the ring so far.
     pub kept_frames: AtomicU64,
@@ -37,6 +38,7 @@ pub(crate) enum DeviceMsg {
 pub(crate) struct Ledger {
     pub flags: Flags,
     pub beats: AtomicU64,
+    /// Every overload the platform reported so far.
     pub xruns: AtomicU64,
     pub last_check: Mutex<Stamp>,
     recording_from: Mutex<Option<Instant>>,
@@ -46,7 +48,32 @@ pub(crate) struct Ledger {
     mailbox: Sender<DeviceMsg>,
 }
 
+/// Where a recording begins: what the counters read when it was asked for.
+#[derive(Clone, Copy, Default)]
+pub(crate) struct Mark {
+    pub kept: u64,
+    pub lost: u64,
+    pub xruns: u64,
+}
+
 impl Ledger {
+    /// Holds on to all audio from here on and says where that is. What is lost
+    /// after this belongs to the recording, also before the consumer hears of it.
+    pub fn mark_start(&self) -> Mark {
+        self.flags.starting.store(true, SeqCst);
+        // The frames last: a callback in between counts as a loss too many,
+        // never as one too few.
+        let (xruns, lost) = (
+            self.xruns.load(SeqCst),
+            self.flags.lost_frames.load(SeqCst),
+        );
+        Mark {
+            kept: self.flags.kept_frames.load(SeqCst),
+            lost,
+            xruns,
+        }
+    }
+
     pub fn new(mailbox: Sender<DeviceMsg>) -> Self {
         Self {
             flags: Flags::default(),

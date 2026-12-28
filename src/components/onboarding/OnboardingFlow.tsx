@@ -79,6 +79,11 @@ const footerStatus = (s: Scene) => (
   <DownloadStatus models={s.models} model={s.picked} />
 );
 
+/** A model is chosen, or the one downloaded hears all the languages. */
+const hasModel = (s: Scene): boolean =>
+  s.flow.modelId !== null ||
+  (!!s.picked && !s.models.grading.missing(s.picked).length);
+
 /** One builder per step: the screen and what its buttons do. */
 const SCREENS: Record<OnboardingStep, (s: Scene) => ReactNode> = {
   welcome: (s) => (
@@ -86,7 +91,9 @@ const SCREENS: Record<OnboardingStep, (s: Scene) => ReactNode> = {
       progress={s.progress}
       onContinue={() => {
         s.saveLanguages();
-        s.flow.returnTo ? s.jump(s.flow.returnTo) : s.forward();
+        // The new languages may need another model first.
+        if (s.flow.returnTo) s.jump(hasModel(s) ? s.flow.returnTo : "model");
+        else s.forward();
       }}
     />
   ),
@@ -102,7 +109,11 @@ const SCREENS: Record<OnboardingStep, (s: Scene) => ReactNode> = {
     <Model
       progress={s.progress}
       models={s.models}
-      onBack={s.flow.returnTo ? () => s.jump(s.flow.returnTo!) : s.backward}
+      onBack={
+        s.flow.returnTo
+          ? () => s.jump(hasModel(s) ? s.flow.returnTo! : "welcome")
+          : s.backward
+      }
       onChoose={(id) => {
         s.startModel(id);
         s.flow.returnTo ? s.jump(s.flow.returnTo) : s.forward();

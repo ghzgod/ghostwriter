@@ -299,6 +299,7 @@
       "only": "Hanya {{language}}",
       "lacks": "Tidak dapat mentranskripsi {{languages}}",
       "weakBest": "Terbaik saat ini, tetapi sering salah",
+      "weakIn": "{{languages}}: sering salah",
       "fastWithoutGpu": "Cepat tanpa GPU",
       "slowWithoutGpu": "Perlu GPU",
       "nonCommercial": "Hanya nonkomersial",

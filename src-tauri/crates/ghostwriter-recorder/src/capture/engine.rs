@@ -4,7 +4,7 @@
 
 use std::{
     panic::{AssertUnwindSafe, catch_unwind},
-    sync::{Arc, Condvar, Mutex, atomic::Ordering, mpsc},
+    sync::{Arc, Condvar, Mutex, mpsc},
     thread::{self, JoinHandle, ThreadId},
     time::{Duration, Instant},
 };
@@ -351,9 +351,7 @@ where
         }
         // What the callback had written by now was said before the recording.
         // The consumer looks at the two in the other order (`toss_idle`).
-        let flags = &self.ledger.flags;
-        flags.starting.store(true, Ordering::SeqCst);
-        let from = flags.kept_frames.load(Ordering::SeqCst);
+        let from = self.ledger.mark_start();
         if let Err(mpsc::SendError(Order::Begin(sink, ..))) =
             self.orders.send(Order::Begin(sink, Instant::now(), from))
         {

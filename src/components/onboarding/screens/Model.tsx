@@ -57,9 +57,19 @@ const useSelection = (models: Models) => {
   const { modelId, extraModelId, downloadId, set } = useOnboardingStore();
   const recommended =
     models.picks.find((p) => p.role === "pick") ?? models.picks[0];
-  const selectedId = modelId ?? downloadId ?? recommended?.model.id ?? null;
   const suggested = (id: string | null) =>
     !!id && models.picks.some((p) => p.model.id === id);
+  // A download from before the languages changed goes on, but is only the
+  // choice while it still hears them all.
+  const suits = (id: string | null) => {
+    const model = models.modelFor(id);
+    return suggested(id) || (!!model && !models.grading.missing(model).length);
+  };
+  const selectedId =
+    (models.modelFor(modelId) && modelId) ??
+    (suits(downloadId) ? downloadId : null) ??
+    recommended?.model.id ??
+    null;
 
   let extraId: string | null;
   if (selectedId && !suggested(selectedId)) extraId = selectedId;
@@ -137,9 +147,9 @@ export const Model: FC<ModelProps> = ({
   const groupRef = useRef<HTMLDivElement>(null);
   const { recommended, selectedId, extraId, downloadId } = useSelection(models);
 
-  const { picks, groups, offered, grading } = models;
+  const { picks, groups, known, untested, grading } = models;
   const findRow = (id: string): ModelRow | undefined =>
-    [...groups.picks, ...groups.others, ...groups.partial].find(
+    [...groups.picks, ...groups.others, ...groups.partial, ...untested].find(
       (r) => r.model.id === id,
     );
   const sizeText = (m: CatalogModel) =>
@@ -267,6 +277,12 @@ export const Model: FC<ModelProps> = ({
           ...groups.partial,
         ]),
       },
+      {
+        key: "untested",
+        label: t("settings.models.sections.untested"),
+        note: t("settings.models.untestedNote"),
+        rows: visible(untested),
+      },
     ].filter((section) => section.rows.length > 0);
 
     const renderRow = (entry: TableModel) => {
@@ -386,7 +402,7 @@ export const Model: FC<ModelProps> = ({
         onClick={() => openTable()}
         className={`${crowded ? "mt-[8px]" : "mt-[14px]"} inline-flex cursor-pointer items-center gap-[4px] self-start rounded-[4px] text-small text-accent-text hover:underline focus:outline-hidden focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-accent`}
       >
-        {t("onboarding.model.showAll", { count: offered.length })}
+        {t("onboarding.model.showAll", { count: known.length })}
         <ShowAllArrow />
       </button>
     </ModelFrame>

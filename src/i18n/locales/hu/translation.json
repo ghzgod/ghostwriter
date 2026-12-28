@@ -299,6 +299,7 @@
       "only": "Csak {{language}}",
       "lacks": "Nem tudja leírni: {{languages}}",
       "weakBest": "Eddig a legjobb, de gyakran téved",
+      "weakIn": "{{languages}}: gyakran téved",
       "fastWithoutGpu": "GPU nélkül is gyors",
       "slowWithoutGpu": "GPU nélkül lassú",
       "nonCommercial": "Csak nem kereskedelmi célra",

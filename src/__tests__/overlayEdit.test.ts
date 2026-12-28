@@ -546,6 +546,11 @@ describe("a number that went on after the edit began", () => {
       ['Use "red"', 'Try "blue"', 'Use "red"/"green"', 'Try "blue"/"green"'],
       ["Use (5)", "Try (6)", "Use (5)/2 now", "Try (6)/2 now"],
       ["it is 20", "it is 21%", "it is 20.5% now", "it is 21.5% now"],
+      // The sign the edit wrote is the only one.
+      ["it is 20", "it is 21€", "it is 20.5% now", "it is 21.5€ now"],
+      ["it is 20", "it is 21€", "it is 20% now", "it is 21€ now"],
+      ["it is 20", "it is $21", "it is 20% now", "it is $21 now"],
+      ["it is 20", "it is 21%", "it is 20.50 € now", "it is 21.50% now"],
       ["it is 20.", "it is 21", "it is 20.5% now", "it is 21.5% now"],
       ["it is 20.", "it is 21.", "it is 20.5% now", "it is 21.5% now"],
       ["it is 20", "it is 21 €", "it is 20.50 € now", "it is 21.50 € now"],

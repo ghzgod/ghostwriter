@@ -299,6 +299,7 @@
       "only": "仅限{{language}}",
       "lacks": "无法转写{{languages}}",
       "weakBest": "目前最好，但经常出错",
+      "weakIn": "{{languages}}：经常出错",
       "fastWithoutGpu": "没有 GPU 也很快",
       "slowWithoutGpu": "没有 GPU 时较慢",
       "nonCommercial": "仅限非商业用途",

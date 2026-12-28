@@ -14,7 +14,8 @@ import { useMachineTier } from "./useMachineTier";
 /**
  * The app's models joined to the catalog by repo, with the picks, groups and
  * grades for these languages on this machine. Shared by onboarding and the
- * Models page; only curated models the app can download are offered.
+ * Models page. The curated models are `offered`; the rest of what the app can
+ * download is `untested`.
  */
 export const useModelCatalog = (languages: string[]) => {
   const tier = useMachineTier();
@@ -59,6 +60,13 @@ export const useModelCatalog = (languages: string[]) => {
     [langs, tier, offered, picks],
   );
 
+  // Everything else the app can download, for the full list.
+  const untested = useMemo(() => {
+    const rest = known.filter((m) => !offered.includes(m));
+    const { others, partial } = groupModels(langs, tier, rest, []);
+    return [...others, ...partial];
+  }, [langs, tier, known, offered]);
+
   const grading = useMemo(
     () => makeGrading(langs, tier, picks),
     [langs, tier, picks],
@@ -74,7 +82,9 @@ export const useModelCatalog = (languages: string[]) => {
 
   return {
     tier,
+    known,
     offered,
+    untested,
     picks,
     groups,
     grading,

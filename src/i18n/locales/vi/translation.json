@@ -299,6 +299,7 @@
       "only": "Chỉ {{language}}",
       "lacks": "Không thể phiên âm {{languages}}",
       "weakBest": "Tốt nhất hiện nay, nhưng hay sai",
+      "weakIn": "{{languages}}: hay sai",
       "fastWithoutGpu": "Khỏi cần GPU",
       "slowWithoutGpu": "Nên có GPU",
       "nonCommercial": "Chỉ dùng phi thương mại",

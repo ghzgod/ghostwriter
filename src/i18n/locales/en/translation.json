@@ -299,6 +299,7 @@
       "only": "{{language}} only",
       "lacks": "Can't transcribe {{languages}}",
       "weakBest": "Best so far, but often wrong",
+      "weakIn": "Often wrong in {{languages}}",
       "fastWithoutGpu": "Fast without a GPU",
       "slowWithoutGpu": "Slow without a GPU",
       "nonCommercial": "Non-commercial only",

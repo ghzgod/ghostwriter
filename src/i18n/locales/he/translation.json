@@ -300,6 +300,7 @@
       "only": "{{language}} בלבד",
       "lacks": "לא יכול לתמלל {{languages}}",
       "weakBest": "הטוב ביותר כרגע, אבל טועה הרבה",
+      "weakIn": "{{languages}}: טועה הרבה",
       "fastWithoutGpu": "מהיר ללא GPU",
       "slowWithoutGpu": "איטי ללא GPU",
       "nonCommercial": "לשימוש לא מסחרי בלבד",

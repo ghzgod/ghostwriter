@@ -299,6 +299,7 @@
       "only": "{{language}} 전용",
       "lacks": "{{languages}}을(를) 받아쓸 수 없음",
       "weakBest": "현재 가장 낫지만 자주 틀림",
+      "weakIn": "{{languages}}: 자주 틀림",
       "fastWithoutGpu": "GPU 없이도 빠름",
       "slowWithoutGpu": "GPU 없이는 느림",
       "nonCommercial": "비상업적 용도 전용",

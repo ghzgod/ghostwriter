@@ -170,11 +170,20 @@ export const ModelCard: FC<CardProps> = ({
   const unsupported = row.missing.length > 0;
   const faded = unsupported ? "opacity-60" : "";
 
+  // No model hears these well, or only this one doesn't.
   const weak = grading.langs.filter(isWeakLanguage);
+  const weakHere = grading.weak(model);
   let line = t(`onboarding.model.shorts.${ROLE_WORD[role]}`);
   if (unsupported)
     line = t("modelTable.descriptor.lacks", {
       languages: languageList(row.missing, i18n.language),
+    });
+  else if (
+    role !== "extra" &&
+    weakHere.some((language) => !weak.includes(language))
+  )
+    line = t("modelTable.descriptor.weakIn", {
+      languages: languageList(weakHere, i18n.language),
     });
   else if (role === "pick" && weak.length)
     line = t("settings.general.preferredLanguages.weak", {
