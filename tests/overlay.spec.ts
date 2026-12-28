@@ -1029,7 +1029,8 @@ test.describe("recording overlay state machine", () => {
       await page.keyboard.type(typed);
       const click = async () => {
         const box = (await edit.boundingBox())!;
-        await page.mouse.click(box.x + box.width - 1, box.y + box.height / 2);
+        // The line can still be moving to its new width.
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
         await expect(edit).toBeFocused();
       };
       return { speak, click, paragraph: page.locator(".stext-cap p") };
@@ -1044,6 +1045,25 @@ test.describe("recording overlay state machine", () => {
       await speak("20.55% now");
       await expect(paragraph).toHaveText("21.55% now");
     });
+
+    for (const [base, typed, heard, shown, more, then] of [
+      ["At 5", "At 6", "At 5pm", "At 6pm", "At 5:30 pm now", "At 6:30 pm now"],
+      ["20", "21", "20kg", "21kg", "20.5kg now", "21.5kg now"],
+      ["20", "21", "20%/year", "21%/year", "20.5%/year", "21.5%/year"],
+      ["20", "21", "20% off", "21% off", "20 percent off", "21 percent off"],
+      ["20", "21\u20ac", "20%", "21\u20ac", "20.5% now", "21.5\u20ac now"],
+    ])
+      test(`a clicked number goes on as it is said ("${heard}" to "${more}")`, async ({
+        page,
+      }) => {
+        const { speak, click, paragraph } = await editNumber(page, base, typed);
+        await speak(heard);
+        await expect(paragraph).toHaveText(shown);
+        await click();
+        await expect(paragraph).toHaveText(shown);
+        await speak(more);
+        await expect(paragraph).toHaveText(then);
+      });
 
     test("a sign takes the place of the full stop an edited number had", async ({
       page,
@@ -1079,7 +1099,7 @@ test.describe("recording overlay state machine", () => {
         await speak(text);
         await expect(paragraph).toHaveText(text.replace("20", "21"));
         await click();
-        await page.keyboard.press("ControlOrMeta+a");
+        await page.keyboard.press("Meta+a");
         await page.keyboard.type("42");
         await expect(paragraph).toHaveText("42");
       });
@@ -1098,7 +1118,7 @@ test.describe("recording overlay state machine", () => {
         const shown = text.replace("20", "21");
         await expect(paragraph).toHaveText(shown);
         await page.waitForTimeout(400); // the width animation settles
-        const box = await page.locator(".stail").evaluate((el, sign) => {
+        const box = await paragraph.evaluate((el, sign) => {
           const letters = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
           while (letters.nextNode()) {
             const node = letters.currentNode as Text;

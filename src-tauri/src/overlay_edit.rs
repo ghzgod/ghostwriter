@@ -43,11 +43,31 @@ fn longest_word(c: char) -> usize {
     }
 }
 
+/// `from..to` of `text` cut where the sign of an amount begins a word of its own:
+/// "Pay$50" is "Pay" and "$50".
+fn amounts(text: &str, (from, to): (usize, usize)) -> Vec<(usize, usize)> {
+    static AMOUNT: LazyLock<Option<Regex>> =
+        LazyLock::new(|| Regex::new(&["[\\p{L}\\p{M}]([", CURRENCIES, "])\\p{N}"].concat()).ok());
+    let mut out = Vec::new();
+    let mut start = from;
+    for found in AMOUNT.iter().flat_map(|a| a.captures_iter(&text[from..to])) {
+        if let Some(sign) = found.get(1) {
+            out.push((start, from + sign.start()));
+            start = from + sign.start();
+        }
+    }
+    out.push((start, to));
+    out
+}
+
 /// The words of `text`. A character of a script written without spaces is one
 /// by itself.
 fn units(text: &str) -> Vec<(usize, usize)> {
     let mut out = Vec::new();
-    for (from, to) in word_spans(text) {
+    for (from, to) in word_spans(text)
+        .into_iter()
+        .flat_map(|span| amounts(text, span))
+    {
         let mut start = from;
         for (at, c) in text[from..to].char_indices().map(|(i, c)| (from + i, c)) {
             if is_alone(c) {
@@ -112,12 +132,20 @@ fn opens(mark: &str, first: bool) -> bool {
 const CURRENCIES: &str = "$\u{A2}-\u{A5}\u{58F}\u{60B}\u{9F2}\u{9F3}\u{E3F}\u{17DB}\u{20A0}-\u{20CF}\u{FDFC}\u{FE69}\u{FF04}\u{FFE0}\u{FFE1}\u{FFE5}\u{FFE6}";
 /// The percent, per mille and degree signs of every script.
 const UNITS: &str =
-    "%\u{2030}\u{B0}\u{609}\u{60A}\u{66A}\u{2103}\u{2109}\u{FE6A}\u{FF05}\u{4DC0}\u{4DC1}";
+    "%\u{2030}\u{B0}\u{609}\u{60A}\u{66A}\u{2103}\u{2109}\u{FE6A}\u{FF05}\u{FDD0}\u{FDD1}";
 
 /// "\u{B0}C" and "\u{B0}F" are signs too, not words. Each stands as one
 /// character while texts are compared, as long as what it stands for, so every
-/// place in the text stays the same.
-const DEGREES: [(&str, &str); 2] = [("\u{B0}C", "\u{4DC0}"), ("\u{B0}F", "\u{4DC1}")];
+/// place in the text stays the same. No text has these two: Unicode keeps them
+/// for use inside a program.
+const DEGREES: [(&str, &str); 2] = [("\u{B0}C", "\u{FDD0}"), ("\u{B0}F", "\u{FDD1}")];
+
+/// Whether `c` makes a word of the letter before it: "20\u{B0}C" ends there in
+/// "20\u{B0}C\u{3067}\u{3059}".
+fn is_latin(c: char) -> bool {
+    c.is_ascii_alphanumeric()
+        || matches!(c, '\u{C0}'..='\u{D6}' | '\u{D8}'..='\u{F6}' | '\u{F8}'..='\u{24F}')
+}
 
 fn folded(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
@@ -127,7 +155,7 @@ fn folded(text: &str) -> String {
         rest = &rest[at..];
         let sign = DEGREES.iter().find(|(sign, _)| {
             rest.strip_prefix(sign)
-                .is_some_and(|after| !after.starts_with(char::is_alphanumeric))
+                .is_some_and(|after| !after.starts_with(is_latin))
         });
         let (len, sign) = sign.map_or(('\u{B0}'.len_utf8(), "\u{B0}"), |(sign, one)| {
             (sign.len(), one)
@@ -146,7 +174,7 @@ fn unfolded(text: &str) -> String {
 
 /// Whether `c` is a sign that says more than a "\u{B0}" does.
 fn is_scale(c: char) -> bool {
-    matches!(c, '\u{2103}' | '\u{2109}' | '\u{4DC0}' | '\u{4DC1}')
+    matches!(c, '\u{2103}' | '\u{2109}' | '\u{FDD0}' | '\u{FDD1}')
 }
 
 /// Whether `c` is a word by itself. A sign never is: "\u{FFE5}21" is one word, as
@@ -441,21 +469,21 @@ fn is_mark(c: char) -> bool {
         return false;
     }
     c.is_ascii()
+        || is_sign(c)
         || MARK
             .as_ref()
             .is_some_and(|mark| mark.is_match(c.encode_utf8(&mut [0; 4])))
 }
 
-/// The marks `text` ends in.
-fn ending(text: &str) -> &str {
-    let text = text.trim_end();
-    let marks = text
-        .char_indices()
+/// The marks `text` ends in, without the signs of a number there.
+fn ending(text: &str) -> String {
+    let marks: Vec<char> = text
+        .trim_end()
+        .chars()
         .rev()
-        .take_while(|(_, c)| is_mark(*c))
-        .last()
-        .map_or(text.len(), |(at, _)| at);
-    &text[marks..]
+        .take_while(|&c| is_mark(c))
+        .collect();
+    marks.into_iter().rev().filter(|&c| !is_sign(c)).collect()
 }
 
 /// What stands after the last word of `text`, a dash after a space included.
@@ -541,8 +569,22 @@ pub fn cut(
         })
         .min()
         .unwrap_or_default();
+    // "5pm" is "5:30 pm" now: the half of the day is the number's.
+    let end = |j: usize| {
+        let digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
+        let key = |list: &[Word], at: usize| list.get(at).map_or("".into(), |w| w.key.clone());
+        let was = key(&old, old.len().wrapping_sub(1));
+        let half = is_half(&key(&new, j))
+            && digits(&key(&new, j.wrapping_sub(1)))
+            && was.len() > 2
+            && was
+                .char_indices()
+                .nth_back(1)
+                .is_some_and(|(at, _)| is_half(&was[at..]) && digits(&was[..at]));
+        start_at(&new, j + usize::from(half), heard)
+    };
     if (plain.0, plain.2) == (0, false) {
-        return start_at(&new, plain.4, heard);
+        return end(plain.4);
     }
     let near = |middle: usize| middle.saturating_sub(REACH)..=(middle + REACH).min(new.len());
     let closest = |base: &str, write: &dyn Fn(&str) -> String| {
@@ -563,7 +605,11 @@ pub fn cut(
         let numbers = closest(&counted_base, &counted);
         best = numbers.filter(|other| other.0 < best.0).unwrap_or(best);
     }
-    start_at(&new, best.4, heard)
+    end(best.4)
+}
+
+fn is_half(key: &str) -> bool {
+    matches!(key, "am" | "pm")
 }
 
 /// The final transcription cut where the text the user edited ended, as the
@@ -649,12 +695,13 @@ fn last_words(text: &str, count: usize) -> Option<&str> {
         .filter(|_| bare.starts_with(|c: char| c.is_numeric() || is_symbol(c)))
         .map_or(0, char::len_utf8);
     let at = sign_before(text, first.start + marks.len() - point - minus);
-    let mut said = text[at..].trim_end_matches(|c: char| other(c) || c.is_whitespace());
+    let plain_end = |c: char| other(c) || c.is_whitespace();
+    let mut said = text[at..].trim_end_matches(plain_end);
     // "5 +" is a number with the start of what it is added to.
     loop {
         let rest = said.trim_end_matches(|c: char| is_mark(c) && !is_sign(c));
         if rest.len() == said.len() || !rest.ends_with(char::is_whitespace) {
-            return Some(said);
+            return Some(said.trim_end_matches(plain_end));
         }
         said = rest.trim_end();
     }
@@ -671,7 +718,7 @@ fn number_words(text: &str) -> usize {
     let is_number = |word: &Word| word.key.starts_with(char::is_numeric);
     let digits = |text: &str| text.chars().take_while(char::is_ascii_digit).count();
     match all.as_slice() {
-        [.., time, half] if is_number(time) && matches!(&*half.key, "am" | "pm") => 2,
+        [.., time, half] if is_number(time) && is_half(&half.key) => 2,
         [.., last] if is_number(last) => {
             let mut count = 1;
             let mut at = last.start;
@@ -794,23 +841,6 @@ fn without_sign(number: &str) -> String {
     format!("{minus}{bare}")
 }
 
-/// `said` with its number as `now` has it, for one whose sign the edit added,
-/// moved or took away: that stays as the edit has it.
-fn with_own_sign(said: &str, now: &str) -> String {
-    let around = |c: char| is_sign(c) || is_minus(c) || c.is_whitespace();
-    let bare = said.trim_start_matches(around);
-    let sign = said[..said.len() - bare.len()].replace(is_minus, "");
-    let own = &bare[bare.trim_end_matches(around).len()..];
-    // "20\u{B0}" is "20.5\u{B0}C" once that was said.
-    let heard = &now[now.trim_end_matches(around).len()..];
-    let scaled = own.trim() == "\u{B0}" && heard.trim_start().starts_with(is_scale);
-    let after = if scaled { heard } else { own };
-    let now = without_sign(now);
-    let amount = now.trim_start_matches(is_minus);
-    let minus = &now[..now.len() - amount.len()];
-    format!("{minus}{sign}{amount}{after}")
-}
-
 /// A number in a text: how many words are ahead of it and the last of them.
 struct Place<'a> {
     index: usize,
@@ -872,38 +902,83 @@ fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str>
         .map(|place| place.said)
 }
 
-/// `edited` with what `now` has after `then`, the same number, written on to the
-/// whole number that the edit has in its place: "6/2" for a 5 that became "5/2".
-fn went_on(edited: &str, then: &str, now: &str) -> Option<String> {
-    let (before, amount) = (without_sign(then), without_sign(now));
-    let said = last_number(edited)?;
-    let number = said.trim_end_matches(|c: char| is_sign(c) || is_minus(c) || c.is_whitespace());
+/// A number as its parts: "-$20.5k", "3:30 PM", "20 %OFF".
+struct NumberParts<'a> {
+    minus: String,
+    before: String,
+    amount: &'a str,
+    letters: &'a str,
+    after: &'a str,
+    attached: &'a str,
+}
+
+fn parts_of(number: &str) -> NumberParts<'_> {
+    let bare = number.trim_start_matches(|c: char| is_sign(c) || is_minus(c) || c.is_whitespace());
+    let start = &number[..number.len() - bare.len()];
+    // One in words has no digit: all of it up to a sign.
+    let plain = bare
+        .find(|c: char| c.is_alphabetic() || is_sign(c))
+        .unwrap_or(bare.len());
+    let digits = bare[..plain].trim_end_matches(|c: char| !c.is_numeric());
+    let up_to_sign = |text: &str| {
+        text[..text.find(is_sign).unwrap_or(text.len())]
+            .trim_end()
+            .len()
+    };
+    let amount = match digits.len() {
+        0 => &bare[..up_to_sign(bare)],
+        len => &bare[..len],
+    };
+    let rest = &bare[amount.len()..];
+    let (letters, rest) = match rest.contains(is_sign) {
+        true => rest.split_at(up_to_sign(rest)),
+        false => (rest, ""),
+    };
+    let mut signs = rest;
+    while let Some(left) = signs.trim_start().strip_prefix(is_sign) {
+        signs = left;
+    }
+    NumberParts {
+        minus: start.chars().filter(|&c| is_minus(c)).collect(),
+        before: start.chars().filter(|&c| !is_minus(c)).collect(),
+        amount,
+        letters,
+        after: &rest[..rest.len() - signs.len()],
+        attached: signs,
+    }
+}
+
+/// What the edit made of `then`, unless it left that alone: then what it is now.
+fn kept<'a>(then: &str, own: &'a str, now: &'a str) -> &'a str {
+    if own == then {
+        now
+    } else {
+        own
+    }
+}
+
+/// The digits the edit has, with those said on to them since: "21" for a "20"
+/// that became "20.5" is "21.5". One with parts of its own takes no other.
+fn amount_of(then: &str, own: &str, now: &str) -> String {
+    if own == then {
+        return now.to_string();
+    }
     // A part both have isn't the edit's: with "20.55", "21.5" for "20.5" is
     // "21.55".
-    let same = last_part(&before).filter(|part| number.ends_with(part));
-    let same = same.map_or(0, str::len);
-    let whole = &number[..number.len() - same];
-    let rest = amount.strip_prefix(&before[..before.len() - same])?;
-    let digits = whole.trim_start_matches(|c: char| !c.is_numeric() && !matches!(c, '.' | ','));
-    let is_whole = digits.starts_with(char::is_numeric)
-        && digits.chars().all(|c| c.is_numeric() || c.is_whitespace());
-    if !goes_on(rest) || !is_whole {
-        return None;
+    let same = last_part(then)
+        .filter(|part| own.ends_with(part))
+        .map_or(0, str::len);
+    let whole = &own[..own.len() - same];
+    let is_whole = whole.starts_with(char::is_numeric)
+        && whole.chars().all(|c| c.is_numeric() || c.is_whitespace());
+    let next_part = now.strip_prefix(&then[..then.len() - same]).filter(|rest| {
+        rest.strip_prefix(parts_number)
+            .is_some_and(|rest| rest.starts_with(char::is_numeric))
+    });
+    match next_part {
+        Some(rest) if is_whole => format!("{whole}{rest}"),
+        _ => own.to_string(),
     }
-    let at = whole.as_ptr() as usize - edited.as_ptr() as usize;
-    let head = &edited[..at + whole.len()];
-    let after = &edited[at + number.len()..];
-    // One sign is enough, the edit's: "21\u{20AC}" becomes "21.5\u{20AC}" with
-    // "20.5%".
-    let left = after.trim_start().strip_prefix(is_sign).unwrap_or(after);
-    let sign = &after[..after.len() - left.len()];
-    let heard = rest.find(is_sign).filter(|_| said.contains(is_sign));
-    let Some(heard) = heard else {
-        return Some(format!("{head}{rest}{after}"));
-    };
-    let attached = rest[heard..].strip_prefix(is_sign).unwrap_or_default();
-    let part = rest[..heard].trim_end();
-    Some(format!("{head}{part}{sign}{attached}{left}"))
 }
 
 /// What can stand between the parts of a number: "5.50", "5/2", "4:30".
@@ -918,75 +993,86 @@ fn last_part(number: &str) -> Option<&str> {
     (start.len() < number.len()).then(|| &number[start.len() - mark.len_utf8()..])
 }
 
-/// Whether `rest` is what was said on to a number: "5" became "5/2", "5.50",
-/// "5%OFF" or "5kg". The ending of "5th" is no other number's.
-fn goes_on(rest: &str) -> bool {
-    let part = rest.strip_prefix(parts_number);
-    let sign = rest.trim_start().strip_prefix(is_sign);
+/// `own`, what the edit has where the speech had `then`, with what became of it
+/// since: `now`. Each part stays as the edit changed it and is as said otherwise,
+/// so the number has one sign.
+fn number_since(then: &str, own: &str, now: &str) -> String {
+    let (was, mine, is) = (parts_of(then), parts_of(own), parts_of(now));
+    let signed = mine.before != was.before || mine.after != was.after;
+    // "20\u{B0}" is "20.5\u{B0}C" once that was said.
+    let scaled = mine.after.trim() == "\u{B0}" && is.after.trim_start().starts_with(is_scale);
+    // "21" for "20" is no "21th" once "20th" was said.
     let ordinal = ["st", "nd", "rd", "th", "\u{AA}", "\u{BA}"];
-    part.is_some_and(|rest| rest.starts_with(char::is_numeric))
-        || sign.is_some_and(|rest| rest.starts_with(char::is_alphabetic))
-        || (!rest.is_empty()
-            && rest.chars().all(char::is_alphabetic)
-            && !ordinal.contains(&rest.to_lowercase().as_str()))
+    let ends = mine.amount != was.amount && ordinal.contains(&&*is.letters.to_lowercase());
+    [
+        kept(&was.minus, &mine.minus, &is.minus),
+        if signed { &mine.before } else { &is.before },
+        &amount_of(was.amount, mine.amount, is.amount),
+        kept(
+            was.letters,
+            mine.letters,
+            if ends { "" } else { is.letters },
+        ),
+        if signed && !scaled {
+            mine.after
+        } else {
+            is.after
+        },
+        kept(was.attached, mine.attached, is.attached),
+    ]
+    .concat()
 }
 
 /// `edited` with the number it began at the end of as it is now, wherever the
-/// edit left it, and `marks` without the sign that is that number's ("20%",
-/// "500 \u{20AC}"). For a number the edit changed, what was said on to it and
-/// the sign in `marks` stay when the edit still ends in it, and go with it
-/// otherwise.
+/// edit left it. A number the edit changed is that one only while the edit still
+/// ends in it. `marks` lose the sign that is the number's ("20%", "500
+/// \u{20AC}").
 fn settle_number(
     edited: &str,
-    split: &EditSplit,
+    before: &str,
     number: Option<(&str, &str)>,
     marks: &str,
 ) -> (String, String) {
     let unsigned = marks
         .trim_start()
         .strip_prefix(is_sign)
-        .filter(|_| number_words(&split.before) > 0)
+        .filter(|_| number_words(before) > 0)
         .unwrap_or(marks);
-    let kept = number.and_then(|(then, now)| {
-        let said = kept_number(edited, then, &split.before)?;
-        Some((said, then, now))
-    });
-    if let Some((said, then, now)) = kept {
-        let (start, end) = edited.split_at(said.as_ptr() as usize - edited.as_ptr() as usize);
-        let now = if said != then {
-            with_own_sign(said, now)
-        } else if start.trim_end().ends_with(is_currency) {
-            without_sign(now)
-        } else {
-            now.to_string()
-        };
-        let head = format!("{start}{now}{}", &end[said.len()..]);
-        return (head, unsigned.to_string());
-    }
-    let longer = number.and_then(|(then, now)| went_on(edited, then, now));
-    // The rest only settles whose sign and whose rest it is, and compares every
-    // word.
-    if unsigned == marks && longer.is_none() {
+    // The rest compares every word.
+    if unsigned == marks && number.is_none() {
         return (edited.to_string(), marks.to_string());
     }
-    let numbers = |text: &str| {
-        let is_number = |word: &&Word| word.key.starts_with(char::is_numeric);
-        words(text).iter().filter(is_number).count()
+    let own = number
+        .and_then(|(then, _)| kept_number(edited, then, before))
+        .or_else(|| changed_number(edited, before));
+    // A number that wasn't there before the edit has only a sign to give.
+    let heard = last_number(before).unwrap_or_default();
+    let bare = without_sign(heard);
+    let (then, now) = number.unwrap_or((&bare, heard));
+    let Some(own) = own else {
+        return (edited.to_string(), unsigned.to_string());
     };
-    // Deleted with all that followed it, it leaves its sign to no other number.
-    let (before, now) = (words(&split.before), words(edited));
-    let number_at = before.len() - number_words(&split.before);
-    let deleted = certain_place(&before, number_at, &now) == Some(now.len());
-    let ends_in_it =
-        !deleted && number_words(edited) > 0 && numbers(edited) <= numbers(&split.before);
-    if ends_in_it {
-        (
-            longer.unwrap_or_else(|| edited.to_string()),
-            marks.to_string(),
-        )
+    let (start, end) = edited.split_at(own.as_ptr() as usize - edited.as_ptr() as usize);
+    let since = if start.trim_end().ends_with(is_currency) && !then.contains(is_sign) {
+        number_since(then, own, &without_sign(now))
     } else {
-        (edited.to_string(), unsigned.to_string())
-    }
+        number_since(then, own, now)
+    };
+    let head = format!("{start}{since}{}", &end[own.len()..]);
+    (head, unsigned.to_string())
+}
+
+/// The number `edited` ends in, where the one `before` ends in stood.
+fn changed_number<'a>(edited: &'a str, before: &str) -> Option<&'a str> {
+    let (old, left) = (words(before), words(edited));
+    let numbers = |list: &[Word]| {
+        let is_number = |word: &&Word| word.key.starts_with(char::is_numeric);
+        list.iter().filter(is_number).count()
+    };
+    let own = last_number(edited).filter(|_| numbers(&left) <= numbers(&old))?;
+    // Deleted with all that followed it, it leaves nothing to another number.
+    let number_at = old.len() - number_words(before);
+    (certain_place(&old, number_at, &left) != Some(left.len())).then_some(own)
 }
 
 /// The space or new paragraph `before` ends in, "" in a script written without
@@ -1160,6 +1246,9 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
         let replaces = symbol.starts_with(is_sign) || symbol.chars().all(joins_words);
         if replaces && !is_guess(rest) {
             (said, guess) = (rest, guessed);
+        } else if gap.is_empty() && joint.is_empty() {
+            // Or the word that goes on with no space.
+            guess = guessed;
         }
     }
     // One that was there already, for an edit that ends without it.
@@ -1299,7 +1388,10 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
         joint,
         guess,
     } = new_speech(split, final_text);
-    edited = edited.strip_suffix(guess.as_str()).unwrap_or(edited);
+    edited = edited
+        .strip_suffix(guess.as_str())
+        .unwrap_or(edited)
+        .trim_end();
     if edited.is_empty() {
         return tail;
     }
@@ -1311,15 +1403,9 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
             .map_or(now.as_str(), |now| now.trim_end_matches(closes));
         (then.as_str() != now).then_some((then.as_str(), now))
     });
-    let (mut head, marks) = settle_number(edited, split, number, &marks);
-    // "21\u{B0}" is "21 \u{B0}C" once that was said.
-    if marks.trim_start().starts_with(is_scale) {
-        let end = head.trim_end_matches(|c: char| c.is_whitespace() || is_mark(c) && !is_symbol(c));
-        let number = end.strip_suffix('\u{B0}').map(str::trim_end);
-        if let Some(number) = number.filter(|n| n.ends_with(char::is_numeric)) {
-            head = format!("{number}{}", &head[end.len()..]);
-        }
-    }
+    let before = split.before.trim_end();
+    let before = before.strip_suffix(joint.as_str()).unwrap_or(before);
+    let (head, marks) = settle_number(edited, before, number, &marks);
     let marks = marks_for(&head, &marks);
     let gap = if tail.is_empty() { "" } else { &gap };
     format!("{head}{marks}{gap}{tail}")
@@ -2085,7 +2171,7 @@ mod tests {
                 "we paid 20",
                 "we paid 30",
                 "we paid $20 today",
-                "we paid 30 today",
+                "we paid $30 today",
             ),
             (
                 "we paid 500",
@@ -2265,7 +2351,7 @@ mod tests {
             // What was said on to a number the edit changed.
             ("Pay 5", "Pay 6", "Pay 5/2 today", "Pay 6/2 today"),
             ("Pay 5", "Pay 6", "Pay 5/2", "Pay 6/2"),
-            ("Pay 5", "Pay 6", "Pay $5.50 today", "Pay 6.50 today"),
+            ("Pay 5", "Pay 6", "Pay $5.50 today", "Pay $6.50 today"),
             ("Pay 5", "Pay $6", "Pay 5.50 today", "Pay $6.50 today"),
             ("Pay 5.", "Pay 6!", "Pay 5.50 today", "Pay 6.50! today"),
             ("it is 20", "it is 21", "it is 20.5% now", "it is 21.5% now"),

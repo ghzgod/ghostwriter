@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import {
   joinPreview,
+  joinEdit,
   marksFor,
   marksLeft,
   newSpeech,
@@ -16,15 +17,9 @@ const gapBefore = (base: string, text: string) => newSpeech(base, text).gap;
 /** What the Ghost Bar shows for `edited`, begun from `base`, once the preview
  * reads `text`. */
 const mergedEdit = (base: string, edited: string, text: string) => {
-  const { before, marks, gap, tail, guess } = newSpeech(base, text);
-  const settled = settleNumber(
-    withoutGuess(edited, guess),
-    base,
-    before,
-    marks,
-  );
-  const after = marksFor(settled.head, settled.marks);
-  return `${settled.head}${after}${tail && gap + tail}`;
+  const speech = newSpeech(base, text);
+  const { head, gap } = joinEdit(edited, base, speech);
+  return `${head}${gap}${speech.tail}`;
 };
 
 describe("new speech after an edit", () => {
@@ -185,7 +180,7 @@ describe("a number that went on after the edit began", () => {
         "now",
       ],
       ["call at 3", "ring at 3", "call at 3:30 today", "ring at 3:30", "today"],
-      ["we paid 20", "we paid 30", "we paid $20 today", "we paid 30", "today"],
+      ["we paid 20", "we paid 30", "we paid $20 today", "we paid $30", "today"],
       [
         "we paid 20",
         "we paid 20 each",
@@ -331,13 +326,12 @@ describe("a number that went on after the edit began", () => {
   });
 
   test("a number is updated wherever the edit left it", () => {
-    for (const [base, edited, text, head, marks, drawn] of [
+    for (const [base, edited, text, head, marks] of [
       [
         "paid 500",
         "paid \u20ac500 each",
         "paid 500 \u20ac now",
         "paid \u20ac500 each",
-        "",
         "",
       ],
       [
@@ -346,14 +340,12 @@ describe("a number that went on after the edit began", () => {
         "paid 500 \u20ac now",
         "paid 500 \u20ac, each",
         "",
-        "",
       ],
       [
         "paid 5",
         "paid \u20ac5 each",
         "paid 5.50 \u20ac now",
         "paid \u20ac5.50 each",
-        "",
         "",
       ],
       [
@@ -362,69 +354,36 @@ describe("a number that went on after the edit began", () => {
         "paid 500 \u20ac now",
         "paid 500 \u20ac for 2",
         "",
-        "",
       ],
-      ["paid \u20ac5", "paid 5", "paid 5.50 \u20ac now", "paid 5.50", "", ""],
+      ["paid \u20ac5", "paid 5", "paid 5.50 \u20ac now", "paid 5.50", ""],
       [
         "buy 5 at 5",
         "buy 5 at 5 each",
         "buy 5 at 5.50 now",
         "buy 5 at 5.50 each",
         "",
-        "",
       ],
-      ["buy 5 at 5", "buy 5 each", "buy 5 at 5.50 now", "buy 5 each", "", ""],
-      [
-        "it is 20",
-        "it is 20 or so",
-        "it is 20%, she",
-        "it is 20% or so",
-        ",",
-        ",",
-      ],
-      // At the end of the edit it is drawn as typed, its sign after it.
-      ["it is 20", "it is 20", "it is 20% now", "it is 20%", "", "%"],
+      ["buy 5 at 5", "buy 5 each", "buy 5 at 5.50 now", "buy 5 each", ""],
+      ["it is 20", "it is 20 or so", "it is 20%, she", "it is 20% or so", ","],
+      ["it is 20", "it is 20", "it is 20% now", "it is 20%", ""],
       // A number the edit changed keeps a sign only right after it.
-      [
-        "paid 500",
-        "paid 600",
-        "paid 500 \u20ac now",
-        "paid 600",
-        " \u20ac",
-        " \u20ac",
-      ],
-      [
-        "paid 500",
-        "paid 20 each",
-        "paid 500 \u20ac now",
-        "paid 20 each",
-        "",
-        "",
-      ],
+      ["paid 500", "paid 600", "paid 500 \u20ac now", "paid 600 \u20ac", ""],
+      ["paid 500", "paid 20 each", "paid 500 \u20ac now", "paid 20 each", ""],
       [
         "paid 500",
         "paid 600 for 2",
         "paid 500 \u20ac now",
         "paid 600 for 2",
         "",
-        "",
       ],
-      [
-        "paid 500",
-        "paid 500 000 in",
-        "paid $500 now",
-        "paid 500 000 in",
-        "",
-        "",
-      ],
-      ["yes", "yes sure", "yes, and", "yes sure", ",", ","],
+      ["paid 500", "paid 500 000 in", "paid $500 now", "paid 500 000 in", ""],
+      ["yes", "yes sure", "yes, and", "yes sure", ","],
       // The same amount twice: only the later one can have gone on.
       [
         "paid 5 for tea and paid 5",
         "paid 5 for tea and paid 9",
         "paid 5 for tea and paid €5.50 today",
-        "paid 5 for tea and paid 9.50",
-        "",
+        "paid 5 for tea and paid €9.50",
         "",
       ],
       [
@@ -433,14 +392,12 @@ describe("a number that went on after the edit began", () => {
         "paid 5 for tea and paid €5.50 today",
         "paid 6 for tea and paid €5.50",
         "",
-        "",
       ],
       [
         "paid 5 for tea and paid 5",
         "paid 5",
         "paid 5 for tea and paid €5.50 today",
         "paid 5",
-        "",
         "",
       ],
       [
@@ -449,14 +406,12 @@ describe("a number that went on after the edit began", () => {
         "paid 5 for tea and paid 5.50 € today",
         "paid 5",
         "",
-        "",
       ],
     ]) {
       const speech = newSpeech(base, text);
       expect(settleNumber(edited, base, speech.before, speech.marks)).toEqual({
         head,
         marks,
-        drawn,
       });
     }
   });
@@ -536,7 +491,7 @@ describe("a number that went on after the edit began", () => {
       // What was said on to a number the edit changed.
       ["Pay 5", "Pay 6", "Pay 5/2 today", "Pay 6/2 today"],
       ["Pay 5", "Pay 6", "Pay 5/2", "Pay 6/2"],
-      ["Pay 5", "Pay 6", "Pay $5.50 today", "Pay 6.50 today"],
+      ["Pay 5", "Pay 6", "Pay $5.50 today", "Pay $6.50 today"],
       ["Pay 5", "Pay $6", "Pay 5.50 today", "Pay $6.50 today"],
       ["Pay 5.", "Pay 6!", "Pay 5.50 today", "Pay 6.50! today"],
       ["it is 20", "it is 21", "it is 20.5% now", "it is 21.5% now"],

@@ -19,21 +19,26 @@ interface Word {
 const CURRENCIES =
   "$\\u00a2-\\u00a5\\u058f\\u060b\\u09f2\\u09f3\\u0e3f\\u17db\\u20a0-\\u20cf\\ufdfc\\ufe69\\uff04\\uffe0\\uffe1\\uffe5\\uffe6";
 const UNIT_SIGNS =
-  "%\\u2030\\u00b0\\u0609\\u060a\\u066a\\u2103\\u2109\\ufe6a\\uff05\\u{1d300}\\u{1d301}";
+  "%\\u2030\\u00b0\\u0609\\u060a\\u066a\\u2103\\u2109\\ufe6a\\uff05\\u{1fffe}\\u{1ffff}";
 // One that belongs to the number beside it.
 const SIGN = `[${CURRENCIES}${UNIT_SIGNS}]`;
 
 // "°C" and "°F" are signs too, not words. Each stands as one character while
 // texts are compared, as long as what it stands for, so every place in the text
-// stays the same (mirrors `folded` in overlay_edit.rs).
+// stays the same (mirrors `folded` in overlay_edit.rs). No text has these two:
+// Unicode keeps them for use inside a program. The unit ends where no Latin
+// letter follows ("20°Cです").
 const DEGREES: Record<string, string> = {
-  "\u00b0C": "\u{1d300}",
-  "\u00b0F": "\u{1d301}",
+  "\u00b0C": "\u{1fffe}",
+  "\u00b0F": "\u{1ffff}",
 };
 const folded = (text: string): string =>
-  text.replace(/\u00b0[CF](?![\p{L}\p{N}])/gu, (sign) => DEGREES[sign]);
+  text.replace(
+    /\u00b0[CF](?![A-Za-z0-9\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f])/gu,
+    (sign) => DEGREES[sign],
+  );
 const unfolded = (text: string): string =>
-  text.replace(/[\u{1d300}\u{1d301}]/gu, (sign) =>
+  text.replace(/[\u{1fffe}\u{1ffff}]/gu, (sign) =>
     sign === DEGREES["\u00b0C"] ? "\u00b0C" : "\u00b0F",
   );
 /** `parts` as they are written. */
@@ -42,7 +47,7 @@ const written = <T extends Record<string, string>>(parts: T): T =>
     Object.entries(parts).map(([name, text]) => [name, unfolded(text)]),
   ) as T;
 // The sign that says more than a "°" does.
-const SCALE = new RegExp("^\\s*[\\u2103\\u2109\\u{1d300}\\u{1d301}]", "u");
+const SCALE = new RegExp("^\\s*[\\u2103\\u2109\\u{1fffe}\\u{1ffff}]", "u");
 
 // A character of a script written without spaces, or CJK punctuation: a word by
 // itself (mirrors `is_unspaced` in src-tauri/src/audio_toolkit/chunking.rs).
@@ -51,6 +56,12 @@ const UNSPACED =
 // A sign is never one by itself: "￥21" is one word, as "$21" is.
 const ALONE = `(?!${SIGN})${UNSPACED}`;
 const UNITS = new RegExp(`${ALONE}|(?:(?!${ALONE})\\S)+`, "gu");
+
+// An amount's sign begins a word of its own: "Pay$50" is "Pay" and "$50".
+const BEFORE_AMOUNT = new RegExp(
+  `(?<=[\\p{L}\\p{M}])(?=[${CURRENCIES}]\\p{N})`,
+  "u",
+);
 
 const IS_UNSPACED = new RegExp(`^${ALONE}`, "u");
 
@@ -75,17 +86,18 @@ const OPENING_END = new RegExp(`${OPENS.source.slice(1)}`, "u");
 // The pieces `text` is matched in. "draft(" before an unspaced character is
 // two: the mark opens that one.
 function* units(text: string): Generator<{ unit: string; index: number }> {
-  for (const { 0: unit, index } of text.matchAll(UNITS)) {
-    const next = text.slice(index + unit.length, index + unit.length + 2);
-    const at =
-      !IS_UNSPACED.test(unit) && IS_UNSPACED.test(next)
-        ? unit.search(OPENING_END)
-        : -1;
-    if (at > 0) {
-      yield { unit: unit.slice(0, at), index };
-      yield { unit: unit.slice(at), index: index + at };
-    } else {
-      yield { unit, index };
+  for (const { 0: whole, index: from } of text.matchAll(UNITS)) {
+    let index = from;
+    for (const unit of whole.split(BEFORE_AMOUNT)) {
+      const next = text.slice(index + unit.length, index + unit.length + 2);
+      const at =
+        !IS_UNSPACED.test(unit) && IS_UNSPACED.test(next)
+          ? unit.search(OPENING_END)
+          : -1;
+      if (at > 0) yield { unit: unit.slice(0, at), index };
+      const start = Math.max(at, 0);
+      yield { unit: unit.slice(start), index: index + start };
+      index += unit.length;
     }
   }
 }
@@ -149,7 +161,7 @@ function wordsOf(
   // Opening marks right before this word: where they start and end.
   let open: { start: number; end: number } | null = null;
   for (const { unit, index } of parts) {
-    const key = unit.replace(/[^\p{L}\p{N}]/gu, "").toLowerCase();
+    const key = unit.replace(/[^\p{Alphabetic}\p{N}]/gu, "").toLowerCase();
     const start: number = open?.end === index ? open.start : index;
     const joined = start !== index;
     open = null;
@@ -231,11 +243,17 @@ const likeness = (old: Word[], next: Word[], changed: number): number => {
   return 2 * apart < last.length ? apart : Infinity;
 };
 
+/** The marks `text` ends in, without the signs of a number there. */
+const MARKS_END = new RegExp(`(?:${SIGN}|[\\p{P}\\p{S}])*$`, "u");
+const ANY_SIGN = new RegExp(SIGN, "gu");
+const ending = (text: string) =>
+  MARKS_END.exec(text.trimEnd())?.[0].replace(ANY_SIGN, "");
+
 /**
  * Offset in `text` where the speech beyond `base` begins: the start of word j,
  * where j minimizes the word-level edit distance between all of `base`'s words
- * and the first j words of `text` (on a tie the one it is most like, then the
- * larger j). A word of a script written without spaces is several of `words`:
+ * and the first j words of `text` (on a tie the one it is most like, then one
+ * that ends in the same marks, then the larger j). A word of a script written without spaces is several of `words`:
  * put down as one spaced word, or the other way around, it is one revised word.
  * So is a number in digits for the words it was said in, and "web site" for
  * "website" is none.
@@ -288,18 +306,28 @@ export function tailStart(base: string, text: string): number {
   });
   const row = rows[0];
   const least = row.reduce((a, b) => Math.min(a, b));
-  let best = { j: 0, apart: Infinity };
+  let best = { j: 0, apart: Infinity, marks: true };
   row.forEach((distance, j) => {
     if (distance !== least) return;
     const apart = likeness(baseWords, textWords.slice(0, j), distance);
-    if (apart <= best.apart) best = { j, apart };
+    const until = text.slice(0, textWords[j]?.start ?? text.length);
+    const marks = ending(until) !== ending(base);
+    const isCloser =
+      apart === best.apart ? marks <= best.marks : apart < best.apart;
+    if (isCloser) best = { j, apart, marks };
   });
-  return textWords[best.j]?.start ?? text.length;
+  // "5pm" is "5:30 pm" now: the half of the day is the number's.
+  const half =
+    /^\p{N}+[ap]m$/u.test(baseWords[baseWords.length - 1]?.key ?? "") &&
+    /^\p{N}+$/u.test(textWords[best.j - 1]?.key ?? "") &&
+    /^[ap]m$/.test(textWords[best.j]?.key ?? "");
+  return textWords[best.j + (half ? 1 : 0)]?.start ?? text.length;
 }
 
 /** What stands after the last word of `text`, a dash after a space included. */
+const AFTER_WORDS = new RegExp(`(?:${SIGN}|[\\p{P}\\p{S}\\s])*$`, "u");
 const afterWords = (text: string) =>
-  /[\p{P}\p{S}\s]*$/u.exec(text.trimEnd())?.[0] ?? "";
+  AFTER_WORDS.exec(text.trimEnd())?.[0] ?? "";
 
 const PAIRS: Record<string, string> = {
   ")": "(",
@@ -323,8 +351,6 @@ const HAS_SIGN = new RegExp(SIGN, "u");
 const ENDS_IN_CURRENCY = new RegExp(`${CURRENCY}\\s*$`, "u");
 const SIGN_BEFORE = new RegExp(`[-−]?${CURRENCY}[^\\S\\n]+$`, "u");
 const NOT_ITS_SIGN = new RegExp(`(?:\\p{L}|${CURRENCY}|\\p{N}\\s*)$`, "u");
-const SIGN_FIRST = new RegExp(`^(?:${SIGN}|[-−\\s])*`, "u");
-const SIGN_LAST = new RegExp(`(?:${SIGN}|[-−\\s])*$`, "u");
 const SIGN_AROUND = new RegExp(`^(?:${SIGN}|\\s)+|(?:${SIGN}|\\s)+$`, "gu");
 const PLAIN_MARK = `(?:(?!${SYMBOL})[\\p{P}\\p{S}])`;
 const HAS_SYMBOL = new RegExp(SYMBOL, "u");
@@ -485,17 +511,83 @@ const withoutSign = (number: string): string => {
   return minus + number.slice(minus.length).replace(SIGN_AROUND, "");
 };
 
-/** `said` with its number as `now` has it, for one whose sign the edit added,
- * moved or took away: that stays as the edit has it. */
-const withOwnSign = (said: string, now: string): string => {
-  const sign = said.match(SIGN_FIRST)?.[0] ?? "";
-  const own = said.slice(sign.length).match(SIGN_LAST)?.[0] ?? "";
+/** A number as its parts: "-$20.5k", "3:30 PM", "20 %OFF". */
+type NumberParts = {
+  minus: string;
+  before: string;
+  amount: string;
+  letters: string;
+  after: string;
+  attached: string;
+};
+const NUMBER_START = new RegExp(`^(?:${SIGN}|[-−\\s])*`, "u");
+// One in words has no digit: all of it up to a sign.
+const AMOUNT = new RegExp(
+  `^(?:(?:(?!${SIGN})[^\\p{L}])*\\p{N}|(?:(?!\\s*${SIGN}).)*)`,
+  "u",
+);
+const NUMBER_REST = new RegExp(`^(.*?)((?:\\s*${SIGN})+|$)(.*)$`, "u");
+
+const partsOf = (number: string): NumberParts => {
+  const start = NUMBER_START.exec(number)?.[0] ?? "";
+  const bare = number.slice(start.length);
+  const amount = AMOUNT.exec(bare)?.[0] ?? "";
+  const [, letters = "", after = "", attached = ""] =
+    NUMBER_REST.exec(bare.slice(amount.length)) ?? [];
+  return {
+    minus: start.replace(/[^-−]/gu, ""),
+    before: start.replace(/[-−]/gu, ""),
+    amount,
+    letters,
+    after,
+    attached,
+  };
+};
+
+const WHOLE_NUMBER = /^\p{N}[\p{N}\s]*$/u;
+const LAST_PART = /[.,:/\u066b-]\p{N}+$/u;
+const NEXT_PART = /^[.,:/\u066b-]\p{N}/u;
+const ORDINAL = /^(?:st|nd|rd|th|\u00aa|\u00ba)$/iu;
+
+/** What the edit made of `then`, unless it left that alone: then what it is now. */
+const kept = (then: string, own: string, now: string): string =>
+  own === then ? now : own;
+
+/** The digits the edit has, with those said on to them since: "21" for a "20"
+ * that became "20.5" is "21.5". One with parts of its own takes no other. */
+const amountOf = (then: string, own: string, now: string): string => {
+  if (own === then) return now;
+  // A part both have isn't the edit's: with "20.55", "21.5" for "20.5" is
+  // "21.55".
+  const part = LAST_PART.exec(then)?.[0] ?? "";
+  const same = own.endsWith(part) ? part.length : 0;
+  const start = then.slice(0, then.length - same);
+  const whole = own.slice(0, own.length - same);
+  const rest = now.startsWith(start) ? now.slice(start.length) : "";
+  return WHOLE_NUMBER.test(whole) && NEXT_PART.test(rest) ? whole + rest : own;
+};
+
+/** `own`, what the edit has where the speech had `then`, with what became of it
+ * since: `now`. Each part stays as the edit changed it and is as said otherwise,
+ * so the number has one sign (mirrors `number_since` in overlay_edit.rs). */
+const numberSince = (then: string, own: string, now: string): string => {
+  const [was, mine, is] = [partsOf(then), partsOf(own), partsOf(now)];
+  const signed = mine.before !== was.before || mine.after !== was.after;
   // "20°" is "20.5°C" once that was said.
-  const heard = now.match(SIGN_LAST)?.[0] ?? "";
-  const after = own.trim() === "\u00b0" && SCALE.test(heard) ? heard : own;
-  const amount = withoutSign(now);
-  const minus = amount.match(/^[-−]*/u)?.[0] ?? "";
-  return `${minus}${sign.replace(/[-−]/gu, "")}${amount.slice(minus.length)}${after}`;
+  const scaled = mine.after.trim() === "\u00b0" && SCALE.test(is.after);
+  const before = signed ? mine.before : is.before;
+  const after = signed && !scaled ? mine.after : is.after;
+  // "21" for "20" is no "21th" once "20th" was said.
+  const ending =
+    mine.amount !== was.amount && ORDINAL.test(is.letters) ? "" : is.letters;
+  return [
+    kept(was.minus, mine.minus, is.minus),
+    before,
+    amountOf(was.amount, mine.amount, is.amount),
+    kept(was.letters, mine.letters, ending),
+    after,
+    kept(was.attached, mine.attached, is.attached),
+  ].join("");
 };
 
 type Place = { said: string; at: number; index: number; wordBefore?: string };
@@ -585,71 +677,21 @@ const keptNumber = (
   return there ?? (more ? places[0] : undefined);
 };
 
-// The rest of a number that was said on: "5" became "5/2", "5.50", "5%OFF" or
-// "5kg". The ending of "5th" is no other number's.
-const GOES_ON = new RegExp(
-  `^(?:[.,:/\\u066b-]\\p{N}|\\s*${SIGN}\\p{L}|(?!(?:st|nd|rd|th|\\u00aa|\\u00ba)$)\\p{L}+$)`,
-  "iu",
-);
-const WHOLE_NUMBER = /^[^\p{N}.,]*\p{N}[\p{N}\s]*$/u;
-const LAST_PART = /[.,:/\u066b-]\p{N}+$/u;
-const FIRST_SIGN = new RegExp(`\\s*${SIGN}`, "u");
-
-/** `edited` with what `now` has after `then`, the same number, written on to the
- * whole number that the edit has in its place: "6/2" for a 5 that became "5/2"
- * (mirrors `went_on` in overlay_edit.rs). */
-const wentOn = (edited: string, then: string, now: string): string => {
-  const [before, amount] = [withoutSign(then), withoutSign(now)];
-  const own = lastWords(edited, numberWords(edited));
-  const number = own?.said.replace(SIGN_LAST, "") ?? "";
-  // A part both have isn't the edit's: with "20.55", "21.5" for "20.5" is
-  // "21.55".
-  const part = LAST_PART.exec(before)?.[0] ?? "";
-  const same = number.endsWith(part) ? part.length : 0;
-  const start = before.slice(0, before.length - same);
-  const whole = number.slice(0, number.length - same);
-  const rest = amount.startsWith(start) ? amount.slice(start.length) : "";
-  if (!own || !GOES_ON.test(rest) || !WHOLE_NUMBER.test(whole)) return edited;
-  const head = edited.slice(0, own.at + whole.length);
-  const after = edited.slice(own.at + number.length);
-  // One sign is enough, the edit's: "21€" becomes "21.5€" with "20.5%".
-  const sign = CLOSES_NUMBER.exec(after)?.[0] ?? "";
-  const heard = FIRST_SIGN.exec(rest);
-  if (!heard || (sign === "" && !HAS_SIGN.test(own.said)))
-    return head + rest + after;
-  const attached = rest.slice(heard.index + heard[0].length);
-  const said = rest.slice(0, heard.index) + sign + attached;
-  return head + said + after.slice(sign.length);
-};
-
 /** `edited` with the number the edit began at the end of as `before`, the same
  * speech in the newest preview, has it, wherever the edit left it: "20" is
- * "$20" once "dollars" was said, and "twenty" is "25" once "five" was. `marks`
- * lose the sign that is that number's ("20%", "500 €"). For a number the edit
- * changed, what was said on to it and the sign in `marks` stay when the edit
- * still ends in it, and go with it otherwise. `drawn` are the marks to show after the text as typed
- * (mirrors `settle_number` in overlay_edit.rs). */
+ * "$20" once "dollars" was said, and "twenty" is "25" once "five" was. A number
+ * the edit changed is that one only while the edit still ends in it. `marks`
+ * lose the sign that is the number's ("20%", "500 €"). Mirrors `settle_number`
+ * in overlay_edit.rs. */
 export function settleNumber(
   edited: string,
   base: string,
   before: string,
   marks: string,
-): { head: string; marks: string; drawn: string } {
-  const settled = settle(
-    folded(edited),
-    folded(base),
-    folded(before),
-    folded(marks),
+): { head: string; marks: string } {
+  return written(
+    settle(folded(edited), folded(base), folded(before), folded(marks)),
   );
-  // "21°" is "21 °C" once that was said.
-  const { head } = settled;
-  const end = PLAIN_END.exec(head)?.[0] ?? "";
-  const number = head.slice(0, head.length - end.length);
-  const scaled =
-    SCALE.test(settled.marks) && /\p{N}\s*\u00b0$/u.test(number)
-      ? number.replace(/\s*\u00b0$/u, "") + end
-      : head;
-  return written({ ...settled, head: scaled });
 }
 
 const settle = (
@@ -657,48 +699,40 @@ const settle = (
   base: string,
   before: string,
   marks: string,
-): { head: string; marks: string; drawn: string } => {
+): { head: string; marks: string } => {
   const now = lastNumber(before);
-  const then = now && (lastNumber(base) ?? saidAs(base, before));
-  const unsigned = now ? marks.replace(CLOSES_NUMBER, "") : marks;
-  const kept =
-    now && then && now !== then ? keptNumber(edited, then, before) : undefined;
-  if (now && kept) {
-    const { said, at } = kept;
-    const start = edited.slice(0, at);
-    const end = edited.slice(at + said.length);
-    const amount =
-      said !== then
-        ? withOwnSign(said, now)
-        : ENDS_IN_CURRENCY.test(start)
-          ? withoutSign(now)
-          : now;
-    const asTyped = said === then && words(end).length === 0;
-    return {
-      head: `${start}${amount}${end}`,
-      marks: unsigned,
-      drawn: asTyped ? marks : unsigned,
-    };
-  }
-  const longer = now && then ? wentOn(edited, then, now) : edited;
-  // The rest only settles whose sign and whose rest it is, and compares every
-  // word.
-  if (unsigned === marks && longer === edited)
-    return { head: edited, marks, drawn: marks };
+  if (!now) return { head: edited, marks };
+  const unsigned = marks.replace(CLOSES_NUMBER, "");
+  const then = lastNumber(base) ?? saidAs(base, before);
+  // The rest compares every word.
+  if (unsigned === marks && (!then || now === then))
+    return { head: edited, marks };
+  const place =
+    (then && now !== then ? keptNumber(edited, then, before) : undefined) ??
+    changedNumber(edited, before);
+  if (!place) return { head: edited, marks: unsigned };
+  const start = edited.slice(0, place.at);
+  const end = edited.slice(place.at + place.said.length);
+  // A number that wasn't there before the edit has only a sign to give.
+  const was = then ?? withoutSign(now);
+  const isSigned = ENDS_IN_CURRENCY.test(start) && !HAS_SIGN.test(was);
+  const is = isSigned ? withoutSign(now) : now;
+  return {
+    head: `${start}${numberSince(was, place.said, is)}${end}`,
+    marks: unsigned,
+  };
+};
+
+/** The number `edited` ends in, where the one `before` ends in stood. */
+const changedNumber = (edited: string, before: string) => {
   const numbers = (text: string) =>
     words(text).filter(({ key }) => /^\p{N}/u.test(key)).length;
-  // Deleted with all that followed it, it leaves its sign to no other number.
+  if (!numberWords(edited) || numbers(edited) > numbers(before)) return null;
+  // Deleted with all that followed it, it leaves nothing to another number.
   const [old, left] = [keysOf(before), keysOf(edited)];
   const numberAt = old.length - numberWords(before);
-  const deleted = certainPlace(old, numberAt, left) === left.length;
-  const endsInIt =
-    !deleted && numberWords(edited) > 0 && numbers(edited) <= numbers(before);
-  const following = endsInIt ? marks : unsigned;
-  return {
-    head: endsInIt ? longer : edited,
-    marks: following,
-    drawn: following,
-  };
+  if (certainPlace(old, numberAt, left) === left.length) return null;
+  return lastWords(edited, numberWords(edited));
 };
 
 /** The new speech in `text` after the part `base` covered, trimmed, that part
@@ -742,6 +776,8 @@ const speechAfter = (base: string, text: string) => {
     const replaces =
       (tail !== "" && ONLY_JOINS.test(rest)) || CLOSES_NUMBER.test(rest);
     if (replaces && !isGuess(rest)) [said, guess] = [rest, guessed];
+    // Or the word that goes on with no space: "20%." became "20%OFF".
+    else if (tail !== "" && space === "" && joint === "") guess = guessed;
   }
   // One that was there already, for an edit that ends without it.
   if (said === "" && joint.length === 1) {
@@ -759,15 +795,34 @@ const speechAfter = (base: string, text: string) => {
   };
 };
 
-/** Whether `marks` have a sign that belongs to a number: "%", " €". */
-export const hasSign = (marks: string): boolean => HAS_SIGN.test(marks);
-
 /** `edited` without the mark of `newSpeech` that a joining symbol replaced. */
 export function withoutGuess(edited: string, guess: string): string {
   const head = edited.trimEnd();
   return guess !== "" && head.endsWith(guess)
     ? head.slice(0, -guess.length)
     : edited;
+}
+
+/** `edited`, begun from `base`, as it will be pasted now that `speech` is what
+ * was said since, and what stands between it and the new words. */
+export function joinEdit(
+  edited: string,
+  base: string,
+  speech: ReturnType<typeof newSpeech>,
+): { head: string; gap: string } {
+  const { head, marks } = settleNumber(
+    withoutGuess(edited, speech.guess).trimEnd(),
+    base.trimEnd(),
+    speech.before,
+    speech.marks,
+  );
+  // Nothing stands before the new words once the edited text is all deleted.
+  if (head === "") return { head, gap: "" };
+  const after = marksFor(head, marks);
+  // The end of a sentence is the edit's, with nothing said after it.
+  if (speech.tail === "" && GUESSED_END.exec(after)?.index === 0)
+    return { head: head + after, gap: "" };
+  return { head, gap: after + (speech.tail && speech.gap) };
 }
 
 /** Where in `text` the point after `shown` is. The preview draws the words of
