@@ -257,6 +257,13 @@ impl OpenWindow {
             let (kept, skip) = line_up(&p, &w, before);
             let mut out = self.prev[..kept].to_vec();
             out.extend(window.skip(skip));
+            // The model starts every decode like a sentence. The previous
+            // preview heard what came before this word, so its spelling stays.
+            if let (0, Some(prev), Some(first)) = (skip, self.prev.get(kept), out.get_mut(kept)) {
+                if norm(&prev.text) == norm(&first.text) {
+                    first.text.clone_from(&prev.text);
+                }
+            }
             out
         };
         self.prev_len = self.open_len;
@@ -881,6 +888,27 @@ mod tests {
         assert_eq!(
             w.merge(s1, "four five six seven", &[]).0,
             "one two three four five six seven"
+        );
+    }
+
+    /// A decode that starts mid-sentence still opens with a capital.
+    #[test]
+    fn merge_keeps_the_capital_of_a_window_start_out_of_the_sentence() {
+        let mut w = OpenWindow::default();
+        let s0 = w.start(5 * SEC, 0);
+        w.merge(s0, "The hours passed wearily by, and", &[]);
+        let s1 = w.start(10 * SEC, 0);
+        assert!(s1 > 0);
+        assert_eq!(
+            w.merge(s1, "Passed wearily by, and Anna could be heard.", &[])
+                .0,
+            "The hours passed wearily by, and Anna could be heard."
+        );
+        // A name keeps its own capital, whatever the window makes of it.
+        let s2 = w.start(12 * SEC, 0);
+        assert_eq!(
+            w.merge(s2, "Anna could be heard. It rained", &[]).0,
+            "The hours passed wearily by, and Anna could be heard. It rained"
         );
     }
 
