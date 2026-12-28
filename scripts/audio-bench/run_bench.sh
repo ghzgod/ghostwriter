@@ -50,7 +50,7 @@ else
 fi
 
 ( cd "$repo/src-tauri" && cargo build --release --locked --example gw_bench )
-bench="$repo/src-tauri/target/release/examples/gw_bench"
+bench="${CARGO_TARGET_DIR:-$repo/src-tauri/target}/release/examples/gw_bench"
 args=()
 for m in "${manifests[@]}"; do args+=(--manifest "$m"); done
 

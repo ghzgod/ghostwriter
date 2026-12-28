@@ -113,6 +113,17 @@ test.describe("model rows on the Models page", () => {
           .map((el) => el.textContent),
       );
     expect(cut).toEqual([]);
+    // The room the longest line needs on Linux, clear of the score beside it.
+    const text = (await several.locator("[data-facts]").boundingBox())!;
+    expect(text.width).toBeGreaterThanOrEqual(296);
+    const digits = await several
+      .locator('[data-score="accuracy"]')
+      .evaluate((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect().left;
+      });
+    expect(digits - (text.x + text.width)).toBeGreaterThanOrEqual(4);
   });
 
   test("a language the curated models hear badly gets the best of all", async ({
@@ -129,6 +140,30 @@ test.describe("model rows on the Models page", () => {
     await expect(best).toHaveCount(1);
     await expect(best).toContainText("GigaAM Multilingual v2");
     await expect(best.locator("[data-facts]")).toContainText("6.5% errors");
+  });
+
+  test("words in the accuracy column keep clear of the row's text", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 840, height: 640 });
+    await installModelApp(page, {
+      commands: { get_available_models: everySpeechModel() },
+      settings: { spoken_languages: ["ba"] },
+    });
+    await page.goto("/");
+    await sidebarItem(page, "Models").click();
+    const words = page.locator("[data-place]").filter({
+      has: page.locator('[data-score="accuracy"]', { hasText: "Not Rated" }),
+    });
+    await expect(words.first()).toBeVisible();
+    const gaps = await words.evaluateAll((rows) =>
+      rows.map((el) => {
+        const text = el.querySelector("[data-facts]")!.getBoundingClientRect();
+        const cell = el.querySelector('[data-score="accuracy"]')!;
+        return cell.getBoundingClientRect().left - text.right;
+      }),
+    );
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
   });
 
   test("the best model for a language none hears well says so", async ({

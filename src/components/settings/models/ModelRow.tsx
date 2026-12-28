@@ -235,6 +235,15 @@ export const ModelRow: React.FC<ModelRowProps> = ({
   // A question or an error takes the measurements' line too, to be read whole.
   const tells = facts !== undefined && (asking || subFail);
   const dimmed = dim ? " opacity-70" : "";
+  // How far the text runs on: past the gap where "Not Rated" alone fills the
+  // accuracy column, on into the free space beside a centered number, and not at
+  // all before the buttons that confirm a delete. Linux rounds each letter to a
+  // whole pixel, so its lines need the room.
+  const reach = asking
+    ? ""
+    : unrated || unsupported || accuracy != null
+      ? " -me-5"
+      : " -me-2";
   const accuracyCell = (
     <span
       data-score="accuracy"
@@ -275,9 +284,7 @@ export const ModelRow: React.FC<ModelRowProps> = ({
           />
         )}
       </span>
-      {/* Into the gap before the scores, which are centered: room for the wider
-          system fonts on Linux. */}
-      <div className={`-me-2 min-w-0 flex-1${dimmed}`}>
+      <div className={`min-w-0 flex-1${reach}${dimmed}`}>
         <div className="flex items-center gap-1">
           <span
             dir="auto"

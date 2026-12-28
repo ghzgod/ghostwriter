@@ -41,6 +41,7 @@ test.describe("sidebar", () => {
     page,
   }) => {
     await start(page);
+    await sidebarItem(page, "About").waitFor();
     const names = await page
       .locator("nav.sidebar > button:not([aria-label])")
       .allInnerTexts();
@@ -82,6 +83,7 @@ test.describe("sidebar", () => {
     page,
   }) => {
     await start(page, { debug_mode: true });
+    await sidebarItem(page, "About").waitFor();
     const kids = await page
       .locator("nav.sidebar > button:not([aria-label])")
       .allInnerTexts();
