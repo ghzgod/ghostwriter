@@ -1004,7 +1004,9 @@ test.describe("recording overlay state machine", () => {
       await expect(paragraph).toHaveText("it is 21.5% now");
 
       const box = (await edit.boundingBox())!;
-      await page.mouse.click(box.x + box.width - 1, box.y + box.height / 2);
+      // The bar can still be widening for the new word, and the line moves
+      // with it: a click on the edge could land on the words after the edit.
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
       await expect(edit).toBeFocused();
       await expect(paragraph).toHaveText("it is 21.5% now");
       await expect
