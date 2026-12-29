@@ -205,6 +205,13 @@ describe("a number that went on after the edit began", () => {
       ],
       ["twenty", "about twenty", "25 boxes", "about 25", "boxes"],
       [
+        "For team 2, twenty",
+        "For group 2, twenty",
+        "For team 2, 20,000,000 points",
+        "For group 2, 20,000,000",
+        "points",
+      ],
+      [
         "we need twenty",
         "we need thirty",
         "we need 25 boxes",

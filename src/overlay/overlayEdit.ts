@@ -269,15 +269,27 @@ const UNIT_LETTERS: Record<string, RegExp> = {
   x: /^times/u,
 };
 
+/** "Million", "billion" and "trillion" as most languages with them say them.
+ * "2 miles" and "2 bills" are none. */
+const MILLIONS =
+  /^(?:(?:m|b|tr)[i\u0131]l(?:l[o\u00f3]n|l?i[oa\u00f3\u00e1]|h[ao\u00e3\u00f5]|j[oa]|y[oa])|(?:\u043c|\u0431|\u0442\u0440)[\u0438\u0456]\u043b+(?:\u0438[\u043e\u0430]|\u044c\u0439|\u044c\u044f)|(?:mn|bn|tn|mio|mln|mrd|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434|m)$)/u;
+
+/** Whether `number` is one in digits with a "million" after it. */
+const isMillions = (number: string | undefined): boolean => {
+  const all = words(number ?? "");
+  return (
+    all.length === 2 &&
+    /^\p{N}+$/u.test(all[0].key) &&
+    MILLIONS.test(all[1].key)
+  );
+};
+
 /** Whether `word` is the number `old` and the "million" after it, gone on in
  * digits: "2 million" is "2,300,000" once "three hundred thousand" was said. */
 const isGrown = (old: Word, unit: Word, word: Word): boolean =>
   /^\p{N}+$/u.test(old.key) &&
-  hasNoDigit(unit) &&
-  !isHalf(unit) &&
-  /^\p{N}{7,}$/u.test(word.key) &&
-  word.key.length > old.key.length &&
-  word.key.startsWith(old.key);
+  MILLIONS.test(unit.key) &&
+  /^\p{N}{7,}$/u.test(word.key);
 
 /** How many words apart `word` is from the number `old` and the unit said after
  * it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
@@ -1202,18 +1214,23 @@ const edits = (old: string[], text: string[]): number[] => {
 const keysOf = (text: string) => words(text).map(({ key }) => key);
 
 /** Where in `text`, an edit of `old`, what follows the first `k` words of `old`
- * begins, unless two places are as likely. */
+ * can begin: the places that are as likely as any other. */
+const likelyPlaces = (old: string[], k: number, text: string[]): number[] => {
+  const first = edits(old.slice(0, k), text);
+  const last = edits(old.slice(k).reverse(), [...text].reverse()).reverse();
+  const costs = first.map((cost, j) => cost + last[j]);
+  const least = Math.min(...costs);
+  return costs.flatMap((cost, j) => (cost === least ? [j] : []));
+};
+
+/** The one place of `likelyPlaces`, unless there are two. */
 const certainPlace = (
   old: string[],
   k: number,
   text: string[],
 ): number | undefined => {
-  const first = edits(old.slice(0, k), text);
-  const last = edits(old.slice(k).reverse(), [...text].reverse()).reverse();
-  const costs = first.map((cost, j) => cost + last[j]);
-  const least = Math.min(...costs);
-  const at = costs.indexOf(least);
-  return costs.lastIndexOf(least) === at ? at : undefined;
+  const [at, other] = likelyPlaces(old, k, text);
+  return other === undefined ? at : undefined;
 };
 
 /** Where `edited` still has `then`, the number it began at the end of. That is
@@ -1229,6 +1246,14 @@ const keptNumber = (
   const all = words(before);
   const numberAt = all.length - numberWords(before);
   const wordBefore = all[numberAt - 1]?.key;
+  // "2 million" that is "2,300,000" now is only the one that stands there still:
+  // an earlier one is written another way in `before` too.
+  if (isMillions(then)) {
+    const old = [...keysOf(before).slice(0, numberAt), ...keysOf(then)];
+    const stood = likelyPlaces(old, numberAt, keysOf(edited));
+    const [there, other] = places.filter(({ index }) => stood.includes(index));
+    return other ? undefined : there;
+  }
   const earlier = placesOf(
     before.slice(0, all[numberAt]?.start ?? before.length),
     then,
@@ -1292,13 +1317,18 @@ const settle = (
   const now = lastNumber(before);
   if (!now) return { head: edited, marks };
   const unsigned = marks.replace(CLOSES_NUMBER, "");
-  const then = lastNumber(base) ?? saidAs(base, before);
+  let then = lastNumber(base) ?? saidAs(base, before);
   // The rest compares every word.
   if (unsigned === marks && (!then || now === then))
     return { head: edited, marks };
-  const place =
-    (then ? keptNumber(edited, then, before) : undefined) ??
-    changedNumber(edited, before, then);
+  const kept = then ? keptNumber(edited, then, before) : undefined;
+  // "5" typed over "5 million" takes only a sign said since.
+  if (isMillions(then) && (!kept || (own !== undefined && own !== then))) {
+    then = undefined;
+    if (unsigned === marks && !HAS_SIGN.test(now))
+      return { head: edited, marks };
+  }
+  const place = (then && kept) || changedNumber(edited, before, then);
   if (!place) {
     // Nothing is left of the number to take a "pm" said since: "At five".
     const half = then && !halfOf(then) ? halfOf(now) : undefined;

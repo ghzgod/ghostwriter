@@ -519,18 +519,36 @@ fn is_unit_of(key: &str, letters: &str) -> bool {
     }
 }
 
+/// "Million", "billion" and "trillion" as most languages with them say them.
+/// "2 miles" and "2 bills" are none.
+fn says_millions(key: &str) -> bool {
+    static MILLIONS: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(concat!(
+            r"^(?:(?:m|b|tr)[i\x{131}]l(?:l[o\x{F3}]n|l?i[oa\x{F3}\x{E1}]|h[ao\x{E3}\x{F5}]|j[oa]|y[oa])",
+            r"|(?:\x{43C}|\x{431}|\x{442}\x{440})[\x{438}\x{456}]\x{43B}+",
+            r"(?:\x{438}[\x{43E}\x{430}]|\x{44C}\x{439}|\x{44C}\x{44F})",
+            r"|(?:mn|bn|tn|mio|mln|mrd|\x{43C}\x{43B}\x{43D}|\x{43C}\x{43B}\x{440}\x{434}|m)$)",
+        ))
+        .ok()
+    });
+    MILLIONS.as_ref().is_some_and(|word| word.is_match(key))
+}
+
+/// Whether `number` is one in digits with a "million" after it.
+fn is_millions(number: &str) -> bool {
+    let all = words(number);
+    matches!(&*all, [digits, unit] if says_millions(&unit.key)
+        && digits.key.chars().all(char::is_numeric))
+}
+
 /// Whether `word` is the number `old` and the "million" after it, gone on in
 /// digits: "2 million" is "2,300,000" once "three hundred thousand" was said.
 fn is_grown(old: &Word, unit: &Word, word: &Word) -> bool {
     let digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
-    let count = word.key.chars().count();
     digits(&old.key)
         && digits(&word.key)
-        && unit.has_no_digit()
-        && !is_half(&unit.key)
-        && count >= 7
-        && word.key.len() > old.key.len()
-        && word.key.starts_with(&old.key)
+        && says_millions(&unit.key)
+        && word.key.chars().count() >= 7
 }
 
 /// How many words apart `word` is from the number `old` and the unit said after
@@ -1189,6 +1207,21 @@ fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str>
     let all = words(before);
     let number_at = all.len() - number_words(before);
     let word_before = number_at.checked_sub(1).map(|at| &all[at].key);
+    // "2 million" that is "2,300,000" now is only the one that stands there
+    // still: an earlier one is written another way in `before` too.
+    if is_millions(then) {
+        let old: Vec<Word> = words(before)
+            .into_iter()
+            .take(number_at)
+            .chain(words(then))
+            .collect();
+        let stood = likely_places(&old, number_at, &words(edited));
+        let mut there = places.iter().filter(|place| stood.contains(&place.index));
+        return there
+            .next()
+            .filter(|_| there.next().is_none())
+            .map(|place| place.said);
+    }
     let earlier = all.get(number_at).map_or(before, |n| &before[..n.start]);
     let earlier = places_of(earlier, then);
     let after_same = |place: &&Place| place.word_before.as_ref() == word_before;
@@ -1872,23 +1905,25 @@ fn settle_number(
     marks: &str,
 ) -> (String, String) {
     let before = &*with_unit_on(before, number.map(|(then, _)| then));
+    let kept = number.and_then(|(then, _)| kept_number(edited, then, before));
+    // "5" typed over "5 million" takes only a sign said since.
+    let is_typed = kept.is_none() && number.is_some_and(|(then, _)| is_millions(then));
+    let number = number.filter(|_| !is_typed);
     let unsigned = marks
         .trim_start()
         .strip_prefix(is_sign)
         .filter(|_| number_words(before) > 0)
         .unwrap_or(marks);
     // The rest compares every word.
-    if unsigned == marks && number.is_none() {
+    let heard = last_number(before).unwrap_or_default();
+    if unsigned == marks && number.is_none() && !(is_typed && heard.contains(is_sign)) {
         return (edited.to_string(), marks.to_string());
     }
     // A number that wasn't there before the edit has only a sign to give.
-    let heard = last_number(before).unwrap_or_default();
     let bare = without_sign(heard);
     let (then, now) = number.unwrap_or((&bare, heard));
     let old = number.map(|(then, _)| then);
-    let own = old
-        .and_then(|then| kept_number(edited, then, before))
-        .or_else(|| changed_number(edited, before, old));
+    let own = kept.or_else(|| changed_number(edited, before, old));
     let Some(own) = own else {
         // Nothing is left of the number to take a "pm" said since: "At five".
         let half = half_of(now).filter(|_| half_of(then).or(half_of(edited)).is_none());
@@ -1968,14 +2003,24 @@ fn edits<'a>(
 }
 
 /// Where in `new`, an edit of `old`, what follows the first `k` words of `old`
-/// begins; `None` when two places are as likely.
-fn certain_place(old: &[Word], k: usize, new: &[Word]) -> Option<usize> {
+/// can begin: the places that are as likely as any other.
+fn likely_places(old: &[Word], k: usize, new: &[Word]) -> Vec<usize> {
     let first = edits(old[..k].iter(), new.iter());
     let last = edits(old[k..].iter().rev(), new.iter().rev());
-    let cost = |j: usize| first[j] + last[new.len() - j];
-    let least = (0..=new.len()).map(cost).min()?;
-    let mut places = (0..=new.len()).filter(|&j| cost(j) == least);
-    places.next().filter(|_| places.next().is_none())
+    let costs = first.iter().zip(last.iter().rev()).map(|(a, b)| a + b);
+    let costs: Vec<usize> = costs.collect();
+    let least = costs.iter().min();
+    (0..costs.len())
+        .filter(|&j| Some(&costs[j]) == least)
+        .collect()
+}
+
+/// The one place of [`likely_places`], unless there are two.
+fn certain_place(old: &[Word], k: usize, new: &[Word]) -> Option<usize> {
+    match likely_places(old, k, new)[..] {
+        [at] => Some(at),
+        _ => None,
+    }
 }
 
 /// How many words of `new` stand for the first `k` of `old`, both being the same
@@ -3210,6 +3255,25 @@ mod tests {
             "{} wrong:\n{}",
             wrong.len(),
             wrong.join("\n")
+        );
+    }
+
+    /// "Two, twenty" is no number that "20,000,000" goes on from.
+    #[test]
+    fn a_number_in_words_after_another_one_keeps_both() {
+        let (base, text) = ("For team 2, twenty", "For team 2, 20,000,000 points.");
+        let counted = |text: &str| text.replace("twenty", "20");
+        let at = cut(base, text, str::to_string, counted);
+        let split = EditSplit {
+            number: number_went_on(base, &text[..at], &text[..at], counted),
+            before: text[..at].to_string(),
+            after: text[at..].to_string(),
+            gap: gap_after(&text[..at]),
+            ..EditSplit::plain(base, text)
+        };
+        assert_eq!(
+            super::merge_edit("For group 2, twenty", &split, text),
+            "For group 2, 20,000,000 points."
         );
     }
 
