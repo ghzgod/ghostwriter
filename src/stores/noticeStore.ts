@@ -48,6 +48,8 @@ interface NoticeStore {
   panelOpen: boolean;
   // Decides where the card sits: there's no footer during onboarding.
   footerShown: boolean;
+  // Setup's own line about the model is on screen, and says if a load failed.
+  modelLineShown: boolean;
   initialized: boolean;
   initialize: () => Promise<void>;
   notify: (options: NotifyOptions) => void;
@@ -58,6 +60,7 @@ interface NoticeStore {
   dismiss: (notice: Notice) => void;
   clearLocal: (id: string) => void;
   setFooterShown: (shown: boolean) => void;
+  setModelLineShown: (shown: boolean) => void;
 }
 
 // Drops toasts whose notice has ended, and closes the panel once it's empty.
@@ -73,12 +76,16 @@ const prune = (
   panelOpen: state.panelOpen && state.notices.length + state.local.length > 0,
 });
 
+const isModelLoad = ({ source, code }: Notice) =>
+  source === "model" && code === "ModelLoadFailed";
+
 export const useNoticeStore = create<NoticeStore>()((set, get) => ({
   notices: [],
   local: [],
   toasts: [],
   panelOpen: false,
   footerShown: false,
+  modelLineShown: false,
   initialized: false,
 
   initialize: async () => {
@@ -90,10 +97,12 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
     let changed = false;
     await events.noticesChanged.listen(({ payload: { notices, raised } }) => {
       changed = true;
-      set(({ toasts, panelOpen, local }) => {
-        // The open panel is already showing it.
+      set(({ toasts, panelOpen, local, modelLineShown }) => {
+        // The open panel, or setup's line, is already showing it.
+        const isShown =
+          panelOpen || (modelLineShown && !!raised && isModelLoad(raised));
         const popped: NoticeSource[] =
-          raised && !panelOpen ? [raised.source] : [];
+          raised && !isShown ? [raised.source] : [];
         return prune({
           notices,
           local,
@@ -105,12 +114,15 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
     const notices = await commands.getActiveNotices();
     // One raised before the window listened pops up like any other.
     if (!changed)
-      set(({ toasts, panelOpen }) => ({
-        notices,
-        toasts: panelOpen
-          ? toasts
-          : [...new Set([...toasts, ...notices.map(({ source }) => source)])],
-      }));
+      set(({ toasts, panelOpen, modelLineShown }) => {
+        const popped = notices
+          .filter((notice) => !(modelLineShown && isModelLoad(notice)))
+          .map(({ source }) => source);
+        return {
+          notices,
+          toasts: panelOpen ? toasts : [...new Set([...toasts, ...popped])],
+        };
+      });
   },
 
   notify: ({ title, detail, level = "error", action, key }) =>
@@ -156,6 +168,15 @@ export const useNoticeStore = create<NoticeStore>()((set, get) => ({
     ),
 
   setFooterShown: (footerShown) => set({ footerShown }),
+
+  setModelLineShown: (modelLineShown) =>
+    set(({ toasts, notices }) => ({
+      modelLineShown,
+      toasts:
+        modelLineShown && notices.some(isModelLoad)
+          ? toasts.filter((id) => id !== "model")
+          : toasts,
+    })),
 }));
 
 /** Shows a message from the frontend. It's the app's only toast. */

@@ -246,6 +246,9 @@ export const TrayPanel: FC<TrayPanelProps> = (props) => {
   const { t, i18n } = useTranslation();
   const { os, modelName, shortcut, capture, atLogin, live, status } = props;
   const ready = props.ready ?? true;
+  // The line keeps its place once shown, so the rows under it stay put.
+  const hadDownload = useRef(false);
+  if (!ready) hadDownload.current = true;
   const spokenLanguages = languageList(props.languages, i18n.language);
   const panelText = (key: string) => t(`onboarding.done.panel.${key}`);
 
@@ -285,7 +288,9 @@ export const TrayPanel: FC<TrayPanelProps> = (props) => {
           )
         )}
       </div>
-      {!ready && <div className="tp-download">{props.download}</div>}
+      {hadDownload.current && (
+        <div className="tp-download">{props.download}</div>
+      )}
       <LinkRow
         label={panelText("languages")}
         value={spokenLanguages}

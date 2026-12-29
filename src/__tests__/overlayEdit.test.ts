@@ -424,6 +424,8 @@ describe("a number that went on after the edit began", () => {
     for (const edited of typed)
       for (const said of heard)
         for (const text of later) {
+          // The next test: "30k" took the ".5" in, and the click took that.
+          if (edited === "30k" && said === "20.5k") continue;
           const clicked = joinEdit(edited, "20", newSpeech("20", said));
           expect(mergedEdit(clicked.base, clicked.head, said)).toBe(
             mergedEdit("20", edited, said),
@@ -434,8 +436,24 @@ describe("a number that went on after the edit began", () => {
         }
   });
 
+  test("a typed k stays after a click when the speech takes its own back", () => {
+    const { head, base } = joinEdit("30k", "20", newSpeech("20", "20.5k"));
+    expect(head).toBe("30.5k");
+    for (const text of ["20.5k now", "20,500 now", "20.5 now"])
+      expect(mergedEdit(base, head, text)).toBe("30.5k now");
+  });
+
   test("a click in a changed amount or time loses nothing said later", () => {
     for (const [base, edited, clicked, text, merged] of [
+      [
+        "Pay $5",
+        "Pay $6,000",
+        "Pay $5k",
+        "Pay $5k today please",
+        "Pay $6,000 today please",
+      ],
+      // The "PM" after a sign is there once.
+      ["Pay 5%", "Pay 6", "Pay 5:30 PM", "Pay 5:30 PM now", "Pay 6:30 PM now"],
       ["Pay $5", "Pay $6", "Pay $5k", "Pay $5,500 today.", "Pay $6,500 today."],
       [
         "Pay $5",

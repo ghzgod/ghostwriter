@@ -1,9 +1,11 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { DoneMark } from "@/components/shared/DoneMark";
 import { ProgressRing } from "@/components/shared/ProgressRing";
+import { Spinner } from "@/components/ui/Spinner";
 import { BYTES_PER_MB, formatBytes, formatModelSize } from "@/lib/utils/format";
 import type { CatalogModel } from "@/lib/models/catalog";
+import { useNoticeStore } from "@/stores/noticeStore";
 import { useOnboardingStore } from "./onboardingStore";
 import type { DownloadState, useOnboardingModels } from "./useOnboardingModels";
 
@@ -60,16 +62,25 @@ const WarningBadge = () => (
   </span>
 );
 
+/** Where a model on disk is on its way to being the one in use. `checking`: not
+ * known yet, which lasts a moment and says nothing on screen. */
+export type ModelLoad = "checking" | "loading" | "loaded" | "failed";
+
 interface StatusProps {
   models: ReturnType<typeof useOnboardingModels>;
   model: CatalogModel | undefined;
+  load: ModelLoad;
 }
 
 /**
  * The download line in the footer. Only the headline is announced, and "ready"
- * appears only for a download that ran during this screen's life.
+ * appears only for a download or load that ran during this screen's life.
  */
-export const DownloadStatus: React.FC<StatusProps> = ({ models, model }) => {
+export const DownloadStatus: React.FC<StatusProps> = ({
+  models,
+  model,
+  load,
+}) => {
   const { t } = useTranslation();
   const words = useDownloadWords();
   const inertPreview = useOnboardingStore((s) => s.preview);
@@ -79,13 +90,29 @@ export const DownloadStatus: React.FC<StatusProps> = ({ models, model }) => {
 
   // Written while rendering, so "ready" shows in the very render the download ends.
   const sawProgress = useRef(false);
-  if (download.state === "downloading" || download.state === "checking")
+  const isLoading = download.state === "ready" && load === "loading";
+  if (
+    download.state === "downloading" ||
+    download.state === "checking" ||
+    isLoading
+  )
     sawProgress.current = true;
 
   const hidden =
     !model ||
     download.state === "none" ||
-    (download.state === "ready" && !sawProgress.current);
+    (download.state === "ready" &&
+      (load === "loaded" || load === "checking") &&
+      !sawProgress.current);
+
+  // A load that fails now is said by this line, so no pop-up repeats it. One
+  // that fails later, over a line that says "ready", still pops up.
+  const isTelling = !hidden && download.state === "ready" && load !== "loaded";
+  const setModelLineShown = useNoticeStore((s) => s.setModelLineShown);
+  useEffect(() => {
+    setModelLineShown(isTelling);
+    return () => setModelLineShown(false);
+  }, [isTelling, setModelLineShown]);
   if (hidden) return null;
 
   const name = model.name;
@@ -121,6 +148,24 @@ export const DownloadStatus: React.FC<StatusProps> = ({ models, model }) => {
           tone: "text-warning",
         };
       default:
+        if (load === "loading" || load === "checking")
+          return {
+            icon: (
+              <span className="grid size-[16px] shrink-0 place-items-center">
+                <Spinner />
+              </span>
+            ),
+            title: t("modelSelector.loading", { modelName: name }),
+            detail: null,
+            tone: "text-text",
+          };
+        if (load === "failed")
+          return {
+            icon: <WarningBadge />,
+            title: t("errors.modelLoadFailedTitle"),
+            detail: t("errors.modelLoadFailed"),
+            tone: "text-warning",
+          };
         return {
           icon: <DoneMark />,
           title: t("onboarding.download.ready", { name }),
@@ -132,7 +177,7 @@ export const DownloadStatus: React.FC<StatusProps> = ({ models, model }) => {
   const { icon, title, detail, tone } = describe();
 
   return (
-    <div className="flex min-w-0 items-center gap-[10px] text-start">
+    <div className="flex min-h-[34px] min-w-0 items-center gap-[10px] text-start">
       {icon}
       <div className="min-w-0 leading-[1.35]">
         <div role="status" className={`text-small font-medium ${tone}`}>

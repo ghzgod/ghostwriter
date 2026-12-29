@@ -1877,6 +1877,25 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "it is twenty percent, then more",
             "it is 6, then more",
         ),
+        // The model wrote the sign itself this time.
+        (
+            "it is twenty percent",
+            "it is 6",
+            "it is 20%, then more",
+            "it is 6, then more",
+        ),
+        (
+            "it is twenty percent",
+            "it is 21%",
+            "it is 20%, then more",
+            "it is 21%, then more",
+        ),
+        (
+            "it is twenty percent",
+            "that is twenty percent",
+            "it is 20%, then more",
+            "that is twenty percent, then more",
+        ),
         (
             "meet at 5",
             "meet at 6pm",

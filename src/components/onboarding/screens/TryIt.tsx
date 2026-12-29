@@ -9,6 +9,7 @@ import { Button } from "../../ui/Button";
 import { useTryEngine } from "../useTryEngine";
 import { useOnboardingStore } from "../onboardingStore";
 import { TrayPanel } from "../TrayPanel";
+import { NextButton } from "../NextButton";
 import { WindowBar } from "../WindowBar";
 import { DesktopBar } from "../DesktopBar";
 import { OnboardingShell, ScreenSub, ScreenTitle } from "../OnboardingShell";
@@ -24,7 +25,7 @@ interface Exits {
   onDone: () => void;
   onArrive: () => void;
   onUnfinish: () => void;
-  /** Start a stopped download again. */
+  /** Start a stopped download, or a load that failed, again. */
   onRetry: () => void;
   /** A take was too slow: go pick a faster model. */
   onChangeModel: () => void;
@@ -38,9 +39,11 @@ interface TryItProps extends Exits {
   model: CatalogModel | undefined;
   os: OSType;
   progress: { index: number; count: number };
-  /** The model is on disk. */
+  /** The model is on disk and the one in use. */
   ready: boolean;
   downloadFailed: boolean;
+  /** It is on disk but couldn't be loaded. */
+  loadFailed: boolean;
   /** Download status, shown in All set's panel while in progress. */
   download: ReactNode;
 }
@@ -120,22 +123,16 @@ export const TryIt: FC<TryItProps> = (props) => {
   const finish = lessons.hold || lessons.tap ? "five" : "skip";
   let primary: ReactNode = null;
   // A model changed from here may still be on its way, as on the demo screen.
-  if (after && props.downloadFailed)
+  if (after)
     primary = (
-      <Button variant="primary" size="lg" onClick={props.onRetry}>
-        {t("onboarding.download.retryDownload")}
-      </Button>
-    );
-  else if (after)
-    primary = (
-      <Button
-        variant="primary"
-        size="lg"
-        disabled={!ready}
-        onClick={props.onDone}
-      >
-        {t("onboarding.done.finish")}
-      </Button>
+      <NextButton
+        label={t("onboarding.done.finish")}
+        ready={ready}
+        downloadFailed={props.downloadFailed}
+        loadFailed={props.loadFailed}
+        onNext={props.onDone}
+        onRetry={props.onRetry}
+      />
     );
   else if (stage === "try" && engine.todo)
     primary = (

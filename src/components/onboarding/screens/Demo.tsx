@@ -6,11 +6,11 @@ import { commands } from "@/bindings";
 import { prefersReducedMotion } from "@/lib/utils/motion";
 import { spaceDoesNotClick, type OSType } from "@/lib/utils/keyboard";
 import { CapturedKeys, captureHintKey, Keycaps } from "../../shared/Keycaps";
-import { Button } from "../../ui/Button";
 import { useOnboardingStore } from "../onboardingStore";
 import { OnboardingShell, ScreenHeader, ScreenMain } from "../OnboardingShell";
 import { useDemoLoop } from "./useDemoLoop";
 import { DemoSentence } from "./DemoSentence";
+import { NextButton } from "../NextButton";
 import { DemoLaptop } from "./DemoLaptop";
 
 interface DemoProps {
@@ -23,6 +23,8 @@ interface DemoProps {
   ready: boolean;
   /** Its download stopped: the button retries it. */
   downloadFailed: boolean;
+  /** It is on disk but couldn't be loaded: the button tries again. */
+  loadFailed: boolean;
   /** The download's status, beside the button it is holding back. */
   download: ReactNode;
 }
@@ -102,6 +104,7 @@ export const Demo: FC<DemoProps> = ({
   os,
   ready,
   downloadFailed,
+  loadFailed,
   download,
   onRetry,
   onBack,
@@ -139,14 +142,15 @@ export const Demo: FC<DemoProps> = ({
 
   const say = capture.capturing ? t(captureHintKey(capture.partial)) : null;
 
-  const action = downloadFailed ? (
-    <Button variant="primary" size="lg" onClick={onRetry}>
-      {t("onboarding.download.retryDownload")}
-    </Button>
-  ) : (
-    <Button variant="primary" size="lg" disabled={!ready} onClick={onContinue}>
-      {t("onboarding.demo.tryIt")}
-    </Button>
+  const action = (
+    <NextButton
+      label={t("onboarding.demo.tryIt")}
+      ready={ready}
+      downloadFailed={downloadFailed}
+      loadFailed={loadFailed}
+      onNext={onContinue}
+      onRetry={onRetry}
+    />
   );
 
   return (

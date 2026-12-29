@@ -134,7 +134,15 @@
 }
 
 .tp-download {
+  /* Room for a title over two lines of detail, so most states are one size. */
+  min-height: 60px;
+  box-sizing: border-box;
   padding: 2px 10px 8px;
+}
+
+/* Nothing to say, such as for a model that was loaded all along. */
+.tp-download:empty {
+  display: none;
 }
 
 .tp-row {

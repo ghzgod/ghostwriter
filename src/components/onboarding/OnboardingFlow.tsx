@@ -2,6 +2,7 @@ import React, {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
@@ -25,7 +26,7 @@ import {
   type Permissions as PermissionState,
 } from "./usePermissions";
 import { useOnboardingModels } from "./useOnboardingModels";
-import { DownloadStatus } from "./DownloadStatus";
+import { DownloadStatus, type ModelLoad } from "./DownloadStatus";
 import { downloadPick } from "./downloadPick";
 import { moveScreens } from "./screenTransitions";
 import { Welcome } from "./screens/Welcome";
@@ -65,8 +66,12 @@ interface Scene {
   /** The model the user picked, once it is one the app offers. */
   picked: Models["offered"][number] | undefined;
   selectedModelId: string | undefined;
+  /** The model is on disk and the one in use. */
   ready: boolean;
+  /** Its download stopped. */
   failed: boolean;
+  /** What became of loading it. */
+  load: ModelLoad;
   forward: () => void;
   backward: () => void;
   jump: (to: OnboardingStep) => void;
@@ -76,14 +81,15 @@ interface Scene {
 }
 
 const footerStatus = (s: Scene) => (
-  <DownloadStatus models={s.models} model={s.picked} />
+  <DownloadStatus models={s.models} model={s.picked} load={s.load} />
 );
 
 /** The model downloaded was chosen for these languages, or hears them all. One
  * that is only selected in the list isn't chosen yet, and a download that
- * stopped is no model. */
+ * stopped, or a model that didn't load, is no model. */
 const hasModel = (s: Scene): boolean =>
   !s.failed &&
+  s.load !== "failed" &&
   !!s.picked &&
   (s.flow.chosenId === s.picked.id ||
     !s.models.grading.missing(s.picked).length);
@@ -130,6 +136,7 @@ const SCREENS: Record<OnboardingStep, (s: Scene) => ReactNode> = {
       os={s.os}
       ready={s.ready}
       downloadFailed={s.failed}
+      loadFailed={s.load === "failed"}
       download={footerStatus(s)}
       onRetry={() => s.picked && s.startModel(s.picked.id)}
       onBack={s.backward}
@@ -150,6 +157,7 @@ const tryIt = (s: Scene) => (
     model={s.picked ?? s.models.catalogFor(s.selectedModelId ?? "")}
     ready={s.ready}
     downloadFailed={s.failed}
+    loadFailed={s.load === "failed"}
     download={footerStatus(s)}
     onRetry={() => s.picked && s.startModel(s.picked.id)}
     onChangeModel={() => s.jump("model")}
@@ -189,17 +197,61 @@ const useAdoptExistingModel = (preview: boolean, models: Models) => {
   }, [models.offered.length]);
 };
 
-/** Makes the picked model the active one as soon as it is on disk. */
+/** The last load: the model it is for, and how it went. */
+interface LastLoad {
+  id: string;
+  load: "loading" | "loaded" | "failed";
+}
+
+/** The engine holds this model and it is the one selected. */
+const isInUse = async (id: string): Promise<boolean> => {
+  if (useModelStore.getState().currentModel !== id) return false;
+  const status = await commands.getModelLoadStatus();
+  if (status.status !== "ok" || !status.data?.is_loaded) return false;
+  return status.data.current_model === id;
+};
+
+/** Makes the picked model the active one as soon as it is on disk. One that
+ * can't be loaded isn't tried again until `retry`. The app names a model as
+ * selected before it has loaded it, so only the end of the load counts. */
 const useActivateDownloaded = (
   preview: boolean,
   info: ReturnType<Models["infoFor"]>,
-) => {
-  const active = useModelStore((s) => s.currentModel);
+): { load: ModelLoad; retry: () => void } => {
   const activate = useModelStore((s) => s.selectModel);
+  const [last, setLast] = useState<LastLoad | null>(null);
+  // Read by a waiting load, which would otherwise see an older render.
+  const latest = useRef<LastLoad | null>(null);
+  const note = (to: LastLoad | null) => {
+    latest.current = to;
+    setLast(to);
+  };
+  const id = info?.is_downloaded ? info.id : null;
+  const wanted = useRef(id);
+  wanted.current = id;
+  // The app refuses a load while another runs, so each waits for the last.
+  const queue = useRef(Promise.resolve());
   useEffect(() => {
-    if (preview || !info?.is_downloaded || active === info.id) return;
-    activate(info.id);
-  }, [preview, info?.id, info?.is_downloaded, active, activate]);
+    if (preview || !id || last?.id === id) return;
+    queue.current = queue.current.then(async () => {
+      if (wanted.current !== id || latest.current?.id === id) return;
+      if (!(await isInUse(id))) {
+        note({ id, load: "loading" });
+        if (!(await activate(id))) return note({ id, load: "failed" });
+      }
+      note({ id, load: "loaded" });
+    });
+  }, [preview, id, activate, last]);
+  const load = (): ModelLoad => {
+    if (preview) return "loaded";
+    if (last && last.id === id) return last.load;
+    // Its own load waits for one that is running.
+    return last?.load === "loading" ? "loading" : "checking";
+  };
+  const retry = () => {
+    if (latest.current?.load === "failed") note(null);
+  };
+  return { load: load(), retry };
 };
 
 /** Demo and Try it teach hold and tap, which only hold_or_toggle supports. */
@@ -255,7 +307,10 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   useAdoptExistingModel(preview, models);
   const picked = models.modelFor(flow.downloadId);
-  useActivateDownloaded(preview, picked && models.infoFor(picked));
+  const { load, retry } = useActivateDownloaded(
+    preview,
+    picked && models.infoFor(picked),
+  );
   useHoldOrToggleActivation(preview);
   usePreviewLifecycle(preview, previewStep);
 
@@ -293,6 +348,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
 
   const startModel = (id: string) => {
     if (!preview) downloadPick(models, id, flow.downloadId);
+    retry();
     flow.set({ modelId: id, chosenId: id, downloadId: id });
   };
 
@@ -319,8 +375,9 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     models,
     picked,
     selectedModelId: settings?.selected_model,
-    ready: download.state === "ready",
+    ready: download.state === "ready" && load === "loaded",
     failed: download.state === "failed",
+    load,
     forward,
     backward,
     jump,
