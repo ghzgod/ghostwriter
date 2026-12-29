@@ -419,6 +419,10 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
                 if let Some(both) = before.and_then(|k| with_unit(&olds[k], old, new)) {
                     least = least.min(rows[1][j - 1] + both);
                 }
+                // "2,500,000" that is "2.5 million" now.
+                if j > 1 && is_grown(&news[j - 2], new, old) {
+                    least = least.min(rows[0][j - 2] + 1);
+                }
                 let said_in = new.most_said_in();
                 for k in 2..=MOST_JOINED.max(said_in).min(i + 1) {
                     let said = &olds[i + 1 - k..=i];
@@ -534,21 +538,37 @@ fn says_millions(key: &str) -> bool {
     MILLIONS.as_ref().is_some_and(|word| word.is_match(key))
 }
 
-/// Whether `number` is one in digits with a "million" after it.
-fn is_millions(number: &str) -> bool {
-    let all = words(number);
-    matches!(&*all, [digits, unit] if says_millions(&unit.key)
-        && digits.key.chars().all(char::is_numeric))
+/// Whether `word` is the number `old` and the word after it, gone on in digits:
+/// "2 million" is "2,300,000" once "three hundred thousand" was said, or
+/// "2.3M", and "3 point" is "3.14159265".
+fn is_grown(old: &Word, unit: &Word, word: &Word) -> bool {
+    let is_digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
+    let letters = word.key.trim_start_matches(char::is_numeric);
+    let digits = &word.key[..word.key.len() - letters.len()];
+    if !is_digits(&old.key)
+        || !unit.has_no_digit()
+        || is_half(&unit.key)
+        || digits.is_empty()
+        || !letters.chars().all(char::is_alphabetic)
+    {
+        return false;
+    }
+    let goes_on = digits.len() > old.key.len() && digits.starts_with(&old.key);
+    if !letters.is_empty() {
+        return goes_on && is_unit_of(&unit.key, letters);
+    }
+    goes_on || digits.chars().count() >= 7 && says_millions(&unit.key)
 }
 
-/// Whether `word` is the number `old` and the "million" after it, gone on in
-/// digits: "2 million" is "2,300,000" once "three hundred thousand" was said.
-fn is_grown(old: &Word, unit: &Word, word: &Word) -> bool {
-    let digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
-    digits(&old.key)
-        && digits(&word.key)
-        && says_millions(&unit.key)
-        && word.key.chars().count() >= 7
+/// Whether the number at the end of `before` is `then` gone on that way. "2" and
+/// "20,000,000" are two numbers, "2, twenty" before.
+fn has_grown(then: &str, before: &str) -> bool {
+    let (then, now) = (words(then), words(before));
+    let ([number, unit], Some(word)) = (&*then, now.last()) else {
+        return false;
+    };
+    let ahead = now.len().checked_sub(2).map(|at| &now[at].key);
+    is_grown(number, unit, word) && ahead != Some(&number.key)
 }
 
 /// How many words apart `word` is from the number `old` and the unit said after
@@ -1018,10 +1038,9 @@ fn figure(number: &str) -> String {
 /// few as the word before them allows.
 fn said_as<'a>(base: &'a str, before: &str) -> Option<&'a str> {
     let (old, new) = (words(base), words(before));
-    if let ([.., number, unit], [.., word]) = (&*old, &*new) {
-        if is_grown(number, unit, word) {
-            return last_words(base, 2);
-        }
+    let last_two = last_words(base, 2).filter(|two| has_grown(two, before));
+    if last_two.is_some() {
+        return last_two;
     }
     let key_before_last = |list: &[Word], count: usize| {
         let at = list.len().checked_sub(count + 1);
@@ -1209,18 +1228,21 @@ fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str>
     let word_before = number_at.checked_sub(1).map(|at| &all[at].key);
     // "2 million" that is "2,300,000" now is only the one that stands there
     // still: an earlier one is written another way in `before` too.
-    if is_millions(then) {
+    if has_grown(then, before) {
         let old: Vec<Word> = words(before)
             .into_iter()
             .take(number_at)
             .chain(words(then))
             .collect();
-        let stood = likely_places(&old, number_at, &words(edited));
-        let mut there = places.iter().filter(|place| stood.contains(&place.index));
-        return there
-            .next()
-            .filter(|_| there.next().is_none())
-            .map(|place| place.said);
+        // Words put in before it leave more than one place to begin at. One with
+        // no number after it means that the edit did away with this one.
+        let mut next = likely_places(&old, number_at, &words(edited))
+            .into_iter()
+            .map(|at| places.iter().find(|place| place.index >= at));
+        let there = next.next().flatten()?;
+        return next
+            .all(|place| place.is_some_and(|place| place.index == there.index))
+            .then_some(there.said);
     }
     let earlier = all.get(number_at).map_or(before, |n| &before[..n.start]);
     let earlier = places_of(earlier, then);
@@ -1907,7 +1929,8 @@ fn settle_number(
     let before = &*with_unit_on(before, number.map(|(then, _)| then));
     let kept = number.and_then(|(then, _)| kept_number(edited, then, before));
     // "5" typed over "5 million" takes only a sign said since.
-    let is_typed = kept.is_none() && number.is_some_and(|(then, _)| is_millions(then));
+    let is_typed = kept.is_none() && number.is_some_and(|(then, _)| has_grown(then, before));
+    let had_sign = is_typed && number.is_some_and(|(then, _)| then.contains(is_sign));
     let number = number.filter(|_| !is_typed);
     let unsigned = marks
         .trim_start()
@@ -1916,11 +1939,15 @@ fn settle_number(
         .unwrap_or(marks);
     // The rest compares every word.
     let heard = last_number(before).unwrap_or_default();
-    if unsigned == marks && number.is_none() && !(is_typed && heard.contains(is_sign)) {
+    if unsigned == marks && number.is_none() && !(is_typed && !had_sign && heard.contains(is_sign))
+    {
         return (edited.to_string(), marks.to_string());
     }
     // A number that wasn't there before the edit has only a sign to give.
-    let bare = without_sign(heard);
+    let bare = match had_sign {
+        true => heard.into(),
+        false => without_sign(heard),
+    };
     let (then, now) = number.unwrap_or((&bare, heard));
     let old = number.map(|(then, _)| then);
     let own = kept.or_else(|| changed_number(edited, before, old));

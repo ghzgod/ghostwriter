@@ -504,6 +504,44 @@ describe("a number that went on after the edit began", () => {
     }
   });
 
+  test("a number that goes on in digits loses no word and doubles none", () => {
+    const grown: [string, string[]][] = [
+      ["5 million", ["5,500,000", "$5.5M", "5,500,600"]],
+      ["$5 million", ["$5,500,000", "$5.5M"]],
+      ["2 million", ["2,500,000", "2.5M", "2.5 million"]],
+      ["3 point", ["3.14", "3.14159265"]],
+      ["555 zero", ["555-0123", "5550123"]],
+      ["5 thousand", ["5,500", "5.5k"]],
+      ["5 hundred", ["550", "500,000"]],
+    ];
+    const wrong: string[] = [];
+    const check = (merged: string) => {
+      if (!/^Sales hit .*\d.* users today\.$/u.test(merged)) wrong.push(merged);
+      if (merged.split("users").length !== 2) wrong.push(merged);
+    };
+    for (const [number, forms] of grown) {
+      const base = "Costs hit " + number;
+      for (const own of [number, "about " + number, "50", "3,500,000"]) {
+        const edited = "Sales hit " + own;
+        for (const said of forms) {
+          const text = "Costs hit " + said + " users today.";
+          check(mergedEdit(base, edited, text));
+          // The same after a click in the bar, with and without a word said.
+          for (const clicked of forms)
+            for (const more of ["", " users"]) {
+              const speech = newSpeech(base, "Costs hit " + clicked + more);
+              const { tail } = speech;
+              const drawn = joinEdit(edited, base, speech);
+              const from = drawn.base + (tail && drawn.baseGap + tail);
+              const shown = drawn.head + drawn.gap + tail;
+              check(mergedEdit(from, shown, text));
+            }
+        }
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
   test("a symbol said after the edit joins the word it was said with", () => {
     for (const [base, edited, text, merged] of [
       [

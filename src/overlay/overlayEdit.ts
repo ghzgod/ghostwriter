@@ -274,22 +274,36 @@ const UNIT_LETTERS: Record<string, RegExp> = {
 const MILLIONS =
   /^(?:(?:m|b|tr)[i\u0131]l(?:l[o\u00f3]n|l?i[oa\u00f3\u00e1]|h[ao\u00e3\u00f5]|j[oa]|y[oa])|(?:\u043c|\u0431|\u0442\u0440)[\u0438\u0456]\u043b+(?:\u0438[\u043e\u0430]|\u044c\u0439|\u044c\u044f)|(?:mn|bn|tn|mio|mln|mrd|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434|m)$)/u;
 
-/** Whether `number` is one in digits with a "million" after it. */
-const isMillions = (number: string | undefined): boolean => {
-  const all = words(number ?? "");
-  return (
-    all.length === 2 &&
-    /^\p{N}+$/u.test(all[0].key) &&
-    MILLIONS.test(all[1].key)
-  );
+/** Whether `letters` written on to a number are the word `unit`: "k" for
+ * "thousand". */
+const isUnitOf = (unit: Word, letters: string): boolean =>
+  letters === "k"
+    ? THOUSAND_WORD.test(unit.key) || UNIT_LETTERS.k.test(unit.key)
+    : unit.key.startsWith(letters[0]) ||
+      !!UNIT_LETTERS[letters[0]]?.test(unit.key);
+
+/** Whether `word` is the number `old` and the word after it, gone on in digits:
+ * "2 million" is "2,300,000" once "three hundred thousand" was said, or "2.3M",
+ * and "3 point" is "3.14159265". */
+const isGrown = (old: Word, unit: Word, word: Word): boolean => {
+  if (!/^\p{N}+$/u.test(old.key) || !hasNoDigit(unit) || isHalf(unit))
+    return false;
+  const [, digits, letters] = /^(\p{N}+)(\p{L}*)$/u.exec(word.key) ?? [];
+  if (!digits) return false;
+  const goesOn = digits.length > old.key.length && digits.startsWith(old.key);
+  if (letters) return goesOn && isUnitOf(unit, letters);
+  return goesOn || (digits.length >= 7 && MILLIONS.test(unit.key));
 };
 
-/** Whether `word` is the number `old` and the "million" after it, gone on in
- * digits: "2 million" is "2,300,000" once "three hundred thousand" was said. */
-const isGrown = (old: Word, unit: Word, word: Word): boolean =>
-  /^\p{N}+$/u.test(old.key) &&
-  MILLIONS.test(unit.key) &&
-  /^\p{N}{7,}$/u.test(word.key);
+/** Whether the number at the end of `before` is `then` gone on that way. "2" and
+ * "20,000,000" are two numbers, "2, twenty" before. */
+const hasGrown = (then: string | undefined, before: string): boolean => {
+  const [number, unit, more] = words(then ?? "");
+  const now = words(before).slice(-2);
+  const word = now[now.length - 1];
+  if (!unit || more || !word || !isGrown(number, unit, word)) return false;
+  return now.length < 2 || now[0].key !== number.key;
+};
 
 /** How many words apart `word` is from the number `old` and the unit said after
  * it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
@@ -304,12 +318,7 @@ const withUnit = (old: Word, unit: Word, word: Word): number | undefined => {
     ? word.key.slice(old.key.length)
     : "";
   if (/^\p{L}/u.test(rest)) {
-    const [first] = rest;
-    const isIt =
-      rest === "k"
-        ? THOUSAND_WORD.test(unit.key) || UNIT_LETTERS.k.test(unit.key)
-        : unit.key.startsWith(first) || !!UNIT_LETTERS[first]?.test(unit.key);
-    return isIt ? 0 : undefined;
+    return isUnitOf(unit, rest) ? 0 : undefined;
   }
   return /^(?:00)?(?:000)*$/.test(rest) && rest !== "" ? 1 : undefined;
 };
@@ -396,6 +405,9 @@ export function tailStart(base: string, text: string): number {
             ? withUnit(baseWords[i - 1], old, word)
             : undefined;
         if (both !== undefined) least = Math.min(least, rows[1][j - 1] + both);
+        // "2,500,000" that is "2.5 million" now.
+        if (j > 1 && isGrown(textWords[j - 2], word, old))
+          least = Math.min(least, rows[0][j - 2] + 1);
         const saidIn = saidInOf[j - 1];
         const most = Math.min(Math.max(MOST_JOINED, saidIn), i + 1);
         for (let k = 2; k <= most; k++) {
@@ -686,9 +698,8 @@ const lastNumber = (text: string): string | undefined => {
 const saidAs = (base: string, before: string): string | undefined => {
   const old = words(base);
   const now = words(before);
-  const [number, unit] = old.slice(-2);
-  if (unit && now.length > 0 && isGrown(number, unit, now[now.length - 1]))
-    return lastWords(base, 2)?.said;
+  const lastTwo = lastWords(base, 2)?.said;
+  if (hasGrown(lastTwo, before)) return lastTwo;
   const wanted = now[now.length - 1 - numberWords(before)]?.key;
   for (let count = 1; count < Math.min(old.length + 1, LONGEST_RUN); count++) {
     if (!hasNoDigit(old[old.length - count])) return undefined;
@@ -1248,11 +1259,14 @@ const keptNumber = (
   const wordBefore = all[numberAt - 1]?.key;
   // "2 million" that is "2,300,000" now is only the one that stands there still:
   // an earlier one is written another way in `before` too.
-  if (isMillions(then)) {
+  if (hasGrown(then, before)) {
     const old = [...keysOf(before).slice(0, numberAt), ...keysOf(then)];
-    const stood = likelyPlaces(old, numberAt, keysOf(edited));
-    const [there, other] = places.filter(({ index }) => stood.includes(index));
-    return other ? undefined : there;
+    const from = likelyPlaces(old, numberAt, keysOf(edited));
+    // Words put in before it leave more than one place to begin at. One with no
+    // number after it means that the edit did away with this one.
+    const inOrder = [...places].sort((a, b) => a.index - b.index);
+    const next = from.map((at) => inOrder.find(({ index }) => index >= at));
+    return next.every((place) => place === next[0]) ? next[0] : undefined;
   }
   const earlier = placesOf(
     before.slice(0, all[numberAt]?.start ?? before.length),
@@ -1323,9 +1337,13 @@ const settle = (
     return { head: edited, marks };
   const kept = then ? keptNumber(edited, then, before) : undefined;
   // "5" typed over "5 million" takes only a sign said since.
-  if (isMillions(then) && (!kept || (own !== undefined && own !== then))) {
+  const isOwn =
+    own !== undefined && withoutSign(own) !== withoutSign(then ?? "");
+  const isTyped = hasGrown(then, before) && (!kept || isOwn);
+  const hadSign = isTyped && HAS_SIGN.test(then ?? "");
+  if (isTyped) {
     then = undefined;
-    if (unsigned === marks && !HAS_SIGN.test(now))
+    if (unsigned === marks && (hadSign || !HAS_SIGN.test(now)))
       return { head: edited, marks };
   }
   const place = (then && kept) || changedNumber(edited, before, then);
@@ -1339,7 +1357,7 @@ const settle = (
   const start = edited.slice(0, place.at);
   const end = edited.slice(place.at + place.said.length);
   // A number that wasn't there before the edit has only a sign to give.
-  const was = then ?? withoutSign(now);
+  const was = then ?? (hadSign ? now : withoutSign(now));
   const mine = own ?? place.said;
   const isSigned =
     (ENDS_IN_CURRENCY.test(start) && !HAS_SIGN.test(was)) ||
