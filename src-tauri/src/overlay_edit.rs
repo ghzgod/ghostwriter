@@ -15,7 +15,7 @@
 use crate::audio_toolkit::chunking::is_unspaced;
 use crate::audio_toolkit::{build_match_key, word_spans};
 use regex::Regex;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::sync::LazyLock;
 
 /// The most [`longest_word`] allows.
@@ -24,6 +24,11 @@ const LONGEST_RUN: usize = 12;
 /// A word of the text: its comparison key and where it starts in the original.
 struct Word {
     key: String,
+    /// What a number is worth, however it is written: "5000" for "5k" and
+    /// "5,000". The key of any other word.
+    amount: String,
+    /// The word in it that says how much of a number there is: "million".
+    scale: Option<String>,
     start: usize,
     /// How many characters of a script written without spaces stand in a row up
     /// to and with this one, as many as one word can have; 0 for a spaced word.
@@ -176,6 +181,59 @@ const UNITS: &str =
 /// for use inside a program.
 const DEGREES: [(&str, &str); 2] = [("\u{B0}C", "\u{FDD0}"), ("\u{B0}F", "\u{FDD1}")];
 
+/// A number and the word that says how much of it there is are one word too: "2
+/// million" is "2M" or "2,300,000" in the final text. A character no text has
+/// stands for the space between them, as long as that is.
+const HELD: char = '\u{1}';
+
+/// Those words and the power of ten each stands for (mirrors `SCALE_WORDS` in
+/// overlayEdit.ts). "Point" and a digit said by itself begin what the final text
+/// has in the number: "3 point" is "3.14", "555 zero" is "555-0123".
+const SCALE_WORDS: [(usize, &str); 14] = [
+    (2, "hundred hundreds"),
+    (0, "point zero oh one two three four five six seven eight nine"),
+    (3, "thousand thousands tausend duizend tusen tusind tuhat tuhatta"),
+    (3, "\u{442}\u{44B}\u{441}\u{44F}\u{447}\u{430} \u{442}\u{44B}\u{441}\u{44F}\u{447}\u{438} \u{442}\u{44B}\u{441}\u{44F}\u{447} \u{442}\u{438}\u{441}\u{44F}\u{447}\u{430} \u{442}\u{438}\u{441}\u{44F}\u{447}\u{456} \u{442}\u{438}\u{441}\u{44F}\u{447}"),
+    (6, "million millions millionen miljoen miljoner miljon millioner mn mio"),
+    (6, "mill\u{F3}n millones milione milioni milh\u{E3}o milh\u{F5}es milion miliony milion\u{F3}w"),
+    (6, "mili\u{F3}n mili\u{F3}ny mili\u{F3}n\u{16F} milionu miljoona miljoonaa milyon milli\u{F3} milioane"),
+    (6, "\u{43C}\u{438}\u{43B}\u{43B}\u{438}\u{43E}\u{43D} \u{43C}\u{438}\u{43B}\u{43B}\u{438}\u{43E}\u{43D}\u{430} \u{43C}\u{438}\u{43B}\u{43B}\u{438}\u{43E}\u{43D}\u{43E}\u{432} \u{43C}\u{456}\u{43B}\u{44C}\u{439}\u{43E}\u{43D} \u{43C}\u{456}\u{43B}\u{44C}\u{439}\u{43E}\u{43D}\u{438} \u{43C}\u{456}\u{43B}\u{44C}\u{439}\u{43E}\u{43D}\u{456}\u{432} \u{43C}\u{43B}\u{43D} mln \u{5DE}\u{5D9}\u{5DC}\u{5D9}\u{5D5}\u{5DF}"),
+    (9, "billion billions milliard milliards milliarde milliarden miliardo miliardi"),
+    (9, "miljard miljarder milliarder miliard miliardy miliard\u{F3}w miliarda miliard\u{16F}"),
+    (9, "bilh\u{E3}o bilh\u{F5}es milyar \u{43C}\u{438}\u{43B}\u{43B}\u{438}\u{430}\u{440}\u{434} \u{43C}\u{438}\u{43B}\u{43B}\u{438}\u{430}\u{440}\u{434}\u{430} \u{43C}\u{438}\u{43B}\u{43B}\u{438}\u{430}\u{440}\u{434}\u{43E}\u{432} \u{43C}\u{456}\u{43B}\u{44C}\u{44F}\u{440}\u{434} \u{43C}\u{456}\u{43B}\u{44C}\u{44F}\u{440}\u{434}\u{438}"),
+    (9, "\u{43C}\u{456}\u{43B}\u{44C}\u{44F}\u{440}\u{434}\u{456}\u{432} \u{43C}\u{43B}\u{440}\u{434} \u{5DE}\u{5D9}\u{5DC}\u{5D9}\u{5D0}\u{5E8}\u{5D3} mrd mld bn"),
+    (12, "trillion trillions trilh\u{E3}o trilh\u{F5}es trilyon \u{442}\u{440}\u{438}\u{43B}\u{43B}\u{438}\u{43E}\u{43D} \u{442}\u{440}\u{438}\u{43B}\u{43B}\u{438}\u{43E}\u{43D}\u{430}"),
+    (12, "\u{442}\u{440}\u{438}\u{43B}\u{43B}\u{438}\u{43E}\u{43D}\u{43E}\u{432} tn"),
+];
+
+fn power_of(word: &str) -> Option<usize> {
+    static POWERS: LazyLock<HashMap<&str, usize>> = LazyLock::new(|| {
+        let of =
+            |&(power, list): &(usize, &'static str)| list.split(' ').map(move |word| (word, power));
+        SCALE_WORDS.iter().flat_map(of).collect()
+    });
+    POWERS.get(&*word.to_lowercase()).copied()
+}
+
+/// `text` with [`HELD`] between a number and such a word, and between one and the
+/// letter of "$5 M". "5 m" is five meters.
+fn with_held(mut text: String) -> String {
+    static AFTER: LazyLock<Option<Regex>> =
+        LazyLock::new(|| Regex::new(r"\x20([\p{L}\p{M}\p{N}'\x{2019}&-]+)").ok());
+    let is_held = |found: &regex::Captures| {
+        let (at, said) = (found.get(0)?.start(), found.get(1)?.as_str());
+        let word = said.split('&').next().unwrap_or_default();
+        let is_scale = matches!(said, "k" | "K" | "M" | "B") || power_of(word).is_some();
+        (is_scale && text[..at].ends_with(char::is_numeric)).then_some(at)
+    };
+    let words = AFTER.iter().flat_map(|after| after.captures_iter(&text));
+    let held: Vec<usize> = words.filter_map(|found| is_held(&found)).collect();
+    for at in held {
+        text.replace_range(at..=at, HELD.encode_utf8(&mut [0; 4]));
+    }
+    text
+}
+
 /// Whether `c` makes a word of the letter before it: "20\u{B0}C" ends there in
 /// "20\u{B0}C\u{3067}\u{3059}".
 fn is_latin(c: char) -> bool {
@@ -199,13 +257,14 @@ fn folded(text: &str) -> String {
         out.push_str(sign);
         rest = &rest[len..];
     }
-    out + rest
+    with_held(out + rest)
 }
 
 fn unfolded(text: &str) -> String {
-    DEGREES.iter().fold(text.to_string(), |text, (sign, one)| {
-        text.replace(one, sign)
-    })
+    let text = text.replace(HELD, " ");
+    DEGREES
+        .iter()
+        .fold(text, |text, (sign, one)| text.replace(one, sign))
 }
 
 /// Whether `c` is a sign that says more than a "\u{B0}" does.
@@ -331,6 +390,22 @@ fn words(text: &str) -> Vec<Word> {
     words_of(text, units(text))
 }
 
+/// The digits of "2 million", "2.3M" or "$2.5 million" in full, as those of
+/// "2,300,000" are.
+fn in_full(unit: &str) -> Option<String> {
+    static SCALED: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(concat!(
+            r"^[^\p{L}\p{N}]*([0-9]+)(?:[.,]([0-9]+))?",
+            r"(\x01\p{L}+|M|B|T|[mbt]n)(?:[^\p{L}\p{N}]|$)",
+        ))
+        .ok()
+    });
+    let found = SCALED.as_ref()?.captures(unit)?;
+    let part = |at: usize| found.get(at).map_or("", |part| part.as_str());
+    let (digits, tail, scale) = (part(1), part(2), scale_of(part(3)));
+    (scale > 0 && tail.len() <= scale).then(|| format!("{digits}{tail:0<scale$}"))
+}
+
 /// Lowercase alphanumerics of each word. Words with no alphanumerics (a lone
 /// dash) carry no speech and are skipped; marks that open a word go with it.
 fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<Word> {
@@ -345,7 +420,8 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
         let rest = &text[to..];
         let next = rest.trim_start_matches(|c: char| c.is_whitespace() && c != '\n');
         let is_spaced = next.len() < rest.len() && next.starts_with(char::is_numeric);
-        let key = build_match_key(&without_country(&text[from..to], is_spaced));
+        let said = without_country(&text[from..to], is_spaced);
+        let key = in_full(&said).unwrap_or_else(|| build_match_key(&said));
         let joined = open.take().filter(|&(_, end)| end == from);
         if key.is_empty() {
             let first = joined.is_some()
@@ -372,8 +448,14 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
             _ => 0,
         };
         let run = (before + 1).min(longest);
+        let scale = said.split_once(HELD).map(|(_, scale)| {
+            let end = scale.find(|c: char| !c.is_alphabetic());
+            scale[..end.unwrap_or(scale.len())].to_lowercase()
+        });
         out.push(Word {
+            amount: amount_of(&said).unwrap_or_else(|| key.clone()),
             key,
+            scale,
             start: joined.map_or(from, |(start, _)| start),
             run,
             taken: run.min(longest * 2 / 3),
@@ -418,10 +500,6 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
                 let before = i.checked_sub(1).filter(|_| !still);
                 if let Some(both) = before.and_then(|k| with_unit(&olds[k], old, new)) {
                     least = least.min(rows[1][j - 1] + both);
-                }
-                // "2,500,000" that is "2.5 million" now.
-                if j > 1 && is_grown(&news[j - 2], new, old) {
-                    least = least.min(rows[0][j - 2] + 1);
                 }
                 let said_in = new.most_said_in();
                 for k in 2..=MOST_JOINED.max(said_in).min(i + 1) {
@@ -523,52 +601,19 @@ fn is_unit_of(key: &str, letters: &str) -> bool {
     }
 }
 
-/// "Million", "billion" and "trillion" as most languages with them say them.
-/// "2 miles" and "2 bills" are none.
-fn says_millions(key: &str) -> bool {
-    static MILLIONS: LazyLock<Option<Regex>> = LazyLock::new(|| {
-        Regex::new(concat!(
-            r"^(?:(?:m|b|tr)[i\x{131}]l(?:l[o\x{F3}]n|l?i[oa\x{F3}\x{E1}]|h[ao\x{E3}\x{F5}]|j[oa]|y[oa])",
-            r"|(?:\x{43C}|\x{431}|\x{442}\x{440})[\x{438}\x{456}]\x{43B}+",
-            r"(?:\x{438}[\x{43E}\x{430}]|\x{44C}\x{439}|\x{44C}\x{44F})",
-            r"|(?:mn|bn|tn|mio|mln|mrd|\x{43C}\x{43B}\x{43D}|\x{43C}\x{43B}\x{440}\x{434}|m)$)",
-        ))
-        .ok()
-    });
-    MILLIONS.as_ref().is_some_and(|word| word.is_match(key))
-}
-
-/// Whether `word` is the number `old` and the word after it, gone on in digits:
-/// "2 million" is "2,300,000" once "three hundred thousand" was said, or
-/// "2.3M", and "3 point" is "3.14159265".
-fn is_grown(old: &Word, unit: &Word, word: &Word) -> bool {
-    let is_digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
-    let letters = word.key.trim_start_matches(char::is_numeric);
-    let digits = &word.key[..word.key.len() - letters.len()];
-    if !is_digits(&old.key)
-        || !unit.has_no_digit()
-        || is_half(&unit.key)
-        || digits.is_empty()
-        || !letters.chars().all(char::is_alphabetic)
-    {
-        return false;
+/// Whether `heard` is what there was of `whole` before all of it was said: "mil",
+/// "miles" or "m" of "million".
+fn sounds_begun(heard: &str, whole: &str) -> bool {
+    match heard.char_indices().nth(1) {
+        None => whole.starts_with(heard),
+        Some(_) => {
+            let start = heard
+                .char_indices()
+                .nth(3)
+                .map_or(heard.len(), |(at, _)| at);
+            heard.chars().count() > 2 && whole.starts_with(&heard[..start])
+        }
     }
-    let goes_on = digits.len() > old.key.len() && digits.starts_with(&old.key);
-    if !letters.is_empty() {
-        return goes_on && is_unit_of(&unit.key, letters);
-    }
-    goes_on || digits.chars().count() >= 7 && says_millions(&unit.key)
-}
-
-/// Whether the number at the end of `before` is `then` gone on that way. "2" and
-/// "20,000,000" are two numbers, "2, twenty" before.
-fn has_grown(then: &str, before: &str) -> bool {
-    let (then, now) = (words(then), words(before));
-    let ([number, unit], Some(word)) = (&*then, now.last()) else {
-        return false;
-    };
-    let ahead = now.len().checked_sub(2).map(|at| &now[at].key);
-    is_grown(number, unit, word) && ahead != Some(&number.key)
 }
 
 /// How many words apart `word` is from the number `old` and the unit said after
@@ -579,15 +624,22 @@ fn with_unit(old: &Word, unit: &Word, word: &Word) -> Option<usize> {
     if !digits(&old.key) || !unit.has_no_digit() || !word.key.starts_with(char::is_numeric) {
         return None;
     }
-    if is_half(&unit.key) || is_grown(old, unit, word) {
+    if is_half(&unit.key) {
+        return Some(1);
+    }
+    // "Miles" was the start of "million".
+    if (word.scale.as_ref()).is_some_and(|scale| sounds_begun(&unit.key, scale)) {
         return Some(1);
     }
     if word.signed && !old.signed && digits(&word.key) {
         return Some(usize::from(old.key != word.key));
     }
     let rest = word.key.strip_prefix(old.key.as_str())?;
-    if rest.starts_with(char::is_alphabetic) {
-        return is_unit_of(&unit.key, rest).then_some(0);
+    // "5km", or "5.5km" once more was said.
+    let letters = rest.trim_start_matches(char::is_numeric);
+    if !letters.is_empty() {
+        let is_it = letters.chars().all(char::is_alphabetic) && is_unit_of(&unit.key, letters);
+        return is_it.then_some(usize::from(rest != letters));
     }
     let zeros = rest.len() % 3 != 1 && rest.chars().all(|c| c == '0');
     (zeros && !rest.is_empty()).then_some(1)
@@ -793,8 +845,11 @@ pub fn cut(
     let counted = |text: &str| folded(&counted(text));
     let new = cut_words(&folded(heard));
     let until = |j: usize| &heard[..start_at(&new, j, heard)];
+    let is_numeral =
+        |word: Option<&Word>| word.is_some_and(|word| word.key.starts_with(char::is_numeric));
     let rank = |distance: usize,
                 marks: bool,
+                next: Option<&Word>,
                 (base, old): (&str, &[Word]),
                 (text, now): (&str, &[Word]),
                 j: usize| {
@@ -803,7 +858,9 @@ pub fn cut(
         let place = place_of((base, old), (text, now), distance);
         let in_run = now.last().is_some_and(|word| word.run > 0);
         let marks = marks && (distance == 0 || !in_run);
-        (distance, like, place, marks, later, j)
+        // The number the text ended in is the one there now, not new speech.
+        let leaves = is_numeral(old.last()) && !is_numeral(now.last()) && is_numeral(next);
+        (distance, leaves, like, place, marks, later, j)
     };
     let old = cut_words(base);
     let row = distances(&old, &new);
@@ -814,7 +871,14 @@ pub fn cut(
         .filter(|(_, &distance)| distance == least)
         .map(|(j, &distance)| {
             let marks = ending(&folded(until(j))) != ending(base);
-            rank(distance, marks, (base, &old), (heard, &new[..j]), j)
+            rank(
+                distance,
+                marks,
+                new.get(j),
+                (base, &old),
+                (heard, &new[..j]),
+                j,
+            )
         })
         .min()
         .unwrap_or_default();
@@ -836,20 +900,26 @@ pub fn cut(
                         .any(|half| was.strip_suffix(half).is_some_and(digits)));
         start_at(&new, j + usize::from(is_unit), heard)
     };
-    if (plain.0, plain.3) == (0, false) {
-        return end(plain.5);
+    if (plain.0, plain.4) == (0, false) {
+        return end(plain.6);
     }
     let near = |middle: usize| middle.saturating_sub(REACH)..=(middle + REACH).min(new.len());
     let closest = |base: &str, write: &dyn Fn(&str) -> String| {
         let old = cut_words(base);
-        near(plain.5)
-            .map(|j| {
-                let text = write(until(j));
-                let new = cut_words(&text);
+        let near = near(plain.6);
+        // With the one after them, for the word that comes next.
+        let texts: Vec<String> = (*near.start()..=near.end() + 1)
+            .map(|j| write(until(j)))
+            .collect();
+        near.zip(texts.windows(2))
+            .map(|(j, texts)| {
+                let text = &texts[0];
+                let new = cut_words(text);
+                let next = cut_words(&texts[1]);
                 let distance = distances(&old, &new).last().copied();
                 let distance = distance.unwrap_or(old.len());
-                let marks = ending(&text) != ending(base);
-                rank(distance, marks, (base, &old), (&text, &new), j)
+                let marks = ending(text) != ending(base);
+                rank(distance, marks, next.last(), (base, &old), (text, &new), j)
             })
             .min()
     };
@@ -858,7 +928,7 @@ pub fn cut(
         let numbers = closest(&counted_base, &counted);
         best = numbers.filter(|other| other.0 < best.0).unwrap_or(best);
     }
-    end(best.5)
+    end(best.6)
 }
 
 fn is_half(key: &str) -> bool {
@@ -877,6 +947,8 @@ pub struct EditSplit {
     /// The number the edited text ended in before the edit and what it is now,
     /// from [`number_went_on`].
     pub number: Option<(String, String)>,
+    /// The same with the unit said after it, from [`number_with_unit`].
+    pub with_unit: Option<(String, String)>,
     /// The speech after it, by itself.
     pub after: String,
     /// What stands between the two.
@@ -889,7 +961,8 @@ impl EditSplit {
         let at = cut(base, text, str::to_string, str::to_string);
         Self {
             whole: text.to_string(),
-            before: text[..at].to_string(),
+            before: two_numbers(&text[..at], base),
+            with_unit: number_with_unit(base, &text[..at]),
             seen: marks_after(base),
             number: number_went_on(base, &text[..at], &text[..at], str::to_string),
             after: text[at..].to_string(),
@@ -1038,10 +1111,6 @@ fn figure(number: &str) -> String {
 /// few as the word before them allows.
 fn said_as<'a>(base: &'a str, before: &str) -> Option<&'a str> {
     let (old, new) = (words(base), words(before));
-    let last_two = last_words(base, 2).filter(|two| has_grown(two, before));
-    if last_two.is_some() {
-        return last_two;
-    }
     let key_before_last = |list: &[Word], count: usize| {
         let at = list.len().checked_sub(count + 1);
         at.map(|at| list[at].key.clone())
@@ -1051,6 +1120,50 @@ fn said_as<'a>(base: &'a str, before: &str) -> Option<&'a str> {
         .take_while(|&count| old[old.len() - count].has_no_digit())
         .find(|&count| key_before_last(&old, count) == wanted)
         .and_then(|count| last_words(base, count))
+}
+
+/// The number and the unit said after it that `base` ends in, where more was said
+/// on to them and `before` has both in one, and that: "5 dollars" is "$5.25" now,
+/// and "5 miles" is "5.5mi".
+pub fn number_with_unit(base: &str, before: &str) -> Option<(String, String)> {
+    let base = &*folded(base);
+    let before = &*said_apart(&folded(before), base);
+    let (old, now) = (words(base), words(before));
+    let ([.., number, unit], Some(word)) = (&*old, now.last()) else {
+        return None;
+    };
+    let rest = word.key.strip_prefix(number.key.as_str())?;
+    if is_half(&unit.key) || !rest.starts_with(char::is_numeric) {
+        return None;
+    }
+    with_unit(number, unit, word)?;
+    Some((
+        unfolded(last_words(base, 2)?),
+        unfolded(last_number(before)?),
+    ))
+}
+
+/// `text` with more space between the numbers it ends in, where `base` has them
+/// as two: "12 500" is no 12,500 in "District 12 500" after "District 12 5".
+pub fn two_numbers(text: &str, base: &str) -> String {
+    unfolded(&said_apart(&folded(text), &folded(base)))
+}
+
+fn said_apart(text: &str, base: &str) -> String {
+    let (now, old) = (words(text), words(base));
+    let key = |list: &[Word]| list.len().checked_sub(2).map(|at| list[at].key.clone());
+    match now.last() {
+        Some(last)
+            if number_words(text) > 1
+                && last.key.starts_with(char::is_numeric)
+                && number_words(base) == 1
+                && old.len() == now.len()
+                && key(&old) == key(&now) =>
+        {
+            format!("{} {}", &text[..last.start], &text[last.start..])
+        }
+        _ => text.to_string(),
+    }
 }
 
 /// `text` with the unit it ends in written on to its number where the one `then`
@@ -1097,7 +1210,7 @@ fn went_on_from(
     written: &str,
     counted: impl Fn(&str) -> String,
 ) -> Option<(String, String)> {
-    let unit_on = |text: &str| with_unit_on(text, last_number(base));
+    let unit_on = |text: &str| with_unit_on(&said_apart(text, base), last_number(base));
     let (heard, written) = (&*unit_on(heard), &*unit_on(written));
     let now = match last_number(written) {
         Some(now) => now.to_string(),
@@ -1179,6 +1292,50 @@ fn without_sign(number: &str) -> String {
     format!("{minus}{bare}")
 }
 
+/// What the number `said` is worth, a sign aside: "2000000" for "2 million" and
+/// "$2M", "5.5" for "5.50", "5" for "5:00". `None` for one with a unit.
+fn amount_of(said: &str) -> Option<String> {
+    if !said.contains(|c: char| c.is_ascii_digit()) {
+        return None;
+    }
+    let other = |c: char| is_mark(c) && !is_symbol(c);
+    let parts = parts_of(
+        said.trim_start_matches(other)
+            .trim_end_matches(|c: char| other(c) || c.is_whitespace()),
+    );
+    let half = is_half_of_day(parts.letters);
+    let is_plain = half || parts.letters.is_empty() || scale_of(parts.letters) > 0;
+    if !is_plain || !parts.attached.is_empty() {
+        return None;
+    }
+    let worth = worth_of(parts.amount, parts.letters)?;
+    let mut rest = worth.cents();
+    while worth.is_time() && rest.ends_with(":00") {
+        rest = &rest[..rest.len() - 3];
+    }
+    let point = match rest.is_empty() || rest.starts_with(':') {
+        true => "",
+        false => ".",
+    };
+    let letters = match half {
+        true => parts
+            .letters
+            .to_lowercase()
+            .replace(|c: char| !c.is_alphabetic(), ""),
+        false => String::new(),
+    };
+    Some(format!("{}{point}{rest}{letters}", worth.whole))
+}
+
+/// Whether both are the same number, a sign aside: "2 million" is "2,000,000",
+/// and "5.50" isn't "550".
+fn is_same_number(one: &str, other: &str) -> bool {
+    one == other
+        || without_sign(one) == without_sign(other)
+        || amount_of(one).is_some_and(|amount| Some(amount) == amount_of(other))
+            && parts_of(one).minus == parts_of(other).minus
+}
+
 /// A number in a text: how many words are ahead of it and the last of them.
 struct Place<'a> {
     index: usize,
@@ -1201,14 +1358,14 @@ fn places_of<'a>(text: &'a str, then: &str) -> Vec<Place<'a>> {
     (first..=all.len())
         .filter(|&k| {
             let said = &all[k - count..k];
-            said.iter().zip(&wanted).all(|(a, b)| a.key == b.key)
+            said.iter().zip(&wanted).all(|(a, b)| a.amount == b.amount)
         })
         .filter(|&k| number_words(up_to(k)) <= count)
         .filter(|&k| k == all.len() || number_words(up_to(k + 1)) <= count)
         .filter_map(|k| {
             let said = last_words(up_to(k), count)?;
             let word_before = (k - count).checked_sub(1).map(|at| all[at].key.clone());
-            (said == then || without_sign(said) == without_sign(then)).then_some(Place {
+            is_same_number(said, then).then_some(Place {
                 index: k - count,
                 word_before,
                 said,
@@ -1221,28 +1378,23 @@ fn places_of<'a>(text: &'a str, then: &str) -> Vec<Place<'a>> {
 /// the last one after the same word as in `before`, the same speech, when there
 /// is one more of those than were said earlier; else the one that stands where
 /// the number stood; else the last one, when there is one more of them.
-fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str> {
+fn kept_number<'a>(
+    edited: &'a str,
+    then: &str,
+    before: &str,
+    with_its_unit: bool,
+) -> Option<&'a str> {
     let places = places_of(edited, then);
     let all = words(before);
     let number_at = all.len() - number_words(before);
     let word_before = number_at.checked_sub(1).map(|at| &all[at].key);
-    // "2 million" that is "2,300,000" now is only the one that stands there
-    // still: an earlier one is written another way in `before` too.
-    if has_grown(then, before) {
-        let old: Vec<Word> = words(before)
-            .into_iter()
-            .take(number_at)
-            .chain(words(then))
-            .collect();
-        // Words put in before it leave more than one place to begin at. One with
-        // no number after it means that the edit did away with this one.
-        let mut next = likely_places(&old, number_at, &words(edited))
-            .into_iter()
-            .map(|at| places.iter().find(|place| place.index >= at));
-        let there = next.next().flatten()?;
-        return next
-            .all(|place| place.is_some_and(|place| place.index == there.index))
-            .then_some(there.said);
+    let old = words(before).into_iter().take(number_at);
+    let old: Vec<Word> = old.chain(words(then)).collect();
+    let stood = certain_place(&old, number_at, &words(edited));
+    let there = places.iter().find(|place| Some(place.index) == stood);
+    // An earlier "5 dollars" is "$5" in `before`, so only the place tells.
+    if with_its_unit {
+        return there.map(|place| place.said);
     }
     let earlier = all.get(number_at).map_or(before, |n| &before[..n.start]);
     let earlier = places_of(earlier, then);
@@ -1250,8 +1402,6 @@ fn kept_number<'a>(edited: &'a str, then: &str, before: &str) -> Option<&'a str>
     if places.iter().filter(after_same).count() > earlier.iter().filter(after_same).count() {
         return places.iter().rfind(after_same).map(|place| place.said);
     }
-    let stood = certain_place(&all, number_at, &words(edited));
-    let there = places.iter().find(|place| Some(place.index) == stood);
     let more = places.len() > earlier.len() || !then.contains(char::is_numeric);
     there
         .or_else(|| places.last().filter(|_| more))
@@ -1374,7 +1524,10 @@ fn scale_of(letters: &str) -> usize {
         .filter(|&at| is_half_of_day(&letters[at..]))
         .map_or(letters, |at| &letters[..at])
         .trim();
-    match unit {
+    if let Some(power) = unit.strip_prefix(HELD).and_then(power_of) {
+        return power;
+    }
+    match unit.trim_start_matches(HELD) {
         "k" | "K" => 3,
         "M" | "mn" => 6,
         "B" | "bn" => 9,
@@ -1924,30 +2077,34 @@ fn settle_number(
     edited: &str,
     before: &str,
     number: Option<(&str, &str)>,
+    with_unit: Option<(&str, &str)>,
     marks: &str,
 ) -> (String, String) {
     let before = &*with_unit_on(before, number.map(|(then, _)| then));
-    let kept = number.and_then(|(then, _)| kept_number(edited, then, before));
-    // "5" typed over "5 million" takes only a sign said since.
-    let is_typed = kept.is_none() && number.is_some_and(|(then, _)| has_grown(then, before));
-    let had_sign = is_typed && number.is_some_and(|(then, _)| then.contains(is_sign));
-    let number = number.filter(|_| !is_typed);
+    // The unit is a part of it only where the edit left both.
+    let whole = with_unit.and_then(|number| {
+        let kept = kept_number(edited, number.0, before, true)?;
+        Some((number, kept))
+    });
+    let (number, kept) = match whole {
+        Some((number, kept)) => (Some(number), Some(kept)),
+        None => (
+            number,
+            number.and_then(|(then, _)| kept_number(edited, then, before, false)),
+        ),
+    };
     let unsigned = marks
         .trim_start()
         .strip_prefix(is_sign)
         .filter(|_| number_words(before) > 0)
         .unwrap_or(marks);
     // The rest compares every word.
-    let heard = last_number(before).unwrap_or_default();
-    if unsigned == marks && number.is_none() && !(is_typed && !had_sign && heard.contains(is_sign))
-    {
+    if unsigned == marks && number.is_none() {
         return (edited.to_string(), marks.to_string());
     }
     // A number that wasn't there before the edit has only a sign to give.
-    let bare = match had_sign {
-        true => heard.into(),
-        false => without_sign(heard),
-    };
+    let heard = last_number(before).unwrap_or_default();
+    let bare = without_sign(heard);
     let (then, now) = number.unwrap_or((&bare, heard));
     let old = number.map(|(then, _)| then);
     let own = kept.or_else(|| changed_number(edited, before, old));
@@ -2020,7 +2177,7 @@ fn edits<'a>(
         let mut corner = row[0];
         row[0] += 1;
         for j in 1..row.len() {
-            let least = (corner + usize::from(word.key != new[j - 1].key))
+            let least = (corner + usize::from(word.amount != new[j - 1].amount))
                 .min(row[j] + 1)
                 .min(row[j - 1] + 1);
             corner = std::mem::replace(&mut row[j], least);
@@ -2313,11 +2470,16 @@ fn opener(mark: char) -> Option<char> {
 /// the part it covered. `final_text` is `split.whole`, which Proofreading may
 /// have rewritten. See the module docs.
 pub fn merge_edit(edited: &str, split: &EditSplit, final_text: &str) -> String {
+    let both = |number: &Option<(String, String)>| {
+        let number = number.as_ref();
+        number.map(|(then, now)| (folded(then), folded(now)))
+    };
     let split = EditSplit {
         whole: folded(&split.whole),
         before: folded(&split.before),
         seen: folded(&split.seen),
-        number: (split.number.as_ref()).map(|(then, now)| (folded(then), folded(now))),
+        number: both(&split.number),
+        with_unit: both(&split.with_unit),
         after: folded(&split.after),
         gap: split.gap.clone(),
     };
@@ -2338,16 +2500,19 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
         .unwrap_or(edited)
         .trim_end();
     // The symbol after a number that is joined to what follows isn't its own.
-    let number = split.number.as_ref().and_then(|(then, now)| {
-        // Nor is a mark that closes a pair before it.
-        let now = now
-            .strip_suffix(joint.as_str())
-            .map_or(now.as_str(), |now| now.trim_end_matches(closes));
-        (then.as_str() != now).then_some((then.as_str(), now))
-    });
+    let (number, with_unit) = [&split.number, &split.with_unit]
+        .map(|number| {
+            let (then, now) = number.as_ref()?;
+            // Nor is a mark that closes a pair before it.
+            let now = now
+                .strip_suffix(joint.as_str())
+                .map_or(now.as_str(), |now| now.trim_end_matches(closes));
+            (then != now).then_some((then.as_str(), now))
+        })
+        .into();
     let before = split.before.trim_end();
     let before = before.strip_suffix(joint.as_str()).unwrap_or(before);
-    let (head, marks) = settle_number(edited, before, number, &marks);
+    let (head, marks) = settle_number(edited, before, number, with_unit, &marks);
     if head.is_empty() {
         return tail;
     }
@@ -3505,6 +3670,7 @@ mod tests {
             before: before.into(),
             seen: marks_after(before),
             number: None,
+            with_unit: None,
             after: after.into(),
             gap: " ".into(),
         };

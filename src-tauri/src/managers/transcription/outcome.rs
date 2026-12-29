@@ -14,7 +14,9 @@ use crate::audio_toolkit::{
 };
 use crate::engine_supervisor::EngineError;
 use crate::language_detection::LanguageDecision;
-use crate::overlay_edit::{cut, gap_after, marks_after, number_went_on, EditSplit};
+use crate::overlay_edit::{
+    cut, gap_after, marks_after, number_went_on, number_with_unit, two_numbers, EditSplit,
+};
 use crate::settings::AppSettings;
 
 /// A finished transcription.
@@ -179,7 +181,8 @@ impl HeardText {
             whole: self.written(&self.text, &self.confidences, &self.settings),
             seen: marks_after(&finished(base)),
             number: number_went_on(base, before, &written, counted),
-            before: written,
+            with_unit: number_with_unit(base, &written),
+            before: two_numbers(&written, base),
             after: as_said.to_string() + &self.written(after, rest, &self.settings),
             gap: gap_after(before),
         }

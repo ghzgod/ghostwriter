@@ -5,6 +5,11 @@
 
 interface Word {
   key: string;
+  /** What a number is worth, however it is written: "5000" for "5k" and "5,000".
+   * The key of any other word. */
+  amount: string;
+  /** The word in it that says how much of a number there is: "million". */
+  scale?: string;
   start: number;
   /** How many characters of a script written without spaces stand in a row up
    * to and with this one, as many as one word can have; 0 for a spaced word. */
@@ -36,15 +41,63 @@ const DEGREES: Record<string, string> = {
   "\u00b0C": "\u{1fffe}",
   "\u00b0F": "\u{1ffff}",
 };
+// A number and the word that says how much of it there is are one word too:
+// "2 million" is "2M" or "2,300,000" in the next preview. A third one of those
+// characters stands for the space between them.
+const HELD = "\ufdd2";
+// Those words and the power of ten each stands for (mirrors `SCALE_WORDS` in
+// overlay_edit.rs). "Point" and a digit said by itself begin what the next
+// preview has in the number: "3 point" is "3.14", "555 zero" is "555-0123".
+const SCALE_WORDS: [number, string][] = [
+  [2, "hundred hundreds"],
+  [0, "point zero oh one two three four five six seven eight nine"],
+  [3, "thousand thousands tausend duizend tusen tusind tuhat tuhatta"],
+  [3, "тысяча тысячи тысяч тисяча тисячі тисяч"],
+  [6, "million millions millionen miljoen miljoner miljon millioner mn mio"],
+  [6, "millón millones milione milioni milhão milhões milion miliony milionów"],
+  [
+    6,
+    "milión milióny miliónů milionu miljoona miljoonaa milyon millió milioane",
+  ],
+  [6, "миллион миллиона миллионов мільйон мільйони мільйонів млн mln מיליון"],
+  [
+    9,
+    "billion billions milliard milliards milliarde milliarden miliardo miliardi",
+  ],
+  [
+    9,
+    "miljard miljarder milliarder miliard miliardy miliardów miliarda miliardů",
+  ],
+  [9, "bilhão bilhões milyar миллиард миллиарда миллиардов мільярд мільярди"],
+  [9, "мільярдів млрд מיליארד mrd mld bn"],
+  [12, "trillion trillions trilhão trilhões trilyon триллион триллиона"],
+  [12, "триллионов tn"],
+];
+const POWERS = new Map(
+  SCALE_WORDS.flatMap(([power, list]) =>
+    list.split(" ").map((word) => [word, power] as const),
+  ),
+);
+const COUNTED = new RegExp(
+  `(?<=\\p{N}) (?=(?:${[...POWERS.keys()].join("|")})(?![\\p{L}\\p{M}\\p{N}'\u2019-]))`,
+  "giu",
+);
+// "$5 M" is written that way too, but "5 m" is five meters.
+const LETTERED = /(?<=\p{N}) (?=[kKMB](?![\p{L}\p{M}\p{N}'\u2019&-]))/gu;
 const folded = (text: string): string =>
-  text.replace(
-    /\u00b0[CF](?![A-Za-z0-9\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f])/gu,
-    (sign) => DEGREES[sign],
-  );
+  text
+    .replace(
+      /\u00b0[CF](?![A-Za-z0-9\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f])/gu,
+      (sign) => DEGREES[sign],
+    )
+    .replace(COUNTED, HELD)
+    .replace(LETTERED, HELD);
 const unfolded = (text: string): string =>
-  text.replace(/[\u{1fffe}\u{1ffff}]/gu, (sign) =>
-    sign === DEGREES["\u00b0C"] ? "\u00b0C" : "\u00b0F",
-  );
+  text
+    .replace(/[\u{1fffe}\u{1ffff}]/gu, (sign) =>
+      sign === DEGREES["\u00b0C"] ? "\u00b0C" : "\u00b0F",
+    )
+    .replace(/\ufdd2/gu, " ");
 /** `parts` as they are written. */
 const written = <T extends Record<string, string>>(parts: T): T =>
   Object.fromEntries(
@@ -180,6 +233,18 @@ const cutWords = (text: string) =>
 
 const words = (text: string) => wordsOf(units(text), text);
 
+/** The digits of "2 million", "2.3M" or "$2.5 million" in full, as those of
+ * "2,300,000" are. */
+const inFull = (unit: string): string | undefined => {
+  const [, digits, tail = "", letters] =
+    /^[^\p{L}\p{N}]*([0-9]+)(?:[.,]([0-9]+))?(\ufdd2\p{L}+|M|B|T|[mbt]n)(?![\p{L}\p{N}])/u.exec(
+      unit,
+    ) ?? [];
+  const scale = letters ? scaleOf(letters) : 0;
+  if (!scale || tail.length > scale) return undefined;
+  return digits + tail.padEnd(scale, "0");
+};
+
 // Lowercase alphanumerics of each word; words with none are skipped, and marks
 // that open a word go with it.
 function wordsOf(
@@ -195,10 +260,10 @@ function wordsOf(
   let signBefore = false;
   for (const { unit, index } of parts) {
     const isSpaced = /^[^\S\n]+\p{N}/u.test(text.slice(index + unit.length));
-    const key = unit
-      .replace(isSpaced ? COUNTRY_SPACED : COUNTRY_BEFORE, "")
-      .replace(/[^\p{Alphabetic}\p{N}]/gu, "")
-      .toLowerCase();
+    const said = unit.replace(isSpaced ? COUNTRY_SPACED : COUNTRY_BEFORE, "");
+    const key =
+      inFull(said) ??
+      said.replace(/[^\p{Alphabetic}\p{N}]/gu, "").toLowerCase();
     const start: number = open?.end === index ? open.start : index;
     const joined = start !== index;
     open = null;
@@ -206,8 +271,8 @@ function wordsOf(
       const first = joined || /(^|\s)$/u.test(text.slice(0, index));
       if (opens(unit, first)) open = { start, end: index + unit.length };
       signBefore = HAS_SIGN.test(unit);
-      const said = out[out.length - 1];
-      if (signBefore && said) said.signed = true;
+      const before = out[out.length - 1];
+      if (signBefore && before) before.signed = true;
       continue;
     }
     const longest = longestWord(unit);
@@ -216,6 +281,8 @@ function wordsOf(
     const run = Math.min(before + 1, longest);
     out.push({
       key,
+      amount: amountOf(said) ?? key,
+      scale: /\ufdd2(\p{L}+)/u.exec(said)?.[1].toLowerCase(),
       start,
       run,
       taken: Math.min(run, Math.floor((longest * 2) / 3)),
@@ -269,11 +336,6 @@ const UNIT_LETTERS: Record<string, RegExp> = {
   x: /^times/u,
 };
 
-/** "Million", "billion" and "trillion" as most languages with them say them.
- * "2 miles" and "2 bills" are none. */
-const MILLIONS =
-  /^(?:(?:m|b|tr)[i\u0131]l(?:l[o\u00f3]n|l?i[oa\u00f3\u00e1]|h[ao\u00e3\u00f5]|j[oa]|y[oa])|(?:\u043c|\u0431|\u0442\u0440)[\u0438\u0456]\u043b+(?:\u0438[\u043e\u0430]|\u044c\u0439|\u044c\u044f)|(?:mn|bn|tn|mio|mln|mrd|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434|m)$)/u;
-
 /** Whether `letters` written on to a number are the word `unit`: "k" for
  * "thousand". */
 const isUnitOf = (unit: Word, letters: string): boolean =>
@@ -282,28 +344,12 @@ const isUnitOf = (unit: Word, letters: string): boolean =>
     : unit.key.startsWith(letters[0]) ||
       !!UNIT_LETTERS[letters[0]]?.test(unit.key);
 
-/** Whether `word` is the number `old` and the word after it, gone on in digits:
- * "2 million" is "2,300,000" once "three hundred thousand" was said, or "2.3M",
- * and "3 point" is "3.14159265". */
-const isGrown = (old: Word, unit: Word, word: Word): boolean => {
-  if (!/^\p{N}+$/u.test(old.key) || !hasNoDigit(unit) || isHalf(unit))
-    return false;
-  const [, digits, letters] = /^(\p{N}+)(\p{L}*)$/u.exec(word.key) ?? [];
-  if (!digits) return false;
-  const goesOn = digits.length > old.key.length && digits.startsWith(old.key);
-  if (letters) return goesOn && isUnitOf(unit, letters);
-  return goesOn || (digits.length >= 7 && MILLIONS.test(unit.key));
-};
-
-/** Whether the number at the end of `before` is `then` gone on that way. "2" and
- * "20,000,000" are two numbers, "2, twenty" before. */
-const hasGrown = (then: string | undefined, before: string): boolean => {
-  const [number, unit, more] = words(then ?? "");
-  const now = words(before).slice(-2);
-  const word = now[now.length - 1];
-  if (!unit || more || !word || !isGrown(number, unit, word)) return false;
-  return now.length < 2 || now[0].key !== number.key;
-};
+/** Whether `heard` is what there was of `whole` before all of it was said:
+ * "mil", "miles" or "m" of "million". */
+const soundsBegun = (heard: string, whole: string): boolean =>
+  heard.length === 1
+    ? whole.startsWith(heard)
+    : heard.length > 2 && whole.startsWith(heard.slice(0, 3));
 
 /** How many words apart `word` is from the number `old` and the unit said after
  * it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
@@ -311,15 +357,18 @@ const hasGrown = (then: string | undefined, before: string): boolean => {
 const withUnit = (old: Word, unit: Word, word: Word): number | undefined => {
   if (!/^\p{N}+$/u.test(old.key) || !hasNoDigit(unit)) return undefined;
   if (!/^\p{N}/u.test(word.key)) return undefined;
-  if (isHalf(unit) || isGrown(old, unit, word)) return 1;
+  if (isHalf(unit)) return 1;
+  // "Miles" was the start of "million".
+  if (word.scale && soundsBegun(unit.key, word.scale)) return 1;
   if (word.signed && !old.signed && /^\p{N}+$/u.test(word.key))
     return old.key === word.key ? 0 : 1;
   const rest = word.key.startsWith(old.key)
     ? word.key.slice(old.key.length)
     : "";
-  if (/^\p{L}/u.test(rest)) {
-    return isUnitOf(unit, rest) ? 0 : undefined;
-  }
+  // "5km", or "5.5km" once more was said.
+  const letters = /^\p{N}*(\p{L}+)$/u.exec(rest)?.[1];
+  if (letters)
+    return isUnitOf(unit, letters) ? (rest === letters ? 0 : 1) : undefined;
   return /^(?:00)?(?:000)*$/.test(rest) && rest !== "" ? 1 : undefined;
 };
 
@@ -405,9 +454,6 @@ export function tailStart(base: string, text: string): number {
             ? withUnit(baseWords[i - 1], old, word)
             : undefined;
         if (both !== undefined) least = Math.min(least, rows[1][j - 1] + both);
-        // "2,500,000" that is "2.5 million" now.
-        if (j > 1 && isGrown(textWords[j - 2], word, old))
-          least = Math.min(least, rows[0][j - 2] + 1);
         const saidIn = saidInOf[j - 1];
         const most = Math.min(Math.max(MOST_JOINED, saidIn), i + 1);
         for (let k = 2; k <= most; k++) {
@@ -431,7 +477,9 @@ export function tailStart(base: string, text: string): number {
   });
   const row = rows[0];
   const least = row.reduce((a, b) => Math.min(a, b));
-  let best = { j: 0, apart: Infinity, off: 3, marks: true };
+  const isNumeral = (word: Word | undefined) => /^\p{N}/u.test(word?.key ?? "");
+  const endsInNumber = isNumeral(baseWords[baseWords.length - 1]);
+  let best = { j: 0, leaves: true, apart: Infinity, off: 3, marks: true };
   row.forEach((distance, j) => {
     if (distance !== least) return;
     const apart = likeness(baseWords, textWords.slice(0, j), distance);
@@ -443,13 +491,18 @@ export function tailStart(base: string, text: string): number {
       [text, textWords.slice(0, j)],
       distance,
     );
+    // The number the text ended in is the one there now, not new speech.
+    const leaves =
+      endsInNumber && !isNumeral(textWords[j - 1]) && isNumeral(textWords[j]);
     const isCloser =
-      apart !== best.apart
-        ? apart < best.apart
-        : off !== best.off
-          ? off < best.off
-          : marks <= best.marks;
-    if (isCloser) best = { j, apart, off, marks };
+      leaves !== best.leaves
+        ? !leaves
+        : apart !== best.apart
+          ? apart < best.apart
+          : off !== best.off
+            ? off < best.off
+            : marks <= best.marks;
+    if (isCloser) best = { j, leaves, apart, off, marks };
   });
   // "5pm" is "5:30 pm" now, or "5" is: the half of the day is the number's. So
   // is the unit that was written on to it: "5km" is "5.5 km".
@@ -698,8 +751,6 @@ const lastNumber = (text: string): string | undefined => {
 const saidAs = (base: string, before: string): string | undefined => {
   const old = words(base);
   const now = words(before);
-  const lastTwo = lastWords(base, 2)?.said;
-  if (hasGrown(lastTwo, before)) return lastTwo;
   const wanted = now[now.length - 1 - numberWords(before)]?.key;
   for (let count = 1; count < Math.min(old.length + 1, LONGEST_RUN); count++) {
     if (!hasNoDigit(old[old.length - count])) return undefined;
@@ -707,6 +758,21 @@ const saidAs = (base: string, before: string): string | undefined => {
       return lastWords(base, count)?.said;
   }
   return undefined;
+};
+
+/** The number and the unit said after it that `base` ends in, where more was
+ * said on to them and `before` has both in one: "5 dollars" is "$5.25" now, and
+ * "5 miles" is "5.5mi". */
+const grownUnit = (base: string, before: string): string | undefined => {
+  const [number, unit] = words(base).slice(-2);
+  const now = words(before);
+  const word = now[now.length - 1];
+  if (!unit || !word || isHalf(unit)) return undefined;
+  if (/^\p{N}*/u.exec(word.key)?.[0] === number.key) return undefined;
+  return word.key.startsWith(number.key) &&
+    withUnit(number, unit, word) !== undefined
+    ? lastWords(base, 2)?.said
+    : undefined;
 };
 
 /** The number in "$500", "-$500", "500 €" or "20%". */
@@ -755,7 +821,7 @@ const DIGITS = /^\p{N}[\p{N}\s]*$/u;
 const PART = /[.,:/\u066b-]/u;
 const HALF = /^\s*[ap]\.?m\.?$/iu;
 const ORDINAL = /^(?:st|nd|rd|th|\u00aa|\u00ba)$/iu;
-const THOUSAND = /^\s*k$/iu;
+const THOUSAND = /^[\s\ufdd2]*k$/iu;
 /** The "pm" that `text` ends in. */
 const halfOf = (text: string): string | undefined =>
   /(?:^|[\p{N}\s])([ap]\.?m\.?)$/iu.exec(text)?.[1];
@@ -788,8 +854,13 @@ const saidOn = (then: string, now: string): string | undefined => {
  * the "k" of "5k" and "5k PM". "5m" is five meters. */
 const scaleOf = (letters: string): number => {
   const unit = letters.replace(/\s[ap]\.?m\.?$/iu, "").trim();
+  const power =
+    unit.startsWith(HELD) && POWERS.get(unit.slice(1).toLowerCase());
+  if (typeof power === "number") return power;
   if (THOUSAND.test(unit)) return 3;
-  return { M: 6, mn: 6, B: 9, bn: 9, T: 12, tn: 12 }[unit] ?? 0;
+  return (
+    { M: 6, mn: 6, B: 9, bn: 9, T: 12, tn: 12 }[unit.replace(HELD, "")] ?? 0
+  );
 };
 
 /** Whether both multiply an amount by the same: "k" and "K", "M" and "mn". */
@@ -1181,6 +1252,36 @@ const asWritten = (parts: NumberParts): string => {
 
 type Place = { said: string; at: number; index: number; wordBefore?: string };
 
+/** What the number `said` is worth, a sign aside: "2000000" for "2 million" and
+ * "$2M", "5.5" for "5.50", "5" for "5:00". Undefined for one with a unit. */
+const amountOf = (said: string): string | undefined => {
+  if (!/[0-9]/.test(said)) return undefined;
+  const parts = partsOf(said.replace(PLAIN_START, "").replace(PLAIN_END, ""));
+  const half = HALF.test(parts.letters);
+  const isPlain = half || parts.letters === "" || scaleOf(parts.letters) > 0;
+  const worth = isPlain && !parts.attached ? worthOf(parts) : undefined;
+  if (!worth) return undefined;
+  const { whole, part } = worth;
+  const rest = part.startsWith(":")
+    ? part.replace(/(?::00)+$/, "")
+    : centsOf(part);
+  const point = rest === "" || rest.startsWith(":") ? "" : ".";
+  const letters = half ? parts.letters.replace(/[^\p{L}]/gu, "") : "";
+  return `${whole}${point}${rest}${letters.toLowerCase()}`;
+};
+
+/** Whether both are the same number, a sign aside: "2 million" is "2,000,000",
+ * and "5.50" isn't "550". */
+const isSameNumber = (one: string, other: string): boolean => {
+  const amount = amountOf(one);
+  return (
+    withoutSign(one) === withoutSign(other) ||
+    (amount !== undefined &&
+      amount === amountOf(other) &&
+      partsOf(one).minus === partsOf(other).minus)
+  );
+};
+
 /** Every place `text` has the number `then`, whatever its sign, with how many
  * words are ahead of it and the last of them. "500" is in neither "1 500" nor "500 000", and "3" isn't in
  * "3 PM". One in words is found only at the end, since it can go on ("twenty
@@ -1193,11 +1294,12 @@ const placesOf = (text: string, then: string): Place[] => {
   const places: Place[] = [];
   const first = /\p{N}/u.test(then) ? count : Math.max(all.length, count);
   for (let k = first; k <= all.length; k++) {
-    if (!wanted.every(({ key }, i) => all[k - count + i].key === key)) continue;
+    if (!wanted.every(({ amount }, i) => all[k - count + i].amount === amount))
+      continue;
     if (numberWords(upTo(k)) > count) continue;
     if (k < all.length && numberWords(upTo(k + 1)) > count) continue;
     const last = lastWords(upTo(k), count);
-    if (!last || withoutSign(last.said) !== withoutSign(then)) continue;
+    if (!last || !isSameNumber(last.said, then)) continue;
     places.push({
       ...last,
       index: k - count,
@@ -1222,7 +1324,7 @@ const edits = (old: string[], text: string[]): number[] => {
   return row;
 };
 
-const keysOf = (text: string) => words(text).map(({ key }) => key);
+const keysOf = (text: string) => words(text).map(({ amount }) => amount);
 
 /** Where in `text`, an edit of `old`, what follows the first `k` words of `old`
  * can begin: the places that are as likely as any other. */
@@ -1252,22 +1354,17 @@ const keptNumber = (
   edited: string,
   then: string,
   before: string,
+  withItsUnit = false,
 ): Place | undefined => {
   const places = placesOf(edited, then).reverse();
   const all = words(before);
   const numberAt = all.length - numberWords(before);
   const wordBefore = all[numberAt - 1]?.key;
-  // "2 million" that is "2,300,000" now is only the one that stands there still:
-  // an earlier one is written another way in `before` too.
-  if (hasGrown(then, before)) {
-    const old = [...keysOf(before).slice(0, numberAt), ...keysOf(then)];
-    const from = likelyPlaces(old, numberAt, keysOf(edited));
-    // Words put in before it leave more than one place to begin at. One with no
-    // number after it means that the edit did away with this one.
-    const inOrder = [...places].sort((a, b) => a.index - b.index);
-    const next = from.map((at) => inOrder.find(({ index }) => index >= at));
-    return next.every((place) => place === next[0]) ? next[0] : undefined;
-  }
+  const old = [...keysOf(before).slice(0, numberAt), ...keysOf(then)];
+  const stood = certainPlace(old, numberAt, keysOf(edited));
+  const there = places.find((place) => place.index === stood);
+  // An earlier "5 dollars" is "$5" in `before`, so only the place tells.
+  if (withItsUnit) return there;
   const earlier = placesOf(
     before.slice(0, all[numberAt]?.start ?? before.length),
     then,
@@ -1276,8 +1373,6 @@ const keptNumber = (
     list.filter((place) => place.wordBefore === wordBefore);
   const same = afterSame(places);
   if (same.length > afterSame(earlier).length) return same[0];
-  const stood = certainPlace(keysOf(before), numberAt, keysOf(edited));
-  const there = places.find((place) => place.index === stood);
   const more = places.length > earlier.length || !/\p{N}/u.test(then);
   return there ?? (more ? places[0] : undefined);
 };
@@ -1327,25 +1422,22 @@ const settle = (
   /** What the edit made of the number, for the text it began from. */
   own?: string,
 ): { head: string; marks: string; own?: string } => {
-  before = withUnitOn(before, lastNumber(base));
+  before = withUnitOn(twoNumbers(before, base), lastNumber(base));
   const now = lastNumber(before);
   if (!now) return { head: edited, marks };
   const unsigned = marks.replace(CLOSES_NUMBER, "");
-  let then = lastNumber(base) ?? saidAs(base, before);
+  const both = grownUnit(base, before);
+  const then =
+    lastNumber(base) ??
+    (both && keptNumber(edited, both, before, true)
+      ? both
+      : saidAs(base, before));
   // The rest compares every word.
   if (unsigned === marks && (!then || now === then))
     return { head: edited, marks };
-  const kept = then ? keptNumber(edited, then, before) : undefined;
-  // "5" typed over "5 million" takes only a sign said since.
-  const isOwn =
-    own !== undefined && withoutSign(own) !== withoutSign(then ?? "");
-  const isTyped = hasGrown(then, before) && (!kept || isOwn);
-  const hadSign = isTyped && HAS_SIGN.test(then ?? "");
-  if (isTyped) {
-    then = undefined;
-    if (unsigned === marks && (hadSign || !HAS_SIGN.test(now)))
-      return { head: edited, marks };
-  }
+  const kept = then
+    ? keptNumber(edited, then, before, then === both)
+    : undefined;
   const place = (then && kept) || changedNumber(edited, before, then);
   if (!place) {
     // Nothing is left of the number to take a "pm" said since: "At five".
@@ -1357,7 +1449,7 @@ const settle = (
   const start = edited.slice(0, place.at);
   const end = edited.slice(place.at + place.said.length);
   // A number that wasn't there before the edit has only a sign to give.
-  const was = then ?? (hadSign ? now : withoutSign(now));
+  const was = then ?? withoutSign(now);
   const mine = own ?? place.said;
   const isSigned =
     (ENDS_IN_CURRENCY.test(start) && !HAS_SIGN.test(was)) ||
@@ -1372,6 +1464,23 @@ const settle = (
     marks: unsigned,
     own: place.said,
   };
+};
+
+/** `text` with more space between the numbers it ends in, where `base` has them
+ * as two: "12 500" is no 12,500 in "District 12 500" after "District 12 5". */
+const twoNumbers = (text: string, base: string): string => {
+  const count = numberWords(text);
+  const [now, old] = [words(text), words(base)];
+  const last = now[now.length - 1];
+  const isTwo =
+    count > 1 &&
+    /^\p{N}/u.test(last.key) &&
+    numberWords(base) === 1 &&
+    old.length === now.length &&
+    old[old.length - 2]?.key === now[now.length - 2]?.key;
+  return isTwo
+    ? `${text.slice(0, last.start)} ${text.slice(last.start)}`
+    : text;
 };
 
 /** The number `edited` ends in, where the one `before` ends in stood. */
