@@ -868,7 +868,10 @@ const ownRaised = (
   if (hasIt) {
     // The cents both have are a part of what "thousand" makes of it: "6000.5"
     // for "5.5" is 6500 once that is 5500.
-    const both = centsOf(own.part) === centsOf(then.part) ? cents : 0;
+    const both =
+      own.whole % times === 0 && centsOf(own.part) === centsOf(then.part)
+        ? cents
+        : 0;
     return (
       own.whole + (both ? Number(centsOf(own.part).padEnd(power, "0")) : 0)
     );
@@ -954,7 +957,7 @@ const amountSince = (
       /^([0-9]+)([.,\u066b][0-9]+)?$/.exec(mine.amount) ?? [];
     const isBegun = typed !== "" && centsOf(tail) === centsOf(then.part);
     // "point five" said of a typed "6k" makes that "6.5k", not 6000 and a half.
-    if (now.whole === then.whole) {
+    if (now.whole === then.whole && then.whole < 1000) {
       const amount = typed + now.part.replace(/[^0-9]?0+$/, "");
       if (!isBegun || amount === mine.amount) return undefined;
       return { amount, base: is.amount, letters: mine.letters };
@@ -991,7 +994,11 @@ const amountSince = (
   const isOwn = power > 0 ? centsOf(own.part) !== "" : isChanged;
   // "6.00" is still that where "5.00" is "5" now.
   const isAsWritten = now.part === "" && centsOf(own.part) === "";
-  const isKept = hasCents ? isChanged : !isRaised && (isOwn || isAsWritten);
+  // A thousand that both have the cents of has taken them in: "5.5" is "5,500".
+  const isAbsorbed =
+    power > 0 && from !== undefined && centsOf(own.part) !== "" && !isChanged;
+  const isKept =
+    hasCents || isAbsorbed ? isChanged : !isRaised && (isOwn || isAsWritten);
   const part = isKept ? own.part : now.part;
   const total = fits ? whole + rest : whole;
   // Zeros for cents are the speech's: they say nothing of another amount.
@@ -1028,9 +1035,10 @@ const amountSince = (
   };
 };
 
-/** `is` with a time written as one where `was` is: "5:35" for the "535" or
- * "5.35" that "5:30" became. */
+/** `is` with a time written as one where `was`, which the edit changed, is: "5:35"
+ * for the "535" or "5.35" that "5:30" became. "$5.35" is none. */
 const asTime = (was: NumberParts, is: NumberParts): NumberParts => {
+  if (is.before !== "" || is.after !== "") return is;
   const then = /^([0-9]{1,2}):[0-9]{2}$/.exec(was.amount);
   const now = /^([0-9]{1,2})\.?([0-5][0-9])$/.exec(is.amount);
   const isOne = then && now && (then[1] === now[1] || HALF.test(is.letters));
@@ -1048,7 +1056,8 @@ const numberSince = (
   now: string,
 ): { number: string; base: string } => {
   const [was, mine] = [partsOf(then), partsOf(own)];
-  const is = asTime(was, partsOf(now));
+  const said = partsOf(now);
+  const is = mine.amount === was.amount ? said : asTime(was, said);
   const base = { ...is };
   const number = { ...is };
   const keep = (...names: (keyof NumberParts)[]) => {
@@ -1065,25 +1074,31 @@ const numberSince = (
     if (!scaled) keep("after");
   }
   if (mine.attached !== was.attached) keep("attached");
-  const lettered = mine.letters !== was.letters;
+  // "5K" typed for "5k" is the same amount, written another way.
+  const isRecased =
+    mine.letters !== was.letters &&
+    THOUSAND.test(mine.letters) &&
+    THOUSAND.test(was.letters);
+  const lettered = mine.letters !== was.letters && !isRecased;
   const isRescaled = scaleOf(mine.letters) !== scaleOf(was.letters);
   const isAmount = mine.amount !== was.amount || isRescaled;
   const since = isAmount ? amountSince(was, mine, is) : undefined;
   if (since) [number.amount, base.amount] = [since.amount, since.base];
   else if (isAmount) keep("amount");
-  if (isAmount || lettered) {
+  if (isAmount || lettered || isRecased) {
     const isHeard = HALF.test(is.letters) && !HALF.test(was.letters);
     // The "pm" that is in the edit stays when the speech has none any more.
     const isGone = HALF.test(was.letters) && is.letters === "";
     // An amount as typed has the letters that say what it is worth.
-    const isScale = !since && scaleOf(is.letters) !== scaleOf(mine.letters);
+    const isScale =
+      isAmount && !since && scaleOf(is.letters) !== scaleOf(mine.letters);
     if (isHeard && !isTime(mine, is))
       // "6k AM radio stations": no time, so nothing takes its place.
       number.letters = lettered
         ? `${mine.letters} ${is.letters.trim()}`
         : is.letters;
     else if (
-      (lettered && !((isRescaled || scaleOf(mine.letters) > 0) && since)) ||
+      (lettered && !(isRescaled && since)) ||
       isScale ||
       isHeard ||
       isGone

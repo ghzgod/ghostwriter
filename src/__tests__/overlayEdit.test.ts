@@ -483,6 +483,7 @@ describe("a number that went on after the edit began", () => {
       ["Pay 5", "Pay 6k", "Pay 5.5", "Pay $5,000.50 now", "Pay $6,000.50 now"],
       ["Pay 5", "Pay 6,000", "Pay 5.5", "Pay $5,500 now", "Pay $6,500 now"],
       ["At 5:30", "At 6:30", "At 535", "At 535 PM now", "At 6:35 PM now"],
+      ["Pay 5", "Pay 6,500", "Pay 5.5", "Pay $5,500 now", "Pay $6,500 now"],
       [
         "Meet at 5",
         "Meet at 6",

@@ -2874,5 +2874,14 @@
 ["We were doing 5 knots","We were doing 6 knots","We were doing 5kn this morning.","We were doing 6 knots this morning."],
 ["We were doing 5 knots","We were doing 6 knots","We were doing 5kts this morning.","We were doing 6 knots this morning."],
 ["I ran 5","I ran 6K","I ran 5.5km today.","I ran 6.5K today."],
-["I ran 5","I ran 6K","I ran 5.5K today.","I ran 6.5K today."]
+["I ran 5","I ran 6K","I ran 5.5K today.","I ran 6.5K today."],
+["It was 5:30","It is 5:30","It was $5.30 a gallon.","It is $5.30 a gallon."],
+["It was 5:30","It is 5:30","It was 530 a gallon.","It is 530 a gallon."],
+["Ho corso 5 chilometri","Ho percorso 5 chilometri","Ho corso 5km questa mattina.","Ho percorso 5 chilometri questa mattina."],
+["Ho corso 5 chilometri","Ho corso 6 chilometri","Ho corso 5km questa mattina.","Ho corso 6 chilometri questa mattina."],
+["Pay $5,000","Pay $6k","Pay $5,000.50 today.","Pay $6,000.50 today."],
+["Pay $5k","Pay $5K","Pay $5,000.50 today.","Pay $5,000.50 today."],
+["Pay $5k","Pay $5K","Pay $5.5k today.","Pay $5.5K today."],
+["I ran 5","I ran 06K","I ran 5.5km today.","I ran 06.5K today."],
+["Pay 5.5","Pay 6,500.5","Pay $5,500 today.","Pay $6,500 today."]
 ]

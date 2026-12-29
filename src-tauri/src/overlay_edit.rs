@@ -507,10 +507,12 @@ fn is_unit_of(key: &str, letters: &str) -> bool {
         "\u{43A}\u{456}\u{43B}",
         "\u{43A}\u{438}\u{43B}",
     ];
+    let is_kilo = KILO.iter().any(|start| key.starts_with(start));
     if letters == "k" {
-        return says_thousand(key) || KILO.iter().any(|start| key.starts_with(start));
+        return says_thousand(key) || is_kilo;
     }
     match letters.chars().next() {
+        Some('k') if is_kilo => true,
         Some('l') if key.starts_with("pound") => true,
         Some('x') if key.starts_with("times") => true,
         first => first.is_some_and(|first| key.starts_with(first)),
@@ -1502,7 +1504,7 @@ fn own_raised(then: &Worth, own: &Worth, power: u32) -> Option<u64> {
     if has_it {
         // The cents both have are a part of what "thousand" makes of it: "6000.5"
         // for "5.5" is 6500 once that is 5500.
-        let both = own.cents() == then.cents() && !own.is_time();
+        let both = own.whole.is_multiple_of(times) && own.cents() == then.cents();
         let cents = format!("{:0<width$}", own.cents(), width = power as usize);
         let more = if both { cents.parse().ok()? } else { 0 };
         return Some(own.whole + more);
@@ -1594,10 +1596,11 @@ fn amount_since(was: &NumberParts, mine: &NumberParts, is: &NumberParts) -> Opti
         let is_begun = is_plain && typed.cents() == then.cents();
         // "point five" said of a typed "6k" makes that "6.5k", not 6000 and a
         // half.
-        if now.whole == then.whole {
+        if now.whole == then.whole && then.whole < 1000 {
             let digits = now.part.trim_end_matches('0');
             let part = digits.trim_end_matches(|c: char| !c.is_ascii_digit());
-            let amount = format!("{}{part}", typed.whole);
+            let end = mine.amount.len() - typed.part.len();
+            let amount = format!("{}{part}", &mine.amount[..end]);
             return match is_begun && amount != mine.amount {
                 true => said(amount, mine.letters),
                 false => None,
@@ -1624,6 +1627,7 @@ fn amount_since(was: &NumberParts, mine: &NumberParts, is: &NumberParts) -> Opti
         _ if has_cents => own_raised(&then.without_cents(), &own.without_cents(), power),
         _ => own_raised(&then, &own, power),
     };
+    let raised = from;
     let from = from.filter(|_| own.whole != now.whole && !is_other);
     let fits = from.is_some_and(|from| rest < last_place(from));
     // "6.5" typed over "5" has the hundreds of "five thousand five hundred".
@@ -1636,7 +1640,9 @@ fn amount_since(was: &NumberParts, mine: &NumberParts, is: &NumberParts) -> Opti
     };
     // "6.00" is still that where "5.00" is "5" now.
     let is_as_written = now.part.is_empty() && own.cents().is_empty();
-    let is_kept = match has_cents {
+    // A thousand that both have the cents of has taken them in: "5.5" is "5,500".
+    let is_absorbed = power > 0 && raised.is_some() && !own.cents().is_empty() && !is_changed;
+    let is_kept = match has_cents || is_absorbed {
         true => is_changed,
         false => whole == own.whole && (is_own || is_as_written),
     };
@@ -1713,9 +1719,12 @@ fn is_time(mine: &NumberParts, is: &NumberParts) -> bool {
     is_half_of_day(mine.letters) || is_late && hour.is_ok_and(|hour| (13..24).contains(&hour))
 }
 
-/// A time without its ":", written with one where `was` is: "5:35" for the "535"
-/// or "5.35" that "5:30" became.
+/// A time without its ":", written with one where `was`, which the edit changed,
+/// is: "5:35" for the "535" or "5.35" that "5:30" became. "$5.35" is none.
 fn as_time(was: &NumberParts, is: &NumberParts) -> Option<String> {
+    if !is.before.is_empty() || !is.after.is_empty() {
+        return None;
+    }
     let is_digits = |text: &str| !text.is_empty() && text.chars().all(|c| c.is_ascii_digit());
     let (hour, minutes) = was.amount.split_once(':')?;
     if !is_digits(hour) || hour.len() > 2 || !is_digits(minutes) || minutes.len() != 2 {
@@ -1738,14 +1747,17 @@ fn as_time(was: &NumberParts, is: &NumberParts) -> Option<String> {
 /// so the number has one sign.
 fn number_since(then: &str, own: &str, now: &str) -> String {
     let (was, mine, mut is) = (parts_of(then), parts_of(own), parts_of(now));
-    let time = as_time(&was, &is);
+    let time = as_time(&was, &is).filter(|_| mine.amount != was.amount);
     if let Some(time) = &time {
         is.amount = time;
     }
     let signed = mine.before != was.before || mine.after != was.after;
     // "20\u{B0}" is "20.5\u{B0}C" once that was said.
     let scaled = mine.after.trim() == "\u{B0}" && is.after.trim_start().starts_with(is_scale);
-    let lettered = mine.letters != was.letters;
+    let is_k = |letters: &str| letters.trim().eq_ignore_ascii_case("k");
+    // "5K" typed for "5k" is the same amount, written another way.
+    let is_recased = mine.letters != was.letters && is_k(mine.letters) && is_k(was.letters);
+    let lettered = mine.letters != was.letters && !is_recased;
     let is_rescaled = scale_of(mine.letters) != scale_of(was.letters);
     let is_amount = mine.amount != was.amount || is_rescaled;
     let since = match is_amount {
@@ -1761,13 +1773,12 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
         amount,
         mut letters,
     } = since;
-    if is_amount || lettered {
+    if is_amount || lettered || is_recased {
         let is_heard = is_half_of_day(is.letters) && !is_half_of_day(was.letters);
         // The "pm" that is in the edit stays when the speech has none any more.
         let is_gone = is_half_of_day(was.letters) && is.letters.is_empty();
         // An amount as typed has the letters that say what it is worth.
-        let is_scale = !has_more && scale_of(is.letters) != scale_of(mine.letters);
-        let is_k = |letters: &str| letters.trim().eq_ignore_ascii_case("k");
+        let is_scale = is_amount && !has_more && scale_of(is.letters) != scale_of(mine.letters);
         let ordinal = ["st", "nd", "rd", "th", "\u{AA}", "\u{BA}"];
         if is_heard && !is_time(&mine, &is) {
             // "6k AM radio stations": no time, so nothing takes its place.
@@ -1775,7 +1786,7 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
                 true => format!("{} {}", mine.letters, is.letters.trim()),
                 false => is.letters.to_string(),
             };
-        } else if lettered && !((is_rescaled || scale_of(mine.letters) > 0) && has_more)
+        } else if lettered && !(is_rescaled && has_more)
             || is_scale
             || is_heard
             || is_gone
