@@ -2883,5 +2883,22 @@
 ["Pay $5k","Pay $5K","Pay $5,000.50 today.","Pay $5,000.50 today."],
 ["Pay $5k","Pay $5K","Pay $5.5k today.","Pay $5.5K today."],
 ["I ran 5","I ran 06K","I ran 5.5km today.","I ran 06.5K today."],
-["Pay 5.5","Pay 6,500.5","Pay $5,500 today.","Pay $6,500 today."]
+["Pay 5.5","Pay 6,500.5","Pay $5,500 today.","Pay $6,500 today."],
+["The total is 5","The total is 6.1’234M","The total is 5.5 today.","The total is 6.1’234M today."],
+["We raised $5M","We raised $6mn","We raised $5,500,000 last year.","We raised $6,500,000 last year."],
+["We raised $5M","We raised $5mn","We raised $5,500,000 last year.","We raised $5,500,000 last year."],
+["We raised $5M","We raised $6mn","We raised $5M last year.","We raised $6mn last year."],
+["We raised $5M","We raised $6mn","We raised $5.5M last year.","We raised $6.5mn last year."],
+["We raised $5B","We raised $6bn","We raised $5,500,000,000 last year.","We raised $6,500,000,000 last year."],
+["I ran 6k","I ran 6K","I ran 6km today.","I ran 6K today."],
+["I ran 6k","I ran 7K","I ran 6km today.","I ran 7K today."],
+["Pay $5k","Pay $5K","Pay $5,000 now.","Pay $5,000 now."],
+["We hav 2 million","We have 2 million","We hav 2,300,000 users today.","We have 2,300,000 users today."],
+["We hav 2 million","We have 2 million","We hav 2 million users today.","We have 2 million users today."],
+["We have 2 million","We have 3 million","We have 2,300,000 users today.","We have 3 million users today."],
+["We have $2.5 million","We had $2.5 million","We have $2,540,000 in the bank.","We had $2,540,000 in the bank."],
+["We have 200 million","We had 200 million","We have 200,500,000 users today.","We had 200,500,000 users today."],
+["Pay $5 million","Pay $6 million","Pay $5,500,000 now and more later.","Pay $6 million now and more later."],
+["Pay $5 M","Pay $6 mn","Pay $5,500,000 now.","Pay $6 mn now."],
+["Wir hab 2 Millionen","Wir haben 2 Millionen","Wir hab 2.300.000 Nutzer heute.","Wir haben 2.300.000 Nutzer heute."]
 ]

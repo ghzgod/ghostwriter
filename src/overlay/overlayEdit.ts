@@ -269,13 +269,23 @@ const UNIT_LETTERS: Record<string, RegExp> = {
   x: /^times/u,
 };
 
+/** Whether `word` is the number `old` and the "million" after it, gone on in
+ * digits: "2 million" is "2,300,000" once "three hundred thousand" was said. */
+const isGrown = (old: Word, unit: Word, word: Word): boolean =>
+  /^\p{N}+$/u.test(old.key) &&
+  hasNoDigit(unit) &&
+  !isHalf(unit) &&
+  /^\p{N}{7,}$/u.test(word.key) &&
+  word.key.length > old.key.length &&
+  word.key.startsWith(old.key);
+
 /** How many words apart `word` is from the number `old` and the unit said after
  * it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
  * "17:00" for "5 pm". */
 const withUnit = (old: Word, unit: Word, word: Word): number | undefined => {
   if (!/^\p{N}+$/u.test(old.key) || !hasNoDigit(unit)) return undefined;
   if (!/^\p{N}/u.test(word.key)) return undefined;
-  if (isHalf(unit)) return 1;
+  if (isHalf(unit) || isGrown(old, unit, word)) return 1;
   if (word.signed && !old.signed && /^\p{N}+$/u.test(word.key))
     return old.key === word.key ? 0 : 1;
   const rest = word.key.startsWith(old.key)
@@ -664,6 +674,9 @@ const lastNumber = (text: string): string | undefined => {
 const saidAs = (base: string, before: string): string | undefined => {
   const old = words(base);
   const now = words(before);
+  const [number, unit] = old.slice(-2);
+  if (unit && now.length > 0 && isGrown(number, unit, now[now.length - 1]))
+    return lastWords(base, 2)?.said;
   const wanted = now[now.length - 1 - numberWords(before)]?.key;
   for (let count = 1; count < Math.min(old.length + 1, LONGEST_RUN); count++) {
     if (!hasNoDigit(old[old.length - count])) return undefined;
@@ -755,6 +768,12 @@ const scaleOf = (letters: string): number => {
   if (THOUSAND.test(unit)) return 3;
   return { M: 6, mn: 6, B: 9, bn: 9, T: 12, tn: 12 }[unit] ?? 0;
 };
+
+/** Whether both multiply an amount by the same: "k" and "K", "M" and "mn". */
+const isSameScale = (one: string, other: string): boolean =>
+  scaleOf(one) > 0 &&
+  scaleOf(one) === scaleOf(other) &&
+  ![one, other].some((letters) => /\s/u.test(letters.trim()));
 
 /** An amount as what it is worth, whole, and the part after that as written:
  * 6500 for "6.5k", 5 and ".50" for "5.50", 5 and ":30" for "5:30". Undefined
@@ -1074,11 +1093,14 @@ const numberSince = (
     if (!scaled) keep("after");
   }
   if (mine.attached !== was.attached) keep("attached");
-  // "5K" typed for "5k" is the same amount, written another way.
+  // "5K" typed for "5k" is the same amount, written another way. "km" said
+  // since is another unit, and the typed one stays.
+  const isOtherUnit =
+    is.amount === was.amount && /\S/u.test(is.letters) && !scaleOf(is.letters);
   const isRecased =
     mine.letters !== was.letters &&
-    THOUSAND.test(mine.letters) &&
-    THOUSAND.test(was.letters);
+    isSameScale(mine.letters, was.letters) &&
+    !isOtherUnit;
   const lettered = mine.letters !== was.letters && !isRecased;
   const isRescaled = scaleOf(mine.letters) !== scaleOf(was.letters);
   const isAmount = mine.amount !== was.amount || isRescaled;
@@ -1107,7 +1129,7 @@ const numberSince = (
     else {
       number.letters = since?.letters ?? is.letters;
       // "6K" typed for "5k" is written that way still.
-      if (THOUSAND.test(number.letters) && THOUSAND.test(mine.letters))
+      if (isSameScale(number.letters, mine.letters))
         number.letters = mine.letters;
       // A "k" the edit typed is the edit's still.
       if (isRescaled && !since?.isRaised && scaleOf(number.letters) > 0)

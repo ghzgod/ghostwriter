@@ -487,6 +487,9 @@ test.describe("recording overlay state machine", () => {
     let isBroken = true;
     let asked = 0;
     await page.route(/translation[^/]*\.js(on)?($|\?)/, (route) => {
+      // English comes with the page.
+      if (route.request().url().includes("/locales/en/"))
+        return route.continue();
       asked += 1;
       return isBroken ? route.abort() : route.continue();
     });

@@ -519,6 +519,20 @@ fn is_unit_of(key: &str, letters: &str) -> bool {
     }
 }
 
+/// Whether `word` is the number `old` and the "million" after it, gone on in
+/// digits: "2 million" is "2,300,000" once "three hundred thousand" was said.
+fn is_grown(old: &Word, unit: &Word, word: &Word) -> bool {
+    let digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
+    let count = word.key.chars().count();
+    digits(&old.key)
+        && digits(&word.key)
+        && unit.has_no_digit()
+        && !is_half(&unit.key)
+        && count >= 7
+        && word.key.len() > old.key.len()
+        && word.key.starts_with(&old.key)
+}
+
 /// How many words apart `word` is from the number `old` and the unit said after
 /// it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
 /// "17:00" for "5 pm".
@@ -527,7 +541,7 @@ fn with_unit(old: &Word, unit: &Word, word: &Word) -> Option<usize> {
     if !digits(&old.key) || !unit.has_no_digit() || !word.key.starts_with(char::is_numeric) {
         return None;
     }
-    if is_half(&unit.key) {
+    if is_half(&unit.key) || is_grown(old, unit, word) {
         return Some(1);
     }
     if word.signed && !old.signed && digits(&word.key) {
@@ -986,6 +1000,11 @@ fn figure(number: &str) -> String {
 /// few as the word before them allows.
 fn said_as<'a>(base: &'a str, before: &str) -> Option<&'a str> {
     let (old, new) = (words(base), words(before));
+    if let ([.., number, unit], [.., word]) = (&*old, &*new) {
+        if is_grown(number, unit, word) {
+            return last_words(base, 2);
+        }
+    }
     let key_before_last = |list: &[Word], count: usize| {
         let at = list.len().checked_sub(count + 1);
         at.map(|at| list[at].key.clone())
@@ -1309,6 +1328,15 @@ fn scale_of(letters: &str) -> usize {
     }
 }
 
+/// Whether both multiply an amount by the same: "k" and "K", "M" and "mn".
+fn is_same_scale(one: &str, other: &str) -> bool {
+    scale_of(one) > 0
+        && scale_of(one) == scale_of(other)
+        && ![one, other]
+            .iter()
+            .any(|letters| letters.trim().contains(char::is_whitespace))
+}
+
 /// An amount as what it is worth, whole, and the part after that as written:
 /// 6500 for "6.5k", 5 and ".50" for "5.50", 5 and ":30" for "5:30".
 struct Worth {
@@ -1597,13 +1625,16 @@ fn amount_since(was: &NumberParts, mine: &NumberParts, is: &NumberParts) -> Opti
         // "point five" said of a typed "6k" makes that "6.5k", not 6000 and a
         // half.
         if now.whole == then.whole && then.whole < 1000 {
+            if !is_begun {
+                return None;
+            }
             let digits = now.part.trim_end_matches('0');
             let part = digits.trim_end_matches(|c: char| !c.is_ascii_digit());
             let end = mine.amount.len() - typed.part.len();
             let amount = format!("{}{part}", &mine.amount[..end]);
-            return match is_begun && amount != mine.amount {
-                true => said(amount, mine.letters),
-                false => None,
+            return match amount == mine.amount {
+                true => None,
+                false => said(amount, mine.letters),
             };
         }
         // And they are cents once the thousand is said: "$6,000.50".
@@ -1754,9 +1785,12 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
     let signed = mine.before != was.before || mine.after != was.after;
     // "20\u{B0}" is "20.5\u{B0}C" once that was said.
     let scaled = mine.after.trim() == "\u{B0}" && is.after.trim_start().starts_with(is_scale);
-    let is_k = |letters: &str| letters.trim().eq_ignore_ascii_case("k");
-    // "5K" typed for "5k" is the same amount, written another way.
-    let is_recased = mine.letters != was.letters && is_k(mine.letters) && is_k(was.letters);
+    // "5K" typed for "5k" is the same amount, written another way. "km" said
+    // since is another unit, and the typed one stays.
+    let is_other_unit =
+        is.amount == was.amount && !is.letters.trim().is_empty() && scale_of(is.letters) == 0;
+    let is_recased =
+        mine.letters != was.letters && is_same_scale(mine.letters, was.letters) && !is_other_unit;
     let lettered = mine.letters != was.letters && !is_recased;
     let is_rescaled = scale_of(mine.letters) != scale_of(was.letters);
     let is_amount = mine.amount != was.amount || is_rescaled;
@@ -1791,7 +1825,7 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
             || is_heard
             || is_gone
             // "6K" typed for "5k" is written that way still.
-            || is_k(&letters) && is_k(mine.letters)
+            || is_same_scale(&letters, mine.letters)
         {
             letters = mine.letters.to_string();
         } else if ordinal.contains(&&*letters.to_lowercase()) {
