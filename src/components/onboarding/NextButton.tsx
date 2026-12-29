@@ -5,6 +5,8 @@ import { Button } from "../ui/Button";
 interface NextButtonProps {
   label: string;
   ready: boolean;
+  /** The model isn't on disk yet. */
+  needsDownload: boolean;
   /** What went wrong with the model; the button then tries that again. */
   downloadFailed: boolean;
   loadFailed: boolean;
@@ -13,11 +15,14 @@ interface NextButtonProps {
 }
 
 /** The way on from a screen that needs the model, or the retry in its place. A
- * load can fail with no click, so a slot that waits has room for "Try Again". */
+ * load can fail and a download can stop with no click, so there is room for
+ * those buttons all along. */
 export const NextButton: FC<NextButtonProps> = (props) => {
   const { t } = useTranslation();
   const again = t("common.tryAgain");
-  const [waited] = useState(!props.ready);
+  const downloadAgain = t("onboarding.download.retryDownload");
+  // The room stays once the model is there, or the page would move then.
+  const [hadDownload] = useState(props.needsDownload);
   const isRetry = props.downloadFailed || props.loadFailed;
 
   // A press on "Try Again" ends with that button gone. Whoever used the keyboard
@@ -40,7 +45,7 @@ export const NextButton: FC<NextButtonProps> = (props) => {
     <div ref={slot} className="grid justify-items-end">
       {isRetry ? (
         <Button key="retry" variant="primary" size="lg" onClick={retry}>
-          {props.loadFailed ? again : t("onboarding.download.retryDownload")}
+          {props.loadFailed ? again : downloadAgain}
         </Button>
       ) : (
         <Button
@@ -53,13 +58,17 @@ export const NextButton: FC<NextButtonProps> = (props) => {
           {props.label}
         </Button>
       )}
-      {waited && (
-        <div aria-hidden="true" className="invisible h-0 overflow-hidden">
+      {(hadDownload ? [again, downloadAgain] : [again]).map((text) => (
+        <div
+          key={text}
+          aria-hidden="true"
+          className="invisible h-0 overflow-hidden"
+        >
           <Button variant="primary" size="lg" disabled>
-            {again}
+            {text}
           </Button>
         </div>
-      )}
+      ))}
     </div>
   );
 };

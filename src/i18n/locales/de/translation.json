@@ -143,7 +143,7 @@
       "checkingName": "{{name}} wird geprüft",
       "checkingDetail": "Es wird sichergestellt, dass der Download vollständig ist",
       "stopped": "Download von {{name}} angehalten",
-      "retryDetail": "Beim erneuten Versuch geht es dort weiter, wo es aufgehört hat",
+      "retryDetail": "Ein neuer Versuch setzt den Download fort",
       "retryDownload": "Download wiederholen",
       "cardProgress": "Lädt herunter: {{percent}} %, {{done}} von {{total}}",
       "timeLeft": "noch {{time}}",

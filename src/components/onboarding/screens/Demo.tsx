@@ -22,6 +22,8 @@ interface DemoProps {
   /** The model is ready, so Try it can start. */
   ready: boolean;
   /** Its download stopped: the button retries it. */
+  /** The model isn't on disk yet. */
+  needsDownload: boolean;
   downloadFailed: boolean;
   /** It is on disk but couldn't be loaded: the button tries again. */
   loadFailed: boolean;
@@ -103,6 +105,7 @@ export const Demo: FC<DemoProps> = ({
   progress,
   os,
   ready,
+  needsDownload,
   downloadFailed,
   loadFailed,
   download,
@@ -146,6 +149,7 @@ export const Demo: FC<DemoProps> = ({
     <NextButton
       label={t("onboarding.demo.tryIt")}
       ready={ready}
+      needsDownload={needsDownload}
       downloadFailed={downloadFailed}
       loadFailed={loadFailed}
       onNext={onContinue}

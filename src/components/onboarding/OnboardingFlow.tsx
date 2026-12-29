@@ -6,6 +6,7 @@ import React, {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
+import { listen } from "@tauri-apps/api/event";
 import { commands, type ChineseScript } from "@/bindings";
 import { useSettings } from "@/hooks/useSettings";
 import { useOsType } from "@/hooks/useOsType";
@@ -68,6 +69,8 @@ interface Scene {
   selectedModelId: string | undefined;
   /** The model is on disk and the one in use. */
   ready: boolean;
+  /** It isn't on disk yet. */
+  needsDownload: boolean;
   /** Its download stopped. */
   failed: boolean;
   /** What became of loading it. */
@@ -135,6 +138,7 @@ const SCREENS: Record<OnboardingStep, (s: Scene) => ReactNode> = {
       progress={s.progress}
       os={s.os}
       ready={s.ready}
+      needsDownload={s.needsDownload}
       downloadFailed={s.failed}
       loadFailed={s.load === "failed"}
       download={footerStatus(s)}
@@ -156,6 +160,8 @@ const tryIt = (s: Scene) => (
     finished={s.step === "done"}
     model={s.picked ?? s.models.catalogFor(s.selectedModelId ?? "")}
     ready={s.ready}
+    checking={!s.needsDownload && s.load === "checking"}
+    needsDownload={s.needsDownload}
     downloadFailed={s.failed}
     loadFailed={s.load === "failed"}
     download={footerStatus(s)}
@@ -203,6 +209,21 @@ interface LastLoad {
   load: "loading" | "loaded" | "failed";
 }
 
+interface ModelEvent {
+  event_type: string;
+  model_id: string | null;
+  model_name: string | null;
+}
+
+/** Where a model is once the app has sent this event about it. */
+const LOAD_AFTER: Record<string, LastLoad["load"] | undefined> = {
+  loading_started: "loading",
+  loading_completed: "loaded",
+  loading_failed: "failed",
+  // Unload set to Immediately: it is loaded with each dictation.
+  selection_changed: "loaded",
+};
+
 /** The engine holds this model and it is the one selected. */
 const isInUse = async (id: string): Promise<boolean> => {
   if (useModelStore.getState().currentModel !== id) return false;
@@ -213,10 +234,15 @@ const isInUse = async (id: string): Promise<boolean> => {
 
 /** Makes the picked model the active one as soon as it is on disk. One that
  * can't be loaded isn't tried again until `retry`. The app names a model as
- * selected before it has loaded it, so only the end of the load counts. */
+ * selected before it has loaded it, so only the end of the load counts.
+ * `onOther` hears of a model the app loads or uses without being asked here, as
+ * from the tray menu, and says whether setup goes on with that. The person's
+ * own pick comes first while it downloads or loads. */
 const useActivateDownloaded = (
   preview: boolean,
   info: ReturnType<Models["infoFor"]>,
+  isDownloading: boolean,
+  onOther: (id: string) => boolean,
 ): { load: ModelLoad; retry: () => void } => {
   const activate = useModelStore((s) => s.selectModel);
   const [last, setLast] = useState<LastLoad | null>(null);
@@ -231,17 +257,57 @@ const useActivateDownloaded = (
   wanted.current = id;
   // The app refuses a load while another runs, so each waits for the last.
   const queue = useRef(Promise.resolve());
+  const isActivating = useRef(false);
   useEffect(() => {
     if (preview || !id || last?.id === id) return;
     queue.current = queue.current.then(async () => {
       if (wanted.current !== id || latest.current?.id === id) return;
       if (!(await isInUse(id))) {
         note({ id, load: "loading" });
-        if (!(await activate(id))) return note({ id, load: "failed" });
+        isActivating.current = true;
+        const works = await activate(id);
+        isActivating.current = false;
+        if (!works) return note({ id, load: "failed" });
       }
       note({ id, load: "loaded" });
     });
   }, [preview, id, activate, last]);
+
+  const heard = useRef<(event: ModelEvent) => void>(() => {});
+  const endOther = useRef(() => {});
+  heard.current = ({ event_type: type, model_id: used, model_name: name }) => {
+    const load = LOAD_AFTER[type];
+    if (!load || !used || isActivating.current) return;
+    endOther.current();
+    if (load === "loading")
+      queue.current = Promise.all([
+        queue.current,
+        new Promise<void>((done) => (endOther.current = done)),
+      ]).then(() => {});
+    // A switch that failed goes back to the model before it, without a name.
+    if (type === "selection_changed" && !name) return;
+    const now = latest.current;
+    const hasOwn =
+      isDownloading || (wanted.current && wanted.current !== now?.id);
+    if (hasOwn) return;
+    if (used === wanted.current) {
+      // One that is loaded may be loaded afresh at any time.
+      if (now?.load !== "loaded") note({ id: used, load });
+    } else if (load !== "failed" && onOther(used)) {
+      wanted.current = used;
+      note({ id: used, load });
+    }
+  };
+  useEffect(() => {
+    if (preview) return;
+    const listening = listen<ModelEvent>("model-state-changed", (event) =>
+      heard.current(event.payload),
+    );
+    return () => {
+      void listening.then((stop) => stop());
+    };
+  }, [preview]);
+
   const load = (): ModelLoad => {
     if (preview) return "loaded";
     if (last && last.id === id) return last.load;
@@ -249,7 +315,11 @@ const useActivateDownloaded = (
     return last?.load === "loading" ? "loading" : "checking";
   };
   const retry = () => {
-    if (latest.current?.load === "failed") note(null);
+    const now = latest.current;
+    const isLost =
+      now?.load === "loaded" &&
+      useModelStore.getState().currentModel !== now.id;
+    if (now?.load === "failed" || isLost) note(null);
   };
   return { load: load(), retry };
 };
@@ -310,6 +380,18 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
   const { load, retry } = useActivateDownloaded(
     preview,
     picked && models.infoFor(picked),
+    ["downloading", "checking"].includes(models.downloadState(picked).state),
+    (id) => {
+      const used = models.catalogFor(id)?.id;
+      if (used)
+        flow.set({
+          modelId: used,
+          chosenId: used,
+          downloadId: used,
+          downloadFailed: false,
+        });
+      return used !== undefined;
+    },
   );
   useHoldOrToggleActivation(preview);
   usePreviewLifecycle(preview, previewStep);
@@ -376,6 +458,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
     picked,
     selectedModelId: settings?.selected_model,
     ready: download.state === "ready" && load === "loaded",
+    needsDownload: download.state !== "ready",
     failed: download.state === "failed",
     load,
     forward,

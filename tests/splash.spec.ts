@@ -182,9 +182,11 @@ test.describe("splash page", () => {
     // Every language, with its widest month in the date.
     const wrapped = await page.evaluate(async () => {
       const url = "/src/i18n/index.ts";
-      const { default: i18n } = await import(/* @vite-ignore */ url);
+      const { default: i18n, SUPPORTED_LANGUAGES } = await import(
+        /* @vite-ignore */ url
+      );
       const bad: string[] = [];
-      for (const lang of Object.keys(i18n.options.resources)) {
+      for (const { code: lang } of SUPPORTED_LANGUAGES) {
         await i18n.changeLanguage(lang);
         await new Promise((done) => setTimeout(done, 700));
         const all = [...document.querySelectorAll(".splash-fact")];

@@ -261,6 +261,14 @@ const isHalf = (word: Word | undefined) => /^[ap]m$/.test(word?.key ?? "");
 const THOUSAND_WORD =
   /^(?:k|grand|thousands?|tausend|duizend|tusen|tusind|mil|mill|mille|mila|mii|mie|tuhat|tuhatta|ezer|bin|tis\u00edc\p{L}*|tysi\p{L}*|\u0442\u044b\u0441\u044f\u0447\p{L}*|\u0442\u0438\u0441\u044f\u0447\p{L}*|\u0445\u0438\u043b\u044f\u0434\p{L}*)$/u;
 
+/** Units that are written with a letter they don't start with, or that "k" is
+ * another one for: "5 kilometers" is "5K", "5 pounds" is "5lb". */
+const UNIT_LETTERS: Record<string, RegExp> = {
+  k: /^(?:km|kil|quil|chil|\u043a\u043c|\u043a\u0456\u043b|\u043a\u0438\u043b)/u,
+  l: /^(?:l|pound)/u,
+  x: /^(?:x|times)/u,
+};
+
 /** How many words apart `word` is from the number `old` and the unit said after
  * it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
  * "17:00" for "5 pm". */
@@ -274,10 +282,10 @@ const withUnit = (old: Word, unit: Word, word: Word): number | undefined => {
     ? word.key.slice(old.key.length)
     : "";
   if (/^\p{L}/u.test(rest)) {
+    const [first] = rest;
     const isIt =
-      rest === "k"
-        ? THOUSAND_WORD.test(unit.key)
-        : unit.key.startsWith([...rest][0]);
+      (rest === "k" && THOUSAND_WORD.test(unit.key)) ||
+      (UNIT_LETTERS[first]?.test(unit.key) ?? unit.key.startsWith(first));
     return isIt ? 0 : undefined;
   }
   return /^(?:00)?(?:000)*$/.test(rest) && rest !== "" ? 1 : undefined;
@@ -764,6 +772,20 @@ const worthOf = ({ amount, letters }: NumberParts): Worth | undefined => {
   return { whole: Number(digits + tail.padEnd(scale, "0")), part: "" };
 };
 
+/** The cents or minutes of `part`, the same however they are written: none for
+ * ".00", and ".5" is ".50". */
+const centsOf = (part: string): string =>
+  part.startsWith(":") ? part : part.slice(1).replace(/0+$/, "");
+
+/** What an amount is worth `power` places up: 6500 for "6.5" and 3. Undefined
+ * where part of it is left ("6.5" and 0). */
+const raised = ({ whole, part }: Worth, power: number): number | undefined => {
+  const tail = centsOf(part);
+  return tail.length > power
+    ? undefined
+    : Number(whole + tail.padEnd(power, "0"));
+};
+
 /** The place of the last digit that says something: 100 for 1500, 1 for 25. */
 const lastPlace = (whole: number): number => {
   let place = 1;
@@ -773,46 +795,34 @@ const lastPlace = (whole: number): number => {
 
 /** How speech goes on with a number: "hundred", "thousand" and up, or a number
  * smaller than its last place ("twenty" and "five"), or both. */
-const SAID_ON = [0, 2, 3, 5, 6, 8, 9, 11, 12];
+const SAID_ON = [2, 3, 5, 6, 8, 9, 11, 12];
 
-/** How `is` goes on from `was`, as one of `SAID_ON`. No number that ends in a
- * zero has hundreds: "20" and "2000" are two numbers. */
-const saidOnBy = (was: number, is: number): number | undefined =>
-  SAID_ON.find((power) => {
-    const rest = is - was * 10 ** power;
-    const isSaid = power % 3 === 0 || was % 10 !== 0;
-    return isSaid && rest >= 0 && rest < lastPlace(was) * 10 ** power;
-  });
-
-/** `mine` with what was said on to `was` since it was that: 6500 for 6 when 5
- * became 5500. `mine` itself where that can't be told apart from what the edit
- * has already, undefined where `is` is another number. */
-const wholeSince = (
-  was: number,
-  mine: number,
-  is: number,
-): number | undefined => {
-  if (is === was || is === mine) return mine;
-  const power = was === 0 ? undefined : saidOnBy(was, is);
-  // It says what was typed, and more.
-  if (power === undefined)
-    return mine !== 0 && saidOnBy(mine, is) !== undefined ? is : undefined;
-  const times = 10 ** power;
-  const rest = is - was * times;
-  const length = (whole: number) => String(whole).length;
-  // "$6,000" typed over "$5" has the thousand already.
-  const isScaled =
-    power > 0 && mine % times === 0 && length(mine / times) === length(was);
-  // Zeros typed on to it ("$50" for "$5"), or an amount of its own.
-  const isCompleted = /^0+$/.test(
-    String(mine).startsWith(String(was)) ? String(mine).slice(length(was)) : "",
-  );
-  if (power > 0 && !isScaled) {
-    if (isCompleted || mine >= 1000) return mine;
-    if (power % 3 === 2 && length(mine) !== length(was)) return mine;
+/** How `is` goes on from `was`: by which of `SAID_ON`, or 0, and what more was
+ * said. No number that ends in a zero has hundreds: "20" and "2000" are two
+ * numbers. */
+const saidOnBy = (
+  was: Worth,
+  is: Worth,
+): { power: number; rest: number } | undefined => {
+  const fits = (from: number | undefined, power: number) => {
+    const rest = is.whole - (from ?? Infinity);
+    return rest >= 0 && rest < lastPlace(from ?? 0) ? { power, rest } : null;
+  };
+  // A number with cents goes on no more: "20.50" isn't the start of "25".
+  const isThere = centsOf(was.part) === centsOf(is.part);
+  const isOver = !isThere && centsOf(was.part) !== "" && was.whole !== is.whole;
+  const same = isOver ? null : fits(was.whole, 0);
+  if (same || is.part.startsWith(":")) return same ?? undefined;
+  for (const power of SAID_ON) {
+    if (power % 3 !== 0 && was.whole % 10 === 0) continue;
+    // Its cents are a part of what "thousand" makes of it, or are still there.
+    const more = fits(raised(was, power) || undefined, power);
+    if (more) return more;
+    const start = isThere && was.whole > 0 ? was.whole : undefined;
+    const still = start ? fits(start * 10 ** power, power) : null;
+    if (still) return still;
   }
-  const scaled = isScaled ? mine : mine * times;
-  return rest < lastPlace(scaled) ? scaled + rest : mine;
+  return undefined;
 };
 
 const hasGroups = (amount: string) => /[0-9][,\s'\u2019][0-9]{3}/u.test(amount);
@@ -839,87 +849,148 @@ const writtenLike = (
     : String(whole);
 };
 
-/** The amount of the edit with what was said on to it, its letters where they
- * are part of what it is worth, and whether all of it is as typed; undefined
- * where the speech has another amount now. What can't be told apart stays as
- * typed. */
+/** What the edit's amount is worth `power` places up, or undefined where it
+ * stays as typed: "$6,000" and "$6k" typed over "$5" have the thousand already,
+ * and "$50" and "$1,250" are amounts of their own. */
+const ownRaised = (
+  then: Worth,
+  own: Worth,
+  power: number,
+): number | undefined => {
+  const times = 10 ** power;
+  const length = (whole: number) => String(whole).length;
+  const cents = centsOf(then.part).length;
+  const hasIt =
+    own.whole % 10 ** Math.max(power - cents, 0) === 0 &&
+    own.whole >= times &&
+    length(Math.floor(own.whole / times)) === length(then.whole);
+  if (hasIt) return own.whole;
+  const [was, mine] = [String(then.whole), String(own.whole)];
+  const isCompleted =
+    mine.startsWith(was) && /^0+$/.test(mine.slice(was.length));
+  const isOther = power % 3 === 2 && mine.length !== was.length;
+  if (isCompleted || isOther || own.whole >= 1000) return undefined;
+  return raised(own, power);
+};
+
+type Since = {
+  amount: string;
+  base: string;
+  letters: string;
+  /** Whether "thousand" was said of what was typed. */
+  isRaised?: boolean;
+};
+
+/** The amount of the edit with what was said on to it since, the letters that
+ * say what that is worth, and the amount the edit began from as it is now
+ * (`base`). Undefined where it stays as typed: nothing was said on to it, the
+ * speech has another amount now, or the two can't be told apart. */
 const amountSince = (
   was: NumberParts,
   mine: NumberParts,
   is: NumberParts,
-):
-  | { amount: string; base?: string; letters?: string; isTyped: boolean }
-  | undefined => {
-  const typed = { amount: mine.amount, isTyped: true };
+): Since | undefined => {
+  const isScaled = scaleOf(mine.letters) > 0;
+  const isRescaled = scaleOf(mine.letters) !== scaleOf(was.letters);
   if (
     plain(was.amount) === plain(is.amount) &&
     scaleOf(was.letters) === scaleOf(is.letters)
   )
-    return typed;
+    return undefined;
   const [then, own, now] = [worthOf(was), worthOf(mine), worthOf(is)];
   if (!then || !own || !now) {
     // Not plain numbers: only what was written on to it counts.
     const more = saidOn(was.amount, is.amount);
-    if (more === undefined) return undefined;
     const isPlain = DIGITS.test(was.amount) && DIGITS.test(mine.amount);
-    return isPlain ? { amount: mine.amount + more, isTyped: false } : typed;
+    return more !== undefined && isPlain && !isRescaled
+      ? { amount: mine.amount + more, base: is.amount, letters: is.letters }
+      : undefined;
   }
-  // "6.5" typed over "5" is 6500 once "five thousand" was said.
-  const power = then.whole === 0 ? 0 : (saidOnBy(then.whole, now.whole) ?? 0);
-  const cents = own.part.slice(1);
-  const isMultiplied =
-    own.part !== then.part &&
-    /^[^:]/.test(own.part) &&
-    cents.length <= power &&
-    own.whole < 1000 &&
-    own.whole !== now.whole;
-  if (isMultiplied) {
-    const times = ({ whole, part }: Worth) =>
-      Number(whole + part.slice(1).padEnd(power, "0").slice(0, power));
-    return {
-      amount: writtenLike(times(own), is, mine) + now.part,
-      // The cents are the edit's, so the base has its own.
-      base: writtenLike(times(then), is, was) + now.part,
-      letters: is.letters,
-      isTyped: false,
-    };
-  }
-  const whole = wholeSince(then.whole, own.whole, now.whole);
-  if (whole === undefined) {
+  const isTime = ({ part }: Worth) => part.startsWith(":");
+  // A time is one still, and only the hour of it was typed.
+  const isChanged = centsOf(own.part) !== centsOf(then.part);
+  const isSameTime = isTime(now) && !isChanged;
+  if ((isTime(then) || isTime(own)) && !isSameTime) return undefined;
+  // And "6k" is none.
+  if (isTime(now) && isScaled) return undefined;
+  // Said as it was typed.
+  if (own.whole === now.whole && own.part === now.part) return undefined;
+  const said = saidOnBy(then, now);
+  if (!said) {
+    // It says what was typed, and more.
+    const more = own.whole === 0 ? undefined : saidOnBy(own, now);
+    if (
+      more &&
+      (more.power > 0 || ["", centsOf(now.part)].includes(centsOf(own.part)))
+    )
+      return { amount: is.amount, base: is.amount, letters: is.letters };
     // The "k" both had was taken back: "$20.5k" is "$20.5" again.
     const isUnscaled =
-      was.letters === mine.letters &&
-      scaleOf(was.letters) > 0 &&
-      scaleOf(is.letters) === 0;
+      isScaled && was.letters === mine.letters && scaleOf(is.letters) === 0;
     if (!isUnscaled) return undefined;
     const bare = (parts: NumberParts) => ({ ...parts, letters: "" });
-    const since = amountSince(bare(was), bare(mine), is);
-    return since && { ...since, letters: is.letters, isTyped: false };
+    const start = worthOf(bare(was));
+    const back = start && saidOnBy(start, now);
+    if (!back || back.power > 2) return undefined;
+    return (
+      amountSince(bare(was), bare(mine), is) ?? {
+        amount: mine.amount,
+        base: was.amount,
+        letters: is.letters,
+      }
+    );
   }
+  const { power, rest } = said;
+  // "6pm" is no thousands, though "530 PM" goes on with it.
+  if (HALF.test(mine.letters) && (power > 2 || scaleOf(is.letters) > 0))
+    return undefined;
+  // "30k" typed over "20" isn't 30,005 once "twenty five" was said.
+  const isOther = power === 0 && own.whole >= 1000 && then.whole < 1000;
+  const isSame = own.whole === now.whole || isOther;
+  const from = power === 0 ? own.whole : ownRaised(then, own, power);
+  const fits = !isSame && from !== undefined && rest < lastPlace(from);
+  // "6.5" typed over "5" has the hundreds of "five thousand five hundred".
+  const isFull =
+    !isSame && !fits && power > 0 && isChanged && centsOf(own.part) !== "";
+  const whole = from === undefined || !(fits || isFull) ? own.whole : from;
+  const isRaised = whole !== own.whole;
   // The cents or minutes are the edit's where it changed them.
-  const follows = own.part === then.part && now.part !== own.part;
-  if (whole === own.whole) {
-    const isScaled = scaleOf(mine.letters) > 0;
-    if (!follows || (isScaled && mine.letters !== was.letters)) return typed;
-    // "$6k" for "$5k", which is "$5,000.50" now.
-    if (isScaled) {
-      const amount = writtenLike(whole, is, mine) + now.part;
-      return { amount, letters: is.letters, isTyped: false };
-    }
-    // Written as the speech now has it where the edit had taken that over:
-    // "$6000" for "$5000", which is "$5,000.50" now.
-    const start =
-      hasGroups(mine.amount) === hasGroups(was.amount) &&
-      was.amount !== is.amount.slice(0, was.amount.length) &&
-      scaleOf(is.letters) === 0
-        ? writtenLike(whole, is, mine)
-        : mine.amount.slice(0, mine.amount.length - own.part.length);
-    return { amount: start + now.part, isTyped: false };
-  }
+  const isOwn = power > 0 ? centsOf(own.part) !== "" : isChanged;
+  // "6.00" is still that where "5.00" is "5" now.
+  const isAsWritten = now.part === "" && centsOf(own.part) === "";
+  const part = !isRaised && (isOwn || isAsWritten) ? own.part : now.part;
+  const total = fits ? whole + rest : whole;
+  // Zeros for cents are the speech's: they say nothing of another amount.
+  const isTyped =
+    fits && power === 0
+      ? part === own.part
+      : centsOf(part) === centsOf(own.part);
+  if (total === own.whole && isTyped) return undefined;
+  const isInLetters = scaleOf(is.letters) > 0;
+  // With cents it is written in full: "6,050.00", never "6.05.00k".
+  const like = isInLetters && part !== "" ? mine : is;
+  if (total !== own.whole || isScaled)
+    return {
+      amount: writtenLike(total, like, mine) + part,
+      base: isFull
+        ? writtenLike(now.whole - rest, is, was) + now.part
+        : is.amount,
+      letters: like.letters,
+      isRaised,
+    };
+  // Written as the speech now has it where the edit had taken that over:
+  // "$6000" for "$5000", which is "$5,000.50" now.
+  const isTakenOver =
+    hasGroups(mine.amount) === hasGroups(was.amount) &&
+    was.amount !== is.amount.slice(0, was.amount.length) &&
+    !isInLetters;
+  const start = isTakenOver
+    ? writtenLike(total, is, mine)
+    : mine.amount.slice(0, mine.amount.length - own.part.length);
   return {
-    amount: writtenLike(whole, is, mine) + (follows ? now.part : own.part),
-    letters: is.letters,
-    isTyped: false,
+    amount: start + part,
+    base: is.amount,
+    letters: isInLetters ? mine.letters : is.letters,
   };
 };
 
@@ -954,39 +1025,34 @@ const numberSince = (
   const isRescaled = scaleOf(mine.letters) !== scaleOf(was.letters);
   const isAmount = mine.amount !== was.amount || isRescaled;
   const since = isAmount ? amountSince(was, mine, is) : undefined;
-  if (isAmount) {
-    if (since && !since.isTyped) {
-      number.amount = since.amount;
-      base.amount = since.base ?? is.amount;
-    } else keep("amount");
-  }
+  if (since) [number.amount, base.amount] = [since.amount, since.base];
+  else if (isAmount) keep("amount");
   if (isAmount || lettered) {
     const isHeard = HALF.test(is.letters) && !HALF.test(was.letters);
     // The "pm" that is in the edit stays when the speech has none any more.
     const isGone = HALF.test(was.letters) && is.letters === "";
     // An amount as typed has the letters that say what it is worth.
-    const isScale =
-      since?.letters === undefined &&
-      number.amount === mine.amount &&
-      scaleOf(is.letters) !== scaleOf(mine.letters);
+    const isScale = !since && scaleOf(is.letters) !== scaleOf(mine.letters);
     if (isHeard && !isTime(mine, is))
       // "6k AM radio stations": no time, so nothing takes its place.
       number.letters = lettered
         ? `${mine.letters} ${is.letters.trim()}`
         : is.letters;
-    else if (since?.letters !== undefined && scaleOf(since.letters)) {
-      // "6.5k" as "5.5k" was said: the amount has it. A "k" the edit typed is
-      // the edit's still.
-      if (isRescaled) base.letters = was.letters;
-    } else if (
-      (lettered && !(isRescaled && since?.isTyped === false)) ||
+    else if (
+      (lettered && !(isRescaled && since)) ||
       isScale ||
       isHeard ||
       isGone
     )
       keep("letters");
-    // "21" for "20" is no "21th" once "20th" was said.
-    else if (ORDINAL.test(is.letters)) number.letters = "";
+    else {
+      number.letters = since?.letters ?? is.letters;
+      // A "k" the edit typed is the edit's still.
+      if (isRescaled && !since?.isRaised && scaleOf(number.letters) > 0)
+        base.letters = was.letters;
+      // "21" for "20" is no "21th" once "20th" was said.
+      if (ORDINAL.test(number.letters)) number.letters = "";
+    }
   }
   return { number: asWritten(number), base: asWritten(base) };
 };

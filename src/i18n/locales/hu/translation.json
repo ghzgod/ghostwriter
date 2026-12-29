@@ -143,7 +143,7 @@
       "checkingName": "Ellenőrzés: {{name}}",
       "checkingDetail": "Annak ellenőrzése, hogy a letöltés teljes-e",
       "stopped": "A letöltés leállt: {{name}}",
-      "retryDetail": "Újrapróbáláskor ott folytatódik, ahol abbamaradt",
+      "retryDetail": "Az újrapróbálás folytatja a letöltést",
       "retryDownload": "Letöltés újrapróbálása",
       "cardProgress": "Letöltés: {{percent}}%, {{done}} / {{total}}",
       "timeLeft": "még {{time}}",

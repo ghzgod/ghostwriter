@@ -8,7 +8,7 @@ import { TextLink } from "../../ui/TextLink";
 import { Button } from "../../ui/Button";
 import { useTryEngine } from "../useTryEngine";
 import { useOnboardingStore } from "../onboardingStore";
-import { TrayPanel } from "../TrayPanel";
+import { TrayPanel, type TrayPanelStatus } from "../TrayPanel";
 import { NextButton } from "../NextButton";
 import { WindowBar } from "../WindowBar";
 import { DesktopBar } from "../DesktopBar";
@@ -41,6 +41,10 @@ interface TryItProps extends Exits {
   progress: { index: number; count: number };
   /** The model is on disk and the one in use. */
   ready: boolean;
+  /** Whether it is isn't known yet, for a moment. */
+  checking: boolean;
+  /** The model isn't on disk yet. */
+  needsDownload: boolean;
   downloadFailed: boolean;
   /** It is on disk but couldn't be loaded. */
   loadFailed: boolean;
@@ -128,6 +132,7 @@ export const TryIt: FC<TryItProps> = (props) => {
       <NextButton
         label={t("onboarding.done.finish")}
         ready={ready}
+        needsDownload={props.needsDownload}
         downloadFailed={props.downloadFailed}
         loadFailed={props.loadFailed}
         onNext={props.onDone}
@@ -147,6 +152,11 @@ export const TryIt: FC<TryItProps> = (props) => {
       props.onUnfinish();
     } else if (stage === "try") props.onBack();
   };
+
+  // Short enough for one line; the pop-up about it says more.
+  const modelStatus: TrayPanelStatus = props.loadFailed
+    ? { tone: "warning", label: t("modelSelector.modelError") }
+    : { tone: "busy", label: t("modelSelector.loadingGeneric") };
 
   const fade = flow.swapped ? "tm-swap" : "";
 
@@ -248,6 +258,8 @@ export const TryIt: FC<TryItProps> = (props) => {
               ready={ready}
               atLogin={atLogin}
               download={download}
+              checking={props.checking}
+              status={ready || props.checking ? undefined : modelStatus}
               modelName={modelName}
               languages={languages}
               capture={engine.capture}

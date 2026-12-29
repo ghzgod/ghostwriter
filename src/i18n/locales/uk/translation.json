@@ -145,7 +145,7 @@
       "checkingName": "Перевірка {{name}}",
       "checkingDetail": "Переконуємося, що завантаження повне",
       "stopped": "Завантаження {{name}} зупинилося",
-      "retryDetail": "Повторна спроба продовжить з місця зупинки",
+      "retryDetail": "Нова спроба продовжить завантаження",
       "retryDownload": "Повторити завантаження",
       "cardProgress": "Завантаження {{percent}}%, {{done}} з {{total}}",
       "timeLeft": "залишилось {{time}}",

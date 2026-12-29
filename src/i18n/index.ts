@@ -1,4 +1,4 @@
-import i18n from "i18next";
+import i18n, { type BackendModule } from "i18next";
 import { initReactI18next } from "react-i18next";
 import { locale } from "@tauri-apps/plugin-os";
 import { LANGUAGE_METADATA } from "./languages";
@@ -9,23 +9,40 @@ import {
   updateDocumentLanguage,
 } from "@/lib/utils/rtl";
 
-// Auto-discover translation files using Vite's glob import
-const localeModules = import.meta.glob<{ default: Record<string, unknown> }>(
-  "./locales/*/translation.json",
-  { eager: true },
-);
+import english from "./locales/en/translation.json";
 
-// Build resources from discovered locale files
-const resources: Record<string, { translation: Record<string, unknown> }> = {};
-for (const [path, module] of Object.entries(localeModules)) {
+type Texts = { default: Record<string, unknown> };
+
+// Every translation, read only when its language is wanted: together they are
+// most of what a page would have to start with, and the small windows show one.
+// The main window adds them all up front (see ./allLocales).
+const localeModules = import.meta.glob<Texts>([
+  "./locales/*/translation.json",
+  "!./locales/en/translation.json",
+]);
+
+const loaders: Record<string, () => Promise<Texts>> = {};
+for (const [path, load] of Object.entries(localeModules)) {
   const langCode = path.match(/\.\/locales\/(.+)\/translation\.json/)?.[1];
-  if (langCode) {
-    resources[langCode] = { translation: module.default };
-  }
+  if (langCode) loaders[langCode] = load;
 }
 
+const localeFiles: BackendModule = {
+  type: "backend",
+  init: () => {},
+  read: (language, _namespace, done) => {
+    const load = loaders[language];
+    // A regional language also asks for its base one, which may not exist.
+    if (!load) return done(null, {});
+    load().then(
+      (module) => done(null, module.default),
+      (error) => done(error as Error, false),
+    );
+  },
+};
+
 // Build supported languages list from discovered locales + metadata
-export const SUPPORTED_LANGUAGES = Object.keys(resources)
+export const SUPPORTED_LANGUAGES = ["en", ...Object.keys(loaders)]
   .map((code) => {
     const meta = LANGUAGE_METADATA[code];
     if (!meta) {
@@ -87,17 +104,24 @@ export const getSupportedLanguage = (
 
 // Initialize i18n with English as default
 // Language will be synced from settings after init
-i18n.use(initReactI18next).init({
-  resources,
-  lng: "en",
-  fallbackLng: "en",
-  interpolation: {
-    escapeValue: false, // React already escapes values
-  },
-  react: {
-    useSuspense: false, // Disable suspense for SSR compatibility
-  },
-});
+i18n
+  .use(localeFiles)
+  .use(initReactI18next)
+  .init({
+    resources: { en: { translation: english } },
+    partialBundledLanguages: true,
+    lng: "en",
+    fallbackLng: "en",
+    interpolation: {
+      escapeValue: false, // React already escapes values
+    },
+    react: {
+      useSuspense: false, // Disable suspense for SSR compatibility
+    },
+  });
+
+// The language being loaded, until it shows.
+let switchingTo: string | null = null;
 
 // Sync language from app settings
 export const syncLanguageFromSettings = async () => {
@@ -110,8 +134,11 @@ export const syncLanguageFromSettings = async () => {
         ? result.data.app_language
         : await locale();
     const supported = getSupportedLanguage(wanted) ?? "en";
-    if (supported !== i18n.language) {
+    // While another is still loading, the newest wish has to win over it.
+    if (supported !== i18n.language || switchingTo) {
+      switchingTo = supported;
       await i18n.changeLanguage(supported);
+      if (switchingTo === supported) switchingTo = null;
     }
   } catch (e) {
     console.warn("Failed to sync language from settings:", e);

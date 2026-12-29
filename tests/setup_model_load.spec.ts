@@ -246,3 +246,175 @@ test("another model can be picked when one doesn't load", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: /model/i }),
   ).toBeVisible();
 });
+
+const send = (
+  page: Page,
+  event_type: string,
+  model: { id: string; name: string } | null,
+) =>
+  emitTauriEvent(page, "model-state-changed", {
+    event_type,
+    model_id: model?.id ?? "",
+    model_name: model?.name ?? null,
+    error: null,
+  });
+
+/** The tray menu switches to `model`, and it loads. */
+const pickInTray = async (page: Page, model: { id: string; name: string }) => {
+  await setTauriCommand(page, "get_current_model", model.id);
+  await send(page, "loading_started", model);
+};
+
+const others = onDisk().filter((m) => m.id !== `info-${MODEL}`);
+const curated = others.find((m) => m.name === "Whisper Large v3") ?? others[0];
+const uncurated = others.find((m) => m.name === "Whisper Tiny English")!;
+
+for (const [step, next] of [
+  ["demo", "Try It"],
+  ["done", "Done"],
+] as const) {
+  const loadingOf = (page: Page, name: string) =>
+    page.getByRole("status").filter({ hasText: `Loading ${name}` });
+
+  for (const other of [curated, uncurated])
+    test(`${step} waits for ${other.name} picked in the tray menu`, async ({
+      page,
+    }) => {
+      await open(page, step);
+      await finishLoad(page, true);
+      const button = page.getByRole("button", { name: next });
+      await expect(button).toBeEnabled();
+      await pickInTray(page, other);
+      await expect(loadingOf(page, other.name)).toBeVisible();
+      await expect(button).toBeDisabled();
+      await send(page, "loading_completed", other);
+      await expect(button).toBeEnabled();
+      await expect(page.getByText(other.name).first()).toBeVisible();
+      // It is loaded already, and the first one isn't put back.
+      expect(await loads(page)).toBe(1);
+    });
+
+  test(`${step} goes on with a tray pick after its own model failed`, async ({
+    page,
+  }) => {
+    await open(page, step);
+    await finishLoad(page, false);
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
+    // The app goes back to the model it had, which is no pick.
+    await send(page, "selection_changed", null);
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
+    await pickInTray(page, uncurated);
+    await expect(loadingOf(page, uncurated.name)).toBeVisible();
+    await send(page, "loading_completed", uncurated);
+    await expect(page.getByRole("button", { name: next })).toBeEnabled();
+    expect(await loads(page)).toBe(1);
+  });
+
+  test(`${step} says when a tray pick doesn't load, and tries it again`, async ({
+    page,
+  }) => {
+    await open(page, step);
+    await finishLoad(page, true);
+    await expect(page.getByRole("button", { name: next })).toBeEnabled();
+    await pickInTray(page, curated);
+    await send(page, "loading_failed", curated);
+    await setTauriCommand(page, "get_current_model", `info-${MODEL}`);
+    await emitTauriEvent(page, "model-state-changed", {
+      event_type: "selection_changed",
+      model_id: `info-${MODEL}`,
+      model_name: null,
+      error: null,
+    });
+    await expect(
+      page.getByRole("status").filter({ hasText: "Failed to Load Model" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Try Again" }).click();
+    await expect(page.getByRole("button", { name: next })).toBeEnabled();
+    const asked = (await tauriCalls(page))
+      .filter((c) => c.cmd === "set_active_model")
+      .map((c) => (c.args as { modelId: string }).modelId);
+    expect(asked).toEqual([`info-${MODEL}`, curated.id]);
+  });
+
+  test(`${step} goes on with a tray pick after its download stopped`, async ({
+    page,
+  }) => {
+    await open(page, step, {
+      get_available_models: onDisk().map((m) =>
+        m.id === `info-${MODEL}` ? { ...m, is_downloaded: false } : m,
+      ),
+    });
+    await expect(
+      page.getByRole("button", { name: "Retry Download" }),
+    ).toBeVisible();
+    await waitForListener(page, "model-state-changed");
+    await pickInTray(page, uncurated);
+    await send(page, "loading_completed", uncurated);
+    await expect(page.getByRole("button", { name: next })).toBeEnabled();
+    expect(await loads(page)).toBe(0);
+  });
+}
+
+/** The box of every row and button, to compare. */
+const places = (page: Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll(".tp, .tp-row, .tp-name")].map((el) => {
+      const { top, bottom } = el.getBoundingClientRect();
+      return [el.className.split(" ")[0], Math.round(top), Math.round(bottom)];
+    }),
+  );
+
+for (const works of [true, false])
+  test(`the last page keeps still for a tray pick that ${works ? "loads" : "doesn't load"}`, async ({
+    page,
+  }) => {
+    // Loaded all along, so there is no line about it.
+    await open(page, "done", {
+      get_current_model: `info-${MODEL}`,
+      get_model_load_status: {
+        is_loaded: true,
+        current_model: `info-${MODEL}`,
+      },
+    });
+    const panel = page.locator(".tp");
+    await expect(panel.getByText("Ready", { exact: true })).toBeVisible();
+    const button = page.getByRole("button", { name: /^(Done|Try Again)$/ });
+    const hint = page.getByText("These can be changed later in Settings");
+    await page.waitForTimeout(600);
+    const before = await places(page);
+    const hintBefore = await hint.boundingBox();
+    await pickInTray(page, uncurated);
+    await expect(
+      panel.getByRole("status").filter({ hasText: "Loading…" }),
+    ).toBeVisible();
+    await expect(button).toBeDisabled();
+    expect(await places(page)).toEqual(before);
+    await send(page, works ? "loading_completed" : "loading_failed", uncurated);
+    await expect(button).toBeEnabled();
+    await expect(
+      panel.getByText(works ? "Ready" : "Model Error", {
+        exact: true,
+      }),
+    ).toBeVisible();
+    expect(await places(page)).toEqual(before);
+    expect(await hint.boundingBox()).toEqual(hintBefore);
+  });
+
+test("the own pick waits for a tray load, and wins over it", async ({
+  page,
+}) => {
+  await open(page, "demo");
+  await finishLoad(page, true);
+  await expect(page.getByRole("button", { name: "Try It" })).toBeEnabled();
+  await pickInTray(page, curated);
+  await page.getByRole("button", { name: "Back" }).click();
+  const row = page.getByRole("radio", { name: /Parakeet Unified/ }).first();
+  await row.click();
+  await page.getByRole("button", { name: /^Continue$/ }).click();
+  // The app takes one load at a time.
+  await expect(page.getByRole("button", { name: "Try It" })).toBeDisabled();
+  expect(await loads(page)).toBe(1);
+  await send(page, "loading_completed", curated);
+  await expect(page.getByRole("button", { name: "Try It" })).toBeEnabled();
+  expect(await loads(page)).toBe(2);
+});

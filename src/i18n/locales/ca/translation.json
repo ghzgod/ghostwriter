@@ -144,7 +144,7 @@
       "checkingName": "S'està comprovant {{name}}",
       "checkingDetail": "Ens assegurem que la baixada estigui completa",
       "stopped": "{{name}} ha deixat de baixar-se",
-      "retryDetail": "En tornar-ho a provar, continua on s'havia aturat",
+      "retryDetail": "Un nou intent reprèn la baixada",
       "retryDownload": "Torna a provar la baixada",
       "cardProgress": "S'està baixant {{percent}} %, {{done}} de {{total}}",
       "timeLeft": "Queden {{time}}",

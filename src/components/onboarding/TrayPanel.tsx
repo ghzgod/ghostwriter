@@ -48,6 +48,7 @@ interface LinkRowProps {
   spoken: string;
   onOpen: () => void;
   valueTitle?: string;
+  className?: string;
 }
 
 /** A row that opens the screen where its value is changed. */
@@ -57,10 +58,11 @@ const LinkRow: FC<LinkRowProps> = ({
   spoken,
   onOpen,
   valueTitle,
+  className = "",
 }) => (
   <button
     type="button"
-    className={`tp-row ${RING}`}
+    className={`tp-row ${className} ${RING}`}
     aria-label={spoken}
     onClick={onOpen}
   >
@@ -216,8 +218,10 @@ interface TrayPanelProps {
   shortcut: string;
   /** Shown in place of the ready badge until the model is on disk. */
   download?: ReactNode;
-  /** The model is on disk. */
+  /** The model is on disk and loaded. */
   ready?: boolean;
+  /** Whether it is isn't known yet, for a moment. */
+  checking?: boolean;
   modelName: string;
   languages: string[];
   os: OSType;
@@ -246,9 +250,11 @@ export const TrayPanel: FC<TrayPanelProps> = (props) => {
   const { t, i18n } = useTranslation();
   const { os, modelName, shortcut, capture, atLogin, live, status } = props;
   const ready = props.ready ?? true;
-  // The line keeps its place once shown, so the rows under it stay put.
-  const hadDownload = useRef(false);
-  if (!ready) hadDownload.current = true;
+  // Decided once, so the rows stay put. A panel that opens without the line says
+  // in its header what the model does.
+  const line = useRef<boolean | null>(null);
+  if (!props.checking) line.current ??= !ready;
+  const hasLine = line.current ?? false;
   const spokenLanguages = languageList(props.languages, i18n.language);
   const panelText = (key: string) => t(`onboarding.done.panel.${key}`);
 
@@ -271,7 +277,7 @@ export const TrayPanel: FC<TrayPanelProps> = (props) => {
       <div className="tp-head">
         <TrayIcon state="idle" size={17} />
         <span className="tp-name">{panelText("name")}</span>
-        {status ? (
+        {status && !hasLine ? (
           <span
             className="tp-ready"
             data-tone={status.tone}
@@ -288,9 +294,7 @@ export const TrayPanel: FC<TrayPanelProps> = (props) => {
           )
         )}
       </div>
-      {hadDownload.current && (
-        <div className="tp-download">{props.download}</div>
-      )}
+      {hasLine && <div className="tp-download">{props.download}</div>}
       <LinkRow
         label={panelText("languages")}
         value={spokenLanguages}
@@ -300,6 +304,7 @@ export const TrayPanel: FC<TrayPanelProps> = (props) => {
         onOpen={props.onChangeLanguages}
       />
       <LinkRow
+        className="tp-model"
         label={panelText("model")}
         value={modelName}
         valueTitle={modelName}

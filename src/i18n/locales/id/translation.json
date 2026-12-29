@@ -143,7 +143,7 @@
       "checkingName": "Memeriksa {{name}}",
       "checkingDetail": "Memastikan unduhan sudah lengkap",
       "stopped": "Unduhan {{name}} terhenti",
-      "retryDetail": "Mencoba lagi akan melanjutkan dari titik terhenti",
+      "retryDetail": "Coba lagi untuk melanjutkan unduhan",
       "retryDownload": "Coba unduh lagi",
       "cardProgress": "Mengunduh {{percent}}%, {{done}} dari {{total}}",
       "timeLeft": "sisa {{time}}",
