@@ -467,6 +467,38 @@ describe("a number that went on after the edit began", () => {
       expect(mergedEdit(base, head, text)).toBe("30.5k now");
   });
 
+  test("a click after the word for a currency loses nothing said later", () => {
+    for (const [base, edited, clicked, later, merged] of [
+      [
+        "Up $5",
+        "Up 6",
+        "Up 5 dollars",
+        "Up $5.25 for dues",
+        "Up 6 dollars for dues",
+      ],
+      [
+        "Up 20%",
+        "Up 25",
+        "Up 20 percent",
+        "Up 20.5% of it",
+        "Up 25 percent of it",
+      ],
+      [
+        "Up 2M",
+        "Up 3M",
+        "Up 2 million",
+        "Up 2.5M for dues",
+        "Up 3.5M for dues",
+      ],
+    ]) {
+      const { tail, ...speech } = newSpeech(base, clicked);
+      const drawn = joinEdit(edited, base, { ...speech, tail });
+      const from = drawn.base + (tail && drawn.baseGap + tail);
+      const shown = drawn.head + drawn.gap + tail;
+      expect(mergedEdit(from, shown, later)).toBe(merged);
+    }
+  });
+
   test("a click in a changed amount or time loses nothing said later", () => {
     for (const [base, edited, clicked, text, merged] of [
       [

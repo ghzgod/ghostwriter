@@ -1797,6 +1797,43 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "take one two then 12 boxes",
         ),
         ("send it", "mail it", "send it", "mail it"),
+        // The rest of a number stays with it.
+        (
+            "we hav two",
+            "we have two",
+            "we hav two million three hundred thousand of them",
+            "we have two million three hundred thousand of them",
+        ),
+        (
+            "we hav two",
+            "we have two",
+            "we hav two million dollars for twelve boxes",
+            "we have two million dollars for 12 boxes",
+        ),
+        (
+            "we hav two and",
+            "we have two and",
+            "we hav two and a half million users",
+            "we have two and a half million users",
+        ),
+        (
+            "we hav one",
+            "we have one",
+            "we hav one hundred twenty three people",
+            "we have one hundred twenty three people",
+        ),
+        (
+            "we hav a hundred and",
+            "we have a hundred and",
+            "we hav a hundred and twenty people",
+            "we have a hundred and twenty people",
+        ),
+        (
+            "we hav 2 thousand",
+            "we have 2 thousand",
+            "we hav 2 thousand 500 dollars for it",
+            "we have 2 thousand 500 dollars for it",
+        ),
         (
             "This is a function",
             "That is a function",

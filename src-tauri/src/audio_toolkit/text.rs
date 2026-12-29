@@ -2081,6 +2081,12 @@ const NEVER_DOUBLED_ENGLISH: &[&str] = &[
     "nor", "if", "than", "my", "your", "our", "their", "its", "i", "we", "they",
 ];
 
+/// Digits as English says them. A number has the same one many times over:
+/// "five five five five".
+const ENGLISH_DIGITS: &[&str] = &[
+    "zero", "oh", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine",
+];
+
 /// Collapses repeated words (3+ repetitions) to a single instance. In English,
 /// a double of a word in [`NEVER_DOUBLED_ENGLISH`] collapses too.
 /// E.g., "wh wh wh wh" -> "wh", "I I I I" -> "I", "ate at at one" -> "ate at one"
@@ -2105,7 +2111,8 @@ fn collapse_line_stutters(text: &str, english: bool) -> String {
         let word = words[i];
         let word_lower = word.to_lowercase();
 
-        if word_lower.chars().all(|c| c.is_alphabetic()) {
+        let is_digit = english && ENGLISH_DIGITS.contains(&word_lower.as_str());
+        if word_lower.chars().all(|c| c.is_alphabetic()) && !is_digit {
             // Count consecutive repetitions (case-insensitive)
             let mut count = 1;
             while i + count < words.len() && words[i + count].to_lowercase() == word_lower {
@@ -3060,6 +3067,12 @@ mod tests {
         let text = "w wh wh wh wh wh wh wh wh wh why";
         let result = filter_transcription_output(text, "en", &None);
         assert_eq!(result, "w wh why");
+    }
+
+    #[test]
+    fn digits_said_many_times_all_stay() {
+        let text = "call four one five five five five one two";
+        assert_eq!(collapse_stutters(text, true), text);
     }
 
     #[test]

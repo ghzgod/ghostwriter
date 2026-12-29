@@ -2955,5 +2955,18 @@
 ["Pay $5 M","Give $5 M","Pay $5,500,000 now.","Give $5,500,000 now."],
 ["Мы собрали 5 миллионов","Мы получили 5 миллионов","Мы собрали 5,5 миллионов рублей.","Мы получили 5,5 миллионов рублей."],
 ["Wir hab 2 Millionen","Wir haben 2 Millionen","Wir hab 2,3 Millionen Nutzer heute.","Wir haben 2,3 Millionen Nutzer heute."],
-["Pi is 3 point","Pi was 3 point","Pi is 3.14 or so.","Pi was 3.14 or so."]
+["Pi is 3 point","Pi was 3 point","Pi is 3.14 or so.","Pi was 3.14 or so."],
+["We meet at 5:45 PM","We leave at 5:45 PM","We meet at 5:45 for dinner.","We leave at 5:45 for dinner."],
+["We meet at 5:45 PM","We leave at 6:30 PM","We meet at 5:45 for dinner.","We leave at 6:30 PM for dinner."],
+["We raised 5 dollars","We raisd 6 dollars","We raised $5.25 for charity.","We raisd 6 dollars for charity."],
+["We hav about 2 million 300","We have about 2 million 300","We hav about 2,300,000 for dinner.","We have about 2,300,000 for dinner."],
+["We hav about 2 million 300","We have about 2 million 400","We hav about 2,300,000 for dinner.","We have about 2 million 400 for dinner."],
+["It cost 5 dollars and 25","It costs 5 dollars and 25","It cost $5.25 or later.","It costs $5.25 or later."],
+["Lets meet at 5 30","Let's meet at 5 30","Lets meet at 5:30 pm tomorrow.","Let's meet at 5:30 pm tomorrow."],
+["Lets meet at 5 30","Let's meet at 6 30","Lets meet at 5:30 pm tomorrow.","Let's meet at 6 30 tomorrow."],
+["We hav 2 thousand 500","We have 2 thousand 500","We hav 2,500 chairs for later.","We have 2,500 chairs for later."],
+["We hav room five 2 thousand","We have room five 2 thousand","We hav room five 2 thousand people came.","We have room five 2 thousand people came."],
+["We hav version two point five and 3","We have version two point five and 3","We hav version two point five and 3 point 1.","We have version two point five and 3 point 1."],
+["We hav minus ten degrees and 5","We have minus ten degrees and 5","We hav minus ten degrees and 5 thousand steps.","We have minus ten degrees and 5 thousand steps."],
+["We hav five 30","We have five 30","We hav 5:30 pm tomorrow.","We have 5:30 pm tomorrow."]
 ]

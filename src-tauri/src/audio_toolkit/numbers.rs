@@ -375,6 +375,12 @@ fn is_blank(t: &Tok) -> bool {
     t.text.chars().all(char::is_whitespace)
 }
 
+/// Whether the word directly before token `i` is written in digits.
+fn follows_digits(toks: &[Tok], i: usize) -> bool {
+    let before = toks[..i].iter().rev().find(|t| !is_blank(t));
+    before.is_some_and(|t| t.text.starts_with(char::is_numeric))
+}
+
 fn is_word(t: &Tok) -> bool {
     t.text.chars().next().is_some_and(char::is_alphanumeric)
 }
@@ -412,6 +418,13 @@ fn shift_decimal(text: &str, zeros: usize) -> String {
         format!("{digits}.{rest}")
     }
 }
+
+/// The words that multiply the amount before them.
+const SCALES: [&str; 5] = ["hundred", "thousand", "million", "billion", "trillion"];
+/// Amounts that take one of them and aren't a figure.
+const LOOSE_AMOUNTS: [&str; 7] = [
+    "half", "quarter", "quarters", "few", "several", "couple", "many",
+];
 
 fn scale_zeros(word: &str) -> Option<usize> {
     match word {
@@ -503,18 +516,16 @@ impl En<'_> {
         None
     }
 
-    /// Is the nearest non-blank token before `i` a run of ASCII digits?
-    fn digits_before(&self, i: usize) -> bool {
-        let mut j = i;
-        while j > 0 {
-            j -= 1;
-            if is_blank(&self.toks[j]) {
-                continue;
-            }
-            let t = &self.toks[j].text;
-            return !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit());
-        }
-        false
+    /// Whether `o` only says how much of the amount before it there is: the
+    /// "thousand" of "20 thousand", "two and a half thousand" or "a few thousand".
+    fn is_scale_of_amount(&self, o: &Occ) -> bool {
+        let first = self.first_lower(o);
+        let first = first.strip_suffix("th").unwrap_or(first);
+        SCALES.contains(&first)
+            && (follows_digits(self.toks, o.s)
+                || self
+                    .prev_word(o.s)
+                    .is_some_and(|p| LOOSE_AMOUNTS.contains(&self.lower(p))))
     }
 
     /// Formats one standalone number, scale words and "a" aside.
@@ -631,15 +642,6 @@ impl En<'_> {
                 continue;
             }
             if group.len() == 1 {
-                // "2 million", "$3.5 billion": the scale word belongs to the
-                // digits before it, not a number of its own.
-                if !group[0].ordinal
-                    && self.occ_words(&group[0]) == 1
-                    && scale_zeros(self.first_lower(&group[0])).is_some()
-                    && self.digits_before(group[0].s)
-                {
-                    continue;
-                }
                 if let Some(rep) = self.single(&group[0], occs, forced[gstart], &mut consumed_to) {
                     reps.push(rep);
                 }
@@ -1175,6 +1177,14 @@ static RE_TIME: Lazy<Regex> = Lazy::new(|| {
 static RE_MONEY: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"(?i)(^|[^\w$€£.,\-/:])(\d+(?:,\d{3})*(?:\.\d+)?) (dollars?|euros?)\b").unwrap()
 });
+static RE_SCALE_END: Lazy<Regex> =
+    Lazy::new(|| Regex::new(r"(?i)\b(hundred|thousand|million|billion|trillion)\s+$").unwrap());
+static RE_GOES_ON: Lazy<Regex> = Lazy::new(|| {
+    Regex::new(
+        r"(?i)^\s+(\d|(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|(thir|four|fif|six|seven|eigh|nine)teen|(twen|thir|for|fif|six|seven|eigh|nine)ty)\b)",
+    )
+    .unwrap()
+});
 static RE_RUN: Lazy<Regex> = Lazy::new(|| Regex::new(r"[0-9][0-9.,:/\-]*[0-9]").unwrap());
 static RE_SCALE: Lazy<Regex> = Lazy::new(|| {
     Regex::new(r"(?i)(^|[^\d.,])(\$?)(\d+(?:\.\d+)?) (million|billion|trillion)\b").unwrap()
@@ -1278,8 +1288,13 @@ fn digit_rules(text: String, f: &NumberFormat, marks: &Marks) -> String {
     }
 
     if f.money {
+        let src = out.clone();
         out = RE_MONEY
-            .replace_all(&out, |c: &regex::Captures| {
+            .replace_all(&src, |c: &regex::Captures| {
+                // The "500" of "2 thousand 500 dollars" is only its end.
+                if RE_SCALE_END.is_match(&src[..c.get(2).unwrap().start()]) {
+                    return c[0].to_string();
+                }
                 let sym = if c[3].to_lowercase().starts_with('d') {
                     '$'
                 } else {
@@ -1295,8 +1310,13 @@ fn digit_rules(text: String, f: &NumberFormat, marks: &Marks) -> String {
     }
 
     if !f.round_large {
+        let src = out.clone();
         out = RE_SCALE
-            .replace_all(&out, |c: &regex::Captures| {
+            .replace_all(&src, |c: &regex::Captures| {
+                // More of the number follows: "2 million 300 thousand".
+                if RE_GOES_ON.is_match(&src[c.get(0).unwrap().end()..]) {
+                    return c[0].to_string();
+                }
                 let zeros = scale_zeros(&c[4].to_lowercase()).unwrap_or(0);
                 let n = shift_decimal(&c[3], zeros);
                 let n = localize(&n, marks, 4);
@@ -1379,7 +1399,7 @@ fn english(
             && en.occ_words(o) == 1
             && en.first_lower(o) == "second"
             && !en.prev_word(o.s).is_some_and(|p| en.lower(p) == "the");
-        !unit_second && !prot[o.s..o.e].iter().any(|&p| p)
+        !unit_second && !en.is_scale_of_amount(o) && !prot[o.s..o.e].iter().any(|&p| p)
     });
     digit_rules(en.run(&occs), f, marks)
 }
@@ -1610,6 +1630,15 @@ fn lone_scale(tokens: &[Tok], o: &Occ) -> bool {
         && tokens[o.s..o.e].iter().filter(|t| is_word(t)).count() == 1
 }
 
+/// Whether `o` says more of a number in digits: the "tausend" of "20 tausend".
+fn goes_on_from_digits(tokens: &[Tok], o: &Occ, lang: &impl LangInterpreter) -> bool {
+    let is_large = || {
+        let first = find(&tokens[o.s..=o.s], lang, 0.0);
+        first.first().is_some_and(|word| word.value >= 100.0)
+    };
+    follows_digits(tokens, o.s) && is_large()
+}
+
 fn other(
     text: &str,
     tokens: &[Tok],
@@ -1625,7 +1654,10 @@ fn other(
     let words = words_for(code);
     let mut reps: Vec<Rep> = Vec::new();
     for (i, o) in occs.iter().enumerate() {
-        if prot[o.s..o.e].iter().any(|&p| p) || (o.ordinal && !f.ordinals) || lone_scale(tokens, o)
+        if prot[o.s..o.e].iter().any(|&p| p)
+            || (o.ordinal && !f.ordinals)
+            || lone_scale(tokens, o)
+            || goes_on_from_digits(tokens, o, lang)
         {
             continue;
         }
@@ -2176,6 +2208,51 @@ mod tests {
             ("Nineteen eighty four was a year", "1984 was a year"),
         ]);
         assert_eq!(en("then twenty people came"), "then 20 people came");
+    }
+
+    #[test]
+    fn a_scale_word_belongs_to_the_amount_before_it() {
+        for text in [
+            "20 thousand people",
+            "5 hundred",
+            "2.5 thousand",
+            "$20 thousand",
+            "2 hundred thousand",
+            "3 million two hundred",
+            "2 million 300 thousand",
+            "2 thousand 500 dollars",
+            "20 thousand dollars",
+            "20 to 30 thousand",
+            "the 5 thousandth",
+            "two and a half million",
+            "two and a half thousand dollars",
+            "a quarter million",
+            "a few thousand requests",
+            "several hundred people",
+            "a couple thousand dollars",
+        ] {
+            assert_eq!(en(text), text);
+            assert_eq!(en_with(text, |f| f.round_large = false), text);
+        }
+        assert_eq!(en("hundred dollars"), "$100");
+        assert_eq!(
+            en("In 2019 two hundred people came"),
+            "In 2019 200 people came"
+        );
+        for (code, text) in [
+            ("de", "20 tausend Leute"),
+            ("de", "2 Millionen 300 tausend"),
+            ("de", "5 hundert Euro"),
+            ("fr", "20 mille euros"),
+            ("fr", "5 cent personnes"),
+            ("es", "20 mil personas"),
+            ("it", "20 mila persone"),
+            ("pt", "2 milhões 300 mil reais"),
+            ("nl", "20 duizend mensen"),
+            ("da", "20 tusind mennesker"),
+        ] {
+            assert_eq!(format_numbers(text, code, &d()), text, "{code}");
+        }
     }
 
     #[test]

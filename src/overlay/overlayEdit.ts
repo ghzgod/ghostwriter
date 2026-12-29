@@ -11,6 +11,8 @@ interface Word {
   /** The word in it that says how much of a number there is: "million". */
   scale?: string;
   start: number;
+  /** Whether a mark ends a sentence or a part of one right before it. */
+  begins: boolean;
   /** How many characters of a script written without spaces stand in a row up
    * to and with this one, as many as one word can have; 0 for a spaced word. */
   run: number;
@@ -284,6 +286,7 @@ function wordsOf(
       amount: amountOf(said) ?? key,
       scale: /\ufdd2(\p{L}+)/u.exec(said)?.[1].toLowerCase(),
       start,
+      begins: beginsClause(text.slice(Math.max(0, start - 8), start)),
       run,
       taken: Math.min(run, Math.floor((longest * 2) / 3)),
       signed: signBefore || HAS_SIGN.test(unit),
@@ -293,6 +296,67 @@ function wordsOf(
   }
   return out;
 }
+
+/** Whether a mark ends a sentence or a part of one at the end of `before`. */
+const beginsClause = (before: string) =>
+  /[.,;:!?\u2026]["')\]\u2019\u201d]*\s+$/u.test(before);
+
+/** The words that are a number by themselves, with it in digits. */
+const NUMERALS = new Map([
+  ..."zero one two three four five six seven eight nine ten eleven twelve"
+    .concat(" thirteen fourteen fifteen sixteen seventeen eighteen nineteen")
+    .split(" ")
+    .map((word, count): [string, string] => [word, `${count}`]),
+  ..."twenty thirty forty fifty sixty seventy eighty ninety"
+    .split(" ")
+    .map((word, i): [string, string] => [word, `${i + 2}0`]),
+  // "Five and a half" is "5.5".
+  ["half", "5"],
+  ["oh", "0"],
+]);
+/** All that a number in digits can still be said in, besides more digits. */
+const NUMBER_PARTS = new Set([
+  ...NUMERALS.keys(),
+  ..."and a an to quarter point minus hundred thousand million".split(" "),
+  ..."billion trillion dollar dollars cent cents euro euros".split(" "),
+  ..."pound pounds percent degrees".split(" "),
+]);
+/** The most of them. */
+const MOST_PARTS = 8;
+
+/** Whether words `from` up to `to` of `list` are the number `whole` as it was
+ * put down before all of it was said: "2 million 300" of "2,300,000", "5 30" of
+ * "5:30", "5 dollars and 25" of "$5.25" (mirrors `are_parts_of` in
+ * overlay_edit.rs). */
+const arePartsOf = (
+  list: Word[],
+  from: number,
+  to: number,
+  whole: Word,
+): boolean => {
+  const digits = /^\p{N}+/u.exec(whole.key)?.[0];
+  if (!digits || whole.run !== 0 || to - from < 2) return false;
+  let at = 0;
+  for (let i = from; i < to; i++) {
+    const { key, run, begins } = list[i];
+    if (run !== 0 || (begins && i > from)) return false;
+    const [, typed = "", letters = ""] = /^(\p{N}*)(\p{L}*)$/u.exec(key) ?? [];
+    if (!typed && !letters) return false;
+    if (letters && !NUMBER_PARTS.has(letters)) return false;
+    const number = typed || (NUMERALS.get(letters) ?? "");
+    if (!number) {
+      if (i === from) return false;
+      continue;
+    }
+    if (i === from && number.length > digits.length) return false;
+    // The zeros of "300" give way to what comes next.
+    const said = number.replace(/(?!^)0+$/, "");
+    const place = digits.indexOf(said, at);
+    if (place < 0 || (i === from && place > 0)) return false;
+    at = place + said.length;
+  }
+  return true;
+};
 
 /** The most words one word is written as ("web site"). */
 const MOST_JOINED = 3;
@@ -372,6 +436,10 @@ const withUnit = (old: Word, unit: Word, word: Word): number | undefined => {
   return /^(?:00)?(?:000)*$/.test(rest) && rest !== "" ? 1 : undefined;
 };
 
+/** Whether `is` can't be `was` revised: any word but a time where "pm" stood. */
+const isOver = (was: Word | undefined, is: Word | undefined): boolean =>
+  isHalf(was) && !!is && !isHalf(is) && !/\p{N}/u.test(is.key);
+
 /** The most words `likeness` compares. */
 const LAST_WORDS = 8;
 
@@ -388,6 +456,7 @@ const likeness = (old: Word[], next: Word[], changed: number): number => {
   // The word before it, there still, is no other form of it: "cat" of "what cat".
   if (next.length < old.length && is !== was && is === old[old.length - 2]?.key)
     return Infinity;
+  if (isOver(old[old.length - 1], next[next.length - 1])) return Infinity;
   const chars = (list: Word[]) => [...list.map(({ key }) => key).join("")];
   const count = Math.min(changed, LAST_WORDS);
   if (count === 0) return Infinity;
@@ -466,6 +535,9 @@ export function tailStart(base: string, text: string): number {
           )
             least = Math.min(least, rows[k - 1][j - 1] + 1);
         }
+        for (let k = 2; k <= Math.min(MOST_PARTS, i + 1); k++)
+          if (arePartsOf(baseWords, i + 1 - k, i + 1, word))
+            least = Math.min(least, rows[k - 1][j - 1] + 1);
         for (let k = 2; k <= Math.min(MOST_JOINED, j); k++)
           if (spells(textWords, j - k, j, old.key))
             least = Math.min(least, rows[0][j - k]);
@@ -486,11 +558,7 @@ export function tailStart(base: string, text: string): number {
     const until = text.slice(0, textWords[j]?.start ?? text.length);
     const inRun = !!textWords[j - 1]?.run;
     const marks = !inRun && ending(until) !== ending(base);
-    const off = placeOf(
-      [base, baseWords],
-      [text, textWords.slice(0, j)],
-      distance,
-    );
+    const off = placeOf(baseWords, textWords.slice(0, j), distance);
     // The number the text ended in is the one there now, not new speech.
     const leaves =
       endsInNumber && !isNumeral(textWords[j - 1]) && isNumeral(textWords[j]);
@@ -537,28 +605,17 @@ const withUnitOn = (text: string, then: string | undefined): string => {
  * written without spaces has no such places. A word that a mark stands before
  * now is new speech where none did, and so is any but a time where "pm"
  * stood. */
-const placeOf = (
-  [base, old]: [string, Word[]],
-  [text, now]: [string, Word[]],
-  distance: number,
-): number => {
+const placeOf = (old: Word[], now: Word[], distance: number): number => {
   const [was, is] = [old[old.length - 1], now[now.length - 1]];
   // "20 degrees" is still there before it is "20°".
   if (distance === 0) return now.length === old.length ? 0 : 1;
-  const isOver = isHalf(was) && !!is && !isHalf(is) && !/\p{N}/u.test(is.key);
-  if (isOver) return 2;
+  if (isOver(was, is)) return 2;
   if (is?.run) return 0;
   if (was && is && was.key !== is.key) {
-    const begins = beginsClause(text, is) && !beginsClause(base, was);
-    if (begins) return 2;
+    if (is.begins && !was.begins) return 2;
   }
   return now.length === old.length ? 0 : 1;
 };
-
-/** Whether a mark ends a sentence or a part of one right before `word`. */
-const beginsClause = (text: string, word: Word | undefined) =>
-  word !== undefined &&
-  /[.,;:!?\u2026]["')\]\u2019\u201d]*\s+$/u.test(text.slice(0, word.start));
 
 /** What stands after the last word of `text`, a dash after a space included. */
 const AFTER_WORDS = new RegExp(`(?:${SIGN}|[\\p{P}\\p{S}\\s])*$`, "u");
@@ -757,6 +814,24 @@ const saidAs = (base: string, before: string): string | undefined => {
     if (old[old.length - count - 1]?.key === wanted)
       return lastWords(base, count)?.said;
   }
+  return undefined;
+};
+
+/** The words `base` ends in that are the number `before` ends in, put down in
+ * parts: "2 million 300" for "2,300,000". */
+const inParts = (base: string, before: string): string | undefined => {
+  const old = words(base);
+  const now = words(before);
+  const number = now[now.length - numberWords(before)];
+  if (!number) return undefined;
+  for (let count = Math.min(MOST_PARTS, old.length); count > 1; count--)
+    if (arePartsOf(old, old.length - count, old.length, number)) {
+      const said = lastWords(base, count)?.said;
+      // "3:30 PM" and "12 500" are one number already, and so is "20%".
+      const isPut =
+        /\p{N}/u.test(said ?? "") && numberWords(said ?? "") < count;
+      return isPut ? said : undefined;
+    }
   return undefined;
 };
 
@@ -1426,6 +1501,14 @@ const settle = (
   const now = lastNumber(before);
   if (!now) return { head: edited, marks };
   const unsigned = marks.replace(CLOSES_NUMBER, "");
+  const parts = inParts(base, before);
+  if (parts) {
+    // Only where the edit left all of them do they become that number.
+    const place = keptNumber(edited, parts, before, true);
+    if (!place) return { head: edited, marks: unsigned };
+    const end = edited.slice(place.at + place.said.length);
+    return { head: edited.slice(0, place.at) + now + end, marks: unsigned };
+  }
   const both = grownUnit(base, before);
   const then =
     lastNumber(base) ??
@@ -1590,10 +1673,23 @@ export function joinEdit(
   return {
     head: joined.head,
     gap: joined.gap,
-    base: begun.head,
+    base: speech.tail === "" ? begun.head : signedAs(begun.head, speech.before),
     baseGap: begun.gap,
   };
 }
+
+/** `base` without the sign of the number it ends in where `before` has none: the
+ * word for it comes next, and "$5 dollars" is nothing anyone said. */
+const signedAs = (base: string, before: string): string => {
+  const text = folded(base);
+  const count = numberWords(text);
+  const number = count ? lastWords(text, count) : null;
+  const heard = lastNumber(folded(before));
+  if (!number || !heard || !HAS_SIGN.test(number.said) || HAS_SIGN.test(heard))
+    return base;
+  const end = text.slice(number.at + number.said.length);
+  return unfolded(text.slice(0, number.at) + withoutSign(number.said) + end);
+};
 
 const join = (
   edited: string,

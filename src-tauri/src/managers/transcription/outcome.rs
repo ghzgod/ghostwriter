@@ -15,7 +15,8 @@ use crate::audio_toolkit::{
 use crate::engine_supervisor::EngineError;
 use crate::language_detection::LanguageDecision;
 use crate::overlay_edit::{
-    cut, gap_after, marks_after, number_went_on, number_with_unit, two_numbers, EditSplit,
+    cut, ends_in_number, gap_after, is_inside_number, marks_after, number_went_on,
+    number_with_unit, two_numbers, word_count, EditSplit,
 };
 use crate::settings::AppSettings;
 
@@ -190,30 +191,34 @@ impl HeardText {
 }
 
 /// How much of `after` belongs to the number `before` ends in: "thousand dollars"
-/// after "five". `counted` writes numbers in digits.
+/// after "five". It is as few words as leave a rest that reads the same whether
+/// or not it is written together with the number. `counted` writes numbers in
+/// digits.
 fn number_goes_on(before: &str, after: &str, counted: impl Fn(&str) -> String) -> usize {
-    let size = |text: &str| text.split_whitespace().count();
-    let ends_in_number = |text: &str| {
-        let last = text.split_whitespace().next_back();
-        last.is_some_and(|word| word.contains(char::is_numeric))
-    };
-    let first = after.split_whitespace().next().unwrap_or_default();
-    // "five" of "twenty five", but not the "2" said after a "5".
-    if first.contains(char::is_numeric) || !ends_in_number(&counted(first)) {
-        return 0;
-    }
     let started = counted(before);
-    if !ends_in_number(&started) {
+    if !ends_in_number(&started) && !is_inside_number(before, after) {
         return 0;
     }
-    let words = crate::audio_toolkit::word_spans(after);
-    let longest = words.iter().take(LONGEST_NUMBER).rev();
-    let ends = longest.map(|&(_, end)| end);
-    ends.into_iter()
-        .find(|&end| {
-            let whole = counted(&[before, &after[..end]].concat());
-            size(&whole) == size(&started) && ends_in_number(&whole) && whole != started
-        })
+    let count = word_count(&started);
+    let spans = crate::audio_toolkit::word_spans(after);
+    let ends: Vec<usize> = spans.iter().take(LONGEST_NUMBER).map(|s| s.1).collect();
+    let Some(&last) = ends.last() else {
+        return 0;
+    };
+    let said = &after[..last];
+    let whole = counted(&[before, said].concat()).to_lowercase();
+    let is_rest = |at: usize| {
+        let rest = counted(said[at..].trim_start()).to_lowercase();
+        let rest = rest.trim();
+        // The "500" of "2,500" is no word of its own, and the "hundred two" of
+        // "one hundred two" isn't the whole number.
+        let is_apart =
+            |head: &str| head.ends_with(char::is_whitespace) && word_count(head) >= count;
+        rest.is_empty() || whole.strip_suffix(rest).is_some_and(is_apart)
+    };
+    std::iter::once(0)
+        .chain(ends)
+        .find(|&at| is_rest(at))
         .unwrap_or(0)
 }
 

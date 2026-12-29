@@ -30,6 +30,8 @@ struct Word {
     /// The word in it that says how much of a number there is: "million".
     scale: Option<String>,
     start: usize,
+    /// Whether a mark ends a sentence or a part of one right before it.
+    begins: bool,
     /// How many characters of a script written without spaces stand in a row up
     /// to and with this one, as many as one word can have; 0 for a spaced word.
     run: usize,
@@ -448,6 +450,7 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
             _ => 0,
         };
         let run = (before + 1).min(longest);
+        let start = joined.map_or(from, |(start, _)| start);
         let scale = said.split_once(HELD).map(|(_, scale)| {
             let end = scale.find(|c: char| !c.is_alphabetic());
             scale[..end.unwrap_or(scale.len())].to_lowercase()
@@ -456,7 +459,8 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
             amount: amount_of(&said).unwrap_or_else(|| key.clone()),
             key,
             scale,
-            start: joined.map_or(from, |(start, _)| start),
+            start,
+            begins: begins_clause(text, start),
             run,
             taken: run.min(longest * 2 / 3),
             signed: sign_before || text[from..to].contains(is_sign),
@@ -510,6 +514,11 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
                         least = least.min(rows[k - 1][j - 1] + 1);
                     }
                 }
+                for k in 2..=MOST_PARTS.min(i + 1) {
+                    if are_parts_of(&olds[i + 1 - k..=i], new) {
+                        least = least.min(rows[k - 1][j - 1] + 1);
+                    }
+                }
                 for k in 2..=MOST_JOINED.min(j) {
                     if spells(&news[j - k..j], &old.key) {
                         least = least.min(rows[0][j - k]);
@@ -522,6 +531,94 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
         rows.truncate(LONGEST_RUN);
     }
     rows.pop_front().unwrap_or_default()
+}
+
+/// The words that are a number by themselves, with it in digits.
+const NUMERALS: [(&str, &str); 30] = [
+    ("zero", "0"),
+    ("one", "1"),
+    ("two", "2"),
+    ("three", "3"),
+    ("four", "4"),
+    ("five", "5"),
+    ("six", "6"),
+    ("seven", "7"),
+    ("eight", "8"),
+    ("nine", "9"),
+    ("ten", "10"),
+    ("eleven", "11"),
+    ("twelve", "12"),
+    ("thirteen", "13"),
+    ("fourteen", "14"),
+    ("fifteen", "15"),
+    ("sixteen", "16"),
+    ("seventeen", "17"),
+    ("eighteen", "18"),
+    ("nineteen", "19"),
+    ("twenty", "20"),
+    ("thirty", "30"),
+    ("forty", "40"),
+    ("fifty", "50"),
+    ("sixty", "60"),
+    ("seventy", "70"),
+    ("eighty", "80"),
+    ("ninety", "90"),
+    // "Five and a half" is "5.5".
+    ("half", "5"),
+    ("oh", "0"),
+];
+/// The others that a number in digits can still be said in.
+const NUMBER_PARTS: [&str; 22] = [
+    "and", "a", "an", "to", "quarter", "point", "minus", "hundred", "thousand", "million",
+    "billion", "trillion", "dollar", "dollars", "cent", "cents", "euro", "euros", "pound",
+    "pounds", "percent", "degrees",
+];
+/// The most of them.
+const MOST_PARTS: usize = 8;
+
+/// Whether `parts` are the number `whole` as it was put down before all of it was
+/// said: "2 million 300" of "2,300,000", "5 30" of "5:30", "5 dollars and 25" of
+/// "$5.25".
+fn are_parts_of(parts: &[Word], whole: &Word) -> bool {
+    let digits_of = |key: &str| key.len() - key.trim_start_matches(char::is_numeric).len();
+    let digits = &whole.key[..digits_of(&whole.key)];
+    if digits.is_empty() || whole.run != 0 || parts.len() < 2 {
+        return false;
+    }
+    let mut left = digits;
+    for (i, part) in parts.iter().enumerate() {
+        if part.run != 0 || part.begins && i > 0 {
+            return false;
+        }
+        let (typed, letters) = part.key.split_at(digits_of(&part.key));
+        let numeral = NUMERALS.iter().find(|(word, _)| *word == letters);
+        if !letters.is_empty() && numeral.is_none() && !NUMBER_PARTS.contains(&letters) {
+            return false;
+        }
+        let number = match typed {
+            "" => numeral.map_or("", |(_, digits)| digits),
+            typed => typed,
+        };
+        if number.is_empty() {
+            if i == 0 {
+                return false;
+            }
+            continue;
+        }
+        if i == 0 && number.chars().count() > digits.chars().count() {
+            return false;
+        }
+        // The zeros of "300" give way to what comes next.
+        let said = match number.trim_end_matches('0') {
+            "" => "0",
+            said => said,
+        };
+        let Some(at) = left.find(said).filter(|&at| i > 0 || at == 0) else {
+            return false;
+        };
+        left = &left[at + said.len()..];
+    }
+    true
 }
 
 /// The most words one word is written as ("web site").
@@ -654,6 +751,12 @@ fn spells(parts: &[Word], whole: &str) -> bool {
     rest == Some("")
 }
 
+/// Whether `is` can't be `was` revised: any word but a time where "pm" stood.
+fn is_over(was: Option<&Word>, is: Option<&Word>) -> bool {
+    was.is_some_and(|was| is_half(&was.key))
+        && is.is_some_and(|is| !is_half(&is.key) && !is.key.contains(char::is_numeric))
+}
+
 /// The most words [`likeness`] compares.
 const LAST_WORDS: usize = 8;
 
@@ -682,6 +785,9 @@ fn likeness(old: &[Word], new: &[Word], changed: usize) -> Option<usize> {
     };
     let is = key(new, 1);
     if new.len() < old.len() && is.is_some() && is != key(old, 1) && is == key(old, 2) {
+        return None;
+    }
+    if is_over(old.last(), new.last()) {
         return None;
     }
     let last = &old[old.len() - changed.min(LAST_WORDS).min(old.len())..];
@@ -748,19 +854,16 @@ fn begins_clause(text: &str, at: usize) -> bool {
 /// words away: another word in its place is, "right" for "write". A script
 /// written without spaces has no such places. A word that a mark stands before
 /// now is new speech where none did, and so is any but a time where "pm" stood.
-fn place_of((base, old): (&str, &[Word]), (text, now): (&str, &[Word]), distance: usize) -> u8 {
+fn place_of(old: &[Word], now: &[Word], distance: usize) -> u8 {
     // "20 degrees" is still there before it is "20\u{B0}".
     if distance == 0 {
         return u8::from(now.len() != old.len());
     }
+    if is_over(old.last(), now.last()) {
+        return 2;
+    }
     if let (Some(was), Some(is)) = (old.last(), now.last()) {
-        let has_digit = is.key.contains(char::is_numeric);
-        if is_half(&was.key) && !is_half(&is.key) && !has_digit {
-            return 2;
-        }
-        let begins =
-            was.key != is.key && begins_clause(text, is.start) && !begins_clause(base, was.start);
-        if is.run == 0 && begins {
+        if is.run == 0 && was.key != is.key && is.begins && !was.begins {
             return 2;
         }
     }
@@ -850,12 +953,12 @@ pub fn cut(
     let rank = |distance: usize,
                 marks: bool,
                 next: Option<&Word>,
-                (base, old): (&str, &[Word]),
-                (text, now): (&str, &[Word]),
+                old: &[Word],
+                now: &[Word],
                 j: usize| {
         let later = if distance == 0 { j } else { new.len() - j };
         let like = likeness(old, now, distance).unwrap_or(usize::MAX);
-        let place = place_of((base, old), (text, now), distance);
+        let place = place_of(old, now, distance);
         let in_run = now.last().is_some_and(|word| word.run > 0);
         let marks = marks && (distance == 0 || !in_run);
         // The number the text ended in is the one there now, not new speech.
@@ -871,14 +974,7 @@ pub fn cut(
         .filter(|(_, &distance)| distance == least)
         .map(|(j, &distance)| {
             let marks = ending(&folded(until(j))) != ending(base);
-            rank(
-                distance,
-                marks,
-                new.get(j),
-                (base, &old),
-                (heard, &new[..j]),
-                j,
-            )
+            rank(distance, marks, new.get(j), &old, &new[..j], j)
         })
         .min()
         .unwrap_or_default();
@@ -919,7 +1015,7 @@ pub fn cut(
                 let distance = distances(&old, &new).last().copied();
                 let distance = distance.unwrap_or(old.len());
                 let marks = ending(text) != ending(base);
-                rank(distance, marks, next.last(), (base, &old), (text, &new), j)
+                rank(distance, marks, next.last(), &old, &new, j)
             })
             .min()
     };
@@ -1073,6 +1169,27 @@ fn number_words(text: &str) -> usize {
     }
 }
 
+/// Whether the words around the cut can be of one spoken number: "a hundred and"
+/// and "twenty".
+pub fn is_inside_number(before: &str, after: &str) -> bool {
+    let is_part = |word: Option<&str>| {
+        word.map(str::to_lowercase).is_some_and(|word| {
+            NUMBER_PARTS.contains(&word.as_str()) || NUMERALS.iter().any(|(own, _)| *own == word)
+        })
+    };
+    is_part(before.split_whitespace().next_back()) && is_part(after.split_whitespace().next())
+}
+
+/// How many words `text` has, with "2 million" as one.
+pub fn word_count(text: &str) -> usize {
+    words(&folded(text)).len()
+}
+
+/// Whether `text` ends in a number, "2 million" and "$5" too.
+pub fn ends_in_number(text: &str) -> bool {
+    number_words(&folded(text)) > 0
+}
+
 /// The number `text` ends in, what was written on to it included ("3pm",
 /// "3:30 PM", "21st").
 fn last_number(text: &str) -> Option<&str> {
@@ -1120,6 +1237,23 @@ fn said_as<'a>(base: &'a str, before: &str) -> Option<&'a str> {
         .take_while(|&count| old[old.len() - count].has_no_digit())
         .find(|&count| key_before_last(&old, count) == wanted)
         .and_then(|count| last_words(base, count))
+}
+
+/// The words `base` ends in that are the number `now`, put down in parts: "2
+/// million 300" for "2,300,000".
+fn in_parts<'a>(base: &'a str, now: &str) -> Option<&'a str> {
+    let (old, now) = (words(base), words(now));
+    let number = now.first()?;
+    let count = (2..=MOST_PARTS.min(old.len()))
+        .rev()
+        .find(|&count| are_parts_of(&old[old.len() - count..], number))?;
+    last_words(base, count).filter(|said| is_in_parts(said))
+}
+
+/// Whether the number `said` is put down in parts. "3:30 PM" and "12 500" aren't,
+/// and neither is one in words.
+fn is_in_parts(said: &str) -> bool {
+    said.contains(char::is_numeric) && words(said).len() > number_words(said).max(1)
 }
 
 /// The number and the unit said after it that `base` ends in, where more was said
@@ -1216,6 +1350,9 @@ fn went_on_from(
         Some(now) => now.to_string(),
         None => last_number(&counted(heard))?.to_string(),
     };
+    if let Some(then) = in_parts(base, &now) {
+        return Some((then.to_string(), now));
+    }
     if let Some(then) = last_number(base) {
         return (then != now).then(|| (then.to_string(), now));
     }
@@ -2086,6 +2223,23 @@ fn settle_number(
         let kept = kept_number(edited, number.0, before, true)?;
         Some((number, kept))
     });
+    let unsigned = marks
+        .trim_start()
+        .strip_prefix(is_sign)
+        .filter(|_| number_words(before) > 0)
+        .unwrap_or(marks);
+    // Only where the edit left all its parts do they become one number.
+    let parts = number.filter(|(then, _)| is_in_parts(then));
+    if let Some((then, now)) = parts {
+        let head = match kept_number(edited, then, before, true) {
+            Some(own) => {
+                let at = own.as_ptr() as usize - edited.as_ptr() as usize;
+                [&edited[..at], now, &edited[at + own.len()..]].concat()
+            }
+            None => edited.to_string(),
+        };
+        return (head, unsigned.to_string());
+    }
     let (number, kept) = match whole {
         Some((number, kept)) => (Some(number), Some(kept)),
         None => (
@@ -2093,11 +2247,6 @@ fn settle_number(
             number.and_then(|(then, _)| kept_number(edited, then, before, false)),
         ),
     };
-    let unsigned = marks
-        .trim_start()
-        .strip_prefix(is_sign)
-        .filter(|_| number_words(before) > 0)
-        .unwrap_or(marks);
     // The rest compares every word.
     if unsigned == marks && number.is_none() {
         return (edited.to_string(), marks.to_string());
