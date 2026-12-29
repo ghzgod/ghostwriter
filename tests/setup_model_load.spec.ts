@@ -336,6 +336,40 @@ for (const [step, next] of [
     expect(asked).toEqual([`info-${MODEL}`, curated.id]);
   });
 
+  test(`${step} says when a loaded model doesn't load again, and tries it`, async ({
+    page,
+  }) => {
+    await open(page, step);
+    await finishLoad(page, true);
+    const own = { id: `info-${MODEL}`, name: "" };
+    const button = page.getByRole("button", { name: next });
+    await expect(button).toBeEnabled();
+    // Unloaded from the tray menu, it is loaded afresh for a dictation.
+    await setTauriCommand(page, "get_model_load_status", {
+      is_loaded: false,
+      current_model: null,
+    });
+    await send(page, "unloaded", null);
+    await send(page, "loading_started", own);
+    await expect(button).toBeEnabled();
+    await send(page, "loading_failed", own);
+    await expect(
+      page.getByRole("status").filter({ hasText: "Failed to Load Model" }),
+    ).toBeVisible();
+    await expect(button).toHaveCount(0);
+    await page.getByRole("button", { name: "Try Again" }).click();
+    await expect(button).toBeEnabled();
+    expect(await loads(page)).toBe(2);
+
+    // The next dictation can load it as well.
+    await send(page, "loading_failed", own);
+    await expect(page.getByRole("button", { name: "Try Again" })).toBeVisible();
+    await send(page, "loading_started", own);
+    await send(page, "loading_completed", own);
+    await expect(button).toBeEnabled();
+    expect(await loads(page)).toBe(2);
+  });
+
   test(`${step} goes on with a tray pick after its download stopped`, async ({
     page,
   }) => {

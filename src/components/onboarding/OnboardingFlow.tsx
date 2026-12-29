@@ -291,8 +291,8 @@ const useActivateDownloaded = (
       isDownloading || (wanted.current && wanted.current !== now?.id);
     if (hasOwn) return;
     if (used === wanted.current) {
-      // One that is loaded may be loaded afresh at any time.
-      if (now?.load !== "loaded") note({ id: used, load });
+      // One that is loaded may be loaded afresh at any time, and fail then.
+      if (now?.load !== "loaded" || load === "failed") note({ id: used, load });
     } else if (load !== "failed" && onOther(used)) {
       wanted.current = used;
       note({ id: used, load });

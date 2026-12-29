@@ -1,4 +1,4 @@
-import i18n, { type BackendModule } from "i18next";
+import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
 import { locale } from "@tauri-apps/plugin-os";
 import { LANGUAGE_METADATA } from "./languages";
@@ -27,18 +27,11 @@ for (const [path, load] of Object.entries(localeModules)) {
   if (langCode) loaders[langCode] = load;
 }
 
-const localeFiles: BackendModule = {
-  type: "backend",
-  init: () => {},
-  read: (language, _namespace, done) => {
-    const load = loaders[language];
-    // A regional language also asks for its base one, which may not exist.
-    if (!load) return done(null, {});
-    load().then(
-      (module) => done(null, module.default),
-      (error) => done(error as Error, false),
-    );
-  },
+const addLocale = async (language: string) => {
+  if (!loaders[language] || i18n.hasResourceBundle(language, "translation"))
+    return;
+  const { default: texts } = await loaders[language]();
+  i18n.addResourceBundle(language, "translation", texts);
 };
 
 // Build supported languages list from discovered locales + metadata
@@ -104,21 +97,17 @@ export const getSupportedLanguage = (
 
 // Initialize i18n with English as default
 // Language will be synced from settings after init
-i18n
-  .use(localeFiles)
-  .use(initReactI18next)
-  .init({
-    resources: { en: { translation: english } },
-    partialBundledLanguages: true,
-    lng: "en",
-    fallbackLng: "en",
-    interpolation: {
-      escapeValue: false, // React already escapes values
-    },
-    react: {
-      useSuspense: false, // Disable suspense for SSR compatibility
-    },
-  });
+i18n.use(initReactI18next).init({
+  resources: { en: { translation: english } },
+  lng: "en",
+  fallbackLng: "en",
+  interpolation: {
+    escapeValue: false, // React already escapes values
+  },
+  react: {
+    useSuspense: false, // Disable suspense for SSR compatibility
+  },
+});
 
 // The language being loaded, until it shows.
 let switchingTo: string | null = null;
@@ -134,11 +123,14 @@ export const syncLanguageFromSettings = async () => {
         ? result.data.app_language
         : await locale();
     const supported = getSupportedLanguage(wanted) ?? "en";
-    // While another is still loading, the newest wish has to win over it.
+    // While another is still loading, the newest wish has to win over it. One
+    // that couldn't be loaded isn't shown, so the next sync tries it again.
     if (supported !== i18n.language || switchingTo) {
       switchingTo = supported;
+      await addLocale(supported);
+      if (switchingTo !== supported) return;
+      switchingTo = null;
       await i18n.changeLanguage(supported);
-      if (switchingTo === supported) switchingTo = null;
     }
   } catch (e) {
     console.warn("Failed to sync language from settings:", e);

@@ -481,6 +481,25 @@ test.describe("recording overlay state machine", () => {
     expect(Math.min(...(await ink())!)).toBe(1);
   });
 
+  test("a translation that couldn't be read is read the next time", async ({
+    page,
+  }) => {
+    let isBroken = true;
+    let asked = 0;
+    await page.route(/translation[^/]*\.js(on)?($|\?)/, (route) => {
+      asked += 1;
+      return isBroken ? route.abort() : route.continue();
+    });
+    await openOverlay(page, { settings: { app_language: "zh-TW" } });
+    await emitTauriEvent(page, "show-overlay", "recording");
+    await expect(page.getByRole("button", { name: /cancel/i })).toBeVisible();
+    await expect.poll(() => asked).toBeGreaterThan(0);
+    isBroken = false;
+    await emitTauriEvent(page, "show-overlay", "recording");
+    await expect(page.getByRole("button", { name: "取消" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("lang", "zh-TW");
+  });
+
   test("an unsupported system language reads in English", async ({ page }) => {
     await openOverlay(page, { settings: { app_language: "de" } });
     await emitTauriEvent(page, "show-overlay", "recording");
