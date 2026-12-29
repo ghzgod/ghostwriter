@@ -1761,12 +1761,14 @@ fn edited_over(base: &str, edited: &str, raw: &str, settings: &AppSettings) -> S
         &Evidence::UserSelected(language.clone()),
         &[language],
     );
+    let (edited, base) = crate::overlay_edit::up_to_edit(edited, base, &heard.text);
     let split = heard.split_after(base);
     crate::overlay_edit::merge_edit(edited, &split, &split.whole)
 }
 
 #[test]
 fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
+    let mut wrong = Vec::new();
     let mut settings = crate::settings::get_default_settings();
     settings.selected_language = "en".into();
     settings.number_format.enabled = true;
@@ -1781,7 +1783,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "review project status",
             "check project status",
             "review project status update tomorrow",
-            "check project status update tomorrow",
+            "check report tomorrow",
         ),
         // The preview of a model that can't stream has the entry applied.
         (
@@ -1802,13 +1804,13 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "we hav two",
             "we have two",
             "we hav two million three hundred thousand of them",
-            "we have two million three hundred thousand of them",
+            "we have 2,300,000 of them",
         ),
         (
             "we hav two",
             "we have two",
             "we hav two million dollars for twelve boxes",
-            "we have two million dollars for 12 boxes",
+            "we have $2 million for 12 boxes",
         ),
         (
             "we hav two and",
@@ -1820,13 +1822,13 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "we hav one",
             "we have one",
             "we hav one hundred twenty three people",
-            "we have one hundred twenty three people",
+            "we have 123 people",
         ),
         (
             "we hav a hundred and",
             "we have a hundred and",
             "we hav a hundred and twenty people",
-            "we have a hundred and twenty people",
+            "we have 120 people",
         ),
         (
             "we hav 2 thousand",
@@ -1931,7 +1933,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "it is twenty percent",
             "that is twenty percent",
             "it is 20%, then more",
-            "that is twenty percent, then more",
+            "that is 20%, then more",
         ),
         (
             "meet at 5",
@@ -1958,7 +1960,10 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "we need 5 today + 2",
         ),
     ] {
-        assert_eq!(edited_over(base, edited, raw, &settings), merged, "{raw}");
+        let got = edited_over(base, edited, raw, &settings);
+        if got != merged {
+            wrong.push(format!("{base} | {edited} | {raw} | {merged} | {got}"));
+        }
     }
     for (base, edited, raw, merged) in [
         // The model wrote the number itself this time, or no longer does.
@@ -1966,7 +1971,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "we need twenty five",
             "we want twenty five",
             "we need 25 boxes",
-            "we want twenty five boxes",
+            "we want 25 boxes",
         ),
         (
             "we need 25",
@@ -1979,16 +1984,19 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "it costs twenty",
             "it is twenty",
             "it costs twenty dollars today",
-            "it is twenty dollars today",
+            "it is $20 today",
         ),
         (
             "we visit our web site",
             "we open our web site",
             "we visit our website twice",
-            "we open our web site twice",
+            "we open our website twice",
         ),
     ] {
-        assert_eq!(edited_over(base, edited, raw, &settings), merged, "{raw}");
+        let got = edited_over(base, edited, raw, &settings);
+        if got != merged {
+            wrong.push(format!("{base} | {edited} | {raw} | {merged} | {got}"));
+        }
     }
     // The number rule leaves a row of numbers like this one as it is.
     assert_eq!(
@@ -2014,13 +2022,13 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
                 "we need one hundred and twenty five",
                 "they need one hundred and twenty five",
                 "we need 125 boxes today",
-                "they need one hundred and twenty five boxes today",
+                "they need 125 boxes today",
             ),
             (
                 "we need twelve thousand three hundred and forty five",
                 "they need twelve thousand three hundred and forty five",
                 "we need 12345 boxes today",
-                "they need twelve thousand three hundred and forty five boxes today",
+                "they need 12345 boxes today",
             ),
             (
                 "we need twenty",
@@ -2132,7 +2140,10 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
                 "we paid 1 500 today",
             ),
         ] {
-            assert_eq!(edited_over(base, edited, raw, &settings), merged, "{raw}");
+            let got = edited_over(base, edited, raw, &settings);
+            if got != merged {
+                wrong.push(format!("{base} | {edited} | {raw} | {merged} | {got}"));
+            }
         }
     }
     settings.number_format.enabled = true;
@@ -2144,7 +2155,46 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "zwanzig Prozent mehr",
             &settings
         ),
-        "etwa zwanzig Prozent mehr"
+        "etwa 20 % mehr"
+    );
+    // The rest of a number said in words isn't pasted again once it is in digits.
+    for (language, base, edited, raw, merged) in [
+        (
+            "es",
+            "Hoy tenemos cinco mil quinientos clientes",
+            "Hoy tenemos cinco mil quinientos pedidos",
+            "Hoy tenemos 5 mil 500 clientes nuevos.",
+            "Hoy tenemos cinco mil quinientos pedidos nuevos.",
+        ),
+        (
+            "it",
+            "Oggi abbiamo cinquemila cinquecento nuovi",
+            "Oggi abbiamo cinquemila cinquecento vecchi",
+            "Oggi abbiamo 5 mila 500 nuovi clienti.",
+            "Oggi abbiamo cinquemila cinquecento vecchi clienti.",
+        ),
+        (
+            "fr",
+            "Nous avons cinq mille cinq cents nouveaux",
+            "Nous avons cinq mille cinq cents anciens",
+            "Nous avons 5 mille 500 nouveaux clients.",
+            "Nous avons cinq mille cinq cents anciens clients.",
+        ),
+    ] {
+        settings.selected_language = language.into();
+        for on in [true, false] {
+            settings.number_format.enabled = on;
+            let got = edited_over(base, edited, raw, &settings);
+            if got != merged {
+                wrong.push(format!("{base} | {edited} | {raw} | {merged} | {got}"));
+            }
+        }
+    }
+    assert!(
+        wrong.is_empty(),
+        "{} wrong:\n{}",
+        wrong.len(),
+        wrong.join("\n")
     );
 }
 

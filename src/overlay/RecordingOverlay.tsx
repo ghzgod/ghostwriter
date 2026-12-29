@@ -142,6 +142,10 @@ const LOG_LEVEL_DEBUG = 2;
 const MIC_GAP_LOG_MS = 700;
 // Bars never shrink below this, so the waveform stays visible when levels stop.
 const BAR_MIN_PX = 4;
+/** What `text` says, without the marks and spaces that can change with nothing
+ * said on. */
+const withoutMarks = (text: string) => text.replace(/[\s.,!?;:\u2026]/gu, "");
+
 const logDebug = (message: string) => {
   invoke("plugin:log|log", {
     level: LOG_LEVEL_DEBUG,
@@ -733,12 +737,13 @@ const RecordingOverlay: React.FC = () => {
     () => newSpeech(editBase ?? "", editBase === null ? "" : previewText),
     [editBase, previewText],
   );
-  const { before: editBefore, tail: editTail, gap: editSpace } = speech;
+  const { before: editBefore, gap: editSpace } = speech;
   // What the final text will have for it, and before the words said since.
   const joined = useMemo(
     () => joinEdit(editText, editBase ?? "", speech),
     [editText, editBase, speech],
   );
+  const editTail = joined.tail;
   // While the caret is elsewhere the edit reads as the final text will: "21"
   // typed over "20" is "21.5%" once "20.5%" was said, and a full stop that a
   // symbol replaced is gone. What was typed is kept, since more can be said on to
@@ -779,16 +784,16 @@ const RecordingOverlay: React.FC = () => {
     if (hasParagraphs) setMultiline(true);
   }, [hasParagraphs]);
 
-  // New speech after an edit ends it, the rest of a number too: the caret goes
-  // back to the end of the line, as while dictating. A click on the text edits
-  // again.
+  // New speech after an edit ends it, the rest of a number too, but no comma: the
+  // caret goes back to the end of the line, as while dictating. A click on the
+  // text edits again.
   const lastSpeechRef = useRef({ base: editBase, before: editBefore });
   useEffect(() => {
     const last = lastSpeechRef.current;
     const saidOn =
       editBase === last.base &&
       editBefore !== last.before &&
-      joined.head !== editText.trimEnd();
+      withoutMarks(joined.head) !== withoutMarks(editText);
     const grew =
       saidOn || (editTail !== "" && editTail !== lastTailRef.current);
     lastTailRef.current = editTail;

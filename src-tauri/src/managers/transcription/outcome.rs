@@ -78,7 +78,7 @@ impl RunOutcome {
 /// What the model heard, with everything the text rules need, so a part of it
 /// can go through them by itself.
 pub struct HeardText {
-    text: String,
+    pub(crate) text: String,
     settings: AppSettings,
     custom_words_prompted: bool,
     confidences: Vec<WordConfidence>,
@@ -276,7 +276,7 @@ pub(super) fn agreed_language(transcripts: &[Transcript]) -> Option<String> {
         .then(|| first.to_string())
 }
 
-/// A batch run's error: a cancel stays recognisable as one.
+/// A batch run's error: a cancel stays recognizable as one.
 pub(super) fn engine_error(failure: EngineError) -> anyhow::Error {
     match failure {
         EngineError::Cancelled => anyhow::Error::new(EngineError::Cancelled),

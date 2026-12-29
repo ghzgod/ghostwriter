@@ -1238,12 +1238,14 @@ pub fn merge_session_edit(
     let settings = crate::settings::get_settings(app);
     let (swaps, quote_adds, quote_removes) =
         learned_from(&edit.base, &edit.edited, settings.learn_from_edits);
+    let said = heard.map_or(final_text, |heard| &heard.text);
+    let (edited, base) = crate::overlay_edit::up_to_edit(&edit.edited, &edit.base, said);
     let split = match heard {
-        Some(heard) => heard.split_after(&edit.base),
-        None => crate::overlay_edit::EditSplit::plain(&edit.base, final_text),
+        Some(heard) => heard.split_after(base),
+        None => crate::overlay_edit::EditSplit::plain(base, final_text),
     };
     Some(MergedEdit {
-        text: crate::overlay_edit::merge_edit(&edit.edited, &split, final_text),
+        text: crate::overlay_edit::merge_edit(edited, &split, final_text),
         swaps,
         base: edit.base,
         quote_adds,

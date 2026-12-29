@@ -17,9 +17,8 @@ const gapBefore = (base: string, text: string) => newSpeech(base, text).gap;
 /** What the Ghost Bar shows for `edited`, begun from `base`, once the preview
  * reads `text`. */
 const mergedEdit = (base: string, edited: string, text: string) => {
-  const speech = newSpeech(base, text);
-  const { head, gap } = joinEdit(edited, base, speech);
-  return `${head}${gap}${speech.tail}`;
+  const { head, gap, tail } = joinEdit(edited, base, newSpeech(base, text));
+  return `${head}${gap}${tail}`;
 };
 
 describe("new speech after an edit", () => {
@@ -630,7 +629,12 @@ describe("a number that went on after the edit began", () => {
       ["this is page", "that is page", "this is page/5", "that is page/5"],
       ["run", "please run", "run /compact now", "please run /compact now"],
       // Seen joined and heard apart since: nothing new.
-      ["it is a well-known", "it was well-known", "it is a well known", ""],
+      [
+        "it is a well-known",
+        "it was well-known",
+        "it is a well known",
+        "it was well known",
+      ],
       // The operator of a sum is no part of the number before it.
       ["we need 5", "we need 5 today", "we need 5 + 2", "we need 5 today + 2"],
       ["we need 5", "we want 5", "we need $5 + 2", "we want $5 + 2"],

@@ -189,12 +189,13 @@ const DEGREES: [(&str, &str); 2] = [("\u{B0}C", "\u{FDD0}"), ("\u{B0}F", "\u{FDD
 const HELD: char = '\u{1}';
 
 /// Those words and the power of ten each stands for (mirrors `SCALE_WORDS` in
-/// overlayEdit.ts). "Point" and a digit said by itself begin what the final text
-/// has in the number: "3 point" is "3.14", "555 zero" is "555-0123".
-const SCALE_WORDS: [(usize, &str); 14] = [
+/// overlayEdit.ts). "Point" begins what the final text has in the number: "3
+/// point" is "3.14".
+const SCALE_WORDS: [(usize, &str); 15] = [
     (2, "hundred hundreds"),
-    (0, "point zero oh one two three four five six seven eight nine"),
+    (0, "point"),
     (3, "thousand thousands tausend duizend tusen tusind tuhat tuhatta"),
+    (3, "mil mille mila mii mie"),
     (3, "\u{442}\u{44B}\u{441}\u{44F}\u{447}\u{430} \u{442}\u{44B}\u{441}\u{44F}\u{447}\u{438} \u{442}\u{44B}\u{441}\u{44F}\u{447} \u{442}\u{438}\u{441}\u{44F}\u{447}\u{430} \u{442}\u{438}\u{441}\u{44F}\u{447}\u{456} \u{442}\u{438}\u{441}\u{44F}\u{447}"),
     (6, "million millions millionen miljoen miljoner miljon millioner mn mio"),
     (6, "mill\u{F3}n millones milione milioni milh\u{E3}o milh\u{F5}es milion miliony milion\u{F3}w"),
@@ -481,7 +482,18 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
     // `rows[k][j]` is the distance between old[..i - k] and new[..j]; only the
     // rows a run of characters can reach back to are kept.
     let mut rows: VecDeque<Vec<usize>> = VecDeque::from([(0..=m).collect()]);
+    let (olds_in, news_in) = (in_numbers(olds), in_numbers(news));
+    let ends = |within: &[usize], i: usize| {
+        within[i] > 0 && within.get(i + 1).is_none_or(|&next| next <= within[i])
+    };
+    let length = |within: usize| within.min(LONGEST_RUN - 1);
+    let digits_in = |list: &[Word], within: usize, i: usize| -> Vec<String> {
+        let lengths = 0..length(within);
+        lengths.map(|n| digits_of(&list[i - n..=i])).collect()
+    };
+    let new_digits: Vec<Vec<String>> = (0..m).map(|j| digits_in(news, news_in[j], j)).collect();
     for (i, old) in olds.iter().enumerate() {
+        let old_digits = digits_in(olds, olds_in[i], i);
         let mut row = vec![i + 1; m + 1];
         for j in 1..=m {
             let new = &news[j - 1];
@@ -505,13 +517,49 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
                 if let Some(both) = before.and_then(|k| with_unit(&olds[k], old, new)) {
                     least = least.min(rows[1][j - 1] + both);
                 }
+                // One number is the same however it is written, and another one
+                // where all of it was revised.
+                for (k, digits) in old_digits.iter().enumerate() {
+                    for (n, said) in new_digits[j - 1].iter().enumerate() {
+                        if !digits.is_empty() && digits == said {
+                            least = least.min(rows[k][j - 1 - n]);
+                        }
+                    }
+                }
+                if ends(&olds_in, i) && ends(&news_in, j - 1) {
+                    let (k, n) = (length(olds_in[i]), length(news_in[j - 1]));
+                    least = least.min(rows[k - 1][j - n] + 1);
+                }
+                if i > 0 && are_short_for(&olds[i - 1], old, new) {
+                    least = least.min(rows[1][j - 1]);
+                }
+                if j > 1 && are_short_for(&news[j - 2], new, old) {
+                    least = least.min(rows[0][j - 2]);
+                }
                 let said_in = new.most_said_in();
                 for k in 2..=MOST_JOINED.max(said_in).min(i + 1) {
                     let said = &olds[i + 1 - k..=i];
                     if k <= MOST_JOINED && spells(said, &new.key) {
                         least = least.min(rows[k - 1][j - 1]);
-                    } else if k <= said_in && said.iter().all(Word::has_no_digit) {
+                    } else if k <= said_in
+                        && !is_next(&news[j..], k, &old.key)
+                        && said.iter().all(Word::has_no_digit)
+                    {
                         least = least.min(rows[k - 1][j - 1] + 1);
+                    }
+                }
+                // And the other way around, with more after it to tell where it
+                // ends.
+                let most_in = if i + 1 < olds.len() {
+                    old.most_said_in()
+                } else {
+                    0
+                };
+                for k in 2..=most_in.min(j) {
+                    if !is_next(&olds[i + 1..], k, &new.key)
+                        && news[j - k..j].iter().all(Word::has_no_digit)
+                    {
+                        least = least.min(rows[0][j - k] + 1);
                     }
                 }
                 for k in 2..=MOST_PARTS.min(i + 1) {
@@ -621,6 +669,158 @@ fn are_parts_of(parts: &[Word], whole: &Word) -> bool {
     true
 }
 
+/// The rest of what a number is said in: what each word puts after the digits
+/// before it, or nothing for one that only parts them.
+const SAID_WITH: [(&str, &str); 27] = [
+    ("first", "1"),
+    ("second", "2"),
+    ("third", "3"),
+    ("fourth", "4"),
+    ("fifth", "5"),
+    ("sixth", "6"),
+    ("seventh", "7"),
+    ("eighth", "8"),
+    ("ninth", "9"),
+    ("tenth", "10"),
+    ("quarter", "25"),
+    ("point", ""),
+    ("minus", ""),
+    ("plus", ""),
+    ("times", ""),
+    ("percent", ""),
+    ("degrees", ""),
+    ("dollar", ""),
+    ("dollars", ""),
+    ("cent", ""),
+    ("cents", ""),
+    ("euro", ""),
+    ("euros", ""),
+    ("pound", ""),
+    ("pounds", ""),
+    ("am", ""),
+    ("pm", ""),
+];
+
+/// Those that stand in a number only between two of its words.
+fn is_link(key: &str) -> bool {
+    matches!(key, "and" | "a" | "an")
+}
+
+/// What an "and" goes on with: "20 dollars and 25 cents", "2 and a half".
+fn is_part(key: &str) -> bool {
+    matches!(key, "half" | "quarter" | "cent" | "cents")
+}
+
+/// What `key` says in digits, "" for a word that only parts them.
+fn said_digits(key: &str) -> Option<&'static str> {
+    let mut words = NUMERALS.iter().chain(&SAID_WITH);
+    words
+        .find(|(word, _)| *word == key)
+        .map(|(_, digits)| *digits)
+}
+
+/// Whether `key` begins a number, or goes on with one.
+fn is_of_number(key: &str) -> bool {
+    key.starts_with(char::is_numeric) || said_digits(key).is_some() || power_of(key).is_some()
+}
+
+/// For each of `list`, how many words of one number stand up to and with it, 0
+/// for a word of none: 1 and 2 for "five hundred".
+fn in_numbers(list: &[Word]) -> Vec<usize> {
+    let mut out: Vec<usize> = Vec::with_capacity(list.len());
+    let key = |at: usize| list.get(at).map_or("", |word| word.key.as_str());
+    for (i, word) in list.iter().enumerate() {
+        let before = match word.begins || word.run != 0 {
+            true => 0,
+            false => out.last().copied().unwrap_or_default(),
+        };
+        let is_in = word.run == 0
+            && (is_of_number(&word.key)
+                || before > 0 && is_link(&word.key) && {
+                    let (last, next, later) = (key(i - 1), key(i + 1), key(i + 2));
+                    let is_halved = is_part(next) || is_part(later);
+                    // "5 and 7 more" is two of them, "a hundred and 7" is one.
+                    is_halved || power_of(last).is_some() && is_of_number(next)
+                });
+        out.push(if is_in { before + 1 } else { 0 });
+    }
+    out
+}
+
+/// More than anyone says, and little enough to count with.
+const MOST_COUNTED: u128 = 1_000_000_000_000_000;
+
+/// The digits `words` are written in, the same for a number however it is said:
+/// "2025" for "$20.25" and "twenty dollars and 25 cents".
+fn digits_of(words: &[Word]) -> String {
+    /// The number so far: what is over, its last part, and how much can be added.
+    #[derive(Default)]
+    struct Number {
+        whole: u128,
+        part: u128,
+        room: u128,
+        typed: String,
+    }
+    let flush = |number: &mut Number, out: &mut String| {
+        let Number {
+            whole, part, typed, ..
+        } = std::mem::take(number);
+        if !typed.is_empty() {
+            out.push_str(&typed);
+        } else if whole + part > 0 {
+            out.push_str(&(whole + part).to_string());
+        }
+    };
+    let mut out = String::new();
+    let mut number = Number::default();
+    for word in words {
+        let key = word.key.as_str();
+        if number.whole + number.part > MOST_COUNTED {
+            return String::new();
+        }
+        if key.starts_with(char::is_numeric) {
+            let digits: String = word.amount.chars().filter(|c| c.is_numeric()).collect();
+            let Ok(part) = digits.parse::<u128>() else {
+                return String::new();
+            };
+            if number.whole == 0 || number.part > 0 || digits.len() > 3 {
+                flush(&mut number, &mut out);
+                number.typed = digits;
+            }
+            number.part = part;
+            number.room = 0;
+        } else if let Some(power) = power_of(key).filter(|&power| power > 0) {
+            let times = 10u128.pow(power as u32);
+            number.typed.clear();
+            let part = number.part.max(1) * times;
+            if power == 2 {
+                (number.part, number.room) = (part, 100);
+            } else {
+                (number.whole, number.part, number.room) = (number.whole + part, 0, times);
+            }
+        } else if let Some(said) = said_digits(key).filter(|said| !said.is_empty()) {
+            let is_fraction = matches!(key, "half" | "quarter");
+            let value: u128 = said.parse().unwrap_or_default();
+            if is_fraction || value >= number.room || value == 0 {
+                flush(&mut number, &mut out);
+                if value == 0 {
+                    out.push('0');
+                }
+            }
+            if is_fraction {
+                out.push_str(said);
+            } else {
+                number.part += value;
+            }
+            number.room = if value >= 20 { 10 } else { 0 };
+        } else if !is_link(key) {
+            flush(&mut number, &mut out);
+        }
+    }
+    flush(&mut number, &mut out);
+    out
+}
+
 /// The most words one word is written as ("web site").
 const MOST_JOINED: usize = 3;
 
@@ -718,7 +918,9 @@ fn sounds_begun(heard: &str, whole: &str) -> bool {
 /// "17:00" for "5 pm".
 fn with_unit(old: &Word, unit: &Word, word: &Word) -> Option<usize> {
     let digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
-    if !digits(&old.key) || !unit.has_no_digit() || !word.key.starts_with(char::is_numeric) {
+    let number = NUMERALS.iter().find(|(word, _)| *word == old.key);
+    let number = number.map_or(old.key.as_str(), |(_, digits)| digits);
+    if !digits(number) || !unit.has_no_digit() || !word.key.starts_with(char::is_numeric) {
         return None;
     }
     if is_half(&unit.key) {
@@ -729,9 +931,9 @@ fn with_unit(old: &Word, unit: &Word, word: &Word) -> Option<usize> {
         return Some(1);
     }
     if word.signed && !old.signed && digits(&word.key) {
-        return Some(usize::from(old.key != word.key));
+        return Some(usize::from(number != word.key));
     }
-    let rest = word.key.strip_prefix(old.key.as_str())?;
+    let rest = word.key.strip_prefix(number)?;
     // "5km", or "5.5km" once more was said.
     let letters = rest.trim_start_matches(char::is_numeric);
     if !letters.is_empty() {
@@ -740,6 +942,12 @@ fn with_unit(old: &Word, unit: &Word, word: &Word) -> Option<usize> {
     }
     let zeros = rest.len() % 3 != 1 && rest.chars().all(|c| c == '0');
     (zeros && !rest.is_empty()).then_some(1)
+}
+
+/// Whether `key` is among the first `count` of `list`: still there after a
+/// number, it is no part of it.
+fn is_next(list: &[Word], count: usize, key: &str) -> bool {
+    list.iter().take(count).any(|word| word.key == key)
 }
 
 /// Whether `parts` written as one word are `whole`.
@@ -751,9 +959,47 @@ fn spells(parts: &[Word], whole: &str) -> bool {
     rest == Some("")
 }
 
-/// Whether `is` can't be `was` revised: any word but a time where "pm" stood.
-fn is_over(was: Option<&Word>, is: Option<&Word>) -> bool {
-    was.is_some_and(|was| is_half(&was.key))
+/// The words written short on to the one before them, with how they are then.
+const SHORT: [(&str, &str); 10] = [
+    ("am", "m"),
+    ("are", "re"),
+    ("is", "s"),
+    ("has", "s"),
+    ("us", "s"),
+    ("will", "ll"),
+    ("have", "ve"),
+    ("would", "d"),
+    ("had", "d"),
+    ("not", "nt"),
+];
+
+/// Whether `one` and `other` are `short` written as one: "I am" for "I'm".
+fn are_short_for(one: &Word, other: &Word, short: &Word) -> bool {
+    let end = SHORT.iter().find(|(word, _)| *word == other.key);
+    let is_short = end.is_some_and(|(_, end)| {
+        (short.key.strip_suffix(end)).is_some_and(|start| !start.is_empty() && start == one.key)
+    });
+    is_short
+        || other.key == "not"
+            && matches!(
+                (one.key.as_str(), short.key.as_str()),
+                ("can", "cant") | ("will", "wont")
+            )
+}
+
+fn is_numeral(key: &str) -> bool {
+    NUMERALS.iter().any(|(word, _)| *word == key)
+}
+
+/// Whether `is` can't be the last of `old` revised: any word but a time where
+/// "pm" stood. The "am" of "I am" is no time's.
+fn is_over(old: &[Word], is: Option<&Word>) -> bool {
+    let [.., time, half] = old else {
+        return false;
+    };
+    let time = time.key.as_str();
+    is_half(&half.key)
+        && (time.starts_with(char::is_numeric) || time == "oclock" || is_numeral(time))
         && is.is_some_and(|is| !is_half(&is.key) && !is.key.contains(char::is_numeric))
 }
 
@@ -787,7 +1033,7 @@ fn likeness(old: &[Word], new: &[Word], changed: usize) -> Option<usize> {
     if new.len() < old.len() && is.is_some() && is != key(old, 1) && is == key(old, 2) {
         return None;
     }
-    if is_over(old.last(), new.last()) {
+    if is_over(old, new.last()) {
         return None;
     }
     let last = &old[old.len() - changed.min(LAST_WORDS).min(old.len())..];
@@ -857,9 +1103,10 @@ fn begins_clause(text: &str, at: usize) -> bool {
 fn place_of(old: &[Word], now: &[Word], distance: usize) -> u8 {
     // "20 degrees" is still there before it is "20\u{B0}".
     if distance == 0 {
-        return u8::from(now.len() != old.len());
+        let key = |list: &[Word]| list.last().map(|word| word.key.clone());
+        return u8::from(now.len() != old.len() && key(now) != key(old));
     }
-    if is_over(old.last(), now.last()) {
+    if is_over(old, now.last()) {
         return 2;
     }
     if let (Some(was), Some(is)) = (old.last(), now.last()) {
@@ -976,7 +1223,10 @@ pub fn cut(
             let marks = ending(&folded(until(j))) != ending(base);
             rank(distance, marks, new.get(j), &old, &new[..j], j)
         })
-        .min()
+        // "5 dollars" for "$5", not "5".
+        .min_by_key(|&(distance, leaves, like, place, marks, _, j)| {
+            (distance, leaves, like, place, marks, new.len() - j)
+        })
         .unwrap_or_default();
     // "5pm" is "5:30 pm" now, or "5" is: the half of the day is the number's. So
     // is the unit that was written on to it: "5km" is "5.5 km".
@@ -1022,7 +1272,7 @@ pub fn cut(
     let mut best = closest(base, &shown).map_or(plain, |other| other.min(plain));
     if best.0 > 0 {
         let numbers = closest(&counted_base, &counted);
-        best = numbers.filter(|other| other.0 < best.0).unwrap_or(best);
+        best = numbers.map_or(best, |other| other.min(best));
     }
     end(best.6)
 }
@@ -2206,6 +2456,19 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
     parts.concat()
 }
 
+/// The "million" said on to a number that the edit has in words: "three" typed
+/// over the "2" of "2 million".
+fn scale_since<'a>(edited: &str, number: Option<(&str, &'a str)>) -> &'a str {
+    let is_mine = words(edited)
+        .last()
+        .is_some_and(|word| is_numeral(&word.key));
+    number
+        .filter(|_| is_mine)
+        .and_then(|(then, now)| now.strip_prefix(then))
+        .filter(|scale| scale.starts_with(HELD) && scale[1..].chars().all(char::is_alphabetic))
+        .unwrap_or_default()
+}
+
 /// `edited` with the number it began at the end of as it is now, wherever the
 /// edit left it. A number the edit changed is that one only while the edit still
 /// ends in it. `marks` lose the sign that is the number's ("20%", "500
@@ -2262,7 +2525,7 @@ fn settle_number(
         let half = half_of(now).filter(|_| half_of(then).or(half_of(edited)).is_none());
         let head = match half {
             Some(half) => format!("{edited} {half}").trim_start().to_string(),
-            None => edited.to_string(),
+            None => edited.to_string() + scale_since(edited, number),
         };
         return (head, unsigned.to_string());
     };
@@ -2613,6 +2876,87 @@ fn opener(mark: char) -> Option<char> {
         '\u{FF09}' => '\u{FF08}',
         _ => return None,
     })
+}
+
+/// The words an edit left at the end that are taken from the final text.
+const TAKEN_AGAIN: usize = 3;
+
+/// `edited` and the text it began from, `base`, up to the last words that the
+/// edit left alone: what an edit of another word has after it is what was said,
+/// however it is written by then in `text` (mirrors `leftAlone` in
+/// overlayEdit.ts). Both are whole when the edit is of the end itself.
+pub fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &'a str) {
+    let whole = (edited, base);
+    let (mine, old) = (edited.trim_end(), base.trim_end());
+    let mut begun: usize = (mine.chars().zip(old.chars()))
+        .take_while(|(a, b)| a == b)
+        .map(|(c, _)| c.len_utf8())
+        .sum();
+    // Whole words only: "twenty" doesn't begin like the "to" before it.
+    let is_letter = |c: char| c.is_alphanumeric() || !(c.is_whitespace() || is_mark(c));
+    let goes_on = |text: &str, at: usize| {
+        text[..at].ends_with(is_letter) && text[at..].starts_with(is_letter)
+    };
+    while goes_on(mine, begun) || goes_on(old, begun) {
+        begun -= old[..begun].chars().next_back().map_or(1, char::len_utf8);
+    }
+    // What was deleted can read like what stands before it: "and 5" of "5 and 5".
+    let pairs = mine[begun..].chars().rev().zip(old[begun..].chars().rev());
+    let same: usize = pairs
+        .take_while(|(a, b)| a == b)
+        .map(|(c, _)| c.len_utf8())
+        .sum();
+    if same == 0 {
+        return whole;
+    }
+    let list = cut_words(&folded(old));
+    let typed = cut_words(&folded(mine));
+    let ends: Vec<usize> = typed.iter().map(|word| mine.len() - word.start).collect();
+    let end = |word: &Word| old.len() - word.start;
+    let is_left = |word: &Word| end(word) <= same && ends.contains(&end(word));
+    let Some(first) = list.iter().position(is_left) else {
+        return whole;
+    };
+    // Not in a number or right after one, in a row of a script written without
+    // spaces, nor where one word can be written on to the other: what stands
+    // before is looked for as it is.
+    let within = in_numbers(&list);
+    let text = cut_words(&folded(text));
+    let can_start = |&at: &usize| {
+        let Some(before) = at.checked_sub(1) else {
+            return true;
+        };
+        let key = list[at].key.as_str();
+        let as_one = [&list[before].key, key].concat();
+        list[at].run <= 1
+            && within[at] <= 1
+            && within[before] == 0
+            && !SHORT.iter().any(|(word, _)| *word == key)
+            && power_of(key).is_none()
+            && !text.iter().any(|word| word.key == as_one)
+    };
+    let last = list.len().saturating_sub(TAKEN_AGAIN);
+    // The "and" an edit put between two numbers parts them.
+    let is_parted = first > 0 && is_link(&list[first - 1].key);
+    let from = (first..=last)
+        .rev()
+        .find(can_start)
+        .or_else(|| (first..list.len()).find(can_start))
+        .or(is_parted.then_some(first));
+    let Some(from) = from else {
+        return whole;
+    };
+    let number = is_of_number(&list[from].key);
+    let end = end(&list[from]);
+    let head = &mine[..mine.len() - end];
+    // What was typed on to the number is the edit's: "\u{20AC} 500" or "1 500" for
+    // "500".
+    let before = typed.iter().rfind(|word| word.start < head.len());
+    let is_typed_on = number && before.is_some_and(|word| is_of_number(&word.key));
+    if is_typed_on || head.trim_end().ends_with(is_currency) {
+        return whole;
+    }
+    (head, &old[..old.len() - end])
 }
 
 /// The user's edited text followed by what `final_text` has for the speech after
@@ -3011,6 +3355,7 @@ mod tests {
     use super::*;
 
     fn merge_edit(base: &str, edited: &str, final_text: &str) -> String {
+        let (edited, base) = up_to_edit(edited, base, final_text);
         super::merge_edit(edited, &EditSplit::plain(base, final_text), final_text)
     }
 
@@ -3182,7 +3527,7 @@ mod tests {
         // Digits stand for the words the number was said in, no more.
         assert_eq!(
             merge_edit("we need one two", "we want one two", "We need 12 apples"),
-            "we want one two apples"
+            "we want 12 apples"
         );
     }
 
@@ -3193,29 +3538,29 @@ mod tests {
                 "visit our web site",
                 "see our web site",
                 "visit our website opens",
-                "see our web site opens",
+                "see our website opens",
             ),
             (
                 "visit our website",
                 "see our website",
                 "visit our web site opens",
-                "see our website opens",
+                "see our web site opens",
             ),
             (
                 "visit our web sight",
                 "see our web sight",
                 "visit our website opens",
-                "see our web sight opens",
+                "see our website opens",
             ),
             // The mark after it doesn't hide the place.
             (
                 "visit our web sight",
                 "see our web sight",
                 "visit our website. Opens at nine",
-                "see our web sight. Opens at nine",
+                "see our website. Opens at nine",
             ),
             // Nothing alike: the word was revised.
-            ("the red", "a red", "the automobile", "a red"),
+            ("the red", "the bed", "the automobile", "the bed"),
         ] {
             assert_eq!(merge_edit(base, edited, spoken), merged, "{spoken}");
         }
@@ -3283,7 +3628,7 @@ mod tests {
                 "that is 20%, she said",
             ),
             ("it is 20%", "that is 20", "it is 20%", "that is 20"),
-            ("it is done", "that is done", "it is done.", "that is done"),
+            ("it is done", "that is done", "it is done.", "that is done."),
             ("we need 20", "they need 20", "we need 25", "they need 25"),
             ("on the 20", "by the 20", "on the 21st", "by the 21st"),
             (
@@ -3472,7 +3817,7 @@ mod tests {
                 "we need one hundred and twenty five",
                 "they need one hundred and twenty five",
                 "we need 125 boxes today",
-                "they need one hundred and twenty five boxes today",
+                "they need 125 boxes today",
             ),
         ] {
             assert_eq!(merge_edit(base, edited, spoken), merged, "{spoken}");
