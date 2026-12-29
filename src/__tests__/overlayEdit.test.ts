@@ -434,6 +434,29 @@ describe("a number that went on after the edit began", () => {
         }
   });
 
+  test("a click in a changed amount or time loses nothing said later", () => {
+    for (const [base, edited, clicked, text, merged] of [
+      ["Pay $5", "Pay $6", "Pay $5k", "Pay $5,500 today.", "Pay $6,500 today."],
+      [
+        "Pay $5",
+        "Pay $6",
+        "Pay $5000",
+        "Pay $5,000.50 today.",
+        "Pay $6,000.50 today.",
+      ],
+      [
+        "Meet at 5",
+        "Meet at 6",
+        "Meet at 5 pm",
+        "Meet at 17:00 Friday after work.",
+        "Meet at 6 pm Friday after work.",
+      ],
+    ]) {
+      const drawn = joinEdit(edited, base, newSpeech(base, clicked));
+      expect(mergedEdit(drawn.base, drawn.head, text)).toBe(merged);
+    }
+  });
+
   test("a symbol said after the edit joins the word it was said with", () => {
     for (const [base, edited, text, merged] of [
       [

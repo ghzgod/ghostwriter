@@ -166,18 +166,56 @@ impl HeardText {
         digits.number_format.spell_out_up_to = 0;
         let counted = |text: &str| self.written(text, &self.confidences, &digits);
         let (before, after) = self.text.split_at(cut(base, &self.text, shown, counted));
-        let rest = self.confidences_after(before.split_whitespace().count());
+        // Written by themselves, the words that go on with a number would be
+        // another one: "$1,000" for the "thousand dollars" of "five thousand
+        // dollars". They stay as said.
+        let as_said = number_goes_on(before, after, counted);
+        let space = after[as_said..].len() - after[as_said..].trim_start().len();
+        let (as_said, after) = after.split_at(if as_said > 0 { as_said + space } else { 0 });
+        let said = before.split_whitespace().count() + as_said.split_whitespace().count();
+        let rest = self.confidences_after(said);
         let written = finished(before);
         EditSplit {
             whole: self.written(&self.text, &self.confidences, &self.settings),
             seen: marks_after(&finished(base)),
             number: number_went_on(base, before, &written, counted),
             before: written,
-            after: self.written(after, rest, &self.settings),
+            after: as_said.to_string() + &self.written(after, rest, &self.settings),
             gap: gap_after(before),
         }
     }
 }
+
+/// How much of `after` belongs to the number `before` ends in: "thousand dollars"
+/// after "five". `counted` writes numbers in digits.
+fn number_goes_on(before: &str, after: &str, counted: impl Fn(&str) -> String) -> usize {
+    let size = |text: &str| text.split_whitespace().count();
+    let ends_in_number = |text: &str| {
+        let last = text.split_whitespace().next_back();
+        last.is_some_and(|word| word.contains(char::is_numeric))
+    };
+    let first = after.split_whitespace().next().unwrap_or_default();
+    // "five" of "twenty five", but not the "2" said after a "5".
+    if first.contains(char::is_numeric) || !ends_in_number(&counted(first)) {
+        return 0;
+    }
+    let started = counted(before);
+    if !ends_in_number(&started) {
+        return 0;
+    }
+    let words = crate::audio_toolkit::word_spans(after);
+    let longest = words.iter().take(LONGEST_NUMBER).rev();
+    let ends = longest.map(|&(_, end)| end);
+    ends.into_iter()
+        .find(|&end| {
+            let whole = counted(&[before, &after[..end]].concat());
+            size(&whole) == size(&started) && ends_in_number(&whole) && whole != started
+        })
+        .unwrap_or(0)
+}
+
+/// The most words looked at for the rest of a number.
+const LONGEST_NUMBER: usize = 12;
 
 /// The final text of an outcome: output language resolved first, then the
 /// cleanup pipeline.

@@ -31,6 +31,8 @@ struct Word {
     /// How many of them a spaced word can turn into. More could be speech that
     /// came after it, and losing that is worse than repeating a character.
     taken: usize,
+    /// Whether it has a sign, a space between them or not: "20%", "20 \u{20AC}".
+    signed: bool,
 }
 
 /// The longest run of such characters that can be one word: a katakana word is
@@ -52,17 +54,24 @@ const COUNTRIES: [&str; 27] = [
 /// Where such letters start that end at the end of `text`, if they are a word by
 /// themselves.
 fn country_at(text: &str) -> Option<usize> {
-    let bare = text.trim_end_matches(|c: char| c.is_alphabetic() || !c.is_ascii() && !is_mark(c));
+    let in_word = |c: char| (c.is_alphabetic() || !c.is_ascii() && !is_mark(c)) && !is_unspaced(c);
+    let bare = text.trim_end_matches(in_word);
     let country = &text[bare.len()..];
     let is_word = !bare.ends_with(char::is_numeric);
     (is_word && COUNTRIES.contains(&country)).then_some(bare.len())
 }
 
-/// `word` without the country of its amount: "$20" for "US$20".
-fn without_country(word: &str) -> String {
+/// `word` without the country of its amount: "$20" for "US$20", and "$" for the
+/// "US$" of "US$ 20" where `is_spaced`.
+fn without_country(word: &str, is_spaced: bool) -> String {
     let mut signs = word.char_indices().filter(|&(_, c)| is_currency(c));
     let found = signs.find_map(|(at, c)| {
-        let is_amount = word[at + c.len_utf8()..].starts_with(char::is_numeric);
+        let rest = &word[at + c.len_utf8()..];
+        let is_amount = if is_spaced {
+            rest.is_empty()
+        } else {
+            rest.starts_with(char::is_numeric)
+        };
         let start = country_at(&word[..at]).filter(|_| is_amount)?;
         Some([&word[..start], &word[at..]].concat())
     });
@@ -254,8 +263,16 @@ static AFTER_JOINT: LazyLock<Option<Regex>> = LazyLock::new(|| {
 
 /// `from..to` of `text` as its words, each with the symbol that joins it to the
 /// next ("function/API"). A number stays whole ("2.5", "3:30"), but not a sum
-/// ("5+2").
+/// ("5+2"), and so does "p.m.".
 fn split_joined(text: &str, (from, to): (usize, usize)) -> Vec<(usize, usize)> {
+    static DOTTED_HALF: LazyLock<Option<Regex>> =
+        LazyLock::new(|| Regex::new(r"(?i)^[^\p{L}]*[ap]\.m(?:\.[^\p{L}\p{N}]*)?$").ok());
+    if DOTTED_HALF
+        .as_ref()
+        .is_some_and(|half| half.is_match(&text[from..to]))
+    {
+        return vec![(from, to)];
+    }
     let mut out = Vec::new();
     let mut start = from;
     if let (Some(joint), Some(after)) = (JOINT.as_ref(), AFTER_JOINT.as_ref()) {
@@ -322,8 +339,13 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
     let mut last = (0, 0);
     // Opening marks right before this word: where they start and end.
     let mut open: Option<(usize, usize)> = None;
+    // Whether a sign by itself stands right before this word.
+    let mut sign_before = false;
     for (from, to) in parts {
-        let key = build_match_key(&without_country(&text[from..to]));
+        let rest = &text[to..];
+        let next = rest.trim_start_matches(|c: char| c.is_whitespace() && c != '\n');
+        let is_spaced = next.len() < rest.len() && next.starts_with(char::is_numeric);
+        let key = build_match_key(&without_country(&text[from..to], is_spaced));
         let joined = open.take().filter(|&(_, end)| end == from);
         if key.is_empty() {
             let first = joined.is_some()
@@ -333,6 +355,10 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
                     .is_none_or(char::is_whitespace);
             if opens(&text[from..to], first) {
                 open = Some((joined.map_or(from, |(start, _)| start), to));
+            }
+            sign_before = text[from..to].contains(is_sign);
+            if let Some(said) = out.last_mut().filter(|_| sign_before) {
+                said.signed = true;
             }
             continue;
         }
@@ -351,7 +377,9 @@ fn words_of(text: &str, parts: impl IntoIterator<Item = (usize, usize)>) -> Vec<
             start: joined.map_or(from, |(start, _)| start),
             run,
             taken: run.min(longest * 2 / 3),
+            signed: sign_before || text[from..to].contains(is_sign),
         });
+        sign_before = false;
         last = (to, longest);
     }
     out
@@ -379,12 +407,15 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
                 for k in 2..=old.run {
                     least = least.min(rows[k - 1][j - 1] + 1);
                 }
-            } else if old.run == 0 {
+            } else if old.run == 0 && !is_half(&old.key) {
                 for k in 2..=new.taken {
                     least = least.min(rows[0][j - k] + 1);
                 }
             }
             if new.run == 0 && old.run == 0 {
+                if let Some(both) = i.checked_sub(1).and_then(|k| with_unit(&olds[k], old, new)) {
+                    least = least.min(rows[1][j - 1] + both);
+                }
                 let said_in = new.most_said_in();
                 for k in 2..=MOST_JOINED.max(said_in).min(i + 1) {
                     let said = &olds[i + 1 - k..=i];
@@ -419,16 +450,36 @@ impl Word {
             return 0;
         }
         let digits = self.key.chars().count();
-        if digits > 2 {
-            (2 * digits - 1).min(LONGEST_RUN - 1)
-        } else {
-            digits
-        }
+        let most = if digits > 2 { 2 * digits - 1 } else { digits };
+        // And the word that is its sign now: "twenty five percent".
+        (most + usize::from(self.signed)).min(LONGEST_RUN - 1)
     }
 
     fn has_no_digit(&self) -> bool {
         self.run == 0 && !self.key.chars().any(char::is_numeric)
     }
+}
+
+/// How many words apart `word` is from the number `old` and the unit said after
+/// it, when it is both of them: "20%" for "20 percent", "5km" for "5 kilometers",
+/// "17:00" for "5 pm".
+fn with_unit(old: &Word, unit: &Word, word: &Word) -> Option<usize> {
+    let digits = |key: &str| !key.is_empty() && key.chars().all(char::is_numeric);
+    if !digits(&old.key) || !unit.has_no_digit() || !word.key.starts_with(char::is_numeric) {
+        return None;
+    }
+    if is_half(&unit.key) {
+        return Some(1);
+    }
+    if word.signed && !old.signed && digits(&word.key) {
+        return Some(usize::from(old.key != word.key));
+    }
+    let rest = word.key.strip_prefix(old.key.as_str())?;
+    if let Some(first) = rest.chars().next().filter(|c| c.is_alphabetic()) {
+        return (unit.key.starts_with(first) || rest == "k").then_some(0);
+    }
+    let zeros = rest.len() % 3 != 1 && rest.chars().all(|c| c == '0');
+    (zeros && !rest.is_empty()).then_some(1)
 }
 
 /// Whether `parts` written as one word are `whole`.
@@ -523,6 +574,44 @@ fn ending(text: &str) -> String {
     marks.into_iter().rev().filter(|&c| !is_sign(c)).collect()
 }
 
+/// Whether a mark ends a sentence or a part of one right before the word at `at`.
+fn begins_clause(text: &str, at: usize) -> bool {
+    let before = text[..at].trim_end();
+    let closers = |c: char| matches!(c, '"' | '\'' | ')' | ']' | '\u{2019}' | '\u{201D}');
+    before.len() < at && before.trim_end_matches(closers).ends_with(is_guessed)
+}
+
+/// How unlikely the last of `now` is to be the last of `old` revised, for as many
+/// words away: another word in its place is, "right" for "write". A script
+/// written without spaces has no such places. A word that a mark stands before
+/// now is new speech where none did, and so is any but a time where "pm" stood.
+fn place_of((base, old): (&str, &[Word]), (text, now): (&str, &[Word]), distance: usize) -> u8 {
+    // "20 degrees" is still there before it is "20\u{B0}".
+    if distance == 0 {
+        return u8::from(now.len() != old.len());
+    }
+    if let (Some(was), Some(is)) = (old.last(), now.last()) {
+        let has_digit = is.key.contains(char::is_numeric);
+        if is_half(&was.key) && !is_half(&is.key) && !has_digit {
+            return 2;
+        }
+        let begins =
+            was.key != is.key && begins_clause(text, is.start) && !begins_clause(base, was.start);
+        if is.run == 0 && begins {
+            return 2;
+        }
+    }
+    let in_run = now.last().is_some_and(|word| word.run > 0);
+    u8::from(!in_run && now.len() != old.len())
+}
+
+/// Whether `text` ends in "p.m" with no point after it.
+fn ends_in_dotted_half(text: &str) -> bool {
+    static HALF: LazyLock<Option<Regex>> =
+        LazyLock::new(|| Regex::new(r"(?i)(?:^|[^\p{L}\p{M}])[ap]\.m$").ok());
+    HALF.as_ref().is_some_and(|half| half.is_match(text))
+}
+
 /// What stands after the last word of `text`, a dash after a space included.
 fn after_words(text: &str) -> &str {
     let text = text.trim_end();
@@ -532,7 +621,11 @@ fn after_words(text: &str) -> &str {
         .take_while(|(_, c)| is_mark(*c) || c.is_whitespace())
         .last()
         .map_or(text.len(), |(at, _)| at);
-    &text[marks..]
+    // The last point of "5 p.m." is not among them.
+    match text[marks..].strip_prefix('.') {
+        Some(rest) if ends_in_dotted_half(&text[..marks]) => rest,
+        _ => &text[marks..],
+    }
 }
 
 fn is_currency(c: char) -> bool {
@@ -589,15 +682,17 @@ pub fn cut(
     let counted = |text: &str| folded(&counted(text));
     let new = cut_words(&folded(heard));
     let until = |j: usize| &heard[..start_at(&new, j, heard)];
-    let rank = |distance: usize, marks: bool, (old, now): (&[Word], &[Word]), j: usize| {
+    let rank = |distance: usize,
+                marks: bool,
+                (base, old): (&str, &[Word]),
+                (text, now): (&str, &[Word]),
+                j: usize| {
         let later = if distance == 0 { j } else { new.len() - j };
         let like = likeness(old, now, distance).unwrap_or(usize::MAX);
-        // Another word in its place is that word revised: "right" for "write". A
-        // script written without spaces has no such places.
+        let place = place_of((base, old), (text, now), distance);
         let in_run = now.last().is_some_and(|word| word.run > 0);
-        let in_place = now.len() == old.len() && !old.last().is_some_and(|w| is_half(&w.key));
         let marks = marks && (distance == 0 || !in_run);
-        (distance, like, !(in_run || in_place), marks, later, j)
+        (distance, like, place, marks, later, j)
     };
     let old = cut_words(base);
     let row = distances(&old, &new);
@@ -608,7 +703,7 @@ pub fn cut(
         .filter(|(_, &distance)| distance == least)
         .map(|(j, &distance)| {
             let marks = ending(&folded(until(j))) != ending(base);
-            rank(distance, marks, (&old, &new[..j]), j)
+            rank(distance, marks, (base, &old), (heard, &new[..j]), j)
         })
         .min()
         .unwrap_or_default();
@@ -619,11 +714,12 @@ pub fn cut(
         let was = key(&old, old.len().wrapping_sub(1));
         let half = is_half(&key(&new, j))
             && digits(&key(&new, j.wrapping_sub(1)))
-            && digits(
-                was.strip_suffix("am")
-                    .or(was.strip_suffix("pm"))
-                    .unwrap_or(&was),
-            );
+            && (is_half(&was)
+                || digits(
+                    was.strip_suffix("am")
+                        .or(was.strip_suffix("pm"))
+                        .unwrap_or(&was),
+                ));
         start_at(&new, j + usize::from(half), heard)
     };
     if (plain.0, plain.3) == (0, false) {
@@ -639,7 +735,7 @@ pub fn cut(
                 let distance = distances(&old, &new).last().copied();
                 let distance = distance.unwrap_or(old.len());
                 let marks = ending(&text) != ending(base);
-                rank(distance, marks, (&old, &new), j)
+                rank(distance, marks, (base, &old), (&text, &new), j)
             })
             .min()
     };
@@ -705,9 +801,10 @@ fn sign_before(text: &str, at: usize) -> usize {
     let Some(rest) = sign.strip_suffix(is_currency) else {
         return at;
     };
+    let rest = &rest[..country_at(rest).unwrap_or(rest.len())];
     let rest = rest.strip_suffix(is_minus).unwrap_or(rest);
-    // "US$ 500", and "500 \u{20AC} 20 times", where it is the first one's.
-    if rest.ends_with(|c: char| c.is_alphabetic() || is_currency(c))
+    // "500 \u{20AC} 20 times", where it is the first one's.
+    if rest.ends_with(|c: char| c.is_alphabetic() && !is_unspaced(c) || is_currency(c))
         || rest.trim_end().ends_with(char::is_numeric)
     {
         return at;
@@ -735,7 +832,11 @@ fn last_words(text: &str, count: usize) -> Option<&str> {
         .chars()
         .next_back()
         .filter(|&c| is_minus(c) && marks.matches(is_minus).count() == 1)
-        .filter(|_| bare.starts_with(|c: char| c.is_numeric() || is_symbol(c)))
+        .filter(|_| {
+            let sign = bare.find(is_currency).unwrap_or(0);
+            bare.starts_with(|c: char| c.is_numeric() || is_symbol(c))
+                || COUNTRIES.contains(&&bare[..sign])
+        })
         .map_or(0, char::len_utf8);
     let at = sign_before(text, first.start + marks.len() - point - minus);
     let plain_end = |c: char| other(c) || c.is_whitespace();
@@ -744,7 +845,9 @@ fn last_words(text: &str, count: usize) -> Option<&str> {
     loop {
         let rest = said.trim_end_matches(|c: char| is_mark(c) && !is_sign(c));
         if rest.len() == said.len() || !rest.ends_with(char::is_whitespace) {
-            return Some(said.trim_end_matches(plain_end));
+            let bare = said.trim_end_matches(plain_end);
+            let point = text[at + bare.len()..].starts_with('.') && ends_in_dotted_half(bare);
+            return Some(&text[at..at + bare.len() + usize::from(point)]);
         }
         said = rest.trim_end();
     }
@@ -1006,69 +1109,142 @@ fn parts_of(number: &str) -> NumberParts<'_> {
     }
 }
 
-/// What `now` has after `then`, the same digits with more said on to them, or
-/// `None` where they are others.
-fn said_on<'a>(then: &str, now: &'a str) -> Option<&'a str> {
-    let rest = now.strip_prefix(then)?;
-    let digit = |rest: &str| rest.starts_with(char::is_numeric);
-    // "five" became "five hundred" or "five thousand".
-    let zeros = rest.len() % 3 != 1
-        && rest.chars().all(|c| c == '0')
-        && (rest.len() % 3 == 0 || !then.ends_with('0'));
-    // "20.5" goes on as "20.55", "20" doesn't as "205" or "2000".
-    let goes_on = rest.strip_prefix(parts_number).is_some_and(digit)
-        || zeros
-        || last_part(then).is_some() && digit(rest);
-    goes_on.then_some(rest)
-}
-
-/// The digits the edit has, with those said on to them since: "21" for a "20"
-/// that became "20.5" is "21.5". One with parts of its own takes no other.
-fn amount_of(then: &str, own: &str, now: &str) -> String {
-    // A part both have isn't the edit's: with "20.55", "21.5" for "20.5" is
-    // "21.55".
-    let same = last_part(then)
-        .filter(|part| own.ends_with(part))
-        .map_or(0, str::len);
-    let whole = &own[..own.len() - same];
-    let is_whole = whole.starts_with(char::is_numeric)
-        && whole.chars().all(|c| c.is_numeric() || c.is_whitespace());
-    match said_on(&then[..then.len() - same], now) {
-        Some(rest) if is_whole && !rest.is_empty() => format!("{whole}{rest}"),
-        _ => own.to_string(),
-    }
-}
-
-/// Whether `now` is `then` written another way, so that its digits and letters
-/// mean nothing apart: "$5,000" became "$5k", "17:00" became "5pm".
-fn is_rewritten(then: &NumberParts, now: &NumberParts) -> bool {
-    let letters = |parts: &NumberParts| parts.letters.trim().to_lowercase();
-    let (was, is) = (letters(then), letters(now));
-    let scaled = matches!(&*is, "k" | "m" | "b" | "t" | "bn" | "mn" | "tn")
-        || starts_with_half(&is) && matches!(&*is.replace('.', ""), "am" | "pm");
-    was != is && (!was.is_empty() || scaled) && said_on(then.amount, now.amount).is_none()
-}
-
-/// Whether what was said on to `then` would count twice in `own`: "6k" for a
-/// "5" that became "5000", "6,000" for one that became "5k".
-fn is_whole(then: &NumberParts, own: &NumberParts, now: &NumberParts) -> bool {
-    let mine = own.letters.trim();
-    let letters = if mine.is_empty() {
-        now.letters.trim()
-    } else {
-        mine
+/// `amount` without the marks between its thousands: "5000.50" for "5,000.50".
+fn plain(amount: &str) -> String {
+    let is_group = |at: usize| {
+        let mut digits = amount[at..].chars();
+        digits.by_ref().take(3).filter(|c| c.is_numeric()).count() == 3
+            && !amount[at..].chars().nth(3).is_some_and(char::is_numeric)
     };
-    letters.eq_ignore_ascii_case("k")
-        && (in_thousands(own.amount)
-            || !own.letters.is_empty() && in_thousands(now.amount) && !in_thousands(then.amount))
+    amount
+        .char_indices()
+        .filter(|&(at, c)| !(groups_thousands(c) && is_group(at + c.len_utf8())))
+        .map(|(_, c)| c)
+        .collect()
 }
 
-/// Whether `amount` is written with its thousands ("5000", "5,000") or as a
-/// time.
-fn in_thousands(amount: &str) -> bool {
-    static THOUSANDS: LazyLock<Option<Regex>> =
-        LazyLock::new(|| Regex::new(r"^[0-9]{4}|[,.\s][0-9]{3}(?:[^0-9]|$)|:").ok());
-    THOUSANDS.as_ref().is_some_and(|t| t.is_match(amount))
+fn groups_thousands(c: char) -> bool {
+    matches!(c, ',' | '\'' | '\u{2019}') || c.is_whitespace()
+}
+
+/// What `amount` has after `start`, the same digits however either marks its
+/// thousands, or `None` where they are others.
+fn after<'a>(start: &str, amount: &'a str) -> Option<&'a str> {
+    let wanted = plain(start);
+    amount
+        .char_indices()
+        .map(|(at, c)| at + c.len_utf8())
+        .find(|&end| plain(&amount[..end]) == wanted)
+        .map(|end| &amount[end..])
+}
+
+/// Whether `rest` starts with the zeros of "hundred": "00", or "00000".
+fn is_hundred(rest: &str) -> bool {
+    let digits = rest.chars().take_while(|c| c.is_numeric()).count();
+    digits % 3 == 2 && rest.chars().take(digits).all(|c| c == '0')
+}
+
+/// What was said on to `then` in `now`: ".5", ":30", ",000", or the zeros of
+/// "hundred" and "thousand". "20" is not the start of "205" or "2000".
+fn said_on<'a>(then: &str, now: &'a str) -> Option<&'a str> {
+    let rest = after(then, now)?;
+    if rest.is_empty() || rest.starts_with(|c: char| parts_number(c) || c.is_whitespace()) {
+        return Some(rest);
+    }
+    let digits = rest.chars().take_while(|c| c.is_numeric()).count();
+    (digits % 3 == 0 || is_hundred(rest) && !then.ends_with('0')).then_some(rest)
+}
+
+/// What the edit changed of `then` and what it has there instead, without the
+/// end that both have: "5" and "6" of "5,000" and "6,000". That end was said on
+/// to them, so more can follow or take its place.
+fn changed_start(then: &str, own: &str) -> (String, String) {
+    let (was, mine): (Vec<char>, Vec<char>) =
+        (plain(then).chars().collect(), plain(own).chars().collect());
+    let most = was.len().min(mine.len()).saturating_sub(1);
+    let same = was
+        .iter()
+        .rev()
+        .zip(mine.iter().rev())
+        .take(most)
+        .take_while(|(a, b)| a == b)
+        .count();
+    let has_part = |list: &[char]| list.iter().any(|&c| parts_number(c));
+    // One digit in common says nothing: "20" and "30".
+    let same = match was[was.len() - same..]
+        .iter()
+        .position(|&c| parts_number(c))
+    {
+        Some(1) => same - 1,
+        None if same < 2 || has_part(&was) || has_part(&mine) => 0,
+        _ => same,
+    };
+    if same == 0 {
+        return (then.to_string(), own.to_string());
+    }
+    let left: String = mine[..mine.len() - same].iter().collect();
+    let to = own
+        .char_indices()
+        .map(|(at, c)| at + c.len_utf8())
+        .find(|&end| plain(&own[..end]) == left)
+        .unwrap_or(own.len());
+    (
+        was[..was.len() - same].iter().collect(),
+        own[..to].to_string(),
+    )
+}
+
+/// The amount of the edit with what was said on to it, and whether that is what
+/// was typed although more was said; `None` where the speech has another amount
+/// now. What can't be told apart stays as typed.
+fn amount_since(was: &NumberParts, mine: &NumberParts, is: &NumberParts) -> Option<(String, bool)> {
+    let typed = |twice: bool| Some((mine.amount.to_string(), twice));
+    if plain(was.amount) == plain(is.amount) {
+        return typed(false);
+    }
+    let (then, own) = changed_start(was.amount, mine.amount);
+    // The speech has the edit's digits: it said what was typed.
+    if after(&own, &then).is_none() {
+        if let Some(more) = said_on(&own, is.amount) {
+            return Some((own + more, false));
+        }
+    }
+    let more = said_on(&then, is.amount)?;
+    let is_digits = |amount: &str| {
+        amount.starts_with(char::is_numeric)
+            && amount.chars().all(|c| c.is_numeric() || c.is_whitespace())
+    };
+    if own != then && !(is_digits(&then) && is_digits(&own)) {
+        return typed(false);
+    }
+    // Zeros and thousands that the edit has already, or that are no part of what
+    // it has now, would count twice.
+    let (old, now) = (plain(&then), plain(&own));
+    let zeros = |rest: &str| !rest.is_empty() && rest.chars().all(|c| c == '0');
+    let is_completed = now != old && after(&old, &now).is_some_and(zeros);
+    let is_group = more.starts_with(groups_thousands) && plain(more).starts_with(char::is_numeric);
+    let length = |amount: &str| amount.chars().count();
+    let is_twice = is_completed
+        || length(&now) > 3
+        || is_hundred(more) && length(&now) != length(&old)
+        || is_thousand(mine.letters) && mine.letters != was.letters;
+    if (is_group || more.starts_with(char::is_numeric)) && is_twice {
+        return typed(true);
+    }
+    Some((own + more, false))
+}
+
+fn is_thousand(letters: &str) -> bool {
+    letters.trim_start().eq_ignore_ascii_case("k")
+}
+
+/// What an amount is worth, for "6k" and "6,000".
+fn worth(amount: &str, letters: &str) -> Option<f64> {
+    let digits = |c: char| c.is_ascii_digit() || matches!(c, '.' | '-');
+    let amount = plain(amount);
+    let amount = amount.trim();
+    let worth: f64 = amount.parse().ok().filter(|_| amount.chars().all(digits))?;
+    Some(worth * if is_thousand(letters) { 1000.0 } else { 1.0 })
 }
 
 /// The "pm" that `text` ends in.
@@ -1079,11 +1255,13 @@ fn half_of(text: &str) -> Option<&str> {
     found.get(1).map(|half| half.as_str())
 }
 
-/// Whether `letters` start with the half of the day: "pm", " p.m.".
-fn starts_with_half(letters: &str) -> bool {
+/// Whether `letters` are the half of the day: "pm", " p.m.".
+fn is_half_of_day(letters: &str) -> bool {
     let letters = letters.trim_start().to_lowercase();
-    let rest = letters.strip_prefix(['a', 'p']).unwrap_or_default();
-    rest.strip_prefix('.').unwrap_or(rest).starts_with('m')
+    matches!(
+        &*letters,
+        "am" | "pm" | "a.m" | "p.m" | "am." | "pm." | "a.m." | "p.m."
+    )
 }
 
 /// What can stand between the parts of a number: "5.50", "5/2", "4:30".
@@ -1091,11 +1269,12 @@ fn parts_number(c: char) -> bool {
     matches!(c, '.' | ',' | ':' | '/' | '\u{66B}' | '-')
 }
 
-/// The last part of `number` with the mark before it: ".5" in "20.5".
-fn last_part(number: &str) -> Option<&str> {
-    let start = number.trim_end_matches(char::is_numeric);
-    let mark = start.chars().next_back().filter(|&c| parts_number(c))?;
-    (start.len() < number.len()).then(|| &number[start.len() - mark.len_utf8()..])
+/// Whether the edit has the time that `is` says "pm" of: "6am", "18:00", "18".
+fn is_time(mine: &NumberParts, is: &NumberParts) -> bool {
+    let end = mine.amount.find(|c: char| !c.is_ascii_digit());
+    let hour = mine.amount[..end.unwrap_or(mine.amount.len())].parse::<u64>();
+    let is_late = mine.amount.contains(':') || is.letters.contains(['p', 'P']);
+    is_half_of_day(mine.letters) || is_late && hour.is_ok_and(|hour| (13..24).contains(&hour))
 }
 
 /// `own`, what the edit has where the speech had `then`, with what became of it
@@ -1108,27 +1287,63 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
     let scaled = mine.after.trim() == "\u{B0}" && is.after.trim_start().starts_with(is_scale);
     let changed = mine.amount != was.amount;
     let lettered = mine.letters != was.letters;
-    let is_apart = is_rewritten(&was, &is) || is_whole(&was, &mine, &is);
-    let (amount, letters) = if (changed || lettered) && is_apart {
-        (mine.amount.to_string(), mine.letters)
-    } else if changed {
-        // "21" for "20" is no "21th" once "20th" was said, and "18:00" for "5"
-        // no "18:00pm".
+    let (mut amount, mut letters) = (is.amount.to_string(), is.letters.to_string());
+    if changed || lettered {
+        let since = amount_since(&was, &mine, &is);
+        if changed || is.letters != was.letters || since.is_some() {
+            amount = since
+                .as_ref()
+                .map_or(mine.amount, |(own, _)| own)
+                .to_string();
+        }
+        // An amount written another way has letters that mean nothing apart:
+        // "$5k" for "$5,000".
+        let scale = is.letters.trim_start().to_lowercase();
+        let is_another = since.is_none()
+            && (!was.letters.is_empty()
+                || matches!(&*scale, "k" | "m" | "b" | "t" | "bn" | "mn" | "tn"));
+        let is_twice = is_thousand(is.letters)
+            && !is_thousand(was.letters)
+            && (since.is_some_and(|(_, twice)| twice) || in_thousands(&plain(mine.amount)));
         let ordinal = ["st", "nd", "rd", "th", "\u{AA}", "\u{BA}"];
-        let hour = mine.amount.find(|c: char| !c.is_ascii_digit());
-        let hour = mine.amount[..hour.unwrap_or(mine.amount.len())].parse::<u64>();
-        let is_late = starts_with_half(is.letters) && hour.is_ok_and(|hour| hour > 12);
-        let ends = is_late || ordinal.contains(&&*is.letters.to_lowercase());
-        let said = if ends { "" } else { is.letters };
-        (
-            amount_of(was.amount, mine.amount, is.amount),
-            if lettered { mine.letters } else { said },
-        )
+        let is_heard = is_half_of_day(is.letters) && !is_half_of_day(was.letters);
+        // The "pm" that is in the edit stays when the speech has none any more.
+        let is_gone = is_half_of_day(was.letters) && is.letters.is_empty();
+        if is_heard && !is_time(&mine, &is) {
+            // "6k AM radio stations": no time, so nothing takes its place.
+            if lettered {
+                letters = format!("{} {}", mine.letters, is.letters.trim());
+            }
+        } else if lettered || is_another || is_twice || is_heard || is_gone {
+            letters = mine.letters.to_string();
+        } else if ordinal.contains(&&*is.letters.to_lowercase()) {
+            // "21" for "20" is no "21th" once "20th" was said.
+            letters.clear();
+        }
+        let own_worth = worth(mine.amount, mine.letters);
+        let is_same = (letters != mine.letters || !plain(&amount).contains(parts_number))
+            && own_worth.is_some()
+            && worth(&amount, &letters) == own_worth;
+        // Less of it was said now than when it was typed over.
+        let is_less = letters == mine.letters && plain(mine.amount).starts_with(&plain(&amount));
+        if is_same || is_less {
+            amount = mine.amount.to_string();
+        }
+        if is_same && is_thousand(mine.letters) {
+            letters = mine.letters.to_string();
+        }
+    }
+    let after = if signed && !scaled {
+        mine.after
     } else {
-        let letters = if lettered { mine.letters } else { is.letters };
-        (is.amount.to_string(), letters)
+        is.after
     };
-    let parts: [&str; 6] = [
+    // A word after the sign, not in it: "6% AM".
+    let rest = match !after.trim().is_empty() && is_half_of_day(&letters) {
+        true => format!("{after} {}", letters.trim()),
+        false => letters + after,
+    };
+    let parts: [&str; 5] = [
         if mine.minus == was.minus {
             &is.minus
         } else {
@@ -1136,12 +1351,7 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
         },
         if signed { &mine.before } else { &is.before },
         &amount,
-        letters,
-        if signed && !scaled {
-            mine.after
-        } else {
-            is.after
-        },
+        &rest,
         if mine.attached == was.attached {
             is.attached
         } else {
@@ -1149,6 +1359,12 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
         },
     ];
     parts.concat()
+}
+
+/// Whether `amount` is written with its thousands ("5000") or as a time, and
+/// takes no "k".
+fn in_thousands(amount: &str) -> bool {
+    amount.chars().take_while(|c| c.is_numeric()).count() > 3 || amount.contains(':')
 }
 
 /// `edited` with the number it began at the end of as it is now, wherever the
@@ -1174,7 +1390,10 @@ fn settle_number(
     let heard = last_number(before).unwrap_or_default();
     let bare = without_sign(heard);
     let (then, now) = number.unwrap_or((&bare, heard));
-    let own = kept_number(edited, then, before).or_else(|| changed_number(edited, before, then));
+    let old = number.map(|(then, _)| then);
+    let own = old
+        .and_then(|then| kept_number(edited, then, before))
+        .or_else(|| changed_number(edited, before, old));
     let Some(own) = own else {
         // Nothing is left of the number to take a "pm" said since: "At five".
         let half = half_of(now).filter(|_| half_of(then).or(half_of(edited)).is_none());
@@ -1195,7 +1414,7 @@ fn settle_number(
 }
 
 /// The number `edited` ends in, where the one `before` ends in stood.
-fn changed_number<'a>(edited: &'a str, before: &str, then: &str) -> Option<&'a str> {
+fn changed_number<'a>(edited: &'a str, before: &str, then: Option<&str>) -> Option<&'a str> {
     let (old, left) = (words(before), words(edited));
     let numbers = |list: &[Word]| {
         let is_number = |word: &&Word| word.key.starts_with(char::is_numeric);
@@ -1203,7 +1422,7 @@ fn changed_number<'a>(edited: &'a str, before: &str, then: &str) -> Option<&'a s
     };
     let own = last_number(edited).filter(|_| numbers(&left) <= numbers(&old))?;
     // One the edit left as it was is another one: "Room 5" of "Room 5 costs 5".
-    if without_sign(own) == without_sign(then) {
+    if then.is_some_and(|then| without_sign(own) == without_sign(then)) {
         return None;
     }
     // Deleted with all that followed it, it leaves nothing to another number.
