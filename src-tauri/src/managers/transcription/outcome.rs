@@ -156,8 +156,9 @@ impl HeardText {
         &self.confidences[first.unwrap_or(self.confidences.len())..]
     }
 
-    /// Cut where `base`, a preview of it, ended.
-    pub fn split_after(&self, base: &str) -> EditSplit {
+    /// Cut where `base`, a preview of it, ended. `rest` is what the preview went on
+    /// with.
+    pub fn split_after(&self, base: &str, rest: &str) -> EditSplit {
         // As `preview_text` has it.
         let mut previewed = self.settings.clone();
         previewed.number_format.enabled = false;
@@ -168,7 +169,9 @@ impl HeardText {
         digits.number_format.enabled = true;
         digits.number_format.spell_out_up_to = 0;
         let counted = |text: &str| self.written(text, &self.confidences, &digits);
-        let (before, after) = self.text.split_at(cut(base, &self.text, shown, counted));
+        let (before, after) = self
+            .text
+            .split_at(cut(base, &self.text, rest, shown, counted));
         // Written by themselves, the words that go on with a number would be
         // another one: "$1,000" for the "thousand dollars" of "five thousand
         // dollars". They stay as said.
@@ -179,6 +182,7 @@ impl HeardText {
         let rest = self.confidences_after(said);
         let written = finished(before);
         EditSplit {
+            base: base.to_string(),
             whole: self.written(&self.text, &self.confidences, &self.settings),
             seen: marks_after(&finished(base)),
             number: number_went_on(base, before, &written, counted),

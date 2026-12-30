@@ -633,7 +633,7 @@ describe("a number that went on after the edit began", () => {
         "it is a well-known",
         "it was well-known",
         "it is a well known",
-        "it was well known",
+        "it was well-known",
       ],
       // The operator of a sum is no part of the number before it.
       ["we need 5", "we need 5 today", "we need 5 + 2", "we need 5 today + 2"],

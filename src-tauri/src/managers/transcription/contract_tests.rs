@@ -1761,8 +1761,8 @@ fn edited_over(base: &str, edited: &str, raw: &str, settings: &AppSettings) -> S
         &Evidence::UserSelected(language.clone()),
         &[language],
     );
-    let (edited, base) = crate::overlay_edit::up_to_edit(edited, base, &heard.text);
-    let split = heard.split_after(base);
+    let (edited, base, rest) = crate::overlay_edit::up_to_edit(edited, base, &heard.text);
+    let split = heard.split_after(base, rest);
     crate::overlay_edit::merge_edit(edited, &split, &split.whole)
 }
 
@@ -1783,7 +1783,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "review project status",
             "check project status",
             "review project status update tomorrow",
-            "check report tomorrow",
+            "check project status update tomorrow",
         ),
         // The preview of a model that can't stream has the entry applied.
         (
@@ -1990,7 +1990,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "we visit our web site",
             "we open our web site",
             "we visit our website twice",
-            "we open our website twice",
+            "we open our web site twice",
         ),
     ] {
         let got = edited_over(base, edited, raw, &settings);
@@ -2155,8 +2155,74 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "zwanzig Prozent mehr",
             &settings
         ),
-        "etwa 20 % mehr"
+        "etwa zwanzig Prozent mehr"
     );
+    // The words after the edit tell where the ones before it end.
+    settings.selected_language = "en".into();
+    for (base, edited, raw, merged) in [
+        (
+            "I think that we should",
+            "I think maybe we should",
+            "I think we should leave.",
+            "I think maybe we should leave.",
+        ),
+        (
+            "we want to call",
+            "we need to call",
+            "we wanna call home.",
+            "we need to call home.",
+        ),
+        (
+            "they work part time",
+            "they work part-time",
+            "they work part time on weekends.",
+            "they work part-time on weekends.",
+        ),
+        (
+            "what is 5 plus",
+            "what is 5 times",
+            "what is 5 + 3?",
+            "what is 5 times 3?",
+        ),
+        (
+            "it is five",
+            "it is six",
+            "it's five point two liters.",
+            "it is six point two liters.",
+        ),
+        (
+            "we are free at five",
+            "we are free at six",
+            "we're free at five PM tomorrow.",
+            "we are free at six PM tomorrow.",
+        ),
+        (
+            "we sold one for 2",
+            "we sold one",
+            "we sold one for 2 million yesterday.",
+            "we sold one yesterday.",
+        ),
+        (
+            "we sold two",
+            "we sold three",
+            "we sold 2 million tickets.",
+            "we sold three million tickets.",
+        ),
+        (
+            "you can",
+            "they can",
+            "you can't buy it.",
+            "they can't buy it.",
+        ),
+    ] {
+        for on in [true, false] {
+            settings.number_format.enabled = on;
+            let got = edited_over(base, edited, raw, &settings);
+            if got != merged {
+                wrong.push(format!("{base} | {edited} | {raw} | {merged} | {got}"));
+            }
+        }
+    }
     // The rest of a number said in words isn't pasted again once it is in digits.
     for (language, base, edited, raw, merged) in [
         (

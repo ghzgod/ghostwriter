@@ -1239,10 +1239,10 @@ pub fn merge_session_edit(
     let (swaps, quote_adds, quote_removes) =
         learned_from(&edit.base, &edit.edited, settings.learn_from_edits);
     let said = heard.map_or(final_text, |heard| &heard.text);
-    let (edited, base) = crate::overlay_edit::up_to_edit(&edit.edited, &edit.base, said);
+    let (edited, base, rest) = crate::overlay_edit::up_to_edit(&edit.edited, &edit.base, said);
     let split = match heard {
-        Some(heard) => heard.split_after(base),
-        None => crate::overlay_edit::EditSplit::plain(base, final_text),
+        Some(heard) => heard.split_after(base, rest),
+        None => crate::overlay_edit::EditSplit::plain(base, final_text, rest),
     };
     Some(MergedEdit {
         text: crate::overlay_edit::merge_edit(edited, &split, final_text),
