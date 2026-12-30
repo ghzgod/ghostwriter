@@ -822,14 +822,45 @@ const distancesAhead = (row: number[], textWords: Word[], rest: string) => {
 };
 
 /** What is said while thinking, and gone when the text is done. */
-const FILLER = /^(?:u+h*m+|u+h+|e+hm*|a+hm|h+m+|m{3,})$/u;
+const IS_FILLER =
+  /^[.,!?\u2026]*\s+(?:u+h*m+|u+h+|e+hm*|a+hm?|h+m+|m{3,}|\u00e4+h+m*|euh+|\u0445\u043c+|\u043c{3,})[.,\u2026]*\s*$/iu;
 /** An opening quote before a word. */
 const OPENS_QUOTE = /(?:^|\s)["'\u2018\u201c\u201e\u00ab]$/u;
 /** A closing quote after a word. */
 const ENDS_QUOTE = /^["'\u2019\u201c\u201d\u00bb]/u;
+/** The names of a quote, as spoken_marks.rs has them. */
+const QUOTE_NAME = /^(?:open |begin )?quote$/u;
+const END_QUOTE_NAME = /^(?:unquote|(?:end|close) quote)$/u;
+/** The names of the symbols that stand between spaces. */
+const SYMBOL_NAMES = new Map([
+  ["&", ["ampersand", "ampas and"]],
+  ["*", ["asterisk", "asterix"]],
+  ["+", ["plus sign"]],
+  ["-", ["dash", "hyphen", "minus sign"]],
+  ["=", ["equals sign", "equal sign"]],
+  [">", ["greater than sign"]],
+  ["<", ["less than sign"]],
+  ["|", ["vertical bar"]],
+  ["/", ["slash", "forward slash"]],
+  ["@", ["at sign", "at symbol"]],
+]);
+/** Whether `name` is what the symbol `marks` ends in is called. */
+const isNameOf = (name: Word[], marks: string): boolean => {
+  const mark = marks
+    .trim()
+    .slice(-1)
+    .replace(/[\u2013\u2014]/u, "-");
+  const said = name.map(({ key }) => key).join(" ");
+  const names = SYMBOL_NAMES.get(mark);
+  if (names) return names.includes(said);
+  // One of the person's own marks: "\u2665" for "fancy heart". The sign of an
+  // amount stands where it wants: "20 \u20ac at the" for "\u20ac20 at the".
+  return (
+    /^(?!\p{Sc})\p{S}$/u.test(mark) && !name.some(({ key }) => isOfNumber(key))
+  );
+};
 /** `base` without the words that are marks in `text` by now ("quote" and
- * "unquote", "greater than sign") and the filler or the word said again that it ends
- * in, and whether it ends in the name of a quote. */
+ * "unquote", "greater than sign"), and whether it ends in the name of a quote. */
 const withoutNames = (
   base: Word[],
   said: Word[],
@@ -845,29 +876,28 @@ const withoutNames = (
     },
   );
   let endsInQuote = false;
-  /** Where `count` words between `one` and `other` are in `base` alone. */
-  const between = (j: number): [number, number] | undefined => {
-    const near = said.slice(Math.max(0, j - MOST_IN_NAME), j + MOST_IN_NAME);
-    const there = new Set(near.map(({ key }) => key));
+  /** Where in `base` the name of the mark before word `j` is. */
+  const between = (j: number, isQuote: boolean): [number, number] => {
     for (let i = -1; i < base.length; i++)
       for (let count = 1; count <= MOST_IN_NAME; count++) {
         const name = base.slice(i + 1, i + 1 + count);
         if (
           base[i]?.key === said[j - 1]?.key &&
           base[i + 1 + count]?.key === said[j].key &&
-          !name.some(({ key }) => there.has(key) || /\p{N}/u.test(key))
+          (isQuote
+            ? QUOTE_NAME.test(name.map(({ key }) => key).join(" "))
+            : isNameOf(name, marks[j]))
         )
           return [i + 1, count];
       }
-    return undefined;
+    return [0, 0];
   };
   said.forEach((_, j) => {
     const isQuote = OPENS_QUOTE.test(marks[j]);
     if (!isQuote && !/^\s+[\p{P}\p{S}]\s+$/u.test(marks[j])) return;
-    const [from, count] = between(j) ?? [0, 0];
+    const [from, count] = between(j, isQuote);
     for (let i = from; i < from + count; i++) gone.add(i);
     if (!isQuote || count === 0) return;
-    const name = base[from + count - 1].key;
     const end = marks.findIndex((mark, k) => k > j && ENDS_QUOTE.test(mark));
     if (end < 0) return;
     const last = said[end - 1].key;
@@ -875,27 +905,17 @@ const withoutNames = (
       ({ key }, i) => i >= from + count && key === last,
     );
     if (at < 0) return;
-    const names = [1, 2].find((n) => base[at + n]?.key.endsWith(name)) ?? 0;
+    const isEnd = (n: number) =>
+      END_QUOTE_NAME.test(
+        base
+          .slice(at + 1, at + 1 + n)
+          .map(({ key }) => key)
+          .join(" "),
+      );
+    const names = [1, 2].find(isEnd) ?? 0;
     for (let i = at + 1; i <= at + names; i++) gone.add(i);
     endsInQuote = names > 0 && at + names === base.length - 1;
   });
-  // A filler, and what a stutter said again, where `said` has fewer of them.
-  let last = base.length - 1;
-  const isGone = (key: string, count: number) => {
-    const times = (list: Word[]) =>
-      list.filter(
-        (_, i) =>
-          i + count <= list.length &&
-          list.slice(i, i + count).every((word) => word.key === key),
-      ).length;
-    return times(said) < times(base.slice(0, last + 1));
-  };
-  if (last > 0 && FILLER.test(base[last].key) && isGone(base[last].key, 1))
-    gone.add(last--);
-  while (last > 0 && base[last].key === base[last - 1].key) {
-    if (base[last].run > 0 || !isGone(base[last].key, 2)) break;
-    gone.add(last--);
-  }
   return { words: base.filter((_, i) => !gone.has(i)), endsInQuote };
 };
 
@@ -1893,7 +1913,10 @@ const scaleSince = (
 ): string => {
   const scale = /\ufdd2\p{L}+$/u.exec(now)?.[0] ?? "";
   const was = NUMERALS.get(then?.toLowerCase() ?? "") ?? then;
-  return was + scale === now && !base.startsWith(edited) ? scale : "";
+  // "Three million" typed over "2" has its own already.
+  const last = cutWords(edited).pop()?.key ?? "";
+  const isOwn = POWERS.has(last) || base.startsWith(edited);
+  return was + scale === now && !isOwn ? scale : "";
 };
 
 const settle = (
@@ -2103,27 +2126,19 @@ const namedSymbolAt = (
       at < text.trimEnd().length &&
       (isKnown
         ? isSymbolOf(last, afterWords(until))
-        : isNamed(begun, until, list.slice(-count), text.slice(at)))
+        : cutWords(text.slice(at))[0]?.key !== last &&
+          isNamed(begun, until, list.slice(-count)))
     )
       return at;
   }
   return undefined;
 };
-/** Whether `until` ends in a symbol that stands apart, where `begun` has none
- * and went on with the words of `name`, that are not there now. */
-const isNamed = (
-  begun: string,
-  until: string,
-  name: Word[],
-  next: string,
-): boolean => {
+/** Whether `until` ends in the symbol `name` is the name of, right after the word
+ * that `begun` ends in. */
+const isNamed = (begun: string, until: string, name: Word[]): boolean => {
   if (!STANDS_APART.test(until) || STANDS_APART.test(begun)) return false;
-  const [was, is, after] = [begun, until, next].map((text) => cutWords(text));
-  const there = new Set(after.slice(0, 2 * MOST_IN_NAME).map(({ key }) => key));
-  return (
-    was[was.length - 1]?.key === is[is.length - 1]?.key &&
-    !name.some(({ key }) => there.has(key) || /\p{N}/u.test(key))
-  );
+  const [was, is] = [begun, until].map((text) => cutWords(text).pop()?.key);
+  return was === is && isNameOf(name, until);
 };
 
 const speechAfter = (base: string, text: string, rest: string) => {
@@ -2195,6 +2210,10 @@ export function withoutGuess(edited: string, guess: string): string {
 /** Whether `a` and `b` are one letter, a capital or not. */
 const isSameLetter = (a: string, b: string): boolean =>
   a.toLowerCase() === b.toLowerCase();
+
+/** `word` without the marks at its end. */
+const lettersOf = (word: string): string => word.replace(MARKS_ONLY_END, "");
+const MARKS_ONLY_END = /[\p{P}\p{S}]+$/u;
 
 /** The words an edit left at the end that are taken from the newest text again. */
 const TAKEN_AGAIN = 3;
@@ -2380,6 +2399,54 @@ const cutFound = (edited: string, base: string, text: string) => {
   return other;
 };
 
+/** What `text` has after `begun`, where it begins with that, letter for letter
+ * but for capitals and the marks at its end; not in a word or a number. */
+const restAfter = (text: string, begun: string): string | undefined =>
+  restOf(text, begun.trim()) ??
+  restOf(text, begun.trim().replace(PLAIN_END, ""));
+const restOf = (text: string, said: string): string | undefined => {
+  const now = text.trimStart();
+  const rest = now.slice(said.length);
+  const isSame = said !== "" && isSameLetter(now.slice(0, said.length), said);
+  return isSame && /^(?:$|\s|\p{P}+(?:\s|$))/u.test(rest) ? rest : undefined;
+};
+/** `text` with its last word once: "go" for "go go". */
+const saidOnce = (text: string): string =>
+  text.replace(/(^|\s)(\S+)(?:\s+\2)+$/iu, "$1$2");
+/** What comes after `edited` where the newest text begins with it, and not with
+ * `base`: "flower" corrected to "flour" is "flour" by now. So is a word added at
+ * the end that was said then. A word deleted there stays out, but where the edit
+ * only took away a filler, a word said twice, or the name of a mark that stands
+ * there by now. */
+const saidByNow = (
+  edited: string,
+  base: string,
+  text: string,
+): string | undefined => {
+  const isOther =
+    edited.startsWith(base) || restOf(text, base.trim()) === undefined;
+  const [was, mine] = [base, edited].map((text) => cutWords(text));
+  const more = was.slice(mine.length);
+  const last = mine[mine.length - 1]?.key;
+  const isAgain =
+    base.startsWith(edited) &&
+    more.length > 0 &&
+    more.every(({ key }) => key === last);
+  const rest =
+    restAfter(text, edited) ??
+    (isAgain ? restAfter(text, saidOnce(edited)) : undefined);
+  if (edited === base || !isOther || rest === undefined) return undefined;
+  const next = cutWords(rest)[0]?.key;
+  if (!base.startsWith(edited)) {
+    const isBack = was[was.length - 1]?.key === next;
+    return isBack && mine.length < was.length ? undefined : rest;
+  }
+  const gone = base.slice(edited.length);
+  if (more.some(({ key }) => key === next)) return undefined;
+  const isMark = /^\s+\p{L}/u.test(gone) && /^[.,!?;:\u2026]/u.test(rest);
+  return isAgain || isMark || IS_FILLER.test(gone) ? rest : undefined;
+};
+
 /** `edited`, begun from `base`, as it will be pasted now that `speech` is what
  * was said since, and what stands between it and the new words. `base` is the
  * text to go on from when the edit goes on from `head`, and `baseGap` what
@@ -2389,15 +2456,32 @@ export function joinEdit(
   base: string,
   speech: ReturnType<typeof newSpeech>,
 ): { head: string; gap: string; base: string; baseGap: string; tail: string } {
+  const mine = edited.trimEnd();
+  const rest = saidByNow(mine, base.trimEnd(), speech.text);
+  if (rest !== undefined) {
+    const marks = /^\p{P}*/u.exec(rest)![0];
+    const tail = rest.slice(marks.length).trim();
+    const space = /^\s*/u.exec(rest.slice(marks.length))![0];
+    const gap = tail && (space.replace(/[^\n]/gu, "") || " ");
+    // With nothing said after it, the end of the sentence is the edit's.
+    const isOwn = tail === "" || PLAIN_END.test(mine);
+    const head = mine + (isOwn ? "" : marks);
+    return { head, gap, base: head, baseGap: gap, tail };
+  }
   const found = cutFound(edited, base, speech.text);
   if (found) {
     const { alone, first } = found;
-    // The first word has the capital the edit gave it, or none.
-    const typed = edited[alone.edited];
-    const cased = (text: string) =>
-      alone.base === 0 && text !== "" && isSameLetter(text[0], typed)
-        ? typed + text.slice(1)
-        : text;
+    // The first word has the capital the edit gave it, or none; one that is the
+    // same word is written as in the edit ("ok" for "OK").
+    const typed = edited.slice(alone.edited);
+    const cased = (text: string) => {
+      const [own, now] = [typed, text].map((text) => /^\S*/u.exec(text)![0]);
+      const word = lettersOf(own);
+      if (alone.base !== 0 || !isSameLetter(own[0], now[0] ?? "")) return text;
+      return lettersOf(now).toLowerCase() === word.toLowerCase()
+        ? word + text.slice(word.length)
+        : typed[0] + text.slice(1);
+    };
     const joined = joinEnd(
       edited.slice(0, alone.edited),
       base.slice(0, alone.base),

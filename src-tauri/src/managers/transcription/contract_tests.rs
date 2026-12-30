@@ -1762,9 +1762,75 @@ fn edited_over(base: &str, edited: &str, raw: &str, settings: &AppSettings) -> S
         &[language],
     );
     let said = crate::overlay_edit::with_sums(&heard.text, base);
-    let (edited, base, rest) = crate::overlay_edit::up_to_edit(edited, base, &said);
-    let split = heard.split_after(base, rest);
-    crate::overlay_edit::merge_edit(edited, &split, &split.whole)
+    let finished = heard.split_after(base, "").whole;
+    crate::overlay_edit::merge_session(edited, base, (&said, &finished), |base, rest| {
+        heard.split_after(base, rest)
+    })
+}
+
+/// An edit that is what was said, or that only adds to it, is pasted once, with
+/// everything said after it.
+#[test]
+fn an_edit_that_was_said_since_is_pasted_once() {
+    let settings = crate::settings::get_default_settings();
+    for (base, edited, raw, pasted) in [
+        (
+            "Add salt and flower",
+            "Add salt and flour",
+            "Add salt & flour before baking.",
+            "Add salt and flour before baking.",
+        ),
+        (
+            "Write X plus two",
+            "Write X plus two in red",
+            "Write X + 2 on the board.",
+            "Write X plus two in red on the board.",
+        ),
+        (
+            "Type five five five",
+            "Type five five five twice",
+            "Type 5 5 5 and press enter.",
+            "Type five five five twice and press enter.",
+        ),
+        (
+            "I saw him",
+            "I saw him him",
+            "I saw him go home.",
+            "I saw him him go home.",
+        ),
+        (
+            "Press OK",
+            "Press oK",
+            "Press OK to continue.",
+            "Press oK to continue.",
+        ),
+        (
+            "2 million tickets",
+            "Three million tickets",
+            "2 million tickets were sold.",
+            "Three million tickets were sold.",
+        ),
+        (
+            "We got home. Um",
+            "We got home",
+            "We got home. It was already dark.",
+            "We got home. It was already dark.",
+        ),
+        (
+            "Please the",
+            "Please bring",
+            "Please bring the code to the front desk.",
+            "Please bring the code to the front desk.",
+        ),
+        (
+            "We know 5+3 and 5+4",
+            "We know 5+3 and 5+4 today",
+            "We know five plus three and five plus four by heart.",
+            "We know 5+3 and 5+4 today by heart.",
+        ),
+    ] {
+        assert_eq!(edited_over(base, edited, raw, &settings), pasted, "{raw}");
+    }
 }
 
 #[test]

@@ -1241,13 +1241,17 @@ pub fn merge_session_edit(
     let said = heard.map_or(final_text, |heard| &heard.text);
     let said = &crate::overlay_edit::with_sums(said, &edit.base);
     let final_text = &crate::overlay_edit::with_sums(final_text, &edit.base);
-    let (edited, base, rest) = crate::overlay_edit::up_to_edit(&edit.edited, &edit.base, said);
-    let split = match heard {
-        Some(heard) => heard.split_after(base, rest),
-        None => crate::overlay_edit::EditSplit::plain(base, final_text, rest),
-    };
+    let text = crate::overlay_edit::merge_session(
+        &edit.edited,
+        &edit.base,
+        (said, final_text),
+        |base, rest| match heard {
+            Some(heard) => heard.split_after(base, rest),
+            None => crate::overlay_edit::EditSplit::plain(base, final_text, rest),
+        },
+    );
     Some(MergedEdit {
-        text: crate::overlay_edit::merge_edit(edited, &split, final_text),
+        text,
         swaps,
         base: edit.base,
         quote_adds,

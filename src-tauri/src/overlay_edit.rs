@@ -1279,14 +1279,43 @@ fn names_symbol(base: &str, list: &[Word], count: usize, (until, next): (&str, &
     if !stands_apart(until) || stands_apart(begun) {
         return false;
     }
-    let mut after = cut_words(&folded(next));
-    after.truncate(2 * MOST_IN_NAME);
-    let name = &list[list.len() - count..];
+    let after = cut_words(&folded(next));
     let before = list.len().checked_sub(count + 1).map(|at| &list[at].key);
     before == cut_words(&folded(until)).last().map(|word| &word.key)
-        && !name.iter().any(|word| {
-            word.key.contains(char::is_numeric) || after.iter().any(|next| next.key == word.key)
-        })
+        && after.first().is_none_or(|word| word.key != last)
+        && is_name_of(&list[list.len() - count..], until)
+}
+
+/// Whether `name` is what the symbol `until` ends in is called (mirrors
+/// `isNameOf` in overlayEdit.ts).
+fn is_name_of(name: &[Word], until: &str) -> bool {
+    let Some(mark) = until.trim_end().chars().next_back() else {
+        return false;
+    };
+    let names: &[&str] = match mark {
+        '&' => &["ampersand", "ampas and"],
+        '*' => &["asterisk", "asterix"],
+        '+' => &["plus sign"],
+        '-' | '\u{2013}' | '\u{2014}' => &["dash", "hyphen", "minus sign"],
+        '=' => &["equals sign", "equal sign"],
+        '>' => &["greater than sign"],
+        '<' => &["less than sign"],
+        '|' => &["vertical bar"],
+        '/' => &["slash", "forward slash"],
+        '@' => &["at sign", "at symbol"],
+        // One of the person's own marks: "\u{2665}" for "fancy heart". The sign of
+        // an amount stands where it wants: "20 \u{20AC} at the" for "\u{20AC}20 at
+        // the".
+        _ => {
+            static OWN: LazyLock<Option<Regex>> =
+                LazyLock::new(|| Regex::new(r"^[\p{S}--\p{Sc}]$").ok());
+            let is_own =
+                (OWN.as_ref()).is_some_and(|own| own.is_match(mark.encode_utf8(&mut [0; 4])));
+            return is_own && !name.iter().any(|word| is_of_number(&word.key));
+        }
+    };
+    let said: Vec<&str> = name.iter().map(|word| word.key.as_str()).collect();
+    names.contains(&&*said.join(" "))
 }
 
 /// Whether `text` has a symbol, or a mark with a space on either side.
@@ -2680,9 +2709,11 @@ fn scale_since<'a>(edited: &str, base: &str, number: Option<(&str, &'a str)>) ->
         let numeral = NUMERALS.iter().find(|(word, _)| *word == key);
         numeral.map_or(then.to_string(), |(_, digits)| digits.to_string())
     };
+    // "Three million" typed over "2" has its own already.
+    let is_own = (cut_words(edited).last()).is_some_and(|word| power_of(&word.key).is_some());
     number
         // An edit that deleted the number has another one there.
-        .filter(|_| !base.starts_with(edited))
+        .filter(|_| !base.starts_with(edited) && !is_own)
         .and_then(|(then, now)| now.strip_prefix(&*digits(then)))
         .filter(|scale| scale.starts_with(HELD) && scale[1..].chars().all(char::is_alphabetic))
         .unwrap_or_default()
@@ -3196,6 +3227,102 @@ fn is_same_letter(a: char, b: char) -> bool {
     a.len_utf8() == b.len_utf8() && a.to_lowercase().eq(b.to_lowercase())
 }
 
+/// What `text` has after `said`, where it begins with that, letter for letter but
+/// for capitals; not in a word or a number.
+fn rest_of<'a>(text: &'a str, said: &str) -> Option<&'a str> {
+    let mut rest = text.trim_start().chars();
+    let is_same = said
+        .chars()
+        .all(|c| rest.next().is_some_and(|now| is_same_letter(c, now)));
+    let rest = rest.as_str();
+    let next = rest.trim_start_matches(|c| is_mark(c) && !is_symbol(c));
+    (is_same && !said.is_empty() && (next.is_empty() || next.starts_with(char::is_whitespace)))
+        .then_some(rest)
+}
+
+/// The same, whatever marks `begun` ends in.
+fn rest_after<'a>(text: &'a str, begun: &str) -> Option<&'a str> {
+    let begun = begun.trim();
+    let own = begun.trim_end_matches(|c: char| c.is_whitespace() || is_mark(c) && !is_symbol(c));
+    rest_of(text, begun).or_else(|| rest_of(text, own))
+}
+
+/// `text` with its last word once: "go" for "go go".
+fn said_once(text: &str) -> &str {
+    let (mut text, last) = (text.trim_end(), text.split_whitespace().next_back());
+    let last = last.unwrap_or_default().to_lowercase();
+    while let Some((head, word)) = text.rsplit_once(char::is_whitespace) {
+        let before = head.split_whitespace().next_back().unwrap_or_default();
+        if word.to_lowercase() != last || before.to_lowercase() != last {
+            break;
+        }
+        text = head.trim_end();
+    }
+    text
+}
+
+/// What to go on from where the newest text begins with `edited`, and not with
+/// `base`: "flower" corrected to "flour" is "flour" by now. So is a word added at
+/// the end that was said then. A word deleted there stays out, but where the edit
+/// only took away a filler, a word said twice, or the name of a mark that stands
+/// there by now (mirrors `saidByNow` in overlayEdit.ts).
+fn said_by_now<'a>(edited: &'a str, base: &str, text: &str) -> Option<&'a str> {
+    static FILLER: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(
+            r"(?ix)^[.,!?\u{2026}]*\s+(?:u+h*m+|u+h+|e+hm*|a+hm?|h+m+|m{3,}|\u{E4}+h+m*|euh+
+            |\u{445}\u{43C}+|\u{43C}{3,})[.,\u{2026}]*\s*$",
+        )
+        .ok()
+    });
+    let (edited, base) = (edited.trim(), base.trim());
+    let [was, mine] = [base, edited].map(|text| cut_words(&folded(text)));
+    let more = &was[mine.len().min(was.len())..];
+    let last = mine.last().map(|word| &word.key);
+    let is_again = base.starts_with(edited)
+        && !more.is_empty()
+        && more.iter().all(|word| Some(&word.key) == last);
+    let once = said_once(edited);
+    let (begun, rest) = match rest_after(text, edited) {
+        Some(rest) => (edited, rest),
+        None => (once, rest_after(text, once).filter(|_| is_again)?),
+    };
+    if edited == base || !edited.starts_with(base) && rest_of(text, base).is_some() {
+        return None;
+    }
+    let next = cut_words(&folded(rest));
+    let next = next.first().map(|word| &word.key);
+    let Some(gone) = base.strip_prefix(edited) else {
+        let is_back = was.last().map(|word| &word.key) == next;
+        return (!is_back || mine.len() >= was.len()).then_some(begun);
+    };
+    if more.iter().any(|word| Some(&word.key) == next) {
+        return None;
+    }
+    let is_mark = gone.starts_with(char::is_whitespace)
+        && gone.trim_start().starts_with(char::is_alphabetic)
+        && rest.starts_with(|c| ends_sentence(c) || matches!(c, ',' | ';' | ':'));
+    (is_again || is_mark || FILLER.as_ref().is_some_and(|filler| filler.is_match(gone)))
+        .then_some(begun)
+}
+
+/// The user's edit of `base` with what was said after it: `heard` as the model
+/// gave it and `finished` with the text rules and Proofreading. `split` cuts it
+/// after a text and before the one that went on from there.
+pub fn merge_session(
+    edited: &str,
+    base: &str,
+    (heard, finished): (&str, &str),
+    split: impl FnOnce(&str, &str) -> EditSplit,
+) -> String {
+    // "N B A" typed over the "NBA" that the heard text has is the person's own.
+    let is_own = !edited.starts_with(base.trim()) && rest_of(heard, base.trim()).is_some();
+    if let Some(begun) = said_by_now(edited, base, finished).filter(|_| !is_own) {
+        return merge_edit(edited, &split(begun, ""), finished);
+    }
+    let (edited, base, rest) = up_to_edit(edited, base, heard);
+    merge_edit(edited, &split(base, rest), finished)
+}
+
 /// The words an edit left at the end that are taken from the final text.
 const TAKEN_AGAIN: usize = 3;
 
@@ -3204,7 +3331,7 @@ const TAKEN_AGAIN: usize = 3;
 /// another word has after it is what was said, however it is written by then in
 /// `text` (mirrors `leftAlone` in overlayEdit.ts). Both are whole, with nothing
 /// after them, when the edit is of the end itself.
-pub fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &'a str, &'a str) {
+fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &'a str, &'a str) {
     let whole = (edited, base, "");
     let (mine, old) = (edited.trim_end(), base.trim_end());
     let mut begun: usize = (mine.chars().zip(old.chars()))
@@ -3378,7 +3505,7 @@ fn opened(text: &str) -> String {
 /// The user's edited text followed by what `final_text` has for the speech after
 /// the part it covered. `final_text` is `split.whole`, which Proofreading may
 /// have rewritten. See the module docs.
-pub fn merge_edit(edited: &str, split: &EditSplit, final_text: &str) -> String {
+fn merge_edit(edited: &str, split: &EditSplit, final_text: &str) -> String {
     let both = |number: &Option<(String, String)>| {
         let number = number.as_ref();
         number.map(|(then, now)| (folded(then), folded(now)))
@@ -3420,6 +3547,15 @@ fn short_scale(text: &str) -> Option<String> {
     Some(scale.to_string())
 }
 
+/// Whether `then` is several numbers with something between them, and `now` one:
+/// "5+4" is not the "four" that the text has there since, nor "2-for-1" the "one".
+fn loses_a_part(then: &str, now: &str) -> bool {
+    static PARTS: LazyLock<Option<Regex>> =
+        LazyLock::new(|| Regex::new(r"\p{N}\s*(?:[+*/=\x{D7}\x{F7}]|-\p{L}+-)\s*\p{N}").ok());
+    let has_parts = |text: &str| PARTS.as_ref().is_some_and(|parts| parts.is_match(text));
+    has_parts(then) && !has_parts(now)
+}
+
 fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
     let mut edited = edited.trim_end();
     let NewSpeech {
@@ -3448,7 +3584,7 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
             let now = now
                 .strip_suffix(joint.as_str())
                 .map_or(now.as_str(), |now| now.trim_end_matches(closes));
-            (then != now).then_some((then.as_str(), now))
+            (then != now && !loses_a_part(then, now)).then_some((then.as_str(), now))
         })
         .into();
     let before = split.before.trim_end();
@@ -3463,8 +3599,21 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
         Some(rest) if is_gone => rest.to_string(),
         _ => marks,
     };
-    // The first word has the capital the edit gave it, or none.
+    // The first word has the capital the edit gave it, or none; one that is the
+    // same word is written as in the edit ("ok" for "OK").
+    let [typed, now] = [split.rest.as_str(), &tail].map(|text| {
+        let word = text.split_whitespace().next().unwrap_or_default();
+        word.trim_end_matches(is_mark)
+    });
+    let is_same_word = !typed.is_empty()
+        && tail.starts_with(now)
+        && typed.chars().count() == now.chars().count()
+        && typed
+            .chars()
+            .zip(now.chars())
+            .all(|(a, b)| is_same_letter(a, b));
     let tail = match (split.rest.chars().next(), tail.chars().next()) {
+        _ if split.base.is_empty() && is_same_word => typed.to_string() + &tail[now.len()..],
         (Some(typed), Some(first)) if split.base.is_empty() && is_same_letter(typed, first) => {
             typed.to_string() + &tail[first.len_utf8()..]
         }
@@ -3817,9 +3966,9 @@ mod tests {
 
     fn merge_edit(base: &str, edited: &str, final_text: &str) -> String {
         let final_text = &with_sums(final_text, base);
-        let (edited, base, rest) = up_to_edit(edited, base, final_text);
-        let split = EditSplit::plain(base, final_text, rest);
-        super::merge_edit(edited, &split, final_text)
+        merge_session(edited, base, (final_text, final_text), |base, rest| {
+            EditSplit::plain(base, final_text, rest)
+        })
     }
 
     fn swap(heard: &str, meant: &str, first: usize, end: usize) -> WordSwap {
