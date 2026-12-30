@@ -16,6 +16,7 @@ use crate::audio_toolkit::chunking::is_unspaced;
 use crate::audio_toolkit::{build_match_key, word_spans};
 use regex::Regex;
 use std::collections::{HashMap, VecDeque};
+use std::ops::RangeInclusive;
 use std::sync::LazyLock;
 
 /// The most [`longest_word`] allows.
@@ -275,10 +276,10 @@ fn is_scale(c: char) -> bool {
     matches!(c, '\u{2103}' | '\u{2109}' | '\u{FDD0}' | '\u{FDD1}')
 }
 
-/// Whether `c` is a word by itself. A sign never is: "\u{FFE5}21" is one word, as
-/// "$21" is.
+/// Whether `c` is a word by itself. A sign never is, nor is a digit:
+/// "\u{FFE5}21" is one word, as "$21" is.
 fn is_alone(c: char) -> bool {
-    is_unspaced(c) && !is_sign(c)
+    is_unspaced(c) && !is_sign(c) && !matches!(c, '\u{FF10}'..='\u{FF19}')
 }
 
 /// Where a spoken symbol joins two words ("function/API", "20%+$5"): the letter
@@ -534,6 +535,9 @@ fn distances(olds: &[Word], news: &[Word]) -> Vec<usize> {
                 if ends(&olds_in, i) && ends(&news_in, j - 1) {
                     let (k, n) = (length(olds_in[i]), length(news_in[j - 1]));
                     least = least.min(rows[k - 1][j - n] + 1);
+                }
+                for (a, b) in speeds_at(&olds[..=i], &news[..j]) {
+                    least = least.min(rows[a - 1][j - b]);
                 }
                 if i > 0 && are_short_for(&olds[i - 1], old, new) {
                     least = least.min(rows[1][j - 1]);
@@ -1020,6 +1024,10 @@ fn are_short_for(one: &Word, other: &Word, short: &Word) -> bool {
 /// Whether one of `said` is `key` with another word written on to it: "it's" or
 /// "can't".
 fn can_be_short(key: &str, said: &[Word]) -> bool {
+    // "A" and "all" of "N B A all season" are two words.
+    if key != "i" && key.chars().count() == 1 {
+        return false;
+    }
     said.iter().any(|word| {
         let end = word.key.strip_prefix(key).unwrap_or_default();
         end == "not"
@@ -1237,19 +1245,63 @@ pub fn cut(
     counted: impl Fn(&str) -> String,
 ) -> usize {
     // "5 plus" is "5 +" now: the symbol is not new speech.
-    if let [.., word] = &*cut_words(&folded(base)) {
-        if !symbols_of(&word.key).is_empty() {
-            let list = cut_words(&folded(base));
-            let is_divided =
-                word.key == "by" && list.len() > 1 && list[list.len() - 2].key == "divided";
-            let operator = &list[list.len() - 1 - usize::from(is_divided)];
-            let at = cut_after(&base[..operator.start], heard, rest, &shown, &counted);
-            if at < heard.trim_end().len() && says_symbol(base, after_words(&heard[..at])) {
+    let list = cut_words(&folded(base));
+    if has_symbol(heard) {
+        for count in names(&list) {
+            let begun = &base[..list[list.len() - count].start];
+            let at = cut_after(begun, heard, rest, &shown, &counted);
+            let is_end = at >= heard.trim_end().len();
+            if !is_end && names_symbol(base, &list, count, heard.split_at(at)) {
                 return at;
             }
         }
     }
     cut_after(base, heard, rest, &shown, &counted)
+}
+
+/// The most words the name of a symbol has: "greater than sign".
+const MOST_IN_NAME: usize = 3;
+
+/// How many of the last words of `list` can be the name of a symbol.
+fn names(list: &[Word]) -> RangeInclusive<usize> {
+    let is_divided = matches!(list, [.., a, b] if a.key == "divided" && b.key == "by");
+    1 + usize::from(is_divided)..=list.len().min(MOST_IN_NAME)
+}
+
+/// Whether the last `count` words of `base`, which are `list`, are the name of
+/// the symbol that the text before a cut ends in, and are not there now.
+fn names_symbol(base: &str, list: &[Word], count: usize, (until, next): (&str, &str)) -> bool {
+    let last = list.last().map_or("", |word| &word.key);
+    if count == *names(list).start() && !symbols_of(last).is_empty() {
+        return is_symbol_of(last, after_words(until));
+    }
+    let begun = &base[..list[list.len() - count].start];
+    if !stands_apart(until) || stands_apart(begun) {
+        return false;
+    }
+    let mut after = cut_words(&folded(next));
+    after.truncate(2 * MOST_IN_NAME);
+    let name = &list[list.len() - count..];
+    let before = list.len().checked_sub(count + 1).map(|at| &list[at].key);
+    before == cut_words(&folded(until)).last().map(|word| &word.key)
+        && !name.iter().any(|word| {
+            word.key.contains(char::is_numeric) || after.iter().any(|next| next.key == word.key)
+        })
+}
+
+/// Whether `text` has a symbol, or a mark with a space on either side.
+fn has_symbol(text: &str) -> bool {
+    let mut words = text.split_whitespace();
+    text.contains(is_symbol) || words.any(|word| word.chars().all(is_mark))
+}
+
+/// Whether `text` ends in a symbol after a space: "bread & " and "red | ".
+fn stands_apart(text: &str) -> bool {
+    static APART: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(r#"[^\s\p{P}\p{S}]\s+[[\p{P}\p{S}]--[.,!?;:\x{2026}"'\x{2018}-\x{201F}]]\s*$"#)
+            .ok()
+    });
+    APART.as_ref().is_some_and(|apart| apart.is_match(text))
 }
 
 fn cut_after(
@@ -1281,7 +1333,14 @@ fn cut_after(
         // The number the text ended in is the one there now, not new speech.
         let leaves = is_numeral(old.last()) && !is_numeral(now.last()) && is_numeral(next);
         let total = distance.saturating_add(ahead);
-        (total, ahead, leaves, like, place, marks, later, j)
+        // All that was said on one side of the cut is there still: a word on
+        // the other side is a new one.
+        let lost = match (distance, ahead) {
+            (_, 0) => 0,
+            (0, _) => 1,
+            _ => 2,
+        };
+        (total, lost, ahead, leaves, like, place, marks, later, j)
     };
     let old = cut_words(base);
     let row = distances(&old, &new);
@@ -1319,8 +1378,9 @@ fn cut_after(
             rank(distance, nexts[j], marks, new.get(j), &old, &new[..j], j)
         })
         // "5 dollars" for "$5", not "5".
-        .min_by_key(|&(total, ahead, leaves, like, place, marks, _, j)| {
-            (total, ahead, leaves, like, place, marks, new.len() - j)
+        .min_by_key(|&(total, lost, ahead, leaves, like, place, marks, _, j)| {
+            let later = new.len() - j;
+            (total, lost, ahead, leaves, like, place, marks, later)
         })
         .unwrap_or_default();
     // "5pm" is "5:30 pm" now, or "5" is: the half of the day is the number's. So
@@ -1331,7 +1391,8 @@ fn cut_after(
         let was = key(&old, old.len().wrapping_sub(1));
         let unit = key(&new, j);
         let is_unit = digits(&key(&new, j.wrapping_sub(1)))
-            && (is_half(&unit) && (is_half(&was) || digits(&was))
+            && (is_unit_short(&was, &unit)
+                || is_half(&unit) && (is_half(&was) || digits(&was))
                 || unit.chars().all(char::is_alphabetic)
                     && !unit.is_empty()
                     && was.strip_suffix(&*unit).is_some_and(digits)
@@ -1339,16 +1400,18 @@ fn cut_after(
                     && ["am", "pm"]
                         .iter()
                         .any(|half| was.strip_suffix(half).is_some_and(digits)));
-        start_at(&new, j + usize::from(is_unit), heard)
+        // "Salt &" is "salt and" now: the word is not new.
+        let is_word = j > 0 && stands_apart(base) && is_symbol_of(&unit, after_words(base));
+        start_at(&new, j + usize::from(is_unit || is_word), heard)
     };
-    if (plain.0, plain.5) == (0, false) {
-        return end(plain.7);
+    if (plain.0, plain.6) == (0, false) {
+        return end(plain.8);
     }
     let near = |middle: usize| middle.saturating_sub(REACH)..=(middle + REACH).min(new.len());
     let closest = |base: &str, rest: &str, write: &dyn Fn(&str) -> String| {
         let old = cut_words(base);
         let next_words = ahead_of(rest);
-        let near = near(plain.7);
+        let near = near(plain.8);
         // With the one after them, for the word that comes next.
         let texts: Vec<String> = (*near.start()..=near.end() + 1)
             .map(|j| write(until(j)))
@@ -1372,7 +1435,7 @@ fn cut_after(
         let numbers = closest(&counted_base, &counted(rest), &counted);
         best = numbers.map_or(best, |other| other.min(best));
     }
-    end(best.7)
+    end(best.8)
 }
 
 fn is_half(key: &str) -> bool {
@@ -1399,6 +1462,8 @@ pub struct EditSplit {
     pub after: String,
     /// What stands between the two.
     pub gap: String,
+    /// The words the edit left alone, which come next, as it has them.
+    pub rest: String,
 }
 
 impl EditSplit {
@@ -1415,6 +1480,7 @@ impl EditSplit {
             number: number_went_on(base, &text[..at], &text[..at], str::to_string),
             after: text[at..].to_string(),
             gap: gap_after(&text[..at]),
+            rest: rest.to_string(),
         }
     }
 }
@@ -2426,6 +2492,53 @@ fn half_of(text: &str) -> Option<&str> {
     found.get(1).map(|half| half.as_str())
 }
 
+/// Whether `now` is the unit `then` written short after a number: "lb" for
+/// "pounds".
+fn is_unit_short(then: &str, now: &str) -> bool {
+    let shorts: &[&str] = match then {
+        "pound" | "pounds" => &["lb", "lbs", "gbp"],
+        "dollar" | "dollars" => &["usd"],
+        "euro" | "euros" => &["eur"],
+        "cent" | "cents" => &["ct", "cts"],
+        _ => &[],
+    };
+    shorts.contains(&now)
+}
+
+/// How many words the same speed has at the end of `old` and of `new`: 3 and 1
+/// for "miles per hour" and "mph" (mirrors `speedsAt` in overlayEdit.ts).
+fn speeds_at(old: &[Word], new: &[Word]) -> Vec<(usize, usize)> {
+    let last = |list: &[Word]| list.last().map(|word| word.key.clone()).unwrap_or_default();
+    let is_end = |key: &str| matches!(key, "per" | "hour" | "mph" | "h" | "kmh" | "kph");
+    let (was, is) = (last(old), last(new));
+    if was == is || !is_end(&was) || !is_end(&is) {
+        return Vec::new();
+    }
+    let ends = |list: &[Word], count: usize| {
+        let from = list.len().saturating_sub(count);
+        let keys: Vec<&str> = list[from..].iter().map(|word| &*word.key).collect();
+        keys.join(" ")
+    };
+    let is_speed = |said: &str, short: &str| {
+        let unit = said.strip_suffix(" hour").unwrap_or(said);
+        match unit.strip_suffix(" per") {
+            Some("mile" | "miles") => short == "mph",
+            Some("kilometer" | "kilometers" | "kilometre" | "kilometres") => {
+                matches!(short, "km h" | "kmh" | "kph")
+            }
+            _ => false,
+        }
+    };
+    [(3, 1), (2, 1), (1, 3), (3, 2), (2, 2), (2, 3)]
+        .into_iter()
+        .filter(|&(a, b)| a <= old.len() && b <= new.len())
+        .filter(|&(a, b)| {
+            let (x, y) = (ends(old, a), ends(new, b));
+            is_speed(&x, &y) || is_speed(&y, &x)
+        })
+        .collect()
+}
+
 /// Whether `letters` are the half of the day: "pm", " p.m.".
 fn is_half_of_day(letters: &str) -> bool {
     let letters = letters.trim_start().to_lowercase();
@@ -2559,12 +2672,9 @@ fn number_since(then: &str, own: &str, now: &str) -> String {
     parts.concat()
 }
 
-/// The "million" said on to a number that the edit has in words: "three" typed
-/// over the "2" of "2 million".
+/// The "million" said on to a number that the edit has other words for: "three"
+/// or "several" typed over the "2" of "2 million".
 fn scale_since<'a>(edited: &str, base: &str, number: Option<(&str, &'a str)>) -> &'a str {
-    let is_mine = words(edited)
-        .last()
-        .is_some_and(|word| is_numeral(&word.key));
     let digits = |then: &str| {
         let key = then.to_lowercase();
         let numeral = NUMERALS.iter().find(|(word, _)| *word == key);
@@ -2572,7 +2682,7 @@ fn scale_since<'a>(edited: &str, base: &str, number: Option<(&str, &'a str)>) ->
     };
     number
         // An edit that deleted the number has another one there.
-        .filter(|_| is_mine && !base.starts_with(edited))
+        .filter(|_| !base.starts_with(edited))
         .and_then(|(then, now)| now.strip_prefix(&*digits(then)))
         .filter(|scale| scale.starts_with(HELD) && scale[1..].chars().all(char::is_alphabetic))
         .unwrap_or_default()
@@ -2753,16 +2863,19 @@ fn symbols_of(key: &str) -> &'static str {
         "by" | "over" => "/\u{F7}",
         "equals" => "=",
         "slash" => "/",
+        "and" => "&",
+        "at" => "@",
         _ => "",
     }
 }
 
-/// Whether `marks` are the symbol that the last word of `text` is written as.
-fn says_symbol(text: &str, marks: &str) -> bool {
-    let last = cut_words(text).pop();
-    let symbols = symbols_of(last.as_ref().map_or("", |word| &word.key));
+/// Whether `marks` are the symbol that `key` is written as.
+fn is_symbol_of(key: &str, marks: &str) -> bool {
     let mut marks = marks.trim().chars();
-    marks.next().is_some_and(|mark| symbols.contains(mark)) && marks.next().is_none()
+    marks
+        .next()
+        .is_some_and(|mark| symbols_of(key).contains(mark))
+        && marks.next().is_none()
 }
 
 /// `text` with space around the symbol of each sum that `base` has in words:
@@ -2771,6 +2884,7 @@ pub fn with_sums(text: &str, base: &str) -> String {
     let list = cut_words(&folded(base));
     let within = in_numbers(&list);
     let mut text = text.to_string();
+    let mut done = 0;
     for (i, word) in list.iter().enumerate() {
         let symbols = symbols_of(&word.key);
         if symbols.is_empty() {
@@ -2786,30 +2900,39 @@ pub fn with_sums(text: &str, base: &str) -> String {
             .unwrap_or(end);
         let said = digits_of(&list[from..end]);
         if !said.is_empty() {
-            text = with_space_around(&text, symbols, &said);
+            if let Some((spaced, end)) = with_space_around(&text, done, symbols, &said) {
+                (text, done) = (spaced, end);
+            }
         }
     }
     text
 }
 
-/// `text` with space around the first of `symbols` that joins the number `said`
-/// to another one.
-fn with_space_around(text: &str, symbols: &str, said: &str) -> String {
+/// `text` with space around the first of `symbols` after `from` that joins the
+/// number `said` to another one, and where that one starts. One with space
+/// around it already is done: the next one is another sum.
+fn with_space_around(
+    text: &str,
+    mut from: usize,
+    symbols: &str,
+    said: &str,
+) -> Option<(String, usize)> {
     static SUM: LazyLock<Option<Regex>> = LazyLock::new(|| {
-        Regex::new(r"(\p{N}[\p{N}.,]*)([-+*/=\x{D7}\x{F7}\x{2013}\x{2212}])\p{N}").ok()
+        Regex::new(
+            r"(\p{N}[\p{N}.,]*)(?: ([-+*/=\x{D7}\x{F7}\x{2013}\x{2212}]) |([-+*/=\x{D7}\x{F7}\x{2013}\x{2212}]))\p{N}",
+        )
+        .ok()
     });
-    let mut from = 0;
-    while let Some(sum) = SUM.as_ref().and_then(|sum| sum.captures_at(text, from)) {
-        let (Some(number), Some(symbol)) = (sum.get(1), sum.get(2)) else {
-            break;
-        };
+    while let Some(sum) = SUM.as_ref()?.captures_at(text, from) {
+        let (number, symbol) = (sum.get(1)?, sum.get(2).or(sum.get(3))?);
         if symbols.contains(symbol.as_str()) && number.as_str().replace(['.', ','], "") == said {
-            let (before, after) = (&text[..number.end()], &text[symbol.end()..]);
-            return format!("{before} {} {after}", symbol.as_str());
+            let begun = format!("{} {} ", &text[..number.end()], symbol.as_str());
+            let end = begun.len();
+            return Some((begun + text[symbol.end()..].trim_start(), end));
         }
         from = symbol.end();
     }
-    text.to_string()
+    None
 }
 
 /// The speech of `final_text` after the edited text: the marks that weren't
@@ -2857,7 +2980,9 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
     };
     let marks = after_words(&split.whole[..at(k)]);
     // "5 plus" is "5 +" now: the symbol is not new, and the edit has a word there.
-    if k < whole.len() && says_symbol(&split.base, marks) {
+    let list = cut_words(&split.base);
+    let now = split.whole.split_at(at(k));
+    if k < whole.len() && names(&list).any(|n| names_symbol(&split.base, &list, n, now)) {
         let new = cut_words(final_text);
         let start = start_at(&new, same_place(&whole, k, &new), final_text);
         return NewSpeech {
@@ -3066,6 +3191,11 @@ fn opener(mark: char) -> Option<char> {
     })
 }
 
+/// Whether `a` and `b` are one letter, a capital or not.
+fn is_same_letter(a: char, b: char) -> bool {
+    a.len_utf8() == b.len_utf8() && a.to_lowercase().eq(b.to_lowercase())
+}
+
 /// The words an edit left at the end that are taken from the final text.
 const TAKEN_AGAIN: usize = 3;
 
@@ -3091,10 +3221,18 @@ pub fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &
     }
     // What was deleted can read like what stands before it: "and 5" of "5 and 5".
     let pairs = mine[begun..].chars().rev().zip(old[begun..].chars().rev());
-    let same: usize = pairs
+    let mut same: usize = pairs
         .take_while(|(a, b)| a == b)
         .map(|(c, _)| c.len_utf8())
         .sum();
+    // "Now we" for "We": only the capital went.
+    let first = old.chars().next();
+    if first.is_some_and(|c| same + c.len_utf8() == old.len()) && mine.len() > old.len() {
+        let typed = mine[..mine.len() - same].chars().next_back();
+        if first.zip(typed).is_some_and(|(a, b)| is_same_letter(a, b)) {
+            same = old.len();
+        }
+    }
     if same == 0 {
         return whole;
     }
@@ -3145,7 +3283,8 @@ pub fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &
     let mut other = None;
     for from in starts.chain(is_parted.then_some(first)) {
         let end = end(&list[from]);
-        let (head, begun) = (&mine[..mine.len() - end], &old[..old.len() - end]);
+        let (head, rest) = mine.split_at(mine.len() - end);
+        let begun = &old[..old.len() - end];
         // What was typed on to the number is the edit's: "\u{20AC} 500" or
         // "1 500" for "500".
         let before = typed.iter().rfind(|word| word.start < head.len());
@@ -3154,16 +3293,39 @@ pub fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &
         if is_typed_on || head.trim_end().ends_with(is_currency) {
             continue;
         }
-        let rest = &old[begun.len()..];
         let at = cut(begun, text, rest, str::to_string, str::to_string);
+        let (now, begins) = (text.split_at(at), cut_words(&folded(begun)));
+        let is_named = names(&begins).any(|count| names_symbol(begun, &begins, count, now));
+        if !is_named && !end_alike(begun, now.0, rest) {
+            continue;
+        }
         // With as many numbers before it, a cut is not inside one of them.
-        match goes_on_alike((begun, rest), text.split_at(at)) {
+        match goes_on_alike((begun, rest), now) {
             Some(true) => return (head, begun, rest),
             Some(false) => _ = other.get_or_insert((head, begun, rest)),
             None => {}
         }
     }
     other.unwrap_or(whole)
+}
+
+/// Whether `a` and `b` end between the same two words. A symbol there can be a
+/// word of the other text ("@" for "at"), or make one word of two ("T-shirt").
+fn end_alike(a: &str, b: &str, rest: &str) -> bool {
+    let (one, other) = (folded(a), folded(b));
+    let last = cut_words(&one).pop();
+    let next = cut_words(&folded(rest)).into_iter().next();
+    if (last.iter().chain(&next)).any(|word| is_symbol_of(&word.key, after_words(&other))) {
+        return true;
+    }
+    let marks = |text: &str| {
+        let marks = after_words(text).trim_start();
+        let marks = marks.strip_prefix(is_sign).unwrap_or(marks);
+        let is_other = |c: &char| !c.is_whitespace() && !ends_sentence(*c);
+        marks.chars().filter(is_other).collect::<String>()
+    };
+    let is_apart = |text: &str| text.is_empty() || text.ends_with(char::is_whitespace);
+    marks(&one) == marks(&other) && is_apart(a) == is_apart(b)
 }
 
 /// How many numbers `list` has. The "am" of "I am" is none.
@@ -3179,16 +3341,38 @@ fn numbers_in(list: &[Word]) -> usize {
 
 /// Whether what stands after a cut of the newest text is what stood after the
 /// one of the text before the edit: after the same words, or begun with the same
-/// word or both with a number. `Some(false)` where the numbers before them are
-/// not as many.
+/// word or both with a number. `Some(false)` where the words, the marks or the
+/// numbers before it are others.
 fn goes_on_alike(old: (&str, &str), new: (&str, &str)) -> Option<bool> {
     let [begun, rest, said, tail] = [old.0, old.1, new.0, new.1].map(|t| cut_words(&folded(t)));
     let (one, other) = (rest.first()?, tail.first()?);
     let is_same = begun.len() == said.len() && begun.iter().zip(&said).all(|(a, b)| a.key == b.key);
     let is_alike = one.key == other.key
         || can_be_short(&one.key, &tail[..1])
+        || is_unit_short(&one.key, &other.key)
         || is_of_number(&one.key) && is_of_number(&other.key) && power_of(&other.key).is_none();
-    (is_same || is_alike).then(|| is_same || numbers_in(&begun) == numbers_in(&said))
+    // "Raisd" was nearly "raised".
+    let is_after_alike = match (begun.last(), said.last()) {
+        (Some(was), Some(is)) => {
+            was.key == is.key
+                || is_of_number(&was.key) && is_of_number(&is.key)
+                || likeness(&begun, &said, 1).is_some()
+        }
+        (was, is) => was.is_none() && is.is_none(),
+    };
+    let is_sure = || {
+        is_after_alike && opened(old.1) == opened(new.1) && numbers_in(&begun) == numbers_in(&said)
+    };
+    (is_same || is_alike).then(|| is_same || is_sure())
+}
+
+/// The marks `text` begins with, but quotes and the sign of a number.
+fn opened(text: &str) -> String {
+    let is_quote = |c: char| matches!(c, '"' | '\'' | '\u{2018}'..='\u{201F}');
+    text.chars()
+        .take_while(|&c| c.is_whitespace() || is_mark(c))
+        .filter(|&c| !c.is_whitespace() && !is_sign(c) && !is_quote(c))
+        .collect()
 }
 
 /// The user's edited text followed by what `final_text` has for the speech after
@@ -3208,8 +3392,32 @@ pub fn merge_edit(edited: &str, split: &EditSplit, final_text: &str) -> String {
         with_unit: both(&split.with_unit),
         after: folded(&split.after),
         gap: split.gap.clone(),
+        rest: folded(&split.rest),
     };
     unfolded(&merged(&folded(edited), &split, &folded(final_text)))
+}
+
+/// The word for how much of a number there is that `text` ends in, where it is
+/// written with a point.
+fn short_scale(text: &str) -> Option<String> {
+    const SHORT_SCALES: [&str; 9] = [
+        "mio",
+        "mrd",
+        "mln",
+        "mld",
+        "bn",
+        "mn",
+        "tn",
+        "\u{43C}\u{43B}\u{43D}",
+        "\u{43C}\u{43B}\u{440}\u{434}",
+    ];
+    let text = text.trim_end().strip_suffix('.')?.to_lowercase();
+    let scale = SHORT_SCALES.iter().find(|scale| {
+        let number = text.strip_suffix(**scale);
+        let number = number.and_then(|text| text.strip_suffix([HELD, ' ']));
+        number.is_some_and(|number| number.ends_with(char::is_numeric))
+    })?;
+    Some(scale.to_string())
 }
 
 fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
@@ -3221,6 +3429,13 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
         joint,
         guess,
     } = new_speech(split, final_text);
+    // A mark the person typed or took away before words left alone is theirs.
+    let is_own =
+        !split.rest.is_empty() && after_words(edited).trim() != after_words(&split.base).trim();
+    let marks = match marks.chars().all(|c| c == ' ' || is_guessed(c)) && is_own {
+        true => String::new(),
+        false => marks,
+    };
     edited = edited
         .strip_suffix(guess.as_str())
         .unwrap_or(edited)
@@ -3242,6 +3457,19 @@ fn merged(edited: &str, split: &EditSplit, final_text: &str) -> String {
     if head.is_empty() {
         return tail;
     }
+    // The point of "3 Mio." goes with it where the edit has another word.
+    let is_gone = short_scale(before).is_some_and(|scale| !head.to_lowercase().ends_with(&scale));
+    let marks = match marks.strip_prefix('.') {
+        Some(rest) if is_gone => rest.to_string(),
+        _ => marks,
+    };
+    // The first word has the capital the edit gave it, or none.
+    let tail = match (split.rest.chars().next(), tail.chars().next()) {
+        (Some(typed), Some(first)) if split.base.is_empty() && is_same_letter(typed, first) => {
+            typed.to_string() + &tail[first.len_utf8()..]
+        }
+        _ => tail,
+    };
     let marks = marks_for(&head, &marks);
     let gap = if tail.is_empty() { "" } else { &gap };
     format!("{head}{marks}{gap}{tail}")
@@ -4403,6 +4631,7 @@ mod tests {
             with_unit: None,
             after: after.into(),
             gap: " ".into(),
+            rest: String::new(),
         };
         for (whole, before, after, merged) in [
             // "project status update" is written "report".

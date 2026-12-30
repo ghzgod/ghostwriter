@@ -32,6 +32,43 @@ describe("new speech after an edit", () => {
     expect(wrong).toEqual([]);
   });
 
+  // The paste reads the names of the marks with the rules for them.
+  test("what is a mark by now or gone again takes no new words with it", () => {
+    for (const [base, edited, text, merged] of [
+      [
+        "Please write quote fragile unquote",
+        "Please write quote broken unquote",
+        'Please write "fragile" on the box.',
+        "Please write quote broken unquote on the box.",
+      ],
+      [
+        "She wrote open quote call me close quote",
+        "She wrote open quote call us close quote",
+        'She wrote "call me" on paper.',
+        "She wrote open quote call us close quote on paper.",
+      ],
+      [
+        "Please type age greater than sign 18",
+        "Please type age greater than sign 21",
+        "Please type age > 18 in the box.",
+        "Please type age greater than sign 21 in the box.",
+      ],
+      [
+        "She said um",
+        "She said",
+        "She said that the report is ready.",
+        "She said that the report is ready.",
+      ],
+      [
+        "We can go go go",
+        "We can go go",
+        "We can go home after lunch.",
+        "We can go go home after lunch.",
+      ],
+    ])
+      expect(mergedEdit(base, edited, text)).toBe(merged);
+  });
+
   test("nothing new after the same text", () => {
     expect(tailAfter("the quick brown", "The quick brown.")).toBe("");
   });

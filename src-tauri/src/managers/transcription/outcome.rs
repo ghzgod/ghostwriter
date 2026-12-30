@@ -201,6 +201,7 @@ impl HeardText {
             before: two_numbers(&written, base),
             after: as_said.to_string() + &sums(&self.written(after, sure, &self.settings)),
             gap,
+            rest: rest.to_string(),
         }
     }
 }

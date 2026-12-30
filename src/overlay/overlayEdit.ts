@@ -113,8 +113,8 @@ const SCALE = new RegExp("^\\s*[\\u2103\\u2109\\u{1fffe}\\u{1ffff}]", "u");
 // itself (mirrors `is_unspaced` in src-tauri/src/audio_toolkit/chunking.rs).
 const UNSPACED =
   "[\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Bopomofo}\\p{Script=Thai}\\p{Script=Lao}\\p{Script=Khmer}\\p{Script=Myanmar}\\u30fb\\u30fc\\u3000-\\u303f\\uff00-\\uffef]";
-// A sign is never one by itself: "￥21" is one word, as "$21" is.
-const ALONE = `(?!${SIGN})${UNSPACED}`;
+// A sign is never one by itself, nor is a digit: "￥21" is one word, as "$21" is.
+const ALONE = `(?!${SIGN}|[\\uff10-\\uff19])${UNSPACED}`;
 const UNITS = new RegExp(`${ALONE}|(?:(?!${ALONE})\\S)+`, "gu");
 
 // The letters that say whose currency it is: "US$20" (mirrors `COUNTRY` in
@@ -534,9 +534,11 @@ const isShortFor = (list: Word[], at: number, short: Word): boolean => {
 /** Whether one of `said` is `key` with another word written on to it: "it's" or
  * "can't". */
 const canBeShort = (key: string, said: Set<string>): boolean =>
-  said.has(`${key}not`) ||
-  [...SHORT.values()].some((end) => said.has(key + end)) ||
-  [...FUSED].some(([one, two]) => said.has(one) && two === `${key} not`);
+  // "A" and "all" of "N B A all season" are two words.
+  (key === "i" || !/^\p{L}$/u.test(key)) &&
+  (said.has(`${key}not`) ||
+    [...SHORT.values()].some((end) => said.has(key + end)) ||
+    [...FUSED].some(([one, two]) => said.has(one) && two === `${key} not`));
 
 /** Whether `key` is among the `count` words of `list` from `at` on: still there
  * after a number, it is no part of it. */
@@ -562,6 +564,53 @@ const UNIT_LETTERS: Record<string, RegExp> = {
   k: /^(?:km|kil|quil|chil|\u043a\u043c|\u043a\u0456\u043b|\u043a\u0438\u043b)/u,
   l: /^pound/u,
   x: /^times/u,
+};
+
+/** How the words for money and "pounds" are written short after a number. */
+const UNIT_SHORT: [RegExp, RegExp][] = [
+  [/^pounds?$/u, /^(?:lbs?|gbp)$/u],
+  [/^dollars?$/u, /^usd$/u],
+  [/^euros?$/u, /^eur$/u],
+  [/^cents?$/u, /^cts?$/u],
+];
+/** Whether `now` is the unit `then` written short: "lb" for "pounds". */
+const isUnitShort = (then: string, now: string): boolean =>
+  UNIT_SHORT.some(([full, short]) => full.test(then) && short.test(now));
+
+/** The speeds that are said in more words than they are written in. */
+const SPEEDS: [RegExp, RegExp][] = [
+  [/^miles? per(?: hour)?$/u, /^mph$/u],
+  [/^kilomet(?:er|re)s? per(?: hour)?$/u, /^(?:km h|kmh|kph)$/u],
+];
+const ENDS_SPEED = /^(?:per|hour|mph|h|kmh|kph)$/u;
+/** How many words the same speed has where word `i` of `base` and word `j` of
+ * `text` end it: 3 and 1 for "miles per hour" and "mph". */
+const speedsAt = (
+  base: Word[],
+  i: number,
+  text: Word[],
+  j: number,
+): [number, number][] => {
+  const [was, is] = [base[i].key, text[j].key];
+  if (was === is || !ENDS_SPEED.test(was) || !ENDS_SPEED.test(is)) return [];
+  const ends = (list: Word[], at: number, count: number) =>
+    list
+      .slice(at + 1 - count, at + 1)
+      .map(({ key }) => key)
+      .join(" ");
+  const counts: [number, number][] = [1, 2].flatMap((n) => [
+    [3, n],
+    [2, n],
+    [n, 3],
+  ]);
+  // Only as many words as there are.
+  const fits = counts.filter(([a, b]) => a <= i + 1 && b <= j + 1);
+  return fits.filter(([a, b]) =>
+    SPEEDS.some(([said, short]) => {
+      const [x, y] = [ends(base, i, a), ends(text, j, b)];
+      return (said.test(x) && short.test(y)) || (said.test(y) && short.test(x));
+    }),
+  );
 };
 
 /** Whether `letters` written on to a number are the word `unit`: "k" for
@@ -715,6 +764,8 @@ const distances = (baseWords: Word[], textWords: Word[]): number[] => {
           const [k, n] = [lengths(baseIn[i]), lengths(textIn[j - 1])];
           least = Math.min(least, rows[k - 1][j - n] + 1);
         }
+        for (const [a, b] of speedsAt(baseWords, i, textWords, j - 1))
+          least = Math.min(least, rows[a - 1][j - b]);
         if (isShort && isShortFor(baseWords, i, word))
           least = Math.min(least, rows[1][j - 1]);
         if (j > 1 && isShortFor(textWords, j - 1, old))
@@ -770,6 +821,84 @@ const distancesAhead = (row: number[], textWords: Word[], rest: string) => {
   });
 };
 
+/** What is said while thinking, and gone when the text is done. */
+const FILLER = /^(?:u+h*m+|u+h+|e+hm*|a+hm|h+m+|m{3,})$/u;
+/** An opening quote before a word. */
+const OPENS_QUOTE = /(?:^|\s)["'\u2018\u201c\u201e\u00ab]$/u;
+/** A closing quote after a word. */
+const ENDS_QUOTE = /^["'\u2019\u201c\u201d\u00bb]/u;
+/** `base` without the words that are marks in `text` by now ("quote" and
+ * "unquote", "greater than sign") and the filler or the word said again that it ends
+ * in, and whether it ends in the name of a quote. */
+const withoutNames = (
+  base: Word[],
+  said: Word[],
+  text: string,
+): { words: Word[]; endsInQuote: boolean } => {
+  const gone = new Set<number>();
+  // All that stands between two words, also what is written on to the second.
+  const marks = [...said.map(({ start }) => start), text.length].map(
+    (start) => {
+      const end =
+        start + /^[\p{P}\p{S}\s]*/u.exec(text.slice(start))![0].length;
+      return /[\p{P}\p{S}\s]*$/u.exec(text.slice(0, end))![0];
+    },
+  );
+  let endsInQuote = false;
+  /** Where `count` words between `one` and `other` are in `base` alone. */
+  const between = (j: number): [number, number] | undefined => {
+    const near = said.slice(Math.max(0, j - MOST_IN_NAME), j + MOST_IN_NAME);
+    const there = new Set(near.map(({ key }) => key));
+    for (let i = -1; i < base.length; i++)
+      for (let count = 1; count <= MOST_IN_NAME; count++) {
+        const name = base.slice(i + 1, i + 1 + count);
+        if (
+          base[i]?.key === said[j - 1]?.key &&
+          base[i + 1 + count]?.key === said[j].key &&
+          !name.some(({ key }) => there.has(key) || /\p{N}/u.test(key))
+        )
+          return [i + 1, count];
+      }
+    return undefined;
+  };
+  said.forEach((_, j) => {
+    const isQuote = OPENS_QUOTE.test(marks[j]);
+    if (!isQuote && !/^\s+[\p{P}\p{S}]\s+$/u.test(marks[j])) return;
+    const [from, count] = between(j) ?? [0, 0];
+    for (let i = from; i < from + count; i++) gone.add(i);
+    if (!isQuote || count === 0) return;
+    const name = base[from + count - 1].key;
+    const end = marks.findIndex((mark, k) => k > j && ENDS_QUOTE.test(mark));
+    if (end < 0) return;
+    const last = said[end - 1].key;
+    const at = base.findIndex(
+      ({ key }, i) => i >= from + count && key === last,
+    );
+    if (at < 0) return;
+    const names = [1, 2].find((n) => base[at + n]?.key.endsWith(name)) ?? 0;
+    for (let i = at + 1; i <= at + names; i++) gone.add(i);
+    endsInQuote = names > 0 && at + names === base.length - 1;
+  });
+  // A filler, and what a stutter said again, where `said` has fewer of them.
+  let last = base.length - 1;
+  const isGone = (key: string, count: number) => {
+    const times = (list: Word[]) =>
+      list.filter(
+        (_, i) =>
+          i + count <= list.length &&
+          list.slice(i, i + count).every((word) => word.key === key),
+      ).length;
+    return times(said) < times(base.slice(0, last + 1));
+  };
+  if (last > 0 && FILLER.test(base[last].key) && isGone(base[last].key, 1))
+    gone.add(last--);
+  while (last > 0 && base[last].key === base[last - 1].key) {
+    if (base[last].run > 0 || !isGone(base[last].key, 2)) break;
+    gone.add(last--);
+  }
+  return { words: base.filter((_, i) => !gone.has(i)), endsInQuote };
+};
+
 /**
  * Offset in `text` where the speech beyond `base` begins: the start of word j,
  * where j has the least of `distances` (on a tie the one it is most like, then
@@ -777,7 +906,8 @@ const distancesAhead = (row: number[], textWords: Word[], rest: string) => {
  * on with, where it is only the beginning of a text: that comes next.
  */
 export function tailStart(base: string, text: string, rest = ""): number {
-  const [allBase, allText] = [cutWords(folded(base)), cutWords(folded(text))];
+  const allText = cutWords(folded(text));
+  const allBase = withoutNames(cutWords(folded(base)), allText, text).words;
   // A long text mostly begins as it did: only what comes after is compared.
   const changed = allBase.findIndex(({ key }, i) => key !== allText[i]?.key);
   const same = changed < 0 ? allBase.length : changed;
@@ -790,6 +920,7 @@ export function tailStart(base: string, text: string, rest = ""): number {
   const endsInNumber = isNumeral(baseWords[baseWords.length - 1]);
   let best = {
     j: 0,
+    kept: 0,
     next: Infinity,
     leaves: true,
     apart: Infinity,
@@ -799,6 +930,9 @@ export function tailStart(base: string, text: string, rest = ""): number {
   row.forEach((distance, j) => {
     const next = ahead[j];
     if (distance + next !== least) return;
+    // All that was said on one side of the cut is there still: a word on the
+    // other side is a new one.
+    const kept = next === 0 ? 2 : distance === 0 ? 1 : 0;
     const apart = likeness(baseWords, textWords.slice(0, j), distance);
     const until = text.slice(0, textWords[j]?.start ?? text.length);
     const inRun = !!textWords[j - 1]?.run;
@@ -808,16 +942,18 @@ export function tailStart(base: string, text: string, rest = ""): number {
     const leaves =
       endsInNumber && !isNumeral(textWords[j - 1]) && isNumeral(textWords[j]);
     const isCloser =
-      next !== best.next
-        ? next < best.next
-        : leaves !== best.leaves
-          ? !leaves
-          : apart !== best.apart
-            ? apart < best.apart
-            : off !== best.off
-              ? off < best.off
-              : marks <= best.marks;
-    if (isCloser) best = { j, next, leaves, apart, off, marks };
+      kept !== best.kept
+        ? kept > best.kept
+        : next !== best.next
+          ? next < best.next
+          : leaves !== best.leaves
+            ? !leaves
+            : apart !== best.apart
+              ? apart < best.apart
+              : off !== best.off
+                ? off < best.off
+                : marks <= best.marks;
+    if (isCloser) best = { j, kept, next, leaves, apart, off, marks };
   });
   // "5pm" is "5:30 pm" now, or "5" is: the half of the day is the number's. So
   // is the unit that was written on to it: "5km" is "5.5 km".
@@ -825,9 +961,15 @@ export function tailStart(base: string, text: string, rest = ""): number {
   const unit = textWords[best.j];
   const isUnit =
     /^\p{N}+$/u.test(textWords[best.j - 1]?.key ?? "") &&
-    ((/^(?:\p{N}+(?:[ap]m)?|[ap]m)$/u.test(last) && isHalf(unit)) ||
+    (isUnitShort(last, unit?.key ?? "") ||
+      (/^(?:\p{N}+(?:[ap]m)?|[ap]m)$/u.test(last) && isHalf(unit)) ||
       (unit !== undefined && UNIT_ON.exec(last)?.[1] === unit.key));
-  return textWords[best.j + (isUnit ? 1 : 0)]?.start ?? text.length;
+  // "Salt &" is "salt and" now: the word is not new.
+  const isWord =
+    STANDS_APART.test(base) &&
+    isSymbolOf(unit?.key ?? "", afterWords(base)) &&
+    best.j > 0;
+  return textWords[best.j + (isUnit || isWord ? 1 : 0)]?.start ?? text.length;
 }
 
 /** The letters written on to a number, as in the key of "5km". */
@@ -909,6 +1051,10 @@ const SIGN_AROUND = new RegExp(
 );
 const PLAIN_MARK = `(?:(?!${SYMBOL})[\\p{P}\\p{S}])`;
 const HAS_SYMBOL = new RegExp(SYMBOL, "u");
+/** A symbol after a space at the end of a text: "bread & " and "red | ". */
+const STANDS_APART =
+  /[^\s\p{P}\p{S}]\s+(?![.,!?;:\u2026"'\u2018-\u201f])[\p{P}\p{S}]\s*$/u;
+const HAS_APART = /\s[\p{P}\p{S}]\s/u;
 const PLAIN_START = new RegExp(`^${PLAIN_MARK}+`, "u");
 const PLAIN_END = new RegExp(`(?:${PLAIN_MARK}|\\s)+$`, "u");
 // "5 +", a number with the start of what it is added to.
@@ -1737,8 +1883,8 @@ const saysUnit = (then: string, now: string): boolean => {
   return words(then).length > most;
 };
 
-/** The "million" said on to a number that the edit has in words: "three" typed
- * over the "2" of "2 million". */
+/** The "million" said on to a number that the edit has other words for: "three"
+ * or "several" typed over the "2" of "2 million". */
 const scaleSince = (
   edited: string,
   base: string,
@@ -1746,10 +1892,8 @@ const scaleSince = (
   now: string,
 ): string => {
   const scale = /\ufdd2\p{L}+$/u.exec(now)?.[0] ?? "";
-  const mine = words(edited);
-  const isMine = NUMERALS.has(mine[mine.length - 1]?.key ?? "");
   const was = NUMERALS.get(then?.toLowerCase() ?? "") ?? then;
-  return isMine && was + scale === now && !base.startsWith(edited) ? scale : "";
+  return was + scale === now && !base.startsWith(edited) ? scale : "";
 };
 
 const settle = (
@@ -1867,11 +2011,17 @@ export function newSpeech(
   marks: string;
   gap: string;
   guess: string;
+  /** Whether the edit has the name of the symbol that is there now. */
+  isNamed: boolean;
   text: string;
 } {
   const spaced = withSums(text, base + rest);
-  const speech = speechAfter(folded(base), folded(spaced), rest);
-  return { ...written(speech), text: spaced };
+  const { isSymbol, ...speech } = speechAfter(
+    folded(base),
+    folded(spaced),
+    rest,
+  );
+  return { ...written(speech), isNamed: isSymbol, text: spaced };
 }
 
 /** The symbols that some words are written as. */
@@ -1883,6 +2033,8 @@ const SYMBOLS = new Map([
   ["over", "/\u00f7"],
   ["slash", "/"],
   ["equals", "="],
+  ["and", "&"],
+  ["at", "@"],
 ]);
 /** Whether `marks` are the symbol that `key` is written as. */
 const isSymbolOf = (key: string, marks: string): boolean => {
@@ -1895,6 +2047,7 @@ const isSymbolOf = (key: string, marks: string): boolean => {
 const withSums = (text: string, base: string): string => {
   const list = cutWords(folded(base));
   const within = inNumbers(list);
+  let done = 0;
   list.forEach(({ key }, i) => {
     const symbols = SYMBOLS.get(key);
     let end = i;
@@ -1907,33 +2060,77 @@ const withSums = (text: string, base: string): string => {
       from -= 1;
     const said = digitsOf(list, from, end);
     if (said === "") return;
-    const sum = /(\p{N}[\p{N}.,]*)([-+*/=\u00d7\u00f7\u2013\u2212])(?=\p{N})/gu;
-    let isDone = false;
-    text = text.replace(sum, (all, number: string, symbol: string) => {
-      const isIt =
-        !isDone &&
+    // One with space around it already is done: the next one is another sum.
+    const sum =
+      /(\p{N}[\p{N}.,]*)( ?)([-+*/=\u00d7\u00f7\u2013\u2212])\2(?=\p{N})/gu;
+    const found = [...text.matchAll(sum)].find(
+      ([, number, , symbol], n, all) =>
+        all[n].index >= done &&
         symbols.includes(symbol) &&
-        number.replace(/[.,]/gu, "") === said;
-      if (isIt) isDone = true;
-      return isIt ? `${number} ${symbol} ` : all;
-    });
+        number.replace(/[.,]/gu, "") === said,
+    );
+    if (!found) return;
+    const spaced = `${found[1]} ${found[3]} `;
+    const after = text.slice(found.index + found[0].length);
+    text = text.slice(0, found.index) + spaced + after;
+    done = found.index + spaced.length;
   });
   return text;
 };
 
-const speechAfter = (base: string, text: string, rest: string) => {
-  // "5 plus" is "5 +" now: the symbol is not new, and the edit has a word there.
+/** The most words the name of a symbol has: "greater than sign". */
+const MOST_IN_NAME = 3;
+/** Where the speech after a symbol begins in `text` when `base` ends in the name
+ * it was said with. */
+const namedSymbolAt = (
+  base: string,
+  text: string,
+  rest: string,
+): number | undefined => {
   const list = cutWords(base);
+  if (withoutNames(list, cutWords(text), text).endsInQuote)
+    return tailStart(base, text, rest);
+  if (!HAS_APART.test(text) && !HAS_SYMBOL.test(text)) return undefined;
   const last = list[list.length - 1]?.key ?? "";
   const isDivided = last === "by" && list[list.length - 2]?.key === "divided";
-  const operatorAt = list[list.length - (isDivided ? 2 : 1)]?.start ?? 0;
-  const symbolAt = SYMBOLS.has(last)
-    ? tailStart(base.slice(0, operatorAt), text, rest)
-    : 0;
-  const isSymbol =
-    symbolAt < text.trimEnd().length &&
-    isSymbolOf(last, afterWords(text.slice(0, symbolAt)));
-  const start = isSymbol ? symbolAt : tailStart(base, text, rest);
+  const most = Math.min(MOST_IN_NAME, list.length);
+  for (let count = isDivided ? 2 : 1; count <= most; count++) {
+    const begun = base.slice(0, list[list.length - count].start);
+    const at = tailStart(begun, text, rest);
+    const until = text.slice(0, at);
+    const isKnown = count === (isDivided ? 2 : 1) && SYMBOLS.has(last);
+    if (
+      at < text.trimEnd().length &&
+      (isKnown
+        ? isSymbolOf(last, afterWords(until))
+        : isNamed(begun, until, list.slice(-count), text.slice(at)))
+    )
+      return at;
+  }
+  return undefined;
+};
+/** Whether `until` ends in a symbol that stands apart, where `begun` has none
+ * and went on with the words of `name`, that are not there now. */
+const isNamed = (
+  begun: string,
+  until: string,
+  name: Word[],
+  next: string,
+): boolean => {
+  if (!STANDS_APART.test(until) || STANDS_APART.test(begun)) return false;
+  const [was, is, after] = [begun, until, next].map((text) => cutWords(text));
+  const there = new Set(after.slice(0, 2 * MOST_IN_NAME).map(({ key }) => key));
+  return (
+    was[was.length - 1]?.key === is[is.length - 1]?.key &&
+    !name.some(({ key }) => there.has(key) || /\p{N}/u.test(key))
+  );
+};
+
+const speechAfter = (base: string, text: string, rest: string) => {
+  // "5 plus" is "5 +" now: the symbol is not new, and the edit has a word there.
+  const symbolAt = namedSymbolAt(base, text, rest);
+  const isSymbol = symbolAt !== undefined;
+  const start = symbolAt ?? tailStart(base, text, rest);
   const before = text.slice(0, start);
   const tail = text.slice(start).trim();
   const space = /\s*$/u.exec(before)?.[0] ?? "";
@@ -1983,6 +2180,7 @@ const speechAfter = (base: string, text: string, rest: string) => {
     marks: said,
     gap: before.trim() === "" ? usual : breaks || usual,
     guess,
+    isSymbol,
   };
 };
 
@@ -1993,6 +2191,10 @@ export function withoutGuess(edited: string, guess: string): string {
     ? head.slice(0, -guess.length)
     : edited;
 }
+
+/** Whether `a` and `b` are one letter, a capital or not. */
+const isSameLetter = (a: string, b: string): boolean =>
+  a.toLowerCase() === b.toLowerCase();
 
 /** The words an edit left at the end that are taken from the newest text again. */
 const TAKEN_AGAIN = 3;
@@ -2020,6 +2222,12 @@ const leftAlone = (
     mine[mine.length - 1 - same] === old[old.length - 1 - same]
   )
     same += 1;
+  // "Now we" for "We": only the capital went.
+  const isLowered =
+    same === old.length - 1 &&
+    mine.length > old.length &&
+    isSameLetter(mine[mine.length - 1 - same], old[0]);
+  if (isLowered) same += 1;
   if (same === 0) return [];
   const list = cutWords(folded(old));
   const typed = cutWords(folded(mine));
@@ -2079,6 +2287,7 @@ const beginAlike = (a: string, b: string): boolean => {
   const [one, other] = [a, b].map((text) => cutWords(folded(text))[0]?.key);
   if (one === undefined || other === undefined) return false;
   if (one === other || canBeShort(one, new Set([other]))) return true;
+  if (isUnitShort(one, other)) return true;
   return isOfNumber(one) && isOfNumber(other) && !POWERS.has(other);
 };
 
@@ -2105,6 +2314,41 @@ const haveSameWords = (a: string, b: string): boolean => {
   );
 };
 
+/** Whether `a` and `b` end between the same two words. A symbol there can be a
+ * word of the other text ("@" for "at"), or make one word of two ("T-shirt"). */
+const endAlike = (a: string, b: string, rest: string): boolean => {
+  const [marks, others] = [a, b].map((text) => afterWords(folded(text)));
+  const last = cutWords(folded(a)).pop()?.key ?? "";
+  const next = cutWords(folded(rest))[0]?.key ?? "";
+  if (isSymbolOf(last, others) || isSymbolOf(next, others)) return true;
+  const [one, other] = [marks, others].map((marks) =>
+    marks
+      .replace(CLOSES_NUMBER, "")
+      .replace(
+        /[.,!?;:\u2026\u3001\u3002\uff01\uff0c\uff0e\uff1a\uff1b\uff1f\s]/gu,
+        "",
+      ),
+  );
+  const isApart = (text: string) => text === "" || /\s$/u.test(text);
+  return one === other && isApart(a) === isApart(b);
+};
+
+/** Whether `a` and `b` end in the same word or nearly ("raisd" for "raised"), or
+ * both in a number. */
+const isAfterAlike = (a: string, b: string): boolean => {
+  const [one, other] = [a, b].map((text) => cutWords(folded(text)));
+  const [was, is] = [one[one.length - 1]?.key, other[other.length - 1]?.key];
+  if (was === undefined || is === undefined) return was === is;
+  if (was === is || (isOfNumber(was) && isOfNumber(is))) return true;
+  return likeness(one, other, 1) < Infinity;
+};
+/** The marks `text` begins with, but quotes and the sign of a number. */
+const opened = (text: string) =>
+  /^[\p{P}\p{S}\s]*/u
+    .exec(text)?.[0]
+    .replace(ANY_SIGN, "")
+    .replace(/["'\u2018-\u201f\s]/gu, "");
+
 /** The words an edit left alone after itself that `text` has too, and `text` cut
  * where they start. With as many numbers before it a cut is not inside one of
  * them, so such a cut goes first. */
@@ -2114,11 +2358,23 @@ const cutFound = (edited: string, base: string, text: string) => {
     const begun = base.slice(0, alone.base);
     const rest = base.slice(alone.base);
     const first = newSpeech(begun, text, rest);
-    if (first.tail === "") continue;
+    const said = text.trimEnd();
+    const cut = said.slice(0, said.length - first.tail.length);
+    if (first.tail === "" || !(first.isNamed || endAlike(begun, cut, rest)))
+      continue;
+    // A mark the person typed or took away there is theirs.
+    const [own, old] = [edited.slice(0, alone.edited), begun].map((text) =>
+      afterWords(text).trim(),
+    );
+    if (own !== old && /^[\s.,!?;:\u2026]+$/u.test(first.marks))
+      first.marks = "";
     const isSame = haveSameWords(begun, first.before);
     if (!isSame && !beginAlike(rest, first.tail)) continue;
-    if (isSame || numbersIn(begun) === numbersIn(first.before))
-      return { alone, first };
+    const isSure =
+      isAfterAlike(begun, cut) &&
+      opened(rest) === opened(said.slice(cut.length)) &&
+      numbersIn(begun) === numbersIn(first.before);
+    if (isSame || isSure) return { alone, first };
     other ??= { alone, first };
   }
   return other;
@@ -2136,6 +2392,12 @@ export function joinEdit(
   const found = cutFound(edited, base, speech.text);
   if (found) {
     const { alone, first } = found;
+    // The first word has the capital the edit gave it, or none.
+    const typed = edited[alone.edited];
+    const cased = (text: string) =>
+      alone.base === 0 && text !== "" && isSameLetter(text[0], typed)
+        ? typed + text.slice(1)
+        : text;
     const joined = joinEnd(
       edited.slice(0, alone.edited),
       base.slice(0, alone.base),
@@ -2144,13 +2406,13 @@ export function joinEdit(
     const said = speech.text.trimEnd();
     const end = said.length - speech.tail.length;
     const at = said.length - first.tail.length;
-    if (at >= end) return { ...joined, tail: first.tail };
+    if (at >= end) return { ...joined, tail: cased(first.tail) };
     const again = said.slice(at, end);
     const kept = again.trimEnd();
     const space = again.slice(kept.length);
     const gap = space.replace(/[^\n]/gu, "") || (space && " ");
     return {
-      head: joined.head + joined.gap + kept,
+      head: joined.head + joined.gap + cased(kept),
       gap,
       base: joined.base + joined.baseGap + kept,
       baseGap: gap,
@@ -2188,6 +2450,10 @@ const signedAs = (base: string, before: string): string => {
   return unfolded(text.slice(0, number.at) + withoutSign(number.said) + end);
 };
 
+/** A word for how much of a number there is that is written with a point. */
+const SHORT_SCALE =
+  /\p{N}\s(mio|mrd|mln|mld|bn|mn|tn|\u043c\u043b\u043d|\u043c\u043b\u0440\u0434)\.$/iu;
+
 const join = (
   edited: string,
   base: string,
@@ -2201,7 +2467,16 @@ const join = (
     folded(speech.marks),
     own,
   );
-  const { head, marks } = written({ head: settled.head, marks: settled.marks });
+  // The point of "3 Mio." goes with it where the edit has another word.
+  const short = SHORT_SCALE.exec(speech.before.trimEnd())?.[1] ?? "";
+  const isGone =
+    short !== "" &&
+    settled.marks.startsWith(".") &&
+    !settled.head.toLowerCase().endsWith(short.toLowerCase());
+  const { head, marks } = written({
+    head: settled.head,
+    marks: settled.marks.slice(isGone ? 1 : 0),
+  });
   // Nothing stands before the new words once the edited text is all deleted.
   if (head === "") return { head, gap: "" };
   const after = marksFor(head, marks);
