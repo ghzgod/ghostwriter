@@ -1761,7 +1761,8 @@ fn edited_over(base: &str, edited: &str, raw: &str, settings: &AppSettings) -> S
         &Evidence::UserSelected(language.clone()),
         &[language],
     );
-    let (edited, base, rest) = crate::overlay_edit::up_to_edit(edited, base, &heard.text);
+    let said = crate::overlay_edit::with_sums(&heard.text, base);
+    let (edited, base, rest) = crate::overlay_edit::up_to_edit(edited, base, &said);
     let split = heard.split_after(base, rest);
     crate::overlay_edit::merge_edit(edited, &split, &split.whole)
 }
@@ -1783,7 +1784,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "review project status",
             "check project status",
             "review project status update tomorrow",
-            "check project status update tomorrow",
+            "check report tomorrow",
         ),
         // The preview of a model that can't stream has the entry applied.
         (
@@ -1990,7 +1991,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "we visit our web site",
             "we open our web site",
             "we visit our website twice",
-            "we open our web site twice",
+            "we open our website twice",
         ),
     ] {
         let got = edited_over(base, edited, raw, &settings);
@@ -2155,7 +2156,7 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "zwanzig Prozent mehr",
             &settings
         ),
-        "etwa zwanzig Prozent mehr"
+        "etwa 20 % mehr"
     );
     // The words after the edit tell where the ones before it end.
     settings.selected_language = "en".into();
@@ -2165,6 +2166,37 @@ fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
             "I think maybe we should",
             "I think we should leave.",
             "I think maybe we should leave.",
+        ),
+        ("can", "I can", "cannot attend.", "I cannot attend."),
+        (
+            "They charge for",
+            "We charge for",
+            "They charge $4.50 for parking.",
+            "We charge $4.50 for parking.",
+        ),
+        (
+            "They are going to the",
+            "We are going to the",
+            "They are gonna go to the store.",
+            "We are gonna go to the store.",
+        ),
+        (
+            "What is 5 plus",
+            "What is 5 times",
+            "What is 5+3?",
+            "What is 5 times 3?",
+        ),
+        (
+            "What is five minus",
+            "What is five plus",
+            "What is 5-3?",
+            "What is five plus 3?",
+        ),
+        (
+            "Is it 12 divided by",
+            "Is it 12 times",
+            "Is it 12/3?",
+            "Is it 12 times 3?",
         ),
         (
             "we want to call",

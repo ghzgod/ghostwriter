@@ -16,7 +16,7 @@ use crate::engine_supervisor::EngineError;
 use crate::language_detection::LanguageDecision;
 use crate::overlay_edit::{
     cut, ends_in_number, gap_after, is_inside_number, marks_after, number_went_on,
-    number_with_unit, two_numbers, word_count, EditSplit,
+    number_with_unit, two_numbers, with_sums, word_count, EditSplit,
 };
 use crate::settings::AppSettings;
 
@@ -169,9 +169,20 @@ impl HeardText {
         digits.number_format.enabled = true;
         digits.number_format.spell_out_up_to = 0;
         let counted = |text: &str| self.written(text, &self.confidences, &digits);
-        let (before, after) = self
-            .text
-            .split_at(cut(base, &self.text, rest, shown, counted));
+        // "5-3" after "5 minus" is two numbers.
+        let sums = |text: &str| with_sums(text, &[base, rest].concat());
+        let spaced = sums(&self.text);
+        let at = cut(base, &spaced, rest, shown, counted);
+        let gap = gap_after(&spaced[..at]);
+        let ink = spaced[..at].chars().filter(|c| !c.is_whitespace()).count();
+        let at = if spaced == self.text {
+            at
+        } else {
+            (self.text.char_indices().filter(|(_, c)| !c.is_whitespace()))
+                .nth(ink)
+                .map_or(self.text.len(), |(at, _)| at)
+        };
+        let (before, after) = self.text.split_at(at);
         // Written by themselves, the words that go on with a number would be
         // another one: "$1,000" for the "thousand dollars" of "five thousand
         // dollars". They stay as said.
@@ -179,17 +190,17 @@ impl HeardText {
         let space = after[as_said..].len() - after[as_said..].trim_start().len();
         let (as_said, after) = after.split_at(if as_said > 0 { as_said + space } else { 0 });
         let said = before.split_whitespace().count() + as_said.split_whitespace().count();
-        let rest = self.confidences_after(said);
-        let written = finished(before);
+        let sure = self.confidences_after(said);
+        let written = sums(&finished(before));
         EditSplit {
             base: base.to_string(),
-            whole: self.written(&self.text, &self.confidences, &self.settings),
+            whole: sums(&self.written(&self.text, &self.confidences, &self.settings)),
             seen: marks_after(&finished(base)),
-            number: number_went_on(base, before, &written, counted),
+            number: number_went_on(base, &sums(before), &written, counted),
             with_unit: number_with_unit(base, &written),
             before: two_numbers(&written, base),
-            after: as_said.to_string() + &self.written(after, rest, &self.settings),
-            gap: gap_after(before),
+            after: as_said.to_string() + &sums(&self.written(after, sure, &self.settings)),
+            gap,
         }
     }
 }

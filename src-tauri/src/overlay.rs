@@ -1239,6 +1239,8 @@ pub fn merge_session_edit(
     let (swaps, quote_adds, quote_removes) =
         learned_from(&edit.base, &edit.edited, settings.learn_from_edits);
     let said = heard.map_or(final_text, |heard| &heard.text);
+    let said = &crate::overlay_edit::with_sums(said, &edit.base);
+    let final_text = &crate::overlay_edit::with_sums(final_text, &edit.base);
     let (edited, base, rest) = crate::overlay_edit::up_to_edit(&edit.edited, &edit.base, said);
     let split = match heard {
         Some(heard) => heard.split_after(base, rest),

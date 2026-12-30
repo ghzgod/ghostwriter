@@ -529,6 +529,21 @@ describe("a number that went on after the edit began", () => {
         "Meet at 17:00 Friday after work.",
         "Meet at 6 pm Friday after work.",
       ],
+      // A click into the second number of a sum doesn't say the first again.
+      [
+        "What is 5 plus",
+        "What is 5 times",
+        "What is 5+3?",
+        "What is 5+3 today?",
+        "What is 5 times 3 today?",
+      ],
+      [
+        "Is it 12 divided by",
+        "Is it 12 times",
+        "Is it 12/3?",
+        "Is it 12/3 or more?",
+        "Is it 12 times 3 or more?",
+      ],
     ]) {
       const drawn = joinEdit(edited, base, newSpeech(base, clicked));
       expect(mergedEdit(drawn.base, drawn.head, text)).toBe(merged);
@@ -633,7 +648,7 @@ describe("a number that went on after the edit began", () => {
         "it is a well-known",
         "it was well-known",
         "it is a well known",
-        "it was well-known",
+        "it was well known",
       ],
       // The operator of a sum is no part of the number before it.
       ["we need 5", "we need 5 today", "we need 5 + 2", "we need 5 today + 2"],

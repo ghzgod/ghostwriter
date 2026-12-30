@@ -392,7 +392,15 @@ const inNumbers = (list: Word[]): number[] => {
     if (isOfNumber(key)) out[i] = before + 1;
     else if (before > 0 && LINKS.has(key)) {
       const [last, next] = [list[i - 1].key, list[i + 1]?.key ?? ""];
-      const isHalved = PARTS.has(next) || PARTS.has(list[i + 2]?.key ?? "");
+      // "Ten dollars and twenty five cents" is one amount.
+      const rest = list.slice(i + 1);
+      const end = rest.findIndex((word) => !isOfNumber(word.key));
+      const isHalved =
+        PARTS.has(next) ||
+        PARTS.has(list[i + 2]?.key ?? "") ||
+        rest
+          .slice(0, end < 0 ? undefined : end)
+          .some((word) => PARTS.has(word.key));
       // "5 and 7 more" is two of them, "a hundred and 7" is one.
       if (isHalved || (POWERS.has(last) && isOfNumber(next)))
         out[i] = before + 1;
@@ -1861,29 +1869,76 @@ export function newSpeech(
   guess: string;
   text: string;
 } {
-  const speech = speechAfter(folded(base), folded(text), rest);
-  return { ...written(speech), text };
+  const spaced = withSums(text, base + rest);
+  const speech = speechAfter(folded(base), folded(spaced), rest);
+  return { ...written(speech), text: spaced };
 }
 
 /** The symbols that some words are written as. */
 const SYMBOLS = new Map([
-  ["plus", /^\s*\+$/u],
-  ["minus", /^\s*[-\u2013\u2212]$/u],
-  ["times", /^\s*[*\u00d7]$/u],
-  ["equals", /^\s*=$/u],
-  ["slash", /^\s*\/$/u],
+  ["plus", "+"],
+  ["minus", "-\u2013\u2212"],
+  ["times", "*\u00d7"],
+  ["by", "/\u00f7"],
+  ["over", "/\u00f7"],
+  ["slash", "/"],
+  ["equals", "="],
 ]);
+/** Whether `marks` are the symbol that `key` is written as. */
+const isSymbolOf = (key: string, marks: string): boolean => {
+  const mark = marks.trim();
+  return mark.length === 1 && !!SYMBOLS.get(key)?.includes(mark);
+};
+
+/** `text` with space around the symbol of each sum that `base` has in words:
+ * "5-3" after "5 minus" is two numbers. */
+const withSums = (text: string, base: string): string => {
+  const list = cutWords(folded(base));
+  const within = inNumbers(list);
+  list.forEach(({ key }, i) => {
+    const symbols = SYMBOLS.get(key);
+    let end = i;
+    // "Plus" can be in the number itself, and "divided" stands before "by".
+    if (key === "by" && list[i - 1]?.key === "divided") end -= 1;
+    if (!symbols) return;
+    // The number before it, not the one before that: "25 minus 5 plus".
+    let from = end;
+    while (from > 0 && within[from - 1] && !SYMBOLS.has(list[from - 1].key))
+      from -= 1;
+    const said = digitsOf(list, from, end);
+    if (said === "") return;
+    const sum = /(\p{N}[\p{N}.,]*)([-+*/=\u00d7\u00f7\u2013\u2212])(?=\p{N})/gu;
+    let isDone = false;
+    text = text.replace(sum, (all, number: string, symbol: string) => {
+      const isIt =
+        !isDone &&
+        symbols.includes(symbol) &&
+        number.replace(/[.,]/gu, "") === said;
+      if (isIt) isDone = true;
+      return isIt ? `${number} ${symbol} ` : all;
+    });
+  });
+  return text;
+};
 
 const speechAfter = (base: string, text: string, rest: string) => {
-  const start = tailStart(base, text, rest);
+  // "5 plus" is "5 +" now: the symbol is not new, and the edit has a word there.
+  const list = cutWords(base);
+  const last = list[list.length - 1]?.key ?? "";
+  const isDivided = last === "by" && list[list.length - 2]?.key === "divided";
+  const operatorAt = list[list.length - (isDivided ? 2 : 1)]?.start ?? 0;
+  const symbolAt = SYMBOLS.has(last)
+    ? tailStart(base.slice(0, operatorAt), text, rest)
+    : 0;
+  const isSymbol =
+    symbolAt < text.trimEnd().length &&
+    isSymbolOf(last, afterWords(text.slice(0, symbolAt)));
+  const start = isSymbol ? symbolAt : tailStart(base, text, rest);
   const before = text.slice(0, start);
   const tail = text.slice(start).trim();
   const space = /\s*$/u.exec(before)?.[0] ?? "";
   const breaks = space.replace(/[^\n]/gu, "");
   const marks = afterWords(before);
-  // "5 plus" is "5 +" now: the symbol is not new, and the edit has a word there.
-  const last = words(base).pop()?.key ?? "";
-  const isSymbol = tail !== "" && !!SYMBOLS.get(last)?.test(marks);
   const usual = before.trim() === "" || space !== "" || isSymbol ? " " : "";
   // A sign that is another one now ("°C" for "°"), or part of the word
   // ("20%OFF"), is not among the marks there were.
@@ -1942,8 +1997,8 @@ export function withoutGuess(edited: string, guess: string): string {
 /** The words an edit left at the end that are taken from the newest text again. */
 const TAKEN_AGAIN = 3;
 /** Where the last words of `base` that the edit left alone can begin, in both
- * texts, the likeliest first, when there is a number among them: what an edit of
- * another word has after it is what was said, however it is written by then.
+ * texts, the likeliest first: what an edit of another word has after it is what
+ * was said, however it is written by then.
  * Empty when the edit is of the end itself. */
 const leftAlone = (
   edited: string,
@@ -1970,9 +2025,13 @@ const leftAlone = (
   const typed = cutWords(folded(mine));
   const isStart = new Set(typed.map(({ start }) => start));
   const shift = mine.length - old.length;
-  // After the same space: "part time" that became "part-time" is one word.
+  // After the same space, or one that is new where the text began: "part time"
+  // that became "part-time" is one word.
   const isAfterSame = (start: number) =>
-    start + shift === 0 || mine[start + shift - 1] === old[start - 1];
+    start + shift === 0 ||
+    (start === 0
+      ? /\s/u.test(mine[shift - 1])
+      : mine[start + shift - 1] === old[start - 1]);
   const first = list.findIndex(
     ({ start }) =>
       start >= old.length - same &&
@@ -2003,11 +2062,7 @@ const leftAlone = (
     ...starts.filter((i) => i > last),
     ...(isParted ? [first] : []),
   ];
-  // "It" can be "it's" by now, with the "is" in that word.
-  const isShort = canBeShort(list[list.length - 1].key, said);
   return sorted.flatMap((from) => {
-    const isNumber = list.slice(from).some(({ key }) => isOfNumber(key));
-    if (!isNumber && !isShort) return [];
     const at = list[from].start;
     // What was typed on to the number is the edit's: "€ 500" or "1 500" for
     // "500".
@@ -2027,6 +2082,19 @@ const beginAlike = (a: string, b: string): boolean => {
   return isOfNumber(one) && isOfNumber(other) && !POWERS.has(other);
 };
 
+/** How many numbers `text` has. The "am" of "I am" is none. */
+const numbersIn = (text: string): number => {
+  const list = cutWords(folded(text));
+  const within = inNumbers(list);
+  const isEnd = (count: number, i: number) => (within[i + 1] ?? 0) <= count;
+  return within.filter(
+    (count, i) =>
+      count > 0 &&
+      isEnd(count, i) &&
+      digitsOf(list, i + 1 - count, i + 1) !== "",
+  ).length;
+};
+
 /** Whether `a` and `b` are the same words, so whatever stands after `b` is what
  * stood after `a`, in other words by now ("cinco mil" for "5.000"). */
 const haveSameWords = (a: string, b: string): boolean => {
@@ -2035,6 +2103,25 @@ const haveSameWords = (a: string, b: string): boolean => {
     one.length === other.length &&
     one.every(({ key }, i) => key === other[i].key)
   );
+};
+
+/** The words an edit left alone after itself that `text` has too, and `text` cut
+ * where they start. With as many numbers before it a cut is not inside one of
+ * them, so such a cut goes first. */
+const cutFound = (edited: string, base: string, text: string) => {
+  let other;
+  for (const alone of leftAlone(edited, base, text)) {
+    const begun = base.slice(0, alone.base);
+    const rest = base.slice(alone.base);
+    const first = newSpeech(begun, text, rest);
+    if (first.tail === "") continue;
+    const isSame = haveSameWords(begun, first.before);
+    if (!isSame && !beginAlike(rest, first.tail)) continue;
+    if (isSame || numbersIn(begun) === numbersIn(first.before))
+      return { alone, first };
+    other ??= { alone, first };
+  }
+  return other;
 };
 
 /** `edited`, begun from `base`, as it will be pasted now that `speech` is what
@@ -2046,12 +2133,9 @@ export function joinEdit(
   base: string,
   speech: ReturnType<typeof newSpeech>,
 ): { head: string; gap: string; base: string; baseGap: string; tail: string } {
-  for (const alone of leftAlone(edited, base, speech.text)) {
-    const rest = base.slice(alone.base);
-    const first = newSpeech(base.slice(0, alone.base), speech.text, rest);
-    const isSame = haveSameWords(base.slice(0, alone.base), first.before);
-    if (first.tail === "" || (!isSame && !beginAlike(rest, first.tail)))
-      continue;
+  const found = cutFound(edited, base, speech.text);
+  if (found) {
+    const { alone, first } = found;
     const joined = joinEnd(
       edited.slice(0, alone.edited),
       base.slice(0, alone.base),
