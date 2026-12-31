@@ -1140,6 +1140,15 @@ const hasOpenSingle = (head: string, mark: string): boolean => {
   return open > 0;
 };
 
+/** Whether this mark closes an open pair, or undefined for other marks. */
+const closesPair = (head: string, mark: string) => {
+  const count = (c: string) => head.split(c).length - 1;
+  if (mark === '"') return count(mark) % 2 === 1;
+  if (mark === "'" || mark === "\u2019") return hasOpenSingle(head, mark);
+  const opener = PAIRS[mark];
+  return opener === undefined ? undefined : count(opener) > count(mark);
+};
+
 /** Those of `said` that the text of the edit lacks. One that closes a pair
  * needs one that the edit opened (mirrors `marks_for` in overlay_edit.rs). */
 export function marksFor(edited: string, said: string): string {
@@ -1147,15 +1156,7 @@ export function marksFor(edited: string, said: string): string {
   const marks = marksLeft(head, said);
   // Text that was all deleted leaves no word for them to stand after.
   if (head === "" || endsIn(head, marks)) return "";
-  const count = (mark: string) => head.split(mark).length - 1;
-  return [...marks]
-    .filter((mark) => {
-      if (mark === '"') return count(mark) % 2 === 1;
-      if (mark === "'" || mark === "\u2019") return hasOpenSingle(head, mark);
-      const opener = PAIRS[mark];
-      return opener === undefined || count(opener) > count(mark);
-    })
-    .join("");
+  return [...marks].filter((mark) => closesPair(head, mark) !== false).join("");
 }
 
 /** Where the currency sign with a space after it starts that the amount at `at`
@@ -2371,8 +2372,7 @@ const endAlike = (a: string, b: string, rest: string): boolean => {
 
 /** Whether `a` and `b` end in the same word or nearly ("raisd" for "raised"), or
  * both in a number. */
-const isAfterAlike = (a: string, b: string): boolean => {
-  const [one, other] = [a, b].map((text) => cutWords(folded(text)));
+const isAfterAlike = (one: Word[], other: Word[]): boolean => {
   const [was, is] = [one[one.length - 1]?.key, other[other.length - 1]?.key];
   if (was === undefined || is === undefined) return was === is;
   if (was === is || (isOfNumber(was) && isOfNumber(is))) return true;
@@ -2407,7 +2407,7 @@ const cutFound = (edited: string, base: string, text: string) => {
     const isSame = haveSameWords(begun, first.before);
     if (!isSame && !beginAlike(rest, first.tail)) continue;
     const isSure =
-      isAfterAlike(begun, cut) &&
+      isAfterAlike(cutWords(folded(begun)), cutWords(folded(cut))) &&
       opened(rest) === opened(said.slice(cut.length)) &&
       numbersIn(begun) === numbersIn(first.before);
     if (isSame || isSure) return { alone, first };
@@ -2441,8 +2441,8 @@ const restOf = (text: string, said: string): string | undefined => {
 const saidOnce = (text: string): string =>
   text.replace(/(^|\s)(\S+)(?:\s+\2)+$/iu, "$1$2");
 
-/** After a deleted filler, match just the words kept, even if "we are" is
- * "we're" by now. A word typed over the filler uses the usual cut. */
+/** Match the words kept before a filler, even if "we are" is "we're" by
+ * now. A word typed there can be an insertion or the next word itself. */
 const afterFiller = (
   edited: string,
   base: string,
@@ -2450,15 +2450,24 @@ const afterFiller = (
   text: string,
 ) => {
   const filler = was[was.length - 1];
-  if (
-    was.length < 2 ||
-    !base.startsWith(edited) ||
-    !IS_FILLER.test(base.slice(edited.length))
-  )
+  if (!filler) return undefined;
+  const before = base.slice(0, filler.start).trimEnd();
+  const kept = edited.startsWith(before)
+    ? before
+    : before.replace(GUESSED_END, "");
+  const gone = base.slice(kept.length);
+  if (!IS_FILLER.test(kept ? gone : " " + gone) || !edited.startsWith(kept))
     return undefined;
-  const now = cutWords(text);
+  const added = edited.slice(kept.length);
+  if (kept && added && !/^\s/u.test(added)) return undefined;
+  const typed = cutWords(added);
+  if (added && typed.length !== 1) return undefined;
+  // Match a literal prefix before splitting it into words. A currency before
+  // a number can read differently once that number follows it.
+  const direct = kept ? restOf(text, kept) : " " + text.trimStart();
+  const now = cutWords(direct ?? text);
   let j = 0;
-  for (let i = 0; i < was.length - 1; i++) {
+  for (let i = 0; direct === undefined && i < was.length - 1; i++) {
     const word = now[j++];
     if (!word) return undefined;
     if (word.key === was[i].key) continue;
@@ -2466,7 +2475,17 @@ const afterFiller = (
       return undefined;
     i++;
   }
-  if (now[j]?.key === filler.key) return undefined;
+  const next = now[j];
+  if (next?.key === filler.key) return undefined;
+  if (added && next) {
+    // Compare the longer word in full. A short word can be just its ending.
+    const alike =
+      [...typed[0].key].length >= [...next.key].length
+        ? isAfterAlike(typed, [next])
+        : isAfterAlike([next], typed);
+    if (alike || IS_FILLER.test(" " + next.key)) return undefined;
+  }
+  if (direct !== undefined) return direct;
   const prefix = text
     .slice(0, now[j]?.start ?? text.length)
     .replace(PLAIN_END, "");
@@ -2530,8 +2549,16 @@ export function joinEdit(
     // The edit owns the sentence ending. A sign belongs to the word itself.
     const word = mine.replace(PLAIN_END, "");
     const end = mine.slice(word.length);
-    const added = tail && !end ? marks : marks.replace(PLAIN_END, "");
-    const head = word + added + end;
+    const sign = marks.replace(PLAIN_END, "");
+    // A sign taken off the replaced words stays off, even if it moved sides.
+    const removed = sign && base.split(sign).length > word.split(sign).length;
+    const after = marks.slice(sign.length);
+    // A closing quote alone leaves room for a comma after it.
+    const closing =
+      tail && (!end || closesPair(word, end[0]))
+        ? after
+        : [...after].filter((mark) => closesPair(mine, mark)).join("");
+    const head = word + (removed ? "" : sign) + end + closing;
     // A click adds the tail to both texts. Keep what was corrected even when
     // the preview now agrees, or the click looks like an untouched selection.
     return { head, gap, base: base.trimEnd(), baseGap: gap, tail };

@@ -8,8 +8,10 @@ For every model and set it computes
 
 It exits non-zero when a number is worse than the baseline by more than the
 set's tolerance, when a clip failed, when nothing could be compared, or when a
-baselined set is missing (unless --partial). A clip scored twice for one model
-and profile is refused, and so is a new baseline from results with failed clips.
+baselined set is missing (unless --partial, which also leaves a set with fewer
+clips than the baseline uncompared). A clip scored twice for one model and
+profile is refused, and so is a new baseline from results with failed clips or
+from a partial run.
 
   python score.py --hyps out/*.json --baseline baseline.json --out score.json
   python score.py --hyps out/*.json --baseline baseline.json --update-baseline
@@ -107,7 +109,12 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
                 else:
                     problems.append(missing)
                 continue
-            if not partial and now["n"] < before.get("n", 0):
+            if now["n"] < before.get("n", 0):
+                # Fewer clips are another sample: their average says nothing
+                # against the baseline's, in either direction.
+                if partial:
+                    print(f"note: {model} / {name}: {now['n']} of {before['n']} clips, not compared")
+                    continue
                 problems.append(f"{model} / {name}: {now['n']} clips, the baseline has {before['n']}")
             for metric in METRICS:
                 if metric in now and metric in before:
@@ -126,7 +133,7 @@ def compare(scores: dict, baseline: dict, partial: bool) -> list[str]:
             for name in sets:
                 if name not in scores[model]:
                     problems.append(f"{model} / {name}: in the baseline but not scored")
-    if compared == 0:
+    if compared == 0 and not partial:
         problems.append("nothing was compared with the baseline")
     return problems
 
@@ -159,6 +166,10 @@ def main() -> int:
     # Written before the comparison, so it would be compared with itself.
     if args.out and any(same_file(args.out, path) for path in [args.baseline, *args.hyps]):
         parser.error("--out needs a file of its own, not the baseline or a hypotheses file")
+
+    # A few clips would take the place of the measured sets of the same name.
+    if args.update_baseline and args.partial:
+        parser.error("--update-baseline needs a full run, not a partial one")
 
     scores = load_scores(args.hyps)
     print_table(scores)

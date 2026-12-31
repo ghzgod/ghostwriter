@@ -63,6 +63,49 @@ describe("new speech after an edit", () => {
   test("a click keeps the corrected word and its sign with the edit", () => {
     for (const [base, edited, preview, expected] of [
       [
+        "Save 15%",
+        "Save 50",
+        "Save 50% on every order.",
+        "Save 50 on every order.",
+      ],
+      ["Pay €5", "Pay 5", "Pay 5€ for parking.", "Pay 5 for parking."],
+      [
+        "We are um",
+        "We are definitely",
+        "We're not leaving early.",
+        "We are definitely not leaving early.",
+      ],
+      [
+        "They are um",
+        "They are probably",
+        "They're not coming.",
+        "They are probably not coming.",
+      ],
+      [
+        "We are um",
+        "We are definitely",
+        "We are not leaving early.",
+        "We are definitely not leaving early.",
+      ],
+      [
+        "We should um",
+        "We should therefore",
+        "We should not approve it.",
+        "We should therefore not approve it.",
+      ],
+      [
+        'I said "stop',
+        'I said "wait!',
+        'I said "wait" today.',
+        'I said "wait!" today.',
+      ],
+      [
+        "He wrote (stop",
+        "He wrote (wait!",
+        "He wrote (wait) today.",
+        "He wrote (wait!) today.",
+      ],
+      [
         "Please call uh",
         "Please call Vezly",
         "Please call Vezlie tomorrow.",

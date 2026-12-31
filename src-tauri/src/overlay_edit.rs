@@ -3181,15 +3181,20 @@ fn marks_for(head: &str, marks: &str) -> String {
     if ends_in(head, marks) {
         return String::new();
     }
-    let count = |mark: char| head.matches(mark).count();
     marks
         .chars()
-        .filter(|&mark| match mark {
-            '"' => count('"') % 2 == 1,
-            '\'' | '\u{2019}' => has_open_single(head, mark),
-            _ => opener(mark).is_none_or(|open| count(open) > count(mark)),
-        })
+        .filter(|&mark| closes_pair(head, mark) != Some(false))
         .collect()
+}
+
+/// Whether this mark closes an open pair, or None for other marks.
+fn closes_pair(head: &str, mark: char) -> Option<bool> {
+    let count = |c: char| head.matches(c).count();
+    match mark {
+        '"' => Some(count('"') % 2 == 1),
+        '\'' | '\u{2019}' => Some(has_open_single(head, mark)),
+        _ => opener(mark).map(|open| count(open) > count(mark)),
+    }
 }
 
 /// Whether `head` has a single quote that `mark` would close. One between two
@@ -3276,26 +3281,69 @@ fn said_once(text: &str) -> &str {
     text
 }
 
-/// After a deleted filler, match just the words kept, even if "we are" is
-/// "we're" by now. A word typed over the filler uses the usual cut.
-fn before_filler<'a>(edited: &'a str, base: &str, was: &[Word], text: &str) -> Option<&'a str> {
+/// Match the words kept before a filler, even if "we are" is "we're" by
+/// now. A word typed there can be an insertion or the next word itself.
+fn before_filler<'a>(
+    edited: &str,
+    base: &'a str,
+    was: &[Word],
+    text: &'a str,
+) -> Option<(&'a str, &'a str)> {
     let (filler, kept) = was.split_last()?;
-    if kept.is_empty() || !is_filler(base.strip_prefix(edited)?) {
+    let before = base[..filler.start].trim_end();
+    let prefix = if edited.starts_with(before) {
+        before
+    } else {
+        before.trim_end_matches(is_guessed)
+    };
+    let gone = &base[prefix.len()..];
+    let is_pause = if prefix.is_empty() {
+        is_filler(&format!(" {gone}"))
+    } else {
+        is_filler(gone)
+    };
+    let added = edited.strip_prefix(prefix)?;
+    if !is_pause
+        || !prefix.is_empty() && !added.is_empty() && !added.starts_with(char::is_whitespace)
+    {
         return None;
     }
-    let now = cut_words(&folded(text));
+    let typed = cut_words(added);
+    if !added.is_empty() && typed.len() != 1 {
+        return None;
+    }
+    // Match a literal prefix before splitting it into words. A currency before
+    // a number can read differently once that number follows it.
+    let direct = rest_of(text, prefix);
+    let now = cut_words(&folded(direct.unwrap_or(text)));
     let mut words = now.iter();
-    let mut old = kept.iter();
-    while let Some(one) = old.next() {
-        let word = words.next()?;
-        if word.key != one.key && !are_short_for(one, old.next()?, word) {
-            return None;
+    if direct.is_none() {
+        let mut old = kept.iter();
+        while let Some(one) = old.next() {
+            let word = words.next()?;
+            if word.key != one.key && !are_short_for(one, old.next()?, word) {
+                return None;
+            }
         }
     }
-    words
-        .next()
-        .is_none_or(|word| word.key != filler.key)
-        .then_some(edited)
+    if let Some(next) = words.next() {
+        if next.key == filler.key {
+            return None;
+        }
+        if let Some(own) = typed.first() {
+            // Compare the longer word in full. A short word can be just its ending.
+            let said = std::slice::from_ref(next);
+            let alike = if own.key.chars().count() >= next.key.chars().count() {
+                is_after_alike(&typed, said)
+            } else {
+                is_after_alike(said, &typed)
+            };
+            if alike || is_filler(&format!(" {}", next.key)) {
+                return None;
+            }
+        }
+    }
+    Some((prefix, direct.unwrap_or("")))
 }
 
 fn is_filler(gone: &str) -> bool {
@@ -3314,7 +3362,7 @@ fn is_filler(gone: &str) -> bool {
 /// the end that was said then. A word deleted there stays out, but where the edit
 /// only took away a filler, a word said twice, or the name of a mark that stands
 /// there by now (mirrors `saidByNow` in overlayEdit.ts).
-fn said_by_now<'a>(edited: &'a str, base: &str, text: &'a str) -> Option<(&'a str, &'a str)> {
+fn said_by_now<'a>(edited: &'a str, base: &'a str, text: &'a str) -> Option<(&'a str, &'a str)> {
     let (edited, base) = (edited.trim(), base.trim());
     if edited == base || !edited.starts_with(base) && rest_of(text, base).is_some() {
         return None;
@@ -3329,7 +3377,7 @@ fn said_by_now<'a>(edited: &'a str, base: &str, text: &'a str) -> Option<(&'a st
     let (begun, rest) = match rest_after(text, edited) {
         Some(rest) => (edited, rest),
         None if is_again => (once, rest_after(text, once)?),
-        None => return before_filler(edited, base, &was, text).map(|kept| (kept, "")),
+        None => return before_filler(edited, base, &was, text),
     };
     let next = cut_words(&folded(rest));
     let next = next.first().map(|word| &word.key);
@@ -3368,9 +3416,10 @@ pub fn merge_session(
     // "N B A" typed over the "NBA" that the heard text has is the person's own.
     let is_own = !edited.starts_with(base.trim()) && rest_of(heard, base.trim()).is_some();
     if let Some((begun, rest)) = said_by_now(edited, base, finished).filter(|_| !is_own) {
-        // Keep a sign on the word, before any punctuation the person typed.
-        // Cutting the raw speech here could split "degree sign" from its number.
-        if rest.starts_with(is_symbol) {
+        // Use the matched text for marks and for a word put in before new
+        // speech. Cutting again could split a sign from its number.
+        let inserted = begun != edited.trim() && !base.trim().starts_with(edited.trim());
+        if rest.starts_with(is_mark) || inserted && !rest.is_empty() {
             let rest = rest.trim_end();
             let (marks, after) =
                 rest.split_at(rest.find(char::is_whitespace).unwrap_or(rest.len()));
@@ -3378,13 +3427,29 @@ pub fn merge_session(
             let word =
                 edited.trim_end_matches(|c: char| c.is_whitespace() || is_mark(c) && !is_symbol(c));
             let end = &edited.trim_end()[word.len()..];
-            let added = if tail.is_empty() || !end.is_empty() {
-                marks.trim_end_matches(|c| is_mark(c) && !is_symbol(c))
+            let sign = marks.trim_end_matches(|c| is_mark(c) && !is_symbol(c));
+            let after = &marks[sign.len()..];
+            // A sign taken off the replaced words stays off, even if it moved sides.
+            let removed =
+                !sign.is_empty() && base.matches(sign).count() > word.matches(sign).count();
+            let added = if removed { "" } else { sign };
+            // A closing quote alone leaves room for a comma after it.
+            let keep_marks = end
+                .chars()
+                .next()
+                .is_none_or(|mark| closes_pair(word, mark) == Some(true));
+            let closing: String = if !tail.is_empty() && keep_marks {
+                after.to_string()
             } else {
-                marks
+                after
+                    .chars()
+                    .filter(|&mark| closes_pair(edited, mark) == Some(true))
+                    .collect()
             };
-            let gap = gap_after(&rest[..rest.len() - tail.len()]);
-            return format!("{word}{added}{end}{gap}{tail}");
+            // Include the words before the gap so a line break stays a line break.
+            let text = finished.trim_end();
+            let gap = gap_after(&text[..text.len() - tail.len()]);
+            return format!("{word}{added}{end}{closing}{gap}{tail}");
         }
         return merge_edit(edited, &split(begun, ""), finished);
     }
@@ -3546,6 +3611,19 @@ fn numbers_in(list: &[Word]) -> usize {
         .count()
 }
 
+/// Whether both end in the same word or nearly ("raisd" for "raised"), or
+/// both in a number.
+fn is_after_alike(begun: &[Word], said: &[Word]) -> bool {
+    match (begun.last(), said.last()) {
+        (Some(was), Some(is)) => {
+            was.key == is.key
+                || is_of_number(&was.key) && is_of_number(&is.key)
+                || likeness(begun, said, 1).is_some()
+        }
+        (was, is) => was.is_none() && is.is_none(),
+    }
+}
+
 /// Whether what stands after a cut of the newest text is what stood after the
 /// one of the text before the edit: after the same words, or begun with the same
 /// word or both with a number. `Some(false)` where the words, the marks or the
@@ -3558,17 +3636,10 @@ fn goes_on_alike(old: (&str, &str), new: (&str, &str)) -> Option<bool> {
         || can_be_short(&one.key, &tail[..1])
         || is_unit_short(&one.key, &other.key)
         || is_of_number(&one.key) && is_of_number(&other.key) && power_of(&other.key).is_none();
-    // "Raisd" was nearly "raised".
-    let is_after_alike = match (begun.last(), said.last()) {
-        (Some(was), Some(is)) => {
-            was.key == is.key
-                || is_of_number(&was.key) && is_of_number(&is.key)
-                || likeness(&begun, &said, 1).is_some()
-        }
-        (was, is) => was.is_none() && is.is_none(),
-    };
     let is_sure = || {
-        is_after_alike && opened(old.1) == opened(new.1) && numbers_in(&begun) == numbers_in(&said)
+        is_after_alike(&begun, &said)
+            && opened(old.1) == opened(new.1)
+            && numbers_in(&begun) == numbers_in(&said)
     };
     (is_same || is_alike).then(|| is_same || is_sure())
 }

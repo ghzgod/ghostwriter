@@ -428,13 +428,17 @@ fn beside(text: &str, at: usize) -> (String, bool) {
 }
 
 /// The letters and digits of `word`, with a number as its value: Ghost Edit
-/// writes the speaker's ".5" as "0.5", and ",5" as "0,5".
+/// writes the speaker's ".5" as "0.5", and ",5" as "0,5". A word that ends in
+/// a number is that number: the inch mark of 5'10" stands against the 10,
+/// with or without a space after the feet.
 fn same_measure(word: &str) -> String {
     let word = word
         .trim_end_matches(|c: char| !c.is_alphanumeric())
         .trim_start_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '.' | ','));
-    if word.contains(|c: char| c.is_ascii_digit()) {
-        if let Ok(value) = word.replace(',', ".").parse::<f64>() {
+    let in_number = |c: char| c.is_ascii_digit() || matches!(c, '.' | ',');
+    let number = &word[word.trim_end_matches(in_number).len()..];
+    if number.contains(|c: char| c.is_ascii_digit()) {
+        if let Ok(value) = number.replace(',', ".").parse::<f64>() {
             return value.to_string();
         }
     }
@@ -889,6 +893,17 @@ mod tests {
                 "A 0,5\" bit and the user_id field.",
             ),
             ("say \"red now", "Say \"red now.", "Say \"red now."),
+            // Feet and inches written closer together are the same measure.
+            (
+                "The shelf is 5' 10\" wide.",
+                "The shelf is 5'10\" wide.",
+                "The shelf is 5'10\" wide.",
+            ),
+            (
+                "a board 2' 6.5\" long and the user_id field",
+                "A board 2'6.5\" long and the \"user ID field\".",
+                "A board 2'6.5\" long and the user_id field.",
+            ),
         ] {
             let kept = names(raw, &guard(raw, cleaned));
             let joined = super::keep_joined_words(raw, &kept);

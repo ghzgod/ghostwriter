@@ -55,6 +55,8 @@ const open = async (
   page: Page,
   step: "demo" | "done",
   commands: Record<string, unknown> = {},
+  // The app leaves the first question about the loaded model unanswered.
+  statusFails = false,
 ) => {
   await installTauriMock(page, {
     platform: "linux",
@@ -62,7 +64,7 @@ const open = async (
     settings: { onboarding_completed: false },
   });
   await page.addInitScript(
-    ({ step, model }) => {
+    ({ step, model, statusFails }) => {
       localStorage.setItem(
         "ghostwriter.onboarding",
         JSON.stringify({
@@ -79,8 +81,13 @@ const open = async (
       };
       const real = w.__TAURI_INTERNALS__.invoke;
       let left = 1;
+      let unanswered = statusFails;
       w.__TAURI_INTERNALS__.invoke = (c, a) => {
         const answer = real(c, a);
+        if (c === "get_model_load_status" && unanswered) {
+          unanswered = false;
+          return Promise.reject(new Error("no answer"));
+        }
         if (c !== "set_active_model" || left-- <= 0) return answer;
         return new Promise((done, fail) => {
           w.__finishLoad = (works) =>
@@ -88,7 +95,7 @@ const open = async (
         });
       };
     },
-    { step, model: MODEL },
+    { step, model: MODEL, statusFails },
   );
   await page.goto("/");
 };
@@ -451,4 +458,26 @@ test("the own pick waits for a tray load, and wins over it", async ({
   await send(page, "loading_completed", curated);
   await expect(page.getByRole("button", { name: "Try It" })).toBeEnabled();
   expect(await loads(page)).toBe(2);
+});
+
+test("a question the app never answers is a failed load, and Try Again goes on", async ({
+  page,
+}) => {
+  const commands = {
+    get_current_model: `info-${MODEL}`,
+    get_model_load_status: {
+      is_loaded: true,
+      current_model: `info-${MODEL}`,
+    },
+  };
+  await open(page, "done", commands, true);
+  await expect(
+    page.getByRole("status").filter({ hasText: "Failed to Load Model" }),
+  ).toBeVisible();
+  const done = page.getByRole("button", { name: "Done" });
+  await expect(done).toHaveCount(0);
+  await page.getByRole("button", { name: "Try Again" }).click();
+  await expect(done).toBeEnabled();
+  // The model was in use all along: nothing is loaded a second time.
+  expect(await loads(page)).toBe(0);
 });

@@ -262,14 +262,21 @@ const useActivateDownloaded = (
     if (preview || !id || last?.id === id) return;
     queue.current = queue.current.then(async () => {
       if (wanted.current !== id || latest.current?.id === id) return;
-      if (!(await isInUse(id))) {
-        note({ id, load: "loading" });
-        isActivating.current = true;
-        const works = await activate(id);
+      // A request the app never answered is a failed load, with Try Again. Left
+      // thrown, it would end this queue and every pick after it would wait.
+      try {
+        if (!(await isInUse(id))) {
+          note({ id, load: "loading" });
+          isActivating.current = true;
+          const works = await activate(id);
+          isActivating.current = false;
+          if (!works) return note({ id, load: "failed" });
+        }
+        note({ id, load: "loaded" });
+      } catch {
         isActivating.current = false;
-        if (!works) return note({ id, load: "failed" });
+        note({ id, load: "failed" });
       }
-      note({ id, load: "loaded" });
     });
   }, [preview, id, activate, last]);
 

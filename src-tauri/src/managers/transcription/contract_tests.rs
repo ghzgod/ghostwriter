@@ -1867,8 +1867,72 @@ fn a_filler_or_mark_seen_in_the_preview_can_be_edited() {
     let mut settings = crate::settings::get_default_settings();
     settings.selected_language = "en".into();
     settings.filler_word_removal_enabled = false;
+    settings.spoken_punctuation = true;
+    assert_eq!(
+        edited_over(
+            "We need um",
+            "We need more",
+            "We need new line bread.",
+            &settings
+        ),
+        "We need more\nBread."
+    );
     settings.spoken_punctuation = false;
     for (base, edited, raw, expected) in [
+        (
+            "We are um",
+            "We are definitely",
+            "We're not leaving early.",
+            "We are definitely not leaving early.",
+        ),
+        (
+            "They are um",
+            "They are probably",
+            "They're not coming.",
+            "They are probably not coming.",
+        ),
+        (
+            "We are um",
+            "We are definitely",
+            "We are not leaving early.",
+            "We are definitely not leaving early.",
+        ),
+        (
+            "We should um",
+            "We should therefore",
+            "We should not approve it.",
+            "We should therefore not approve it.",
+        ),
+        (
+            "We are um not leaving early.",
+            "We are definitely not leaving early.",
+            "We're not leaving early. Keep going.",
+            "We are definitely not leaving early. Keep going.",
+        ),
+        (
+            "Save 15%",
+            "Save 50",
+            "Save 50% on every order.",
+            "Save 50 on every order.",
+        ),
+        (
+            "Pay €5",
+            "Pay 5",
+            "Pay 5€ for parking.",
+            "Pay 5 for parking.",
+        ),
+        (
+            "I said \"stop",
+            "I said \"wait!",
+            "I said \"wait\" today.",
+            "I said \"wait!\" today.",
+        ),
+        (
+            "He wrote (stop",
+            "He wrote (wait!",
+            "He wrote (wait) today.",
+            "He wrote (wait!) today.",
+        ),
         (
             "Please call uh",
             "Please call Vezly",
