@@ -2432,7 +2432,8 @@ const restOf = (text: string, said: string): string | undefined => {
   const now = text.trimStart();
   const rest = now.slice(said.length);
   const isSame = said !== "" && isSameLetter(now.slice(0, said.length), said);
-  return isSame && /^(?:$|\s)/u.test(rest.replace(PLAIN_START, ""))
+  // A sign can finish the word ("50%"), but not start another part ("50+2").
+  return isSame && /^(?:\u00b0[CF])?[\p{P}\p{S}]*(?:\s|$)/u.test(rest)
     ? rest
     : undefined;
 };
@@ -2440,8 +2441,8 @@ const restOf = (text: string, said: string): string | undefined => {
 const saidOnce = (text: string): string =>
   text.replace(/(^|\s)(\S+)(?:\s+\2)+$/iu, "$1$2");
 
-/** When a pause disappears, an adverb typed in its place can qualify the
- * words that follow. An ordinary word correction still uses the usual cut. */
+/** After a deleted filler, match just the words kept, even if "we are" is
+ * "we're" by now. A word typed over the filler uses the usual cut. */
 const afterFiller = (
   edited: string,
   base: string,
@@ -2449,21 +2450,12 @@ const afterFiller = (
   text: string,
 ) => {
   const filler = was[was.length - 1];
-  if (!filler || was.length < 2) return undefined;
-  const before = base.slice(0, filler.start).trimEnd();
-  const kept = edited.startsWith(before)
-    ? before
-    : before.replace(GUESSED_END, "");
   if (
-    !IS_FILLER.test(base.slice(kept.length)) ||
-    !edited.startsWith(kept) ||
-    (edited !== kept &&
-      !/^\s+(?:\p{L}+ly|also|even|just|still|often|always|sometimes|perhaps)$/iu.test(
-        edited.slice(kept.length),
-      ))
+    was.length < 2 ||
+    !base.startsWith(edited) ||
+    !IS_FILLER.test(base.slice(edited.length))
   )
     return undefined;
-  // Match just the retained words. "We are" may be "we're" by now.
   const now = cutWords(text);
   let j = 0;
   for (let i = 0; i < was.length - 1; i++) {
@@ -2474,11 +2466,7 @@ const afterFiller = (
       return undefined;
     i++;
   }
-  if (
-    now[j]?.key === filler.key ||
-    now[j]?.key === edited.slice(kept.length).trim().toLowerCase()
-  )
-    return undefined;
+  if (now[j]?.key === filler.key) return undefined;
   const prefix = text
     .slice(0, now[j]?.start ?? text.length)
     .replace(PLAIN_END, "");
@@ -2515,9 +2503,11 @@ const saidByNow = (
   }
   const gone = base.slice(edited.length);
   if (more.some(({ key }) => key === next)) return undefined;
+  // The same name can be one word or several, with spaces or hyphens.
+  const name = more.map(({ key }) => key).join("");
   const isMark =
     /^\s/u.test(gone) &&
-    MARK_NAMES.get(rest[0])?.includes(more.map(({ key }) => key).join(" "));
+    MARK_NAMES.get(rest[0])?.some((mark) => mark.replace(/ /g, "") === name);
   return isAgain || isMark || IS_FILLER.test(gone) ? rest : undefined;
 };
 
@@ -2533,13 +2523,15 @@ export function joinEdit(
   const mine = edited.trimEnd();
   const rest = saidByNow(mine, base.trimEnd(), speech.text);
   if (rest !== undefined) {
-    const marks = /^\p{P}*/u.exec(rest)![0];
+    const marks = /^\S*/u.exec(rest)![0];
     const tail = rest.slice(marks.length).trim();
     const space = /^\s*/u.exec(rest.slice(marks.length))![0];
     const gap = tail && (space.replace(/[^\n]/gu, "") || " ");
-    // With nothing said after it, the end of the sentence is the edit's.
-    const isOwn = tail === "" || PLAIN_END.test(mine);
-    const head = mine + (isOwn ? "" : marks);
+    // The edit owns the sentence ending. A sign belongs to the word itself.
+    const word = mine.replace(PLAIN_END, "");
+    const end = mine.slice(word.length);
+    const added = tail && !end ? marks : marks.replace(PLAIN_END, "");
+    const head = word + added + end;
     // A click adds the tail to both texts. Keep what was corrected even when
     // the preview now agrees, or the click looks like an untouched selection.
     return { head, gap, base: base.trimEnd(), baseGap: gap, tail };

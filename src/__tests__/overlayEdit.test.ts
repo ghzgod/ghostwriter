@@ -60,6 +60,44 @@ describe("new speech after an edit", () => {
     }
   });
 
+  test("a click keeps the corrected word and its sign with the edit", () => {
+    for (const [base, edited, preview, expected] of [
+      [
+        "Please call uh",
+        "Please call Vezly",
+        "Please call Vezlie tomorrow.",
+        "Please call Vezly tomorrow.",
+      ],
+      [
+        "Set the volume to 5 0",
+        "Set the volume to 50",
+        "Set the volume to 50% please.",
+        "Set the volume to 50% please.",
+      ],
+      [
+        "I code in",
+        "I code in C",
+        "I code in C# every day.",
+        "I code in C# every day.",
+      ],
+      [
+        "It is late semi colon",
+        "It is late",
+        "It is late; we should go.",
+        "It is late; we should go.",
+      ],
+    ]) {
+      const joined = joinEdit(edited, base, newSpeech(base, preview));
+      const original = joined.base + joined.baseGap + joined.tail;
+      const shown = joined.head + joined.gap + joined.tail;
+      expect(shown).toBe(expected);
+      expect(original).not.toBe(shown);
+      expect(mergedEdit(original, shown, preview + " Keep going.")).toBe(
+        expected + " Keep going.",
+      );
+    }
+  });
+
   // The paste reads the names of the marks with the rules for them.
   test("what is a mark by now or gone again takes no new words with it", () => {
     for (const [base, edited, text, merged] of [

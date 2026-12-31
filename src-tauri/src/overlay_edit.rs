@@ -3241,7 +3241,12 @@ fn rest_of<'a>(text: &'a str, said: &str) -> Option<&'a str> {
         .chars()
         .all(|c| rest.next().is_some_and(|now| is_same_letter(c, now)));
     let rest = rest.as_str();
-    let next = rest.trim_start_matches(|c| is_mark(c) && !is_symbol(c));
+    // A sign can finish the word ("50%"), but not start another part ("50+2").
+    let next = DEGREES
+        .iter()
+        .find_map(|(sign, _)| rest.strip_prefix(sign))
+        .unwrap_or(rest)
+        .trim_start_matches(is_mark);
     (is_same && !said.is_empty() && (next.is_empty() || next.starts_with(char::is_whitespace)))
         .then_some(rest)
 }
@@ -3271,32 +3276,13 @@ fn said_once(text: &str) -> &str {
     text
 }
 
-/// When a pause disappears, an adverb typed in its place can qualify the
-/// words that follow. An ordinary word correction still uses the usual cut.
-fn before_filler<'a>(edited: &str, base: &'a str, was: &[Word], text: &str) -> Option<&'a str> {
+/// After a deleted filler, match just the words kept, even if "we are" is
+/// "we're" by now. A word typed over the filler uses the usual cut.
+fn before_filler<'a>(edited: &'a str, base: &str, was: &[Word], text: &str) -> Option<&'a str> {
     let (filler, kept) = was.split_last()?;
-    let before = base[..filler.start].trim_end();
-    let prefix = if edited.starts_with(before) {
-        before
-    } else {
-        before.trim_end_matches(is_guessed)
-    };
-    if kept.is_empty() || !is_filler(&base[prefix.len()..]) {
+    if kept.is_empty() || !is_filler(base.strip_prefix(edited)?) {
         return None;
     }
-    let added = edited.strip_prefix(prefix)?;
-    static ADVERB: LazyLock<Option<Regex>> = LazyLock::new(|| {
-        Regex::new(r"(?i)^\s+(?:\p{L}+ly|also|even|just|still|often|always|sometimes|perhaps)$")
-            .ok()
-    });
-    if !added.is_empty()
-        && !ADVERB
-            .as_ref()
-            .is_some_and(|pattern| pattern.is_match(added))
-    {
-        return None;
-    }
-    // Match just the retained words. "We are" may be "we're" by now.
     let now = cut_words(&folded(text));
     let mut words = now.iter();
     let mut old = kept.iter();
@@ -3308,8 +3294,8 @@ fn before_filler<'a>(edited: &str, base: &'a str, was: &[Word], text: &str) -> O
     }
     words
         .next()
-        .is_none_or(|word| word.key != filler.key && word.key != added.trim().to_lowercase())
-        .then_some(prefix)
+        .is_none_or(|word| word.key != filler.key)
+        .then_some(edited)
 }
 
 fn is_filler(gone: &str) -> bool {
@@ -3328,7 +3314,7 @@ fn is_filler(gone: &str) -> bool {
 /// the end that was said then. A word deleted there stays out, but where the edit
 /// only took away a filler, a word said twice, or the name of a mark that stands
 /// there by now (mirrors `saidByNow` in overlayEdit.ts).
-fn said_by_now<'a>(edited: &'a str, base: &'a str, text: &str) -> Option<&'a str> {
+fn said_by_now<'a>(edited: &'a str, base: &str, text: &'a str) -> Option<(&'a str, &'a str)> {
     let (edited, base) = (edited.trim(), base.trim());
     if edited == base || !edited.starts_with(base) && rest_of(text, base).is_some() {
         return None;
@@ -3343,29 +3329,31 @@ fn said_by_now<'a>(edited: &'a str, base: &'a str, text: &str) -> Option<&'a str
     let (begun, rest) = match rest_after(text, edited) {
         Some(rest) => (edited, rest),
         None if is_again => (once, rest_after(text, once)?),
-        None => return before_filler(edited, base, &was, text),
+        None => return before_filler(edited, base, &was, text).map(|kept| (kept, "")),
     };
     let next = cut_words(&folded(rest));
     let next = next.first().map(|word| &word.key);
     let Some(gone) = base.strip_prefix(edited) else {
         let is_back = was.last().map(|word| &word.key) == next;
-        return (!is_back || mine.len() >= was.len()).then_some(begun);
+        return (!is_back || mine.len() >= was.len()).then_some((begun, rest));
     };
     if more.iter().any(|word| Some(&word.key) == next) {
         return None;
     }
     static MARKS: LazyLock<Vec<crate::audio_toolkit::BuiltinMark>> =
         LazyLock::new(crate::audio_toolkit::builtin_marks);
+    // The same name can be one word or several, with spaces or hyphens.
     let is_mark = gone.starts_with(char::is_whitespace)
         && rest.starts_with(is_guessed)
         && MARKS.iter().any(|mark| {
             rest.starts_with(&mark.typed)
                 && mark
                     .id
-                    .split_whitespace()
-                    .eq(more.iter().map(|word| word.key.as_str()))
+                    .chars()
+                    .filter(|&c| c != ' ')
+                    .eq(more.iter().flat_map(|word| word.key.chars()))
         });
-    (is_again || is_mark || is_filler(gone)).then_some(begun)
+    (is_again || is_mark || is_filler(gone)).then_some((begun, rest))
 }
 
 /// The user's edit of `base` with what was said after it: `heard` as the model
@@ -3379,7 +3367,25 @@ pub fn merge_session(
 ) -> String {
     // "N B A" typed over the "NBA" that the heard text has is the person's own.
     let is_own = !edited.starts_with(base.trim()) && rest_of(heard, base.trim()).is_some();
-    if let Some(begun) = said_by_now(edited, base, finished).filter(|_| !is_own) {
+    if let Some((begun, rest)) = said_by_now(edited, base, finished).filter(|_| !is_own) {
+        // Keep a sign on the word, before any punctuation the person typed.
+        // Cutting the raw speech here could split "degree sign" from its number.
+        if rest.starts_with(is_symbol) {
+            let rest = rest.trim_end();
+            let (marks, after) =
+                rest.split_at(rest.find(char::is_whitespace).unwrap_or(rest.len()));
+            let tail = after.trim_start();
+            let word =
+                edited.trim_end_matches(|c: char| c.is_whitespace() || is_mark(c) && !is_symbol(c));
+            let end = &edited.trim_end()[word.len()..];
+            let added = if tail.is_empty() || !end.is_empty() {
+                marks.trim_end_matches(|c| is_mark(c) && !is_symbol(c))
+            } else {
+                marks
+            };
+            let gap = gap_after(&rest[..rest.len() - tail.len()]);
+            return format!("{word}{added}{end}{gap}{tail}");
+        }
         return merge_edit(edited, &split(begun, ""), finished);
     }
     let (edited, base, rest) = up_to_edit(edited, base, heard);

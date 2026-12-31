@@ -1834,6 +1834,65 @@ fn an_edit_that_was_said_since_is_pasted_once() {
 }
 
 #[test]
+fn an_attached_sign_stays_with_its_word_after_the_text_rules() {
+    let mut settings = crate::settings::get_default_settings();
+    settings.selected_language = "en".into();
+    settings.number_format.enabled = false;
+    for (base, edited, raw, expected) in [
+        (
+            "Please write flower",
+            "Please write 90",
+            "Please write 90 degree sign beside the angle.",
+            "Please write 90° beside the angle.",
+        ),
+        (
+            "Set the volume to 5 0",
+            "Set the volume to 50",
+            "Set the volume to 50% please.",
+            "Set the volume to 50% please.",
+        ),
+        (
+            "I code in",
+            "I code in C",
+            "I code in C# every day.",
+            "I code in C# every day.",
+        ),
+    ] {
+        assert_eq!(edited_over(base, edited, raw, &settings), expected, "{raw}");
+    }
+}
+
+#[test]
+fn a_filler_or_mark_seen_in_the_preview_can_be_edited() {
+    let mut settings = crate::settings::get_default_settings();
+    settings.selected_language = "en".into();
+    settings.filler_word_removal_enabled = false;
+    settings.spoken_punctuation = false;
+    for (base, edited, raw, expected) in [
+        (
+            "Please call uh",
+            "Please call Vezly",
+            "Please call Vezlie tomorrow.",
+            "Please call Vezly tomorrow.",
+        ),
+        (
+            "We are um",
+            "We are",
+            "We're not leaving early.",
+            "We are not leaving early.",
+        ),
+        (
+            "It is late semi colon",
+            "It is late",
+            "It is late; we should go.",
+            "It is late; we should go.",
+        ),
+    ] {
+        assert_eq!(edited_over(base, edited, raw, &settings), expected, "{raw}");
+    }
+}
+
+#[test]
 fn a_correction_survives_clicks_on_later_speech() {
     let mut settings = crate::settings::get_default_settings();
     settings.selected_language = "en".into();
@@ -1861,6 +1920,30 @@ fn a_correction_survives_clicks_on_later_speech() {
             "We can't ship soon.",
             "We can ship today. Pack first.",
             "We can't ship soon. Pack first.",
+        ),
+        (
+            "Please call uh tomorrow.",
+            "Please call Vezly tomorrow.",
+            "Please call Vezlie tomorrow. Keep going.",
+            "Please call Vezly tomorrow. Keep going.",
+        ),
+        (
+            "Set the volume to 5 0 please.",
+            "Set the volume to 50% please.",
+            "Set the volume to 50% please. Keep going.",
+            "Set the volume to 50% please. Keep going.",
+        ),
+        (
+            "I code in every day.",
+            "I code in C# every day.",
+            "I code in C# every day. Keep going.",
+            "I code in C# every day. Keep going.",
+        ),
+        (
+            "It is late semi colon we should go.",
+            "It is late; we should go.",
+            "It is late; we should go. Keep going.",
+            "It is late; we should go. Keep going.",
         ),
     ] {
         assert_ne!(base, edited);
