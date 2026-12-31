@@ -24,12 +24,40 @@ const mergedEdit = (base: string, edited: string, text: string) => {
 describe("new speech after an edit", () => {
   // Every sign an edited number can have with every one that can be said, read by
   // overlay_edit.rs too: the bar shows what is pasted.
-  test("an edited number keeps one sign and what was said on to it", () => {
-    const wrong = editedNumbers.filter(
-      ([base, edited, text, merged]) =>
-        mergedEdit(base, edited, text) !== merged,
-    );
-    expect(wrong).toEqual([]);
+  const size = 256;
+  for (let start = 0; start < editedNumbers.length; start += size) {
+    const rows = editedNumbers.slice(start, start + size);
+    test(`an edited number keeps one sign and what was said on to it (rows ${start + 1} to ${start + rows.length})`, () => {
+      const wrong = rows.filter(
+        ([base, edited, text, merged]) =>
+          mergedEdit(base, edited, text) !== merged,
+      );
+      expect(wrong).toEqual([]);
+    });
+  }
+
+  test("clicking later speech keeps the original correction and draft", () => {
+    for (const [original, correction] of [
+      ["We can", "We can't"],
+      ["They wood", "They would"],
+      ["We might", "We may"],
+    ]) {
+      let base = original;
+      let edited = correction;
+      for (const tail of ["ship today.", "ship today. Pack first."]) {
+        const preview = `${correction} ${tail}`;
+        const joined = joinEdit(edited, base, newSpeech(base, preview));
+        base = (joined.base + joined.baseGap + joined.tail).trim();
+        edited = joined.head + joined.gap + joined.tail;
+        expect(base).toBe(`${original} ${tail}`);
+        expect(edited).toBe(preview);
+        const final = `${original} ${tail}`;
+        expect(mergedEdit(base, edited, final)).toBe(preview);
+        expect(mergedEdit(base, edited.replace("today", "soon"), final)).toBe(
+          preview.replace("today", "soon"),
+        );
+      }
+    }
   });
 
   // The paste reads the names of the marks with the rules for them.

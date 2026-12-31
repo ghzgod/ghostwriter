@@ -1829,6 +1829,31 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_click_on_later_speech_keeps_the_edited_draft() {
+        for (base, edited) in [
+            ("We can ship today.", "We can't ship today."),
+            (
+                "We can ship today. Pack first.",
+                "We can't ship today. Pack first.",
+            ),
+            (
+                "We can ship today. Pack first.",
+                "We can't ship soon. Pack first.",
+            ),
+            ("We can ship today.", "We can ship today."),
+        ] {
+            *edit_slot() = Some(OverlayEdit {
+                session: 7,
+                base: base.into(),
+                edited: edited.into(),
+            });
+            let draft = take_session_draft(7);
+            assert_eq!(draft.as_deref(), (edited != base).then_some(edited));
+            assert!(take_session_draft(7).is_none());
+        }
+    }
+
+    #[test]
     fn a_late_overlay_gets_only_the_current_show_and_what_followed_it() {
         let names = || sent().iter().map(|(name, _)| *name).collect::<Vec<_>>();
         sent().clear();

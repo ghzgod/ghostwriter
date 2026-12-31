@@ -1834,6 +1834,41 @@ fn an_edit_that_was_said_since_is_pasted_once() {
 }
 
 #[test]
+fn a_correction_survives_clicks_on_later_speech() {
+    let mut settings = crate::settings::get_default_settings();
+    settings.selected_language = "en".into();
+    for (base, edited, raw, expected) in [
+        (
+            "We can ship today.",
+            "We can't ship today.",
+            "We can ship today.",
+            "We can't ship today.",
+        ),
+        (
+            "We can ship today. Pack first.",
+            "We can't ship today. Pack first.",
+            "We can ship today. Pack first.",
+            "We can't ship today. Pack first.",
+        ),
+        (
+            "We can ship today. Pack first.",
+            "We can't ship soon. Pack first.",
+            "We can ship today. Pack first.",
+            "We can't ship soon. Pack first.",
+        ),
+        (
+            "We can ship today.",
+            "We can't ship soon.",
+            "We can ship today. Pack first.",
+            "We can't ship soon. Pack first.",
+        ),
+    ] {
+        assert_ne!(base, edited);
+        assert_eq!(edited_over(base, edited, raw, &settings), expected, "{raw}");
+    }
+}
+
+#[test]
 fn an_edit_loses_no_speech_to_a_rule_that_spans_it() {
     let mut wrong = Vec::new();
     let mut settings = crate::settings::get_default_settings();

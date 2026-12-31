@@ -831,15 +831,25 @@ const ENDS_QUOTE = /^["'\u2019\u201c\u201d\u00bb]/u;
 /** The names of a quote, as spoken_marks.rs has them. */
 const QUOTE_NAME = /^(?:open |begin )?quote$/u;
 const END_QUOTE_NAME = /^(?:unquote|(?:end|close) quote)$/u;
+/** Spoken names for punctuation that can follow a word (spoken_marks.rs). */
+const MARK_NAMES = new Map([
+  [",", ["comma"]],
+  [":", ["colon"]],
+  [";", ["semicolon"]],
+  ["?", ["question mark"]],
+  ["!", ["exclamation mark", "exclamation point"]],
+  ["\u2026", ["dot dot dot", "ellipsis"]],
+  [".", ["period", "full stop"]],
+]);
 /** The names of the symbols that stand between spaces. */
 const SYMBOL_NAMES = new Map([
   ["&", ["ampersand", "ampas and"]],
   ["*", ["asterisk", "asterix"]],
   ["+", ["plus sign"]],
   ["-", ["dash", "hyphen", "minus sign"]],
-  ["=", ["equals sign", "equal sign"]],
-  [">", ["greater than sign"]],
-  ["<", ["less than sign"]],
+  ["=", ["equals sign", "equal sign", "equal to", "is equal to"]],
+  [">", ["greater than sign", "greater than", "is greater than"]],
+  ["<", ["less than sign", "less than", "is less than"]],
   ["|", ["vertical bar"]],
   ["/", ["slash", "forward slash"]],
   ["@", ["at sign", "at symbol"]],
@@ -1074,7 +1084,7 @@ const HAS_SYMBOL = new RegExp(SYMBOL, "u");
 /** A symbol after a space at the end of a text: "bread & " and "red | ". */
 const STANDS_APART =
   /[^\s\p{P}\p{S}]\s+(?![.,!?;:\u2026"'\u2018-\u201f])[\p{P}\p{S}]\s*$/u;
-const HAS_APART = /\s[\p{P}\p{S}]\s/u;
+const HAS_APART = /\s[\p{P}\p{S}][.,!?;:\u2026]*(?:\s|$)/u;
 const PLAIN_START = new RegExp(`^${PLAIN_MARK}+`, "u");
 const PLAIN_END = new RegExp(`(?:${PLAIN_MARK}|\\s)+$`, "u");
 // "5 +", a number with the start of what it is added to.
@@ -2120,14 +2130,13 @@ const namedSymbolAt = (
   for (let count = isDivided ? 2 : 1; count <= most; count++) {
     const begun = base.slice(0, list[list.length - count].start);
     const at = tailStart(begun, text, rest);
-    const until = text.slice(0, at);
+    const until = text.slice(0, at).trimEnd().replace(GUESSED_END, "");
     const isKnown = count === (isDivided ? 2 : 1) && SYMBOLS.has(last);
     if (
-      at < text.trimEnd().length &&
-      (isKnown
+      isKnown
         ? isSymbolOf(last, afterWords(until))
         : cutWords(text.slice(at))[0]?.key !== last &&
-          isNamed(begun, until, list.slice(-count)))
+          isNamed(begun, until, list.slice(-count))
     )
       return at;
   }
@@ -2154,7 +2163,7 @@ const speechAfter = (base: string, text: string, rest: string) => {
   const usual = before.trim() === "" || space !== "" || isSymbol ? " " : "";
   // A sign that is another one now ("°C" for "°"), or part of the word
   // ("20%OFF"), is not among the marks there were.
-  const ended = isSymbol ? marks : afterWords(base);
+  const ended = isSymbol ? marks.replace(GUESSED_END, "") : afterWords(base);
   const sign = CLOSES_NUMBER.exec(ended)?.[0] ?? "";
   const seen = marks.startsWith(sign) ? ended : ended.slice(sign.length);
   const joint =
@@ -2248,6 +2257,14 @@ const leftAlone = (
     isSameLetter(mine[mine.length - 1 - same], old[0]);
   if (isLowered) same += 1;
   if (same === 0) return [];
+  // With only a sign added to the edit, let the usual end rule attach it.
+  // Taking the last word again would also take a guessed full stop.
+  const marks = afterWords(text);
+  if (
+    HAS_SYMBOL.test(marks) &&
+    isSameLetter(text.trimEnd().slice(0, -marks.length), mine)
+  )
+    return [];
   const list = cutWords(folded(old));
   const typed = cutWords(folded(mine));
   const isStart = new Set(typed.map(({ start }) => start));
@@ -2401,18 +2418,72 @@ const cutFound = (edited: string, base: string, text: string) => {
 
 /** What `text` has after `begun`, where it begins with that, letter for letter
  * but for capitals and the marks at its end; not in a word or a number. */
-const restAfter = (text: string, begun: string): string | undefined =>
-  restOf(text, begun.trim()) ??
-  restOf(text, begun.trim().replace(PLAIN_END, ""));
+const restAfter = (text: string, begun: string): string | undefined => {
+  const head = begun.trim();
+  // A separate operator is part of the edit, even a dash used as minus.
+  return (
+    restOf(text, head) ??
+    (STANDS_APART.test(head)
+      ? undefined
+      : restOf(text, head.replace(PLAIN_END, "")))
+  );
+};
 const restOf = (text: string, said: string): string | undefined => {
   const now = text.trimStart();
   const rest = now.slice(said.length);
   const isSame = said !== "" && isSameLetter(now.slice(0, said.length), said);
-  return isSame && /^(?:$|\s|\p{P}+(?:\s|$))/u.test(rest) ? rest : undefined;
+  return isSame && /^(?:$|\s)/u.test(rest.replace(PLAIN_START, ""))
+    ? rest
+    : undefined;
 };
 /** `text` with its last word once: "go" for "go go". */
 const saidOnce = (text: string): string =>
   text.replace(/(^|\s)(\S+)(?:\s+\2)+$/iu, "$1$2");
+
+/** When a pause disappears, an adverb typed in its place can qualify the
+ * words that follow. An ordinary word correction still uses the usual cut. */
+const afterFiller = (
+  edited: string,
+  base: string,
+  was: Word[],
+  text: string,
+) => {
+  const filler = was[was.length - 1];
+  if (!filler || was.length < 2) return undefined;
+  const before = base.slice(0, filler.start).trimEnd();
+  const kept = edited.startsWith(before)
+    ? before
+    : before.replace(GUESSED_END, "");
+  if (
+    !IS_FILLER.test(base.slice(kept.length)) ||
+    !edited.startsWith(kept) ||
+    (edited !== kept &&
+      !/^\s+(?:\p{L}+ly|also|even|just|still|often|always|sometimes|perhaps)$/iu.test(
+        edited.slice(kept.length),
+      ))
+  )
+    return undefined;
+  // Match just the retained words. "We are" may be "we're" by now.
+  const now = cutWords(text);
+  let j = 0;
+  for (let i = 0; i < was.length - 1; i++) {
+    const word = now[j++];
+    if (!word) return undefined;
+    if (word.key === was[i].key) continue;
+    if (i + 1 >= was.length - 1 || !isShortFor(was, i + 1, word))
+      return undefined;
+    i++;
+  }
+  if (
+    now[j]?.key === filler.key ||
+    now[j]?.key === edited.slice(kept.length).trim().toLowerCase()
+  )
+    return undefined;
+  const prefix = text
+    .slice(0, now[j]?.start ?? text.length)
+    .replace(PLAIN_END, "");
+  return restOf(text, prefix.trim());
+};
 /** What comes after `edited` where the newest text begins with it, and not with
  * `base`: "flower" corrected to "flour" is "flour" by now. So is a word added at
  * the end that was said then. A word deleted there stays out, but where the edit
@@ -2435,7 +2506,8 @@ const saidByNow = (
   const rest =
     restAfter(text, edited) ??
     (isAgain ? restAfter(text, saidOnce(edited)) : undefined);
-  if (edited === base || !isOther || rest === undefined) return undefined;
+  if (edited === base || !isOther) return undefined;
+  if (rest === undefined) return afterFiller(edited, base, was, text);
   const next = cutWords(rest)[0]?.key;
   if (!base.startsWith(edited)) {
     const isBack = was[was.length - 1]?.key === next;
@@ -2443,7 +2515,9 @@ const saidByNow = (
   }
   const gone = base.slice(edited.length);
   if (more.some(({ key }) => key === next)) return undefined;
-  const isMark = /^\s+\p{L}/u.test(gone) && /^[.,!?;:\u2026]/u.test(rest);
+  const isMark =
+    /^\s/u.test(gone) &&
+    MARK_NAMES.get(rest[0])?.includes(more.map(({ key }) => key).join(" "));
   return isAgain || isMark || IS_FILLER.test(gone) ? rest : undefined;
 };
 
@@ -2466,7 +2540,9 @@ export function joinEdit(
     // With nothing said after it, the end of the sentence is the edit's.
     const isOwn = tail === "" || PLAIN_END.test(mine);
     const head = mine + (isOwn ? "" : marks);
-    return { head, gap, base: head, baseGap: gap, tail };
+    // A click adds the tail to both texts. Keep what was corrected even when
+    // the preview now agrees, or the click looks like an untouched selection.
+    return { head, gap, base: base.trimEnd(), baseGap: gap, tail };
   }
   const found = cutFound(edited, base, speech.text);
   if (found) {

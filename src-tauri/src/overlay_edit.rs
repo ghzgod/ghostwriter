@@ -1250,8 +1250,7 @@ pub fn cut(
         for count in names(&list) {
             let begun = &base[..list[list.len() - count].start];
             let at = cut_after(begun, heard, rest, &shown, &counted);
-            let is_end = at >= heard.trim_end().len();
-            if !is_end && names_symbol(base, &list, count, heard.split_at(at)) {
+            if names_symbol(base, &list, count, heard.split_at(at)) {
                 return at;
             }
         }
@@ -1271,6 +1270,7 @@ fn names(list: &[Word]) -> RangeInclusive<usize> {
 /// Whether the last `count` words of `base`, which are `list`, are the name of
 /// the symbol that the text before a cut ends in, and are not there now.
 fn names_symbol(base: &str, list: &[Word], count: usize, (until, next): (&str, &str)) -> bool {
+    let until = until.trim_end().trim_end_matches(is_guessed);
     let last = list.last().map_or("", |word| &word.key);
     if count == *names(list).start() && !symbols_of(last).is_empty() {
         return is_symbol_of(last, after_words(until));
@@ -1297,9 +1297,9 @@ fn is_name_of(name: &[Word], until: &str) -> bool {
         '*' => &["asterisk", "asterix"],
         '+' => &["plus sign"],
         '-' | '\u{2013}' | '\u{2014}' => &["dash", "hyphen", "minus sign"],
-        '=' => &["equals sign", "equal sign"],
-        '>' => &["greater than sign"],
-        '<' => &["less than sign"],
+        '=' => &["equals sign", "equal sign", "equal to", "is equal to"],
+        '>' => &["greater than sign", "greater than", "is greater than"],
+        '<' => &["less than sign", "less than", "is less than"],
         '|' => &["vertical bar"],
         '/' => &["slash", "forward slash"],
         '@' => &["at sign", "at symbol"],
@@ -3013,10 +3013,16 @@ fn new_speech(split: &EditSplit, final_text: &str) -> NewSpeech {
     // "5 plus" is "5 +" now: the symbol is not new, and the edit has a word there.
     let list = cut_words(&split.base);
     let now = split.whole.split_at(at(k));
-    if k < whole.len() && names(&list).any(|n| names_symbol(&split.base, &list, n, now)) {
+    if names(&list).any(|n| names_symbol(&split.base, &list, n, now)) {
         let new = cut_words(final_text);
         let start = start_at(&new, same_place(&whole, k, &new), final_text);
+        let punctuation = &marks[marks.trim_end_matches(is_guessed).len()..];
         return NewSpeech {
+            marks: if k < whole.len() {
+                punctuation.into()
+            } else {
+                String::new()
+            },
             gap: " ".into(),
             tail: final_text[start..].trim().to_string(),
             ..NewSpeech::default()
@@ -3243,6 +3249,10 @@ fn rest_of<'a>(text: &'a str, said: &str) -> Option<&'a str> {
 /// The same, whatever marks `begun` ends in.
 fn rest_after<'a>(text: &'a str, begun: &str) -> Option<&'a str> {
     let begun = begun.trim();
+    // A separate operator is part of the edit, even a dash used as minus.
+    if stands_apart(begun) {
+        return rest_of(text, begun);
+    }
     let own = begun.trim_end_matches(|c: char| c.is_whitespace() || is_mark(c) && !is_symbol(c));
     rest_of(text, begun).or_else(|| rest_of(text, own))
 }
@@ -3261,12 +3271,48 @@ fn said_once(text: &str) -> &str {
     text
 }
 
-/// What to go on from where the newest text begins with `edited`, and not with
-/// `base`: "flower" corrected to "flour" is "flour" by now. So is a word added at
-/// the end that was said then. A word deleted there stays out, but where the edit
-/// only took away a filler, a word said twice, or the name of a mark that stands
-/// there by now (mirrors `saidByNow` in overlayEdit.ts).
-fn said_by_now<'a>(edited: &'a str, base: &str, text: &str) -> Option<&'a str> {
+/// When a pause disappears, an adverb typed in its place can qualify the
+/// words that follow. An ordinary word correction still uses the usual cut.
+fn before_filler<'a>(edited: &str, base: &'a str, was: &[Word], text: &str) -> Option<&'a str> {
+    let (filler, kept) = was.split_last()?;
+    let before = base[..filler.start].trim_end();
+    let prefix = if edited.starts_with(before) {
+        before
+    } else {
+        before.trim_end_matches(is_guessed)
+    };
+    if kept.is_empty() || !is_filler(&base[prefix.len()..]) {
+        return None;
+    }
+    let added = edited.strip_prefix(prefix)?;
+    static ADVERB: LazyLock<Option<Regex>> = LazyLock::new(|| {
+        Regex::new(r"(?i)^\s+(?:\p{L}+ly|also|even|just|still|often|always|sometimes|perhaps)$")
+            .ok()
+    });
+    if !added.is_empty()
+        && !ADVERB
+            .as_ref()
+            .is_some_and(|pattern| pattern.is_match(added))
+    {
+        return None;
+    }
+    // Match just the retained words. "We are" may be "we're" by now.
+    let now = cut_words(&folded(text));
+    let mut words = now.iter();
+    let mut old = kept.iter();
+    while let Some(one) = old.next() {
+        let word = words.next()?;
+        if word.key != one.key && !are_short_for(one, old.next()?, word) {
+            return None;
+        }
+    }
+    words
+        .next()
+        .is_none_or(|word| word.key != filler.key && word.key != added.trim().to_lowercase())
+        .then_some(prefix)
+}
+
+fn is_filler(gone: &str) -> bool {
     static FILLER: LazyLock<Option<Regex>> = LazyLock::new(|| {
         Regex::new(
             r"(?ix)^[.,!?\u{2026}]*\s+(?:u+h*m+|u+h+|e+hm*|a+hm?|h+m+|m{3,}|\u{E4}+h+m*|euh+
@@ -3274,7 +3320,19 @@ fn said_by_now<'a>(edited: &'a str, base: &str, text: &str) -> Option<&'a str> {
         )
         .ok()
     });
+    FILLER.as_ref().is_some_and(|filler| filler.is_match(gone))
+}
+
+/// What to go on from where the newest text begins with `edited`, and not with
+/// `base`: "flower" corrected to "flour" is "flour" by now. So is a word added at
+/// the end that was said then. A word deleted there stays out, but where the edit
+/// only took away a filler, a word said twice, or the name of a mark that stands
+/// there by now (mirrors `saidByNow` in overlayEdit.ts).
+fn said_by_now<'a>(edited: &'a str, base: &'a str, text: &str) -> Option<&'a str> {
     let (edited, base) = (edited.trim(), base.trim());
+    if edited == base || !edited.starts_with(base) && rest_of(text, base).is_some() {
+        return None;
+    }
     let [was, mine] = [base, edited].map(|text| cut_words(&folded(text)));
     let more = &was[mine.len().min(was.len())..];
     let last = mine.last().map(|word| &word.key);
@@ -3284,11 +3342,9 @@ fn said_by_now<'a>(edited: &'a str, base: &str, text: &str) -> Option<&'a str> {
     let once = said_once(edited);
     let (begun, rest) = match rest_after(text, edited) {
         Some(rest) => (edited, rest),
-        None => (once, rest_after(text, once).filter(|_| is_again)?),
+        None if is_again => (once, rest_after(text, once)?),
+        None => return before_filler(edited, base, &was, text),
     };
-    if edited == base || !edited.starts_with(base) && rest_of(text, base).is_some() {
-        return None;
-    }
     let next = cut_words(&folded(rest));
     let next = next.first().map(|word| &word.key);
     let Some(gone) = base.strip_prefix(edited) else {
@@ -3298,11 +3354,18 @@ fn said_by_now<'a>(edited: &'a str, base: &str, text: &str) -> Option<&'a str> {
     if more.iter().any(|word| Some(&word.key) == next) {
         return None;
     }
+    static MARKS: LazyLock<Vec<crate::audio_toolkit::BuiltinMark>> =
+        LazyLock::new(crate::audio_toolkit::builtin_marks);
     let is_mark = gone.starts_with(char::is_whitespace)
-        && gone.trim_start().starts_with(char::is_alphabetic)
-        && rest.starts_with(|c| ends_sentence(c) || matches!(c, ',' | ';' | ':'));
-    (is_again || is_mark || FILLER.as_ref().is_some_and(|filler| filler.is_match(gone)))
-        .then_some(begun)
+        && rest.starts_with(is_guessed)
+        && MARKS.iter().any(|mark| {
+            rest.starts_with(&mark.typed)
+                && mark
+                    .id
+                    .split_whitespace()
+                    .eq(more.iter().map(|word| word.key.as_str()))
+        });
+    (is_again || is_mark || is_filler(gone)).then_some(begun)
 }
 
 /// The user's edit of `base` with what was said after it: `heard` as the model
@@ -3361,6 +3424,17 @@ fn up_to_edit<'a>(edited: &'a str, base: &'a str, text: &str) -> (&'a str, &'a s
         }
     }
     if same == 0 {
+        return whole;
+    }
+    // With only a sign added to the edit, let the usual end rule attach it.
+    // Taking the last word again would also take a guessed full stop.
+    let marks = after_words(text);
+    if marks.contains(is_symbol)
+        && text
+            .trim_end()
+            .strip_suffix(marks)
+            .is_some_and(|head| head.to_lowercase() == mine.to_lowercase())
+    {
         return whole;
     }
     let list = cut_words(&folded(old));
