@@ -398,51 +398,16 @@ fn is_joined(core: &str) -> bool {
 }
 
 /// Takes out the double quotes Ghost Edit added that have lost their other half
-/// to the rules above: `written` is its text before those rules, `cleaned` the
-/// text after them. Where the speaker's own text has a half ("a 12\" pipe"), a
-/// half Ghost Edit wrote itself stays, since it can be that measure written
-/// another way (4"x6" as 4" x 6"), and only the halves the rules made go.
-pub fn drop_half_quotes(raw: &str, written: &str, cleaned: &str) -> String {
-    let mut halves = half_quotes(cleaned);
-    if !half_quotes(raw).is_empty() {
-        let own = half_quotes(written);
-        let mut made = halves.len().saturating_sub(own.len());
-        let mut own: Vec<_> = own.iter().map(|&at| beside(written, at)).collect();
-        halves.retain(|&at| {
-            let here = beside(cleaned, at);
-            if let Some(same) = own.iter().position(|half| *half == here) {
-                own.swap_remove(same);
-                return false;
-            }
-            let goes = made > 0;
-            made = made.saturating_sub(1);
-            goes
-        });
+/// to the rules above. A text the speaker left half a pair in stays as it is.
+pub fn drop_half_quotes(raw: &str, cleaned: &str) -> String {
+    let halves = half_quotes(cleaned);
+    if halves.is_empty() || !half_quotes(raw).is_empty() {
+        return cleaned.to_string();
     }
     let kept = cleaned
         .char_indices()
         .filter(|(at, _)| !halves.contains(at));
     kept.map(|(_, c)| c).collect()
-}
-
-/// The word the quote at `at` stands against, and whether it is before it.
-fn beside(text: &str, at: usize) -> (String, bool) {
-    let start = text[..at].rfind(char::is_whitespace).map_or(0, |i| {
-        i + text[i..].chars().next().map_or(0, char::len_utf8)
-    });
-    let end = text[at..].find(char::is_whitespace);
-    let before = bare(&text[start..at]);
-    if before.is_empty() {
-        let after = &text[at..end.map_or(text.len(), |i| at + i)];
-        return (bare(after), true);
-    }
-    (before, false)
-}
-
-/// The letters and digits of `word`, in lowercase.
-fn bare(word: &str) -> String {
-    let letters = word.chars().filter(|c| c.is_alphanumeric());
-    letters.flat_map(char::to_lowercase).collect()
 }
 
 /// Where the double quotes of `text` are that open or close nothing.
@@ -876,69 +841,11 @@ mod tests {
                 "Keep \"name\" and the \"user ID field\".",
                 "Keep \"name\" and the user_id field.",
             ),
-            (
-                "The 12\" pipe and the user_id field.",
-                "The 12\" pipe and the \"user ID field\".",
-                "The 12\" pipe and the user_id field.",
-            ),
-            (
-                "a .5\" bit and the user_id field",
-                "A 0.5\" bit and the \"user ID field\".",
-                "A 0.5\" bit and the user_id field.",
-            ),
-            (
-                "a ,5\" bit and the user_id field",
-                "A 0,5\" bit and the \"user ID field\".",
-                "A 0,5\" bit and the user_id field.",
-            ),
             ("say \"red now", "Say \"red now.", "Say \"red now."),
-            // Feet and inches written closer together are the same measure.
-            (
-                "The shelf is 5' 10\" wide.",
-                "The shelf is 5'10\" wide.",
-                "The shelf is 5'10\" wide.",
-            ),
-            (
-                "a board 2' 6.5\" long and the user_id field",
-                "A board 2'6.5\" long and the \"user ID field\".",
-                "A board 2'6.5\" long and the user_id field.",
-            ),
-            // A number written another way before the mark is the same measure.
-            (
-                "The board is 0.5\" thick.",
-                "The board is 1/2\" thick.",
-                "The board is 1/2\" thick.",
-            ),
-            (
-                "a 0.25\" gap and the user_id field",
-                "A \u{bc}\" gap and the \"user ID field\".",
-                "A \u{bc}\" gap and the user_id field.",
-            ),
-            // Two measures written apart keep both marks.
-            (
-                "I need a 4\"x6\" frame for this photo.",
-                "I need a 4\" x 6\" frame for this photo.",
-                "I need a 4\" x 6\" frame for this photo.",
-            ),
-            (
-                "a 4x6\" frame and the user_id field",
-                "A 4\" x 6\" frame and the \"user ID field\".",
-                "A 4\" x 6\" frame and the user_id field.",
-            ),
-            // A mark on a number the speaker said without one goes.
-            (
-                "a 12\" pipe and 5 of the user_id fields",
-                "A 12\" pipe and 5\" of the user_id fields.",
-                "A 12\" pipe and 5 of the user_id fields.",
-            ),
         ] {
             let kept = names(raw, &guard(raw, cleaned));
             let joined = super::keep_joined_words(raw, &kept);
-            assert_eq!(
-                super::drop_half_quotes(raw, cleaned, &joined),
-                want,
-                "{raw}"
-            );
+            assert_eq!(super::drop_half_quotes(raw, &joined), want, "{raw}");
         }
     }
 }

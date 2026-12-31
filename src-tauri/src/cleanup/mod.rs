@@ -1050,11 +1050,11 @@ pub(crate) async fn run_cleanup(
             None => return Err("Proofreading is not available".to_string()),
         },
     };
-    let written = strip_invisible_chars(strip_think_block(&text));
-    let cleaned = boundary_guard::keep_speaker_boundaries(raw, &written);
+    let cleaned = strip_invisible_chars(strip_think_block(&text));
+    let cleaned = boundary_guard::keep_speaker_boundaries(raw, &cleaned);
     let cleaned = boundary_guard::keep_spoken_mark_names(raw, &cleaned);
     let cleaned = boundary_guard::keep_joined_words(raw, &cleaned);
-    let cleaned = boundary_guard::drop_half_quotes(raw, &written, &cleaned);
+    let cleaned = boundary_guard::drop_half_quotes(raw, &cleaned);
     // Every path ends here, so a High word is spelled as written whatever the
     // model did, including the built-in model that takes no prompt lines.
     Ok(protected_spellings::restore_protected_spellings(
