@@ -398,15 +398,27 @@ fn is_joined(core: &str) -> bool {
 }
 
 /// Takes out the double quotes Ghost Edit added that have lost their other half
-/// to the rules above. A half the speaker's own text has ("a 12\" pipe") stays.
-pub fn drop_half_quotes(raw: &str, cleaned: &str) -> String {
-    let mut own: Vec<_> = half_quotes(raw).iter().map(|&at| beside(raw, at)).collect();
+/// to the rules above: `written` is its text before those rules, `cleaned` the
+/// text after them. Where the speaker's own text has a half ("a 12\" pipe"), a
+/// half Ghost Edit wrote itself stays, since it can be that measure written
+/// another way (4"x6" as 4" x 6"), and only the halves the rules made go.
+pub fn drop_half_quotes(raw: &str, written: &str, cleaned: &str) -> String {
     let mut halves = half_quotes(cleaned);
-    halves.retain(|&at| {
-        let here = beside(cleaned, at);
-        let found = own.iter().position(|half| *half == here);
-        found.map(|half| own.swap_remove(half)).is_none()
-    });
+    if !half_quotes(raw).is_empty() {
+        let own = half_quotes(written);
+        let mut made = halves.len().saturating_sub(own.len());
+        let mut own: Vec<_> = own.iter().map(|&at| beside(written, at)).collect();
+        halves.retain(|&at| {
+            let here = beside(cleaned, at);
+            if let Some(same) = own.iter().position(|half| *half == here) {
+                own.swap_remove(same);
+                return false;
+            }
+            let goes = made > 0;
+            made = made.saturating_sub(1);
+            goes
+        });
+    }
     let kept = cleaned
         .char_indices()
         .filter(|(at, _)| !halves.contains(at));
@@ -419,22 +431,16 @@ fn beside(text: &str, at: usize) -> (String, bool) {
         i + text[i..].chars().next().map_or(0, char::len_utf8)
     });
     let end = text[at..].find(char::is_whitespace);
-    let before = same_measure(&text[start..at]);
+    let before = bare(&text[start..at]);
     if before.is_empty() {
         let after = &text[at..end.map_or(text.len(), |i| at + i)];
-        return (same_measure(after), true);
+        return (bare(after), true);
     }
     (before, false)
 }
 
-/// The letters and digits of `word`. A word that ends in a number is any
-/// measure: Ghost Edit rewrites the number before an inch mark (".5" as "0.5",
-/// "0.5" as "1/2", 5' 10" as 5'10"), and the mark is still the speaker's own.
-fn same_measure(word: &str) -> String {
-    let word = word.trim_matches(|c: char| !c.is_alphanumeric());
-    if word.chars().next_back().is_some_and(char::is_numeric) {
-        return "0".to_string();
-    }
+/// The letters and digits of `word`, in lowercase.
+fn bare(word: &str) -> String {
     let letters = word.chars().filter(|c| c.is_alphanumeric());
     letters.flat_map(char::to_lowercase).collect()
 }
@@ -908,7 +914,18 @@ mod tests {
                 "A \u{bc}\" gap and the \"user ID field\".",
                 "A \u{bc}\" gap and the user_id field.",
             ),
-            // No more marks stay than the speaker's text had.
+            // Two measures written apart keep both marks.
+            (
+                "I need a 4\"x6\" frame for this photo.",
+                "I need a 4\" x 6\" frame for this photo.",
+                "I need a 4\" x 6\" frame for this photo.",
+            ),
+            (
+                "a 4x6\" frame and the user_id field",
+                "A 4\" x 6\" frame and the \"user ID field\".",
+                "A 4\" x 6\" frame and the user_id field.",
+            ),
+            // A mark on a number the speaker said without one goes.
             (
                 "a 12\" pipe and 5 of the user_id fields",
                 "A 12\" pipe and 5\" of the user_id fields.",
@@ -917,7 +934,11 @@ mod tests {
         ] {
             let kept = names(raw, &guard(raw, cleaned));
             let joined = super::keep_joined_words(raw, &kept);
-            assert_eq!(super::drop_half_quotes(raw, &joined), want, "{raw}");
+            assert_eq!(
+                super::drop_half_quotes(raw, cleaned, &joined),
+                want,
+                "{raw}"
+            );
         }
     }
 }

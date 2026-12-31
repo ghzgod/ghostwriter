@@ -138,16 +138,6 @@ fn norm(word: &str) -> String {
         .to_lowercase()
 }
 
-/// `word` with the capitals of `like`, the same word (see [`norm`]). The marks
-/// around it stay as `word` has them.
-fn with_case_of(word: &str, like: &str) -> String {
-    let letters = |c: char| !c.is_alphanumeric();
-    let bare = word.trim_start_matches(letters);
-    let lead = &word[..word.len() - bare.len()];
-    let trail = &bare[bare.trim_end_matches(letters).len()..];
-    format!("{lead}{}{trail}", like.trim_matches(letters))
-}
-
 /// How `window`, the words of a later decode of the open piece's tail, joins
 /// `prev`, the previous preview's words: how many of `prev` stay, and how many
 /// of the window's first words are dropped. The window repeats the previous
@@ -267,13 +257,6 @@ impl OpenWindow {
             let (kept, skip) = line_up(&p, &w, before);
             let mut out = self.prev[..kept].to_vec();
             out.extend(window.skip(skip));
-            // The model starts every decode like a sentence. The previous
-            // preview heard what came before this word, so its capitals stay.
-            if let (0, Some(prev), Some(first)) = (skip, self.prev.get(kept), out.get_mut(kept)) {
-                if norm(&prev.text) == norm(&first.text) {
-                    first.text = with_case_of(&first.text, &prev.text);
-                }
-            }
             out
         };
         self.prev_len = self.open_len;
@@ -898,40 +881,6 @@ mod tests {
         assert_eq!(
             w.merge(s1, "four five six seven", &[]).0,
             "one two three four five six seven"
-        );
-    }
-
-    /// A decode that starts mid-sentence still opens with a capital.
-    #[test]
-    fn merge_keeps_the_capital_of_a_window_start_out_of_the_sentence() {
-        let mut w = OpenWindow::default();
-        let s0 = w.start(5 * SEC, 0);
-        w.merge(s0, "The hours passed wearily by, and", &[]);
-        let s1 = w.start(10 * SEC, 0);
-        assert!(s1 > 0);
-        assert_eq!(
-            w.merge(s1, "Passed wearily by, and Anna could be heard.", &[])
-                .0,
-            "The hours passed wearily by, and Anna could be heard."
-        );
-        // A name keeps its own capital, whatever the window makes of it.
-        let s2 = w.start(12 * SEC, 0);
-        assert_eq!(
-            w.merge(s2, "Anna could be heard. It rained", &[]).0,
-            "The hours passed wearily by, and Anna could be heard. It rained"
-        );
-    }
-
-    #[test]
-    fn merge_keeps_a_symbol_that_the_window_start_has_new() {
-        let mut w = OpenWindow::default();
-        let s0 = w.start(5 * SEC, 0);
-        w.merge(s0, "We saved 20 on the order", &[]);
-        let s1 = w.start(10 * SEC, 0);
-        assert!(s1 > 0);
-        assert_eq!(
-            w.merge(s1, "20% on the order today", &[]).0,
-            "We saved 20% on the order today"
         );
     }
 
