@@ -427,20 +427,13 @@ fn beside(text: &str, at: usize) -> (String, bool) {
     (before, false)
 }
 
-/// The letters and digits of `word`, with a number as its value: Ghost Edit
-/// writes the speaker's ".5" as "0.5", and ",5" as "0,5". A word that ends in
-/// a number is that number: the inch mark of 5'10" stands against the 10,
-/// with or without a space after the feet.
+/// The letters and digits of `word`. A word that ends in a number is any
+/// measure: Ghost Edit rewrites the number before an inch mark (".5" as "0.5",
+/// "0.5" as "1/2", 5' 10" as 5'10"), and the mark is still the speaker's own.
 fn same_measure(word: &str) -> String {
-    let word = word
-        .trim_end_matches(|c: char| !c.is_alphanumeric())
-        .trim_start_matches(|c: char| !c.is_alphanumeric() && !matches!(c, '.' | ','));
-    let in_number = |c: char| c.is_ascii_digit() || matches!(c, '.' | ',');
-    let number = &word[word.trim_end_matches(in_number).len()..];
-    if number.contains(|c: char| c.is_ascii_digit()) {
-        if let Ok(value) = number.replace(',', ".").parse::<f64>() {
-            return value.to_string();
-        }
+    let word = word.trim_matches(|c: char| !c.is_alphanumeric());
+    if word.chars().next_back().is_some_and(char::is_numeric) {
+        return "0".to_string();
     }
     let letters = word.chars().filter(|c| c.is_alphanumeric());
     letters.flat_map(char::to_lowercase).collect()
@@ -903,6 +896,23 @@ mod tests {
                 "a board 2' 6.5\" long and the user_id field",
                 "A board 2'6.5\" long and the \"user ID field\".",
                 "A board 2'6.5\" long and the user_id field.",
+            ),
+            // A number written another way before the mark is the same measure.
+            (
+                "The board is 0.5\" thick.",
+                "The board is 1/2\" thick.",
+                "The board is 1/2\" thick.",
+            ),
+            (
+                "a 0.25\" gap and the user_id field",
+                "A \u{bc}\" gap and the \"user ID field\".",
+                "A \u{bc}\" gap and the user_id field.",
+            ),
+            // No more marks stay than the speaker's text had.
+            (
+                "a 12\" pipe and 5 of the user_id fields",
+                "A 12\" pipe and 5\" of the user_id fields.",
+                "A 12\" pipe and 5 of the user_id fields.",
             ),
         ] {
             let kept = names(raw, &guard(raw, cleaned));

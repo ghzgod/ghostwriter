@@ -224,10 +224,20 @@ const LOAD_AFTER: Record<string, LastLoad["load"] | undefined> = {
   selection_changed: "loaded",
 };
 
+/** The app answers what it has loaded from memory, at once. Past this wait
+ * it won't answer at all. */
+const STATUS_WAIT_MS = 5000;
+
 /** The engine holds this model and it is the one selected. */
 const isInUse = async (id: string): Promise<boolean> => {
   if (useModelStore.getState().currentModel !== id) return false;
-  const status = await commands.getModelLoadStatus();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const status = await Promise.race([
+    commands.getModelLoadStatus(),
+    new Promise<never>((_, fail) => {
+      timer = setTimeout(() => fail(new Error("no answer")), STATUS_WAIT_MS);
+    }),
+  ]).finally(() => clearTimeout(timer));
   if (status.status !== "ok" || !status.data?.is_loaded) return false;
   return status.data.current_model === id;
 };
@@ -262,8 +272,8 @@ const useActivateDownloaded = (
     if (preview || !id || last?.id === id) return;
     queue.current = queue.current.then(async () => {
       if (wanted.current !== id || latest.current?.id === id) return;
-      // A request the app never answered is a failed load, with Try Again. Left
-      // thrown, it would end this queue and every pick after it would wait.
+      // A request the app refused or never answered is a failed load, with Try
+      // Again. Left thrown or waiting, it would hold up every pick after it.
       try {
         if (!(await isInUse(id))) {
           note({ id, load: "loading" });
