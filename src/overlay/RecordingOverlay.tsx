@@ -33,11 +33,14 @@ import {
   moveCaret,
   placeCaret,
   focusInPlace,
-  joinEdit,
   showCaret,
   joinPreview,
+  marksFor,
+  marksLeft,
   meetUnspaced,
   newSpeech,
+  settleNumber,
+  withoutGuess,
   offsetInText,
 } from "./overlayEdit";
 import {
@@ -142,10 +145,6 @@ const LOG_LEVEL_DEBUG = 2;
 const MIC_GAP_LOG_MS = 700;
 // Bars never shrink below this, so the waveform stays visible when levels stop.
 const BAR_MIN_PX = 4;
-/** What `text` says, without the marks and spaces that can change with nothing
- * said on. */
-const withoutMarks = (text: string) => text.replace(/[\s.,!?;:\u2026]/gu, "");
-
 const logDebug = (message: string) => {
   invoke("plugin:log|log", {
     level: LOG_LEVEL_DEBUG,
@@ -215,8 +214,7 @@ const RecordingOverlay: React.FC = () => {
   const editSessionRef = useRef<Promise<number>>();
   // What the editable span is filled with when an edit starts or grows: the
   // base on a first click, the user's text plus the newer words on a later one.
-  // Null when it stands there already and the browser places the caret.
-  const editFillRef = useRef<string | null>("");
+  const editFillRef = useRef("");
   const tailRef = useRef<HTMLSpanElement>(null);
   // An arrow key that opened or grew the edit: applied once the caret is placed.
   const pendingArrowRef = useRef<string | null>(null);
@@ -647,9 +645,7 @@ const RecordingOverlay: React.FC = () => {
   useLayoutEffect(() => {
     const el = editRef.current;
     if (editBase === null || !el) return;
-    const fill = editFillRef.current;
-    if (fill === null) return;
-    el.textContent = fill;
+    el.textContent = editFillRef.current;
     focusInPlace(el);
     placeCaret(el, editCaretRef.current);
     const arrow = pendingArrowRef.current;
@@ -733,49 +729,51 @@ const RecordingOverlay: React.FC = () => {
   // edit is open, the words said since it began.
   const previewText = joinPreview(streamText.committed, streamText.tentative);
   // Kept between microphone levels: comparing two long texts is slow.
-  const speech = useMemo(
-    () => newSpeech(editBase ?? "", editBase === null ? "" : previewText),
+  const {
+    before: editBefore,
+    tail: editTail,
+    marks: editMarks,
+    gap: editSpace,
+    guess: editGuess,
+  } = useMemo(
+    () =>
+      editBase !== null
+        ? newSpeech(editBase, previewText)
+        : { before: "", tail: "", marks: "", gap: " ", guess: "" },
     [editBase, previewText],
   );
-  const { before: editBefore, gap: editSpace } = speech;
-  // What the final text will have for it, and before the words said since.
-  const joined = useMemo(
-    () => joinEdit(editText, editBase ?? "", speech),
-    [editText, editBase, speech],
+  // What the final text will have between the edit and the words after it:
+  // nothing once the edited text is all deleted.
+  const gapAfter = (edited: string, marks: string) =>
+    edited.trim() === "" ? "" : marksFor(edited, marks) + editSpace;
+  // The number the edit began at may stand anywhere in it now.
+  const settled = (edited: string) =>
+    settleNumber(edited, (editBase ?? "").trimEnd(), editBefore, editMarks);
+  // Not again for every microphone level: only when a text changed.
+  const drawnMarks = useMemo(
+    () => settled(editText.trimEnd()).drawn,
+    [editText, editBase, editBefore, editMarks],
   );
-  const editTail = joined.tail;
-  // While the caret is elsewhere the edit reads as the final text will: "21"
-  // typed over "20" is "21.5%" once "20.5%" was said, and a full stop that a
-  // symbol replaced is gone. What was typed is kept, since more can be said on to
-  // the number.
-  const showsJoined =
-    editBase !== null && !editFocused && joined.head !== editText.trimEnd();
-  const shownEdit = showsJoined ? joined.head : editText;
-  const endsInSpace = /\s$/u.test(shownEdit);
+  const editGap = gapAfter(editText, drawnMarks);
+  const endsInSpace = /\s$/u.test(editText);
   // An edit that ends in a space needs no second one.
-  const drawnGap = joined.gap === " " && endsInSpace ? "" : joined.gap;
+  const drawnGap = editGap === " " && endsInSpace ? "" : editGap;
 
   // A space the edit ends in goes once a mark or a new paragraph follows it, as
-  // in the final text. Not while the caret is there.
+  // in the final text. So does the full stop that a symbol replaced ("a
+  // function." is "a function/API" now). Not while the caret is there.
   const strayEnd =
     editTail !== "" &&
-    endsInSpace &&
-    (drawnGap !== "" || editText.trim() === "") &&
+    ((endsInSpace && (drawnGap !== "" || editText.trim() === "")) ||
+      withoutGuess(editText, editGuess) !== editText) &&
     !editFocused;
   useLayoutEffect(() => {
     const el = editRef.current;
     if (!strayEnd || !el) return;
-    const kept = editText.trimEnd();
+    const kept = withoutGuess((el.textContent ?? "").trimEnd(), editGuess);
     el.textContent = kept;
     setEditText(kept);
   }, [strayEnd]);
-  useLayoutEffect(() => {
-    const el = editRef.current;
-    if (!el || editBase === null || el.textContent === shownEdit) return;
-    // The browser may keep text as typed that reads the same: only a number, or
-    // its end, is drawn over.
-    if (!editFocused) el.textContent = shownEdit;
-  }, [shownEdit, editFocused]);
 
   // A new paragraph takes the wrapped panel; on one line there is no room.
   const hasParagraphs =
@@ -784,26 +782,17 @@ const RecordingOverlay: React.FC = () => {
     if (hasParagraphs) setMultiline(true);
   }, [hasParagraphs]);
 
-  // New speech after an edit ends it, the rest of a number too, but no comma: the
-  // caret goes back to the end of the line, as while dictating. A click on the
-  // text edits again.
-  const lastSpeechRef = useRef({ base: editBase, before: editBefore });
+  // New speech after an edit ends it: the caret goes back to the end of the
+  // line, as while dictating. A click on the text edits again.
   useEffect(() => {
-    const last = lastSpeechRef.current;
-    const saidOn =
-      editBase === last.base &&
-      editBefore !== last.before &&
-      withoutMarks(joined.head) !== withoutMarks(editText);
-    const grew =
-      saidOn || (editTail !== "" && editTail !== lastTailRef.current);
+    const grew = editTail !== "" && editTail !== lastTailRef.current;
     lastTailRef.current = editTail;
-    lastSpeechRef.current = { base: editBase, before: editBefore };
     const el = editRef.current;
     if (grew && el && document.activeElement === el) {
       el.blur();
       window.getSelection()?.removeAllRanges();
     }
-  }, [editTail, editBase, editBefore]);
+  }, [editTail]);
 
   // An arrow key pressed while the Ghost Bar is up moves a caret in its text:
   // the backend sends it (the app being dictated into never sees it), and once
@@ -992,32 +981,23 @@ const RecordingOverlay: React.FC = () => {
     // The words said since the edit began join it, so they can be changed
     // too. The caret lands `fromEnd` characters before the end, or "all"
     // selects the whole joined line.
-    const absorbTail = (fromEnd: CaretSpot) => {
-      const merged = `${joined.head}${joined.gap}${editTail}`;
+    const absorbTail = (el: HTMLSpanElement, fromEnd: CaretSpot) => {
+      const from = withoutGuess((editBase ?? "").trimEnd(), editGuess);
+      const typed = withoutGuess((el.textContent ?? "").trimEnd(), editGuess);
+      const { head: edited, marks } = settled(typed);
+      const merged = `${edited}${gapAfter(edited, marks)}${editTail}`;
       // What the person saw: the text the edit began from plus the new words.
       // Not the preview as it reads now, which may since have revised words
       // inside the edit; that revision is the model's, not a fix to learn.
-      const base = `${joined.base}${joined.baseGap}${editTail}`.trim();
+      const { head: begun, marks: said } = settled(from);
+      const base =
+        `${begun}${marksLeft(begun, said)}${editSpace}${editTail}`.trim();
       editCaretRef.current =
         fromEnd === "all" ? "all" : merged.length - fromEnd;
       editFillRef.current = merged;
       setEditText(merged);
       editSessionRef.current
         ?.then((id) => commands.setOverlayEdit(id, base, merged))
-        .catch(() => {});
-      setEditBase(base);
-    };
-
-    // The caret came into an edit drawn as it will be pasted: the edit goes on
-    // from that text.
-    const focusEdit = () => {
-      setEditFocused(true);
-      if (!showsJoined) return;
-      const { base } = joined;
-      editFillRef.current = null;
-      setEditText(shownEdit);
-      editSessionRef.current
-        ?.then((id) => commands.setOverlayEdit(id, base, shownEdit))
         .catch(() => {});
       setEditBase(base);
     };
@@ -1032,7 +1012,7 @@ const RecordingOverlay: React.FC = () => {
       if (editTail && tail?.contains(e.target as Node)) {
         const drawn = tail.textContent ?? "";
         const shown = shownBefore(tail, e.clientX, e.clientY) ?? drawn;
-        absorbTail(drawn.length - shown.length);
+        absorbTail(el, drawn.length - shown.length);
         return;
       }
       focusInPlace(el);
@@ -1058,7 +1038,7 @@ const RecordingOverlay: React.FC = () => {
       }
       if (editTail) {
         pendingArrowRef.current = key;
-        absorbTail(0);
+        absorbTail(el, 0);
         return;
       }
       if (document.activeElement !== el) {
@@ -1073,7 +1053,7 @@ const RecordingOverlay: React.FC = () => {
     const selectAllEdit = () => {
       const el = editRef.current;
       if (!el) return;
-      if (editTail) absorbTail("all");
+      if (editTail) absorbTail(el, "all");
       else placeCaret(el, "all");
     };
 
@@ -1170,7 +1150,7 @@ const RecordingOverlay: React.FC = () => {
                         suppressContentEditableWarning
                         spellCheck={false}
                         onInput={sendEdit}
-                        onFocus={focusEdit}
+                        onFocus={() => setEditFocused(true)}
                         onBlur={() => setEditFocused(false)}
                         onKeyDown={(e) => {
                           // One paragraph: Enter would paste a line break.
@@ -1182,7 +1162,7 @@ const RecordingOverlay: React.FC = () => {
                           }
                         }}
                       />
-                      {(editTail || drawnGap) && (
+                      {editTail && (
                         <span ref={tailRef} className="stail">
                           {drawnGap}
                           {editTail}

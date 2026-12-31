@@ -14,10 +14,7 @@ use crate::audio_toolkit::{
 };
 use crate::engine_supervisor::EngineError;
 use crate::language_detection::LanguageDecision;
-use crate::overlay_edit::{
-    cut, ends_in_number, gap_after, is_inside_number, marks_after, number_went_on,
-    number_with_unit, two_numbers, with_sums, word_count, EditSplit,
-};
+use crate::overlay_edit::{cut, gap_after, marks_after, number_went_on, EditSplit};
 use crate::settings::AppSettings;
 
 /// A finished transcription.
@@ -78,7 +75,7 @@ impl RunOutcome {
 /// What the model heard, with everything the text rules need, so a part of it
 /// can go through them by itself.
 pub struct HeardText {
-    pub(crate) text: String,
+    text: String,
     settings: AppSettings,
     custom_words_prompted: bool,
     confidences: Vec<WordConfidence>,
@@ -156,9 +153,8 @@ impl HeardText {
         &self.confidences[first.unwrap_or(self.confidences.len())..]
     }
 
-    /// Cut where `base`, a preview of it, ended. `rest` is what the preview went on
-    /// with.
-    pub fn split_after(&self, base: &str, rest: &str) -> EditSplit {
+    /// Cut where `base`, a preview of it, ended.
+    pub fn split_after(&self, base: &str) -> EditSplit {
         // As `preview_text` has it.
         let mut previewed = self.settings.clone();
         previewed.number_format.enabled = false;
@@ -169,77 +165,19 @@ impl HeardText {
         digits.number_format.enabled = true;
         digits.number_format.spell_out_up_to = 0;
         let counted = |text: &str| self.written(text, &self.confidences, &digits);
-        // "5-3" after "5 minus" is two numbers.
-        let sums = |text: &str| with_sums(text, &[base, rest].concat());
-        let spaced = sums(&self.text);
-        let at = cut(base, &spaced, rest, shown, counted);
-        let gap = gap_after(&spaced[..at]);
-        let ink = spaced[..at].chars().filter(|c| !c.is_whitespace()).count();
-        let at = if spaced == self.text {
-            at
-        } else {
-            (self.text.char_indices().filter(|(_, c)| !c.is_whitespace()))
-                .nth(ink)
-                .map_or(self.text.len(), |(at, _)| at)
-        };
-        let (before, after) = self.text.split_at(at);
-        // Written by themselves, the words that go on with a number would be
-        // another one: "$1,000" for the "thousand dollars" of "five thousand
-        // dollars". They stay as said.
-        let as_said = number_goes_on(before, after, counted);
-        let space = after[as_said..].len() - after[as_said..].trim_start().len();
-        let (as_said, after) = after.split_at(if as_said > 0 { as_said + space } else { 0 });
-        let said = before.split_whitespace().count() + as_said.split_whitespace().count();
-        let sure = self.confidences_after(said);
-        let written = sums(&finished(before));
+        let (before, after) = self.text.split_at(cut(base, &self.text, shown, counted));
+        let rest = self.confidences_after(before.split_whitespace().count());
+        let written = finished(before);
         EditSplit {
-            base: base.to_string(),
-            whole: sums(&self.written(&self.text, &self.confidences, &self.settings)),
+            whole: self.written(&self.text, &self.confidences, &self.settings),
             seen: marks_after(&finished(base)),
-            number: number_went_on(base, &sums(before), &written, counted),
-            with_unit: number_with_unit(base, &written),
-            before: two_numbers(&written, base),
-            after: as_said.to_string() + &sums(&self.written(after, sure, &self.settings)),
-            gap,
-            rest: rest.to_string(),
+            number: number_went_on(base, before, &written, counted),
+            before: written,
+            after: self.written(after, rest, &self.settings),
+            gap: gap_after(before),
         }
     }
 }
-
-/// How much of `after` belongs to the number `before` ends in: "thousand dollars"
-/// after "five". It is as few words as leave a rest that reads the same whether
-/// or not it is written together with the number. `counted` writes numbers in
-/// digits.
-fn number_goes_on(before: &str, after: &str, counted: impl Fn(&str) -> String) -> usize {
-    let started = counted(before);
-    if !ends_in_number(&started) && !is_inside_number(before, after) {
-        return 0;
-    }
-    let count = word_count(&started);
-    let spans = crate::audio_toolkit::word_spans(after);
-    let ends: Vec<usize> = spans.iter().take(LONGEST_NUMBER).map(|s| s.1).collect();
-    let Some(&last) = ends.last() else {
-        return 0;
-    };
-    let said = &after[..last];
-    let whole = counted(&[before, said].concat()).to_lowercase();
-    let is_rest = |at: usize| {
-        let rest = counted(said[at..].trim_start()).to_lowercase();
-        let rest = rest.trim();
-        // The "500" of "2,500" is no word of its own, and the "hundred two" of
-        // "one hundred two" isn't the whole number.
-        let is_apart =
-            |head: &str| head.ends_with(char::is_whitespace) && word_count(head) >= count;
-        rest.is_empty() || whole.strip_suffix(rest).is_some_and(is_apart)
-    };
-    std::iter::once(0)
-        .chain(ends)
-        .find(|&at| is_rest(at))
-        .unwrap_or(0)
-}
-
-/// The most words looked at for the rest of a number.
-const LONGEST_NUMBER: usize = 12;
 
 /// The final text of an outcome: output language resolved first, then the
 /// cleanup pipeline.

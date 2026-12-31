@@ -1238,20 +1238,12 @@ pub fn merge_session_edit(
     let settings = crate::settings::get_settings(app);
     let (swaps, quote_adds, quote_removes) =
         learned_from(&edit.base, &edit.edited, settings.learn_from_edits);
-    let said = heard.map_or(final_text, |heard| &heard.text);
-    let said = &crate::overlay_edit::with_sums(said, &edit.base);
-    let final_text = &crate::overlay_edit::with_sums(final_text, &edit.base);
-    let text = crate::overlay_edit::merge_session(
-        &edit.edited,
-        &edit.base,
-        (said, final_text),
-        |base, rest| match heard {
-            Some(heard) => heard.split_after(base, rest),
-            None => crate::overlay_edit::EditSplit::plain(base, final_text, rest),
-        },
-    );
+    let split = match heard {
+        Some(heard) => heard.split_after(&edit.base),
+        None => crate::overlay_edit::EditSplit::plain(&edit.base, final_text),
+    };
     Some(MergedEdit {
-        text,
+        text: crate::overlay_edit::merge_edit(&edit.edited, &split, final_text),
         swaps,
         base: edit.base,
         quote_adds,
@@ -1827,31 +1819,6 @@ pub fn emit_levels(app_handle: &AppHandle, levels: &[f32]) {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_click_on_later_speech_keeps_the_edited_draft() {
-        for (base, edited) in [
-            ("We can ship today.", "We can't ship today."),
-            (
-                "We can ship today. Pack first.",
-                "We can't ship today. Pack first.",
-            ),
-            (
-                "We can ship today. Pack first.",
-                "We can't ship soon. Pack first.",
-            ),
-            ("We can ship today.", "We can ship today."),
-        ] {
-            *edit_slot() = Some(OverlayEdit {
-                session: 7,
-                base: base.into(),
-                edited: edited.into(),
-            });
-            let draft = take_session_draft(7);
-            assert_eq!(draft.as_deref(), (edited != base).then_some(edited));
-            assert!(take_session_draft(7).is_none());
-        }
-    }
 
     #[test]
     fn a_late_overlay_gets_only_the_current_show_and_what_followed_it() {
